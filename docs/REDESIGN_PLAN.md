@@ -61,22 +61,28 @@ Dates are targets. MVP freeze 10 Dec; feature freeze 18 Dec; after that only evi
   number, Note for limits, Button for actions, h2 at 20px, T()/L() for all text.
 
 ### Step 1 — One hazard list per field (28 Nov – 2 Dec)
-- [ ] `src/engine/hazards.js` (pure, tested): for one field, return the hazards above, each as
+- [x] `src/engine/hazards.js` (pure, tested): for one field, return the hazards above, each as
       `{ id, severity, daysAhead, trigger: {...numbers}, rule: {bn,en}, source }`. Build it from the existing
       `weatherRisk.js`, `heatWatch.js` and `fieldwater.js`; do not copy their thresholds. Any new threshold goes into
       `docs/THRESHOLDS.md` with its source first.
-- [ ] Salinity and haor: a field in a saline zone or a haor is never told to dry its field (AWD off), with the reason.
-- [ ] `src/engine/hazards.test.js`, one test per hazard and per boundary; add it to `package.json` "test".
+- [x] Salinity and haor: a field in a saline zone or a haor is never told to dry its field (AWD off), with the reason.
+- [x] `src/engine/hazards.test.js`, one test per hazard and per boundary; add it to `package.json` "test".
 - Check: tests pass; for each of the three demo places (Godagari = Barind, Gowainghat = haor field GOW-RU-0501,
   Dacope = coastal) the list matches a hand calculation written in the test.
+  Done 2 Dec: 10 tests in `hazards.test.js`, the three places worked by hand; the haor demo field is marked in parcels.json.
 
 ### Step 2 — River flood from GloFAS (1–4 Dec)
-- [ ] `scripts/fetch/glofas.mjs`: daily discharge history for each upazila's nearest river cell (Open-Meteo flood API),
+- [x] `scripts/fetch/glofas.mjs`: daily discharge history for each upazila's nearest river cell (Open-Meteo flood API),
       saved as data; record it in `docs/DATA_SOURCES.md` and add it to `scripts/refresh-data.sh`.
-- [ ] The live forecast is fetched in the browser like the weather. The flood rule compares forecast discharge with the
+- [x] The live forecast is fetched in the browser like the weather. The flood rule compares forecast discharge with the
       cell's own 90th percentile (discharge in m³/s is not a river level; never compare it with danger marks in metres).
-- [ ] Add the flood hazard to `hazards.js`, tagged `MODEL`, and send people to BWDB/FFWC as the official warning.
+- [x] Add the flood hazard to `hazards.js`, tagged `MODEL`, and send people to BWDB/FFWC as the official warning.
 - Check: tests with saved discharge pass; the rule fires on the 2017 and 2022 Sylhet flood weeks in the history.
+  Done 2 Dec (`riverFlood.test.js`). Fires: 2022 from 16 June (high 17–18 June); 2017 June from 12 June, August high
+  12–19 August. Missed, and kept as a test: the start of the March–April 2017 haor flash flood (flow 92 → 377 m³/s,
+  under the cell's high-flow level of 586) until 22 April; the haor heavy-rain rule covers that case. Found on the way:
+  the API returns nothing before 1997 (its docs say 1984); Dacope (tidal) and Bakerganj (no river cell) are not
+  checked; Dhamrai and Sitakunda are small rivers, checked but marked less reliable.
 
 ### Step 3 — A cited knowledge base (1–7 Dec)
 - [ ] `src/data/knowledge/` hand-entered passages from BRRI, FAO-56, IRRI (Safe AWD), SRDI and DAE documents: each with

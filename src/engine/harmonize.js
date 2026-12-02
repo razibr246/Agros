@@ -82,6 +82,10 @@ export const HARMONIZE = {
     place: { bn: 'প্রতিটি উপজেলার সীমানার ভেতরের গড়', en: 'Summarised inside each upazila’s boundary' },
     time: { bn: '২০২০-এর মানচিত্র', en: 'The 2020 maps' },
   },
+  glofas: {
+    place: { bn: 'উপজেলার প্রধান নদীর প্রায় ৫ কিমি ঘর (উপজেলার বাক্সে সবচেয়ে বেশি প্রবাহের ঘর)', en: 'The cell of about 5 km on the upazila’s main river (the cell with the most flow in the upazila box)' },
+    time: { bn: 'দৈনিক → আগামী ৩০ দিন, ১৯৯৭ থেকে নিজের অতীতের সঙ্গে তুলনা', en: 'Daily → the next 30 days, against its own past since 1997' },
+  },
   forecast: {
     place: { bn: 'জমির পিনের ওপরের প্রায় ১১ কিমি ঘর', en: 'The cell of about 11 km over the field pin' },
     time: { bn: 'ঘণ্টায় ঘণ্টায় → আজ আর পরের ৩ দিন', en: 'Hourly → today and the next 3 days' },

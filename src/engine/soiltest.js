@@ -30,7 +30,7 @@ export function checkTest(raw, today = Date.now()) {
   const t = { date: raw.date || null, lab: (raw.lab || '').trim().slice(0, 80), land: LAND[raw.land] ? raw.land : null };
   for (const k of Object.keys(LIMITS)) {
     const v = numOrNull(raw[k]);
-    t[k] = v;
+    if (v != null || k !== 'ec') t[k] = v; // EC is optional and newer: a test without it keeps its old shape
     const L = LIMITS[k];
     if (v != null && (v < L.min || v > L.max)) errors.push({ k, bn: bnDigits(`${L.name.bn} ${L.min}–${L.max}${L.unit}-এর মধ্যে হওয়ার কথা; রিপোর্টটা আবার দেখুন`), en: `${L.name.en} should be between ${L.min} and ${L.max}${L.unit}; check the report again` });
   }

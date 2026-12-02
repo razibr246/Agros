@@ -1,0 +1,173 @@
+{
+  "provenance": {
+    "status": "REAL",
+    "kind": "MODEL",
+    "dataset": "GloFAS v4 river discharge (seamless: consolidated reanalysis 1997–, then forecast), daily, m³/s",
+    "source": "Copernicus Emergency Management Service GloFAS, via the Open-Meteo flood API",
+    "endpoint": "https://flood-api.open-meteo.com/v1/flood",
+    "docs": "https://open-meteo.com/en/docs/flood-api",
+    "licence": "Open-Meteo data CC BY 4.0; GloFAS © Copernicus EMS",
+    "cellRule": "largest 2022 median flow among the 0.05° cells inside the upazila box; under 25 m³/s = no river, under 100 m³/s = small river (less reliable)",
+    "retrieved": "2026-12-02",
+    "start": "1997-01-01",
+    "end": "2026-12-01",
+    "note": "Open-Meteo returns no values before 1997-01-01 for these cells, although its docs say 1984"
+  },
+  "upazilas": {
+    "godagari": {
+      "center": [
+        24.4667,
+        88.3306
+      ],
+      "searched": 25,
+      "retrieved": "2026-12-02",
+      "cell": [
+        24.375,
+        88.325
+      ],
+      "median2022": 5507,
+      "levels": {
+        "p50": 4073,
+        "p90": 38636,
+        "p99": 55718,
+        "ret2": 53087,
+        "years": 29,
+        "n": 10927
+      },
+      "small": false,
+      "applies": true,
+      "reason": null
+    },
+    "dhamrai": {
+      "center": [
+        23.93,
+        90.14
+      ],
+      "searched": 25,
+      "retrieved": "2026-12-02",
+      "cell": [
+        23.825,
+        90.175
+      ],
+      "median2022": 32,
+      "levels": {
+        "p50": 36.2,
+        "p90": 90.8,
+        "p99": 139,
+        "ret2": 142,
+        "years": 29,
+        "n": 10927
+      },
+      "small": true,
+      "applies": true,
+      "reason": null
+    },
+    "sitakunda": {
+      "center": [
+        22.6167,
+        91.6667
+      ],
+      "searched": 35,
+      "retrieved": "2026-12-02",
+      "cell": [
+        22.525,
+        91.775
+      ],
+      "median2022": 33,
+      "levels": {
+        "p50": 39.3,
+        "p90": 131,
+        "p99": 196,
+        "ret2": 163,
+        "years": 29,
+        "n": 10927
+      },
+      "small": true,
+      "applies": true,
+      "reason": null
+    },
+    "dacope": {
+      "center": [
+        22.5726,
+        89.5115
+      ],
+      "searched": 65,
+      "retrieved": "2026-12-02",
+      "applies": false,
+      "cell": [
+        22.025,
+        89.525
+      ],
+      "median2022": 163,
+      "reason": {
+        "bn": "জোয়ার-ভাটার নদী: GloFAS জোয়ার বা জলোচ্ছ্বাস হিসাব করে না",
+        "en": "Tidal rivers: GloFAS does not model tides or storm surge"
+      }
+    },
+    "bakerganj": {
+      "center": [
+        22.55,
+        90.3333
+      ],
+      "searched": 28,
+      "retrieved": "2026-12-02",
+      "applies": false,
+      "cell": [
+        22.575,
+        90.525
+      ],
+      "reason": {
+        "bn": "এই এলাকায় GloFAS কোনো বড় নদী ধরে না",
+        "en": "GloFAS resolves no river here"
+      }
+    },
+    "gangachara": {
+      "center": [
+        25.85,
+        89.2167
+      ],
+      "searched": 15,
+      "retrieved": "2026-12-02",
+      "cell": [
+        25.825,
+        89.325
+      ],
+      "median2022": 681,
+      "levels": {
+        "p50": 464,
+        "p90": 2569,
+        "p99": 4284,
+        "ret2": 4774,
+        "years": 29,
+        "n": 10927
+      },
+      "small": false,
+      "applies": true,
+      "reason": null
+    },
+    "gowainghat": {
+      "center": [
+        25.105,
+        91.967
+      ],
+      "searched": 35,
+      "retrieved": "2026-12-02",
+      "cell": [
+        24.975,
+        91.825
+      ],
+      "median2022": 173,
+      "levels": {
+        "p50": 225,
+        "p90": 586,
+        "p99": 812,
+        "ret2": 747,
+        "years": 29,
+        "n": 10927
+      },
+      "small": false,
+      "applies": true,
+      "reason": null
+    }
+  }
+}

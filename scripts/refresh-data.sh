@@ -28,6 +28,7 @@ done
 step wetness   node scripts/fetch/soil-wetness.mjs
 step land      node scripts/fetch/gibs-land.mjs
 step water     node scripts/fetch/gibs-water.mjs
+step glofas    node scripts/fetch/glofas.mjs
 step prices    "$PY" scripts/build/build_market_prices.py
 step seasons   "$PY" scripts/build/build_price_seasons.py
 step fields    "$PY" scripts/build/build_field_watch.py

@@ -5,7 +5,9 @@
 // cold-wave classes from BMD (weatherRisk.js), water from the FAO-56 balance (fieldwater.js). The few new limits are
 // in docs/THRESHOLDS.md ("One hazard list per field"), each with its basis or marked as an assumption.
 //
-//   fieldHazards({ crop, plantT, today, wx, fw, soil, field, usualT }) → { hazards, clear, awd }
+//   fieldHazards({ crop, plantT, today, wx, fw, soil, field, usualT, river, riverCell }) → { hazards, clear, awd }
+//     river: the live GloFAS forecast (riverFlood.js fetchRiverForecast); riverCell: this upazila's entry in
+//     data/water/glofas_cells.json. A place the river check does not apply to (tidal, no river) is not checked.
 //     hazards: [{ id, severity: 'high'|'medium', daysAhead, date, trigger, rule, advice, source, tags }]
 //     clear:   ids of the hazards checked and not found (so a page can say so)
 //     awd:     awdAllowed() for this field
@@ -15,6 +17,7 @@
 import { parseISO, daysBetween } from './dates.js';
 import { heatWatch } from './heatWatch.js';
 import { BMD, COLD_CROPS } from './weatherRisk.js';
+import { riverFloodCheck } from './riverFlood.js';
 
 export const SALINE_EC = 4; // dS/m: a saline soil (USDA Handbook 60)
 export const STRONG_EC = 8; // dS/m: strongly saline
@@ -127,15 +130,34 @@ function late({ crop, plantT, usualT }) {
     source: `crops.js usual date (${crop.id})`, tags: ['RULE'] };
 }
 
-const CHECKS = [['heat', heat], ['cold', cold], ['rain', rain], ['water', water], ['salinity', salinity], ['late', late]];
+function flood({ today, field, river, riverCell }) {
+  const r = riverFloodCheck({ river, levels: riverCell.levels, today, haor: field?.landform === 'haor' });
+  if (!r?.found) return null;
+  return {
+    id: 'flood', severity: r.severity, daysAhead: r.daysAhead, date: r.first,
+    trigger: { peakQ: r.peak.q, peakDate: r.peak.d, peakMax: r.peak.qMax, p90: r.p90, ret2: r.ret2, days: r.days, haor: r.haor, small: !!riverCell.small },
+    rule: r.flood
+      ? { bn: 'নদীর প্রবাহ এই জায়গার দুই বছরে একবারের সর্বোচ্চ প্রবাহ ছাড়াতে পারে (GloFAS মডেল, পানির উচ্চতা নয়)', en: 'River flow may pass this place’s usual yearly peak, reached about every other year (GloFAS model; a flow, not a water level)' }
+      : { bn: 'নদীর প্রবাহ এখানকার ১০টি দিনের ১টির চেয়ে বেশি উঁচু হতে পারে (GloFAS মডেল, পানির উচ্চতা নয়)', en: 'River flow may rise above what this place sees on 9 days in 10 (GloFAS model; a flow, not a water level)' },
+    advice: [
+      { bn: 'সরকারি সতর্কতা দেখুন: পানি উন্নয়ন বোর্ডের বন্যা পূর্বাভাস ও সতর্কীকরণ কেন্দ্র (ffwc.gov.bd), বা ১০৯০ নম্বরে ফোন করুন', en: 'Check the official warning: BWDB Flood Forecasting and Warning Centre (ffwc.gov.bd), or call 1090' },
+      { bn: 'বীজ, সার আর কাটা ফসল উঁচু জায়গায় রাখুন; পাকা ধান থাকলে আগে কাটুন', en: 'Keep seed, fertiliser and harvested crop on high ground; cut ripe rice first' },
+    ],
+    ...(riverCell.small ? { note: { bn: 'ছোট নদী: ৫ কিমি মডেল একে কম নিখুঁত ধরে', en: 'A small river: the 5 km model resolves it less well' } } : {}),
+    source: 'GloFAS v4 via Open-Meteo; levels from this cell’s own history since 1997', tags: ['MODEL', 'RULE'],
+  };
+}
 
-export function fieldHazards({ crop, plantT = null, today, wx = null, fw = null, soil = null, field = null, usualT = null }) {
+const CHECKS = [['heat', heat], ['cold', cold], ['rain', rain], ['flood', flood], ['water', water], ['salinity', salinity], ['late', late]];
+
+export function fieldHazards({ crop, plantT = null, today, wx = null, fw = null, soil = null, field = null, usualT = null, river = null, riverCell = null }) {
   if (!crop || today == null) return null;
-  const ctx = { crop, plantT, today, wx, fw, soil, field, usualT };
+  const ctx = { crop, plantT, today, wx, fw, soil, field, usualT, river, riverCell };
   const hazards = [], clear = [];
   // A check without its input is not run, so it is neither found nor reported clear (no salinity test is not "not saline").
   const canCheck = {
     heat: !!wx?.days?.length && plantT != null, cold: !!wx?.days?.length, rain: !!wx?.days?.length,
+    flood: !!river?.days?.length && !!riverCell?.applies && !!riverCell.levels,
     water: fw?.mode === 'balance' && !!fw.now, salinity: soil?.ec_dsm != null, late: plantT != null && usualT != null,
   };
   for (const [id, check] of CHECKS) {

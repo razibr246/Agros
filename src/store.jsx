@@ -24,6 +24,9 @@ import { recommendRotation } from './engine/rotation.js';
 import { fetchLiveWeather, cropStage } from './engine/water.js';
 import { fieldWater } from './engine/fieldwater.js';
 import { awdAllowed, fieldHazards } from './engine/hazards.js';
+import { fetchRiverForecast } from './engine/riverFlood.js';
+// each upazila's GloFAS river cell and its flow levels (small); the daily history stays out of the bundle
+import glofasCells from './data/water/glofas_cells.json';
 import { findHotspots } from './engine/cluster.js';
 import { daysBetween, todayDhaka, bnDigits as bnDigitsOf } from './engine/dates.js';
 import { STORAGE_PREFIX } from './config/brand.js';
@@ -376,6 +379,16 @@ export function StoreProvider({ children }) {
     return () => { alive = false; };
   }, [farmer.lat, farmer.lon]);
 
+  // Live 30-day GloFAS river forecast at this upazila's river cell, only where the check applies (not tidal places).
+  const riverCell = glofasCells.upazilas[upazilaOfUnion(farmer.union).id] ?? null;
+  const [river, setRiver] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    setRiver(null);
+    if (riverCell?.applies) fetchRiverForecast(riverCell.cell[0], riverCell.cell[1]).then((r) => { if (alive) setRiver(r); });
+    return () => { alive = false; };
+  }, [riverCell]);
+
   // Today's work runs on the real date: days since this crop's planting day (negative before it goes in),
   // live weather at the field, and the FAO-56 water balance of this field's own soil.
   const today = todayDhaka();
@@ -388,7 +401,7 @@ export function StoreProvider({ children }) {
   const fw = useMemo(() => fieldWater({ crop: chosen.crop, plantT: chosen.t0, soil, area_dec: farmer.area_dec, wx: live, today, reset: s.irrigated[farmer.id] ?? null, fieldCheck: s.fieldCheck, keepFlooded: awd.ok ? null : awd.reason }),
     [chosen.crop, chosen.t0, soil, farmer.area_dec, live, today, s.irrigated, farmer.id, s.fieldCheck, awd]);
   // One hazard list for the active field (read by the farmer home in redesign step 4).
-  const hazards = useMemo(() => fieldHazards({ crop: chosen.crop, plantT: chosen.t0, today, wx: live, fw, soil, field: activeParcel }), [chosen.crop, chosen.t0, today, live, fw, soil, activeParcel]);
+  const hazards = useMemo(() => fieldHazards({ crop: chosen.crop, plantT: chosen.t0, today, wx: live, fw, soil, field: activeParcel, river, riverCell }), [chosen.crop, chosen.t0, today, live, fw, soil, activeParcel, river, riverCell]);
   const water = fw?.reasons ? { color: fw.color, reasons: fw.reasons, fw }
     : fw?.mode === 'before' ? { color: 'GREEN', fw, reasons: [{ bn: `${chosen.crop.name.bn} ${chosen.crop.action.bn} ${bnDigitsOf(-fw.dToday)} দিন পরে; এখন সেচের প্রশ্ন নেই`, en: `${chosen.crop.action.en} the ${chosen.crop.name.en.toLowerCase()} in ${-fw.dToday} days; no watering question yet` }] }
       : fw?.mode === 'after' ? { color: 'GREEN', fw, reasons: [{ bn: 'এই ফসলের মৌসুম শেষ', en: 'This crop’s season is over' }] }

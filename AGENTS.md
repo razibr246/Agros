@@ -104,7 +104,10 @@ added there.
   `db/postgis/parcels.sql`, but the app does not write to it yet.
 - A farmer's own soil test (`soilTests` in the store, `engine/soiltest.js`, entered on My field) is laid over the
   SoilGrids soil, so `soil.tested` is set and pH / organic matter / N are measured; code that says "estimate, not a
-  soil test" must check `soil.tested`. The spray check (`engine/spray.js`, `components/fields/SprayCheck.jsx`) reads
+  soil test" must check `soil.tested`. River flood (`engine/riverFlood.js`, in `hazards.js`): the live GloFAS forecast at each
+  upazila's saved river cell (`data/water/glofas_cells.json`, `npm run fetch:glofas`; Open-Meteo rate-limits by the
+  hour, so the daily run refetches only 120 days) against that cell's own history since 1997, never against danger
+  levels in metres; tidal places are not checked. The spray check (`engine/spray.js`, `components/fields/SprayCheck.jsx`) reads
   the live forecast; its limits are in `docs/THRESHOLDS.md`.
 - The two-week field plan on Today (`components/fields/ClimateSmartPlan.jsx`) reads the 16-day Open-Meteo forecast:
   `engine/irrigationPlan.js` picks watering days by stochastic dynamic programming on the FAO-56 balance
