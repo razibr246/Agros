@@ -1,0 +1,182 @@
+// The field in 3D (মাঠ ত্রিমাত্রিক): the pure part. A field's own boundary in metres, the planting layout for a row and
+// plant spacing (how many hills or plants fit, and a thinned set of positions to draw), and the field's year: which crop
+// is on the land on each day, from the season decision and the rotation plan, and how far it has grown.
+// Idea from SeedWise's planting planner and rotation studio (github.com/AdribMahmud101/seedwise, Apache-2.0), rebuilt
+// here on this app's own engines; no SeedWise code is used. Rendering lives in components/field3d/.
+
+import { polygonsOf, equalAreaPlane } from './landgeom.js';
+import { addDays, DAY } from './dates.js';
+
+export const MAX_DRAWN = 2600; // plants drawn at most; beyond this the drawing spaces them out and says so
+export const DEFAULT_BUND_M = 0.3; // assumption, editable on the page
+
+// ---- the field in metres ----
+const shoelace = (r) => r.reduce((a, [x, y], i) => { const [x2, y2] = r[(i + 1) % r.length]; return a + x * y2 - x2 * y; }, 0) / 2;
+
+/**
+ * The largest part of a boundary (GeoJSON, [lon, lat]) as a ring in metres on an equal-area plane, centred on its own
+ * centroid, counter-clockwise. Returns null without a usable boundary: the field is never drawn from its size alone.
+ */
+export function fieldInMetres(boundary) {
+  const polys = boundary ? polygonsOf(boundary).filter((p) => p[0]?.length >= 3) : [];
+  if (!polys.length) return null;
+  const all = polys.flatMap((p) => p[0]);
+  const lat0 = all.reduce((a, p) => a + p[1], 0) / all.length, lon0 = all.reduce((a, p) => a + p[0], 0) / all.length;
+  const P = equalAreaPlane(lat0, lon0);
+  const rings = polys.map((p) => p[0].map(([lon, lat]) => P([lat, lon])));
+  let ring = rings.reduce((best, r) => (Math.abs(shoelace(r)) > Math.abs(shoelace(best)) ? r : best));
+  if (ring.length > 3 && ring[0][0] === ring.at(-1)[0] && ring[0][1] === ring.at(-1)[1]) ring = ring.slice(0, -1);
+  if (shoelace(ring) < 0) ring = [...ring].reverse();
+  const A = shoelace(ring);
+  let cx = 0, cy = 0;
+  ring.forEach(([x, y], i) => { const [x2, y2] = ring[(i + 1) % ring.length]; const k = x * y2 - x2 * y; cx += (x + x2) * k; cy += (y + y2) * k; });
+  cx /= 6 * A; cy /= 6 * A;
+  ring = ring.map(([x, y]) => [x - cx, y - cy]);
+  const edges = ring.map((a, i) => { const b = ring[(i + 1) % ring.length]; return { a, b, len: Math.hypot(b[0] - a[0], b[1] - a[1]) }; });
+  const xs = ring.map((p) => p[0]), ys = ring.map((p) => p[1]);
+  const box = { minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) };
+  return { ring, areaM2: A, perimeterM: edges.reduce((a, e) => a + e.len, 0), edges, box, span: Math.max(box.maxX - box.minX, box.maxY - box.minY), parts: polys.length };
+}
+
+export function pointInRing(x, y, ring) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i], [xj, yj] = ring[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+function edgeDistance(x, y, ring) {
+  let d = Infinity;
+  for (let i = 0; i < ring.length; i++) {
+    const [ax, ay] = ring[i], [bx, by] = ring[(i + 1) % ring.length];
+    const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy;
+    const t = L2 ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L2)) : 0;
+    d = Math.min(d, Math.hypot(x - ax - t * dx, y - ay - t * dy));
+  }
+  return d;
+}
+
+// ---- planting ----
+// Crops the planner offers. Only rice has a sourced spacing (a cited BRRI passage); for the others the starting value
+// is an assumption the farmer sets to their own, and the page says so.
+export const PLANT_KINDS = {
+  rice: { bn: 'ধানের গোছা', en: 'Rice hills', rowCm: 25, plantCm: 15, cite: 'brri2022-t9-drought', unit: { bn: 'গোছা', en: 'hills' } },
+  wheat: { bn: 'গমের সারি', en: 'Wheat rows', rowCm: 20, plantCm: 5, cite: null, unit: { bn: 'গাছ', en: 'plants' } },
+  potato: { bn: 'আলুর সারি', en: 'Potato rows', rowCm: 60, plantCm: 25, cite: null, unit: { bn: 'গাছ', en: 'plants' } },
+  mustard: { bn: 'সরিষার সারি', en: 'Mustard rows', rowCm: 30, plantCm: 8, cite: null, unit: { bn: 'গাছ', en: 'plants' } },
+  pulse: { bn: 'ডালের সারি', en: 'Pulse rows', rowCm: 30, plantCm: 10, cite: null, unit: { bn: 'গাছ', en: 'plants' } },
+};
+
+/**
+ * How a crop sits in the field: rows `rowCm` apart, plants `plantCm` apart along a row, rows along the field's longest
+ * edge, nothing on the bund. `usablePct` takes off land not planted (paths, a pond corner). Counts are for the whole
+ * net area; `positions` is a thinned grid for drawing (every `stride`-th row and plant) so the picture stays light.
+ */
+export function plantingLayout(field, { rowCm, plantCm, bundM = DEFAULT_BUND_M, usablePct = 100, maxDrawn = MAX_DRAWN } = {}) {
+  if (!field || !(rowCm > 0) || !(plantCm > 0)) return null;
+  const row = rowCm / 100, plant = plantCm / 100;
+  const netM2 = Math.max(0, field.areaM2 - field.perimeterM * bundM + Math.PI * bundM * bundM) * Math.max(0, Math.min(100, usablePct)) / 100;
+  const count = Math.floor(netM2 / (row * plant));
+  const longest = field.edges.reduce((a, e) => (e.len > a.len ? e : a));
+  const ang = Math.atan2(longest.b[1] - longest.a[1], longest.b[0] - longest.a[0]);
+  const stride = Math.max(1, Math.ceil(Math.sqrt(count / maxDrawn)));
+  const c = Math.cos(ang), s = Math.sin(ang);
+  // Work in the field's own axes: u along the rows, v across them.
+  const local = field.ring.map(([x, y]) => [x * c + y * s, -x * s + y * c]);
+  const us = local.map((p) => p[0]), vs = local.map((p) => p[1]);
+  const du = plant * stride, dv = row * stride;
+  const positions = [];
+  const clear = bundM + Math.min(du, dv) * 0.35;
+  for (let v = Math.min(...vs) + dv / 2; v < Math.max(...vs); v += dv) {
+    for (let u = Math.min(...us) + du / 2; u < Math.max(...us); u += du) {
+      if (!pointInRing(u, v, local) || edgeDistance(u, v, local) < clear) continue;
+      positions.push([u * c - v * s, u * s + v * c]);
+      if (positions.length > maxDrawn * 1.6) break;
+    }
+  }
+  const rows = Math.max(0, Math.round((Math.max(...vs) - Math.min(...vs) - 2 * bundM) / row));
+  return { netM2, count, rows, stride, angle: ang, positions, drawnSpacing: { row: dv, plant: du } };
+}
+
+// ---- the field's year ----
+const RICE = new Set(['boro', 'aus', 'aman']);
+/** How a crop looks in the drawing: rice tufts, grain stalks, mustard, jute, or a leafy row crop. */
+export function plantLook(cropId) {
+  if (RICE.has(cropId)) return 'rice';
+  if (cropId === 'wheat') return 'grain';
+  if (cropId === 'mustard' || cropId === 'sesame') return 'flower';
+  if (cropId === 'jute') return 'tall';
+  return 'leafy';
+}
+
+/** Which planting layout a crop uses in the drawing (its spacing set in PLANT_KINDS). */
+export function kindOfCrop(cropId) {
+  if (RICE.has(cropId)) return 'rice';
+  if (cropId === 'wheat') return 'wheat';
+  if (cropId === 'potato' || cropId === 'tomato') return 'potato';
+  if (cropId === 'mustard' || cropId === 'sesame') return 'mustard';
+  return 'pulse';
+}
+
+const AMAN = { id: 'aman', name: { bn: 'আমন ধান', en: 'Aman rice' } };
+
+/**
+ * The bands of a year on this field: the crop chosen for this season (its sowing day to the end of its harvest window),
+ * the rotation's next crop, and T. Aman from the upazila's radar transplanting day, with empty land between.
+ * `harvestAfter` is the Aman cut window in days after transplanting (engine/outlook.js HARVEST_AFTER).
+ */
+export function yearBands({ chosen, rotation, harvestAfter = [95, 120] }) {
+  if (!chosen?.t0 || !chosen?.hw) return [];
+  const bands = [{ key: 'now', crop: chosen.crop, start: chosen.t0, end: chosen.hw.end, source: 'decision' }];
+  const best = rotation?.best;
+  if (best && best.sowT >= chosen.hw.end) bands.push({ key: 'next', crop: best.crop, start: best.sowT, end: best.endT, source: 'rotation' });
+  if (rotation?.amanT) {
+    const prev = bands.at(-1);
+    const start = Math.max(rotation.amanT, prev.end + DAY);
+    bands.push({ key: 'aman', crop: AMAN, start, end: addDays(start, Math.round((harvestAfter[0] + harvestAfter[1]) / 2)), source: rotation.amanMeasured ? 'radar' : 'calendar' });
+  }
+  return bands.filter((b) => b.end > b.start);
+}
+
+/** The year the timeline shows: twelve months from the first day of the month the season's crop is sown. */
+export function yearWindow(bands) {
+  if (!bands.length) return null;
+  const d = new Date(bands[0].start);
+  const from = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1);
+  const to = Date.UTC(d.getUTCFullYear() + 1, d.getUTCMonth(), 1);
+  const months = Array.from({ length: 12 }, (_, i) => Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + i, 1));
+  return { from, to, months };
+}
+
+const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+/**
+ * What the field looks like on day `t`: the crop on it (or bare land), how far through its season it is, and the
+ * drawing's dials: canopy height 0–1, ripeness 0–1, flowering 0–1, standing water (rice early on), and whether the land
+ * is being prepared (the two weeks before a crop goes in) or is stubble after a harvest.
+ */
+export function stageAt(bands, t) {
+  const band = bands.find((b) => t >= b.start && t <= b.end) ?? null;
+  if (!band) {
+    const nextBand = bands.find((b) => b.start > t);
+    const last = [...bands].reverse().find((b) => b.end < t);
+    return {
+      band: null, progress: 0, canopy: 0, ripe: 0, flower: 0, water: 0,
+      prep: nextBand ? smooth(nextBand.start - 14 * DAY, nextBand.start, t) : 0,
+      stubble: last && (!nextBand || t - last.end < 20 * DAY) ? 1 : 0,
+      look: null, nextBand,
+    };
+  }
+  const p = (t - band.start) / (band.end - band.start);
+  const look = plantLook(band.crop.id);
+  const canopy = 0.12 + 0.88 * smooth(0, 0.6, p);
+  const ripe = look === 'rice' || look === 'grain' ? smooth(0.68, 0.95, p) : look === 'leafy' ? 0.4 * smooth(0.8, 1, p) : smooth(0.8, 1, p);
+  const flower = look === 'flower' ? smooth(0.3, 0.45, p) * (1 - smooth(0.7, 0.85, p)) : 0;
+  const water = look === 'rice' ? 1 - smooth(0.7, 0.85, p) : 0; // rice stands in water until it is drained before harvest
+  return { band, progress: p, canopy, ripe, flower, water, prep: 0, stubble: 0, look, nextBand: null };
+}
+
+/** Day of the season for the label ("day 42 of 115"). */
+export const dayOfBand = (band, t) => Math.max(0, Math.round((t - band.start) / DAY)) + 1;
+export const bandDays = (band) => Math.round((band.end - band.start) / DAY);

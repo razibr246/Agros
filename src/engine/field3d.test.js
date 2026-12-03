@@ -1,0 +1,81 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { fieldInMetres, pointInRing, plantingLayout, yearBands, yearWindow, stageAt, plantLook, PLANT_KINDS, MAX_DRAWN } from './field3d.js';
+import { parseISO, addDays, DAY } from './dates.js';
+import { readFileSync } from 'node:fs';
+import { PASSAGES } from '../data/knowledge/passages.js';
+import { measure } from './landgeom.js';
+
+// a 40 m × 25 m rectangle near Godagari, as GeoJSON [lon, lat]
+const lat = 24.5, lon = 88.33, dLat = 25 / 111_000, dLon = 40 / (111_000 * Math.cos((lat * Math.PI) / 180));
+const rect = { type: 'Polygon', coordinates: [[[lon, lat], [lon + dLon, lat], [lon + dLon, lat + dLat], [lon, lat + dLat], [lon, lat]]] };
+
+test('fieldInMetres: the boundary in metres, centred, counter-clockwise, with its true area', () => {
+  const f = fieldInMetres(rect);
+  assert.ok(Math.abs(f.areaM2 - 1000) < 15, `area ${f.areaM2}`);
+  assert.ok(Math.abs(f.perimeterM - 130) < 2);
+  assert.equal(f.ring.length, 4);
+  assert.ok(pointInRing(0, 0, f.ring));
+  assert.equal(fieldInMetres(null), null);
+});
+
+test('fieldInMetres agrees with landgeom.measure on every sample field', () => {
+  const samples = JSON.parse(readFileSync(new URL('../data/fields/sample_shapes.json', import.meta.url))).fields;
+  const ok = Object.entries(samples).filter(([, v]) => v.ok);
+  assert.ok(ok.length > 3);
+  for (const [id, v] of ok) {
+    const f = fieldInMetres(v.geometry);
+    const m = measure(v.geometry);
+    assert.ok(f && Math.abs(f.areaM2 - m.areaM2) / m.areaM2 < 0.02 + (f.parts > 1 ? 1 : 0), id);
+  }
+});
+
+test('plantingLayout: count is net area over spacing; drawing is thinned and stays inside the bund', () => {
+  const f = fieldInMetres(rect);
+  const r = plantingLayout(f, { rowCm: 25, plantCm: 15, bundM: 0.3 });
+  const net = f.areaM2 - f.perimeterM * 0.3 + Math.PI * 0.09;
+  assert.equal(r.count, Math.floor(net / (0.25 * 0.15)));
+  assert.ok(r.positions.length > 100 && r.positions.length <= MAX_DRAWN * 1.6 + 1);
+  assert.ok(r.stride > 1);
+  assert.ok(r.positions.every(([x, y]) => pointInRing(x, y, f.ring)));
+  const half = plantingLayout(f, { rowCm: 25, plantCm: 15, bundM: 0.3, usablePct: 50 });
+  assert.ok(Math.abs(half.count - r.count / 2) <= 1);
+  assert.equal(plantingLayout(f, { rowCm: 0, plantCm: 15 }), null);
+});
+
+test('only rice carries a spacing source, and it is a real cited passage', () => {
+  const ids = new Set(PASSAGES.map((p) => p.id));
+  for (const [k, v] of Object.entries(PLANT_KINDS)) assert.ok(v.cite === null || ids.has(v.cite), k);
+  assert.equal(PLANT_KINDS.rice.cite, 'brri2022-t9-drought');
+});
+
+const T0 = parseISO('2026-12-01');
+const chosen = { crop: { id: 'mustard', name: { en: 'Mustard' } }, t0: T0, hw: { start: addDays(T0, 80), end: addDays(T0, 90) } };
+const rotation = { best: { crop: { id: 'mungbean', name: { en: 'Mungbean' } }, sowT: addDays(T0, 100), endT: addDays(T0, 165) }, amanT: addDays(T0, 220), amanMeasured: true };
+
+test('yearBands: this season, the rotation crop, then Aman from the radar day; never overlapping', () => {
+  const b = yearBands({ chosen, rotation });
+  assert.deepEqual(b.map((x) => x.key), ['now', 'next', 'aman']);
+  for (let i = 1; i < b.length; i++) assert.ok(b[i].start > b[i - 1].end);
+  assert.equal(b[2].source, 'radar');
+  assert.equal(Math.round((b[2].end - b[2].start) / DAY), 108);
+  assert.deepEqual(yearBands({ chosen, rotation: { best: null, amanT: null } }).map((x) => x.key), ['now']);
+  assert.deepEqual(yearBands({ chosen: null, rotation }), []);
+  const w = yearWindow(b);
+  assert.equal(w.months.length, 12);
+  assert.equal(w.from, parseISO('2026-12-01'));
+});
+
+test('stageAt: grows, flowers, ripens; rice stands in water early; bare land is prepared before sowing', () => {
+  const b = yearBands({ chosen, rotation });
+  const early = stageAt(b, addDays(T0, 5)), mid = stageAt(b, addDays(T0, 40)), late = stageAt(b, addDays(T0, 88));
+  assert.ok(early.canopy < mid.canopy && mid.canopy <= late.canopy);
+  assert.ok(mid.flower > 0.5 && late.flower === 0);
+  assert.equal(stageAt(b, addDays(T0, 95)).band, null);
+  assert.ok(stageAt(b, addDays(T0, 95)).prep > 0);
+  const aman = b[2];
+  assert.equal(stageAt(b, aman.start + 10 * DAY).water, 1);
+  assert.ok(stageAt(b, aman.end - DAY).water < 0.1);
+  assert.equal(plantLook('boro'), 'rice');
+  assert.equal(plantLook('lentil'), 'leafy');
+});

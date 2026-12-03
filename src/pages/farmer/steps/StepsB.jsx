@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react';
 import { clockText } from '../../../engine/forecast';
 // Season planner steps 5–7: the recommendation, the next crop, and the price-drop (glut) check.
 import { Info, Droplet, CheckCircle2, CalendarDays, Wheat, ShieldCheck, Coins, CloudSun, MapPin, Layers, FlaskConical, Pencil, Sprout } from 'lucide-react';
 import { useStore } from '../../../store';
+const Field3D = lazy(() => import('../Field3D'));
 import { StepHeader, Card, Tag, Tags, WhyButton, Note, ScoreRing, MiniBar, LABEL_STYLE, RISK_STYLE, climateTag, soilTag, climateSource, soilSource, Button, Segmented } from '../../../components/ui';
 import SupplyChart from '../../../components/charts/SupplyChart';
 import SeasonRibbon from '../../../components/charts/SeasonRibbon';
@@ -423,6 +424,7 @@ export function StepRotation() {
         </Card>
       )}
       <Note tone="gold" className="mt-4">{L(r.nextRabiCaution)}</Note>
+      <Suspense fallback={null}><div className="mt-5"><Field3D embed initialMode="year" /></div></Suspense>
     </div>
   );
 }

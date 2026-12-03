@@ -1,7 +1,8 @@
 // Season planner steps 1–4: field here; weather (StepClimate.jsx), soil (StepSoil.jsx) and what matters (StepPriorities.jsx) in their own files.
-import { useState } from 'react';
+import { useState, lazy, Suspense } from 'react';
 import { MapPinned, Pencil, CheckCircle2 } from 'lucide-react';
 import { useStore } from '../../../store';
+const Field3D = lazy(() => import('../Field3D'));
 import { StepHeader, Card, Button } from '../../../components/ui';
 import LandPicker from '../../../components/map/LandPicker';
 import Photo from '../../../components/Photo';
@@ -58,6 +59,7 @@ export function StepField() {
           </div>
         </Card>
       )}
+      {!editing && <Suspense fallback={null}><div className="mt-5"><Field3D embed initialMode="plan" /></div></Suspense>}
     </div>
   );
 }
