@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fieldInMetres, pointInRing, plantingLayout, yearBands, yearWindow, stageAt, plantLook, PLANT_KINDS, MAX_DRAWN } from './field3d.js';
+import { stageName, monthlyRainNormal, rainIntensity, STUBBLE_DAYS, fieldInMetres, pointInRing, plantingLayout, yearBands, yearWindow, stageAt, plantLook, PLANT_KINDS, MAX_DRAWN } from './field3d.js';
 import { parseISO, addDays, DAY } from './dates.js';
 import { readFileSync } from 'node:fs';
 import { PASSAGES } from '../data/knowledge/passages.js';
@@ -78,4 +78,30 @@ test('stageAt: grows, flowers, ripens; rice stands in water early; bare land is 
   assert.ok(stageAt(b, aman.end - DAY).water < 0.1);
   assert.equal(plantLook('boro'), 'rice');
   assert.equal(plantLook('lentil'), 'leafy');
+});
+
+test('stubble lasts about a month after a harvest, then the land is bare', () => {
+  const b = yearBands({ chosen, rotation: { best: null, amanT: null } });
+  assert.ok(stageAt(b, b[0].end + 5 * DAY).stubble > 0.9);
+  assert.equal(stageAt(b, b[0].end + (STUBBLE_DAYS + 5) * DAY).stubble, 0);
+  assert.equal(stageName(stageAt(b, b[0].end + 200 * DAY)).id, 'bare');
+});
+
+test('stageName follows the season: seedlings, growing, heading for grain, flowering otherwise, ripening, ready', () => {
+  const band = { start: 0, end: 100 * DAY, crop: { id: 'boro' } };
+  const at = (d) => stageName(stageAt([band], d * DAY)).id;
+  assert.deepEqual([5, 30, 60, 80, 97].map(at), ['seedling', 'growing', 'heading', 'ripening', 'harvest']);
+  const mb = { ...band, crop: { id: 'mustard' } };
+  assert.equal(stageName(stageAt([mb], 60 * DAY)).id, 'flowering');
+});
+
+test('monthlyRainNormal averages whole months over the record; rainIntensity scales it', () => {
+  const clim = { val: (v, t) => (v === 'prec' ? (new Date(t).getUTCMonth() === 6 ? 10 : 1) : null) };
+  const r = monthlyRainNormal(clim);
+  assert.equal(Math.round(r[6].mm), 310);
+  assert.equal(Math.round(r[0].mm), 31);
+  assert.equal(r[6].n, 25);
+  assert.equal(monthlyRainNormal(null), null);
+  assert.equal(rainIntensity(10), 0);
+  assert.equal(rainIntensity(400), 1);
 });

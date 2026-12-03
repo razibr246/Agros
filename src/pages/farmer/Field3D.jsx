@@ -11,8 +11,9 @@ import { useStore } from '../../store';
 import { Card, Note, PageHeader, Tags } from '../../components/ui';
 import CitedPassages from '../../components/farmer/CitedPassages';
 import { boundaryOf } from '../../engine/landgeom';
-import { fieldInMetres, plantingLayout, yearBands, yearWindow, stageAt, plantLook, kindOfCrop, dayOfBand, bandDays, PLANT_KINDS, DEFAULT_BUND_M } from '../../engine/field3d';
+import { stageName, monthlyRainNormal, rainIntensity, fieldInMetres, plantingLayout, yearBands, yearWindow, stageAt, plantLook, kindOfCrop, dayOfBand, bandDays, PLANT_KINDS, DEFAULT_BUND_M } from '../../engine/field3d';
 import { HARVEST_AFTER } from '../../engine/outlook';
+import '../../components/field3d/field3d.css';
 import { MONTHS_EN, MONTHS_BN, num, bnDigits, fmtDate, DAY } from '../../engine/dates';
 
 const BAND_COLOR = { now: '#3f8f2f', next: '#d29a2b', aman: '#2f7fa8' };
@@ -53,7 +54,14 @@ function Viewer({ field, soil, sceneRef, anchors, renderLabel, children }) {
       sc.onFrame((pts) => {
         for (const p of pts) {
           const el = labelEls.current[p.id];
-          if (el) { el.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -50%)`; el.style.opacity = p.hidden ? '0' : '1'; }
+          if (!el) continue;
+          const W = host.current?.clientWidth ?? 0, H = host.current?.clientHeight ?? 0;
+          const w = el.offsetWidth, h = el.offsetHeight, left = el.dataset.align === 'left';
+          // keep every label inside the frame and clear of the chips along the bottom
+          const x = left ? Math.max(8, Math.min(p.x + 14, W - w - 8)) : Math.max(8 + w / 2, Math.min(p.x, W - w / 2 - 8));
+          const y = Math.max(8 + h / 2 + (left ? 0 : 48), Math.min(p.y, H - h / 2 - 44));
+          el.style.transform = left ? `translate(${x}px, ${y}px) translate(0, -50%)` : `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+          el.style.opacity = p.hidden ? '0' : '1';
         }
       });
       window.dispatchEvent(new CustomEvent('field3d-ready'));
@@ -74,7 +82,7 @@ function Viewer({ field, soil, sceneRef, anchors, renderLabel, children }) {
       {failed && <div className="absolute inset-0 grid place-items-center p-6 text-center text-[14.5px] text-muted">{T('এই ফোন বা ব্রাউজারে ত্রিমাত্রিক ছবি চালু হয়নি (WebGL বন্ধ)।', 'This phone or browser could not start the 3D view (WebGL is off).')}</div>}
       <div className="pointer-events-none absolute inset-0">
         {anchors.map((a) => (
-          <div key={a.id} ref={(el) => { labelEls.current[a.id] = el; }} className="absolute left-0 top-0 opacity-0 transition-opacity duration-300">{renderLabel(a)}</div>
+          <div key={a.id} ref={(el) => { labelEls.current[a.id] = el; }} data-align={a.kind === 'layers' ? 'left' : 'center'} className="absolute left-0 top-0 opacity-0 transition-opacity duration-300">{renderLabel(a)}</div>
         ))}
       </div>
       <div className="absolute left-3 top-3 flex gap-1 rounded-2xl bg-white/85 p-1 shadow-sm ring-1 ring-black/5 backdrop-blur">
@@ -99,7 +107,8 @@ const Chip = ({ children, tone = 'dark' }) => (
 );
 
 export default function Field3D({ embed = false, initialMode = 'year' }) {
-  const { s, T, L, farmer, activeParcel, soil, chosen, rotation } = useStore();
+  const { s, T, L, farmer, activeParcel, soil, chosen, rotation, clim } = useStore();
+  const rainNormal = useMemo(() => monthlyRainNormal(clim), [clim]);
   const lang = s.lang;
   const boundary = useMemo(() => boundaryOf(activeParcel), [activeParcel]);
   const field = useMemo(() => fieldInMetres(boundary), [boundary]);
@@ -170,7 +179,9 @@ export default function Field3D({ embed = false, initialMode = 'year' }) {
     if (!sc) return;
     if (mode === 'plan') sc.setStage({ canopy: 0.82, ripe: 0, flower: drawLook === 'flower' ? 0.85 : 0, water: kind === 'rice' ? 0.7 : 0, prep: 0, stubble: 0, look: drawLook });
     else if (stage) sc.setStage(stage);
-  }, [mode, stage, drawLook, kind, ready]);
+    const month = new Date(mode === 'plan' ? Date.now() : t).getUTCMonth();
+    sc.setSeason?.(month, mode === 'plan' ? 0 : rainIntensity(rainNormal?.[month]?.mm));
+  }, [mode, stage, drawLook, kind, ready, t, rainNormal]);
 
   // Labels: the longest edges, the soil layers at the corner nearest the viewer, and spacing on a plant.
   const anchors = useMemo(() => {
@@ -178,7 +189,7 @@ export default function Field3D({ embed = false, initialMode = 'year' }) {
     const out = [...field.edges].map((e, i) => ({ ...e, i })).sort((a, b) => b.len - a.len).slice(0, 3)
       .map((e) => ({ id: `edge${e.i}`, kind: 'edge', x: (e.a[0] + e.b[0]) / 2, z: (e.a[1] + e.b[1]) / 2, y: 0.5, len: e.len }));
     const corner = field.ring.reduce((a, p) => (p[0] - p[1] > a[0] - a[1] ? p : a));
-    for (const layer of ['top', 'root', 'deep']) out.push({ id: `layer-${layer}`, kind: 'layer', layer, x: corner[0], z: corner[1] });
+    out.push({ id: 'layers', kind: 'layer', layer: 'root', x: corner[0], z: corner[1] });
     if (mode === 'plan' && planLayout?.positions.length) {
       const mid = planLayout.positions[Math.floor(planLayout.positions.length / 2)];
       out.push({ id: 'spacing', kind: 'spacing', x: mid[0], z: mid[1], y: 1.6 * plantScaleOf(planLayout) });
@@ -188,8 +199,15 @@ export default function Field3D({ embed = false, initialMode = 'year' }) {
   const renderLabel = (a) => {
     if (a.kind === 'edge') return <Chip tone="light">{num(a.len, lang, { dp: 1 })} {T('মি', 'm')}</Chip>;
     if (a.kind === 'spacing') return <Chip>↔ {num(rowCm, lang)} {T('সেমি', 'cm')} · ↕ {num(plantCm, lang)} {T('সেমি', 'cm')}</Chip>;
-    const txt = { top: [T('উপরের মাটি', 'Topsoil'), '0–15'], root: [T('শিকড়ের স্তর', 'Root zone'), '15–60'], deep: [T('গভীর মাটি', 'Deep soil'), '60–120'] }[a.layer];
-    return <span className="ml-[120px] inline-flex items-center gap-1.5" style={{ marginTop: { top: -30, root: 0, deep: 26 }[a.layer] }}><span className="h-px w-10 bg-ink/50" /><Chip tone={a.layer === 'deep' ? 'deep' : 'soil'}>{txt[0]} · {T(bnDigits(txt[1]), txt[1])} {T('সেমি', 'cm')}</Chip></span>;
+    const rows = [['top', T('উপরের মাটি', 'Topsoil'), '0–15', '#6b4428'], ['root', T('শিকড়ের স্তর', 'Root zone'), '15–60', '#8a5f3a'], ['deep', T('গভীর মাটি', 'Deep soil'), '60–120', '#3f5e8c']];
+    return (
+      <span className="flex items-center gap-1.5">
+        <span className="h-px w-6 bg-ink/50" />
+        <span className="flex flex-col gap-1 rounded-2xl bg-white/90 p-1.5 shadow-sm ring-1 ring-black/5 backdrop-blur">
+          {rows.map(([k, name, cm, c]) => <span key={k} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-[12px] font-bold text-white" style={{ background: c }}>{name} · {T(bnDigits(cm), cm)} {T('সেমি', 'cm')}</span>)}
+        </span>
+      </span>
+    );
   };
 
   if (!field) {
@@ -207,6 +225,10 @@ export default function Field3D({ embed = false, initialMode = 'year' }) {
   const sample = activeParcel?.boundary?.source === 'sample';
   const net = planLayout ? planLayout.netM2 : 0;
   const pct = win ? ((t - win.from) / (win.to - win.from)) * 100 : 0;
+  const stName = stageName(stage);
+  const monthNow = new Date(t).getUTCMonth();
+  const rainNow = rainNormal?.[monthNow]?.mm;
+  const maxRain = rainNormal ? Math.max(...rainNormal.map((r) => r?.mm ?? 0)) : 0;
   const nowLabel = stage?.band
     ? T(`${months[new Date(t).getUTCMonth()]} · ${stage.band.crop.name.bn} · ${bnDigits(bandDays(stage.band))} দিনের ${bnDigits(dayOfBand(stage.band, t))}তম দিন`, `${MONTHS_EN[new Date(t).getUTCMonth()]} · ${stage.band.crop.name.en} · day ${dayOfBand(stage.band, t)} of ${bandDays(stage.band)}`)
     : stage?.prep > 0.05 ? T(`${months[new Date(t).getUTCMonth()]} · জমি তৈরি`, `${MONTHS_EN[new Date(t).getUTCMonth()]} · preparing the land`)
@@ -233,6 +255,16 @@ export default function Field3D({ embed = false, initialMode = 'year' }) {
       <div className={embed ? 'grid gap-4' : 'grid gap-5 xl:grid-cols-[1.6fr_1fr]'}>
         <div className="space-y-3">
           <Viewer field={field} soil={soil} sceneRef={sceneRef} anchors={anchors} renderLabel={renderLabel}>
+            {mode === 'year' && stage && (
+              <div className="pointer-events-none absolute left-1/2 top-3 hidden -translate-x-1/2 sm:block">
+                <div key={`${stage.band?.key ?? 'none'}-${stName.id}`} className="f3d-chip flex items-center gap-2 rounded-2xl bg-primary-950/85 px-3.5 py-2 text-white shadow-lg backdrop-blur">
+                  <span className="h-2.5 w-2.5 rounded-full" style={{ background: stage.band ? BAND_COLOR[stage.band.key] : '#a08a63' }} />
+                  <span className="text-[13.5px] font-bold">{stage.band ? L(stage.band.crop.name) : T('জমি', 'Land')}</span>
+                  <span className="text-[13px] text-white/80">· {L(stName)}</span>
+                  {stage.band && <span className="rounded-full bg-white/15 px-2 py-0.5 text-[11.5px] font-bold tabular">{T(`দিন ${bnDigits(dayOfBand(stage.band, t))}/${bnDigits(bandDays(stage.band))}`, `day ${dayOfBand(stage.band, t)}/${bandDays(stage.band)}`)}</span>}
+                </div>
+              </div>
+            )}
             <div className="absolute bottom-3 left-3 flex max-w-[calc(100%-1.5rem)] flex-wrap gap-1.5 text-[11.5px]">
               {sample && <span className="rounded-full bg-amber-100 px-2 py-0.5 font-bold text-amber-900">{T('নমুনা সীমানা (ডেমো)', 'Sample boundary (demo)')}</span>}
               <span className="rounded-full bg-white/90 px-2 py-0.5 font-semibold text-muted ring-1 ring-line">{T(`গভীরতা ${bnDigits(Math.round(sceneRef.current?.exag ?? 6))} গুণ বড় করে আঁকা`, `Depth drawn ×${Math.round(sceneRef.current?.exag ?? 6)} for reading`)}</span>
@@ -257,10 +289,27 @@ export default function Field3D({ embed = false, initialMode = 'year' }) {
                   </div>
                   <input type="range" min={win.from} max={win.to - DAY} step={DAY} value={t} onChange={(e) => { setPlaying(false); setT(Number(e.target.value)); }}
                     aria-label={T('বছরের দিন', 'Day of the year')} className="mt-1 w-full accent-primary-800" />
-                  <div className="flex justify-between text-[11.5px] font-semibold text-muted">{win.months.map((m) => <span key={m}>{(lang === 'bn' ? MONTHS_BN : MONTHS_EN)[new Date(m).getUTCMonth()].slice(0, lang === 'bn' ? 3 : 3)}</span>)}</div>
+                  <div className="mt-1 grid grid-cols-12 gap-1">
+                    {win.months.map((m) => {
+                      const mi = new Date(m).getUTCMonth(), r = rainNormal?.[mi]?.mm, on = mi === monthNow;
+                      return (
+                        <button key={m} type="button" onClick={() => { setPlaying(false); setT(m + 14 * DAY); }} title={r != null ? T(`সাধারণ বৃষ্টি ${bnDigits(Math.round(r))} মিমি`, `Usual rain ${Math.round(r)} mm`) : undefined}
+                          className={`group flex flex-col items-center gap-0.5 rounded-lg py-1 transition ${on ? 'bg-primary-50' : 'hover:bg-primary-50/60'}`}>
+                          <span className="flex h-7 w-full items-end justify-center">
+                            {r != null && maxRain > 0 && <span className="w-2.5 rounded-t-sm bg-sky-400/80 transition-all group-hover:bg-sky-500" style={{ height: `${Math.max(2, (r / maxRain) * 28)}px` }} />}
+                          </span>
+                          <span className={`text-[11px] font-semibold ${on ? 'text-primary-800' : 'text-muted'}`}>{(lang === 'bn' ? MONTHS_BN : MONTHS_EN)[mi].slice(0, 3)}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
-              <p className="mt-2 text-[14.5px] font-bold" aria-live="polite">{nowLabel}</p>
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+                <p className="text-[14.5px] font-bold" aria-live="polite">{nowLabel}</p>
+                {rainNow != null && <span className="inline-flex items-center gap-1.5 text-[13px] text-muted">{T(`এ মাসে সাধারণত ${bnDigits(Math.round(rainNow))} মিমি বৃষ্টি`, `Usually ${Math.round(rainNow)} mm of rain this month`)}<Tags list={['MODEL']} /></span>}
+              </div>
+              <p className="mt-1 text-[12px] text-muted">{T('নীল দাগ: প্রতি মাসের সাধারণ বৃষ্টি, নাসা POWER ২০০১–২০২৫-এর গড়; মাঠে পড়া বৃষ্টিও সেই মাপে। এটি পূর্বাভাস নয়।', 'Blue bars: each month’s usual rain, the NASA POWER 2001–2025 average; the rain on the field follows it. Not a forecast.')}</p>
             </Card>
           )}
         </div>

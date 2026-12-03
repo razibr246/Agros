@@ -252,6 +252,49 @@ export function createFieldScene(host, { field, soil = {}, reduced = false, bund
   }
   function setStage(s) { stage = { ...stage, ...s }; applyStage(); }
 
+  // Rain: falling streaks over the field, as heavy as the month's usual rain (set by the page from NASA POWER normals).
+  const RAIN_N = reduced ? 0 : 1400;
+  const rainTop = span * 0.9;
+  const rainPos = new Float32Array(RAIN_N * 6);
+  const rainSeed = new Float32Array(RAIN_N * 3);
+  const bx = field.box;
+  for (let i = 0; i < RAIN_N; i++) {
+    rainSeed[i * 3] = bx.minX - span * 0.15 + Math.random() * (bx.maxX - bx.minX + span * 0.3);
+    rainSeed[i * 3 + 1] = -(bx.minY - span * 0.15 + Math.random() * (bx.maxY - bx.minY + span * 0.3));
+    rainSeed[i * 3 + 2] = Math.random();
+  }
+  const rainG = new THREE.BufferGeometry(); rainG.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
+  const rainM = new THREE.LineBasicMaterial({ color: 0xb9d4e6, transparent: true, opacity: 0, depthWrite: false });
+  const rain = new THREE.LineSegments(rainG, rainM); rain.frustumCulled = false; rain.visible = false; scene.add(rain); disposables.push(rainG, rainM);
+  let rainK = 0, rainShown = 0;
+  function stepRain(dt) {
+    rainShown += (rainK - rainShown) * Math.min(1, dt * 2);
+    rain.visible = rainShown > 0.02;
+    if (!rain.visible) return;
+    rainM.opacity = 0.55 * rainShown;
+    const n = Math.floor(RAIN_N * rainShown), fall = rainTop * 1.6;
+    for (let i = 0; i < RAIN_N; i++) {
+      const o = i * 6;
+      if (i >= n) { rainPos.fill(0, o, o + 6); continue; }
+      rainSeed[i * 3 + 2] = (rainSeed[i * 3 + 2] + dt * 1.6) % 1;
+      const y = rainTop - rainSeed[i * 3 + 2] * fall;
+      const x = rainSeed[i * 3], z = rainSeed[i * 3 + 1];
+      rainPos[o] = x; rainPos[o + 1] = y; rainPos[o + 2] = z;
+      rainPos[o + 3] = x - 0.15; rainPos[o + 4] = y - span * 0.03; rainPos[o + 5] = z;
+    }
+    rainG.attributes.position.needsUpdate = true;
+  }
+  // Season light: the sun lower and warmer in winter, higher and whiter in summer; greyer under monsoon cloud.
+  const baseSun = sun.position.clone();
+  function setSeason(month, rainK01 = 0) {
+    const summer = Math.cos(((month - 5.5) / 12) * Math.PI * 2) * 0.5 + 0.5; // 1 in June, 0 in December
+    sun.position.set(baseSun.x, baseSun.y * (0.7 + 0.5 * summer), baseSun.z);
+    sun.color.setHSL(0.1 - 0.03 * summer, 0.6 - 0.35 * rainK01, 0.86 + 0.06 * summer);
+    sun.intensity = 2.3 - 1.0 * rainK01;
+    scene.fog.color.setHSL(0.27, 0.12 - 0.06 * rainK01, 0.92 - 0.1 * rainK01);
+    rainK = rainK01;
+  }
+
   // Camera views.
   const target = new THREE.Vector3(0, blockBottom * 0.25, 0);
   const views = {
@@ -291,6 +334,7 @@ export function createFieldScene(host, { field, soil = {}, reduced = false, bund
   ro.observe(host);
   const ease = (t) => 1 - Math.pow(1 - t, 3);
   const t0 = performance.now();
+  let lastNow = 0;
   let introT0 = t0 + 500; // plants start rising as the block lands
   renderer.setAnimationLoop((now) => {
     if (!running || !visible || document.hidden) return;
@@ -306,6 +350,7 @@ export function createFieldScene(host, { field, soil = {}, reduced = false, bund
       }
       if (!reduced && view === '3d' && !controls.autoRotate && now - idleAt > 7000) controls.autoRotate = true;
       waterM.color.setHSL(0.56, 0.42, 0.6 + Math.sin(t * 1.4) * 0.02);
+      stepRain(Math.min(0.05, (now - (lastNow || now)) / 1000)); lastNow = now;
       controls.update();
       renderer.render(scene, camera);
       project();
@@ -318,6 +363,7 @@ export function createFieldScene(host, { field, soil = {}, reduced = false, bund
     setAnchors(list) { anchors = list.map((a) => ({ ...a, p: anchorOf(a) })); },
     onFrame(cb) { frameCb = cb; },
     exag: EXAG,
+    setSeason,
     destroy() {
       running = false;
       renderer.setAnimationLoop(null);

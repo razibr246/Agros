@@ -1,0 +1,7 @@
+/* Field in 3D: the status chip slides in fresh whenever the crop or its stage changes. */
+.f3d-chip { animation: f3d-chip-in 520ms cubic-bezier(.22, 1, .36, 1) backwards; }
+@keyframes f3d-chip-in {
+  from { opacity: 0; transform: translateY(-8px) scale(.96); filter: blur(3px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@media (prefers-reduced-motion: reduce) { .f3d-chip { animation: none; } }

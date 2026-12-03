@@ -149,6 +149,8 @@ export function yearWindow(bands) {
   return { from, to, months };
 }
 
+export const STUBBLE_DAYS = 30; // stubble stays about a month after a harvest, then the land is bare (drawing only)
+
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 /**
@@ -164,7 +166,7 @@ export function stageAt(bands, t) {
     return {
       band: null, progress: 0, canopy: 0, ripe: 0, flower: 0, water: 0,
       prep: nextBand ? smooth(nextBand.start - 14 * DAY, nextBand.start, t) : 0,
-      stubble: last && (!nextBand || t - last.end < 20 * DAY) ? 1 : 0,
+      stubble: last && t - last.end < STUBBLE_DAYS * DAY ? 1 - smooth(STUBBLE_DAYS * 0.6 * DAY, STUBBLE_DAYS * DAY, t - last.end) : 0,
       look: null, nextBand,
     };
   }
@@ -180,3 +182,46 @@ export function stageAt(bands, t) {
 /** Day of the season for the label ("day 42 of 115"). */
 export const dayOfBand = (band, t) => Math.max(0, Math.round((t - band.start) / DAY)) + 1;
 export const bandDays = (band) => Math.round((band.end - band.start) / DAY);
+
+/**
+ * A rough name for where the crop is in its season, from how far through it is (a drawing aid, not a growth-stage
+ * measurement): seedling, growing, flowering (or heading), ripening, ready to cut.
+ */
+export function stageName(stage) {
+  if (!stage?.band) return stage?.prep > 0.05 ? { id: 'prep', bn: 'জমি তৈরি', en: 'Preparing the land' }
+    : stage?.stubble > 0.05 ? { id: 'stubble', bn: 'ফসল কাটার পর', en: 'After the harvest' } : { id: 'bare', bn: 'জমি খালি', en: 'Land empty' };
+  const p = stage.progress;
+  const grain = stage.look === 'rice' || stage.look === 'grain';
+  if (p < 0.15) return { id: 'seedling', bn: 'চারা', en: 'Seedlings' };
+  if (p < 0.45) return { id: 'growing', bn: 'বাড়ছে', en: 'Growing' };
+  if (p < 0.7) return grain ? { id: 'heading', bn: 'শীষ বের হচ্ছে', en: 'Heading' } : { id: 'flowering', bn: 'ফুল আসছে', en: 'Flowering' };
+  if (p < 0.92) return { id: 'ripening', bn: 'পাকছে', en: 'Ripening' };
+  return { id: 'harvest', bn: 'কাটার সময়', en: 'Ready to cut' };
+}
+
+/**
+ * This place's usual rain for each calendar month (mm), the average over the seasons of the NASA POWER record
+ * (`clim.val('prec', t)`, mm/day). A month counts in a year only when every day has a value. Null without a record.
+ */
+export function monthlyRainNormal(clim, { firstYear = 2001, lastYear = 2025 } = {}) {
+  if (!clim?.val) return null;
+  const out = [];
+  for (let m = 0; m < 12; m++) {
+    const sums = [];
+    for (let y = firstYear; y <= lastYear; y++) {
+      const days = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+      let sum = 0, ok = true;
+      for (let d = 1; d <= days; d++) {
+        const v = clim.val('prec', Date.UTC(y, m, d));
+        if (v === null || v === undefined) { ok = false; break; }
+        sum += v;
+      }
+      if (ok) sums.push(sum);
+    }
+    out.push(sums.length >= 5 ? { mm: sums.reduce((a, b) => a + b, 0) / sums.length, n: sums.length } : null);
+  }
+  return out.some(Boolean) ? out : null;
+}
+
+/** How hard the drawing rains for a month's usual rain: none under 30 mm, full by 350 mm (a drawing scale). */
+export const rainIntensity = (mm) => (mm == null ? 0 : smooth(30, 350, mm));
