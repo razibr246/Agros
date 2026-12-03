@@ -27,6 +27,7 @@
     "evidence": "node scripts/build/evidence.mjs",
     "check:mobile": "node scripts/check/mobile_offline.mjs",
     "check:deploy": "node scripts/check/deploy_health.mjs",
+    "brand:mark": "node scripts/build/brand/write_mark.mjs",
     "fetch:power": "node scripts/fetch/power.mjs",
     "fetch:sedac": "node scripts/fetch/sedac.mjs",
     "fetch:terrain": "node scripts/fetch/srtm.mjs",

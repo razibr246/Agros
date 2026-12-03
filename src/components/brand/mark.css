@@ -1,0 +1,40 @@
+/* Motion for the Agros mark (src/components/brand/mark.js). Intro: the sun rises, the paddy grows from the field, the
+   ears fill with grain, the two doyel fly in. Hover: the ears nod and the birds beat their wings once. */
+.agros-logo * { transform-box: view-box; }
+.agros-logo .lg-sun { transform-origin: 25.6px 27.6px; transition: transform .45s cubic-bezier(.34,1.4,.64,1), filter .35s ease; }
+.agros-logo .lg-stalk { transform-origin: 34px 54px; }
+.agros-logo .lg-stalk--1 .lg-ear { transform-origin: 30.6px 31px; }
+.agros-logo .lg-stalk--2 .lg-ear { transform-origin: 39.6px 27.6px; }
+.agros-logo .lg-stalk--3 .lg-ear { transform-origin: 46.4px 37.4px; }
+.agros-logo .lg-bird-in { transform-box: fill-box; transform-origin: 50% 50%; }
+.agros-logo .lg-wing { transform-box: fill-box; transform-origin: 100% 100%; }
+
+.agros-logo--intro .lg-sun { animation: lg-rise .9s cubic-bezier(.22,1,.36,1) both; }
+.agros-logo--intro .lg-field { animation: lg-fade .5s ease-out both; }
+.agros-logo--intro .lg-leaves { animation: lg-fade .5s ease-out .2s both; }
+.agros-logo--intro .lg-stalk { animation: lg-grow .7s cubic-bezier(.22,1,.36,1) both; }
+.agros-logo--intro .lg-stalk--1 { animation-delay: .22s; }
+.agros-logo--intro .lg-stalk--2 { animation-delay: .3s; }
+.agros-logo--intro .lg-stalk--3 { animation-delay: .38s; }
+.agros-logo--intro .lg-bird-in { animation: lg-fly-in .8s cubic-bezier(.22,1,.36,1) .62s both; }
+.agros-logo--intro .lg-bird--2 .lg-bird-in { animation-delay: .76s; }
+
+.group:hover .agros-logo .lg-sun, .agros-logo:hover .lg-sun { transform: translateY(-1px) scale(1.03); filter: brightness(1.08); }
+.group:hover .agros-logo .lg-ear, .agros-logo:hover .lg-ear { animation: lg-nod 1.1s ease-in-out; }
+.group:hover .agros-logo .lg-wing, .agros-logo:hover .lg-wing { animation: lg-flap .5s ease-in-out 2; }
+
+/* The wordmark's last letter in harvest colours: ripe paddy gold into the flag's red. */
+.agros-word-accent { background: linear-gradient(110deg, #b87a00 0%, #d89412 38%, #f42a41 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.agros-word-accent--dark { background: linear-gradient(110deg, #ffe38f 0%, #f6c445 45%, #ff5b68 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+@keyframes lg-rise { from { opacity: .15; transform: translateY(10px) scale(.86); } to { opacity: 1; transform: none; } }
+@keyframes lg-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lg-grow { from { opacity: 0; transform: scaleY(.15); } to { opacity: 1; transform: none; } }
+@keyframes lg-fly-in { from { opacity: 0; transform: translate(-9px, 5px) scale(.7); } to { opacity: 1; transform: none; } }
+@keyframes lg-nod { 0%, 100% { transform: none; } 40% { transform: rotate(5deg); } 70% { transform: rotate(-2deg); } }
+@keyframes lg-flap { 0%, 100% { transform: none; } 50% { transform: scaleY(.45); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .agros-logo *, .group:hover .agros-logo * { animation: none !important; transition: none !important; }
+  .group:hover .agros-logo .lg-sun, .agros-logo:hover .lg-sun { transform: none; }
+}
