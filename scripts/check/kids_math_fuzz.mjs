@@ -33,7 +33,7 @@ import {
   KIDS_NDVI_BANDS,
   KIDS_WEATHER_RULES,
   DIFFICULTY_TIERS,
-} from '../src/engine/kidsMath.js';
+} from '../../src/engine/kidsMath.js';
 
 const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
 function toBnNum(num) {

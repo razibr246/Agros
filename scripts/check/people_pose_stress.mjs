@@ -1,3 +1,7 @@
+// Stress test for the Harvest Horizon farmers (src/game/three/people.js, realPeople.js): extreme joint poses must keep
+// every bone at a finite position. Run: node scripts/check/people_pose_stress.mjs (not part of npm test).
+// Known: on 4 Dec 2026 it stops at a NaN bone position in a later stress test; worth a look in people.js.
+
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
@@ -6,7 +10,7 @@ globalThis.self = globalThis;
 globalThis.ProgressEvent ??= class ProgressEvent extends Event { constructor(type, dict) { super(type); Object.assign(this, dict); } };
 THREE.DefaultLoadingManager.setURLModifier((url) => url.startsWith('http') ? url : 'http://localhost' + url);
 
-const manifestPath = new URL('../public/models/folk/manifest.json', import.meta.url);
+const manifestPath = new URL('../../public/models/folk/manifest.json', import.meta.url);
 const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
 
 const origFetch = globalThis.fetch;
@@ -17,17 +21,17 @@ globalThis.fetch = async (url) => {
   }
   const match = u.match(/\/([a-z0-9_]+)\.glb$/i);
   if (match) {
-    const glbPath = new URL(`../public/models/folk/${match[1]}.glb`, import.meta.url);
+    const glbPath = new URL(`../../public/models/folk/${match[1]}.glb`, import.meta.url);
     const fileBuf = readFileSync(glbPath);
     return new Response(fileBuf, { status: 200, headers: { 'content-type': 'model/gltf-binary' } });
   }
   return new Response('Not found', { status: 404 });
 };
 
-import { REGIONS, FARMER_IDS } from '../src/game/regions.js';
-import { buildFarmer, animate } from '../src/game/three/people.js';
-import { attachReal } from '../src/game/three/realPeople.js';
-import { STYLE } from '../src/game/proportions.js';
+import { REGIONS, FARMER_IDS } from '../../src/game/regions.js';
+import { buildFarmer, animate } from '../../src/game/three/people.js';
+import { attachReal } from '../../src/game/three/realPeople.js';
+import { STYLE } from '../../src/game/proportions.js';
 
 console.log('=== RUNNING EMPIRICAL ADVERSARIAL STRESS TEST HARNESS (M3) ===');
 console.log(`Targeting ${FARMER_IDS.length} authentic regional farmer characters.`);

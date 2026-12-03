@@ -20,6 +20,11 @@ upload those three files.
 from `.env.local`); `-- --tests` records `npm test`. `npm run check:mobile` (`check/mobile_offline.mjs`) opens the
 build at 390×844 in headless Chromium and reloads pages offline; it needs `npm i --no-save playwright`.
 
+Other checks in `check/`, run by hand (not part of `npm test`): `kids_math_fuzz.mjs` fuzzes the children's maths
+challenges (`src/engine/kidsMath.js`); `people_pose_stress.mjs` poses every game farmer to its joint limits (on 4 Dec
+2026 it fails on a NaN bone position); `game_preview.html` and `folk_glb_render.html` render the 3D people and open
+under `npm run dev` at `/scripts/check/<file>`.
+
 ## Keeping the data current
 
 `bash scripts/refresh-data.sh` re-fetches every dataset whose source keeps publishing (NASA POWER climate and soil
