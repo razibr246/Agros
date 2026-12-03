@@ -77,7 +77,8 @@ test('stageAt: grows, flowers, ripens; rice stands in water early; bare land is 
   assert.equal(stageAt(b, aman.start + 10 * DAY).water, 1);
   assert.ok(stageAt(b, aman.end - DAY).water < 0.1);
   assert.equal(plantLook('boro'), 'rice');
-  assert.equal(plantLook('lentil'), 'leafy');
+  assert.equal(plantLook('lentil'), 'pulse');
+  assert.equal(plantLook('tomato'), 'tomato');
 });
 
 test('stubble lasts about a month after a harvest, then the land is bare', () => {
@@ -90,7 +91,7 @@ test('stubble lasts about a month after a harvest, then the land is bare', () =>
 test('stageName follows the season: seedlings, growing, heading for grain, flowering otherwise, ripening, ready', () => {
   const band = { start: 0, end: 100 * DAY, crop: { id: 'boro' } };
   const at = (d) => stageName(stageAt([band], d * DAY)).id;
-  assert.deepEqual([5, 30, 60, 80, 97].map(at), ['seedling', 'growing', 'heading', 'ripening', 'harvest']);
+  assert.deepEqual([5, 30, 60, 80, 93, 97, 99.5].map(at), ['seedling', 'growing', 'heading', 'ripening', 'harvest', 'harvesting', 'harvested']);
   const mb = { ...band, crop: { id: 'mustard' } };
   assert.equal(stageName(stageAt([mb], 60 * DAY)).id, 'flowering');
 });
@@ -130,4 +131,31 @@ test('grain crops show their ears from heading on', async () => {
   const band = { start: 0, end: 100 * 864e5, crop: { id: 'boro' } };
   assert.equal(stageAt([band], 20 * 864e5).head, 0);
   assert.ok(stageAt([band], 80 * 864e5).head > 0.99);
+});
+
+test('harvest: the cut sweeps the field in the last days, row by row, and leaves sheaves or lifted land', async () => {
+  const { stageAt, stageName, cutOrder, CUT_FROM, CUT_TO } = await import('./field3d.js');
+  const band = { start: 0, end: 100 * 864e5, crop: { id: 'boro' } };
+  assert.equal(stageAt([band], 90 * 864e5).cut, 0);
+  assert.ok(Math.abs(stageAt([band], ((CUT_FROM + CUT_TO) / 2) * 100 * 864e5).cut - 0.5) < 1e-9);
+  assert.equal(stageAt([band], 99.9 * 864e5).cut, 1);
+  assert.equal(stageName(stageAt([band], 99.9 * 864e5)).en, 'Cut and tied in sheaves');
+  assert.equal(stageName(stageAt([{ ...band, crop: { id: 'lentil' } }], 97 * 864e5)).en, 'Harvesting');
+  // a 4 x 4 grid: every order in [0, 1), the first plant cut sits in a corner, each swath finishes before the next
+  const pos = []; for (let v = 0; v < 4; v++) for (let u = 0; u < 4; u++) pos.push([u, v]);
+  const o = cutOrder(pos, 0);
+  assert.equal(o.length, 16);
+  assert.ok([...o].every((x) => x >= 0 && x < 1.0001));
+  assert.equal([...o].indexOf(Math.min(...o)), 0);
+  assert.equal(cutOrder([], 0).length, 0);
+});
+
+test('what-if year: another ranked crop on its own dates, then Aman; no rotation crop borrowed', async () => {
+  const { whatIfBands, stageAt } = await import('./field3d.js');
+  const option = { crop: { id: 'wheat', name: { bn: 'গম', en: 'Wheat' } }, t0: Date.UTC(2026, 10, 20), hw: { start: Date.UTC(2027, 2, 5), end: Date.UTC(2027, 2, 20) } };
+  const b = whatIfBands({ option, rotation: { best: { crop: { id: 'mungbean' }, sowT: Date.UTC(2027, 2, 25), endT: Date.UTC(2027, 5, 1) }, amanT: Date.UTC(2027, 6, 20), amanMeasured: true } });
+  assert.deepEqual(b.map((x) => x.key), ['now', 'aman']);
+  assert.equal(b[0].source, 'whatif');
+  assert.equal(b[1].source, 'radar');
+  assert.equal(stageAt(b, Date.UTC(2027, 0, 10)).look, 'grain');
 });

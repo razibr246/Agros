@@ -6,12 +6,12 @@
 // components/field3d/fieldScene.js. Depth is drawn larger than life and says so; plants are thinned for drawing and say so.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Box, Map as MapIcon, Plus, Minus, RotateCcw, Play, Pause, Sparkles, Sprout, CalendarRange, Ruler, Layers, Eye, Sun, Moon, Sunrise, Sunset } from 'lucide-react';
+import { Box, Map as MapIcon, Plus, Minus, RotateCcw, Play, Pause, Sparkles, Sprout, CalendarRange, Ruler, Layers, Eye, Sun, Moon, Sunrise, Sunset, Wheat } from 'lucide-react';
 import { useStore } from '../../store';
 import { Card, Note, PageHeader, Tags } from '../../components/ui';
 import CitedPassages from '../../components/farmer/CitedPassages';
 import { boundaryOf } from '../../engine/landgeom';
-import { stageName, monthlyRainNormal, rainIntensity, fieldInMetres, plantingLayout, yearBands, yearWindow, stageAt, plantLook, kindOfCrop, dayOfBand, bandDays, PLANT_KINDS, DEFAULT_BUND_M, sunPosition, atBdHour, sunDay, directionName, shadowRatio } from '../../engine/field3d';
+import { stageName, monthlyRainNormal, rainIntensity, fieldInMetres, plantingLayout, yearBands, whatIfBands, CUT_FROM, CUT_TO, yearWindow, stageAt, plantLook, kindOfCrop, dayOfBand, bandDays, PLANT_KINDS, DEFAULT_BUND_M, sunPosition, atBdHour, sunDay, directionName, shadowRatio } from '../../engine/field3d';
 import { HARVEST_AFTER } from '../../engine/outlook';
 import '../../components/field3d/field3d.css';
 import { MONTHS_EN, MONTHS_BN, num, bnDigits, fmtDate, DAY } from '../../engine/dates';
@@ -22,9 +22,10 @@ const SOURCE = {
   rotation: { tag: 'RULE', bn: 'পরের ফসল (ঘূর্ণন)', en: 'Next crop (rotation)' },
   radar: { tag: 'SAT', bn: 'আমন: রাডারে দেখা রোপণের দিন', en: 'Aman: transplanting day seen by radar' },
   calendar: { tag: 'RULE', bn: 'আমন: সাধারণ ক্যালেন্ডার', en: 'Aman: usual calendar' },
+  whatif: { tag: 'RULE', bn: 'যদি এটা লাগাতেন (শুধু দেখা; আপনার পরিকল্পনা বদলায়নি)', en: 'What if you sowed this (a preview; your plan is unchanged)' },
 };
 const KIND_ORDER = ['rice', 'wheat', 'potato', 'mustard', 'pulse'];
-const LOOK_OF_KIND = { rice: 'rice', wheat: 'grain', potato: 'leafy', mustard: 'flower', pulse: 'leafy' };
+const LOOK_OF_KIND = { rice: 'rice', wheat: 'grain', potato: 'leafy', mustard: 'flower', pulse: 'pulse' };
 const plantScaleOf = (layout) => Math.max(1.5, Math.min(10, layout.stride * 0.9));
 
 function useReduced() {
@@ -108,7 +109,7 @@ const Chip = ({ children, tone = 'dark' }) => (
 );
 
 export default function Field3D({ embed = false, initialMode = 'year' }) {
-  const { s, T, L, farmer, activeParcel, soil, chosen, rotation, clim } = useStore();
+  const { s, T, L, farmer, activeParcel, soil, chosen, rotation, clim, decision } = useStore();
   const rainNormal = useMemo(() => monthlyRainNormal(clim), [clim]);
   const lang = s.lang;
   const boundary = useMemo(() => boundaryOf(activeParcel), [activeParcel]);
@@ -117,7 +118,11 @@ export default function Field3D({ embed = false, initialMode = 'year' }) {
   const [mode, setMode] = useState(initialMode);
 
   // ---- year ----
-  const bands = useMemo(() => yearBands({ chosen, rotation, harvestAfter: HARVEST_AFTER }), [chosen, rotation]);
+  // Other crops the season decision ranked can be previewed on the same field ("what if"); the farmer's plan stays.
+  const others = useMemo(() => (decision?.options ?? []).filter((o) => o.crop.id !== chosen?.crop?.id && o.t0 && o.hw), [decision, chosen]);
+  const [peek, setPeek] = useState(null);
+  const peekOption = others.find((o) => o.crop.id === peek) ?? null;
+  const bands = useMemo(() => (peekOption ? whatIfBands({ option: peekOption, rotation, harvestAfter: HARVEST_AFTER }) : yearBands({ chosen, rotation, harvestAfter: HARVEST_AFTER })), [peekOption, chosen, rotation]);
   const win = useMemo(() => yearWindow(bands), [bands]);
   const openDay = useMemo(() => {
     if (!bands.length) return 0;
@@ -135,13 +140,18 @@ export default function Field3D({ embed = false, initialMode = 'year' }) {
       const dt = now - last;
       if (dt > 60) {
         last = now;
-        setT((x) => { const n = x + (dt / 1000) * 16 * DAY; if (n >= win.to) { setPlaying(false); return win.to - DAY; } return n; });
+        setT((x) => {
+          // The year runs at 16 days a second, but slows right down while a crop is being cut so the harvest can be seen.
+          const st = stageAt(bands, x), cutting = st.band && st.progress >= CUT_FROM - 0.01 && st.progress <= CUT_TO + 0.005;
+          const n = x + (Math.min(dt, 120) / 1000) * (cutting ? 1.2 : 16) * DAY; // a slow frame must not skip the harvest
+          if (n >= win.to) { setPlaying(false); return win.to - DAY; } return n;
+        });
       }
       raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [playing, win]);
+  }, [playing, win, bands]);
   const stage = useMemo(() => (bands.length ? stageAt(bands, t) : null), [bands, t]);
 
   // ---- planner ----
@@ -173,7 +183,7 @@ export default function Field3D({ embed = false, initialMode = 'year' }) {
     const sc = sceneRef.current;
     if (!sc) return;
     if (!drawLayout || !drawLook) sc.setPlants([], null);
-    else sc.setPlants(drawLayout.positions, drawLook, plantScaleOf(drawLayout));
+    else sc.setPlants(drawLayout.positions, drawLook, plantScaleOf(drawLayout), drawLayout.angle);
   }, [drawLayout, drawLook, ready]);
   useEffect(() => {
     const sc = sceneRef.current;
@@ -253,6 +263,14 @@ export default function Field3D({ embed = false, initialMode = 'year' }) {
     : stage?.prep > 0.05 ? T(`${months[new Date(t).getUTCMonth()]} · জমি তৈরি`, `${MONTHS_EN[new Date(t).getUTCMonth()]} · preparing the land`)
       : T(`${months[new Date(t).getUTCMonth()]} · জমি খালি`, `${MONTHS_EN[new Date(t).getUTCMonth()]} · land empty`);
 
+  // "Watch the harvest": the current (or next) crop, a few days before cutting starts, then play.
+  const harvestBand = stage?.band ?? stage?.nextBand ?? bands[0];
+  const watchHarvest = () => {
+    if (!harvestBand) return;
+    setT(harvestBand.start + (harvestBand.end - harvestBand.start) * (CUT_FROM - 0.015));
+    setPlaying(true);
+  };
+
   return (
     <div className="space-y-5">
       {!embed && <PageHeader eyebrow={T('আপনার জমি', 'Your field')} title={T('মাঠ ত্রিমাত্রিক', 'Field in 3D')}
@@ -301,6 +319,9 @@ export default function Field3D({ embed = false, initialMode = 'year' }) {
                   className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-primary-800 text-white shadow-sm transition hover:bg-primary-900" aria-label={playing ? T('থামান', 'Pause') : T('চালান', 'Play the year')}>
                   {playing ? <Pause size={18} /> : <Play size={18} />}
                 </button>
+                <button type="button" onClick={watchHarvest} className="hidden h-11 shrink-0 items-center gap-1.5 rounded-2xl bg-amber-100 px-3 text-[13.5px] font-bold text-amber-900 ring-1 ring-amber-300 transition hover:bg-amber-200 sm:inline-flex">
+                  <Wheat size={16} aria-hidden />{T('ফসল কাটা দেখুন', 'Watch the harvest')}
+                </button>
                 <div className="min-w-0 flex-1">
                   <div className="relative h-3 overflow-hidden rounded-full bg-[#eef2ea]">
                     {bands.map((b) => {
@@ -341,6 +362,24 @@ export default function Field3D({ embed = false, initialMode = 'year' }) {
             <>
               <Card className="p-5">
                 <h2 className="flex items-center gap-2 text-[17px] font-bold"><Sprout size={18} className="text-primary-700" aria-hidden />{T('এই জমির বছর', 'This field’s year')}</h2>
+                {others.length > 0 && (
+                  <div className="mt-3">
+                    <p className="text-[13px] font-semibold text-muted">{T('অন্য ফসলে জমিটা কেমন দেখাত:', 'See the year with another crop:')}</p>
+                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      {[null, ...others.map((o) => o.crop.id)].map((id) => {
+                        const crop = id ? others.find((o) => o.crop.id === id).crop : chosen?.crop;
+                        const on = peek === id;
+                        return (
+                          <button key={id ?? 'mine'} type="button" aria-pressed={on} onClick={() => { setPeek(id); setPlaying(false); }}
+                            className={`min-h-9 rounded-full px-3 text-[13px] font-bold ring-1 transition ${on ? 'bg-primary-800 text-white ring-primary-800' : 'bg-white text-ink ring-line hover:bg-primary-50'}`}>
+                            {id ? L(crop.name) : T(`আমার: ${crop?.name?.bn ?? ''}`, `Mine: ${crop?.name?.en ?? ''}`)}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {peekOption && <Note tone="gold">{T('শুধু দেখার জন্য: এই ফসলের নিজের বোনার দিন আর কাটার সময় দিয়ে আঁকা। আপনার পরিকল্পনা বদলায়নি; বদলাতে চাইলে মৌসুমের সিদ্ধান্তে যান।', 'A preview only: drawn with this crop’s own sowing day and harvest window. Your plan has not changed; to change it, use the season decision.')}</Note>}
+                  </div>
+                )}
                 <ol className="mt-3 space-y-2.5">
                   {bands.map((b) => (
                     <li key={b.key}>
@@ -352,7 +391,7 @@ export default function Field3D({ embed = false, initialMode = 'year' }) {
                     </li>
                   ))}
                 </ol>
-                {!rotation?.best && <p className="mt-2 text-[13px] text-muted">{T('এই মৌসুমের পরে আমনের আগে কোনো ফসল সময়ে ধরে না।', 'No crop fits between this season and Aman.')}</p>}
+                {!peekOption && !rotation?.best && <p className="mt-2 text-[13px] text-muted">{T('এই মৌসুমের পরে আমনের আগে কোনো ফসল সময়ে ধরে না।', 'No crop fits between this season and Aman.')}</p>}
                 <p className="mt-3 text-[12.5px] text-muted">{T('আমন কাটা ধরা হয়েছে রোপণের ৯৫–১২০ দিন পরে (মাঝামাঝি দেখানো)।', 'Aman is taken as cut 95–120 days after transplanting (the middle is shown).')}</p>
               </Card>
               <Card className="p-5">

@@ -99,14 +99,37 @@ export function plantingLayout(field, { rowCm, plantCm, bundM = DEFAULT_BUND_M, 
   return { netM2, count, rows, stride, angle: ang, positions, drawnSpacing: { row: dv, plant: du } };
 }
 
+/**
+ * The order plants are harvested in: 0 for the first plant cut, 1 for the last. Cutters work along the rows, a row at
+ * a time across the field, so the order goes by row (across, v) then along it (u). `angle` is the row direction from
+ * plantingLayout. A plant is shown cut once its order is below the stage's `cut`.
+ */
+export function cutOrder(positions, angle = 0) {
+  if (!positions?.length) return new Float32Array(0);
+  const c = Math.cos(angle), s = Math.sin(angle);
+  const uv = positions.map(([x, y]) => [x * c + y * s, -x * s + y * c]);
+  const vs = uv.map((p) => p[1]), us = uv.map((p) => p[0]);
+  const v0 = Math.min(...vs), v1 = Math.max(...vs), u0 = Math.min(...us), u1 = Math.max(...us);
+  const bandsN = Math.max(1, Math.min(8, Math.round((v1 - v0) / Math.max(1e-6, (u1 - u0) / 4)) || 4)); // swaths across the field
+  const out = new Float32Array(positions.length);
+  uv.forEach(([u, v], i) => {
+    const sw = Math.min(bandsN - 1, Math.floor(((v - v0) / Math.max(1e-6, v1 - v0)) * bandsN));
+    const along = (u - u0) / Math.max(1e-6, u1 - u0);
+    out[i] = (sw + (sw % 2 ? 1 - along : along)) / bandsN; // back and forth, like a team working down then up
+  });
+  return out;
+}
+
 // ---- the field's year ----
 const RICE = new Set(['boro', 'aus', 'aman']);
-/** How a crop looks in the drawing: rice tufts, grain stalks, mustard, jute, or a leafy row crop. */
+/** How a crop looks in the drawing: rice tufts, grain stalks, mustard, jute, tomato, a low pulse bush, or a leafy row crop. */
 export function plantLook(cropId) {
   if (RICE.has(cropId)) return 'rice';
   if (cropId === 'wheat') return 'grain';
   if (cropId === 'mustard' || cropId === 'sesame') return 'flower';
   if (cropId === 'jute') return 'tall';
+  if (cropId === 'tomato') return 'tomato';
+  if (cropId === 'lentil' || cropId === 'mungbean') return 'pulse';
   return 'leafy';
 }
 
@@ -139,6 +162,16 @@ export function yearBands({ chosen, rotation, harvestAfter = [95, 120] }) {
   return bands.filter((b) => b.end > b.start);
 }
 
+/**
+ * "What if" year for another crop the season decision ranked (`option`: a decision row with crop, t0, hw): that crop
+ * on its own sowing day and harvest window, then Aman as usual. The rotation's next crop is left out, because the
+ * rotation was worked out for the farmer's own choice, not this one. Each band is marked `source: 'whatif'`.
+ */
+export function whatIfBands({ option, rotation, harvestAfter = [95, 120] }) {
+  const b = yearBands({ chosen: option, rotation: { amanT: rotation?.amanT ?? null, amanMeasured: rotation?.amanMeasured }, harvestAfter });
+  return b.map((x) => (x.key === 'now' ? { ...x, source: 'whatif' } : x));
+}
+
 /** The year the timeline shows: twelve months from the first day of the month the season's crop is sown. */
 export function yearWindow(bands) {
   if (!bands.length) return null;
@@ -149,6 +182,7 @@ export function yearWindow(bands) {
   return { from, to, months };
 }
 
+export const CUT_FROM = 0.94, CUT_TO = 0.99; // share of the season when cutting starts and ends (drawing only)
 export const STUBBLE_DAYS = 30; // stubble stays about a month after a harvest, then the land is bare (drawing only)
 
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -167,18 +201,23 @@ export function stageAt(bands, t) {
       band: null, progress: 0, canopy: 0, ripe: 0, flower: 0, head: 0, water: 0,
       prep: nextBand ? smooth(nextBand.start - 14 * DAY, nextBand.start, t) : 0,
       stubble: last && t - last.end < STUBBLE_DAYS * DAY ? 1 - smooth(STUBBLE_DAYS * 0.6 * DAY, STUBBLE_DAYS * DAY, t - last.end) : 0,
-      look: null, nextBand,
+      look: null, nextBand, cut: 0,
     };
   }
   const p = (t - band.start) / (band.end - band.start);
   const look = plantLook(band.crop.id);
   const canopy = 0.12 + 0.88 * smooth(0, 0.6, p);
-  const ripe = look === 'rice' || look === 'grain' ? smooth(0.68, 0.95, p) : look === 'leafy' ? 0.4 * smooth(0.8, 1, p) : smooth(0.8, 1, p);
+  const ripe = look === 'rice' || look === 'grain' ? smooth(0.68, 0.95, p)
+    : look === 'tomato' ? smooth(0.55, 0.85, p) // fruit turns from green to red
+      : look === 'leafy' ? 0.4 * smooth(0.8, 1, p) : smooth(0.8, 1, p);
   const flower = look === 'flower' ? smooth(0.3, 0.45, p) * (1 - smooth(0.7, 0.85, p)) : 0;
   const water = look === 'rice' ? 1 - smooth(0.7, 0.85, p) : 0; // rice stands in water until it is drained before harvest
   // Grain crops: the ears (panicles) come out at heading and bend over as the grain fills (drawing aid, as stageName).
   const head = look === 'rice' || look === 'grain' ? smooth(0.45, 0.62, p) : 0;
-  return { band, progress: p, canopy, ripe, flower, head, water, prep: 0, stubble: 0, look, nextBand: null };
+  // Harvest: the cut sweeps across the field along the rows in the last days of the season (0 = none cut, 1 = all).
+  const cut = Math.max(0, Math.min(1, (p - CUT_FROM) / (CUT_TO - CUT_FROM)));
+  const fruit = look === 'tomato' ? smooth(0.4, 0.55, p) : look === 'pulse' ? smooth(0.5, 0.7, p) : 0;
+  return { band, progress: p, canopy, ripe, flower, head, water, fruit, cut, prep: 0, stubble: 0, look, nextBand: null };
 }
 
 /** Day of the season for the label ("day 42 of 115"). */
@@ -198,6 +237,9 @@ export function stageName(stage) {
   if (p < 0.45) return { id: 'growing', bn: 'বাড়ছে', en: 'Growing' };
   if (p < 0.7) return grain ? { id: 'heading', bn: 'শীষ বের হচ্ছে', en: 'Heading' } : { id: 'flowering', bn: 'ফুল আসছে', en: 'Flowering' };
   if (p < 0.92) return { id: 'ripening', bn: 'পাকছে', en: 'Ripening' };
+  const lifted = stage.look === 'tomato' || stage.look === 'pulse' || stage.look === 'leafy';
+  if (stage.cut >= 1) return lifted ? { id: 'harvested', bn: 'তোলা শেষ', en: 'Harvest in' } : { id: 'harvested', bn: 'কাটা শেষ, আঁটি বাঁধা', en: 'Cut and tied in sheaves' };
+  if (stage.cut > 0) return lifted ? { id: 'harvesting', bn: 'ফসল তোলা চলছে', en: 'Harvesting' } : { id: 'harvesting', bn: 'কাটা চলছে', en: 'Cutting' };
   return { id: 'harvest', bn: 'কাটার সময়', en: 'Ready to cut' };
 }
 

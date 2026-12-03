@@ -6,11 +6,15 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { cutOrder } from '../../engine/field3d.js';
 
 // Colours of the soil layers by texture class (drawn colour only; the texture itself is SoilGrids, labelled MODEL).
 const SOIL_TINT = { clay: 0x5b3a26, loam: 0x6e4a2e, sand: 0x8a6a45 };
 const tintOf = (texture = '') => (/sand/.test(texture) ? SOIL_TINT.sand : /clay/.test(texture) ? SOIL_TINT.clay : SOIL_TINT.loam);
-const H_REAL = { rice: 1.0, grain: 0.95, leafy: 0.55, flower: 1.1, tall: 2.6 }; // metres at full growth (approximate)
+const H_REAL = { rice: 1.0, grain: 0.95, leafy: 0.55, flower: 1.1, tall: 2.6, tomato: 0.9, pulse: 0.45 };
+// Crops lifted from the ground (picked or pulled) leave bare land and heaps; the rest are cut and leave stubble and sheaves.
+const LIFTED = new Set(['tomato', 'pulse', 'leafy']);
+const HEAP = { tomato: 0xd2402a, pulse: 0xa98552, leafy: 0xc8a477 }; // metres at full growth (approximate)
 
 // A ring moved inwards by d (mitred corners, limited so sharp corners do not spike).
 function offsetRing(ring, d) {
@@ -64,6 +68,45 @@ function earGeometry(look) {
   return out;
 }
 
+// A sheaf: a tied bundle of cut stalks standing on its butt end, the ears fanning out at the top.
+function sheafGeometry() {
+  const parts = [];
+  const body = new THREE.CylinderGeometry(0.11, 0.08, 0.55, 7, 2, true); body.translate(0, 0.27, 0); parts.push(body);
+  const head = new THREE.ConeGeometry(0.2, 0.3, 8, 1, true); head.rotateX(Math.PI); head.translate(0, 0.62, 0); parts.push(head);
+  const tie = new THREE.TorusGeometry(0.095, 0.018, 4, 10); tie.rotateX(Math.PI / 2); tie.translate(0, 0.33, 0); parts.push(tie);
+  const g = mergeGeometries(parts.map((p) => p.toNonIndexed())); parts.forEach((p) => p.dispose()); return g;
+}
+// A heap of picked produce on the ground (tomatoes, pulse bundles, potatoes): a few lumps piled up.
+function heapGeometry() {
+  const parts = [];
+  for (let i = 0; i < 9; i++) {
+    const r = i < 5 ? 0.13 : i < 8 ? 0.08 : 0;
+    const g = new THREE.IcosahedronGeometry(0.075, 1);
+    g.translate(Math.cos(i * 1.3) * r, 0.06 + (i < 5 ? 0 : i < 8 ? 0.09 : 0.17), Math.sin(i * 1.3) * r); parts.push(g);
+  }
+  const g = mergeGeometries(parts.map((p) => p.toNonIndexed())); parts.forEach((p) => p.dispose()); return g;
+}
+// A small walk-behind reaper (the kind sold in Bangladesh villages): body, engine, two wheels, handles and a reel in
+// front that turns while it cuts. About 1.1 m long before scaling. Faces +x.
+function makeReaper() {
+  const grp = new THREE.Group();
+  const red = new THREE.MeshStandardMaterial({ color: 0xc9322b, roughness: 0.5, metalness: 0.2, flatShading: true });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x23262b, roughness: 0.8 });
+  const steel = new THREE.MeshStandardMaterial({ color: 0xb8bec6, roughness: 0.35, metalness: 0.6 });
+  const yellow = new THREE.MeshStandardMaterial({ color: 0xf0c330, roughness: 0.5, flatShading: true });
+  const add = (g, m, x, y, z) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = true; grp.add(o); return o; };
+  add(new THREE.BoxGeometry(0.45, 0.22, 0.4), red, 0, 0.32, 0);
+  add(new THREE.BoxGeometry(0.22, 0.2, 0.22), dark, -0.05, 0.52, 0);
+  for (const z of [-0.24, 0.24]) { const w = add(new THREE.CylinderGeometry(0.17, 0.17, 0.08, 14), dark, -0.05, 0.17, z); w.rotation.x = Math.PI / 2; }
+  add(new THREE.BoxGeometry(0.12, 0.05, 1.2), steel, 0.42, 0.1, 0); // cutter bar
+  const reel = new THREE.Group(); reel.position.set(0.42, 0.32, 0); grp.add(reel);
+  const axle = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.15, 6), yellow); axle.rotation.x = Math.PI / 2; reel.add(axle);
+  for (let i = 0; i < 5; i++) { const bat = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, 1.1), yellow); const a = (i / 5) * Math.PI * 2; bat.position.set(Math.cos(a) * 0.16, Math.sin(a) * 0.16, 0); reel.add(bat); }
+  for (const z of [-0.12, 0.12]) { const h = add(new THREE.CylinderGeometry(0.015, 0.015, 0.95, 5), steel, -0.55, 0.62, z); h.rotation.z = -1.0; }
+  grp.userData = { reel, mats: [red, dark, steel, yellow] };
+  return grp;
+}
+
 // One plant at unit height, per look. Merged so each look is one draw call.
 function plantGeometry(look) {
   const parts = [];
@@ -75,9 +118,37 @@ function plantGeometry(look) {
       parts.push(ribbon(h, look === 'rice' ? 0.035 : 0.03, arch, (i / n) * Math.PI * 2 + 0.3 * (i % 2)));
     }
     const stem = new THREE.CylinderGeometry(0.012, 0.02, 0.55, 4); stem.translate(0, 0.27, 0); parts.push(stem);
+  } else if (look === 'tomato') {
+    // A staked tomato: a bamboo stake, a branching stem and toothed compound leaves hanging off it.
+    const stake = new THREE.CylinderGeometry(0.012, 0.014, 1.15, 4); stake.translate(0.07, 0.57, 0); parts.push(stake);
+    const stem = new THREE.CylinderGeometry(0.014, 0.022, 0.9, 5); stem.translate(0, 0.45, 0); parts.push(stem);
+    for (let i = 0; i < 7; i++) {
+      const y = 0.18 + 0.1 * i, a = i * 2.4;
+      for (let k = 0; k < 3; k++) {
+        const l = new THREE.IcosahedronGeometry(0.075, 0); l.scale(1.3, 0.28, 0.8);
+        l.translate(0.1 + 0.07 * k, y - 0.03 * k, 0.02 * (k - 1)); l.rotateY(a); parts.push(l);
+      }
+    }
+  } else if (look === 'pulse') {
+    // A low bushy pulse (lentil, mung): many thin stems with small paired leaflets.
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * Math.PI * 2, lean = 0.25 + 0.15 * (i % 3) / 2;
+      const st = new THREE.CylinderGeometry(0.006, 0.01, 0.75, 3); st.translate(0, 0.37, 0); st.rotateZ(lean); st.rotateY(a); parts.push(st);
+      for (let k = 0; k < 4; k++) {
+        const l = new THREE.IcosahedronGeometry(0.045, 0); l.scale(1.4, 0.3, 0.7);
+        const r = 0.12 + 0.16 * k, y = 0.2 + 0.15 * k;
+        l.translate(Math.sin(lean) * r * 1.4, y, 0.03 * (k % 2 ? 1 : -1)); l.rotateY(a); parts.push(l);
+      }
+    }
   } else if (look === 'leafy') {
     const stem = new THREE.CylinderGeometry(0.02, 0.03, 0.6, 5); stem.translate(0, 0.3, 0); parts.push(stem);
-    for (let i = 0; i < 5; i++) { const l = new THREE.IcosahedronGeometry(0.22, 0); l.scale(1, 0.35, 0.7); l.translate(0.18, 0.35 + 0.12 * i, 0); l.rotateY(i * 1.3); parts.push(l); }
+    // Potato-like: a mound of compound leaves, each a midrib with leaflets along it.
+    for (let i = 0; i < 6; i++) {
+      for (let k = 0; k < 4; k++) {
+        const l = new THREE.IcosahedronGeometry(0.09, 0); l.scale(1.2, 0.3, 0.75);
+        l.translate(0.1 + 0.1 * k, 0.3 + 0.08 * i - 0.04 * k, 0.04 * (k % 2 ? 1 : -1)); l.rotateY(i * 1.05); parts.push(l);
+      }
+    }
   } else if (look === 'flower') {
     const stem = new THREE.CylinderGeometry(0.015, 0.025, 1, 5); stem.translate(0, 0.5, 0); parts.push(stem);
     for (let i = 0; i < 4; i++) { const l = new THREE.IcosahedronGeometry(0.14, 0); l.scale(1, 0.3, 0.6); l.translate(0.1, 0.25 + 0.15 * i, 0); l.rotateY(i * 1.7); parts.push(l); }
@@ -214,19 +285,22 @@ export function createFieldScene(host, { field, soil = {}, reduced = false, bund
   // Plants.
   const shared = { uTime: { value: 0 }, uWind: { value: reduced ? 0 : 1 }, uIntro: { value: reduced ? 1 : 0 } };
   const plantMats = {};
-  let plants = null, flowers = null, ears = null, look = null, positions = [], plantScale = 1;
+  let plants = null, flowers = null, ears = null, fruits = null, sheaves = null, look = null, positions = [], plantScale = 1;
+  let order = new Float32Array(0), byOrder = [], sheafIdx = [];
   const green = new THREE.Color(0x3f8f2f), young = new THREE.Color(0x7cc35a), gold = new THREE.Color(0xd8b04a), straw = new THREE.Color(0xc9b27a);
   const dummy = new THREE.Object3D(), col = new THREE.Color();
   let stage = { canopy: 0.8, ripe: 0, flower: 0, water: 0, prep: 0, stubble: 0, look: 'rice' };
 
   function clearPlants() {
-    for (const m of [plants, flowers, ears]) if (m) { root.remove(m); m.geometry.dispose(); }
-    plants = flowers = ears = null;
+    for (const m of [plants, flowers, ears, fruits, sheaves]) if (m) { root.remove(m); m.geometry.dispose(); }
+    plants = flowers = ears = fruits = sheaves = null;
   }
   /** Lay out plants at `pos` ([x, y] metres) drawn as `lk`, `scale` times life size (thinned drawings use larger plants). */
-  function setPlants(pos, lk, scale = 1) {
+  function setPlants(pos, lk, scale = 1, angle = 0) {
     clearPlants();
     positions = pos; look = lk; plantScale = scale;
+    order = cutOrder(pos, angle);
+    byOrder = pos.map((_, i) => i).sort((a, b) => order[a] - order[b]);
     if (!lk || !pos.length) return;
     const g = plantGeometry(lk);
     const delays = new Float32Array(pos.length);
@@ -256,7 +330,57 @@ export function createFieldScene(host, { field, soil = {}, reduced = false, bund
       ears.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(pos.length * 9), 3);
       root.add(ears);
     }
+    if (lk === 'tomato' || lk === 'pulse') {
+      // Fruit: four tomatoes per plant that redden as they ripen, or five pods per bush that dry from green to brown.
+      const per = lk === 'tomato' ? 4 : 5;
+      const fg = lk === 'tomato' ? new THREE.SphereGeometry(0.05, 8, 6) : new THREE.CapsuleGeometry(0.012, 0.07, 2, 5);
+      plantMats[`fruit_${lk}`] ??= new THREE.MeshStandardMaterial({ roughness: lk === 'tomato' ? 0.3 : 0.7, metalness: 0 });
+      fruits = new THREE.InstancedMesh(fg, plantMats[`fruit_${lk}`], pos.length * per);
+      fruits.userData.per = per; fruits.castShadow = true;
+      fruits.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(pos.length * per * 3), 3);
+      root.add(fruits);
+    }
+    // What the harvest leaves behind, one for every few plants: sheaves of a cut crop, heaps of a lifted one.
+    const every = Math.max(1, Math.round(pos.length / 260));
+    sheafIdx = byOrder.filter((_, k) => k % every === Math.floor(every / 2));
+    const lifted = LIFTED.has(lk);
+    plantMats[lifted ? `heap_${lk}` : 'sheaf'] ??= new THREE.MeshStandardMaterial({ color: lifted ? HEAP[lk] : (lk === 'flower' ? 0xb08a4a : 0xd9b45a), roughness: lifted ? 0.45 : 0.85, flatShading: !lifted, side: THREE.DoubleSide });
+    sheaves = new THREE.InstancedMesh(lifted ? heapGeometry() : sheafGeometry(), plantMats[lifted ? `heap_${lk}` : 'sheaf'], Math.max(1, sheafIdx.length));
+    sheaves.castShadow = true; sheaves.receiveShadow = true; sheaves.visible = false;
+    root.add(sheaves);
     applyStage();
+  }
+  // The harvest's moving parts: the reaper at the cutting front and chaff (or dust) thrown up behind it.
+  const reaper = makeReaper(); reaper.visible = false; root.add(reaper);
+  let reaperTo = null, reaperHeading = 0;
+  const CHAFF_N = reduced ? 0 : 220;
+  const chaffPos = new Float32Array(Math.max(1, CHAFF_N) * 3), chaffVel = new Float32Array(Math.max(1, CHAFF_N) * 3), chaffLife = new Float32Array(Math.max(1, CHAFF_N));
+  const chaffG = new THREE.BufferGeometry(); chaffG.setAttribute('position', new THREE.BufferAttribute(chaffPos, 3));
+  const chaffM = new THREE.PointsMaterial({ color: 0xe8c76a, size: Math.max(0.05, span * 0.006), transparent: true, opacity: 0.85, depthWrite: false });
+  const chaff = new THREE.Points(chaffG, chaffM); chaff.frustumCulled = false; chaff.visible = false; root.add(chaff);
+  disposables.push(chaffG, chaffM);
+  function stepHarvest(dt) {
+    if (!reaper.visible || !reaperTo) { chaff.visible = false; return; }
+    const k = Math.min(1, dt * 6);
+    reaper.position.lerp(reaperTo, k);
+    let dh = reaperHeading - reaper.rotation.y; dh = Math.atan2(Math.sin(dh), Math.cos(dh));
+    reaper.rotation.y += dh * Math.min(1, dt * 5);
+    reaper.userData.reel.rotation.z -= dt * 6;
+    reaper.position.y = Math.abs(Math.sin(performance.now() / 90)) * 0.015 * plantScale; // engine judder
+    if (!CHAFF_N) return;
+    chaff.visible = true;
+    const fx = reaper.position.x + Math.cos(-reaper.rotation.y) * 0.45 * reaper.scale.x, fz = reaper.position.z + Math.sin(-reaper.rotation.y) * 0.45 * reaper.scale.x;
+    for (let i = 0; i < CHAFF_N; i++) {
+      chaffLife[i] -= dt;
+      if (chaffLife[i] <= 0) {
+        chaffLife[i] = 0.6 + Math.random() * 0.9;
+        chaffPos[i * 3] = fx + (Math.random() - 0.5) * 0.9 * reaper.scale.x; chaffPos[i * 3 + 1] = 0.3 * reaper.scale.x; chaffPos[i * 3 + 2] = fz + (Math.random() - 0.5) * 0.9 * reaper.scale.x;
+        chaffVel[i * 3] = (Math.random() - 0.5) * 0.8 * reaper.scale.x; chaffVel[i * 3 + 1] = (0.6 + Math.random()) * reaper.scale.x; chaffVel[i * 3 + 2] = (Math.random() - 0.5) * 0.8 * reaper.scale.x;
+      }
+      chaffVel[i * 3 + 1] -= dt * 1.6 * reaper.scale.x;
+      chaffPos[i * 3] += chaffVel[i * 3] * dt; chaffPos[i * 3 + 1] = Math.max(0.02, chaffPos[i * 3 + 1] + chaffVel[i * 3 + 1] * dt); chaffPos[i * 3 + 2] += chaffVel[i * 3 + 2] * dt;
+    }
+    chaffG.attributes.position.needsUpdate = true;
   }
   const earGreen = new THREE.Color(0x9bbf4a), earGold = new THREE.Color(0xe0b648);
   function applyStage() {
@@ -274,18 +398,39 @@ export function createFieldScene(host, { field, soil = {}, reduced = false, bund
     plants.visible = showPlants;
     if (flowers) flowers.visible = s.flower > 0.02;
     if (ears) ears.visible = showPlants && !stubbleOnly && (s.head ?? 0) > 0.02;
+    const cut = stubbleOnly ? 1 : (s.cut ?? 0), lifted = LIFTED.has(look);
+    if (fruits) fruits.visible = showPlants && !stubbleOnly && (s.fruit ?? 0) > 0.02;
+    // Sheaves stay with the stubble; heaps are carried home once the land is bare again.
+    if (sheaves) sheaves.visible = showPlants && cut > 0 && !(stubbleOnly && lifted);
+    reaper.visible = !reduced && showPlants && !stubbleOnly && cut > 0 && cut < 1;
+    chaffM.color.set(lifted ? 0x9b7a55 : 0xe8c76a);
     if (!showPlants) return;
     const hReal = H_REAL[look] ?? 1;
     const h = (stubbleOnly ? 0.12 : s.canopy) * hReal * plantScale;
     const w = (stubbleOnly ? 1.1 : 0.8 + 0.9 * s.canopy) * plantScale;
     positions.forEach(([x, z], i) => {
       const j = ((i * 2654435761) % 1000) / 1000; // stable jitter per plant
+      if (!stubbleOnly && cut > 0 && order[i] < cut) {
+        // Already harvested: a cut crop leaves short straw stubble, a lifted one leaves bare soil.
+        dummy.position.set(x, 0, -z); dummy.rotation.set(0, j * 6.28, 0);
+        if (lifted) dummy.scale.setScalar(1e-4); else dummy.scale.set(w * 0.9, 0.12 * hReal * plantScale, w * 0.9);
+        dummy.updateMatrix(); plants.setMatrixAt(i, dummy.matrix);
+        plants.setColorAt(i, col.copy(straw).offsetHSL(0, 0, (j - 0.5) * 0.08));
+        dummy.scale.setScalar(1e-4); dummy.updateMatrix();
+        if (ears) for (let k = 0; k < 3; k++) ears.setMatrixAt(i * 3 + k, dummy.matrix);
+        if (flowers) flowers.setMatrixAt(i, dummy.matrix);
+        if (fruits) for (let k = 0; k < fruits.userData.per; k++) fruits.setMatrixAt(i * fruits.userData.per + k, dummy.matrix);
+        return;
+      }
       dummy.position.set(x, 0, -z);
       dummy.rotation.set(0, j * Math.PI * 2, 0);
       dummy.scale.set(w * (0.85 + 0.3 * j), h * (0.85 + 0.3 * ((j * 7) % 1)), w * (0.85 + 0.3 * j));
       dummy.updateMatrix();
       plants.setMatrixAt(i, dummy.matrix);
-      col.copy(young).lerp(green, Math.min(1, s.canopy * 1.3)).lerp(gold, (look === 'rice' || look === 'grain') ? 0.6 * s.ripe : s.ripe); // leaves stay greener than the ripe ears
+      // Leaves: grain crops yellow but stay greener than their ears; tomato leaves stay green (the fruit ripens, not
+      // the plant); pulses dry off to straw at maturity; the rest follow `ripe`.
+      const leafRipe = look === 'rice' || look === 'grain' ? 0.6 : look === 'tomato' ? 0.12 : look === 'pulse' ? 0.75 : 1;
+      col.copy(young).lerp(green, Math.min(1, s.canopy * 1.3)).lerp(look === 'pulse' ? straw : gold, leafRipe * s.ripe);
       if (stubbleOnly) col.copy(straw);
       col.offsetHSL(0, 0, (j - 0.5) * 0.06);
       plants.setColorAt(i, col);
@@ -302,6 +447,19 @@ export function createFieldScene(host, { field, soil = {}, reduced = false, bund
           ears.setColorAt(i * 3 + k, col);
         }
       }
+      if (fruits && fruits.visible) {
+        const per = fruits.userData.per, f = s.fruit ?? 0;
+        for (let k = 0; k < per; k++) {
+          const a = j * 6.28 + k * (6.28 / per), r = (look === 'tomato' ? 0.13 : 0.16) * w;
+          dummy.position.set(x + Math.cos(a) * r, h * (look === 'tomato' ? 0.25 + 0.14 * k : 0.45 + 0.08 * (k % 3)), -z + Math.sin(a) * r);
+          dummy.rotation.set(look === 'pulse' ? 0.6 : 0, a, look === 'pulse' ? 0.5 : 0);
+          dummy.scale.setScalar(plantScale * f * (0.8 + 0.4 * ((j * (k + 3)) % 1)));
+          dummy.updateMatrix(); fruits.setMatrixAt(i * per + k, dummy.matrix);
+          if (look === 'tomato') col.setHSL(0.27 - 0.27 * Math.min(1, s.ripe * (0.7 + 0.6 * ((j * (k + 1) * 3) % 1))), 0.75, 0.42);
+          else col.copy(young).lerp(new THREE.Color(0x8a6a3c), s.ripe);
+          fruits.setColorAt(i * per + k, col);
+        }
+      }
       if (flowers) {
         dummy.position.set(x, h * 1.0, -z);
         dummy.scale.setScalar(plantScale * (0.4 + 0.9 * s.flower));
@@ -313,6 +471,28 @@ export function createFieldScene(host, { field, soil = {}, reduced = false, bund
     if (plants.instanceColor) plants.instanceColor.needsUpdate = true;
     if (flowers) flowers.instanceMatrix.needsUpdate = true;
     if (ears) { ears.instanceMatrix.needsUpdate = true; if (ears.instanceColor) ears.instanceColor.needsUpdate = true; }
+    if (fruits) { fruits.instanceMatrix.needsUpdate = true; if (fruits.instanceColor) fruits.instanceColor.needsUpdate = true; }
+    if (sheaves && sheaves.visible) {
+      // A sheaf (or heap) appears a moment after its plants are cut, standing a little askew.
+      sheafIdx.forEach((pi, k) => {
+        const [x, z] = positions[pi], j = ((pi * 2654435761) % 1000) / 1000;
+        const showK = stubbleOnly ? 1 : Math.max(0, Math.min(1, (cut - order[pi] - 0.015) / 0.03));
+        dummy.position.set(x + (j - 0.5) * 0.3 * plantScale, 0, -z + (j - 0.5) * 0.3 * plantScale);
+        dummy.rotation.set((j - 0.5) * 0.25, j * 6.28, (j - 0.5) * 0.2);
+        dummy.scale.setScalar(Math.max(1e-4, plantScale * (lifted ? 1.2 : 1.1) * showK * (0.85 + 0.3 * j)));
+        dummy.updateMatrix(); sheaves.setMatrixAt(k, dummy.matrix);
+      });
+      sheaves.instanceMatrix.needsUpdate = true;
+    }
+    if (reaper.visible && byOrder.length) {
+      // The reaper sits at the cutting front, heading the way the cut is moving.
+      const n = byOrder.length, a = byOrder[Math.min(n - 1, Math.floor(cut * n))], b = byOrder[Math.min(n - 1, Math.floor(cut * n) + Math.max(1, Math.round(n / 80)))];
+      const [ax, az] = positions[a], [bx2, bz] = positions[b];
+      reaperTo = new THREE.Vector3(ax, 0, -az);
+      if (bx2 !== ax || bz !== az) reaperHeading = -Math.atan2(-bz + az, bx2 - ax);
+      reaper.scale.setScalar(Math.max(1, plantScale * 0.9));
+      if (reaper.position.lengthSq() === 0 || reaper.position.distanceTo(reaperTo) > span * 0.4) { reaper.position.copy(reaperTo); reaper.rotation.y = reaperHeading; }
+    }
   }
   function setStage(s) { stage = { ...stage, ...s }; applyStage(); }
 
@@ -439,7 +619,7 @@ export function createFieldScene(host, { field, soil = {}, reduced = false, bund
       }
       if (!reduced && view === '3d' && !controls.autoRotate && now - idleAt > 7000) controls.autoRotate = true;
       waterM.color.setHSL(0.56, 0.42, 0.6 + Math.sin(t * 1.4) * 0.02);
-      stepRain(Math.min(0.05, (now - (lastNow || now)) / 1000)); lastNow = now;
+      stepRain(Math.min(0.05, (now - (lastNow || now)) / 1000)); stepHarvest(Math.min(0.05, (now - (lastNow || now)) / 1000)); lastNow = now;
       controls.update();
       renderer.render(scene, camera);
       project();
@@ -461,6 +641,7 @@ export function createFieldScene(host, { field, soil = {}, reduced = false, bund
       Object.values(plantMats).forEach((m) => m.dispose());
       disposables.forEach((d) => d.dispose());
       discG.dispose(); discM.dispose();
+      reaper.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); reaper.userData.mats.forEach((m) => m.dispose());
       renderer.dispose();
       renderer.domElement.remove();
     },
