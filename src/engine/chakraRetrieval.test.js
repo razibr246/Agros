@@ -12,7 +12,10 @@ const kb = JSON.parse(readFileSync(new URL('../data/models/chakra_knowledge_base
 // Floor = one below the count measured on 43 questions with the 149-passage base of 27 Nov 2026 (34 first, 38 in the
 // top three). The 175-passage base (harvest records added) scores 33 first: "winter tomato, how much fertiliser" now
 // ranks the two-week plan above the tomato guide. Raise the floor when retrieval improves; never lower it to pass.
-const FLOOR = { hit1: 33, hit3: 37 };
+// 3 Dec 2026, 60 questions (17 added, 12 of them for the cited passages of src/data/knowledge/) on the 194-passage
+// base: 45 first, 53 in the top three; the first 43 still score 33 and 38. Misses kept, not tuned away: Bangla
+// questions on arsenic and on rats under AWD, and the Boro AWD and methane questions land second or third.
+const FLOOR = { hit1: 44, hit3: 52 };
 
 test('every retrieval question names exactly one passage', () => {
   for (const q of evalSet.questions) {

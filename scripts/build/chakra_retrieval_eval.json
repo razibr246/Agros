@@ -172,6 +172,74 @@
     {
       "q": "rats eating the wheat at night",
       "expect": "Rats) on Wheat"
+    },
+    {
+      "q": "বোরো ধানে কখন সেচ দিলে পানি বাঁচবে, পাইপ দিয়ে কীভাবে দেখব?",
+      "expect": "BRRI AWD irrigation for Boro"
+    },
+    {
+      "q": "how do I make the plastic pipe to check the water level in my rice field",
+      "expect": "The field water tube"
+    },
+    {
+      "q": "does alternate wetting and drying reduce methane from paddy",
+      "expect": "AWD and methane"
+    },
+    {
+      "q": "আমাদের এলাকার নলকূপের পানিতে আর্সেনিক, ধানে কি সেটা যায়?",
+      "expect": "Arsenic in rice and AWD"
+    },
+    {
+      "q": "আকস্মিক বন্যায় আমন ডুবে গেল, পানি নামার পর কী সার দেব?",
+      "expect": "Aman after a flash flood"
+    },
+    {
+      "q": "BRRI dhan52 potash split after submergence",
+      "expect": "Potash split for submergence tolerant rice"
+    },
+    {
+      "q": "রংপুরে খরা, আমনে কোন স্বল্পমেয়াদি জাত লাগাব?",
+      "expect": "Short-duration rice for drought-prone Rangpur"
+    },
+    {
+      "q": "লবণাক্ত জমিতে ধানে পটাশ সার কম কাজ করে, কী করব?",
+      "expect": "Potash on coastal saline soils"
+    },
+    {
+      "q": "can I do AWD in rainfed aman when it rains a lot",
+      "expect": "Where AWD works and where it does not"
+    },
+    {
+      "q": "how much water can the soil give before the crop gets stressed, readily available water",
+      "expect": "Readily available water and the depletion fraction p"
+    },
+    {
+      "q": "how deep are the roots of wheat and potato for irrigation",
+      "expect": "Root depth and depletion fraction by crop"
+    },
+    {
+      "q": "এডব্লিউডি করলে কি জমিতে ইঁদুর বাড়ে?",
+      "expect": "Weeds and rats under AWD"
+    },
+    {
+      "q": "কৃষি উপকরণ সহায়তা কার্ড কীভাবে পাব?",
+      "expect": "Farmer input-support card"
+    },
+    {
+      "q": "is there a cheap loan for growing lentils or mustard",
+      "expect": "4% loans for pulses, oilseeds, spices and maize"
+    },
+    {
+      "q": "how dry is the root zone soil in Gangachara by month",
+      "expect": "GWETROOT): Gangachara"
+    },
+    {
+      "q": "আবহাওয়া দেখে কি ভালো খারাপ ফলনের বছর আগে বলা যায়?",
+      "expect": "How well weather predicts good and bad harvests"
+    },
+    {
+      "q": "heat waves and heavy rain extremes in Godagari",
+      "expect": "Climate Hazards & Weather Extremes: Godagari"
     }
   ]
 }

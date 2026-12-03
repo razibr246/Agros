@@ -144,3 +144,16 @@ test('an English app never gets a Bangla answer: it is asked for again in Englis
     assert.equal(res.statusCode, 502);
   });
 });
+
+test('citations: an invented source is asked for again; the spoken reply has no markers and the real ones come back as cites', () => withGemini([
+  { reply: 'বোরোতে নিরাপদ এডব্লিউডি করুন [cite:irri-2019-awd]।', proposals: [] },
+  { reply: 'ব্রি বলছে, ফুল আসার সময় ২ সপ্তাহ জমিতে পানি রাখতে হবে [cite:brri2022-t27-awd]।', proposals: [] },
+], async (sent) => {
+  const cite = { id: 'brri2022-t27-awd', org: 'BRRI', year: 2022, page: 156, label: 'BRRI 2022, p. 156', url: 'https://example.org/brri.pdf' };
+  const res = response();
+  await handler({ method: 'POST', headers: {}, body: { role: 'farmer', lang: 'bn', message: 'এডব্লিউডি কী?', data: { ...data, rag_context: [{ id: 'chunk_5', type: 'cited', bn: 'ফুল আসার সময় ২ সপ্তাহের জন্য অবশ্যই জমিতে ২-৫ সেমি পানি জমিয়ে রাখতে হবে', en: '', cite }] } } }, res);
+  assert.equal(sent.length, 2);
+  assert.match(sent[1].contents.at(-1).parts[0].text, /\[C1_UNKNOWN_CITATION\]/);
+  assert.equal(res.body.reply, 'ব্রি বলছে, ফুল আসার সময় ২ সপ্তাহ জমিতে পানি রাখতে হবে।');
+  assert.deepEqual(res.body.cites, [cite]);
+}));

@@ -14,6 +14,7 @@
 //   R2_STRESS_NOACTION    says no water is needed while the field's water balance is ORANGE or RED
 //   R3_OWN_DOSE           gives a chemical dose (ml or g per litre); doses come only from DAE/BARI labels and the officer
 //   P1_BAD_TARGET         a proposed action points at a request, hotspot or page that does not exist (it is dropped)
+//   C1_UNKNOWN_CITATION   cites a passage ([cite:<id>]) that was not among the passages retrieved for this turn
 //   R4_CONFIDENCE_CEILING not a problem with the answer: the evidence itself is sample, saved or missing, so the
 //                         answer's confidence is capped and the reason is shown
 
@@ -110,6 +111,20 @@ export function wrongLanguage(text, lang) {
   return lang === 'en' ? share > 0.1 : en >= 4 && en > 2 * bn;
 }
 
+// Citations: the model marks a quoted passage as [cite:<id>], with the id of a passage it was given in
+// data.rag_context (src/data/knowledge/passages.js, indexed by scripts/build/train_chakra_brain.mjs).
+const CITE = /\s*\[cite:\s*([^\]\s]+)\s*\]/gi;
+export const citedIds = (text) => [...new Set([...String(text ?? '').matchAll(CITE)].map((m) => m[1].toLowerCase()))];
+export function givenCitations(data) {
+  const out = new Map();
+  for (const h of data?.rag_context ?? []) if (h?.cite?.id) out.set(String(h.cite.id).toLowerCase(), h.cite);
+  return out;
+}
+// The passages the answer really cites, in order, for the chips under it.
+export const citationsOf = (text, data) => { const given = givenCitations(data); return citedIds(text).filter((id) => given.has(id)).map((id) => given.get(id)); };
+// The answer as it is read aloud: no markers.
+export const stripCitations = (text) => String(text ?? '').replace(CITE, '').replace(/\s+([.,;:!?।])/g, '$1').trim();
+
 export function checkReply({ reply = '', proposals = [], data = {}, role = 'farmer', message = '', sources = [], lang = null } = {}) {
   const problems = [];
   if (lang && wrongLanguage(reply, lang)) problems.push(lang === 'en'
@@ -140,6 +155,11 @@ export function checkReply({ reply = '', proposals = [], data = {}, role = 'farm
 
   // R3: never a dose of the model's own.
   if (doseSentences(reply).length) problems.push(problem('R3_OWN_DOSE', 'fix', 'নিজে থেকে ওষুধের মাত্রা বলা হয়েছে; মাত্রা আসবে কেবল লেবেল আর কৃষি অফিসারের কাছ থেকে', 'Gives a chemical dose of its own; doses come only from the label and the agriculture officer'));
+
+  // C1: every cited passage must be one the app retrieved for this turn; anything else is an invented source.
+  const given = givenCitations(data);
+  const unknown = citedIds(reply).filter((id) => !given.has(id));
+  if (unknown.length) problems.push(problem('C1_UNKNOWN_CITATION', 'fix', `এমন উৎস উল্লেখ করা হয়েছে যা অ্যাপ দেয়নি: ${unknown.join(', ')}`, `Cites ${unknown.map((id) => `[cite:${id}]`).join(', ')}, which is not among the passages given; cite only ids in rag_context, or none`));
 
   // P1: what each proposal points at must exist. Bad ones are dropped here, before the app's policy sees them.
   const ids = idsIn(data);
@@ -181,6 +201,10 @@ export function repairReply(reply, problems, data, lang = 'en') {
     const drop = new Set(doseSentences(out));
     out = sentences(out).filter((_, i) => !drop.has(i)).join(' ');
     out += lang === 'en' ? ' For the dose, follow the label and ask your agriculture officer first.' : ' ওষুধের মাত্রা লেবেল দেখে ঠিক করুন, আর আগে কৃষি অফিসারকে জিজ্ঞেস করুন।';
+  }
+  if (ids.has('C1_UNKNOWN_CITATION')) {
+    const given = givenCitations(data);
+    out = out.replace(CITE, (m, id) => (given.has(id.toLowerCase()) ? m : ''));
   }
   if (ids.has('R1_RAIN_OFFSET') || ids.has('R1_WATER_ENOUGH') || ids.has('R2_STRESS_NOACTION')) {
     const why = (data.today?.water?.reasons ?? []).find((r) => /বৃষ্টি|rain|টান|short|usable/i.test(r?.en ?? '')) ?? data.today?.water?.reasons?.[0];

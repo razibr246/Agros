@@ -85,13 +85,21 @@ Dates are targets. MVP freeze 10 Dec; feature freeze 18 Dec; after that only evi
   checked; Dhamrai and Sitakunda are small rivers, checked but marked less reliable.
 
 ### Step 3 — A cited knowledge base (1–7 Dec)
-- [ ] `src/data/knowledge/` hand-entered passages from BRRI, FAO-56, IRRI (Safe AWD), SRDI and DAE documents: each with
+- [x] `src/data/knowledge/` hand-entered passages from BRRI, FAO-56, IRRI (Safe AWD), SRDI and DAE documents: each with
       title, organisation, year, page, URL, crop and hazard tags, and a `CHECKED` date. Never invent a passage or a
       page number; if a document cannot be opened, leave it out.
-- [ ] `scripts/build/train_chakra_brain.mjs` indexes them; answers show citation chips that open the passage.
-- [ ] `engine/replyCheck.js`: a rule that every cited id was among the retrieved passages, with a test.
-- [ ] Grow `scripts/build/chakra_retrieval_eval.json` to 60 questions (Bangla and English); keep the floor test.
+      (3 Dec: 19 passages drafted by an agent from FAO-56 (5), the CCAFS/IRRI 2014 AWD brief (7) and BRRI's 2022
+      "50 Years of Technological Advances in Rice" (7, scanned pages read by eye). SRDI and DAE left out: SRDI's site
+      holds only administrative PDFs and DAE's portal could not be opened. Every passage has `reviewedBy: null`
+      until a person opens the source and checks it; the chip says so.)
+- [x] `scripts/build/train_chakra_brain.mjs` indexes them; answers show citation chips that open the passage.
+      (`components/chakra/CiteChips.jsx`; `api/agent.js` strips `[cite:id]` markers from the spoken reply and returns `cites`.)
+- [x] `engine/replyCheck.js`: a rule that every cited id was among the retrieved passages, with a test.
+      (`C1_UNKNOWN_CITATION`: asked for again, then the unknown marker is removed; tests in replyCheck and api/agent.)
+- [x] Grow `scripts/build/chakra_retrieval_eval.json` to 60 questions (Bangla and English); keep the floor test.
+      (45 first, 53 in the top three; floor raised to 44 and 52.)
 - Check: retrieval floor test passes; Colab Part 3 rerun shows BM25 vs embeddings on the new set.
+  (Floor test passes. Colab Part 3 not rerun: it needs a person to run the notebook after `npm run colab:data`.)
 
 ### Step 4 — Farmer pages (4–10 Dec) → MVP freeze 10 Dec
 - [ ] Home (both modes: `pages/farmer/Dashboard.jsx` and `components/farmer/SimpleFarmerDashboard.jsx`): risk lights

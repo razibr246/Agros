@@ -14,6 +14,7 @@ import { PROBLEM_PATH } from '../../engine/path';
 import { cropName } from '../../engine/crops';
 import { fmtDate } from '../../engine/dates';
 import ChakraLogo from './ChakraLogo';
+import CiteChips from './CiteChips';
 import { MacTrafficLights, MinimizedWindowPill, publishChakraDockState } from '../MacOSPortalChrome';
 import './chakra.css';
 
@@ -213,6 +214,7 @@ function Panel({ c, onClose, onMinimize }) {
                 <div key={m.id}>
                   <p className="text-[17px] leading-8 text-white/95">{m.text}</p>
                   {m.tags && <span className="mt-1 inline-flex flex-wrap items-center gap-1.5 [&_*]:!text-[11px]"><Tags list={m.tags} />{m.model && <span className="text-white/40">{m.deep ? T('গভীর ভাবনা · ', 'Deep · ') : ''}{m.model}</span>}</span>}
+                  <CiteChips cites={m.cites} />
                   {!!m.sources?.length && <div className="mt-1.5 flex flex-wrap gap-1.5">{m.sources.map((x) => <a key={x.url} href={x.url} target="_blank" rel="noreferrer" className="chakra-chip max-w-[220px] truncate rounded-full px-2.5 py-1 text-[11.5px] text-white/70">{x.title}</a>)}</div>}
                   {(m.chips?.length || m.nav) && (
                     <div className="mt-2 flex flex-wrap gap-2">

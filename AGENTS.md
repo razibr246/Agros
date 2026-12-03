@@ -79,6 +79,9 @@ added there.
   AI answer is checked against the app data it was sent by `src/engine/replyCheck.js` (rule ids such as `R1_RAIN_OFFSET`,
   `R3_OWN_DOSE`), asked for once more if it fails, then repaired; new rules go there with a test. Anything sent in the office's
   name needs an officer's approval in every mode; keep it that way.
+  Cited passages (`src/data/knowledge/passages.js`) are a source's own words with page and URL: copy them exactly,
+  never from memory, leave out a document that cannot be opened, and set `reviewedBy` only after a person checks the
+  source. The agent cites one as `[cite:<id>]`; `C1_UNKNOWN_CITATION` rejects any id not retrieved for that turn.
 - Government support (`/farmer/support`): the programmes are hand-entered records in
   `src/data/support/` (each with its source URL and the `CHECKED` date; re-check them, never guess a figure), matched
   to the farmer's land, crops, water and place by `src/engine/support.js`. A pilot, announced or ended programme is never

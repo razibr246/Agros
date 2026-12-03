@@ -38,6 +38,7 @@ import { HEAVY_TOPDRESS_MM } from '../../src/engine/irrigationPlan.js';
 import { bnDigits } from '../../src/engine/dates.js';
 import { CROP_PROBLEMS } from '../../src/data/crop_problems.js';
 import { BD_SUPPORT } from '../../src/data/support/bd_support.js';
+import { PASSAGES, citeLabel } from '../../src/data/knowledge/passages.js';
 import { UPAZILA_FACTS } from '../../src/data/upazila_facts.js';
 import { UPAZILAS } from '../../src/data/upazilas.js';
 import { UNIONS, buildDemo } from '../../src/data/demo.js';
@@ -523,6 +524,19 @@ addChunk(
   ['irrigation', 'plan', 'forecast', 'heat', 'urea', 'topdress', 'সেচ', 'গরম', 'ইউরিয়া', 'পূর্বাভাস'],
   { page: '/farmer/today' }
 );
+
+// Chunks: cited passages, the source's own words (src/data/knowledge/passages.js). Each carries `cite`, so the agent
+// can name the document and page, and replyCheck can tell a real citation from an invented one.
+for (const p of PASSAGES) {
+  addChunk(
+    'cited',
+    `${p.topic} (${citeLabel(p)})`,
+    [p.summary_bn, p.quote_bn].filter(Boolean).join(' '),
+    p.quote,
+    [...p.crops, ...p.hazards, p.org],
+    { cite: { id: p.id, org: p.org, year: p.year, page: p.page, section: p.section, title: p.title, url: p.url, label: citeLabel(p), reviewed: !!p.reviewedBy } }
+  );
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 9. Build Inverted Index for BM25 Retrieval

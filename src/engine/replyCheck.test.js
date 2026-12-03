@@ -1,7 +1,7 @@
 // Answer check: each rule fires on the answer it is meant to catch and stays quiet on a good one.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkReply, waterStance, statedNumbers, retryNote, repairReply, latinDigits } from './replyCheck.js';
+import { checkReply, waterStance, statedNumbers, retryNote, repairReply, latinDigits, citedIds, citationsOf, stripCitations } from './replyCheck.js';
 
 // A farmer snapshot cut down to what the checks read (shape of src/voice/snapshot.js).
 const snap = ({ color = 'GREEN', rainNext3 = 0, live = true, climate = 'REAL', sample = false } = {}) => ({
@@ -128,4 +128,28 @@ test('R7: the answer must be in the app\'s language, with no whole sentences of 
   assert.ok(c.problems.some((p) => p.id === 'R7_LANGUAGE'));
   assert.match(retryNote(c.problems), /only in the language named in \[R7_LANGUAGE\]/);
   assert.equal(checkReply({ reply: 'আপনার টমেটো তোলার সময় ৪ ফেব্রুয়ারি থেকে ১৭ মার্চ।', message: '৪ ১৭' }).problems.some((p) => p.id === 'R7_LANGUAGE'), false); // no lang given: no check
+});
+
+test('C1: a citation must be one of the passages retrieved for this turn', () => {
+  const awd = { id: 'brri2022-t27-awd', org: 'BRRI', year: 2022, page: 156, label: 'BRRI 2022, p. 156' };
+  const data = { ...snap(), rag_context: [{ id: 'chunk_9', type: 'cited', en: 'save 20-30% irrigation water', cite: awd }, { id: 'chunk_3', type: 'district', en: 'Dhaka' }] };
+  const good = 'Safe AWD saves water, about 20-30% [cite:brri2022-t27-awd].';
+  assert.deepEqual(citedIds(good), ['brri2022-t27-awd']);
+  const ok = checkReply({ reply: good, data });
+  assert.equal(ok.problems.some((p) => p.id === 'C1_UNKNOWN_CITATION'), false);
+  assert.deepEqual(citationsOf(good, data), [awd]);
+  assert.equal(stripCitations(good), 'Safe AWD saves water, about 20-30%.');
+
+  const made = 'Safe AWD saves water [cite:brri2022-t27-awd]. IRRI says so too [cite:irri-2019-awd].';
+  const bad = checkReply({ reply: made, data });
+  assert.equal(bad.ok, false);
+  const c1 = bad.problems.find((p) => p.id === 'C1_UNKNOWN_CITATION');
+  assert.ok(c1 && /irri-2019-awd/.test(c1.en) && !/brri2022/.test(c1.en));
+  assert.match(retryNote(bad.problems), /C1_UNKNOWN_CITATION/);
+  const fixed = repairReply(made, bad.problems, data, 'en');
+  assert.deepEqual(citedIds(fixed), ['brri2022-t27-awd']);
+  // A chunk id is not a citation: only the passage's own id counts.
+  assert.equal(checkReply({ reply: 'See [cite:chunk_9].', data }).problems.some((p) => p.id === 'C1_UNKNOWN_CITATION'), true);
+  // No passages given: any citation is invented.
+  assert.equal(checkReply({ reply: good, data: snap() }).ok, false);
 });

@@ -15,7 +15,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { poolCall, geminiKeys, restFor, markRest, available } from './_keypool.js';
 import { parseBody } from './body.js';
 import { rateLimitResponse } from './rateLimit.js';
-import { checkReply, retryNote, repairReply } from '../src/engine/replyCheck.js';
+import { checkReply, retryNote, repairReply, stripCitations, citationsOf } from '../src/engine/replyCheck.js';
 
 const RETRY_BEFORE = 12_000; // ms: a second try only if the first answer came quickly (the browser gives up at 32 s)
 
@@ -76,6 +76,7 @@ How you work:
 - The person's own data is in the app: read it with read_app_data before you answer anything about their field, crop, water, weather, prices, requests or area. Never invent a number; say where it comes from (NASA POWER, Sentinel radar, SoilGrids, DAM prices) when it helps trust.
 - Use web search only for what the app cannot know: a current DAE/BARI/BRRI recommendation, a BMD weather or FFWC flood warning, a current market price. Keep to the official sources the search allows.
 - When you compare crops or answer why, quote the figures from season_options: profit per bigha (profitTkPerBigha), how many past seasons the weather suited it (weatherSafe), irrigation (irrigationMm) and price-drop risk; use price_seasons for when to sell, crop_problems for names of pests and diseases, government_support for help the farmer can ask for (say "may" when fit is maybe), and soil_detail (say it is an estimate unless measured is true). One or two numbers per sentence, in words a farmer follows.
+- data.rag_context may hold passages of type "cited": a published source's own words, with a cite id (cite.id) and where they are (cite.label). When you use one, put [cite:<that id>] right after the sentence, and say who says it ("BRRI says ..."). Cite only ids given in rag_context, never a source you were not given, and never change the passage's numbers.
 - When something should be done, call propose_action. You cannot send anything yourself, and you must not claim you did: say you have prepared it and that it goes once allowed or approved. Propose at most two actions per turn.
 - Farmer problems (pests such as পোকা, disease, water, cold): give two or three things to do today without chemicals, and propose report_problem so the upazila officer sees it. Chemicals only as DAE/BARI recommend, by active ingredient group, with "follow the label and ask your officer first"; never a dose of your own, never a banned pesticide.
 - Answer in the language you are told, in two to four short spoken sentences (your answer is read aloud): no lists, no markdown, no unexplained Latin names. Keep one thought per sentence and let punctuation create natural pauses.
@@ -283,8 +284,8 @@ export default async function handler(req, res) {
     ? 'Reply only in English. Do not write any Bangla words or Bangla script, even though the app data contains Bangla; use the English names and texts in the data.'
     : 'শুধু বাংলায় উত্তর দিন (Reply only in Bangla). Do not write English sentences; only names such as Agros may stay in English.';
   // The answer as sent: repaired if it still fails, proposals with bad targets dropped, and the check itself.
-  const finish = (out, c, attempts) => ({
-    reply: c.ok ? out.reply : repairReply(out.reply, c.problems, data, lang), proposals: c.proposals, sources: out.sources ?? [], model: out.model, provider: out.provider ?? null, deep: out.deep ?? (deep && !gemini),
+  const finish = (out, c, attempts, said = c.ok ? out.reply : repairReply(out.reply, c.problems, data, lang)) => ({
+    reply: stripCitations(said), cites: citationsOf(said, data), proposals: c.proposals, sources: out.sources ?? [], model: out.model, provider: out.provider ?? null, deep: out.deep ?? (deep && !gemini),
     check: { ok: c.ok, attempts, repaired: !c.ok, problems: c.problems, ceiling: c.ceiling, limits: c.limits }, at: Date.now(),
   });
 

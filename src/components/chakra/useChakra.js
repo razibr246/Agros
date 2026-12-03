@@ -261,9 +261,13 @@ export function useChakra(role) {
         // More to think with: every season option, soil, price seasons, the crop's problems, programmes, cases.
         const pack = knowledgePack({ options: c.decision?.options, chosen: c.chosen, soil: c.soil, cropNow: c.daysAfter >= 0 ? c.chosen.crop.id : 'aman', cases: caseList, farmer: role === 'farmer' ? c.farmer : null, upazila: role === 'farmer' ? c.upazila : c.officerUpazila });
         Object.assign(data, pack.sections);
+        // The three best passages, plus up to two cited ones (a published source's own words) the model may quote with
+        // [cite:<id>]; api/agent.js checks every citation against this list (replyCheck C1).
         const ragHits = searchRAG(text, { topK: 3 });
-        if (ragHits.length) {
-          data.rag_context = ragHits.map((h) => ({ id: h.id, type: h.type, title: h.title, bn: h.bn, en: h.en, score: h.score }));
+        const citedHits = searchRAG(text, { topK: 8, threshold: 2 }).filter((h) => h.type === 'cited' && !ragHits.some((x) => x.id === h.id)).slice(0, 2);
+        const hits = [...ragHits, ...citedHits];
+        if (hits.length) {
+          data.rag_context = hits.map((h) => ({ id: h.id, type: h.type, title: h.title, bn: h.bn, en: h.en, score: h.score, ...(h.metadata?.cite ? { cite: h.metadata.cite } : {}) }));
         }
         const deep = flags.current.deepOn || DEEP_Q.test(text);
         setThinkingDeep(deep);
@@ -276,7 +280,7 @@ export function useChakra(role) {
           const nav = made.find((x) => x.nav)?.nav;
           const extra = made.filter((x) => !x.nav).map(offer);
           for (const t of made.filter((x) => x.effects && gateFor(role, flags.current.mode, x) !== 'verdict')) setMessages((m) => [...m, mk('task', '', { task: { ...t, gate: gateFor(role, flags.current.mode, t) } })]);
-          return reply([j.reply, ...extra].filter(Boolean).join(' '), { nav, sources: j.sources, tags: ['AI'], model: j.model, deep: !!j.deep });
+          return reply([j.reply, ...extra].filter(Boolean).join(' '), { nav, sources: j.sources, cites: j.cites, tags: ['AI'], model: j.model, deep: !!j.deep });
         }
       } catch { /* offline or unreachable: the local brain answers below */ }
     }
