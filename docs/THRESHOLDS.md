@@ -162,6 +162,7 @@ volunteer growth are not counted.
 | Urea top-dress: heavy rain | 20 mm or more on the day and the next two, or 5 mm on the day itself | Assumption; urea on the surface before heavy rain washes off or leaches (to confirm against BARC Fertilizer Recommendation Guide 2018) |
 | Heat watch | The crop heat rules above (Boro 36 °C × 3 days at days 75–95, wheat, tomato, mung, Aus) applied to the forecast; "near" = one hot day short, or a hot day within 3 days before the window | Same sources as the crop rules |
 | Heat-watch advice | Water before the heat, irrigate late afternoon/evening, no midday spraying, tell the SAAO | General practice, not a crop-specific dose |
+| Warm nights (rice: Boro, Aus, Aman; `src/engine/nightHeat.js`) | Forecast night lows (Open-Meteo daily minimum) against the same dates' normal low at the place (NASA POWER 2001–2025, station-corrected); mean anomaly ≥ 2 °C = warm, 1–2 °C = a little warm, under 1 °C = normal; needs 5+ forecast nights on or after planting | Levels are assumptions (two different products, so under ~1 °C may be the products). Context only: Peng et al. (2004), *PNAS* 101: 9971–9975, about 10% less dry-season rice yield per 1 °C of season-mean night low at IRRI; a slope, not a cut-off, so no yield loss is computed. A fixed "nights above 25 °C" rule was not used: no source, and Bakerganj's normal mid-April night is already 25.4 °C |
 
 ## One hazard list per field (`src/engine/hazards.js`)
 
