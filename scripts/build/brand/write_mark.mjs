@@ -24,19 +24,33 @@ html = swap(html, '<div class="boot-mark"', '</div>',
   `<div class="boot-mark" role="status" aria-label="Loading Agros">\n        ${markSvg({ p: 'b', title: '', attrs: 'aria-hidden="true"' })}\n      </div>`,
   'index.html splash');
 const splashCss = `
-      /* Boot splash: the Agros harvest mark (src/components/brand/mark.js) rising until the app paints. */
-      .boot-mark{position:fixed;inset:0;display:grid;place-items:center;background:#f5f7f2;z-index:9999}
-      .boot-mark svg{width:72px;height:72px;filter:drop-shadow(0 10px 24px rgba(0,65,47,.3))}
+      /* Boot splash: the Agros harvest mark (src/components/brand/mark.js) rising, then breathing until the app paints.
+         The same motion as src/components/brand/mark.css, written out here because that file is not loaded yet. */
+      .boot-mark{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(60% 50% at 50% 46%,#fff8e6 0%,#f5f7f2 70%);z-index:9999}
+      .boot-mark svg{width:76px;height:76px;filter:drop-shadow(0 12px 26px rgba(0,65,47,.3));animation:bm-pop .7s cubic-bezier(.34,1.5,.64,1) both}
+      .boot-mark::after{content:"";position:absolute;top:calc(50% + 50px);left:50%;width:46px;height:3px;margin-left:-23px;border-radius:3px;background:linear-gradient(90deg,transparent,#f6c445,#f42a41,transparent) 0 0/200% 100%;opacity:.8;animation:bm-load 1.4s ease-in-out .9s infinite backwards}
       .boot-mark svg *{transform-box:view-box}
-      .boot-mark .lg-sun{transform-origin:25.6px 27.6px;animation:bm-rise .9s cubic-bezier(.22,1,.36,1) both,bm-breathe 2.4s ease-in-out 1s infinite}
-      .boot-mark .lg-stalk{transform-origin:34px 54px;animation:bm-grow .7s cubic-bezier(.22,1,.36,1) .25s both}
-      .boot-mark .lg-bird-in{transform-box:fill-box;transform-origin:50% 50%;animation:bm-fly .8s cubic-bezier(.22,1,.36,1) .6s both}
-      @keyframes bm-rise{from{opacity:.15;transform:translateY(10px) scale(.86)}to{opacity:1;transform:none}}
-      @keyframes bm-breathe{50%{transform:translateY(-1px) scale(1.03);filter:brightness(1.08)}}
-      @keyframes bm-grow{from{opacity:0;transform:scaleY(.15)}to{opacity:1;transform:none}}
-      @keyframes bm-fly{from{opacity:0;transform:translate(-9px,5px) scale(.7)}to{opacity:1;transform:none}}
-      @media(prefers-reduced-motion:reduce){.boot-mark svg *{animation:none!important}}
-    `;
+      .boot-mark .lg-glow{transform-origin:25.6px 27.6px;animation:bm-warm 1.1s ease-out backwards,bm-breathe 2.8s ease-in-out 1.4s infinite}
+      .boot-mark .lg-sun{transform-origin:25.6px 27.6px;animation:bm-rise 1s cubic-bezier(.22,1,.36,1) .08s backwards}
+      .boot-mark .lg-field{animation:bm-fade .6s ease-out backwards}
+      .boot-mark .lg-stalk{transform-origin:34px 54px;animation:bm-grow .8s cubic-bezier(.34,1.35,.64,1) .3s backwards,bm-sway 3.2s ease-in-out 1.5s infinite}
+      .boot-mark .lg-stalk--2{animation-delay:.38s,1.75s}
+      .boot-mark .lg-stalk--3{animation-delay:.46s,2s}
+      .boot-mark .lg-bird-in{transform-box:fill-box;transform-origin:50% 50%;animation:bm-fly .95s cubic-bezier(.22,1,.36,1) .7s backwards,bm-bob 2.6s ease-in-out 1.7s infinite}
+      .boot-mark .lg-wing{transform-box:fill-box;transform-origin:100% 100%;animation:bm-flap .16s ease-in-out .7s infinite}
+      @keyframes bm-pop{from{opacity:0;transform:scale(.82)}}
+      @keyframes bm-warm{from{opacity:0;transform:scale(.55)}}
+      @keyframes bm-breathe{50%{opacity:.7;transform:scale(1.08)}}
+      @keyframes bm-rise{from{opacity:.2;transform:translateY(15px) scale(.82)}70%{opacity:1}}
+      @keyframes bm-fade{from{opacity:0}}
+      @keyframes bm-grow{from{opacity:0;transform:scaleY(.12) rotate(-4deg)}60%{opacity:1}}
+      @keyframes bm-sway{0%,100%{transform:none}30%{transform:rotate(1.6deg)}65%{transform:rotate(-.8deg)}}
+      @keyframes bm-fly{from{opacity:0;transform:translate(-14px,7px) rotate(10deg) scale(.6)}55%{opacity:1}}
+      @keyframes bm-bob{50%{transform:translate(.5px,-1px) rotate(-2deg)}}
+      @keyframes bm-flap{50%{transform:scaleY(.35)}}
+      @keyframes bm-load{from{background-position:100% 0}to{background-position:-100% 0}}
+      @media(prefers-reduced-motion:reduce){.boot-mark svg,.boot-mark svg *,.boot-mark::after{animation:none!important}}
+`;
 const st = html.indexOf('<style>', html.indexOf('boot-mark'));
 if (st < 0) throw new Error('index.html: splash <style> not found');
 html = html.slice(0, st + 7) + splashCss + html.slice(html.indexOf('</style>', st));

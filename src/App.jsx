@@ -7,6 +7,7 @@ import { MotionManager } from './components/Motion';
 import DemoTour from './components/tour/DemoTour';
 import CommandPalette from './components/CommandPalette';
 import { useStore } from './store';
+import { LogoGlyph } from './components/brand/BrandMark';
 
 // Every page except Home loads on first visit, so the landing page does not download the whole app. The service
 // worker caches each route's assets when that route is first opened instead of downloading every page up front.
@@ -54,7 +55,12 @@ function PageLoading() {
   const bn = lang === 'bn';
   return (
     <div className="page-shell page-loading-shell py-10" role="status" aria-live="polite" aria-busy="true">
-      <span className="sr-only">{bn ? 'পাতা খোলা হচ্ছে' : 'Loading page'}</span>
+      {/* A harvest-coloured bar along the top and the mark growing; both wait a moment, so a fast page never flashes them. */}
+      <div className="page-loading-bar" aria-hidden="true" />
+      <div className="page-loading-head mb-6 flex items-center gap-3">
+        <LogoGlyph size={34} animate />
+        <span className="text-[14px] font-semibold text-muted">{bn ? 'পাতা খোলা হচ্ছে…' : 'Opening the page…'}</span>
+      </div>
       <div className="skeleton h-7 w-56" style={{ animationDelay: '0ms' }} />
       <div className="skeleton mt-3 h-4 w-80 max-w-full" style={{ animationDelay: '80ms' }} />
       <div className="mt-8 grid gap-4 sm:grid-cols-3">
