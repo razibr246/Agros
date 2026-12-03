@@ -139,6 +139,14 @@ added there.
   farmer's own four-tap report, read with the forecast and the 25-season record through fixed `FU_*` rules. Keep it
   farmer-reported (never a measurement or diagnosis), never give a dose, never let a stale forecast warn on its own,
   and keep the office view (`regionalSummary`) suppressed below `MIN_CELL` farms with no names or notes.
+- Field in 3D (`/farmer/field3d`, also in the season plan's Field and Next crop steps; idea from SeedWise, Apache-2.0,
+  rebuilt, no SeedWise code): `engine/field3d.js` (pure, tested) turns the field's own boundary into metres, lays out
+  plants for a spacing, and builds the year from the decision, the rotation and the radar Aman day; three.js in
+  `components/field3d/fieldScene.js`. Never draw it without a boundary; keep the "depth drawn ×N" and thinned-plants
+  notes; rain shown is the month's NASA POWER normal, never a forecast; only rice spacing is cited.
+- Visit planner (officer triage, `engine/visitQubo.js`, `components/officer/VisitPlanner.jsx`): the week's K visits as
+  a QUBO solved on the phone by simulated annealing, tested against the exact answer; the QUBO can be downloaded.
+  Never say it runs on quantum hardware. Nanotechnology is not in the app: add it only with cited sources.
 - Harvest records (no page of their own; used by the Chakra agent and the crop doctor): FAOSTAT national yields per crop (`npm run data:harvest`), each year judged good
   or bad against the crop's own trend, and six models scored leaving one year out (`npm run train:harvest`). Show the
   scores as measured (they are modest: national yields swing on more than weather); `engine/harvestRecords.js` `harvestBrief`

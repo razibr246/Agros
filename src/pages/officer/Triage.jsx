@@ -9,6 +9,7 @@ import { PageHeader, Card, Button, Tags, Note, SmsMeter } from '../../components
 import MapView from '../../components/map/MapView';
 import { LazyMount } from '../../components/SectionNav';
 import FloodPanel from '../../components/officer/FloodPanel';
+import VisitPlanner from '../../components/officer/VisitPlanner';
 import { fetchLiveWeather } from '../../engine/water';
 import { fetchRiverForecast } from '../../engine/riverFlood';
 import { withSavedCopy, rebaseWeather } from '../../engine/savedCopy';
@@ -130,6 +131,7 @@ export default function Triage() {
           </div>
         </Card>
         <FloodPanel river={river.data} riverCell={riverCell} loading={river.loading} />
+        <VisitPlanner rows={rows} />
       </div>
 
       <section aria-labelledby="clusters-h" className="space-y-3">
