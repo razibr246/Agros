@@ -27,6 +27,7 @@ import { awdAllowed, fieldHazards } from './engine/hazards.js';
 import { fetchRiverForecast } from './engine/riverFlood.js';
 import { withSavedCopy, rebaseWeather } from './engine/savedCopy.js';
 import { noteHazards, logAction, undoAction } from './engine/farmerHome.js';
+import { addUpdate, correctUpdate, addInsightFeedback } from './engine/farmerUpdate.js';
 import { planIrrigation } from './engine/irrigationPlan.js';
 // each upazila's GloFAS river cell and its flow levels (small); the daily history stays out of the bundle
 import glofasCells from './data/water/glofas_cells.json';
@@ -73,7 +74,7 @@ const Ctx = createContext(null);
 // ---- saved demo state (per browser; safe to lose) ----
 const STATE_KEY = `${STORAGE_PREFIX}.demo.v5`; // v5: every farmer's fields from the upazila office registry
 const LANG_KEY = `${STORAGE_PREFIX}.lang`;
-const SAVED_KEYS = ['seenMsgs', 'irrigated', 'farmerId', 'profiles', 'priorities', 'exclude', 'constraints', 'pick', 'confirmed', 'fields', 'requests', 'advisories', 'escalations', 'seenAdvisories', 'officerUpazila', 'officerUnion', 'step', 'fieldCheck', 'scenario', 'harvests', 'parcelEdits', 'activeParcel', 'savedCompares', 'sawStrategies', 'chakra', 'soilTests', 'callNotes', 'farmerMode', 'macosPortal', 'hazardLog', 'actionLog'];
+const SAVED_KEYS = ['fieldUpdates', 'updateFeedback', 'seenMsgs', 'irrigated', 'farmerId', 'profiles', 'priorities', 'exclude', 'constraints', 'pick', 'confirmed', 'fields', 'requests', 'advisories', 'escalations', 'seenAdvisories', 'officerUpazila', 'officerUnion', 'step', 'fieldCheck', 'scenario', 'harvests', 'parcelEdits', 'activeParcel', 'savedCompares', 'sawStrategies', 'chakra', 'soilTests', 'callNotes', 'farmerMode', 'macosPortal', 'hazardLog', 'actionLog'];
 const safeStorage = () => { try { return window.localStorage; } catch { return null; } };
 const readJSON = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
 const savedLang = () => {
@@ -104,6 +105,7 @@ const fresh = () => ({
   harvests: {}, // farmerId -> { qty, price }
   hazardLog: [], // the app's own warning log: each hazard and date, when first shown (engine/farmerHome.js noteHazards)
   actionLog: [], // "I did this" taps, as the farmer reported them (engine/farmerHome.js logAction)
+  fieldUpdates: [], updateFeedback: [], // Farmer's Update: the farmer's own field reports and their answers to its insights (engine/farmerUpdate.js)
   callNotes: [], // sealed officer call notes (engine/callnote.js), newest first; the audio itself is never kept
   soilTests: {}, // parcel id (or farmer id without a parcel) -> the farmer's own soil test (engine/soiltest.js)
   fieldCheck: null,
@@ -193,6 +195,9 @@ function reducer(s, a) {
     case 'noteHazards': { const next = noteHazards(s.hazardLog, a.hz, a.who); return next === s.hazardLog ? s : { ...s, hazardLog: next }; }
     case 'logAction': return { ...s, actionLog: logAction(s.actionLog, a.entry) };
     case 'undoAction': return { ...s, actionLog: undoAction(s.actionLog, a.key) };
+    case 'addFieldUpdate': return { ...s, fieldUpdates: addUpdate(s.fieldUpdates ?? [], a.update) };
+    case 'correctFieldUpdate': return { ...s, fieldUpdates: correctUpdate(s.fieldUpdates ?? [], a.key, a.patch, a.at) };
+    case 'updateFeedback': return { ...s, updateFeedback: addInsightFeedback(s.updateFeedback ?? [], a.entry) };
     case 'recordHarvest': return { ...s, harvests: { ...s.harvests, [a.id]: a.value } };
     case 'chakraMode': return { ...s, chakra: { ...s.chakra, mode: { ...s.chakra.mode, [a.role]: a.mode } } };
     // One step the agent took or a person decided: the task is handled and the audit log gets an entry.

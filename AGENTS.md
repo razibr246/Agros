@@ -135,6 +135,10 @@ added there.
   shown to `hazardLog` (the app's own log), both read by `/farmer/impact`. Live weather and river forecasts are kept by
   `engine/savedCopy.js` for offline use; anything from that copy carries `saved`, and the layout shows "Saved copy
   from …". `public/sw.js` must look up with `ignoreVary` (servers send `Vary: Origin`).
+- Farmer's update (`/farmer/update`, `engine/farmerUpdate.js`, plan and the unbuilt ideas in `docs/FARMER_UPDATE.md`): the
+  farmer's own four-tap report, read with the forecast and the 25-season record through fixed `FU_*` rules. Keep it
+  farmer-reported (never a measurement or diagnosis), never give a dose, never let a stale forecast warn on its own,
+  and keep the office view (`regionalSummary`) suppressed below `MIN_CELL` farms with no names or notes.
 - Harvest records (no page of their own; used by the Chakra agent and the crop doctor): FAOSTAT national yields per crop (`npm run data:harvest`), each year judged good
   or bad against the crop's own trend, and six models scored leaving one year out (`npm run train:harvest`). Show the
   scores as measured (they are modest: national yields swing on more than weather); `engine/harvestRecords.js` `harvestBrief`

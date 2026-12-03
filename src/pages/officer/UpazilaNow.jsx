@@ -14,6 +14,7 @@ import CROPS from '../../data/geo/bangladesh_crops.json';
 import SEDAC from '../../data/region/sedac.json';
 import CENSUS from '../../data/region/census.json';
 import FieldRiskMap from '../../components/fields/FieldRiskMap';
+import FarmerUpdateSummary from '../../components/officer/FarmerUpdateSummary';
 import { fmtDate, num, todayDhaka } from '../../engine/dates';
 import { HARVEST_AFTER } from '../../engine/outlook';
 
@@ -219,6 +220,8 @@ function UpazilaNowPage() {
         </table>
         <div className="px-5 pb-5 sm:px-6"><Src url={MARKET.provenance.url}>{T('কৃষি বিপণন অধিদপ্তর (ডিএএম), সাপ্তাহিক তুলনামূলক বাজারদর প্রতিবেদন', 'Department of Agricultural Marketing (DAM), weekly comparative price report')}</Src></div>
       </Card>
+
+      <FarmerUpdateSummary upazilaId={upz.id} />
     </div>
   );
 }

@@ -28,6 +28,7 @@ const Support = load(() => import('./pages/farmer/Support'));
 const Profile = load(() => import('./pages/farmer/Profile'));
 const Harvest = load(() => import('./pages/farmer/Harvest'));
 const Impact = load(() => import('./pages/farmer/Impact'));
+const FieldUpdate = load(() => import('./pages/farmer/FieldUpdate'));
 const Signals = load(() => import('./pages/farmer/Signals'));
 const MyFarm = load(() => import('./pages/farmer/MyFarm'));
 const FarmerVoice = load(() => import('./pages/farmer/Voice'));
@@ -126,6 +127,7 @@ export default function App() {
           <Route path="profile" element={page(<Profile />)} />
           <Route path="harvest" element={page(<Harvest />)} />
           <Route path="impact" element={page(<Impact />)} />
+          <Route path="update" element={page(<FieldUpdate />)} />
           <Route path="future" element={<Navigate to="/farmer" replace />} />
           <Route path="signals" element={page(<Signals />)} />
           <Route path="farm" element={page(<MyFarm />)} />

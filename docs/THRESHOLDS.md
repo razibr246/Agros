@@ -203,3 +203,15 @@ ones are listed here.
 | SMS part limit | Bangla (Unicode): 70 characters in one part, 67 a part when split; English (GSM-7): 160, 153 when split | GSM 03.38 / 3GPP TS 23.040 concatenated SMS | |
 | River flood outlook | flow ≥ the cell's 90th percentile = high; ≥ its 2-year level = may flood | GloFAS v4 history since 1997 at that cell | |
 | April heat demo | "today" = Boro planting + 72 days (3 days before the day-75 heat window); window days 1–3 set to the limit + 0.5, 1.2, 2.0 °C; other days capped 1 °C under the limit | SIMULATED, never a forecast; each changed number is labelled | |
+
+## Farmer's update (`src/engine/farmerUpdate.js`, rule version FU-1.0)
+
+| Rule | Threshold | Source | Note |
+|---|---|---|---|
+| Forecast freshness | fresh ≤ 6 h old, delayed ≤ 24 h (or any saved offline copy), stale after | Assumption | A stale or missing forecast never raises a warning on its own |
+| Dry week | last 7 days' rain at or below the lower quarter of the same 7 days in 25 NASA POWER seasons (≥ 10 usable) | NASA POWER record, this app | A week that is nearly always dry is "usual", not "below" |
+| No real rain coming | under 5 mm over the next 3 days | Assumption | |
+| Heavy-rain day | ≥ 44 mm in a day, in the next 3 days | BMD heavy-rain class | Used with a "waterlogged" report |
+| Urea before rain | ≥ 20 mm over the day and the next two | Same as the two-week plan's top-dress rule | |
+| Weak crop | "slow" or "poor" | Farmer's report | |
+| Office view | a union shows numbers only with ≥ 5 different farms in 7 days | Small-cell suppression, assumption | |
