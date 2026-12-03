@@ -6,7 +6,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom';
 import { Music, Gauge, Coins, Droplets, ShoppingBasket, Satellite, Smartphone, Volume2, VolumeX, Hand, Sun, Moon, CloudLightning, Bug, TrendingDown, Star, RotateCcw, Users, Sprout, Check, X, ArrowRight, Sparkles, Info, Pause, Play, LogOut, MapPin, ShieldAlert, Footprints, Keyboard, Globe2, Glasses, View, Camera, SlidersHorizontal, Languages } from 'lucide-react';
 import { useStore } from '../../store';
-import { LangToggle } from '../../components/chrome.jsx';
+import '../../components/game/farmLoad.css';
 import { scrollToTop } from '../../components/Motion';
 import { num } from '../../engine/dates';
 import { bnOf } from '../../engine/text';
@@ -80,16 +80,61 @@ export default function FarmGame() {
   );
 }
 
-// A turning 3D figure of the farmer.
+// A turning 3D figure of the farmer. The rigged model streams in after a stand-in figure, so until it is there (and
+// after every switch of farmer) the canvas is softened and a loader names who is getting ready; it then fades in.
 function Preview({ id, mood = 'idle', className = '' }) {
-  const ref = useRef(null), pv = useRef(null);
+  const { T, L } = useStore();
+  const ref = useRef(null), pv = useRef(null), turn = useRef(0);
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  // wait for one load, but never longer than 9 s: a slow network still gets the stand-in figure
+  const settle = (p) => {
+    const n = ++turn.current;
+    setLoading(true);
+    const done = () => { if (n === turn.current) setLoading(false); };
+    const t = setTimeout(done, 9000);
+    Promise.resolve(p).catch(() => {}).finally(() => { clearTimeout(t); setTimeout(done, 180); });
+  };
   useEffect(() => {
-    try { pv.current = createPreview(ref.current, REGIONS[id].farmer.look, { world: REGIONS[id].world }); } catch { pv.current = null; }
+    try { pv.current = createPreview(ref.current, REGIONS[id].farmer.look, { world: REGIONS[id].world }); settle(pv.current.ready); } catch { pv.current = null; setFailed(true); setLoading(false); }
     return () => pv.current?.dispose();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { pv.current?.set(REGIONS[id].farmer.look, REGIONS[id].world); }, [id]);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    if (pv.current) settle(pv.current.set(REGIONS[id].farmer.look, REGIONS[id].world));
+  }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { pv.current?.mode(mood); }, [mood]);
-  return <canvas ref={ref} className={`block h-full w-full ${className}`} aria-hidden="true" />;
+  const R = REGIONS[id];
+  return (
+    <>
+      <canvas ref={ref} aria-hidden="true"
+        className={`block h-full w-full transition-[opacity,filter,transform] duration-700 ease-out ${loading ? 'scale-[.985] opacity-40 blur-[6px] saturate-50' : 'opacity-100'} ${className}`} />
+      {failed && (
+        <div className="absolute inset-0 grid place-items-center p-8 text-center text-[14px] text-white/80">
+          {T('এই ব্রাউজারে ৩ডি ছবি চলছে না (WebGL নেই); ডানের ছবিতে প্রত্যেক কৃষককে দেখা যাবে।', 'The 3D view needs WebGL, which this browser has turned off; the pictures on the right still show each farmer.')}
+        </div>
+      )}
+      <div role="status" aria-live="polite" className={`pointer-events-none absolute inset-0 grid place-items-center transition-opacity duration-500 ${loading ? 'opacity-100' : 'opacity-0'}`}>
+        {loading && (
+          <div className="ff-load flex flex-col items-center gap-3 text-center">
+            <span className="relative grid h-24 w-24 place-items-center">
+              <svg viewBox="0 0 100 100" className="ff-load-ring absolute inset-0 h-full w-full" aria-hidden="true">
+                <circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,.14)" strokeWidth="5" />
+                <circle cx="50" cy="50" r="44" fill="none" stroke="url(#ff-load-g)" strokeWidth="5" strokeLinecap="round" strokeDasharray="70 207" />
+                <defs><linearGradient id="ff-load-g" x1="0" x2="1"><stop offset="0" stopColor="#f6c445" /><stop offset="1" stopColor="#7be0a0" /></linearGradient></defs>
+              </svg>
+              <span className="ff-load-dot absolute inset-3 rounded-full bg-white/10 ring-1 ring-white/20 backdrop-blur-sm" />
+              <span className="relative text-[30px] leading-none">{R.flag}</span>
+            </span>
+            <span className="text-[15px] font-semibold text-white [text-shadow:0_1px_8px_rgba(0,0,0,.6)]">{T(`${L(R.farmer)} তৈরি হচ্ছেন…`, `Getting ${L(R.farmer)} ready…`)}</span>
+            <span className="text-[12px] font-medium uppercase tracking-[.16em] text-white/60">{T('৩ডি চরিত্র আসছে', 'Loading the 3D character')}</span>
+            <span className="relative h-1 w-40 overflow-hidden rounded-full bg-white/15"><span className="ff-load-bar absolute inset-y-0 w-1/3 rounded-full bg-gradient-to-r from-transparent via-amber-300 to-transparent" /></span>
+          </div>
+        )}
+      </div>
+    </>
+  );
 }
 let portraitCache = null;
 function usePortraits() {
@@ -126,7 +171,6 @@ function SelectScreen({ who, setWho, onGo, onResume }) {
     <section className="scene-in field-folk-select">
       <div className="flex flex-wrap items-center justify-between gap-3 max-w-3xl">
         <p className="glass-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[13.5px] font-semibold text-primary-800"><Globe2 size={15} />{T('খামারের খেলা · ৭টি নমুনা চরিত্র, সাত বিভাগ', 'The farm game · 7 sample characters, seven divisions')}</p>
-        <LangToggle glass />
       </div>
       <div className="max-w-3xl">
         <h1 className="mt-4 text-[40px] font-semibold leading-[1.12] tracking-[-0.03em] sm:text-[56px]">{L(GAMES.farm.name)} <span className="bg-[linear-gradient(100deg,#1e5c22_0%,#3d8c34_40%,#1d717a_100%)] bg-clip-text text-transparent">3D</span></h1>
@@ -181,7 +225,7 @@ function SelectScreen({ who, setWho, onGo, onResume }) {
                     <button key={id} type="button" onClick={() => { setWho(id); play('tap'); }} aria-pressed={on} style={{ '--n': n }}
                       className={`field-folk-choice surface-card cv-auto lift group flex items-center gap-2.5 rounded-[20px] p-2.5 pr-3 text-left transition-all duration-200 active:scale-[0.97] ${on ? 'is-selected ring-2 ring-primary-600 !bg-white shadow-lg' : 'border border-border/70 bg-white/75 hover:bg-white hover:border-primary-300 hover:shadow-sm'}`}>
                       <span className="relative grid h-[82px] w-[68px] shrink-0 place-items-end overflow-hidden rounded-[14px] shadow-sm" style={{ background: stage(r.country) }}>
-                        {pics ? <img src={pics[n]} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-110" /> : <span className="m-auto text-[26px]">{r.flag}</span>}
+                        {pics ? <img src={pics[n]} alt="" loading="lazy" decoding="async" className="ff-pic h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-110" /> : <span className="ff-pic-wait relative grid h-full w-full place-items-center overflow-hidden"><span className="relative z-[1] text-[24px] opacity-80">{r.flag}</span></span>}
                         {on && <span className="absolute inset-0 rounded-[14px] ring-2 ring-primary-500" />}
                       </span>
                       <span className="min-w-0 flex-1">

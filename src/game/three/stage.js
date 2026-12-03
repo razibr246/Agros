@@ -1106,7 +1106,7 @@ export function createPreview(canvas, look, { world = null } = {}) {
   if (backdrop) { key.shadow.radius = 4; key.shadow.blurSamples = 20; ground.visible = false; }
   let P = null, raf = 0, alive = true, last = performance.now(), mode = 'idle', spin = 0.35;
   const set = (lk, w) => { if (P) scene.remove(P.root); P = buildFarmer(lk); P.root.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(P.root); if (backdrop && w !== undefined) backdrop.set(w); return P.realReady; };
-  set(look, world);
+  const first = set(look, world); // resolves when the real rigged model has replaced the stand-in
   const resize = () => { const w = canvas.clientWidth, h = canvas.clientHeight; if (w && h) { renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); } };
   const ro = new ResizeObserver(resize); ro.observe(canvas); resize();
   const loop = (now) => {
@@ -1120,7 +1120,7 @@ export function createPreview(canvas, look, { world = null } = {}) {
   raf = requestAnimationFrame(loop);
   const renderOnce = () => { resize(); P.root.rotation.y = 0.35; for (let k = 0; k < 20; k++) animate(P, { speed: 0, act: null, t: 0 }, 0.05); camera.position.set(0, 1.2, 4.6); camera.lookAt(world ? -0.3 : 0, 0.95, 0); renderer.render(scene, camera); };
   return {
-    set, renderOnce, mode(m) { mode = m; },
+    set, renderOnce, mode(m) { mode = m; }, ready: Promise.resolve(first),
     dispose() { alive = false; cancelAnimationFrame(raf); ro.disconnect(); backdrop?.dispose(); renderer.dispose(); },
   };
 }

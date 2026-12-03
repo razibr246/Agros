@@ -1,0 +1,20 @@
+/* Loading states on the farm game's picker (FarmGame.jsx Preview and the farmer cards). */
+.ff-load { animation: ff-rise .45s cubic-bezier(.22,1,.36,1) both; }
+@keyframes ff-rise { from { opacity: 0; transform: translateY(8px) scale(.96); } }
+.ff-load-ring { animation: ff-spin 1.15s linear infinite; }
+@keyframes ff-spin { to { transform: rotate(360deg); } }
+.ff-load-dot { animation: ff-breathe 1.8s ease-in-out infinite; }
+@keyframes ff-breathe { 50% { transform: scale(1.08); opacity: .7; } }
+.ff-load-bar { animation: ff-sweep 1.3s cubic-bezier(.45,0,.25,1) infinite; }
+@keyframes ff-sweep { from { left: -35%; } to { left: 100%; } }
+
+/* card portraits: a soft shimmer until the browser has drawn them, then a fade in */
+.ff-pic-wait::before { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,.22) 50%, transparent 70%) 0 0/250% 100%; animation: ff-shim 1.4s linear infinite; }
+@keyframes ff-shim { from { background-position: 130% 0; } to { background-position: -30% 0; } }
+.ff-pic { animation: ff-fade .5s ease-out both; }
+@keyframes ff-fade { from { opacity: 0; transform: scale(1.06); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ff-load, .ff-load-ring, .ff-load-dot, .ff-load-bar, .ff-pic-wait::before, .ff-pic { animation: none !important; }
+  .ff-load-bar { left: 33%; }
+}
