@@ -1,0 +1,60 @@
+# Going live for a large public audience
+
+Written for: whoever deploys Agros for real users. It says what is built, what you must connect, and what has
+**not** been measured. Nothing here has been load-tested yet. "Can serve a million people" is a goal; it becomes a
+claim only after the load test in step 5 passes.
+
+## What scales already
+
+- The app is a static single-page build. Pages, scripts, maps and data files are served from Vercel's CDN with
+  long-lived cache headers (`vercel.json`: `/assets/*` immutable for a year). The calculations run in each person's
+  browser, so most traffic never reaches a server at all.
+- Server functions (`api/*`) are stateless and rate limited per IP through Upstash Redis (`api/rateLimit.js`,
+  which fails closed in production).
+
+## Land applications (SmartLand): demo vs live
+
+`api/land.js` answers `GET /api/land?health=1` with `{ mode: 'live' | 'demo', missing: [...] }`. The app
+(`src/land/landStore.js`) switches to live by itself when the server says so. Until then, everything stays in the
+browser and is labelled as a demo.
+
+In live mode:
+
+| Concern | How it is handled |
+| --- | --- |
+| Who someone is | Auth0 access token (RS256), with its signature, issuer and audience verified on every request (`jose`). The request body is never trusted for identity. |
+| Officers | Rows in `land_officers`, added by an administrator. Nobody can self-register as an officer. |
+| Jurisdiction | An officer sees and acts only on their upazila (`office_upazila`); a farmer sees and acts only on their own applications. Tested in `api/land.test.js`. |
+| Input | The server re-runs `validateApplication` / `applyAction` from `src/engine/landApplication.js`. |
+| Abuse | 20 writes and 120 reads per minute per IP, and at most 10 applications per account per day. |
+| Concurrent edits | Optimistic lock on status (`409` when someone else changed it). |
+| Audit | `land_audit` is append-only, with a SHA-256 chain. Revoke `update` and `delete` on it from the app's role. |
+| Ownership | No status means ownership. "Confirmed" is the farming details only; ownership questions are referred to the land office. |
+
+## Steps to go live
+
+1. **Auth0**: create a tenant, a Single Page Application (callback = your domain) and an API (its identifier is
+   the audience). Turn on email verification; add passwordless SMS OTP if farmers will sign in by phone (SMS costs
+   money per message). Set `VITE_AUTH0_DOMAIN`, `VITE_AUTH0_CLIENT_ID`, `VITE_AUTH0_AUDIENCE`, and on the
+   server `AUTH0_DOMAIN` and `AUTH0_AUDIENCE`.
+2. **Database**: create a Postgres database on Neon (from the Vercel Marketplace) and set `DATABASE_URL`. Run
+   `psql "$DATABASE_URL" -f db/postgres/land.sql`. Use a pooled connection string, and enable autoscaling and
+   point-in-time restore.
+3. **Rate limiting**: connect Upstash Redis so that `KV_REST_API_URL` and `KV_REST_API_TOKEN` are set.
+4. **Officers**: insert each verified officer:
+   `insert into land_officers (sub, upazila, added_by) values ('auth0|…', 'godagari', '<admin>');`
+5. **Load test before any public claim**: run k6 or Artillery against a preview deployment, at expected peak (for
+   example 500 requests per second on `GET /api/land`), with a separate test database. Record p95 latency and the
+   error rate in `docs/EVIDENCE.md` only from that run.
+6. **Legal and privacy**: Bangladesh data-protection rules, a privacy notice in Bangla, retention periods for
+   applications, and a written agreement with the Department of Agricultural Extension before any office uses it.
+   This needs people, not code.
+
+## Not built, on purpose
+
+- No connection to government land records (e-Porcha, mouza maps or the land ministry's systems). These need
+  official authorisation; until then, those checks show "not available" and stay out of the score.
+- No document reading (OCR). Documents are fingerprinted (SHA-256). In live mode, file upload storage (for example
+  Vercel Blob, private) still needs adding.
+- The other shared boards (`api/plans`, `api/messages`) keep their production 503 guard until they also verify
+  tokens.

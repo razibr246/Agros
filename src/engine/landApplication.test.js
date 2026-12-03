@@ -1,0 +1,97 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import {
+  normDigits, normPhone, validateAccount, validateApplication, applicationId, isApplicationId, buildApplication, applyAction,
+  allowedActions, auditIntact, verifyApplication, insideLatLonRing, STATUS, officeStats,
+} from './landApplication.js';
+
+const godagari = JSON.parse(readFileSync(new URL('../data/geo/godagari_boundary.json', import.meta.url)));
+// A ~30 m square field inside Godagari, near Deopara (24.4162, 88.491), as GeoJSON [lon, lat].
+const sq = (lat, lon, d = 0.00027) => ({ type: 'Polygon', coordinates: [[[lon, lat], [lon + d, lat], [lon + d, lat + d], [lon, lat + d], [lon, lat]]] });
+const field = sq(24.4162, 88.491);
+const form = { upazila: 'godagari', union: 'Deopara', mouza: 'দেওপাড়া', jl: '৪২', dag: '১২৩৪', khatian: '৫৬', survey: 'RS', declaredDec: '22', boundary: field, boundarySource: 'drawn', consent: true };
+const farmer = { id: 'acc1', role: 'farmer', name: 'Rahim' };
+const officer = { id: 'uao1', role: 'officer', upazila: 'godagari' };
+const ctx = (others = []) => ({ upazilaRing: godagari.ring, unionCentre: { lat: 24.4162, lon: 88.491 }, others });
+
+test('Bangla digits and phone numbers are normalised', () => {
+  assert.equal(normDigits(' ১২৩৪ '), '1234');
+  assert.equal(normPhone('০১৭১১-২২৩৩৪৪'), '+8801711223344');
+  assert.equal(normPhone('+8801911223344'), '+8801911223344');
+  assert.equal(normPhone('01211223344'), null);
+});
+
+test('account validation names each bad field', () => {
+  const bad = validateAccount({ name: 'A', email: 'x', phone: '123', upazila: '', consent: false });
+  assert.deepEqual(Object.keys(bad.errors).sort(), ['consent', 'email', 'name', 'phone', 'union', 'upazila']);
+  const ok = validateAccount({ name: ' Rahim  Uddin ', email: 'R@x.org', upazila: 'godagari', union: 'Deopara', consent: true, role: 'farmer' }, { upazilas: ['godagari'], unions: [{ id: 'Deopara', upazila: 'godagari' }] });
+  assert.ok(ok.ok); assert.equal(ok.value.name, 'Rahim Uddin'); assert.equal(ok.value.email, 'r@x.org');
+});
+
+test('request ids carry a check letter that catches typing mistakes', () => {
+  const id = applicationId(2026, 42);
+  assert.match(id, /^SL-2026-00042-[A-Z]$/);
+  assert.ok(isApplicationId(id)); assert.ok(isApplicationId(id.toLowerCase()));
+  assert.ok(!isApplicationId(id.replace('00042', '00043')));
+});
+
+test('a submitted application goes to the chosen upazila office with a chained audit log', () => {
+  const v = validateApplication(form);
+  assert.ok(v.ok, JSON.stringify(v.errors));
+  assert.equal(v.value.dag, '1234');
+  const app = buildApplication(farmer, v.value, { id: applicationId(2026, 1), at: '2026-12-03T10:00:00Z' });
+  assert.equal(app.officeUpazila, 'godagari'); assert.equal(app.status, 'submitted');
+  assert.ok(auditIntact(app.audit));
+  assert.ok(Math.abs(app.measuredDec - 22) < 3, `measured ${app.measuredDec}`);
+});
+
+test('officers act only in their own upazila, reasons are required, and no status claims ownership', () => {
+  const app = buildApplication(farmer, validateApplication(form).value, { id: 'X', at: 't0' });
+  assert.deepEqual(allowedActions(app, { ...officer, upazila: 'dhamrai' }), []);
+  assert.equal(applyAction(app, { action: 'confirm', actor: { ...officer, upazila: 'dhamrai' }, at: 't1' }).ok, false);
+  assert.equal(applyAction(app, { action: 'reject', actor: officer, reason: '', at: 't1' }).ok, false);
+  assert.equal(applyAction(app, { action: 'confirm', actor: officer, at: 't1' }).ok, false, 'confirm needs review first');
+  const r1 = applyAction(app, { action: 'start_review', actor: officer, at: 't1' });
+  const r2 = applyAction(r1.app, { action: 'request_info', actor: officer, reason: 'Please add the khatian copy', at: 't2' });
+  assert.equal(r2.app.status, 'info_required');
+  assert.equal(applyAction(r2.app, { action: 'reply', actor: { id: 'someone-else', role: 'farmer' }, reason: 'here it is', at: 't3' }).ok, false);
+  const r3 = applyAction(r2.app, { action: 'reply', actor: farmer, reason: 'Added the copy', at: 't3' });
+  const r4 = applyAction(r3.app, { action: 'confirm', actor: officer, at: 't4' });
+  assert.equal(r4.app.status, 'confirmed');
+  assert.equal(r4.app.audit.length, 5); assert.ok(auditIntact(r4.app.audit));
+  const tampered = r4.app.audit.map((e, i) => (i === 2 ? { ...e, reason: 'edited' } : e));
+  assert.ok(!auditIntact(tampered));
+  for (const s of Object.values(STATUS)) assert.ok(!/\bowns?\b|\bownership granted|মালিক$/i.test(s.en));
+  assert.match(STATUS.confirmed.en, /not ownership/);
+});
+
+test('the verifier scores only the checks it can run and shows the rest as not available', () => {
+  const app = buildApplication(farmer, validateApplication(form).value, { id: 'A1', at: 't0' });
+  const v = verifyApplication(app, ctx());
+  const by = Object.fromEntries(v.checks.map((c) => [c.id, c.status]));
+  assert.equal(by.V1_GEOMETRY, 'pass'); assert.equal(by.V3_IN_UPAZILA, 'pass'); assert.equal(by.V9_CADASTRAL, 'unavailable'); assert.equal(by.V10_DOCUMENTS, 'unavailable');
+  assert.ok(v.coverage < 1 && v.coverage > 0.5);
+  assert.ok(v.score >= 85, `score ${v.score}`); assert.equal(v.band, 'consistent');
+  for (const c of v.checks) assert.ok(c.evidence.bn && c.evidence.en);
+});
+
+test('wrong upazila, wrong size, overlap and duplicate dag are caught', () => {
+  const far = buildApplication(farmer, validateApplication({ ...form, boundary: sq(23.81, 90.41), declaredDec: '80' }).value, { id: 'F', at: 't' });
+  const vf = verifyApplication(far, ctx());
+  assert.equal(vf.checks.find((c) => c.id === 'V3_IN_UPAZILA').status, 'fail');
+  assert.equal(vf.checks.find((c) => c.id === 'V2_AREA').status, 'fail');
+  const a = buildApplication(farmer, validateApplication(form).value, { id: 'A', at: 't' });
+  const b = buildApplication({ id: 'acc2', name: 'B', role: 'farmer' }, validateApplication({ ...form, boundary: sq(24.41625, 88.49105) }).value, { id: 'B', at: 't' });
+  const vb = verifyApplication(b, ctx([a]));
+  assert.equal(vb.checks.find((c) => c.id === 'V6_OVERLAP').status, 'fail');
+  assert.equal(vb.checks.find((c) => c.id === 'V7_DUPLICATE_CLAIM').status, 'fail');
+  assert.equal(vb.band, 'conflict');
+  assert.equal(verifyApplication(b, ctx([{ ...a, status: 'rejected' }])).band === 'conflict', false);
+});
+
+test('point in ring and office stats', () => {
+  assert.ok(insideLatLonRing(0.5, 0.5, [[0, 0], [0, 1], [1, 1], [1, 0]]));
+  assert.ok(!insideLatLonRing(2, 0.5, [[0, 0], [0, 1], [1, 1], [1, 0]]));
+  assert.equal(officeStats([{ status: 'submitted' }, { status: 'confirmed' }]).open, 1);
+});

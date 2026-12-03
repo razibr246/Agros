@@ -30,6 +30,8 @@ const Harvest = load(() => import('./pages/farmer/Harvest'));
 const Impact = load(() => import('./pages/farmer/Impact'));
 const FieldUpdate = load(() => import('./pages/farmer/FieldUpdate'));
 const Field3D = load(() => import('./pages/farmer/Field3D'));
+const LandApply = load(() => import('./pages/farmer/LandApply'));
+const LandDesk = load(() => import('./pages/officer/LandDesk'));
 const Signals = load(() => import('./pages/farmer/Signals'));
 const MyFarm = load(() => import('./pages/farmer/MyFarm'));
 const FarmerVoice = load(() => import('./pages/farmer/Voice'));
@@ -130,6 +132,7 @@ export default function App() {
           <Route path="impact" element={page(<Impact />)} />
           <Route path="update" element={page(<FieldUpdate />)} />
           <Route path="field3d" element={page(<Field3D />)} />
+          <Route path="land" element={page(<LandApply />)} />
           <Route path="future" element={<Navigate to="/farmer" replace />} />
           <Route path="signals" element={page(<Signals />)} />
           <Route path="farm" element={page(<MyFarm />)} />
@@ -150,6 +153,7 @@ export default function App() {
           <Route path="upazila" element={page(<Upazila />)} />
           <Route path="voice" element={page(<OfficerVoice />)} />
           <Route path="calls" element={page(<CallNotes />)} />
+          <Route path="land" element={page(<LandDesk />)} />
           <Route path="radar" element={page(<Radar />)} />
           <Route path="radar-original" element={page(<RadarOriginal />)} />
         </Route>

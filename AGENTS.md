@@ -144,6 +144,12 @@ added there.
   plants for a spacing, and builds the year from the decision, the rotation and the radar Aman day; three.js in
   `components/field3d/fieldScene.js`. Never draw it without a boundary; keep the "depth drawn ×N" and thinned-plants
   notes; rain shown is the month's NASA POWER normal, never a forecast; only rice spacing is cited.
+- Land applications (SmartLand; `/farmer/land`, `/officer/land`, create-account on `/login`): rules, request ids, the
+  verifier (`V1_`–`V10_`, each with evidence; checks needing cadastral records or documents are "not available" and
+  left out of the score) and the chained audit log in `src/engine/landApplication.js` (pure, tested); state in
+  `src/land/landStore.js` (browser demo, or live through `api/land.js` once Auth0, Postgres and Upstash are set; see
+  `docs/PRODUCTION.md`, schema `db/postgres/land.sql`). No status may imply ownership ("confirmed" = farming details);
+  officers are added in `land_officers`, never self-registered; identity comes only from the verified token.
 - Visit planner (officer triage, `engine/visitQubo.js`, `components/officer/VisitPlanner.jsx`): the week's K visits as
   a QUBO solved on the phone by simulated annealing, tested against the exact answer; the QUBO can be downloaded.
   Never say it runs on quantum hardware. Nanotechnology is not in the app: add it only with cited sources.

@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ChevronRight, Building2, ShieldCheck, UserRound, Info, MapPinned } from 'lucide-react';
+import { ChevronRight, Building2, ShieldCheck, UserRound, Info, MapPinned, UserPlus } from 'lucide-react';
 import BrandMark from '../../components/brand/BrandMark';
 import Photo from '../../components/Photo';
 import { Segmented } from '../../components/ui';
@@ -15,10 +15,12 @@ import { LEVELS } from '../../data/stories';
 import { bnDigits } from '../../engine/dates';
 import FarmerAvatar from '../../components/brand/FarmerAvatar';
 import Auth0LoginCard from '../../components/auth/Auth0LoginCard';
+import CreateAccount from '../../components/land/CreateAccount';
 
 export default function Login() {
   const { s, dispatch, T, L, farmers } = useStore();
   const [role, setRole] = useState('farmer');
+  const [signup, setSignup] = useState(false);
   const navigate = useNavigate();
   // One sample farmer per upazila, each where that upazila's area alert is: Rahim in Purbapara, Deopara (tomato leaf
   // spot, Godagari) and Razib Miah in Chauhat village, Chauhat union (mustard aphids and a cold-hit seedbed, Dhamrai).
@@ -61,6 +63,12 @@ export default function Login() {
           </div>
           <Segmented className="mt-2 grid w-full grid-cols-2" value={role} onChange={setRole}
             options={[{ value: 'farmer', icon: UserRound, label: T('আমি কৃষক', 'I am a farmer') }, { value: 'officer', icon: ShieldCheck, label: T('আমি কৃষি কর্মকর্তা', 'I am an officer') }]} />
+          {role === 'farmer' && (
+            <div className="mt-4 rounded-2xl border border-primary-200 bg-white p-4">
+              <button type="button" onClick={() => setSignup(!signup)} aria-expanded={signup} className="flex w-full items-center gap-2 text-left text-[16px] font-bold text-primary-900"><UserPlus size={19} />{T('নতুন? নিজের অ্যাকাউন্ট খুলুন', 'New here? Create your own account')}<ChevronRight size={18} className={`ml-auto transition ${signup ? 'rotate-90' : ''}`} /></button>
+              {signup && <div className="mt-3"><CreateAccount onDone={(acc) => { /* the app's farm pages need a sample farmer; take the one from the new account's upazila */ const lv = LEVELS.find((l) => l.upz === acc?.upazila); if (lv) dispatch({ type: 'chooseFarmer', id: lv.live }); navigate('/farmer/land'); }} /></div>}
+            </div>
+          )}
           {role === 'farmer' ? (
             <div className="mt-5 space-y-2.5">
               {heroes.map((h) => (

@@ -1,0 +1,324 @@
+// Land applications (SmartLand): a farmer files the details of a field they farm, the app checks what it can check,
+// and the upazila agriculture office reviews it. Pure functions, no React, used by the browser demo and by api/land.js.
+//
+// Honest scope, kept in every function below:
+// - Nothing here decides who owns land. "Confirmed" means the office confirmed the AGRICULTURAL details (where the
+//   field is, its size, what it grows). Ownership is the land authority's (AC Land / land record office) business, so
+//   the office can only refer that question to them.
+// - The app has no authorised cadastral data (mouza maps, khatian records) and no document reader. Mouza, JL, dag and
+//   khatian are recorded as the farmer's own claim; the checks that would need those records say "not available" and
+//   are left out of the score, never guessed. The score is over the checks that could run, with their coverage shown.
+// - The verifier is a fixed set of rules with evidence for each result, not a language model's opinion.
+
+import { measure, checkBoundary, selfIntersects, polygonsOf, UNIT_M2, distanceM } from './landgeom.js';
+
+// ---------------------------------------------------------------- text and numbers
+
+const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
+/** Bangla digits to ASCII, trimmed; other characters are kept. */
+export const normDigits = (v) => String(v ?? '').replace(/[০-৯]/g, (d) => String(BN_DIGITS.indexOf(d))).trim();
+
+// ---------------------------------------------------------------- accounts
+
+export const ROLES = ['farmer', 'officer'];
+const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,24}$/i;
+const BD_MOBILE = /^(?:\+?88)?01[3-9]\d{8}$/; // Bangladesh mobile: 01 then operator digit 3–9, 11 digits in all
+
+export function normPhone(v) {
+  const d = normDigits(v).replace(/[\s-]/g, '');
+  if (!BD_MOBILE.test(d)) return null;
+  return `+880${d.slice(-10)}`;
+}
+
+const msg = (bn, en) => ({ bn, en });
+
+/** Checks a new account. Returns { ok, errors: { field: {bn,en} }, value } with the cleaned values. */
+export function validateAccount(input = {}, { upazilas = null, unions = null } = {}) {
+  const errors = {};
+  const name = String(input.name ?? '').replace(/\s+/g, ' ').trim();
+  const email = String(input.email ?? '').trim().toLowerCase();
+  const phone = input.phone ? normPhone(input.phone) : null;
+  const role = ROLES.includes(input.role) ? input.role : 'farmer';
+  if (name.length < 2 || name.length > 80) errors.name = msg('পুরো নাম লিখুন (২–৮০ অক্ষর)।', 'Enter your full name (2–80 characters).');
+  if (!EMAIL.test(email)) errors.email = msg('সঠিক ইমেইল লিখুন।', 'Enter a valid email address.');
+  if (input.phone && !phone) errors.phone = msg('বাংলাদেশের মোবাইল নম্বর লিখুন (০১৩–০১৯ দিয়ে শুরু, ১১ অঙ্ক)।', 'Enter a Bangladesh mobile number (starts 013–019, 11 digits).');
+  if (!input.upazila || (upazilas && !upazilas.includes(input.upazila))) errors.upazila = msg('আপনার উপজেলা বেছে নিন।', 'Choose your upazila.');
+  if (role === 'farmer' && unions && input.union && !unions.some((u) => u.id === input.union && u.upazila === input.upazila)) errors.union = msg('এই উপজেলার একটি ইউনিয়ন বেছে নিন।', 'Choose a union in this upazila.');
+  if (role === 'farmer' && !input.union) errors.union = msg('আপনার ইউনিয়ন বেছে নিন।', 'Choose your union.');
+  if (!input.consent) errors.consent = msg('তথ্য রাখার সম্মতি দিন।', 'Agree to us keeping these details.');
+  return { ok: !Object.keys(errors).length, errors, value: { name, email, phone, role, upazila: input.upazila ?? null, union: role === 'farmer' ? input.union ?? null : null } };
+}
+
+// ---------------------------------------------------------------- application ids and fields
+
+export const SURVEY_TYPES = {
+  CS: msg('সিএস (ক্যাডাস্ট্রাল সার্ভে)', 'CS (Cadastral Survey)'),
+  SA: msg('এসএ (স্টেট অ্যাকুইজিশন)', 'SA (State Acquisition)'),
+  RS: msg('আরএস (রিভিশনাল সার্ভে)', 'RS (Revisional Survey)'),
+  BRS: msg('বিআরএস (বাংলাদেশ রিভিশনাল সার্ভে)', 'BRS (Bangladesh Revisional Survey)'),
+  BDS: msg('বিডিএস (বাংলাদেশ ডিজিটাল সার্ভে)', 'BDS (Bangladesh Digital Survey)'),
+};
+
+/** Request id: SL-<year>-<5 digits>-<check letter>. The check letter catches a mistyped id when a farmer tracks it. */
+export function applicationId(year, seq) {
+  const body = `${year}${String(seq).padStart(5, '0')}`;
+  let s = 0;
+  for (let i = 0; i < body.length; i++) s = (s * 31 + body.charCodeAt(i)) % 23;
+  return `SL-${year}-${String(seq).padStart(5, '0')}-${'ABCDEFGHJKLMNPQRSTUVWXY'[s]}`;
+}
+export function isApplicationId(id) {
+  const m = /^SL-(\d{4})-(\d{5})-([A-Z])$/.exec(String(id ?? '').trim().toUpperCase());
+  return !!m && applicationId(+m[1], +m[2]) === `SL-${m[1]}-${m[2]}-${m[3]}`;
+}
+
+// Identifier formats are kept loose on purpose (they vary by district and survey); these only catch typing mistakes.
+const ID_RULES = {
+  mouza: { re: /^[\p{L}\p{M}\s.'-]{2,60}$/u, label: msg('মৌজার নাম', 'Mouza name') },
+  jl: { re: /^\d{1,4}$/, label: msg('জে.এল. নম্বর', 'JL number') },
+  sheet: { re: /^[\dA-Za-z/-]{1,10}$/, label: msg('শিট নম্বর', 'Sheet number'), optional: true },
+  dag: { re: /^\d{1,6}(?:\/\d{1,4})?$/, label: msg('দাগ নম্বর', 'Dag (plot) number') },
+  khatian: { re: /^\d{1,6}$/, label: msg('খতিয়ান নম্বর', 'Khatian number') },
+};
+
+/** Cleans and checks the farmer's form. Returns { ok, errors, value }. */
+export function validateApplication(form = {}) {
+  const errors = {};
+  const v = {
+    upazila: form.upazila ?? null, union: form.union ?? null,
+    mouza: String(form.mouza ?? '').replace(/\s+/g, ' ').trim(),
+    jl: normDigits(form.jl), sheet: normDigits(form.sheet), dag: normDigits(form.dag).replace(/\s/g, ''), khatian: normDigits(form.khatian),
+    survey: SURVEY_TYPES[form.survey] ? form.survey : null,
+    declaredDec: Number(normDigits(form.declaredDec)),
+    crop: form.crop ?? null, boundary: form.boundary ?? null, boundarySource: form.boundarySource ?? null, gpsAccM: form.gpsAccM ?? null,
+    docs: Array.isArray(form.docs) ? form.docs.slice(0, 5).map((d) => ({ name: String(d.name ?? '').slice(0, 120), size: Number(d.size) || 0, sha256: d.sha256 ?? null })) : [],
+    consent: !!form.consent,
+  };
+  if (!v.upazila) errors.upazila = msg('উপজেলা বেছে নিন।', 'Choose the upazila.');
+  if (!v.union) errors.union = msg('ইউনিয়ন বেছে নিন।', 'Choose the union.');
+  for (const [k, r] of Object.entries(ID_RULES)) {
+    if (!v[k] && r.optional) continue;
+    if (!r.re.test(v[k])) errors[k] = msg(`${r.label.bn} ঠিকমতো লিখুন।`, `Check the ${r.label.en.toLowerCase()}.`);
+  }
+  if (!v.survey) errors.survey = msg('জরিপের ধরন বেছে নিন।', 'Choose the survey type.');
+  if (!(v.declaredDec > 0 && v.declaredDec < 100000)) errors.declaredDec = msg('জমির পরিমাণ শতকে লিখুন।', 'Enter the land area in decimals.');
+  if (!v.boundary) errors.boundary = msg('মানচিত্রে জমির সীমানা আঁকুন বা জিপিএস দিয়ে হাঁটুন।', 'Draw the field boundary on the map or walk it with GPS.');
+  else if (!checkBoundary(v.boundary).ok) errors.boundary = msg('সীমানাটি ঠিক নয়; আবার আঁকুন।', 'The boundary is not valid; draw it again.');
+  if (!v.consent) errors.consent = msg('সম্মতি দিন।', 'Give your consent.');
+  return { ok: !Object.keys(errors).length, errors, value: v };
+}
+
+// ---------------------------------------------------------------- status and actions
+
+// Labels say what the office did, never that anyone owns land.
+export const STATUS = {
+  submitted: { bn: 'জমা হয়েছে', en: 'Submitted', tone: 'sky' },
+  pending_review: { bn: 'অফিসের পর্যালোচনায়', en: 'Under office review', tone: 'amber' },
+  info_required: { bn: 'আরও তথ্য লাগবে', en: 'More information needed', tone: 'amber' },
+  field_inspection: { bn: 'মাঠ পরিদর্শন নির্ধারিত', en: 'Field visit scheduled', tone: 'violet' },
+  confirmed: { bn: 'কৃষি তথ্য নিশ্চিত (মালিকানা নয়)', en: 'Farming details confirmed (not ownership)', tone: 'green' },
+  referred: { bn: 'ভূমি অফিসে পাঠানো হয়েছে', en: 'Referred to the land office', tone: 'violet' },
+  rejected: { bn: 'গ্রহণ করা হয়নি', en: 'Not accepted', tone: 'red' },
+  withdrawn: { bn: 'প্রত্যাহার করা হয়েছে', en: 'Withdrawn', tone: 'gray' },
+};
+export const OPEN = new Set(['submitted', 'pending_review', 'info_required', 'field_inspection']);
+
+// action -> { who may take it, from which statuses, the status it leads to, whether a reason is required }
+export const ACTIONS = {
+  start_review: { role: 'officer', from: ['submitted'], to: 'pending_review', label: msg('পর্যালোচনা শুরু', 'Start review') },
+  request_info: { role: 'officer', from: ['submitted', 'pending_review', 'field_inspection'], to: 'info_required', reason: true, label: msg('তথ্য চাই', 'Ask for information') },
+  schedule_inspection: { role: 'officer', from: ['submitted', 'pending_review', 'info_required'], to: 'field_inspection', reason: true, label: msg('মাঠ পরিদর্শন', 'Schedule field visit') },
+  confirm: { role: 'officer', from: ['pending_review', 'field_inspection'], to: 'confirmed', label: msg('কৃষি তথ্য নিশ্চিত', 'Confirm farming details') },
+  refer: { role: 'officer', from: ['submitted', 'pending_review', 'field_inspection', 'info_required'], to: 'referred', reason: true, label: msg('ভূমি অফিসে পাঠান', 'Refer to land office') },
+  reject: { role: 'officer', from: ['submitted', 'pending_review', 'field_inspection', 'info_required'], to: 'rejected', reason: true, label: msg('গ্রহণ নয়', 'Reject') },
+  reply: { role: 'farmer', from: ['info_required'], to: 'pending_review', reason: true, label: msg('উত্তর দিন', 'Reply') },
+  withdraw: { role: 'farmer', from: ['submitted', 'pending_review', 'info_required'], to: 'withdrawn', label: msg('প্রত্যাহার', 'Withdraw') },
+};
+
+export function allowedActions(app, actor) {
+  if (!app || !actor) return [];
+  return Object.entries(ACTIONS).filter(([, a]) => a.role === actor.role && a.from.includes(app.status) && canAct(app, actor)).map(([k]) => k);
+}
+
+/** Jurisdiction: an officer acts only on their own upazila's applications; a farmer only on their own. */
+export function canAct(app, actor) {
+  if (actor.role === 'officer') return !!actor.upazila && actor.upazila === app.officeUpazila;
+  if (actor.role === 'farmer') return !!actor.id && actor.id === app.applicantId;
+  return false;
+}
+export const canSee = canAct;
+
+// Audit entries are chained: each carries a checksum of the one before, so a removed or edited entry shows. In the
+// browser demo this is FNV-1a (tamper-evident, not secure); the server stores the same chain with SHA-256.
+export function chainSum(prev, entry) {
+  const s = `${prev}|${entry.seq}|${entry.at}|${entry.by}|${entry.role}|${entry.action}|${entry.from}|${entry.to}|${entry.reason ?? ''}`;
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0).toString(16).padStart(8, '0');
+}
+export function auditIntact(audit = []) {
+  let prev = '0';
+  for (const e of audit) { if (e.sum !== chainSum(prev, e)) return false; prev = e.sum; }
+  return true;
+}
+function addAudit(app, e) {
+  const prev = app.audit?.at(-1)?.sum ?? '0';
+  const entry = { seq: (app.audit?.length ?? 0) + 1, ...e };
+  return [...(app.audit ?? []), { ...entry, sum: chainSum(prev, entry) }];
+}
+
+/** Builds a submitted application from a checked form. Routing: it goes to the office of the upazila chosen. */
+export function buildApplication(account, value, { id, at }) {
+  const m = measure(value.boundary);
+  const app = {
+    id, applicantId: account.id, applicantName: account.name, applicantPhone: account.phone ?? null,
+    officeUpazila: value.upazila, union: value.union,
+    claim: { mouza: value.mouza, jl: value.jl, sheet: value.sheet || null, dag: value.dag, khatian: value.khatian, survey: value.survey },
+    declaredDec: value.declaredDec, crop: value.crop, boundary: value.boundary, boundarySource: value.boundarySource, gpsAccM: value.gpsAccM,
+    measuredDec: m ? m.areaM2 / UNIT_M2.decimal : null,
+    docs: value.docs, status: 'submitted', createdAt: at, updatedAt: at, messages: [],
+  };
+  app.audit = addAudit(app, { at, by: account.id, role: 'farmer', action: 'submit', from: null, to: 'submitted' });
+  return app;
+}
+
+/** Applies an action. Returns { ok: true, app } or { ok: false, error: {bn,en} }. Never mutates. */
+export function applyAction(app, { action, actor, reason = '', at }) {
+  const a = ACTIONS[action];
+  if (!a) return { ok: false, error: msg('অজানা কাজ।', 'Unknown action.') };
+  if (a.role !== actor?.role) return { ok: false, error: msg('এই কাজের অনুমতি নেই।', 'Not allowed for this role.') };
+  if (!canAct(app, actor)) return { ok: false, error: msg('এই আবেদন আপনার এখতিয়ারে নয়।', 'This application is outside your jurisdiction.') };
+  if (!a.from.includes(app.status)) return { ok: false, error: msg('এই অবস্থায় এটা করা যায় না।', 'Not possible in the current status.') };
+  const why = String(reason ?? '').trim().slice(0, 500);
+  if (a.reason && why.length < 5) return { ok: false, error: msg('কারণ লিখুন (অন্তত ৫ অক্ষর)।', 'Write a reason (at least 5 characters).') };
+  const next = { ...app, status: a.to, updatedAt: at };
+  if (why) next.messages = [...(app.messages ?? []), { at, by: actor.role, text: why, action }];
+  next.audit = addAudit(app, { at, by: actor.id ?? `UAO-${actor.upazila}`, role: actor.role, action, from: app.status, to: a.to, reason: why || null });
+  return { ok: true, app: next };
+}
+
+// ---------------------------------------------------------------- the verifier
+
+export const AREA_TOLERANCE = 0.15; // declared vs drawn area: same rule as landgeom MISMATCH_SHARE
+export const GPS_OK_M = 10, GPS_WARN_M = 25;
+export const UNION_NEAR_KM = 8; // the field should be this close to the chosen union's centre (centres, not borders)
+
+// lat/lon ring ([lat, lon] pairs, as in data/geo/*_boundary.json): ray casting on the plane, fine at upazila size.
+export function insideLatLonRing(lat, lon, ring) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [yi, xi] = ring[i], [yj, xj] = ring[j];
+    if ((yi > lat) !== (yj > lat) && lon < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+const corners = (g) => polygonsOf(g).flatMap((p) => p[0] ?? []).map(([lon, lat]) => [lat, lon]);
+function overlaps(a, b) {
+  const pa = polygonsOf(a)[0]?.[0], pb = polygonsOf(b)[0]?.[0];
+  if (!pa || !pb) return false;
+  const ringA = pa.map(([lon, lat]) => [lat, lon]), ringB = pb.map(([lon, lat]) => [lat, lon]);
+  return ringA.some(([la, lo]) => insideLatLonRing(la, lo, ringB)) || ringB.some(([la, lo]) => insideLatLonRing(la, lo, ringA));
+}
+
+const check = (id, weight, status, bn, en, value = null) => ({ id, weight, status, evidence: { bn, en }, value });
+const NOT_AVAILABLE = 'unavailable';
+
+/**
+ * Runs every rule on one application. `ctx`: { upazilaRing ([lat,lon][]), unionCentre ({lat,lon}), others (other
+ * applications, any office) }. Returns { checks, score (0–100 over checks that ran, or null), coverage (0–1), band }.
+ * pass = full weight, warn = half, fail = none; unavailable checks are left out of the score and shown as such.
+ */
+export function verifyApplication(app, ctx = {}) {
+  const out = [];
+  const g = app.boundary;
+  const m = g ? measure(g) : null;
+  const pts = g ? corners(g) : [];
+  const centre = pts.length ? pts.reduce((a, [la, lo]) => [a[0] + la / pts.length, a[1] + lo / pts.length], [0, 0]) : null;
+
+  // V1 geometry
+  const cb = g ? checkBoundary(g) : { ok: false };
+  const crossing = g && polygonsOf(g).some((p) => p.some(selfIntersects));
+  out.push(cb.ok && !crossing
+    ? check('V1_GEOMETRY', 2, 'pass', `সীমানা ঠিক আছে: ${pts.length}টি কোণ, কোনো দিক একে অপরকে কাটেনি।`, `Boundary is valid: ${pts.length} corners, no sides cross.`)
+    : check('V1_GEOMETRY', 2, 'fail', 'সীমানা ঠিক নয় (কম কোণ বা দিক কাটাকাটি)।', 'Boundary is not valid (too few corners or crossing sides).'));
+
+  // V2 area: declared vs measured from the drawn boundary (geodesic)
+  if (m && app.declaredDec > 0) {
+    const dec = m.areaM2 / UNIT_M2.decimal;
+    const share = Math.abs(dec - app.declaredDec) / app.declaredDec;
+    const st = share <= AREA_TOLERANCE ? 'pass' : share <= 2 * AREA_TOLERANCE ? 'warn' : 'fail';
+    out.push(check('V2_AREA', 2, st, `আঁকা সীমানায় ${dec.toFixed(1)} শতক; লেখা হয়েছে ${app.declaredDec} শতক (পার্থক্য ${(share * 100).toFixed(0)}%, সীমা ${AREA_TOLERANCE * 100}%)।`,
+      `Drawn boundary measures ${dec.toFixed(1)} decimals; ${app.declaredDec} declared (${(share * 100).toFixed(0)}% apart, limit ${AREA_TOLERANCE * 100}%).`, share));
+  } else out.push(check('V2_AREA', 2, 'fail', 'আয়তন মাপা যায়নি।', 'Area could not be measured.'));
+
+  // V3 inside the chosen upazila (real geoBoundaries ADM3 outline)
+  if (ctx.upazilaRing?.length && pts.length) {
+    const inside = pts.filter(([la, lo]) => insideLatLonRing(la, lo, ctx.upazilaRing)).length;
+    const st = inside === pts.length ? 'pass' : inside > 0 ? 'warn' : 'fail';
+    out.push(check('V3_IN_UPAZILA', 3, st, `${pts.length}টির মধ্যে ${inside}টি কোণ বেছে নেওয়া উপজেলার সীমানার ভেতরে (geoBoundaries / BBS ২০২০)।`,
+      `${inside} of ${pts.length} corners lie inside the chosen upazila's boundary (geoBoundaries / BBS 2020).`, inside / pts.length));
+  } else out.push(check('V3_IN_UPAZILA', 3, NOT_AVAILABLE, 'এই উপজেলার সীমানা মানচিত্র নেই।', 'No boundary map for this upazila.'));
+
+  // V4 near the chosen union's centre (centres only: the app has no union borders)
+  if (ctx.unionCentre && centre) {
+    const km = distanceM([centre[0], centre[1]], [ctx.unionCentre.lat, ctx.unionCentre.lon]) / 1000;
+    const st = km <= UNION_NEAR_KM ? 'pass' : km <= 2 * UNION_NEAR_KM ? 'warn' : 'fail';
+    out.push(check('V4_NEAR_UNION', 1, st, `জমি বেছে নেওয়া ইউনিয়নের কেন্দ্র থেকে ${km.toFixed(1)} কিমি দূরে (সীমা ${UNION_NEAR_KM} কিমি; ইউনিয়নের সীমানা নয়, কেন্দ্র)।`,
+      `Field is ${km.toFixed(1)} km from the chosen union's centre (limit ${UNION_NEAR_KM} km; centre, not union border).`, km));
+  } else out.push(check('V4_NEAR_UNION', 1, NOT_AVAILABLE, 'ইউনিয়নের অবস্থান নেই।', 'No location for this union.'));
+
+  // V5 how the boundary was captured
+  if (app.boundarySource === 'gps' && Number.isFinite(app.gpsAccM)) {
+    const st = app.gpsAccM <= GPS_OK_M ? 'pass' : app.gpsAccM <= GPS_WARN_M ? 'warn' : 'fail';
+    out.push(check('V5_CAPTURE', 1, st, `জিপিএস দিয়ে হেঁটে নেওয়া, গড় নির্ভুলতা ±${Math.round(app.gpsAccM)} মি।`, `Walked with GPS, average accuracy ±${Math.round(app.gpsAccM)} m.`, app.gpsAccM));
+  } else if (app.boundarySource) {
+    out.push(check('V5_CAPTURE', 1, 'warn', 'উপগ্রহ ছবিতে হাতে আঁকা; মাঠে মাপা নয়।', 'Drawn by hand on the satellite photo; not measured on the ground.'));
+  } else out.push(check('V5_CAPTURE', 1, NOT_AVAILABLE, 'সীমানা কীভাবে নেওয়া হয়েছে জানা নেই।', 'How the boundary was captured is not known.'));
+
+  // V6 overlap with another live application's field
+  const others = (ctx.others ?? []).filter((o) => o.id !== app.id && o.boundary && !['rejected', 'withdrawn'].includes(o.status));
+  const hit = g ? others.filter((o) => overlaps(g, o.boundary)) : [];
+  out.push(hit.length
+    ? check('V6_OVERLAP', 3, 'fail', `অন্য ${hit.length}টি আবেদনের জমির সাথে মিলে যায়: ${hit.map((o) => o.id).join(', ')}।`, `Overlaps ${hit.length} other application(s): ${hit.map((o) => o.id).join(', ')}.`, hit.map((o) => o.id))
+    : check('V6_OVERLAP', 3, 'pass', `অন্য ${others.length}টি আবেদনের কোনোটির সাথে মেলে না।`, `No overlap with the ${others.length} other application(s) on file.`));
+
+  // V7 same mouza + dag claimed by someone else
+  const key = (c) => `${c.mouza.toLowerCase()}|${c.jl}|${c.dag}`;
+  const dup = others.filter((o) => o.claim && key(o.claim) === key(app.claim) && o.applicantId !== app.applicantId);
+  out.push(dup.length
+    ? check('V7_DUPLICATE_CLAIM', 3, 'fail', `একই মৌজা, জে.এল. ও দাগ অন্য আবেদনেও আছে: ${dup.map((o) => o.id).join(', ')}।`, `The same mouza, JL and dag appear in another application: ${dup.map((o) => o.id).join(', ')}.`, dup.map((o) => o.id))
+    : check('V7_DUPLICATE_CLAIM', 3, 'pass', 'একই মৌজা-দাগের অন্য কোনো আবেদন নেই।', 'No other application claims the same mouza and dag.'));
+
+  // V8 identifier format
+  const bad = Object.entries(ID_RULES).filter(([k, r]) => !(r.optional && !app.claim?.[k]) && !r.re.test(app.claim?.[k] ?? ''));
+  out.push(bad.length
+    ? check('V8_ID_FORMAT', 1, 'fail', `ভুল ধাঁচ: ${bad.map(([, r]) => r.label.bn).join(', ')}।`, `Wrong format: ${bad.map(([, r]) => r.label.en).join(', ')}.`)
+    : check('V8_ID_FORMAT', 1, 'pass', 'মৌজা, জে.এল., দাগ ও খতিয়ানের ধাঁচ ঠিক আছে (রেকর্ডের সাথে মেলানো নয়)।', 'Mouza, JL, dag and khatian are well formed (not matched to any record).'));
+
+  // V9, V10: need data the app is not authorised to use
+  out.push(check('V9_CADASTRAL', 3, NOT_AVAILABLE, 'খতিয়ান/মৌজা নকশার সাথে মেলানো যায়নি: অনুমোদিত সরকারি ডেটা সংযুক্ত নেই।', 'Not matched to khatian or mouza map: no authorised government dataset is connected.'));
+  out.push(check('V10_DOCUMENTS', 2, NOT_AVAILABLE, app.docs?.length ? `${app.docs.length}টি নথি সংযুক্ত; পড়ে যাচাই করার ব্যবস্থা নেই, কর্মকর্তা নিজে দেখবেন।` : 'কোনো নথি সংযুক্ত নেই।',
+    app.docs?.length ? `${app.docs.length} document(s) attached; nothing reads them automatically, the officer checks them.` : 'No documents attached.'));
+
+  const ran = out.filter((c) => c.status !== NOT_AVAILABLE);
+  const total = out.reduce((a, c) => a + c.weight, 0);
+  const got = ran.reduce((a, c) => a + c.weight * (c.status === 'pass' ? 1 : c.status === 'warn' ? 0.5 : 0), 0);
+  const ranW = ran.reduce((a, c) => a + c.weight, 0);
+  const score = ranW ? Math.round((100 * got) / ranW) : null;
+  const hardFail = out.some((c) => c.status === 'fail' && ['V1_GEOMETRY', 'V6_OVERLAP', 'V7_DUPLICATE_CLAIM'].includes(c.id));
+  const band = score == null ? 'none' : hardFail ? 'conflict' : score >= 85 ? 'consistent' : score >= 60 ? 'check' : 'weak';
+  return { checks: out, score, coverage: total ? ranW / total : 0, band };
+}
+
+export const BAND = {
+  consistent: msg('যা মেলানো গেছে সব মিলেছে', 'Everything checked is consistent'),
+  check: msg('কিছু জিনিস দেখে নিন', 'Some things to check'),
+  weak: msg('অনেক অমিল', 'Many mismatches'),
+  conflict: msg('অন্য আবেদনের সাথে সংঘাত', 'Conflicts with another application'),
+  none: msg('যাচাই করা যায়নি', 'Could not be checked'),
+};
+
+/** Queue stats for one office. */
+export function officeStats(apps) {
+  const by = (st) => apps.filter((a) => a.status === st).length;
+  return { total: apps.length, open: apps.filter((a) => OPEN.has(a.status)).length, submitted: by('submitted'), info: by('info_required'), inspection: by('field_inspection'), confirmed: by('confirmed'), referred: by('referred'), rejected: by('rejected') };
+}
