@@ -16,7 +16,7 @@ import { createHash } from 'node:crypto';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { parseBody } from './body.js';
 import { consumeRateLimit } from './rateLimit.js';
-import { validateAccount, validateApplication, buildApplication, applyAction, applicationId } from '../src/engine/landApplication.js';
+import { validateAccount, validateApplication, buildApplication, applyAction, applicationId, addWitness } from '../src/engine/landApplication.js';
 import { UPAZILAS } from '../src/data/upazilas.js';
 import { UNIONS } from '../src/data/demo.js';
 
@@ -132,6 +132,22 @@ export function makeHandler({ env = process.env, sql: sqlIn, verify = verifyToke
         if (!r.ok) return res.status(403).json({ error: r.error });
         // Optimistic lock: the update only lands if nobody changed the status in between.
         const done = await sql('update land_applications set status = $1, doc = $2, updated_at = now() where id = $3 and status = $4 returning id', [r.app.status, JSON.stringify(r.app), app.id, app.status]);
+        if (!done.length) return err(res, 409, 'Someone else changed this application; reload it.', 'অন্য কেউ আবেদনটি বদলেছেন; আবার খুলুন।');
+        const [prev] = await sql('select sha256 from land_audit where app_id = $1 order by seq desc limit 1', [app.id]);
+        await writeAudit(sql, r.app, prev?.sha256 ?? '0');
+        return res.status(200).json({ app: r.app });
+      }
+      // A neighbour's word on one side of the four boundaries, recorded by the office after a call or a visit. (Neighbours
+      // answering from their own accounts need a way to find the field first; until then only the office records it.)
+      if (op === 'witness') {
+        if (me.role !== 'officer') return err(res, 403, 'Only the office records a neighbour\'s answer here.', 'এখানে শুধু অফিস প্রতিবেশীর উত্তর লেখে।');
+        const [row] = await sql('select doc from land_applications where id = $1', [String(body.value.id ?? '')]);
+        if (!row) return err(res, 404, 'Application not found.', 'আবেদন পাওয়া যায়নি।');
+        const app = docOf(row);
+        const w = body.value.witness ?? {};
+        const r = addWitness(app, { side: String(w.side ?? ''), says: String(w.says ?? ''), via: w.via === 'in_person' ? 'in_person' : 'officer_call', name: w.name, note: w.note, actor: me, at: new Date().toISOString() });
+        if (!r.ok) return res.status(403).json({ error: r.error });
+        const done = await sql("update land_applications set doc = $1, updated_at = now() where id = $2 and doc->>'updatedAt' = $3 returning id", [JSON.stringify(r.app), app.id, app.updatedAt]);
         if (!done.length) return err(res, 409, 'Someone else changed this application; reload it.', 'অন্য কেউ আবেদনটি বদলেছেন; আবার খুলুন।');
         const [prev] = await sql('select sha256 from land_audit where app_id = $1 order by seq desc limit 1', [app.id]);
         await writeAudit(sql, r.app, prev?.sha256 ?? '0');

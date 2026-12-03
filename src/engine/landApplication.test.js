@@ -111,3 +111,35 @@ test('officer helpers: waiting days, overdue, a suggested next step and a referr
   assert.match(note, /does not decide ownership/); assert.match(note, /V6_OVERLAP/);
   assert.equal(suggestNext({ ...app, status: 'confirmed' }, verifyApplication(app, ctx())), null);
 });
+
+test('four boundaries (চৌহদ্দি): sides from the drawn field, neighbours agree or dispute, office acts on a dispute', async () => {
+  const { fieldSides, addWitness, neighbourSummary, suggestNext: next, referralNote: note } = await import('./landApplication.js');
+  // A right triangle with its long leg along the south: no north side, the hypotenuse faces north-west.
+  const tri = { type: 'Polygon', coordinates: [[[88.491, 24.4162], [88.4915, 24.4162], [88.491, 24.4165], [88.491, 24.4162]]] };
+  const sides = Object.fromEntries(fieldSides(tri).map((s) => [s.side, s.lengthM]));
+  assert.ok(sides.south > 45 && sides.south < 55, `south ${sides.south}`);
+  assert.ok(sides.west > 30 && sides.west < 36, `west ${sides.west}`);
+  assert.equal(sides.east, undefined, 'the hypotenuse faces north-east, not east');
+  const chauhaddi = [{ side: 'north', kind: 'neighbour', name: 'Karim Sheikh' }, { side: 'east', kind: 'road', name: 'Union road' }, { side: 'south', kind: 'neighbour', name: 'Selina Begum' }, { side: 'west', kind: 'nonsense' }];
+  const v = validateApplication({ ...form, chauhaddi });
+  assert.equal(v.value.chauhaddi.length, 3, 'unknown kinds are dropped');
+  let app = buildApplication(farmer, v.value, { id: 'N1', at: 't0' });
+  assert.equal(verifyApplication(app, ctx()).checks.find((c) => c.id === 'V11_NEIGHBOURS').status, 'warn');
+  // the applicant cannot witness; a road cannot be witnessed; a dispute needs a reason; an outside officer cannot record
+  assert.equal(addWitness(app, { side: 'north', says: 'agree', via: 'account', name: 'Rahim', actor: farmer, at: 't1' }).ok, false);
+  assert.equal(addWitness(app, { side: 'east', says: 'agree', via: 'officer_call', name: 'X Y', actor: officer, at: 't1' }).ok, false);
+  assert.equal(addWitness(app, { side: 'south', says: 'disagree', via: 'officer_call', name: 'Selina Begum', note: '', actor: officer, at: 't1' }).ok, false);
+  assert.equal(addWitness(app, { side: 'north', says: 'agree', via: 'in_person', name: 'Karim', actor: { ...officer, upazila: 'dhamrai' }, at: 't1' }).ok, false);
+  app = addWitness(app, { side: 'north', says: 'agree', via: 'account', name: 'Karim Sheikh', actor: { id: 'acc9', role: 'farmer' }, at: 't1' }).app;
+  app = addWitness(app, { side: 'south', says: 'disagree', via: 'officer_call', name: 'Selina Begum', note: 'Bund moved 2 m into my field last Boro', actor: officer, at: 't2' }).app;
+  assert.ok(auditIntact(app.audit));
+  assert.deepEqual([neighbourSummary(app).agreed, neighbourSummary(app).disputed], [1, 1]);
+  const ver = verifyApplication(app, ctx());
+  assert.equal(ver.checks.find((c) => c.id === 'V11_NEIGHBOURS').status, 'fail');
+  assert.notEqual(ver.band, 'conflict', 'a disputed bund is a field question, not a clash with another application');
+  assert.equal(next(app, ver).action, 'schedule_inspection');
+  assert.match(note(app, ver, { office: 'Godagari' }), /DISPUTED \(Selina Begum/);
+  // a later answer on the same side replaces the earlier one
+  app = addWitness(app, { side: 'south', says: 'agree', via: 'in_person', name: 'Selina Begum', note: 'Walked it together', actor: officer, at: 't3' }).app;
+  assert.equal(verifyApplication(app, ctx()).checks.find((c) => c.id === 'V11_NEIGHBOURS').status, 'pass');
+});

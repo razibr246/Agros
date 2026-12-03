@@ -2,11 +2,14 @@
 // The application is a record of what the farmer says (mouza, dag, khatian) plus the field drawn on the map; the
 // office confirms farming details only. Nothing here gives or proves ownership.
 import { useEffect, useMemo, useState } from 'react';
-import { FileSignature, Send, Search, CheckCircle2, LogOut, Undo2 } from 'lucide-react';
+import { FileSignature, Send, Search, CheckCircle2, LogOut, Undo2, CircleSlash, AlertTriangle, CircleHelp, ShieldCheck, Share2, Save, Info } from 'lucide-react';
 import { useStore } from '../../store';
 import { useAuth } from '../../auth/AuthProvider';
 import { Card, Button, Input, Select, Textarea, Note, Badge, PageHeader, Tags } from '../../components/ui';
 import { DrawField } from '../../components/land/LandMap';
+import { ChauhaddiEditor, ChauhaddiPanel } from '../../components/land/Chauhaddi';
+import { GEO } from '../../data/geo';
+import { STORAGE_PREFIX } from '../../config/brand';
 import CreateAccount from '../../components/land/CreateAccount';
 import { useLand, setLandToken, refreshLive } from '../../land/landStore';
 import { UPAZILAS } from '../../data/upazilas';
@@ -16,7 +19,8 @@ import { RABI_CROPS, ROTATION_CROPS, cropName } from '../../engine/crops';
 
 const CROP_IDS = [...Object.keys(RABI_CROPS), ...Object.keys(ROTATION_CROPS)];
 import { num } from '../../engine/dates';
-import { validateApplication, SURVEY_TYPES, STATUS, isApplicationId, allowedActions, ACTIONS } from '../../engine/landApplication';
+import { validateApplication, SURVEY_TYPES, STATUS, isApplicationId, allowedActions, ACTIONS, buildApplication, verifyApplication, BAND, SIDES, WAIT_TARGET_DAYS } from '../../engine/landApplication';
+import { bnDigits } from '../../engine/dates';
 import { measure, UNIT_M2 } from '../../engine/landgeom';
 
 const TONE = { sky: 'blue', amber: 'amber', violet: 'violet', green: 'green', red: 'red', gray: 'slate' };
@@ -75,8 +79,17 @@ function ApplyForm({ me, onDone, onCancel }) {
   const { T, L, s } = useStore();
   const land = useLand();
   const upzList = LEVELS.map((l) => UPAZILAS[l.upz]).filter(Boolean);
-  const [f, setF] = useState({ upazila: me.upazila, union: me.union ?? '', mouza: '', jl: '', sheet: '', dag: '', khatian: '', survey: 'RS', declaredDec: '', crop: 'boro', consent: false, docs: [] });
-  const [shape, setShape] = useState({ boundary: null, source: null, gpsAccM: null });
+  // A half-filled form is kept on this phone, so a farmer can fetch the khatian copy and come back later.
+  const DRAFT = `${STORAGE_PREFIX}.land.draft.${me.id}`;
+  const draft = useMemo(() => { try { return JSON.parse(localStorage.getItem(DRAFT) ?? 'null'); } catch { return null; } }, [DRAFT]);
+  const [f, setF] = useState(() => ({ upazila: me.upazila, union: me.union ?? '', mouza: '', jl: '', sheet: '', dag: '', khatian: '', survey: 'RS', declaredDec: '', crop: 'boro', consent: false, docs: [], chauhaddi: [], ...(draft?.f ?? {}) }));
+  const [shape, setShape] = useState(() => draft?.shape ?? { boundary: null, source: null, gpsAccM: null });
+  const [savedAt, setSavedAt] = useState(draft?.at ?? null);
+  useEffect(() => {
+    const t = setTimeout(() => { try { const at = new Date().toISOString(); localStorage.setItem(DRAFT, JSON.stringify({ f: { ...f, consent: false }, shape, at })); setSavedAt(at); } catch { /* storage full or blocked */ } }, 600);
+    return () => clearTimeout(t);
+  }, [f, shape, DRAFT]);
+  const clearDraft = () => { try { localStorage.removeItem(DRAFT); } catch { /* ignore */ } };
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value, ...(k === 'upazila' ? { union: '' } : {}) });
@@ -97,14 +110,29 @@ function ApplyForm({ me, onDone, onCancel }) {
   };
   const submit = async (e) => {
     e.preventDefault();
-    const v = validateApplication({ ...f, boundary: shape.boundary, boundarySource: shape.source, gpsAccM: shape.gpsAccM });
+    const v = validateApplication(form);
     setErrors(v.errors);
     if (!v.ok) return;
     setBusy(true);
     const app = await land.submit(me, v.value);
     setBusy(false);
-    if (app) onDone(app);
+    if (app) { clearDraft(); onDone(app); }
   };
+  // The same rules the office runs, on the draft, before it is sent: a problem is fixed now, not after a week's wait.
+  const form = { ...f, boundary: shape.boundary, boundarySource: shape.source, gpsAccM: shape.gpsAccM };
+  const pre = useMemo(() => {
+    const v = validateApplication({ ...form, consent: true });
+    if (!form.boundary) return null;
+    const draftApp = buildApplication({ id: me.id, name: me.name }, { ...v.value, chauhaddi: v.value.chauhaddi }, { id: 'DRAFT', at: new Date().toISOString() });
+    return verifyApplication(draftApp, { upazilaRing: GEO[f.upazila]?.boundary?.ring, unionCentre: u ? { lat: u.lat, lon: u.lon } : null, others: land.apps });
+  }, [JSON.stringify(form), land.apps]); // eslint-disable-line react-hooks/exhaustive-deps
+  const steps = [
+    { n: 1, bn: 'জায়গা', en: 'Place', ok: !!(f.upazila && f.union) },
+    { n: 2, bn: 'রেকর্ড', en: 'Record', ok: !!(f.mouza && f.jl && f.dag && f.khatian) },
+    { n: 3, bn: 'সীমানা', en: 'Boundary', ok: !!shape.boundary && Number(f.declaredDec) > 0 },
+    { n: 4, bn: 'চৌহদ্দি', en: 'Four sides', ok: (f.chauhaddi ?? []).length > 0 },
+    { n: 5, bn: 'কাগজ ও সম্মতি', en: 'Papers & consent', ok: f.consent },
+  ];
   const err = (k) => errors[k] && <span className="mt-1 block text-[12.5px] font-semibold text-red-700" role="alert">{L(errors[k])}</span>;
   const lab = 'block text-[13.5px] font-bold text-ink';
   const field = (k, bn, en, props = {}) => <label className={lab}>{T(bn, en)}<Input value={f[k]} onChange={set(k)} className="mt-1" {...props} />{err(k)}</label>;
@@ -112,6 +140,11 @@ function ApplyForm({ me, onDone, onCancel }) {
   return (
     <Card className="p-5">
       <form onSubmit={submit} noValidate className="space-y-5">
+        <ol className="grid grid-cols-5 gap-1.5" aria-label={T('ধাপ', 'Steps')}>
+          {steps.map((x) => <li key={x.n} className={`rounded-xl px-2 py-1.5 text-center text-[12px] font-semibold leading-4 ${x.ok ? 'bg-primary-50 text-primary-800 ring-1 ring-primary-200' : 'bg-surface-2 text-muted'}`}>
+            {x.ok ? <CheckCircle2 size={14} className="mx-auto mb-0.5" /> : <span className="block">{T(bnDigits(x.n), String(x.n))}</span>}{T(x.bn, x.en)}</li>)}
+        </ol>
+        {savedAt && <p className="flex items-center gap-1.5 text-[12.5px] text-muted"><Save size={13} />{T('খসড়া এই ফোনে রাখা আছে; পরে এসে শেষ করতে পারবেন।', 'Draft kept on this phone; you can come back and finish later.')}</p>}
         <section>
           <h2 className="text-[17px] font-bold">{T('১. জমি কোথায়', '1. Where the field is')}</h2>
           <div className="mt-2 grid gap-3 sm:grid-cols-2">
@@ -122,6 +155,8 @@ function ApplyForm({ me, onDone, onCancel }) {
         <section>
           <h2 className="text-[17px] font-bold">{T('২. জমির রেকর্ডের তথ্য (আপনার দেওয়া)', '2. Land record details (as you give them)')}</h2>
           <p className="text-[13px] text-muted">{T('বাংলা বা ইংরেজি সংখ্যা দুটোই চলবে। অ্যাপ এগুলো সরকারি রেকর্ডের সাথে মেলাতে পারে না; কর্মকর্তা দেখবেন।', 'Bangla or English digits both work. The app cannot match these to government records; the officer checks them.')}</p>
+          <details className="mt-1 text-[13px]"><summary className="flex cursor-pointer items-center gap-1 font-semibold text-primary-800"><Info size={14} />{T('এই নম্বরগুলো কোথায় পাব?', 'Where do I find these numbers?')}</summary>
+            <p className="mt-1 leading-5 text-muted">{T('খতিয়ানের (পর্চা) কপির ওপরে মৌজার নাম, জে.এল. নম্বর আর খতিয়ান নম্বর লেখা থাকে; ভেতরের সারিতে আপনার দাগ নম্বর। কোন জরিপের খতিয়ান (সিএস, এসএ, আরএস, বিআরএস) তা-ও কপিতে লেখা থাকে। না থাকলে ইউনিয়ন ভূমি অফিসে জিজ্ঞেস করুন।', 'The khatian (porcha) copy shows the mouza name, JL number and khatian number at the top, and your dag number in its rows. It also says which survey it is from (CS, SA, RS, BRS). If you do not have one, ask at the union land office.')}</p></details>
           <div className="mt-2 grid gap-3 sm:grid-cols-3">
             {field('mouza', 'মৌজা', 'Mouza')}
             {field('jl', 'জে.এল. নম্বর', 'JL number', { inputMode: 'numeric' })}
@@ -133,7 +168,7 @@ function ApplyForm({ me, onDone, onCancel }) {
         </section>
         <section>
           <h2 className="text-[17px] font-bold">{T('৩. মানচিত্রে জমির সীমানা', '3. The field’s boundary on the map')}</h2>
-          <div className="mt-2"><DrawField key={`${f.upazila}-${f.union}`} center={center} onChange={setShape} /></div>
+          <div className="mt-2"><DrawField key={`${f.upazila}-${f.union}`} center={center} onChange={setShape} initial={draft?.shape?.boundary ?? null} /></div>
           {err('boundary')}
           {m && <p className="mt-2 text-[14px]"><b>{T('আঁকা জমির মাপ', 'Drawn area')}: {num(m.areaM2 / UNIT_M2.decimal, s.lang, { dp: 1 })} {T('শতক', 'decimals')}</b> <Tags list={['RULE']} /> <span className="text-muted">({T('পৃথিবীর বাঁক ধরে মাপা', 'geodesic')})</span></p>}
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -142,19 +177,94 @@ function ApplyForm({ me, onDone, onCancel }) {
           </div>
         </section>
         <section>
-          <h2 className="text-[17px] font-bold">{T('৪. কাগজ (ঐচ্ছিক) ও সম্মতি', '4. Papers (optional) and consent')}</h2>
+          <h2 className="text-[17px] font-bold">{T('৪. চৌহদ্দি: চার দিকে কী আছে', '4. Four sides: what is around the field')}</h2>
+          <div className="mt-2"><ChauhaddiEditor boundary={shape.boundary} value={f.chauhaddi} onChange={(chauhaddi) => setF((x) => ({ ...x, chauhaddi }))} /></div>
+        </section>
+        <section>
+          <h2 className="text-[17px] font-bold">{T('৫. কাগজ (ঐচ্ছিক) ও সম্মতি', '5. Papers (optional) and consent')}</h2>
           <input type="file" multiple accept="image/*,application/pdf" onChange={addDocs} className="mt-2 block text-[13.5px]" />
           {f.docs.length > 0 && <p className="mt-1 text-[12.5px] text-muted">{f.docs.map((d) => d.name).join(', ')} — {T('ডেমোতে শুধু নাম আর আঙুলছাপ (SHA-256) রাখা হয়, ফাইল নয়।', 'in the demo only the names and fingerprints (SHA-256) are kept, not the files.')}</p>}
           <label className="mt-3 flex items-start gap-2 text-[13.5px] leading-5"><input type="checkbox" checked={f.consent} onChange={set('consent')} className="mt-0.5 h-4 w-4" />
             <span>{T('আমি জানি এই আবেদন মালিকানা দেয় না; দেওয়া তথ্য আমার জানামতে সঠিক।', 'I understand this application does not give ownership; the details are true to my knowledge.')}</span></label>
           {err('consent')}
         </section>
+        {pre && <PreCheck v={pre} />}
+        <p className="text-[12.5px] text-muted">{T(`জমার পর: অফিস সাধারণত ${bnDigits(WAIT_TARGET_DAYS)} দিনের মধ্যে প্রথমবার দেখে (অ্যাপের লক্ষ্য, সরকারি নিয়ম নয়)। দরকার হলে তথ্য চাইবে বা মাঠে আসবে; শেষে চাষের তথ্য নিশ্চিত করবে বা মালিকানার প্রশ্ন হলে ভূমি অফিসে পাঠাবে।`, `After you send it: the office usually takes a first look within ${WAIT_TARGET_DAYS} days (the app’s target, not a government rule). It may ask for information or visit the field; at the end it confirms the farming details, or refers an ownership question to the land office.`)}</p>
         <div className="flex flex-wrap gap-2">
           <Button type="submit" loading={busy}><Send size={16} />{T('জমা দিন', 'Submit')}</Button>
           <Button variant="ghost" onClick={onCancel}>{T('বাতিল', 'Cancel')}</Button>
         </div>
       </form>
     </Card>
+  );
+}
+
+// What a farmer can do about each check that did not pass.
+const FIX = {
+  V1_GEOMETRY: { bn: 'সীমানা আবার আঁকুন; কোণগুলো পরপর চাপুন, দাগ যেন না কাটে।', en: 'Draw the boundary again; tap the corners in order so the sides do not cross.' },
+  V2_AREA: { bn: 'আপনার লেখা শতক আর আঁকা জমি মেলেনি: কাগজের পরিমাণ দেখুন, বা সীমানা ঠিক করুন।', en: 'Your decimals and the drawn field disagree: check the area on your papers, or fix the boundary.' },
+  V3_IN_UPAZILA: { bn: 'জমি বেছে নেওয়া উপজেলার ভেতরে পড়েনি: উপজেলা ঠিক আছে কি না দেখুন।', en: 'The field is not inside the upazila you chose: check the upazila.' },
+  V4_NEAR_UNION: { bn: 'জমি বেছে নেওয়া ইউনিয়ন থেকে দূরে: ইউনিয়ন ঠিক আছে কি না দেখুন।', en: 'The field is far from the union you chose: check the union.' },
+  V5_CAPTURE: { bn: 'পারলে জমির আইল ধরে জিপিএস দিয়ে হাঁটুন; তাতে সীমানা আরও নির্ভরযোগ্য হয়।', en: 'If you can, walk the bunds with GPS; that makes the boundary more reliable.' },
+  V6_OVERLAP: { bn: 'অন্য একটি আবেদনের জমির সাথে মিলে যায়: সীমানা ঠিক কি না দেখুন; ঠিক হলে অফিস ভূমি অফিসে পাঠাবে।', en: 'It overlaps another application’s field: check your boundary; if it is right, the office will refer it to the land office.' },
+  V7_DUPLICATE_CLAIM: { bn: 'একই দাগ অন্য কেউও দিয়েছেন: নম্বর আবার দেখুন; ঠিক হলে এটি ভূমি অফিসের বিষয়।', en: 'Someone else gave the same dag: check the number; if it is right, this is for the land office.' },
+  V8_ID_FORMAT: { bn: 'মৌজা, জে.এল., দাগ বা খতিয়ানের ধাঁচ ঠিক নয়: খতিয়ানের কপি দেখে লিখুন।', en: 'A mouza, JL, dag or khatian entry is malformed: copy it from your khatian.' },
+  V11_NEIGHBOURS: { bn: 'প্রতিবেশীদের বলুন অফিস ফোন করতে পারে; সবাই মানলে মাঠ পরিদর্শন কম লাগে।', en: 'Tell your neighbours the office may call; if they all agree, a field visit is less often needed.' },
+};
+const PRE_ICON = { pass: [CheckCircle2, 'text-primary-700'], warn: [AlertTriangle, 'text-amber-600'], fail: [CircleSlash, 'text-red-600'], unavailable: [CircleHelp, 'text-slate-400'] };
+
+/** "Check before you send": the office's own rules on the draft, with what to do about each. */
+function PreCheck({ v }) {
+  const { T, L } = useStore();
+  const open = v.checks.filter((c) => c.status === 'fail' || c.status === 'warn');
+  return (
+    <section className={`rounded-2xl p-4 ring-1 ${open.some((c) => c.status === 'fail') ? 'bg-red-50/60 ring-red-200' : open.length ? 'bg-amber-50/60 ring-amber-200' : 'bg-primary-50/60 ring-primary-200'}`}>
+      <h2 className="flex flex-wrap items-center gap-2 text-[16px] font-bold"><ShieldCheck size={17} />{T('পাঠানোর আগে যাচাই', 'Check before you send')}: {v.score ?? '—'}/100 <Tags list={['RULE']} /></h2>
+      <p className="text-[13px] text-muted">{L(BAND[v.band])} · {T('অফিস যে নিয়মে দেখবে, সেই নিয়মেই এখানে দেখা হলো। জমা দিতে বাধা নেই।', 'The same rules the office will use. They do not stop you from sending it.')}</p>
+      {open.length ? (
+        <ul className="mt-2 space-y-1.5">{open.map((c) => { const [Icon, cls] = PRE_ICON[c.status]; return (
+          <li key={c.id} className="flex gap-2 text-[13.5px] leading-5"><Icon size={16} className={`mt-0.5 shrink-0 ${cls}`} /><span>{L(c.evidence)}{FIX[c.id] && <b className="block font-semibold">{L(FIX[c.id])}</b>}</span></li>
+        ); })}</ul>
+      ) : <p className="mt-1 text-[13.5px] font-semibold text-primary-800">{T('যা মেলানো গেছে সব মিলেছে।', 'Everything that could be checked is consistent.')}</p>}
+    </section>
+  );
+}
+
+// The application's path so far, from its audit log, and what normally comes next.
+const STEP_TEXT = {
+  submit: { bn: 'জমা দিলেন', en: 'You sent it' }, start_review: { bn: 'অফিস দেখা শুরু করল', en: 'Office started the review' },
+  request_info: { bn: 'অফিস তথ্য চাইল', en: 'Office asked for information' }, reply: { bn: 'আপনি উত্তর দিলেন', en: 'You replied' },
+  schedule_inspection: { bn: 'মাঠ পরিদর্শন ঠিক হলো', en: 'Field visit scheduled' }, confirm: { bn: 'চাষের তথ্য নিশ্চিত', en: 'Farming details confirmed' },
+  refer: { bn: 'ভূমি অফিসে পাঠানো হলো', en: 'Referred to the land office' }, reject: { bn: 'গ্রহণ করা হয়নি', en: 'Not accepted' },
+  withdraw: { bn: 'প্রত্যাহার করলেন', en: 'You withdrew it' }, witness: { bn: 'প্রতিবেশীর উত্তর লেখা হলো', en: 'A neighbour’s answer was recorded' },
+};
+function Timeline({ app }) {
+  const { T, L } = useStore();
+  return (
+    <ol className="mt-2 space-y-1 border-l-2 border-primary-200 pl-3 text-[13px]">
+      {app.audit.map((e) => <li key={e.seq}><b>{L(STEP_TEXT[e.action] ?? { bn: e.action, en: e.action })}</b> <span className="text-muted">· {new Date(e.at).toLocaleDateString()}{e.action === 'witness' && e.reason ? ` · ${e.reason.split(' ')[0] in SIDES ? L(SIDES[e.reason.split(' ')[0]]) : ''}` : ''}</span></li>)}
+      {['submitted', 'pending_review'].includes(app.status) && <li className="text-muted">{T(`এরপর: অফিসের পর্যালোচনা (লক্ষ্য ${bnDigits(WAIT_TARGET_DAYS)} দিন)`, `Next: the office review (target ${WAIT_TARGET_DAYS} days)`)}</li>}
+    </ol>
+  );
+}
+
+/** A message the farmer can send to the neighbours they named, so the office's call is not a surprise. */
+function ShareWithNeighbours({ app }) {
+  const { T } = useStore();
+  const [copied, setCopied] = useState(false);
+  const names = (app.chauhaddi ?? []).filter((c) => c.kind === 'neighbour' && c.name).map((c) => c.name);
+  if (!names.length || !['submitted', 'pending_review', 'info_required', 'field_inspection'].includes(app.status)) return null;
+  const text = T(`আমি দাগ ${app.claim.dag} (মৌজা ${app.claim.mouza}) জমির তথ্য উপজেলা কৃষি অফিসে দিয়েছি, আবেদন নম্বর ${app.id}। আমাদের মাঝের আইল ঠিক আছে কি না জানতে অফিস আপনাকে ফোন করতে পারে। এটা মালিকানার বিষয় নয়।`,
+    `I have sent the details of my field, dag ${app.claim.dag} (mouza ${app.claim.mouza}), to the upazila agriculture office, request ${app.id}. The office may call you to ask whether the bund between our fields is right. This is not about ownership.`);
+  const share = async () => {
+    try { if (navigator.share) { await navigator.share({ text }); return; } await navigator.clipboard.writeText(text); setCopied(true); } catch { /* cancelled */ }
+  };
+  return (
+    <div className="mt-2 rounded-xl bg-surface-2/60 p-3 text-[13px]">
+      <p className="font-semibold">{T(`প্রতিবেশীদের জানিয়ে দিন: ${names.join(', ')}`, `Let your neighbours know: ${names.join(', ')}`)}</p>
+      <p className="mt-1 text-muted">“{text}”</p>
+      <Button variant="secondary" className="mt-2" onClick={share}><Share2 size={15} />{copied ? T('কপি হয়েছে', 'Copied') : T('পাঠান বা কপি করুন', 'Share or copy')}</Button>
+    </div>
   );
 }
 
@@ -175,6 +285,9 @@ function Track({ apps, me }) {
             <div className="flex flex-wrap items-center justify-between gap-2"><span className="font-mono text-[15px] font-bold">{a.id}</span><StatusBadge status={a.status} /></div>
             <p className="mt-1 text-[13.5px] text-muted">{T('মৌজা', 'Mouza')} {a.claim.mouza} · JL {a.claim.jl} · {T('দাগ', 'Dag')} {a.claim.dag} · {T('খতিয়ান', 'Khatian')} {a.claim.khatian} · {a.declaredDec} {T('শতক', 'dec')}</p>
             {(a.messages ?? []).map((m, i) => <p key={i} className="mt-1 text-[13.5px]"><b>{m.by === 'officer' ? T('অফিস', 'Office') : T('আপনি', 'You')}:</b> {m.text}</p>)}
+            <Timeline app={a} />
+            {(a.chauhaddi ?? []).length > 0 && <div className="mt-3"><ChauhaddiPanel app={a} /></div>}
+            <ShareWithNeighbours app={a} />
             {can.includes('reply') && (
               <div className="mt-2 flex gap-2"><Textarea rows={2} value={reply[a.id] ?? ''} onChange={(e) => setReply({ ...reply, [a.id]: e.target.value })} placeholder={T('অফিসের প্রশ্নের উত্তর', 'Your answer to the office')} />
                 <Button onClick={() => act(a.id, 'reply')}><Send size={15} />{L(ACTIONS.reply.label)}</Button></div>

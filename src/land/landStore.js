@@ -10,38 +10,92 @@ import { useSyncExternalStore } from 'react';
 import { STORAGE_PREFIX } from '../config/brand.js';
 import registry from '../data/fields/parcels.json';
 import shapes from '../data/fields/sample_shapes.json';
-import { applicationId, buildApplication, applyAction, validateApplication } from '../engine/landApplication.js';
+import { measure, UNIT_M2 } from '../engine/landgeom.js';
+import { applicationId, buildApplication, applyAction, validateApplication, addWitness, fieldSides } from '../engine/landApplication.js';
 
 const KEY = `${STORAGE_PREFIX}.land.v1`;
 const storage = () => { try { return window.localStorage; } catch { return null; } };
 
-// Sample applications: real field edges from the photo (sample_shapes.json, labelled sample outlines), sample people
-// and claims. Statuses are spread so the office queue shows every state.
-const SAMPLE_FLOW = [[], ['start_review'], ['start_review', 'request_info'], ['schedule_inspection'], ['start_review', 'confirm'], ['refer']];
+// Sample applications: real field edges from the photo (sample_shapes.json, labelled sample outlines) with SAMPLE people
+// and claims (invented names, never real records). Each upazila's queue gets different applicants and the situations an
+// office really meets: a clean claim with neighbours who agreed, a declared size that does not match the drawing, a
+// neighbour who disputes a bund, a finished one, and a second person claiming the same dag. All outlines stay "drawn on
+// the photo": none is called walked or measured.
+const SAMPLE_VER = 3;
+const P = (en, bn) => ({ en, bn });
+const PEOPLE = {
+  dhamrai: [P('Abdul Mannan', 'আব্দুল মান্নান'), P('Shefali Akter', 'শেফালী আক্তার'), P('Nurul Islam', 'নুরুল ইসলাম'), P('Jahanara Begum', 'জাহানারা বেগম'), P('Abul Kashem', 'আবুল কাশেম')],
+  godagari: [P('Mozammel Haque', 'মোজাম্মেল হক'), P('Rokeya Khatun', 'রোকেয়া খাতুন'), P('Tofazzal Hossain', 'তোফাজ্জল হোসেন'), P('Anwara Bibi', 'আনোয়ারা বিবি'), P('Golam Mostafa', 'গোলাম মোস্তফা')],
+  sitakunda: [P('Nurul Alam', 'নুরুল আলম'), P('Hasina Akter', 'হাসিনা আক্তার'), P('Jamal Uddin', 'জামাল উদ্দিন')],
+  dacope: [P('Haridas Mondal', 'হরিদাস মণ্ডল'), P('Shibani Sarkar', 'শিবানী সরকার'), P('Gopal Roy', 'গোপাল রায়')],
+  bakerganj: [P('Abdul Khaleque', 'আব্দুল খালেক'), P('Fatema Begum', 'ফাতেমা বেগম'), P('Shahjahan Hawlader', 'শাহজাহান হাওলাদার'), P('Monir Hossain', 'মনির হোসেন')],
+  gangachara: [P('Azizar Rahman', 'আজিজার রহমান'), P('Moriom Begum', 'মরিয়ম বেগম'), P('Lutfar Rahman', 'লুৎফর রহমান')],
+  gowainghat: [P('Abdul Hannan', 'আব্দুল হান্নান'), P('Rina Begum', 'রিনা বেগম'), P('Kamal Ahmed', 'কামাল আহমেদ')],
+};
+const NEIGHBOURS = ['Karim Sheikh', 'Selina Begum', 'Motaleb Mia', 'Rashida Khatun', 'Habib Ullah', 'Parvin Akter', 'Sukumar Das', 'Delwar Hossain'];
+// situation per position in an upazila's queue: declared-size factor, statuses, days since filing, neighbour answers
+const CASES = [
+  { f: 1.0, flow: ['start_review'], days: 4, sides: [['north', 'neighbour', 'agree'], ['east', 'road'], ['south', 'neighbour', 'agree'], ['west', 'canal']] },
+  { f: 1.38, flow: ['start_review', 'request_info'], days: 11, sides: [['north', 'neighbour'], ['south', 'neighbour', 'agree'], ['west', 'road']] },
+  { f: 1.2, flow: [], days: 2, sides: [['north', 'neighbour', 'agree'], ['east', 'neighbour', 'disagree'], ['south', 'canal']] },
+  { f: 1.04, flow: ['start_review', 'confirm'], days: 23, sides: [['east', 'neighbour', 'agree'], ['west', 'neighbour', 'agree'], ['north', 'homestead']] },
+];
+const reason = { request_info: 'খতিয়ানের ছবি দিন; লেখা জমি আঁকার চেয়ে অনেক বেশি / Please add the khatian photo; the declared size is much larger than the drawing' };
+const NOW = Date.UTC(2026, 11, 3, 10);
 function samples() {
   const out = [];
-  registry.parcels.forEach((p, i) => {
-    const sh = shapes.fields[p.id];
-    if (!sh?.ok) return;
-    const at = new Date(Date.UTC(2026, 10, 3 + (i % 25), 9 + (i % 7))).toISOString();
-    const v = validateApplication({
-      upazila: p.upazila, union: p.union, mouza: p.village, jl: String(40 + i), dag: String(1000 + i * 37), khatian: String(200 + i * 11),
-      survey: ['RS', 'BRS', 'SA'][i % 3], declaredDec: p.area_dec, crop: p.last_crop, boundary: sh.geometry, boundarySource: 'drawn', consent: true,
-    }).value;
-    let app = buildApplication({ id: p.owner, name: null, role: 'farmer' }, v, { id: applicationId(2026, 900 + i), at });
-    const officer = { id: `UAO-${p.upazila}`, role: 'officer', upazila: p.upazila };
-    for (const action of SAMPLE_FLOW[i % SAMPLE_FLOW.length]) {
-      const r = applyAction(app, { action, actor: officer, reason: action === 'request_info' ? 'খতিয়ানের ছবি দিন / Please add a photo of the khatian' : action === 'schedule_inspection' ? 'মাঠে গিয়ে সীমানা দেখা হবে / Will check the boundary on site' : action === 'refer' ? 'মালিকানার প্রশ্ন, এসি ল্যান্ড অফিসে পাঠানো হলো / Ownership question, sent to AC Land' : '', at });
-      if (r.ok) app = r.app;
+  const byUpazila = {};
+  for (const p of registry.parcels) if (shapes.fields[p.id]?.ok) (byUpazila[p.upazila] ??= []).push(p);
+  let n = 0;
+  for (const [upz, parcels] of Object.entries(byUpazila)) {
+    const people = PEOPLE[upz] ?? [];
+    const officer = { id: `UAO-${upz}`, role: 'officer', upazila: upz };
+    const make = (p, i, person, c, extra = {}) => {
+      const at = new Date(NOW - c.days * 864e5 - (i * 37 % 300) * 6e4).toISOString();
+      const v = validateApplication({
+        upazila: p.upazila, union: p.union, mouza: p.village, jl: String(40 + i * 3), dag: String(1000 + n * 37), khatian: String(200 + n * 11),
+        survey: ['RS', 'BRS', 'SA'][n % 3], declaredDec: String(Math.max(1, Math.round((measure(shapes.fields[p.id].geometry).areaM2 / UNIT_M2.decimal) * c.f))), crop: p.last_crop, boundary: shapes.fields[p.id].geometry, boundarySource: 'drawn', consent: true,
+        chauhaddi: fieldSides(shapes.fields[p.id].geometry).length ? c.sides.map(([side, kind], k) => ({ side, kind, name: kind === 'neighbour' ? NEIGHBOURS[(n + k * 3) % NEIGHBOURS.length] : '' })) : [],
+        ...extra.form,
+      }).value;
+      let app = buildApplication({ id: `sample-${upz}-${i}`, name: person.en, role: 'farmer' }, v, { id: applicationId(2026, 900 + n), at });
+      app.applicantNameBn = person.bn;
+      app.chauhaddi = app.chauhaddi.map((s) => ({ ...s, lengthM: fieldSides(app.boundary).find((x) => x.side === s.side)?.lengthM ?? null }));
+      c.sides.forEach(([side, kind, says], k) => {
+        if (kind !== 'neighbour' || !says) return;
+        const name = NEIGHBOURS[(n + k * 3) % NEIGHBOURS.length];
+        const r = addWitness(app, says === 'agree'
+          ? { side, says, via: k % 2 ? 'officer_call' : 'account', name, actor: k % 2 ? officer : { id: `sample-nb-${n}-${k}`, role: 'farmer' }, at }
+          : { side, says, via: 'officer_call', name, note: 'আইল গত বোরোতে আমার জমির দিকে ২ হাত সরানো হয়েছে / The bund was moved about 1 m into my field last Boro', actor: officer, at });
+        if (r.ok) app = r.app;
+      });
+      for (const action of extra.flow ?? c.flow) {
+        const r = applyAction(app, { action, actor: officer, reason: reason[action] ?? (action === 'refer' ? 'একই দাগে আরেকজনের দাবি; মালিকানার প্রশ্ন, এসি ল্যান্ড অফিসে / Another claim on the same dag; ownership question for AC Land' : ''), at });
+        if (r.ok) app = r.app;
+      }
+      n += 1;
+      return { ...app, sample: true };
+    };
+    const made = parcels.map((p, i) => make(p, i, people[i % people.length] ?? P('Sample farmer', 'নমুনা কৃষক'), CASES[i % CASES.length]));
+    out.push(...made);
+    // a second person claims the first field and its dag (a family share or a sale on paper): the office should refer it
+    if (parcels.length >= 3 && people[parcels.length]) {
+      const first = made[0];
+      const dup = make(parcels[0], parcels.length, people[parcels.length], { f: 0.5, flow: [], days: 1, sides: [] },
+        { form: { mouza: first.claim.mouza, jl: first.claim.jl, dag: first.claim.dag, khatian: String(Number(first.claim.khatian) + 7) } });
+      out.push(dup);
     }
-    out.push({ ...app, sample: true });
-  });
+  }
   return out;
 }
 
-const empty = () => ({ accounts: [], currentId: null, apps: samples(), seq: 1 });
+const empty = () => ({ accounts: [], currentId: null, apps: samples(), seq: 1, sampleVer: SAMPLE_VER });
 function load() {
-  try { const j = JSON.parse(storage()?.getItem(KEY) ?? 'null'); if (j?.apps) return j; } catch { /* fall through */ }
+  try {
+    const j = JSON.parse(storage()?.getItem(KEY) ?? 'null');
+    // newer samples replace older ones; the person's own accounts and applications are kept
+    if (j?.apps) return j.sampleVer === SAMPLE_VER ? j : { ...j, apps: [...j.apps.filter((a) => !a.sample), ...samples()], sampleVer: SAMPLE_VER };
+  } catch { /* fall through */ }
   return empty();
 }
 
@@ -105,6 +159,14 @@ const demoActions = {
     if (r.ok) set({ apps: state.apps.map((a) => (a.id === id ? { ...r.app, sample: a.sample } : a)) });
     return r;
   },
+  /** Records a neighbour's answer on one side of the four boundaries; returns { ok, app | error }. */
+  witness(id, w, actor) {
+    const app = state.apps.find((a) => a.id === id);
+    if (!app) return { ok: false, error: { bn: 'আবেদন পাওয়া যায়নি।', en: 'Application not found.' } };
+    const r = addWitness(app, { ...w, actor, at: new Date().toISOString() });
+    if (r.ok) set({ apps: state.apps.map((a) => (a.id === id ? { ...r.app, sample: a.sample } : a)) });
+    return r;
+  },
   resetDemo() { state = empty(); emit(); },
 };
 
@@ -113,11 +175,13 @@ const liveActions = {
   async createAccount(value) { const r = await api({ op: 'account', account: value }); if (r.ok) await refreshLive(); return r.ok ? r.me : null; },
   async submit(_account, value) { const r = await api({ op: 'submit', form: value }); if (r.ok) await refreshLive(); return r.ok ? r.app : null; },
   async act(id, action, _actor, reason) { const r = await api({ op: 'act', id, action, reason }); if (r.ok) await refreshLive(); return r; },
+  async witness(id, w) { const r = await api({ op: 'witness', id, witness: w }); if (r.ok) await refreshLive(); return r; },
 };
 export const landActions = {
   createAccount: async (v) => (mode === 'live' ? liveActions.createAccount(v) : demoActions.createAccount(v)),
   submit: async (a, v) => (mode === 'live' ? liveActions.submit(a, v) : demoActions.submit(a, v)),
   act: async (id, action, actor, reason) => (mode === 'live' ? liveActions.act(id, action, actor, reason) : demoActions.act(id, action, actor, reason)),
+  witness: async (id, w, actor) => (mode === 'live' ? liveActions.witness(id, w) : demoActions.witness(id, w, actor)),
   signIn: demoActions.signIn, signOut: demoActions.signOut, resetDemo: demoActions.resetDemo,
 };
 

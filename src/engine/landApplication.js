@@ -10,7 +10,7 @@
 //   are left out of the score, never guessed. The score is over the checks that could run, with their coverage shown.
 // - The verifier is a fixed set of rules with evidence for each result, not a language model's opinion.
 
-import { measure, checkBoundary, selfIntersects, polygonsOf, UNIT_M2, distanceM } from './landgeom.js';
+import { measure, checkBoundary, selfIntersects, polygonsOf, UNIT_M2, distanceM, inverse, openRing } from './landgeom.js';
 
 // ---------------------------------------------------------------- text and numbers
 
@@ -91,6 +91,7 @@ export function validateApplication(form = {}) {
     declaredDec: Number(normDigits(form.declaredDec)),
     crop: form.crop ?? null, boundary: form.boundary ?? null, boundarySource: form.boundarySource ?? null, gpsAccM: form.gpsAccM ?? null,
     docs: Array.isArray(form.docs) ? form.docs.slice(0, 5).map((d) => ({ name: String(d.name ?? '').slice(0, 120), size: Number(d.size) || 0, sha256: d.sha256 ?? null })) : [],
+    chauhaddi: cleanChauhaddi(form.chauhaddi),
     consent: !!form.consent,
   };
   if (!v.upazila) errors.upazila = msg('উপজেলা বেছে নিন।', 'Choose the upazila.');
@@ -175,7 +176,7 @@ export function buildApplication(account, value, { id, at }) {
     claim: { mouza: value.mouza, jl: value.jl, sheet: value.sheet || null, dag: value.dag, khatian: value.khatian, survey: value.survey },
     declaredDec: value.declaredDec, crop: value.crop, boundary: value.boundary, boundarySource: value.boundarySource, gpsAccM: value.gpsAccM,
     measuredDec: m ? m.areaM2 / UNIT_M2.decimal : null,
-    docs: value.docs, status: 'submitted', createdAt: at, updatedAt: at, messages: [],
+    docs: value.docs, chauhaddi: value.chauhaddi ?? [], witnesses: [], status: 'submitted', createdAt: at, updatedAt: at, messages: [],
   };
   app.audit = addAudit(app, { at, by: account.id, role: 'farmer', action: 'submit', from: null, to: 'submitted' });
   return app;
@@ -294,6 +295,9 @@ export function verifyApplication(app, ctx = {}) {
     ? check('V8_ID_FORMAT', 1, 'fail', `ভুল ধাঁচ: ${bad.map(([, r]) => r.label.bn).join(', ')}।`, `Wrong format: ${bad.map(([, r]) => r.label.en).join(', ')}.`)
     : check('V8_ID_FORMAT', 1, 'pass', 'মৌজা, জে.এল., দাগ ও খতিয়ানের ধাঁচ ঠিক আছে (রেকর্ডের সাথে মেলানো নয়)।', 'Mouza, JL, dag and khatian are well formed (not matched to any record).'));
 
+  // V11 neighbours: the people the farmer named on each side (চৌহদ্দি) say whether the shared bund is right
+  out.push(neighbourCheck(app));
+
   // V9, V10: need data the app is not authorised to use
   out.push(check('V9_CADASTRAL', 3, NOT_AVAILABLE, 'খতিয়ান/মৌজা নকশার সাথে মেলানো যায়নি: অনুমোদিত সরকারি ডেটা সংযুক্ত নেই।', 'Not matched to khatian or mouza map: no authorised government dataset is connected.'));
   out.push(check('V10_DOCUMENTS', 2, NOT_AVAILABLE, app.docs?.length ? `${app.docs.length}টি নথি সংযুক্ত; পড়ে যাচাই করার ব্যবস্থা নেই, কর্মকর্তা নিজে দেখবেন।` : 'কোনো নথি সংযুক্ত নেই।',
@@ -346,6 +350,11 @@ export function suggestNext(app, v) {
     return s('request_info', 'সীমানা ঠিক নয় বা উপজেলার বাইরে: কৃষককে আবার আঁকতে বলুন।', 'The boundary is invalid or outside the upazila: ask the farmer to draw it again.');
   if (st.V2_AREA === 'fail' || st.V8_ID_FORMAT === 'fail')
     return s('request_info', 'লেখা আয়তন আর আঁকা জমি মেলেনি, বা নম্বরের ধাঁচ ভুল: কৃষকের কাছে জানতে চান।', 'The declared area and the drawn field disagree, or a number is malformed: ask the farmer.');
+  if (st.V11_NEIGHBOURS === 'fail') {
+    const d = disputedSides(app)[0];
+    return s('schedule_inspection', `প্রতিবেশী ${d?.name ?? ''} ${d ? SIDES[d.side].bn : ''} দিকের আইল মানছেন না: দুজনকে নিয়ে মাঠে আইল হেঁটে দেখুন।`,
+      `Neighbour ${d?.name ?? ''} disputes the ${d ? SIDES[d.side].en : ''} bund: walk it on site with both of them.`);
+  }
   if (st.V3_IN_UPAZILA === 'warn' || st.V2_AREA === 'warn' || st.V4_NEAR_UNION === 'fail')
     return s('schedule_inspection', 'কিছু অমিল আছে যা মাঠে গিয়েই দেখা ভালো।', 'Some mismatches are best checked on the ground.');
   if (app.status === 'submitted') return s('start_review', 'যা মেলানো গেছে সব মিলেছে: পর্যালোচনা শুরু করুন।', 'Everything checked is consistent: start the review.');
@@ -364,8 +373,130 @@ export function referralNote(app, v, { office = '', officer = '' } = {}) {
     `Checks run by the app (rules, not a record search; ${Math.round(v.coverage * 100)}% of checks could run):`,
     ...v.checks.map((c) => `- [${c.status}] ${c.id}: ${c.evidence.en}`),
     '',
+    ...(app.chauhaddi?.length ? ['', 'Four boundaries (chauhaddi) as named by the applicant, with what each neighbour said:',
+      ...app.chauhaddi.map((c) => { const w = latestWitness(app, c.side); return `- ${SIDES[c.side].en}: ${KINDS[c.kind]?.en ?? c.kind}${c.name ? ` "${c.name}"` : ''}${c.lengthM ? `, about ${Math.round(c.lengthM)} m` : ''}${w ? ` — ${w.says === 'agree' ? 'agreed' : 'DISPUTED'} (${w.name}, ${VIA[w.via]?.en ?? w.via}${w.note ? `: ${w.note}` : ''})` : c.kind === 'neighbour' ? ' — not yet answered' : ''}`; })] : []),
+    '',
     'The agriculture office does not decide ownership. Please check the record of rights.',
     `Boundary (GeoJSON): ${JSON.stringify(app.boundary)}`,
   ];
   return lines.join('\n');
+}
+
+// ---------------------------------------------------------------- চৌহদ্দি: the four boundaries
+// A Bangladeshi deed describes land by what lies on each of its four sides (উত্তরে…, দক্ষিণে…). Here the sides come
+// from the farmer's own drawn boundary, the farmer names who or what is on each side, and each named neighbour can say
+// whether the shared bund (আইল) is where it is drawn. Agreement is evidence about the BOUNDARY between two farmers,
+// nothing about ownership. A disputed bund is the case worth a field visit; agreeing neighbours can spare one.
+
+export const SIDES = {
+  north: { bn: 'উত্তর', en: 'north' }, east: { bn: 'পূর্ব', en: 'east' },
+  south: { bn: 'দক্ষিণ', en: 'south' }, west: { bn: 'পশ্চিম', en: 'west' },
+};
+const SIDE_ORDER = ['north', 'east', 'south', 'west'];
+export const KINDS = {
+  neighbour: { bn: 'প্রতিবেশীর জমি', en: 'Neighbour\'s field' },
+  road: { bn: 'রাস্তা', en: 'Road' },
+  canal: { bn: 'খাল / নালা', en: 'Canal or drain' },
+  river: { bn: 'নদী', en: 'River' },
+  pond: { bn: 'পুকুর', en: 'Pond' },
+  homestead: { bn: 'বসতবাড়ি', en: 'Homestead' },
+  khas: { bn: 'খাস / সরকারি জমি', en: 'Khas (government) land' },
+  other: { bn: 'অন্য কিছু', en: 'Something else' },
+};
+export const VIA = {
+  account: { bn: 'প্রতিবেশী নিজের অ্যাকাউন্ট থেকে', en: 'from the neighbour\'s own account' },
+  officer_call: { bn: 'কর্মকর্তা ফোনে শুনে লিখেছেন', en: 'officer recorded it by phone' },
+  in_person: { bn: 'কর্মকর্তা সামনাসামনি শুনে লিখেছেন', en: 'officer recorded it in person' },
+};
+
+/**
+ * The field's four sides from its drawn outer boundary: each edge is put on the side its outward face points to
+ * (north, east, south or west), with lengths in metres (geodesic). Uses the first part's outer ring.
+ */
+export function edgeSides(g) {
+  const ring = openRing(polygonsOf(g)[0]?.[0] ?? []);
+  if (ring.length < 3) return [];
+  let twice = 0; // shoelace on lon/lat: > 0 means counter-clockwise
+  ring.forEach(([x1, y1], i) => { const [x2, y2] = ring[(i + 1) % ring.length]; twice += x1 * y2 - x2 * y1; });
+  const turn = twice > 0 ? 90 : -90;
+  return ring.map(([lon, lat], i) => {
+    const [lon2, lat2] = ring[(i + 1) % ring.length];
+    const { m, bearing } = inverse([lat, lon], [lat2, lon2]);
+    const out = (((bearing + turn) % 360) + 360) % 360;
+    return { side: SIDE_ORDER[Math.round(out / 90) % 4], lengthM: m, from: [lon, lat], to: [lon2, lat2] };
+  }).filter((e) => e.lengthM > 0);
+}
+export function fieldSides(g) {
+  const len = Object.fromEntries(SIDE_ORDER.map((k) => [k, 0]));
+  for (const e of edgeSides(g)) len[e.side] += e.lengthM;
+  return SIDE_ORDER.filter((k) => len[k] > 0.5).map((side) => ({ side, ...SIDES[side], lengthM: len[side] }));
+}
+
+/** Cleans the farmer's four-boundary list: known sides and kinds only, one entry per side, names trimmed. */
+export function cleanChauhaddi(list) {
+  if (!Array.isArray(list)) return [];
+  const seen = new Set();
+  return list.filter((c) => c && SIDES[c.side] && KINDS[c.kind] && !seen.has(c.side) && seen.add(c.side)).map((c) => ({
+    side: c.side, kind: c.kind, name: String(c.name ?? '').replace(/\s+/g, ' ').trim().slice(0, 80),
+    lengthM: Number.isFinite(Number(c.lengthM)) ? Number(c.lengthM) : null,
+  }));
+}
+
+/** The latest word from a neighbour on one side (a later answer replaces an earlier one). */
+export function latestWitness(app, side) {
+  return [...(app.witnesses ?? [])].reverse().find((w) => w.side === side) ?? null;
+}
+const neighbourSides = (app) => (app.chauhaddi ?? []).filter((c) => c.kind === 'neighbour');
+export function disputedSides(app) {
+  return neighbourSides(app).map((c) => ({ ...c, w: latestWitness(app, c.side) })).filter((c) => c.w?.says === 'disagree').map((c) => ({ side: c.side, name: c.w.name, note: c.w.note }));
+}
+
+/** Where every neighbour side stands: agreed, disputed, or waiting for an answer. */
+export function neighbourSummary(app) {
+  const rows = neighbourSides(app).map((c) => ({ ...c, witness: latestWitness(app, c.side) }));
+  return {
+    rows, total: rows.length,
+    agreed: rows.filter((r) => r.witness?.says === 'agree').length,
+    disputed: rows.filter((r) => r.witness?.says === 'disagree').length,
+    waiting: rows.filter((r) => !r.witness).length,
+  };
+}
+
+function neighbourCheck(app) {
+  const n = neighbourSummary(app);
+  if (!n.total) return check('V11_NEIGHBOURS', 2, NOT_AVAILABLE, 'কোনো দিকে প্রতিবেশীর নাম দেওয়া হয়নি।', 'No neighbour named on any side.');
+  const v = { agreed: n.agreed, disputed: n.disputed, waiting: n.waiting, total: n.total };
+  if (n.disputed) {
+    const d = disputedSides(app);
+    return check('V11_NEIGHBOURS', 2, 'fail', `${d.map((x) => `${SIDES[x.side].bn} দিকে ${x.name}`).join(', ')} আইল মানছেন না।`, `Disputed bund: ${d.map((x) => `${x.name} on the ${SIDES[x.side].en}`).join(', ')}.`, v);
+  }
+  if (n.agreed === n.total) return check('V11_NEIGHBOURS', 2, 'pass', `${n.total} জন প্রতিবেশীর সবাই নিজের দিকের আইল মেনেছেন।`, `All ${n.total} neighbour(s) agreed their shared bund.`, v);
+  return check('V11_NEIGHBOURS', 2, 'warn', `${n.total} জনের মধ্যে ${n.agreed} জন মেনেছেন, ${n.waiting} জনের উত্তর বাকি।`, `${n.agreed} of ${n.total} neighbour(s) agreed; ${n.waiting} not yet answered.`, v);
+}
+
+/**
+ * Records a neighbour's word on one side. Either the neighbour from their own account (a farmer who is not the
+ * applicant), or the office recording what the neighbour said by phone or in person (an officer of that upazila).
+ * Disagreeing needs a reason. Goes into the chained audit log. Returns { ok, app } or { ok: false, error }.
+ */
+export function addWitness(app, { side, says, via, name, note = '', actor, at }) {
+  const c = (app.chauhaddi ?? []).find((x) => x.side === side);
+  if (!c || c.kind !== 'neighbour') return { ok: false, error: msg('এই দিকে কোনো প্রতিবেশীর নাম নেই।', 'No neighbour is named on this side.') };
+  if (!OPEN.has(app.status)) return { ok: false, error: msg('আবেদনটি আর খোলা নেই।', 'The application is no longer open.') };
+  if (!['agree', 'disagree'].includes(says)) return { ok: false, error: msg('মানেন কি না বেছে নিন।', 'Choose agree or disagree.') };
+  if (!VIA[via]) return { ok: false, error: msg('কীভাবে জানা গেল বেছে নিন।', 'Choose how this was given.') };
+  if (via === 'account') {
+    if (actor?.role !== 'farmer' || !actor.id) return { ok: false, error: msg('প্রতিবেশীকে নিজের অ্যাকাউন্টে ঢুকতে হবে।', 'The neighbour must sign in to their own account.') };
+    if (actor.id === app.applicantId) return { ok: false, error: msg('আবেদনকারী নিজে সাক্ষী হতে পারেন না।', 'The applicant cannot witness their own field.') };
+  } else if (actor?.role !== 'officer' || !canAct(app, actor)) {
+    return { ok: false, error: msg('শুধু এই উপজেলার কর্মকর্তা লিখতে পারেন।', 'Only an officer of this upazila can record this.') };
+  }
+  const who = String(name ?? '').replace(/\s+/g, ' ').trim().slice(0, 80);
+  if (who.length < 2) return { ok: false, error: msg('প্রতিবেশীর নাম লিখুন।', 'Write the neighbour\'s name.') };
+  const why = String(note ?? '').trim().slice(0, 300);
+  if (says === 'disagree' && why.length < 5) return { ok: false, error: msg('কোথায় অমিল তা লিখুন (অন্তত ৫ অক্ষর)।', 'Say where the bund is wrong (at least 5 characters).') };
+  const w = { side, says, via, name: who, note: why || null, by: actor.id ?? `UAO-${actor.upazila}`, at };
+  const next = { ...app, witnesses: [...(app.witnesses ?? []), w], updatedAt: at };
+  next.audit = addAudit(app, { at, by: w.by, role: actor.role, action: 'witness', from: app.status, to: app.status, reason: `${side} ${says}${why ? `: ${why}` : ''}` });
+  return { ok: true, app: next };
 }

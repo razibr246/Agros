@@ -6,10 +6,11 @@ import { ShieldCheck, AlertTriangle, CircleSlash, CheckCircle2, CircleHelp, Hist
 import { useStore } from '../../store';
 import { Card, Button, Textarea, Note, PageHeader, Tags, Segmented, StatCard, ScoreRing, Input, Select } from '../../components/ui';
 import { ApplicationsMap } from '../../components/land/LandMap';
+import { ChauhaddiPanel } from '../../components/land/Chauhaddi';
 import { StatusBadge, useLandSession } from '../farmer/LandApply';
 import { UNIONS } from '../../data/demo';
 import { GEO } from '../../data/geo';
-import { verifyApplication, allowedActions, ACTIONS, BAND, OPEN, officeStats, auditIntact, ageDays, overdue, suggestNext, referralNote, WAIT_TARGET_DAYS, STATUS } from '../../engine/landApplication';
+import { verifyApplication, allowedActions, ACTIONS, BAND, OPEN, officeStats, auditIntact, ageDays, overdue, suggestNext, referralNote, WAIT_TARGET_DAYS, STATUS, neighbourSummary } from '../../engine/landApplication';
 import { bnDigits } from '../../engine/dates';
 
 const ICON = { pass: [CheckCircle2, 'text-primary-700'], warn: [AlertTriangle, 'text-amber-600'], fail: [CircleSlash, 'text-red-600'], unavailable: [CircleHelp, 'text-slate-400'] };
@@ -32,7 +33,7 @@ export default function LandDesk() {
   const st = officeStats(mine);
   const late = mine.filter((a) => overdue(a)).length;
   const clashing = mine.filter((a) => OPEN.has(a.status) && verdicts[a.id]?.band === 'conflict').length;
-  const nameOf = (a) => a.applicantName ?? (farmers.find((f) => f.id === a.applicantId) ? L(farmers.find((f) => f.id === a.applicantId).name) : a.applicantId);
+  const nameOf = (a) => (a.applicantName ? T(a.applicantNameBn ?? a.applicantName, a.applicantName) : null) ?? (farmers.find((f) => f.id === a.applicantId) ? L(farmers.find((f) => f.id === a.applicantId).name) : a.applicantId);
   // Queue: status filter, search by id / name / mouza / dag, and sort. "Priority" puts clashes first, then overdue,
   // then the oldest; the officer can sort by lowest score or newest instead.
   const needle = q.trim().toLowerCase();
@@ -82,7 +83,11 @@ export default function LandDesk() {
               <li key={a.id}><button type="button" onClick={() => setSel(a.id)} className={`flex w-full items-center gap-3 rounded-xl border p-2.5 text-left transition ${app?.id === a.id ? 'border-primary-400 bg-primary-50' : 'border-border bg-white hover:border-primary-300'}`}>
                 <ScoreRing value={v.score ?? 0} size={40} color={RING[v.band]} />
                 <span className="min-w-0 flex-1"><span className="block font-mono text-[13px] font-bold">{a.id}{a.sample && <span className="ml-1.5 rounded bg-slate-100 px-1.5 text-[10.5px] font-sans text-slate-600">{T('নমুনা', 'sample')}</span>}</span>
-                  <span className="block truncate text-[13px]">{nameOf(a)} · {L(UNIONS.find((u) => u.id === a.union) ?? { bn: a.union, en: a.union })}</span>
+                  <span className="block truncate text-[13px]">{nameOf(a)} · {L(UNIONS.find((u) => u.id === a.union) ?? { bn: a.union, en: a.union })} · {T(`${bnDigits(Math.round(a.declaredDec))} শতক`, `${Math.round(a.declaredDec)} dec`)}</span>
+                  {(() => { const n = neighbourSummary(a); if (!n.total) return null; return (
+                    <span className={`mt-0.5 block text-[12px] font-semibold ${n.disputed ? 'text-red-700' : n.agreed === n.total ? 'text-primary-700' : 'text-amber-700'}`}>
+                      {n.disputed ? T('আইল নিয়ে আপত্তি', 'Bund disputed') : T(`প্রতিবেশী ${bnDigits(n.agreed)}/${bnDigits(n.total)} মেনেছেন`, `Neighbours ${n.agreed}/${n.total} agreed`)}</span>
+                  ); })()}
                   <span className="mt-0.5 flex flex-wrap items-center gap-1.5"><StatusBadge status={a.status} />
                     <span className={`text-[11.5px] font-semibold ${overdue(a) ? 'text-amber-700' : 'text-muted'}`}>{T(`${bnDigits(ageDays(a))} দিন`, `${ageDays(a)} d`)}</span>
                     {v.band === 'conflict' && OPEN.has(a.status) && <span className="rounded bg-red-50 px-1.5 text-[11px] font-bold text-red-700">{T('সংঘাত', 'clash')}</span>}</span></span>
@@ -138,6 +143,8 @@ function Detail({ app, v, officer, name, office }) {
           ); })}
         </ul>
       </section>
+
+      <ChauhaddiPanel app={app} officer={officer} onRecord={(w) => land.witness(app.id, w, officer)} />
 
       {(app.messages ?? []).length > 0 && <section>{app.messages.map((m, i) => <p key={i} className="text-[13.5px]"><b>{m.by === 'officer' ? T('অফিস', 'Office') : T('কৃষক', 'Farmer')}:</b> {m.text}</p>)}</section>}
 

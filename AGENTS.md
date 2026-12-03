@@ -152,6 +152,10 @@ added there.
   `src/land/landStore.js` (browser demo, or live through `api/land.js` once Auth0, Postgres and Upstash are set; see
   `docs/PRODUCTION.md`, schema `db/postgres/land.sql`). No status may imply ownership ("confirmed" = farming details);
   officers are added in `land_officers`, never self-registered; identity comes only from the verified token.
+  The four boundaries (চৌহদ্দি, `fieldSides` / `addWitness`, UI in `components/land/Chauhaddi.jsx`): sides come from the
+  drawn boundary, the farmer names what is on each, and a neighbour's agree/dispute is evidence about the shared bund
+  only (V11_NEIGHBOURS), never ownership; a dispute suggests a field visit, not a clash. Sample applicants in
+  `land/landStore.js` are invented people on the labelled sample outlines; bump `SAMPLE_VER` when you change them.
 - Visit planner (officer triage, `engine/visitQubo.js`, `components/officer/VisitPlanner.jsx`): the week's K visits as
   a QUBO solved on the phone by simulated annealing, tested against the exact answer; the QUBO can be downloaded.
   Never say it runs on quantum hardware. Nanotechnology is not in the app: add it only with cited sources.

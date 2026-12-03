@@ -20,6 +20,7 @@ function fakeDb() {
     if (q.startsWith('select doc from land_applications where office_upazila')) return [...t.apps.values()].filter((a) => a.office_upazila === p[0]);
     if (q.startsWith('select doc from land_applications where applicant_sub')) return [...t.apps.values()].filter((a) => a.applicant_sub === p[0]);
     if (q.startsWith('select doc from land_applications where id')) { const a = t.apps.get(p[0]); return a ? [a] : []; }
+    if (q.startsWith('update land_applications set doc')) { const a = t.apps.get(p[1]); const d = a && (typeof a.doc === 'string' ? JSON.parse(a.doc) : a.doc); if (!a || d.updatedAt !== p[2]) return []; a.doc = p[0]; return [{ id: a.id }]; }
     if (q.startsWith('update land_applications')) { const a = t.apps.get(p[2]); if (!a || a.status !== p[3]) return []; Object.assign(a, { status: p[0], doc: p[1] }); return [{ id: a.id }]; }
     if (q.startsWith('select sha256')) { const r = t.audit.filter((x) => x[0] === p[0]); return r.length ? [{ sha256: r.at(-1)[9] }] : []; }
     if (q.startsWith('insert into land_audit')) { t.audit.push(p); return []; }
@@ -78,4 +79,17 @@ test('bad input and rate limits are refused', async () => {
   await run(h, { method: 'POST', sub: 'f', body: { op: 'account', account: { name: 'Rahim', email: 'r@x.org', upazila: 'godagari', union: 'Deopara', consent: true } } });
   assert.equal((await run(h, { method: 'POST', sub: 'f', body: { op: 'submit', form: { ...form, dag: 'abc' } } })).status, 400);
   assert.equal((await run(h, { method: 'POST', sub: 'f', body: '{bad' })).status, 400);
+});
+
+test('the office records a neighbour\'s answer on one side; farmers and other offices cannot', async () => {
+  const db = fakeDb(); const h = handler(db);
+  await run(h, { method: 'POST', sub: 'farmer|1', body: { op: 'account', account: { name: 'Rahim', email: 'r@x.org', upazila: 'godagari', union: 'Deopara', consent: true } } });
+  const { id } = (await run(h, { method: 'POST', sub: 'farmer|1', body: { op: 'submit', form: { ...form, chauhaddi: [{ side: 'north', kind: 'neighbour', name: 'Karim Sheikh' }] } } })).json.app;
+  const witness = { side: 'north', says: 'disagree', via: 'officer_call', name: 'Karim Sheikh', note: 'The bund was moved last season' };
+  assert.equal((await run(h, { method: 'POST', sub: 'farmer|1', body: { op: 'witness', id, witness } })).status, 403);
+  assert.equal((await run(h, { method: 'POST', sub: 'officer|2', body: { op: 'witness', id, witness } })).status, 403);
+  const ok = await run(h, { method: 'POST', sub: 'officer|1', body: { op: 'witness', id, witness } });
+  assert.equal(ok.status, 200);
+  assert.equal(ok.json.app.witnesses[0].says, 'disagree');
+  assert.equal(db.t.audit.at(-1)[5], 'witness');
 });
