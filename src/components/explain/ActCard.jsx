@@ -150,12 +150,12 @@ export default function ActCard() {
 
       <div className="mt-4 flex flex-wrap gap-2">
         <Button onClick={() => nav('/farmer/help', { state: { ask: text } })}><UserRoundCheck size={16} />{T('কর্মকর্তার সঙ্গে আলোচনা', 'Discuss with my officer')}</Button>
-        <Button variant="secondary" onClick={() => setShowPrintSheet(true)}><Printer size={16} />{T('অফিসিয়াল পরামর্শপত্র', 'Official Advisory')}</Button>
+        <Button variant="secondary" onClick={() => setShowPrintSheet(true)}><Printer size={16} />{T('পরামর্শপত্র ছাপুন', 'Print advisory')}</Button>
         <Button variant="secondary" onClick={share}>{navigator.share ? <Share2 size={16} /> : <Copy size={16} />}{T('পরিবারকে পাঠান', 'Share with family')}</Button>
         <Button variant="secondary" onClick={save}><Save size={16} />{T('তুলনা রাখুন', 'Save comparison')}</Button>
       </div>
 
-      {/* Printable Official DAE & NASA Space Apps Field Advisory Sheet */}
+      {/* Printable field advisory sheet: an Agros draft to discuss with the officer, never presented as a government document */}
       {showPrintSheet && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
           <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl border border-border">
@@ -166,9 +166,9 @@ export default function ActCard() {
                 </span>
                 <div>
                   <h3 className="text-[17px] font-bold text-ink">
-                    {T('কৃষি সম্প্রসারণ অধিদপ্তর ও নাসা স্পেস অ্যাপস মাঠ পরামর্শপত্র', 'DAE & NASA Space Apps Official Field Advisory')}
+                    {T('এগ্রোস মাঠ পরামর্শপত্র (খসড়া)', 'Agros field advisory (draft)')}
                   </h3>
-                  <p className="text-[12px] text-muted">{T('মাঠে সংরক্ষণের জন্য অফিসিয়াল সিদ্ধান্ত পত্র', 'Official decision document for field execution')}</p>
+                  <p className="text-[12px] text-muted">{T('উপজেলা কৃষি অফিসারের সাথে আলোচনার জন্য; এটি সরকারি দলিল নয়', 'To discuss with your agriculture officer; this is not a government document')}</p>
                 </div>
               </div>
               <button
@@ -181,14 +181,14 @@ export default function ActCard() {
             </div>
 
             <div className="mt-5 space-y-4 text-[13.5px] leading-6 text-ink/90">
-              {/* Official Stamp Banner */}
+              {/* Source banner: who made this sheet, and that no office has checked it */}
               <div className="rounded-2xl border border-primary-200 bg-primary-50/70 p-3.5 flex items-center justify-between">
                 <div>
-                  <div className="font-bold text-primary-950">{T('গণপ্রজাতন্ত্রী বাংলাদেশ সরকার · কৃষি সম্প্রসারণ অধিদপ্তর (DAE)', 'Govt. of Bangladesh · Department of Agricultural Extension')}</div>
-                  <div className="text-[12px] text-primary-800/80">{T('প্রকল্প: এগ্রোস · নাসা আর্থ অবজারভেশন ডিসিশন সাপোর্ট সিস্টেম', 'Agros · NASA Earth Observation Decision Support')}</div>
+                  <div className="font-bold text-primary-950">{T('এগ্রোস · নাসার ভূ-পর্যবেক্ষণ তথ্যে সিদ্ধান্ত সহায়তা', 'Agros · decision support from NASA Earth data')}</div>
+                  <div className="text-[12px] text-primary-800/80">{T('প্রোটোটাইপ: কৃষি সম্প্রসারণ অধিদপ্তর এটি দেয়নি বা যাচাই করেনি', 'Prototype: not issued or checked by the Department of Agricultural Extension')}</div>
                 </div>
                 <span className="rounded-lg bg-primary-700 px-2.5 py-1 text-[11px] font-bold text-white uppercase tracking-wider">
-                  VERIFIED
+                  {T('খসড়া', 'Draft')}
                 </span>
               </div>
 
@@ -232,7 +232,7 @@ export default function ActCard() {
                 </div>
                 <div>
                   <div className="h-10 border-b border-dashed border-border" />
-                  <div className="mt-1 font-semibold">{T('উপসহকারী কৃষি কর্মকর্তা (SAAO) স্বাক্ষর', 'SAAO Officer Verification & Seal')}</div>
+                  <div className="mt-1 font-semibold">{T('উপসহকারী কৃষি কর্মকর্তা (SAAO), যাচাইয়ের পর স্বাক্ষর', 'SAAO signature, after checking')}</div>
                 </div>
               </div>
             </div>

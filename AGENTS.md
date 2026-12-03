@@ -1,7 +1,10 @@
 # Repository Guidelines
 
-Agros: a NASA Space Apps 2026 crop-rotation decision tool for Bangladeshi smallholders and agriculture
-officers. A Vite + React 19 single-page app (HashRouter, Tailwind v4, recharts, Leaflet/MapLibre) that computes
+Agros: a crop-rotation and climate-smart farming tool for Bangladeshi smallholders and agriculture officers, entered
+in the CloudCamp Congress AI Builder competition (domain AgriSphere AI, challenge Climate Smart Farming; entry sheet
+`docs/CLOUDCAMP_CONGRESS.md`) after starting at NASA Space Apps 2026. The event name and challenge live in
+`src/config/brand.js` (`PROJECT_EVENT`, `PROJECT_COMPETITION`); never label anything as official, government-issued or
+a NASA award. A Vite + React 19 single-page app (HashRouter, Tailwind v4, recharts, Leaflet/MapLibre) that computes
 everything in the browser from committed data; `README.md` maps each line of the challenge statement to a page.
 This is the one guide for every coding agent, in the open [AGENTS.md](https://agents.md) format. Edit this file, not the
 pointers: `CLAUDE.md` and `GEMINI.md` import it, `.github/copilot-instructions.md` links to it, `.gemini/settings.json`

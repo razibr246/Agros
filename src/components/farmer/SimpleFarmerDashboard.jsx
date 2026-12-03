@@ -800,7 +800,7 @@ export default function SimpleFarmerDashboard() {
             </span>
             <div>
               <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-900">
-                <span>{T('নাসা স্পেস অ্যাপস ২০২৬ মূল চ্যালেঞ্জ', 'NASA Space Apps 2026 Core Challenge')}</span>
+                <span>{T('ক্লাইমেট স্মার্ট ফার্মিং', 'Climate Smart Farming')}</span>
               </div>
               <h2 className="text-[20px] sm:text-[23px] font-black text-ink">
                 {T('৩টি বিকল্প ফসলচক্রের তুলনা (১০ বছরের রূপরেখা)', 'Compare 3 Rotation Strategies (10-Year Resilience)')}
@@ -986,7 +986,7 @@ export default function SimpleFarmerDashboard() {
                 {isExpanded && (
                   <div className="border-t border-border bg-canvas/40 p-5 sm:p-6 space-y-4 animate-fadeIn">
                     <div className="text-[13px] font-extrabold uppercase tracking-wider text-muted">
-                      {T('নাসা স্পেস অ্যাপস নির্দেশিত ৫টি মূল্যায়ন স্তম্ভ:', '5 NASA Space Apps Evaluation Pillars:')}
+                      {T('এই পরামর্শের পাঁচটি দিক:', 'Five sides of this suggestion:')}
                     </div>
 
                     <div className="grid gap-3.5 sm:grid-cols-2">

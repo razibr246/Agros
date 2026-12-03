@@ -1,5 +1,9 @@
 # NASA Space Apps 2026 submission kit
 
+> For the CloudCamp Congress entry (domain AgriSphere AI, challenge Climate Smart Farming) start with
+> [CLOUDCAMP_CONGRESS.md](CLOUDCAMP_CONGRESS.md). This kit is the earlier Space Apps entry; its figures still hold
+> where they trace to `docs/EVIDENCE.md`.
+
 Challenge: **Field Shift: Adapting Farms with NASA Data**. Project: **Agros**.
 Team: **BRM AstraX** (Barisal, Bangladesh).
 Live site: https://agroscongress.vercel.app/#/ · Code: https://github.com/razibr246/Agros

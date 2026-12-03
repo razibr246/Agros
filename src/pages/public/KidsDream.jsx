@@ -575,11 +575,11 @@ function Dream({ id, onExit }) {
               <span>✨</span>
             </div>
 
-            {/* NASA Space Apps Junior Star-Farmer Award Card */}
+            {/* Agros Junior Star-Farmer card (a game award, not from NASA) */}
             <div className="mt-4 rounded-2xl border-2 border-dashed border-amber-300 bg-amber-50/60 p-4 text-left shadow-2xs">
               <div className="flex items-center justify-between border-b border-amber-200/80 pb-2">
                 <span className="flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-wider text-amber-800">
-                  <span>🚀</span> {T('নাসা স্পেস অ্যাপস শিশু সনদ', 'NASA Space Apps Junior Award')}
+                  <span>🚀</span> {T('এগ্রোস খেলার শিশু সনদ', 'Agros game award')}
                 </span>
                 <div className="flex items-center gap-2">
                   <button

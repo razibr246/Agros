@@ -1,14 +1,15 @@
 # Agros
 
-[![NASA Space Apps 2026](https://img.shields.io/badge/NASA%20Space%20Apps-2026-0B3D91?style=flat-square&logo=nasa&logoColor=white)](https://www.spaceappschallenge.org/)
-[![Tests](https://img.shields.io/badge/npm%20test-1007%20passing-15803d?style=flat-square&logo=node.js&logoColor=white)](#verification)
+[![CloudCamp Congress · Climate Smart Farming](https://img.shields.io/badge/CloudCamp%20Congress-Climate%20Smart%20Farming-15803d?style=flat-square)](docs/CLOUDCAMP_CONGRESS.md)
+[![Started at NASA Space Apps 2026](https://img.shields.io/badge/started%20at-NASA%20Space%20Apps%202026-0B3D91?style=flat-square&logo=nasa&logoColor=white)](https://www.spaceappschallenge.org/)
+[![Tests](https://img.shields.io/badge/npm%20test-passing-15803d?style=flat-square&logo=node.js&logoColor=white)](#verification)
 [![Runs in the browser](https://img.shields.io/badge/compute-100%25%20in%20the%20browser-0284c7?style=flat-square)](#how-it-works)
 [![বাংলা · English](https://img.shields.io/badge/language-বাংলা%20%C2%B7%20English-b45309?style=flat-square)](https://agroscongress.vercel.app/#/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-6b7280?style=flat-square)](LICENSE)
 
 **A crop-rotation decision tool for Bangladesh's smallholder farmers and upazila agriculture officers, built on 25 seasons of NASA Earth observations.** It answers one question for one field: *as the weather shifts, which rotation keeps the soil healthy, uses less water and still pays, and what is this season's first step?*
 
-Challenge: **Field Shift: Adapting Farms with NASA Data** · Team: **BRM AstraX** (Barisal, Bangladesh)
+Built for the **CloudCamp Congress AI Builder competition**: domain **AgriSphere AI**, challenge **Climate Smart Farming** ([entry sheet](docs/CLOUDCAMP_CONGRESS.md)). Team: **BRM AstraX** (Barisal, Bangladesh). Agros began at NASA Space Apps 2026 (challenge *Field Shift: Adapting Farms with NASA Data*).
 
 | | |
 | --- | --- |

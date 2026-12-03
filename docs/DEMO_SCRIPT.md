@@ -1,6 +1,6 @@
 # Agros: three-minute judging demo
 
-**Challenge:** Field Shift: Adapting Farms with NASA Data  
+**Competition:** CloudCamp Congress AI Builder · **Domain:** AgriSphere AI · **Challenge:** Climate Smart Farming  
 **Project:** Agros  
 **Live application:** https://agroscongress.vercel.app
 **Repository:** https://github.com/razibr246/Agros
