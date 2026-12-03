@@ -1,0 +1,97 @@
+{
+ "url": "https://agroscongress.vercel.app",
+ "run": "2026-12-03T08:47:13.095Z",
+ "public": true,
+ "pages": [
+  {
+   "path": "/",
+   "errors": [],
+   "overflow": false,
+   "textChars": 11218
+  },
+  {
+   "path": "/farmer",
+   "errors": [],
+   "overflow": false,
+   "textChars": 3170
+  },
+  {
+   "path": "/farmer/impact",
+   "errors": [],
+   "overflow": false,
+   "textChars": 1439
+  },
+  {
+   "path": "/officer",
+   "errors": [],
+   "overflow": false,
+   "textChars": 2067
+  },
+  {
+   "path": "/officer/triage",
+   "errors": [],
+   "overflow": false,
+   "textChars": 2298
+  },
+  {
+   "path": "/login",
+   "errors": [],
+   "overflow": false,
+   "textChars": 1921
+  }
+ ],
+ "api": [
+  {
+   "path": "/api/agent",
+   "status": 503,
+   "error": "agent not configured",
+   "verdict": "not configured (no key on this project)"
+  },
+  {
+   "path": "/api/doctor",
+   "status": 503,
+   "error": "doctor not configured",
+   "verdict": "not configured (no key on this project)"
+  },
+  {
+   "path": "/api/tts",
+   "status": 503,
+   "error": "voice not configured",
+   "verdict": "not configured (no key on this project)"
+  },
+  {
+   "path": "/api/transcribe",
+   "status": 503,
+   "error": "transcription not configured",
+   "verdict": "not configured (no key on this project)"
+  },
+  {
+   "path": "/api/plans",
+   "status": 503,
+   "error": "persistent plan storage is disabled until authenticated access exists",
+   "verdict": "ok: guarded until real server-side auth exists (api/runtime.js)"
+  },
+  {
+   "path": "/api/messages",
+   "status": 503,
+   "error": "persistent message storage is disabled until authenticated access exists",
+   "verdict": "ok: guarded until real server-side auth exists (api/runtime.js)"
+  }
+ ],
+ "publicNote": "open to anyone",
+ "history": [
+  {
+   "run": "2026-12-03T08:47:13.095Z",
+   "url": "https://agroscongress.vercel.app",
+   "public": true,
+   "api": {
+    "/api/agent": 503,
+    "/api/doctor": 503,
+    "/api/tts": 503,
+    "/api/transcribe": 503,
+    "/api/plans": 503,
+    "/api/messages": 503
+   }
+  }
+ ]
+}

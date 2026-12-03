@@ -167,6 +167,14 @@ Dates are targets. MVP freeze 10 Dec; feature freeze 18 Dec; after that only evi
 - [ ] Update `docs/DEMO_SCRIPT.md` to the new pages; rehearse the 2- and 5-minute versions.
 - Check: a full demo run on the deployed site and one offline.
 
+Notes (3 Dec): production is https://agroscongress.vercel.app (Vercel project `agroscongress`, deployed from `main` on
+every push, public). `npm run check:deploy` loads six pages at phone size and calls every API route; on 3 Dec all pages
+loaded without errors and plans/messages refused as they should (503), but the four AI routes answered "not
+configured": that project has no `GEMINI_API_KEYS` and no Upstash/KV store, and the rate limiter fails closed without
+one. Setting both is the owner's call (billing); until then AI demos run on the local build with `.env.local`.
+`docs/DEMO_SCRIPT.md` now follows the current pages (live strip, plan, signals, triage, evidence) and the review log; README, SUBMISSION and the November video script no longer send readers to the removed Field Future page. The video and the
+2- and 5-minute rehearsals need a person.
+
 ## Who does what
 
 Engine steps (1, 2, 3) can run in parallel; UI steps (4, 5) start once step 1 lands because they read `hazards.js`.

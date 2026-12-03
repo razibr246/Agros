@@ -2,7 +2,7 @@
 
 Challenge: **Field Shift: Adapting Farms with NASA Data**. Project: **Agros**.
 Team: **BRM AstraX** (Barisal, Bangladesh).
-Live site: https://agrovision.vercel.app/#/ · Code: https://github.com/razibr246/agrovision
+Live site: https://agroscongress.vercel.app/#/ · Code: https://github.com/razibr246/Agros
 
 Checked against the official challenge statement (rotation strategies for soil health and changing conditions) on 22 October 2026; the line-by-line table is in the README.
 
@@ -114,7 +114,7 @@ The best rotation needs labour for tomato and jute; with "labour: short" entered
 - **Machine learning, tested honestly:** ridge, logistic and decision-tree models trained on NASA POWER weather and
   soil wetness and tested on seasons they never saw. They find part of the crop's year in the weather only where
   Rabi crops follow the rain (Sitakunda, Gowainghat), and nothing at a single field; so the app keeps open rules and
-  local review instead of a black-box forecast (`/science#ml`).
+  local review instead of a black-box forecast (`docs/EVIDENCE.md`).
 - **Checked against the ground:** the rain-onset rule agrees with Bangladesh Meteorological Department station-based
   onsets (Han et al. 2024) within a week at Rajshahi, Barishal and Dinajpur; POWER temperatures are corrected to the
   nearest BMD station's 1991–2020 normals.
@@ -228,7 +228,7 @@ for a live demo. Both videos need burned-in English subtitles and no faces or vo
 6. **Water and climate.** Irrigation per rotation, AWD, Rabi soil wetness since 2002, methane against soil carbon.
 7. **Tested against 40 futures.** NEX-GDDP-CMIP6 2040s; the best rotations re-run in 8 models × 5 yield years = 40
    futures, each with the share in which it keeps the soil; what holds in any model is separated from what rests on
-   an assumption. Field Future starts from the rotation Sentinel-2 appears to show on the field.
+   an assumption. The ten-year rotation comparison (`/farmer/signals`) starts from the rotation Sentinel-2 appears to show on the field.
 8. **For every farmer and officer.** A narrated story video and a picture poster of the farmer's own rotation; SMS
    for feature phones; the upazila-wide effect of a switch for the officer.
 9. **This season's step.** KEEP / ADJUST / SHIFT on 25 seasons; voice in Bangla; officers see reports and Ropon

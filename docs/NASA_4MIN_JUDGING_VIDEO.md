@@ -1,9 +1,14 @@
 # Judging videos: one farmer, one field, one decision
 
 - **Challenge:** Field Shift: Adapting Farms with NASA Data · **Project:** Agros · **Team:** BRM AstraX
-- **Live site:** https://agrovision.vercel.app · **Code:** https://github.com/razibr246/agrovision
+- **Live site:** https://agroscongress.vercel.app · **Code:** https://github.com/razibr246/Agros
 - **Local judging video:** 240 seconds, due 13 November 2026, 6:30 PM. **Global video:** 30 seconds, due 14 November,
   12:00 PM. Check both times in the participant portal.
+
+> **Record of the November videos.** These scripts were written for the 13–14 November deadlines, when the app still
+> had the Field Future page (`/farmer/future`, its 40-future check) and the other-country pages; both were removed on
+> 27 November 2026. For Congress Day use [DEMO_SCRIPT.md](DEMO_SCRIPT.md), which follows the current pages; the
+> ten-year rotation comparison is now on `/farmer/signals`.
 
 Both videos tell one story: Rahim, a sample farmer in Godagari on the Barind, grows Boro on a field that is drying
 out. Agros shows him whether to keep it, what ten years of each rotation would do to his soil and water,
@@ -35,7 +40,7 @@ is left out, or gets one sentence at the end.
 | 2:10–2:35 | **What** (the 2040s) | The 40-future check. Lower-third: *NASA NEX-GDDP-CMIP6, 8 models* | "Will it still hold? We re-run it in eight NASA climate models for the 2040s, each with five real yield years: 40 futures. The soil ends better than Boro as now in [read: all 40] of them." |
 | 2:35–2:40 | **What** (the farmer's limits) | `/farmer/plan`, priorities step: tap "Labour: short" | "And it only suggests what this farmer can manage: no labour, no tomato." |
 | 2:40–2:55 | **What** (the officer) | `/officer`: the area alert and one request | "The upazila agriculture officer sees the same numbers, gets an alert when several farmers report the same problem, and approves every reply before it is sent." |
-| 2:55–3:20 | **So what** | The source labels on a number; `/science#coverage` | "Every number says where it came from: satellite, station, model, record, rule, AI or sample. Where the data is weak, the app says so." |
+| 2:55–3:20 | **So what** | The source labels on a number; the **Data** section of `/` | "Every number says where it came from: satellite, station, model, record, rule, AI or sample. Where the data is weak, the app says so." |
 | 3:20–3:45 | **Next** | `docs/SUBMISSION.md` plan, or a slide | "Next: a recorded test with farmers and officers, a local officer's review of the crop rules starting with Boro's heat limit, and soil tests on ten fields. The same engine works anywhere NASA POWER and SoilGrids reach." |
 | 3:45–4:00 | **Close** | Closing card: project name, live link, team, NASA data used, credits | "Agros. The right crop, at the right time." |
 
@@ -49,7 +54,7 @@ Optional, one sentence only, inside "Next": "The same pages already run for samp
 | 0:05–0:12 | `/farmer/plan` on a phone: the answer card | "Agros replays 25 years of NASA weather for one field and says what to plant, and when." |
 | 0:12–0:22 | `/farmer/future`: the water figure and the bare-months strip, then the 40-future line | "A quarter less irrigation, 110 fewer bare days a year, and the soil ends better in all 40 NASA climate futures." [check each figure against the screen] |
 | 0:22–0:27 | Dataset names: NASA POWER, GPM IMERG, NEX-GDDP-CMIP6, GRACE, MODIS | "Built on NASA data, in Bangla, for farmers and their officers." |
-| 0:27–0:30 | Closing card | "Agros · BRM AstraX · agrovision.vercel.app" |
+| 0:27–0:30 | Closing card | "Agros · BRM AstraX · agroscongress.vercel.app" |
 
 ## Recording
 

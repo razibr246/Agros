@@ -6,7 +6,7 @@ is wrong. The fuller record is [`EVIDENCE.md`](EVIDENCE.md); the submission text
 
 - Challenge: **Field Shift: Adapting Farms with NASA Data** (NASA Space Apps 2026)
 - Team: **BRM AstraX**, Barishal, Bangladesh (members and roles: [`SUBMISSION.md`](SUBMISSION.md#team-and-roles))
-- Live site: https://agrovision.vercel.app · Code: https://github.com/razibr246/agrovision
+- Live site: https://agroscongress.vercel.app · Code: https://github.com/razibr246/Agros
 
 ## 1. In one paragraph
 
