@@ -4,6 +4,10 @@
 // packets ride SMIL motion paths, everything else is CSS keyframes, so nothing runs in JavaScript each frame. The
 // parent is told which phase is playing (onPhase) so the three step cards beside it light up in time. With reduced
 // motion, or while scrolled out of view, the scene stands still at its finished state.
+// 3 Dec 2026: drifting clouds, swaying paddy, a shimmering river and a waving flag keep the world alive; the phone sends
+// signal rings, each packet trails a glow, a magnifier sweeps the satellite tiles during the review, the advice lands
+// with a burst and the area alert reaches phones on the neighbours' plots. The alert line names no count (the card over
+// the scene gives the real one from the demo data).
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../../store';
 
@@ -35,7 +39,7 @@ const CSS = `
 @keyframes ol-sat { 0%,${pct(3.1)} { transform: translateX(-80px); opacity: 0 } ${pct(3.6)} { opacity: 1 } ${pct(6.6)} { opacity: 1 } ${pct(7)} { transform: translateX(700px); opacity: 0 } 100% { transform: translateX(700px); opacity: 0 } }
 @keyframes ol-swath { 0%,${pct(3.3)} { transform: translateX(-130px); opacity: 0 } ${pct(3.7)} { opacity: .55 } ${pct(6.3)} { opacity: .55 } ${pct(6.7)} { transform: translateX(230px); opacity: 0 } 100% { transform: translateX(230px); opacity: 0 } }
 @keyframes ol-tile { 0%,${pct(3.4)} { opacity: 0 } ${pct(3.9)} { opacity: .95 } ${pct(9.6)} { opacity: .95 } ${pct(10.4)} { opacity: 0 } 100% { opacity: 0 } }
-@keyframes ol-chip { 0%,${pct(4.4)} { opacity: 0; transform: translateY(8px) } ${pct(4.9)} { opacity: 1; transform: translateY(0) } ${pct(9.8)} { opacity: 1; transform: translateY(0) } ${pct(10.4)} { opacity: 0; transform: translateY(-6px) } 100% { opacity: 0 } }
+@keyframes ol-chip { 0%,${pct(4.4)} { opacity: 0; transform: translateY(8px) } ${pct(4.9)} { opacity: 1; transform: translateY(0) } ${pct(9.1)} { opacity: 1; transform: translateY(0) } ${pct(9.5)} { opacity: 0; transform: translateY(-6px) } 100% { opacity: 0 } }
 @keyframes ol-ring { 0%,${pct(3.4)} { stroke-dashoffset: 1 } ${pct(6.8)} { stroke-dashoffset: 0 } ${pct(9.8)} { stroke-dashoffset: 0 } ${pct(10.2)} { stroke-dashoffset: 1 } 100% { stroke-dashoffset: 1 } }
 @keyframes ol-done { 0%,${pct(9.4)} { opacity: 0; transform: scale(.6) } ${pct(9.8)} { opacity: 1; transform: scale(1) } ${pct(11.6)} { opacity: 1 } 100% { opacity: 0 } }
 @keyframes ol-bubble { 0%,${pct(9.5)} { opacity: 0; transform: translateY(10px) scale(.9) } ${pct(9.9)} { opacity: 1; transform: translateY(0) scale(1) } ${pct(11.7)} { opacity: 1 } 100% { opacity: 0 } }
@@ -45,6 +49,15 @@ const CSS = `
 @keyframes ol-badge { 0%,${pct(.6)} { opacity: 0 } ${pct(1)} { opacity: 1 } ${pct(2.8)} { opacity: 1 } ${pct(3.2)} { opacity: 0 } 100% { opacity: 0 } }
 @keyframes ol-badge2 { 0%,${pct(7.2)} { opacity: 0 } ${pct(7.6)} { opacity: 1 } ${pct(9.4)} { opacity: 1 } ${pct(9.8)} { opacity: 0 } 100% { opacity: 0 } }
 @keyframes ol-sun { 0% { transform: translateY(0) } 50% { transform: translateY(-3px) } 100% { transform: translateY(0) } }
+@keyframes ol-glow { 0%, 100% { transform: scale(1); opacity: .9 } 50% { transform: scale(1.12); opacity: 1 } }
+@keyframes ol-cloud { from { transform: translateX(0) } to { transform: translateX(-760px) } }
+@keyframes ol-sway { 0%, 100% { transform: rotate(-3deg) } 50% { transform: rotate(3deg) } }
+@keyframes ol-river { to { stroke-dashoffset: -60 } }
+@keyframes ol-flag { 0%, 100% { transform: skewY(0) scaleX(1) } 50% { transform: skewY(-6deg) scaleX(.9) } }
+@keyframes ol-signal { 0%,${pct(.3)} { opacity: 0; transform: scale(.3) } ${pct(.6)} { opacity: .9 } ${pct(2.2)} { opacity: 0; transform: scale(1.6) } 100% { opacity: 0; transform: scale(1.6) } }
+@keyframes ol-lens { 0%,${pct(3.7)} { opacity: 0; transform: translate(0,0) } ${pct(4)} { opacity: 1; transform: translate(0,0) } ${pct(5)} { transform: translate(110px,10px) } ${pct(5.6)} { transform: translate(70px,48px) } ${pct(6.4)} { opacity: 1; transform: translate(86px,40px) } ${pct(6.8)} { opacity: 0; transform: translate(86px,40px) } 100% { opacity: 0 } }
+@keyframes ol-burst { 0%,${pct(9.4)} { opacity: 0; transform: scale(.3) } ${pct(9.6)} { opacity: 1 } ${pct(10.2)} { opacity: 0; transform: scale(1.5) } 100% { opacity: 0; transform: scale(1.5) } }
+@keyframes ol-nping { 0%,${pct(10.7)} { opacity: 0; transform: translateY(8px) scale(.6) } ${pct(11)} { opacity: 1; transform: translateY(0) scale(1.1) } ${pct(11.2)} { transform: scale(1) } ${pct(11.8)} { opacity: 1 } 100% { opacity: 0 } }
 @keyframes ol-bird { 0% { transform: translate(0,0) } 100% { transform: translate(-700px,-40px) } }
 .ol * { transform-box: fill-box; transform-origin: center; }
 .ol-run * { animation-duration: ${CYCLE}s; animation-timing-function: cubic-bezier(.22,1,.36,1); animation-iteration-count: infinite; }
@@ -138,19 +151,33 @@ export default function OfficerLoopScene({ onPhase }) {
       <rect width={W} height={H} fill="url(#ol-sky)" />
       <rect y={TOP + 200} width={W} height={H - TOP - 200} fill="url(#ol-land)" />
       <g transform={`translate(0 ${TOP})`}>
-      <circle cx="420" cy="80" r="80" fill="url(#ol-sunglow)" />
+      <g style={{ ...a('ol-glow'), animationDuration: '6s', animationTimingFunction: 'ease-in-out' }}><circle cx="420" cy="80" r="80" fill="url(#ol-sunglow)" /></g>
+      {/* two clouds drifting slowly left */}
+      {[[560, 40, 1, 0], [860, 96, .75, -38]].map(([x, y, k, d], i) => (
+        <g key={i} style={{ ...a('ol-cloud'), animationDuration: `${70 + i * 30}s`, animationTimingFunction: 'linear', animationDelay: `${d}s` }}>
+          <g transform={`translate(${x} ${y}) scale(${k})`} opacity=".75"><ellipse cx="0" cy="0" rx="34" ry="11" fill="#fffaf0" /><ellipse cx="-14" cy="-7" rx="16" ry="11" fill="#fffaf0" /><ellipse cx="10" cy="-10" rx="19" ry="13" fill="#fffaf0" /></g>
+        </g>
+      ))}
       <g style={{ ...a('ol-sun'), animationDuration: '6s', animationTimingFunction: 'ease-in-out' }}><circle cx="420" cy="80" r="22" fill="#ffcf6b" /></g>
       <path d="M0 150 Q 90 110 180 142 T 360 136 T 540 128 T 620 140 V 200 H 0 Z" fill="#a9c99a" opacity=".55" />
       <path d="M0 176 Q 120 150 240 170 T 470 160 T 620 168 V 230 H 0 Z" fill="#8fb97f" opacity=".6" />
       {/* a flight of birds, slow */}
-      <g style={{ ...a('ol-bird'), animationDuration: '46s', animationTimingFunction: 'linear' }} transform="translate(640 70)">
+      <g transform="translate(640 70)"><g style={{ ...a('ol-bird'), animationDuration: '46s', animationTimingFunction: 'linear' }}>
         {[0, 18, 34, 52].map((dx, i) => <path key={i} d={`M${dx} ${(i % 2) * 6} q4 -4 8 0 q4 -4 8 0`} fill="none" stroke="#5b5b4e" strokeWidth="1.4" opacity=".55" />)}
-      </g>
+      </g></g>
       {/* field rows */}
       {Array.from({ length: 14 }, (_, i) => <path key={i} d={`M-20 ${216 + i * 20} Q 310 ${206 + i * 20} 640 ${220 + i * 20}`} fill="none" stroke="#3f7a32" strokeWidth="1" opacity=".16" />)}
       {/* the river */}
       <path d="M-10 452 C 120 420, 230 470, 360 440 S 560 400, 640 430" fill="none" stroke="#8ec5dc" strokeWidth="18" opacity=".8" strokeLinecap="round" />
-      <path d="M-10 452 C 120 420, 230 470, 360 440 S 560 400, 640 430" fill="none" stroke="#cfe9f3" strokeWidth="4" opacity=".7" strokeLinecap="round" />
+      <path d="M-10 452 C 120 420, 230 470, 360 440 S 560 400, 640 430" fill="none" stroke="#cfe9f3" strokeWidth="4" opacity=".7" strokeLinecap="round" strokeDasharray="22 14" style={{ ...a('ol-river'), animationDuration: '3s', animationTimingFunction: 'linear' }} />
+      {/* paddy tufts in the foreground, swaying */}
+      {[[30, 398], [176, 384], [330, 392], [520, 380], [596, 398], [262, 412]].map(([x, y], i) => (
+        <g key={i} transform={`translate(${x} ${y})`}>
+          <g style={{ ...a('ol-sway'), animationDuration: `${3 + (i % 3) * .7}s`, animationTimingFunction: 'ease-in-out', animationDelay: `${-i * .6}s`, transformOrigin: '50% 100%' }}>
+            {[-6, -2, 2, 6].map((dx, j) => <path key={j} d={`M0 0 q${dx * .6} -10 ${dx * 1.6} ${-18 - (j % 2) * 5}`} fill="none" stroke={j % 2 ? '#3f7a32' : '#5f9a4a'} strokeWidth="1.8" strokeLinecap="round" />)}
+          </g>
+        </g>
+      ))}
       {/* trees along the road */}
       {[[388, 268], [416, 262], [596, 262], [40, 230], [70, 224]].map(([x, y], i) => (
         <g key={i} transform={`translate(${x} ${y})`}><rect x="-2" y="0" width="4" height="18" fill="#6b4a2b" /><circle cx="0" cy="-6" r="13" fill="#3f7a32" /><circle cx="-7" cy="-1" r="9" fill="#4c8a3c" /><circle cx="8" cy="-2" r="9" fill="#4c8a3c" /></g>
@@ -168,11 +195,11 @@ export default function OfficerLoopScene({ onPhase }) {
       <polygon points={pts(PLOT)} fill="url(#ol-paddy)" stroke="#245a28" strokeWidth="2" />
       {Array.from({ length: 6 }, (_, i) => <line key={i} x1={78 + i * 24} y1={262 - i * 4} x2={128 + i * 24} y2={338 - i * 4} stroke="#2f6e2f" strokeWidth="1" opacity=".35" clipPath="url(#ol-plot)" />)}
       {/* the trouble spot the farmer photographs */}
-      <g transform="translate(150 300)" style={a('ol-spot')} opacity="0">
+      <g transform="translate(150 300)"><g style={a('ol-spot')} opacity="0">
         <circle r="18" fill="#c98a12" opacity=".35" filter="url(#ol-blur)" />
         <circle r="9" fill="#e0a52a" stroke="#fff" strokeWidth="2" />
         <circle r="3" fill="#fff" />
-      </g>
+      </g></g>
       {/* the satellite's view: tiles over the plot, then the review ring */}
       <g clipPath="url(#ol-plot)">
         {TILES.map(([c, r], i) => {
@@ -183,6 +210,11 @@ export default function OfficerLoopScene({ onPhase }) {
         <rect x="40" y="220" width="46" height="140" fill="#dff7ff" style={a('ol-swath')} opacity="0" />
       </g>
       <polygon points={pts(PLOT)} fill="none" stroke="#ffffff" strokeWidth="3" pathLength="1" strokeDasharray="1" className="ol-show" style={a('ol-ring')} strokeDashoffset="1" strokeLinejoin="round" />
+      {/* the officer's magnifier going over the satellite tiles, stopping on the yellowed ones */}
+      <g transform="translate(96 262)"><g style={a('ol-lens')} opacity="0" filter="url(#ol-soft)">
+        <circle r="15" fill="#ffffff" fillOpacity=".25" stroke="#1c2b1f" strokeWidth="3" /><circle r="15" fill="none" stroke="#fff" strokeWidth="1" />
+        <path d="M11 11 l12 12" stroke="#1c2b1f" strokeWidth="5" strokeLinecap="round" />
+      </g></g>
 
       {/* the farmer at the edge of the plot, phone up */}
       <Person x="196" y="252" scale=".9" wrap="#b23b3b" lower="#3f6f8f">
@@ -191,10 +223,11 @@ export default function OfficerLoopScene({ onPhase }) {
           <rect x="19" y="12" width="9" height="15" rx="2" fill="#1f2937" stroke="#9ca3af" strokeWidth="1" />
           <rect x="20.5" y="14" width="6" height="10" fill="#9fd3ff" />
           <circle cx="23.5" cy="19" r="8" fill="#fff" style={a('ol-flash')} opacity="0" />
+          {[0, .35, .7].map((d, i) => <circle key={i} cx="23.5" cy="10" r="10" fill="none" stroke="#fff" strokeWidth="1.6" style={{ ...a('ol-signal'), animationDelay: `${d}s` }} opacity="0" />)}
         </g>
       </Person>
       <g style={a('ol-badge')} opacity="0" filter="url(#ol-soft)">
-        <rect x="130" y="212" width={bn ? 150 : 152} height="26" rx="13" fill="url(#ol-glass)" />
+        <rect x="130" y="212" width={bn ? 172 : 176} height="26" rx="13" fill="url(#ol-glass)" />
         <circle cx="146" cy="225" r="6" fill="#e0a52a" />
         <text x="158" y="229.5" fontSize="12.5" fontWeight="600" fill="#1c2b1f">{T('ছবি + জায়গা পাঠানো হচ্ছে', 'Photo + location sent')}</text>
       </g>
@@ -208,34 +241,34 @@ export default function OfficerLoopScene({ onPhase }) {
         <rect x="56" y="58" width="24" height="36" rx="2" fill="#245a28" />
         <rect x="66" y="74" width="3" height="3" fill="#ffd98a" />
         {[12, 100].map((x) => <g key={x}><rect x={x} y="52" width="22" height="18" rx="2" fill="#9fd3ff" stroke="#c9b99a" /><rect x={x} y="52" width="22" height="18" rx="2" fill="#ffe29a" style={a('ol-office')} opacity=".15" /></g>)}
-        <rect x="128" y="-4" width="2" height="42" fill="#6b4a2b" /><path d="M130 -4 L152 2 L130 8 Z" fill="#2f6e2f" /><circle cx="140" cy="2" r="2.4" fill="#d33" />
-        <rect x="4" y="20" width="128" height="15" rx="4" fill="#245a28" />
-        <text x="68" y="31" textAnchor="middle" fontSize={bn ? 9.5 : 8} fontWeight="700" letterSpacing=".2" fill="#fff">{T('উপজেলা কৃষি অফিস', 'UPAZILA AGRICULTURE OFFICE')}</text>
+        <rect x="128" y="-4" width="2" height="42" fill="#6b4a2b" /><g style={{ ...a('ol-flag'), animationDuration: '1.8s', animationTimingFunction: 'ease-in-out', transformOrigin: '0% 50%' }}><path d="M130 -4 L152 2 L130 8 Z" fill="#2f6e2f" /><circle cx="140" cy="2" r="2.4" fill="#d33" /></g>
+        <rect x="-4" y="20" width="144" height="15" rx="4" fill="#245a28" />
+        <text x="68" y="31" textAnchor="middle" fontSize={bn ? 9.5 : 7.6} fontWeight="700" letterSpacing=".1" fill="#fff">{T('উপজেলা কৃষি অফিস', 'UPAZILA AGRICULTURE OFFICE')}</text>
       </g>
       {/* the officer at the door, with the review chips beside her */}
       <Person x="470" y="196" scale=".85" cloth="#245a28" lower="#1f2937" wrap={null} flip skin="#8a5a33" hair="#1f1a17">
         <rect x="-14" y="22" width="8" height="11" rx="1.5" fill="#f3e9d2" stroke="#c9b99a" strokeWidth=".8" />
       </Person>
       <g className="ol-show" style={a('ol-chip')} opacity="0" filter="url(#ol-soft)">
-        <rect x="426" y="258" width="140" height="30" rx="10" fill="url(#ol-glass)" />
-        <path d="M438 276 q-6 0 -6 -6 q0 -6 6 -6 q2 -6 9 -5 q7 1 7 7 q5 0 5 5 q0 5 -5 5 z" fill="#8ec5dc" />
-        <text x="458" y="273" fontSize="11.5" fontWeight="700" fill="#1c2b1f">{T('৩ দিনে ৪২ মিমি বৃষ্টি', '42 mm rain in 3 days')}</text>
-        <text x="458" y="284" fontSize="9" fill="#5b6b5e">{T('নাসা পাওয়ার · মডেল', 'NASA POWER · MODEL')}</text>
+        <rect x="404" y="258" width="190" height="32" rx="10" fill="url(#ol-glass)" />
+        <path d="M416 277 q-6 0 -6 -6 q0 -6 6 -6 q2 -6 9 -5 q7 1 7 7 q5 0 5 5 q0 5 -5 5 z" fill="#8ec5dc" />
+        <text x="440" y="273" fontSize="11.5" fontWeight="700" fill="#1c2b1f">{T('৩ দিনে ৪২ মিমি বৃষ্টি', '42 mm rain in 3 days')}</text>
+        <text x="440" y="285" fontSize="9" fill="#5b6b5e">{T('নাসা পাওয়ার · মডেল', 'NASA POWER · MODEL')}</text>
       </g>
       <g className="ol-show" style={{ ...a('ol-chip'), animationDelay: '.5s' }} opacity="0" filter="url(#ol-soft)">
-        <rect x="426" y="294" width="140" height="30" rx="10" fill="url(#ol-glass)" />
-        <rect x="434" y="302" width="14" height="14" rx="3" fill="#e0a52a" /><rect x="437" y="305" width="8" height="8" fill="#fff" opacity=".8" />
-        <text x="458" y="309" fontSize="11.5" fontWeight="700" fill="#1c2b1f">{T('সবুজ কমেছে ২ সপ্তাহে', 'Greenness down, 2 weeks')}</text>
-        <text x="458" y="320" fontSize="9" fill="#5b6b5e">{T('সেন্টিনেল-২ · উপগ্রহ', 'Sentinel-2 · SAT')}</text>
+        <rect x="404" y="296" width="190" height="32" rx="10" fill="url(#ol-glass)" />
+        <rect x="414" y="305" width="14" height="14" rx="3" fill="#e0a52a" /><rect x="417" y="308" width="8" height="8" fill="#fff" opacity=".8" />
+        <text x="440" y="311" fontSize="11.5" fontWeight="700" fill="#1c2b1f">{T('সবুজ কমেছে ২ সপ্তাহে', 'Greenness down, 2 weeks')}</text>
+        <text x="440" y="323" fontSize="9" fill="#5b6b5e">{T('সেন্টিনেল-২ · উপগ্রহ', 'Sentinel-2 · SAT')}</text>
       </g>
       <g className="ol-show" style={a('ol-badge2')} opacity="0" filter="url(#ol-soft)">
-        <rect x="372" y="118" width={bn ? 118 : 110} height="26" rx="13" fill="#245a28" />
+        <rect x="372" y="118" width={bn ? 140 : 134} height="26" rx="13" fill="#245a28" />
         <path d="M382 131 l5 5 l9 -10" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
         <text x="402" y="135.5" fontSize="12.5" fontWeight="600" fill="#fff">{T('পরামর্শ পাঠানো হলো', 'Advice sent back')}</text>
       </g>
 
       {/* ---- the satellite pass ---- */}
-      <g style={a('ol-sat')} opacity="0" transform="translate(0 48)">
+      <g transform="translate(0 48)"><g style={a('ol-sat')} opacity="0">
         <g transform="translate(0 0)">
           <rect x="-26" y="-4" width="20" height="9" fill="#9fd3ff" stroke="#1f2937" strokeWidth="1" />
           <rect x="6" y="-4" width="20" height="9" fill="#9fd3ff" stroke="#1f2937" strokeWidth="1" />
@@ -243,11 +276,19 @@ export default function OfficerLoopScene({ onPhase }) {
           <circle cx="0" cy="12" r="3" fill="#f6c453" />
           <path d="M-12 14 L0 190 L12 14 Z" fill="#dff7ff" opacity=".35" />
         </g>
-      </g>
+      </g></g>
 
       {/* ---- the route and the two packets ---- */}
       <path d={ROUTE} fill="none" stroke="#ffffff" strokeWidth="2.5" strokeDasharray="1" pathLength="1" strokeLinecap="round" className="ol-show" style={a('ol-route')} strokeDashoffset="1" opacity=".35" />
       <path d={ROUTE} fill="none" stroke="#245a28" strokeWidth="1" strokeDasharray="4 6" opacity=".35" />
+      {/* glowing trails that follow the two packets */}
+      {running && [['0;0;1;1', '0;0.03;0.25;1', '0;.8;.8;0;0', '0;0.04;0.24;0.27;1', '#fff2b8'], ['1;1;0;0', '0;0.585;0.8;1', '0;0;.8;.8;0;0', '0;0.585;0.6;0.79;0.82;1', '#bfe3b0']].map(([kp, kt, ov, okt, c], i) => (
+        <g key={i} opacity="0">
+          <circle r="16" fill={c} filter="url(#ol-blur)" />
+          <animateMotion dur={`${CYCLE}s`} begin="-0.12s" repeatCount="indefinite" keyPoints={kp} keyTimes={kt} calcMode="linear"><mpath href="#ol-route" /></animateMotion>
+          <animate attributeName="opacity" dur={`${CYCLE}s`} begin="-0.12s" repeatCount="indefinite" values={ov} keyTimes={okt} />
+        </g>
+      ))}
       {/* the report: a photo card going to the office */}
       <g filter="url(#ol-soft)">
         <g>
@@ -273,6 +314,7 @@ export default function OfficerLoopScene({ onPhase }) {
       </g>
 
       {/* ---- advice arrives: the phone's bubble, then the area alert ---- */}
+      <g transform="translate(228 258)"><g style={a('ol-burst')} opacity="0">{Array.from({ length: 8 }, (_, i) => { const t = (i / 8) * Math.PI * 2; return <line key={i} x1={Math.cos(t) * 13} y1={Math.sin(t) * 13} x2={Math.cos(t) * 21} y2={Math.sin(t) * 21} stroke={i % 2 ? '#f6c453' : '#ffffff'} strokeWidth="2.4" strokeLinecap="round" />; })}</g></g>
       <g className="ol-show" style={a('ol-done')} opacity="0"><circle cx="228" cy="258" r="9" fill="#245a28" stroke="#fff" strokeWidth="2" /><path d="M223.5 258 l3 3 l6 -7" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></g>
       <g className="ol-show" style={a('ol-bubble')} opacity="0" filter="url(#ol-soft)">
         <path d="M236 206 h226 a10 10 0 0 1 10 10 v34 a10 10 0 0 1 -10 10 h-194 l-14 10 v-10 h-18 a10 10 0 0 1 -10 -10 v-34 a10 10 0 0 1 10 -10 z" fill="url(#ol-glass)" stroke="#c9d6c4" />
@@ -281,14 +323,22 @@ export default function OfficerLoopScene({ onPhase }) {
         <g transform="translate(436 236)"><rect x="0" y="-9" width="12" height="18" rx="2" fill="#1f2937" /><circle cx="22" cy="0" r="7" fill="#245a28" /><path d="M19 -2 q3 5 7 5" fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" /></g>
       </g>
       {/* the alert ring from the office over the neighbours */}
-      <g style={a('ol-wave')} opacity="0" transform="translate(488 246)"><circle r="150" fill="none" stroke="#f6c453" strokeWidth="3" /><circle r="110" fill="none" stroke="#f6c453" strokeWidth="2" opacity=".6" /></g>
+      <g transform="translate(488 246)"><g style={a('ol-wave')} opacity="0"><circle r="460" fill="none" stroke="#f6c453" strokeWidth="4" /><circle r="380" fill="none" stroke="#f6c453" strokeWidth="2.5" opacity=".6" /><circle r="300" fill="none" stroke="#fff" strokeWidth="1.5" opacity=".5" /></g></g>
+      {[[312, 240], [60, 362]].map(([x, y], i) => (
+        <g key={i} transform={`translate(${x} ${y})`}><g style={{ ...a('ol-nping'), animationDelay: `${i * .25}s` }} opacity="0" filter="url(#ol-soft)">
+          <circle r="13" fill="#1c2b1f" /><rect x="-4" y="-7" width="8" height="13" rx="1.6" fill="#f6c453" /><rect x="-2.6" y="-5" width="5.2" height="8" fill="#1c2b1f" />
+        </g></g>
+      ))}
       <g style={a('ol-bell')} opacity="0" filter="url(#ol-soft)">
-        <rect x="300" y="148" width={bn ? 200 : 236} height="28" rx="14" fill="#1c2b1f" />
-        <path d="M316 168 a6 6 0 0 0 6 -6 v-3 a6 6 0 0 0 -12 0 v3 a6 6 0 0 0 6 6 z M314 169 h4" fill="#f6c453" />
-        <text x="330" y="166.5" fontSize="12" fontWeight="600" fill="#fff">{T('৩ জন, একই সমস্যা · একটাই পরামর্শ সবাইকে', '3 farmers, one problem · one advisory to all')}</text>
+        <rect x="40" y="150" width={bn ? 262 : 300} height="28" rx="14" fill="#1c2b1f" />
+        <path d="M56 170 a6 6 0 0 0 6 -6 v-3 a6 6 0 0 0 -12 0 v3 a6 6 0 0 0 6 6 z M54 171 h4" fill="#f6c453" />
+        <text x="70" y="168.5" fontSize="12" fontWeight="600" fill="#fff">{T('কাছেই একই সমস্যা · একটাই পরামর্শ সবাইকে', 'Same problem nearby · one advisory to all')}</text>
       </g>
       </g>
-      <text x="40" y={TOP + 30} fontSize="10.5" fill="#1c2b1f" opacity=".6">{T('দৃশ্যটি উদাহরণ · তথ্যের ধরন লেবেলে', 'An illustration · data kinds as labelled')}</text>
+      <g transform={`translate(24 ${TOP + 112})`}>
+        <rect width={bn ? 188 : 222} height="20" rx="10" fill="#ffffff" fillOpacity=".55" />
+        <text x="10" y="13.5" fontSize="10.5" fontWeight="600" fill="#1c2b1f" opacity=".72">{T('দৃশ্যটি উদাহরণ · তথ্যের ধরন লেবেলে', 'An illustration · data kinds as labelled')}</text>
+      </g>
     </svg>
   );
 }
