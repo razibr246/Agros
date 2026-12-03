@@ -42,6 +42,7 @@ const Farmers = load(() => import('./pages/officer/Farmers'));
 const FarmDetail = load(() => import('./pages/officer/Farmers'), 'FarmDetail');
 const AreaMap = load(() => import('./pages/officer/AreaMap'));
 const Alerts = load(() => import('./pages/officer/Alerts'));
+const Triage = load(() => import('./pages/officer/Triage'));
 const Planting = load(() => import('./pages/officer/Planting'));
 const Upazila = load(() => import('./pages/officer/UpazilaSupply'), 'Upazila');
 const Supply = load(() => import('./pages/officer/UpazilaSupply'), 'Supply');
@@ -133,6 +134,7 @@ export default function App() {
           <Route path="farmers/:id" element={page(<FarmDetail />)} />
           <Route path="map" element={page(<AreaMap />)} />
           <Route path="alerts" element={page(<Alerts />)} />
+          <Route path="triage" element={page(<Triage />)} />
           <Route path="planting" element={page(<Planting />)} />
           <Route path="supply" element={page(<Supply />)} />
           <Route path="upazila" element={page(<Upazila />)} />

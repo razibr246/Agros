@@ -192,3 +192,14 @@ ones are listed here.
 | N₂O offset | 15–20% of the methane gain | CCAFS/IRRI 2014 (`ccafs2014-n2o`) | |
 | Range shown | low = 45% × (1 − 0.20), high = 48% × (1 − 0.15); Boro only, never where AWD is off (saline or haor) | Projection, not a measurement | |
 | Warned ahead | A hazard counts once its date has come, if the app first showed it at least 1 day before | The app's own log on this phone (`hazardLog`); it does not record whether the hazard happened | |
+
+## Officer triage and the public demo (`src/engine/triage.js`, `src/engine/demoPlaces.js`)
+
+| What | Value | Basis | |
+|---|---|---|---|
+| Triage forecast | Open-Meteo 16 days at each union centre, shared by its farms | One call per union; a field may differ from its union centre | |
+| Ranking | worst severity, then number of high risks, then number of risks, then soonest | Same hazard rules as the farmer's own list (`hazards.js`) | |
+| Group to message | 2 or more farms with the same hazard in one union | Rule | |
+| SMS part limit | Bangla (Unicode): 70 characters in one part, 67 a part when split; English (GSM-7): 160, 153 when split | GSM 03.38 / 3GPP TS 23.040 concatenated SMS | |
+| River flood outlook | flow ≥ the cell's 90th percentile = high; ≥ its 2-year level = may flood | GloFAS v4 history since 1997 at that cell | |
+| April heat demo | "today" = Boro planting + 72 days (3 days before the day-75 heat window); window days 1–3 set to the limit + 0.5, 1.2, 2.0 °C; other days capped 1 °C under the limit | SIMULATED, never a forecast; each changed number is labelled | |

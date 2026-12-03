@@ -122,14 +122,28 @@ Dates are targets. MVP freeze 10 Dec; feature freeze 18 Dec; after that only evi
   from 3 Dec, 13:27". The patterns checklist was not run as a separate skill pass.)
 
 ### Step 5 — Officer and public pages (10–18 Dec) → feature freeze 18 Dec
-- [ ] Officer triage (`pages/officer/Dashboard.jsx` or a new `Triage.jsx`): farms ranked by worst hazard, filter by
+- [x] Officer triage (`pages/officer/Dashboard.jsx` or a new `Triage.jsx`): farms ranked by worst hazard, filter by
       union and hazard, map of clusters, "draft SMS" that stays ≤ 160 characters per part (`engine/text.js`). Sending in
       the office's name still needs an officer's approval.
-- [ ] Officer flood panel from step 2.
-- [ ] Public home (`pages/public/Home.jsx`): a live strip for the three demo places, one tap into each demo farm, a
+      Done 3 Dec: `/officer/triage` (`pages/officer/Triage.jsx`, `engine/triage.js`). Each planned farm runs through
+      `fieldHazards` with its union-centre forecast, soil-test EC and haor landform; a farm without a plan is "not
+      checked", never safe, and the water balance is not run there. Bangla SMS goes as Unicode, so the real limit is
+      70 characters in one part and 67 a part when split (160/153 only for English); `smsInfo` checks that. The draft
+      is saved only on the officer's "Reviewed: save in demo" tap, and nothing is delivered.
+- [x] Officer flood panel from step 2. `components/officer/FloodPanel.jsx` on the triage page: the GloFAS flow at the
+      upazila's cell against its own 90th percentile and 2-year level, a flow, never a water level; tidal places say
+      "not checked"; links FFWC.
+- [x] Public home (`pages/public/Home.jsx`): a live strip for the three demo places, one tap into each demo farm, a
       plain diagram of "calculated → cited → AI", and the sources strip. A demo switch for "April heat at flowering"
       must say SIMULATED on every number it changes.
+      Done 3 Dec: `components/home/LiveStrip.jsx`, `engine/demoPlaces.js` (Godagari/Rahim, Gowainghat/Rahima on a
+      haor field, Dacope/Prahlad). The switch moves "today" to 3 days before Boro's heat window and lifts three days
+      above the limit; the date, hottest day and heat risk carry "Simulated"; the river is left out of it.
 - Check: as step 4, for officer and public pages; officer approval test still passes.
+      3 Dec: `npm test` passes (`src/engine/triage.test.js`, 7 tests; the game navigation test failed once under load
+      and passed on rerun), `npm run build` passes; Playwright at 390×844 on `/officer/triage` and `/`: no console
+      errors, no sideways scroll, the switch on and off, "Open this farm" opens Rahima's home. On 3 Dec the live
+      forecast gave no risk at any farm, so the SMS cards were checked by the tests, not on screen.
 
 ### Step 6 — Evidence (18–22 Dec)
 - [ ] Measured, from scripts in the repo: retrieval (Colab notebook), answer-check pass rate on a fixed question set

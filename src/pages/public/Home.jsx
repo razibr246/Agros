@@ -12,6 +12,7 @@ import RecommendationScene from '../../components/home/RecommendationScene';
 import DataLayersScene from '../../components/home/DataLayersScene';
 import OfficerLoopScene, { PHASES } from '../../components/home/OfficerLoopScene';
 import { startRiver, stopRiver, closeRiver, setRiverLevel, riverSoundSupported } from '../../components/home/riverSound';
+import LiveStrip from '../../components/home/LiveStrip';
 const LiveWeather = lazy(() => import('../../components/charts/LiveWeather'));
 const DecisionSandbox = lazy(() => import('../../components/home/DecisionSandbox'));
 const FieldPinDemo = lazy(() => import('../../components/home/FieldPinDemo'));
@@ -135,6 +136,7 @@ export default function Home() {
 
       {/* At a glance: the challenge, what the app does about it, who uses it, and how every number is labelled. */}
       <AtAGlance />
+      <LiveStrip />
 
       {/* How it works: a real sequence, so it is numbered. */}
       <section id="how" className="scroll-mt-20 py-16 sm:py-20">

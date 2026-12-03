@@ -117,6 +117,11 @@ added there.
   (`fieldWater().horizon`) and checks rain before a urea top-dress; `engine/heatWatch.js` lays the crop heat rules over
   the forecast. Their weights and assumptions are in `docs/THRESHOLDS.md`; tests in
   `src/engine/climateSmart.test.js`.
+- Officer triage (redesign step 5, `/officer/triage`, `engine/triage.js`): every planned farm through `fieldHazards`
+  with its union's forecast; a farm with no plan is "not checked", never safe. SMS drafts are checked by `smsInfo`
+  (Bangla is Unicode: 70/67 characters a part, not 160) and saved only on the officer's tap. The public home's live
+  strip (`components/home/LiveStrip.jsx`, `engine/demoPlaces.js`) has an "April heat" switch: anything it changes must
+  carry the Simulated mark.
 - Farmer home (redesign step 4): risk lights and the two most urgent action cards (`components/farmer/RiskLights.jsx`,
   `ActionCards.jsx`) come from `engine/farmerHome.js` over the store's `hazards` and `plan`; each card keeps calculated
   numbers, cited passages and AI wording apart. "I did this" goes to `actionLog` (farmer-reported) and every hazard
