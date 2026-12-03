@@ -25,10 +25,13 @@ import { fetchLiveWeather, cropStage } from './engine/water.js';
 import { fieldWater } from './engine/fieldwater.js';
 import { awdAllowed, fieldHazards } from './engine/hazards.js';
 import { fetchRiverForecast } from './engine/riverFlood.js';
+import { withSavedCopy, rebaseWeather } from './engine/savedCopy.js';
+import { noteHazards, logAction, undoAction } from './engine/farmerHome.js';
+import { planIrrigation } from './engine/irrigationPlan.js';
 // each upazila's GloFAS river cell and its flow levels (small); the daily history stays out of the bundle
 import glofasCells from './data/water/glofas_cells.json';
 import { findHotspots } from './engine/cluster.js';
-import { daysBetween, todayDhaka, bnDigits as bnDigitsOf } from './engine/dates.js';
+import { daysBetween, todayDhaka, iso, bnDigits as bnDigitsOf } from './engine/dates.js';
 import { STORAGE_PREFIX } from './config/brand.js';
 import { srdiUnionOf, has } from './engine/soil.js';
 // each upazila's usual Aman transplanting day (Sentinel-1); the full radar data loads only on the radar pages
@@ -70,7 +73,8 @@ const Ctx = createContext(null);
 // ---- saved demo state (per browser; safe to lose) ----
 const STATE_KEY = `${STORAGE_PREFIX}.demo.v5`; // v5: every farmer's fields from the upazila office registry
 const LANG_KEY = `${STORAGE_PREFIX}.lang`;
-const SAVED_KEYS = ['seenMsgs', 'irrigated', 'farmerId', 'profiles', 'priorities', 'exclude', 'constraints', 'pick', 'confirmed', 'fields', 'requests', 'advisories', 'escalations', 'seenAdvisories', 'officerUpazila', 'officerUnion', 'step', 'fieldCheck', 'scenario', 'harvests', 'parcelEdits', 'activeParcel', 'savedCompares', 'sawStrategies', 'chakra', 'soilTests', 'callNotes', 'farmerMode', 'macosPortal'];
+const SAVED_KEYS = ['seenMsgs', 'irrigated', 'farmerId', 'profiles', 'priorities', 'exclude', 'constraints', 'pick', 'confirmed', 'fields', 'requests', 'advisories', 'escalations', 'seenAdvisories', 'officerUpazila', 'officerUnion', 'step', 'fieldCheck', 'scenario', 'harvests', 'parcelEdits', 'activeParcel', 'savedCompares', 'sawStrategies', 'chakra', 'soilTests', 'callNotes', 'farmerMode', 'macosPortal', 'hazardLog', 'actionLog'];
+const safeStorage = () => { try { return window.localStorage; } catch { return null; } };
 const readJSON = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
 const savedLang = () => {
   try {
@@ -98,6 +102,8 @@ const fresh = () => ({
   pick: null, // {crop, shift} chosen by the farmer; null = follow the recommendation
   confirmed: [], // plans confirmed by demo farmers -> added to union supply
   harvests: {}, // farmerId -> { qty, price }
+  hazardLog: [], // the app's own warning log: each hazard and date, when first shown (engine/farmerHome.js noteHazards)
+  actionLog: [], // "I did this" taps, as the farmer reported them (engine/farmerHome.js logAction)
   callNotes: [], // sealed officer call notes (engine/callnote.js), newest first; the audio itself is never kept
   soilTests: {}, // parcel id (or farmer id without a parcel) -> the farmer's own soil test (engine/soiltest.js)
   fieldCheck: null,
@@ -184,6 +190,9 @@ function reducer(s, a) {
     case 'addCallNote': return { ...s, callNotes: [a.note, ...s.callNotes.filter((n) => n.id !== a.note.id)].slice(0, 50) };
     case 'linkCallNote': return { ...s, callNotes: s.callNotes.map((n) => (n.id === a.id ? { ...n, requestId: a.requestId } : n)) };
     case 'removeCallNote': return { ...s, callNotes: s.callNotes.filter((n) => n.id !== a.id) };
+    case 'noteHazards': { const next = noteHazards(s.hazardLog, a.hz, a.who); return next === s.hazardLog ? s : { ...s, hazardLog: next }; }
+    case 'logAction': return { ...s, actionLog: logAction(s.actionLog, a.entry) };
+    case 'undoAction': return { ...s, actionLog: undoAction(s.actionLog, a.key) };
     case 'recordHarvest': return { ...s, harvests: { ...s.harvests, [a.id]: a.value } };
     case 'chakraMode': return { ...s, chakra: { ...s.chakra, mode: { ...s.chakra.mode, [a.role]: a.mode } } };
     // One step the agent took or a person decided: the task is handled and the audit log gets an entry.
@@ -375,7 +384,9 @@ export function StoreProvider({ children }) {
   useEffect(() => {
     let alive = true;
     dispatch({ type: 'set', patch: { live: null } });
-    fetchLiveWeather(farmer.lat, farmer.lon).then((w) => { if (alive) dispatch({ type: 'set', patch: { live: w || false } }); });
+    // Offline, the last forecast saved on this phone is used, re-centred on today and marked with its date.
+    withSavedCopy(() => fetchLiveWeather(farmer.lat, farmer.lon), safeStorage(), `${STORAGE_PREFIX}.wx.${farmer.lat.toFixed(2)},${farmer.lon.toFixed(2)}`, { rebase: (w) => rebaseWeather(w, iso(todayDhaka())) })
+      .then((w) => { if (alive) dispatch({ type: 'set', patch: { live: w || false } }); });
     return () => { alive = false; };
   }, [farmer.lat, farmer.lon]);
 
@@ -385,7 +396,7 @@ export function StoreProvider({ children }) {
   useEffect(() => {
     let alive = true;
     setRiver(null);
-    if (riverCell?.applies) fetchRiverForecast(riverCell.cell[0], riverCell.cell[1]).then((r) => { if (alive) setRiver(r); });
+    if (riverCell?.applies) withSavedCopy(() => fetchRiverForecast(riverCell.cell[0], riverCell.cell[1]), safeStorage(), `${STORAGE_PREFIX}.river.${riverCell.cell.join(',')}`).then((r) => { if (alive) setRiver(r); });
     return () => { alive = false; };
   }, [riverCell]);
 
@@ -402,6 +413,12 @@ export function StoreProvider({ children }) {
     [chosen.crop, chosen.t0, soil, farmer.area_dec, live, today, s.irrigated, farmer.id, s.fieldCheck, awd]);
   // One hazard list for the active field (read by the farmer home in redesign step 4).
   const hazards = useMemo(() => fieldHazards({ crop: chosen.crop, plantT: chosen.t0, today, wx: live, fw, soil, field: activeParcel, river, riverCell }), [chosen.crop, chosen.t0, today, live, fw, soil, activeParcel, river, riverCell]);
+  // The two-week watering plan (engine/irrigationPlan.js), shared by Today and the farmer home.
+  const plan = useMemo(() => planIrrigation(fw), [fw]);
+  // Each hazard shown goes into the app's own warning log once, so the impact page can count warnings given ahead.
+  useEffect(() => { if (hazards?.hazards?.length) dispatch({ type: 'noteHazards', hz: hazards, who: { farmerId: farmer.id, todayISO: iso(today) } }); }, [hazards, farmer.id, today]);
+  // Data from the offline saved copy: when it was saved (null when live).
+  const savedFrom = live?.saved?.at ?? river?.saved?.at ?? null;
   const water = fw?.reasons ? { color: fw.color, reasons: fw.reasons, fw }
     : fw?.mode === 'before' ? { color: 'GREEN', fw, reasons: [{ bn: `${chosen.crop.name.bn} ${chosen.crop.action.bn} ${bnDigitsOf(-fw.dToday)} দিন পরে; এখন সেচের প্রশ্ন নেই`, en: `${chosen.crop.action.en} the ${chosen.crop.name.en.toLowerCase()} in ${-fw.dToday} days; no watering question yet` }] }
       : fw?.mode === 'after' ? { color: 'GREEN', fw, reasons: [{ bn: 'এই ফসলের মৌসুম শেষ', en: 'This crop’s season is over' }] }
@@ -441,7 +458,7 @@ export function StoreProvider({ children }) {
   const value = useMemo(() => ({
     s, dispatch, T, L, toast, farmer, farmers, farmerOf, soil, union, unions, unionsAll, decision, decisionBase, decisionArgs, chosen, rotation, hotspots, excludeAll,
     profile, upazila, clim: fclim, tm: tms[upazila.id], officerUpazila, officerClim, upazilaFarmers,
-    today, daysAfter, demoNow: today, weather, liveWeather: !!live, stage, water, hazards,
+    today, daysAfter, demoNow: today, weather, liveWeather: !!live, stage, water, hazards, plan, savedFrom, river,
     myAdvisories, unreadMsgs, unreadAdvisories: unreadMsgs.length, markSeen, confirmedPlan, landConfirmed,
     parcels, myParcels, activeParcel, srdiUnion, econ, shared: s.shared, refreshShared, confirmPlan, confirmedAll,
     farmerMode: s.farmerMode ?? 'advanced', isSimpleMode: s.farmerMode === 'simple', toggleFarmerMode,
@@ -449,7 +466,7 @@ export function StoreProvider({ children }) {
   }), [
     s, dispatch, T, L, toast, farmer, farmers, farmerOf, soil, union, unions, unionsAll, decision, decisionBase, decisionArgs, chosen, rotation, hotspots, excludeAll,
     profile, upazila, fclim, officerUpazila, officerClim, upazilaFarmers,
-    today, daysAfter, weather, live, stage, water, hazards,
+    today, daysAfter, weather, live, stage, water, hazards, plan, savedFrom, river,
     myAdvisories, unreadMsgs, markSeen, confirmedPlan, landConfirmed,
     parcels, myParcels, activeParcel, srdiUnion, econ, refreshShared, confirmPlan, confirmedAll,
     toggleFarmerMode, macosPortal, toggleMacosPortal,

@@ -53,6 +53,8 @@ import { runnerUp } from '../../engine/explain';
 import { strategyBrief, fieldTerrain } from '../../engine/briefs';
 import { PRIORITIES } from '../../engine/decision';
 import deltas from '../../data/climate/cmip6_deltas.json';
+import RiskLights from './RiskLights';
+import ActionCards from './ActionCards';
 
 const FERT_EN = {
   'ইউরিয়া': 'Urea', 'ইউরিয়া': 'Urea', 'টিএসপি': 'TSP', 'ডিএপি': 'DAP',
@@ -347,6 +349,9 @@ export default function SimpleFarmerDashboard() {
         {/* Ambient background glow */}
         <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-emerald-400/20 blur-3xl" />
       </div>
+
+      <RiskLights />
+      <ActionCards />
 
       {/* NASA Space Apps Feature 1: NASA Earth Observation Shield */}
       <section className="space-y-3">

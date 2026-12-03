@@ -14,6 +14,8 @@ import { LEVEL_LOOK } from '../../components/fields/look';
 import { seriesNow } from '../../components/fields/useFieldWatch';
 import { readField } from '../../engine/fieldwatch';
 import SimpleFarmerDashboard from '../../components/farmer/SimpleFarmerDashboard';
+import RiskLights from '../../components/farmer/RiskLights';
+import ActionCards from '../../components/farmer/ActionCards';
 
 export default function Dashboard() {
   const { s, dispatch, T, L, farmer, union, decision: d, chosen, rotation: r, water, weather, stage, today, myAdvisories, unreadAdvisories, confirmedPlan, landConfirmed, clim, myParcels } = useStore();
@@ -66,9 +68,9 @@ export default function Dashboard() {
             {/* Real-time Agro-Climatic HUD Strip */}
             <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4 max-w-xl">
               <div className="rounded-xl border border-white/15 bg-white/10 p-2.5 backdrop-blur-md transition-all hover:bg-white/15">
-                <div className="text-[11px] font-medium text-white/70">{T('তাপমাত্রা (BMD)', 'Temp (BMD)')}</div>
-                <div className="mt-0.5 text-[16px] font-bold text-white tabular">{num(weather?.tmax ? Math.round(weather.tmax) : 23, lang)}°C</div>
-                <div className="text-[10px] text-emerald-300">{T('স্বাভাবিক রবি', 'Normal Rabi')}</div>
+                <div className="text-[11px] font-medium text-white/70">{T('আজ সর্বোচ্চ', 'Max today')}</div>
+                <div className="mt-0.5 text-[16px] font-bold text-white tabular">{weather?.tmax != null ? `${num(Math.round(weather.tmax), lang)}°C` : '–'}</div>
+                <div className="text-[10px] text-emerald-300">{T('পূর্বাভাস (Open-Meteo)', 'Forecast (Open-Meteo)')}</div>
               </div>
               <div className="rounded-xl border border-white/15 bg-white/10 p-2.5 backdrop-blur-md transition-all hover:bg-white/15">
                 <div className="text-[11px] font-medium text-white/70">{T('সেচ সংকেত', 'Water Status')}</div>
@@ -76,9 +78,9 @@ export default function Dashboard() {
                 <div className="text-[10px] text-white/60">{L(stage)}</div>
               </div>
               <div className="rounded-xl border border-white/15 bg-white/10 p-2.5 backdrop-blur-md transition-all hover:bg-white/15">
-                <div className="text-[11px] font-medium text-white/70">{T('মাটির আর্দ্রতা (SMAP)', 'Soil Moisture')}</div>
-                <div className="mt-0.5 text-[16px] font-bold text-white tabular">{num(farmer.irrigation === 'rainfed' ? 0.21 : 0.31, lang, { dp: 2, min: 2 })} m³/m³</div>
-                <div className="text-[10px] text-sky-300">{T('পর্যাপ্ত স্তর', 'Adequate level')}</div>
+                <div className="text-[11px] font-medium text-white/70">{T('শিকড়ের মাটির পানি', 'Root-zone water')}</div>
+                <div className="mt-0.5 text-[16px] font-bold text-white tabular">{water.fw?.now ? `${num(Math.round(Math.max(0, water.fw.now.TAW - water.fw.now.Dr)), lang)} ${T('মিমি', 'mm')}` : '–'}</div>
+                <div className="text-[10px] text-sky-300">{water.fw?.now ? T(`সর্বোচ্চ ${num(Math.round(water.fw.now.TAW), 'bn')} মিমি · FAO-56 মডেল`, `of ${Math.round(water.fw.now.TAW)} mm · FAO-56 model`) : T('হিসাব নেই', 'Not worked out')}</div>
               </div>
               <div className="rounded-xl border border-white/15 bg-white/10 p-2.5 backdrop-blur-md transition-all hover:bg-white/15">
                 <div className="text-[11px] font-medium text-white/70">{T('ফসল তোলার বাকি', 'Days to Harvest')}</div>
@@ -118,6 +120,9 @@ export default function Dashboard() {
           </div>
         </div>
       </section>
+
+      <RiskLights />
+      <ActionCards />
 
       <QuickPath />
 

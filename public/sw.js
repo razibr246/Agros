@@ -2,13 +2,26 @@
 // - The page itself: network first (so updates arrive), the saved copy when offline.
 // - Built files in assets/ (their names change with every build): saved on first use, then served from the cache.
 // Live data (weather, NASA, map tiles) is not cached here; the app already falls back to saved data for those.
-const CACHE = 'agrovision-v1';
+const CACHE = 'agrovision-v2';
 const SCOPE = new URL(self.registration.scope).pathname;
 const SHELL = [SCOPE, `${SCOPE}index.html`];
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).catch(() => {}));
+  // The page and every built file it names (entry script, styles, preloaded chunks), so a reload offline works.
+  e.waitUntil(caches.open(CACHE).then(async (c) => {
+    await c.addAll(SHELL);
+    const html = await (await c.match(`${SCOPE}index.html`))?.text() ?? '';
+    const assets = [...new Set([...html.matchAll(/(?:src|href)="\.?\/?(assets\/[^"]+)"/g)].map((m) => `${SCOPE}${m[1]}`))];
+    await c.addAll(assets);
+  }).catch(() => {}));
+});
+
+// Files the first visit loaded before this worker was running (sent by main.jsx): only the app's own built files.
+self.addEventListener('message', (e) => {
+  if (e.data?.type !== 'cache-assets' || !Array.isArray(e.data.urls)) return;
+  const own = e.data.urls.filter((u) => { try { const x = new URL(u); return x.origin === self.location.origin && x.pathname.startsWith(`${SCOPE}assets/`); } catch { return false; } });
+  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(own.map((u) => c.match(u, { ignoreVary: true }).then((hit) => hit || c.add(u).catch(() => {}))))));
 });
 
 self.addEventListener('activate', (e) => {
@@ -28,7 +41,8 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   if (url.pathname.startsWith(`${SCOPE}assets/`)) {
-    e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+    // ignoreVary: servers send Vary: Origin, and a module script's request carries an Origin header the saved copy lacks.
+    e.respondWith(caches.match(req, { ignoreVary: true }).then((hit) => hit || fetch(req).then((res) => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
       return res;
     })));

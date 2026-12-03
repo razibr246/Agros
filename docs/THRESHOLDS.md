@@ -180,3 +180,15 @@ ones are listed here.
 | No drying (AWD off) | A Boro field that is saline (EC ≥ 4 dS/m) or marked as in a haor keeps 2–5 cm of water all season | Assumption, from the SMART-A blueprint (IRRI caution on AWD in saline soils and deep haor basins; not yet checked against IRRI/BRRI text) | |
 | Late planting | Planted 21 days or more after the crop's usual date → medium (the hot or flood months move closer to flowering and harvest) | Assumption | |
 | River flood | GloFAS 30-day forecast flow at the upazila's river cell ≥ that cell's own 90th percentile of daily flow since 1997 → medium; ≥ the median of its yearly highest flows (the 2-year return level) → high; one level higher on a haor field. Flow (m³/s) is never compared with danger levels (metres). Not checked in tidal upazilas (Dacope, Bakerganj) or where no cell carries a river (median flow under 25 m³/s, an assumption); a river under 100 m³/s median is checked but marked "small river, less reliable" (assumption). Points to BWDB FFWC (ffwc.gov.bd) and the 1090 warning line | 90th percentile: the plan's rule; 2-year return level: the usual GloFAS reporting threshold. Both from the cell's own simulated history (`riverFlood.js`, `scripts/fetch/glofas.mjs`) | |
+
+## Farmer home and impact (`src/engine/farmerHome.js`)
+
+| What | Value | Basis | |
+|---|---|---|---|
+| Pump cost | Tk 30 per hectare per mm pumped | Assumption, shallow tube well (the same figure as the irrigation plan's cost ratio above) | |
+| Water saved | The two-week plan's pumped water against watering every 7 days, over the plan's days; 1 mm over 1 ha = 10 m³ | Model estimate from `irrigationPlan.js` | |
+| Paddy methane, flooded | 0.85 kg CH₄/ha/day × the crop's days (Boro 115), no straw ploughed in | IPCC 2019 Refinement, Vol. 4 Table 5.11A (as `soilfuture.js` CH4) | |
+| AWD methane cut | 45% (IPCC 2019 scaling factor 0.55) to 48% (2006 IPCC method) | `soilfuture.js` CH4.sfw; CCAFS/IRRI 2014 p. 2 (`ccafs2014-awd-methane`) | |
+| N₂O offset | 15–20% of the methane gain | CCAFS/IRRI 2014 (`ccafs2014-n2o`) | |
+| Range shown | low = 45% × (1 − 0.20), high = 48% × (1 − 0.15); Boro only, never where AWD is off (saline or haor) | Projection, not a measurement | |
+| Warned ahead | A hazard counts once its date has come, if the app first showed it at least 1 day before | The app's own log on this phone (`hazardLog`); it does not record whether the hazard happened | |

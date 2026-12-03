@@ -7,6 +7,7 @@ import { Card, Note, Tags, WhyButton } from '../ui';
 import { planIrrigation, topdressDays, COST, HEAVY_TOPDRESS_MM } from '../../engine/irrigationPlan';
 import { heatWatch } from '../../engine/heatWatch';
 import { num, fmtDate, parseISO, bnDigits } from '../../engine/dates';
+import ForecastCalendar from './ForecastCalendar';
 
 const HEAT_TONE = { breach: 'warn', near: 'gold', clear: 'ok' };
 
@@ -26,6 +27,8 @@ export default function ClimateSmartPlan({ fw, crop, plantT, wx, today }) {
     <Card className="spotlight-card lift cv-auto p-5 sm:p-6" data-tour="today-two-weeks">
       <h2 className="text-[20px] font-bold">{T('আগামী দুই সপ্তাহ', 'The next two weeks')}</h2>
       <p className="mt-1 text-[13.5px] text-muted">{T('১৬ দিনের পূর্বাভাস আর আপনার জমির মাটির পানির হিসাব থেকে। প্রতিদিন নতুন করে হিসাব হয়।', 'From the 16-day forecast and your field’s soil water. It is worked out again every day.')}</p>
+
+      <ForecastCalendar wx={wx} crop={crop} plantT={plantT} plan={plan} />
 
       {plan && (
         <div className="mt-4 rounded-2xl bg-canvas p-4">

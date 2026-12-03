@@ -3,7 +3,9 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { PageOutlet, ScrollProgress, useScrollOnNavigate } from '../components/Motion';
 import { ScrollNavigator } from '../components/SectionNav';
 import { Bell, Compass, ChevronDown, ChevronLeft, ChevronRight, Home, ScanLine, Sprout, Droplets, LifeBuoy, HandCoins, Wheat, MapPinned, Ellipsis, X, Mic, UserRound, LogOut, MessageSquareText, Satellite, Search } from 'lucide-react';
+import { Leaf } from 'lucide-react';
 import BrandMark from '../components/brand/BrandMark';
+import SavedCopyBadge from '../components/farmer/SavedCopyBadge';
 import { LangToggle, PlaceholderBanner, ResetDemo, BackButton, SkipToMain } from '../components/chrome';
 import MessagePopup from '../components/MessagePopup';
 import { useStore, demo } from '../store';
@@ -41,6 +43,7 @@ export function useFarmerNav() {
     { to: '/farmer/support', icon: HandCoins, label: T('সরকারি সহায়তা', 'Govt support'), short: T('সহায়তা', 'Support') },
     { to: '/farmer/harvest', icon: Wheat, label: T('ফসল তোলা ও বিক্রি', 'Harvest'), mid: T('ফসল তোলা', 'Harvest'), short: T('ফসল তোলা', 'Harvest') },
     { to: '/farmer/signals', icon: Satellite, label: T('মাঠের সংকেত', 'Field signals'), short: T('সংকেত', 'Signals') },
+    { to: '/farmer/impact', icon: Leaf, label: T('আপনার প্রভাব', 'Your impact'), short: T('প্রভাব', 'Impact') },
   ];
 }
 
@@ -342,7 +345,7 @@ export default function FarmerLayout() {
       </header>
       <ScrollProgress />
       <PlaceholderBanner />
-      <main id="main" tabIndex={-1} className={`page-shell relative scroll-mt-20 py-6 pb-32 outline-none lg:py-8 ${macosPortal ? 'lg:pb-24' : 'lg:pb-14'}`}><PageOutlet /></main>
+      <main id="main" tabIndex={-1} className={`page-shell relative scroll-mt-20 py-6 pb-32 outline-none lg:py-8 ${macosPortal ? 'lg:pb-24' : 'lg:pb-14'}`}><SavedCopyBadge className="mb-3" /><PageOutlet /></main>
       <footer className="hidden border-t border-border lg:block">
         <div className={`page-shell flex items-center justify-between py-4 text-[13px] text-muted ${macosPortal ? 'pb-20' : ''}`}>
           <span>{T('সব সুপারিশ সিদ্ধান্ত নিতে সাহায্যের জন্য। চূড়ান্ত সিদ্ধান্তের আগে কৃষি কর্মকর্তার সঙ্গে কথা বলুন।', 'Recommendations help you decide. Talk to your agriculture officer before you commit.')}</span>

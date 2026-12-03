@@ -102,16 +102,24 @@ Dates are targets. MVP freeze 10 Dec; feature freeze 18 Dec; after that only evi
   (Floor test passes. Colab Part 3 not rerun: it needs a person to run the notebook after `npm run colab:data`.)
 
 ### Step 4 — Farmer pages (4–10 Dec) → MVP freeze 10 Dec
-- [ ] Home (both modes: `pages/farmer/Dashboard.jsx` and `components/farmer/SimpleFarmerDashboard.jsx`): risk lights
-      from `hazards.js` at the top, then the two most urgent actions.
-- [ ] Action cards: three labelled parts — calculated numbers, cited passage, AI wording (when used) — plus
-      "I did this" which logs the action as farmer-reported.
-- [ ] A 16-day calendar of stage + hazards + watering days (reuse `ClimateSmartPlan.jsx`).
-- [ ] "Saved copy from …" badge whenever data comes from the offline cache.
-- [ ] `/farmer/impact`: water and pump cost saved (model estimate), methane range (projection, with the N₂O
+- [x] Home (both modes: `pages/farmer/Dashboard.jsx` and `components/farmer/SimpleFarmerDashboard.jsx`): risk lights
+      from `hazards.js` at the top, then the two most urgent actions. (3 Dec: `components/farmer/RiskLights.jsx`,
+      `ActionCards.jsx`; logic in `engine/farmerHome.js`. Grey "not checked" is kept apart from green "clear".)
+- [x] Action cards: three labelled parts — calculated numbers, cited passage, AI wording (when used) — plus
+      "I did this" which logs the action as farmer-reported. (Heat, cold, rain and late planting have no passage in
+      the library yet, and their cards say so; no card uses AI today.)
+- [x] A 16-day calendar of stage + hazards + watering days (reuse `ClimateSmartPlan.jsx`).
+      (`components/fields/ForecastCalendar.jsx`, inside the two-week plan on Today.)
+- [x] "Saved copy from …" badge whenever data comes from the offline cache. (`engine/savedCopy.js` keeps the last
+      forecast and river forecast for 7 days; the badge sits in the farmer layout. The service worker now also saves
+      the built files of the first visit and looks them up with `ignoreVary`, so a reload with no server works.)
+- [x] `/farmer/impact`: water and pump cost saved (model estimate), methane range (projection, with the N₂O
       trade-off), hazards warned ahead (measured from the app's own log), actions done (farmer-reported).
 - Check: the patterns checklist, `npm test`, `npm run build`, and a Playwright pass at 390×844 on every farmer page
   with no console errors; reload offline works.
+  (3 Dec: 751 tests pass, build passes; 13 farmer pages at 390×844 with no console errors and no sideways scroll;
+  reload with the preview server stopped opens the farmer home; with Open-Meteo blocked the badge reads "Saved copy
+  from 3 Dec, 13:27". The patterns checklist was not run as a separate skill pass.)
 
 ### Step 5 — Officer and public pages (10–18 Dec) → feature freeze 18 Dec
 - [ ] Officer triage (`pages/officer/Dashboard.jsx` or a new `Triage.jsx`): farms ranked by worst hazard, filter by

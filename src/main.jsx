@@ -29,5 +29,15 @@ bootClimate().then(render, render);
 
 // Offline support for the built site (not in development, and not when opened as a single file from disk).
 if ('serviceWorker' in navigator && import.meta.env.PROD && location.protocol.startsWith('http')) {
-  window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    // The files this first visit loaded before the worker existed: hand their addresses over so they are saved too.
+    // Page chunks loaded later are reported as they arrive (the worker skips files it already has).
+    const own = (list) => list.map((e) => e.name).filter((u) => u.startsWith(location.origin) && u.includes('/assets/'));
+    navigator.serviceWorker.ready.then((reg) => {
+      const send = (urls) => urls.length && reg.active?.postMessage({ type: 'cache-assets', urls });
+      send(own(performance.getEntriesByType('resource')));
+      try { new PerformanceObserver((l) => send(own(l.getEntries()))).observe({ type: 'resource', buffered: false }); } catch { /* older browsers */ }
+    }).catch(() => {});
+  });
 }
