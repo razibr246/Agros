@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { PageOutlet, ScrollProgress, useScrollOnNavigate } from '../components/Motion';
 import { ScrollNavigator } from '../components/SectionNav';
 import { Bell, Compass, ChevronDown, ChevronLeft, ChevronRight, Home, ScanLine, Sprout, Droplets, LifeBuoy, HandCoins, Wheat, MapPinned, Ellipsis, X, Mic, UserRound, LogOut, MessageSquareText, Satellite, Search, TrendingUp } from 'lucide-react';
-import { Leaf, ClipboardCheck, Box, FileSignature } from 'lucide-react';
+import { Leaf, ClipboardCheck, Box, FileSignature, ShieldCheck } from 'lucide-react';
 import BrandMark from '../components/brand/BrandMark';
 import SavedCopyBadge from '../components/farmer/SavedCopyBadge';
 import { LangToggle, PlaceholderBanner, ResetDemo, BackButton, SkipToMain } from '../components/chrome';
@@ -45,6 +45,7 @@ export function useFarmerNav() {
     { to: '/farmer/signals', icon: Satellite, label: T('মাঠের সংকেত', 'Field signals'), short: T('সংকেত', 'Signals') },
     { to: '/farmer/field3d', icon: Box, label: T('মাঠ ত্রিমাত্রিক', 'Field in 3D'), short: T('৩ডি মাঠ', '3D field') },
     { to: '/farmer/yieldmax', icon: TrendingUp, label: T('ফলন সর্বোচ্চ (YieldMax)', 'YieldMax'), short: T('ফলন', 'Yield') },
+    { to: '/farmer/guardian', icon: ShieldCheck, label: T('ফসল প্রহরী', 'Crop Guardian'), short: T('প্রহরী', 'Guardian') },
     { to: '/farmer/land', icon: FileSignature, label: T('জমির আবেদন', 'Land application'), short: T('আবেদন', 'Apply') },
     { to: '/farmer/update', icon: ClipboardCheck, label: T('খামারির হালনাগাদ', 'Farmer’s update'), short: T('হালনাগাদ', 'Update') },
     { to: '/farmer/impact', icon: Leaf, label: T('আপনার প্রভাব', 'Your impact'), short: T('প্রভাব', 'Impact') },

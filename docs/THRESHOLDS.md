@@ -216,3 +216,22 @@ ones are listed here.
 | Urea before rain | ≥ 20 mm over the day and the next two | Same as the two-week plan's top-dress rule | |
 | Weak crop | "slow" or "poor" | Farmer's report | |
 | Office view | a union shows numbers only with ≥ 5 different farms in 7 days | Small-cell suppression, assumption | |
+
+## Photo check before the crop doctor (`src/engine/photoQuality.js`, page `/farmer/guardian`)
+
+Measured on the phone on a copy shrunk to 320 px on its long edge; the photo is not sent anywhere for this check. All
+limits are this app's assumptions, set with `node scripts/build/photo_quality_calibrate.mjs` (macOS `sips`) on the 23
+field photos in `src/assets/images/` and box-blurred copies of them: on 4 Dec 2026 every original passed (none
+"retake"), and every copy blurred with a 3 px radius was "retake". They say whether a photo is clear enough to look
+at, never what disease it shows.
+
+| Measure | Retake | Warn | Note |
+|---|---|---|---|
+| Mean luma (Rec. 601) | < 45 or > 235 | < 70 or > 215 | |
+| Share of pixels near black (< 16) or white (> 245) | > 35% | > 15% | |
+| Focus: variance of the 4-neighbour Laplacian, mean of the 3 sharpest of 16 tiles | < 100 | < 300 | Pech-Pacheco et al. (2000), ICPR. Tiles, so a sharp leaf on a soft background passes |
+| Plant pixels (excess green 2G−R−B > 20, or leaf yellow/brown) | | < 5% | Woebbecke et al. (1995), *Trans. ASAE* 38(1): 259–269 |
+| Shorter side of the original | < 240 px | < 480 px | |
+
+Disease weather on the same page uses the rules above (`weatherRisk.js`: Hutton for late blight on tomato and potato,
+the wheat-blast rule in February–March); rice has no sourced weather rule in the app, so none is shown.

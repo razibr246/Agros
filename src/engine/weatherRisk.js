@@ -16,6 +16,21 @@ export const COLD_CROPS = ['boro', 'tomato'];
 
 const hoursOf = (fc, date) => fc.hours.filter((h) => h.date === date);
 const humidHours = (hs, rh = 90) => hs.filter((h) => h.rh >= rh).length;
+// One day's part of each disease rule, shared by the warnings below and diseaseDays (so the two never drift apart).
+// Hutton day: a full day of hours, minimum 10 °C or more, 6+ hours at 90%+ humidity (a period is two such days in a row).
+export const huttonDay = (fc, d) => { const hs = hoursOf(fc, d.date); return hs.length >= 18 && d.min >= 10 && humidHours(hs) >= 6; };
+// Wheat-blast day: mean 25–30 °C with 10+ hours at 90%+ humidity.
+export const blastDay = (fc, d) => { const hs = hoursOf(fc, d.date); const mean = hs.reduce((a, h) => a + h.temp, 0) / Math.max(1, hs.length); return mean >= 25 && mean <= 30 && humidHours(hs) >= 10; };
+
+/** Day by day, for the farmer's view: each forecast day with its humid hours, minimum and whether it meets each rule. */
+export function diseaseDays(fc) {
+  if (!fc?.days?.length) return [];
+  return fc.days.map((d, i) => {
+    const hs = hoursOf(fc, d.date);
+    const hutton = huttonDay(fc, d);
+    return { date: d.date, min: d.min, humidHours: humidHours(hs), hours: hs.length, hutton, huttonPeriod: hutton && i > 0 && huttonDay(fc, fc.days[i - 1]), blast: blastDay(fc, d) };
+  });
+}
 
 export function weatherWarnings(fc, { crops = new Set(), month }) {
   if (!fc?.days?.length) return [];
@@ -50,7 +65,7 @@ export function weatherWarnings(fc, { crops = new Set(), month }) {
   }
   // Late blight (Hutton criteria) on tomato
   if (crops.has('tomato')) {
-    const ok = days.map((d) => { const hs = hoursOf(fc, d.date); return hs.length >= 18 && d.min >= 10 && humidHours(hs) >= 6; });
+    const ok = days.map((d) => huttonDay(fc, d));
     const periods = [];
     for (let i = 1; i < days.length; i++) if (ok[i] && ok[i - 1]) periods.push(days[i].date);
     if (periods.length) {
@@ -64,7 +79,7 @@ export function weatherWarnings(fc, { crops = new Set(), month }) {
   }
   // Wheat blast at heading (February–March)
   if (crops.has('wheat') && (month === 2 || month === 3)) {
-    const risky = days.filter((d) => { const hs = hoursOf(fc, d.date); const mean = hs.reduce((a, h) => a + h.temp, 0) / Math.max(1, hs.length); return mean >= 25 && mean <= 30 && humidHours(hs) >= 10; });
+    const risky = days.filter((d) => blastDay(fc, d));
     if (risky.length) out.push({ id: 'wheat_blast', kind: 'disease', level: 'high', dates: risky.map((d) => d.date), value: risky.length, crop: 'wheat',
       title: { bn: 'গমের ব্লাস্ট রোগের আবহাওয়া', en: 'Wheat blast weather' },
       rule: { bn: 'শিষ আসার সময় গড় তাপমাত্রা ২৫–৩০° আর ১০ ঘণ্টা বা বেশি আর্দ্রতা ৯০% বা বেশি', en: 'At heading, a mean of 25–30 °C with 10 hours or more at 90%+ humidity' },
