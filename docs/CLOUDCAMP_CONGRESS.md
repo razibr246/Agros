@@ -2,7 +2,7 @@
 
 **Competition:** CloudCamp Bangladesh, Congress AI Builder competition · **Domain:** AgriSphere AI, "Precision,
 climate-smart agriculture and fair market access for farmers" · **Challenge:** Climate Smart Farming
-**Project:** Agros · **Team:** BRM AstraX
+**Project:** Agros · **Team:** Team Doom
 **Live app:** https://agroscongress.vercel.app · **Code:** https://github.com/razibr246/Agros
 **Demo script:** [DEMO_SCRIPT.md](DEMO_SCRIPT.md) · **Measured evidence:** [EVIDENCE.md](EVIDENCE.md)
 

@@ -5,7 +5,7 @@
 > where they trace to `docs/EVIDENCE.md`.
 
 Challenge: **Field Shift: Adapting Farms with NASA Data**. Project: **Agros**.
-Team: **BRM AstraX** (Barisal, Bangladesh).
+Team: **Team Doom** (Barisal, Bangladesh).
 Live site: https://agroscongress.vercel.app/#/ · Code: https://github.com/razibr246/Agros
 
 Checked against the official challenge statement (rotation strategies for soil health and changing conditions) on 22 October 2026; the line-by-line table is in the README.

@@ -9,7 +9,7 @@
 
 **A crop-rotation decision tool for Bangladesh's smallholder farmers and upazila agriculture officers, built on 25 seasons of NASA Earth observations.** It answers one question for one field: *as the weather shifts, which rotation keeps the soil healthy, uses less water and still pays, and what is this season's first step?*
 
-Built for the **CloudCamp Congress AI Builder competition**: domain **AgriSphere AI**, challenge **Climate Smart Farming** ([entry sheet](docs/CLOUDCAMP_CONGRESS.md)). Team: **BRM AstraX** (Barisal, Bangladesh). Agros began at NASA Space Apps 2026 (challenge *Field Shift: Adapting Farms with NASA Data*).
+Built for the **CloudCamp Congress AI Builder competition**: domain **AgriSphere AI**, challenge **Climate Smart Farming** ([entry sheet](docs/CLOUDCAMP_CONGRESS.md)). Team: **Team Doom** (Barisal, Bangladesh). Agros began at NASA Space Apps 2026 (challenge *Field Shift: Adapting Farms with NASA Data*).
 
 | | |
 | --- | --- |
@@ -272,4 +272,4 @@ Said plainly, because the app says it too:
 - Application code: [MIT](LICENSE). Ropon Radar prototype in `public/radar/`: [Apache-2.0](public/radar/LICENSE). Rigged people in `public/models/people/`: CC0 ([LICENSE.md](public/models/people/LICENSE.md)); the MakeHuman-built farmers in `public/models/folk/` carry their own [LICENSE.md](public/models/folk/LICENSE.md).
 - NASA data courtesy of NASA Earth Science, NASA POWER, NASA GIBS and Earthdata; contains modified Copernicus Sentinel data (2017–2026); soil from ISRIC – World Soil Information (SoilGrids 2.0); yields from FAOSTAT; Bangladesh records from BMD, SRDI, DAM and BBS. Each dataset keeps its own terms; see [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).
 
-<div align="center"><sub>Built for the NASA International Space Apps Challenge 2026 by BRM AstraX, for the farmers who feed Bangladesh.</sub></div>
+<div align="center"><sub>Built for the NASA International Space Apps Challenge 2026 by Team Doom, for the farmers who feed Bangladesh.</sub></div>

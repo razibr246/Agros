@@ -5,7 +5,7 @@ points to a file or a script in this repository; if a claim and the code disagre
 is wrong. The fuller record is [`EVIDENCE.md`](EVIDENCE.md); the submission text is [`SUBMISSION.md`](SUBMISSION.md).
 
 - Challenge: **Field Shift: Adapting Farms with NASA Data** (NASA Space Apps 2026)
-- Team: **BRM AstraX**, Barishal, Bangladesh (members and roles: [`SUBMISSION.md`](SUBMISSION.md#team-and-roles))
+- Team: **Team Doom**, Barishal, Bangladesh (members and roles: [`SUBMISSION.md`](SUBMISSION.md#team-and-roles))
 - Live site: https://agroscongress.vercel.app · Code: https://github.com/razibr246/Agros
 
 ## 1. In one paragraph

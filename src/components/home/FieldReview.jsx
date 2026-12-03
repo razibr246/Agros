@@ -56,7 +56,7 @@ export default function FieldReview() {
         </div>
 
         <div data-reveal className="glass flat mt-10 rounded-[26px] p-6 sm:p-8">
-          <p className="flex items-center gap-2 text-[15px] font-semibold text-primary-800"><Users size={17} />{T('দল BRM AstraX, বরিশাল', 'Team BRM AstraX, Barishal')}</p>
+          <p className="flex items-center gap-2 text-[15px] font-semibold text-primary-800"><Users size={17} />{T('টিম ডুম, বরিশাল', 'Team Doom, Barishal')}</p>
           <ul className="mt-4 grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
             {TEAM.map((m) => (
               <li key={m.name} className="flex items-start gap-3">

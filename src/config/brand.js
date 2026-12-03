@@ -3,7 +3,7 @@
 // (vite.config.js reads this file to fill %PROJECT_NAME% and %PROJECT_DESCRIPTION% in index.html.)
 
 export const PROJECT_NAME = 'Agros';
-export const PROJECT_TEAM = 'BRM AstraX Team';
+export const PROJECT_TEAM = 'Team Doom';
 
 // The logo sets "Agro" in the primary ink and "s" in the accent colour.
 export const PROJECT_NAME_PARTS = { main: 'Agro', accent: 's', space: false };
