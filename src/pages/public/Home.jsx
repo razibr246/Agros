@@ -30,7 +30,7 @@ import { LazyMount } from '../../components/SectionNav';
 import { useStore } from '../../store';
 import { num, fmtDate, fmtBangla, banglaDate, daysBetween, bnDigits } from '../../engine/dates';
 import { THEN, NOW } from '../../engine/climate';
-import { PROJECT_NAME, PROJECT_TAGLINE, PROJECT_EVENT, PROJECT_TEAM } from '../../config/brand';
+import { PROJECT_NAME, PROJECT_TAGLINE, PROJECT_EVENT, PROJECT_TEAM, PUBLIC_SHOW_DATA } from '../../config/brand';
 import { GAMES } from '../../data/games';
 import ChakraLogo from '../../components/chakra/ChakraLogo';
 import { DATASETS } from '../../engine/provenance';
@@ -235,6 +235,7 @@ export default function Home() {
       {/* Climate risk: the drought/flood split photo beside 25 seasons of NASA data for Godagari or Dhamrai. */}
       <div id="climate-shift" className="scroll-mt-20"><LazyMount height={720}><Suspense fallback={<div className="min-h-[680px]" />}><ClimateShift /></Suspense></LazyMount></div>
       {/* Data sources over the satellite patchwork. */}
+      {PUBLIC_SHOW_DATA && (
       <section id="data" className="relative isolate scroll-mt-20 overflow-hidden py-16 text-white sm:py-24">
         <DataLayersScene />
         <div className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(100deg,rgba(8,28,19,.82)_0%,rgba(8,28,19,.56)_55%,rgba(8,28,19,.64)_100%)]" />
@@ -273,6 +274,7 @@ export default function Home() {
           </div>
         </div>
       </section>
+      )}
 
       {/* Bangladesh in NASA's own photographs (NASA Image and Video Library). */}
       <LazyMount id="nasa-eyes" height={620}><Suspense fallback={<section className="py-16"><div className="page-shell min-h-[560px]" /></section>}><NasaEyes /></Suspense></LazyMount>
@@ -363,7 +365,7 @@ function AtAGlance() {
         <div data-reveal className="mt-4 grid gap-4 lg:grid-cols-[1.25fr_1fr]">
           <div className="glass flat rounded-[24px] p-6">
             <p className="flex items-center gap-2 text-[15px] font-semibold"><Satellite size={18} className="text-sky-700" />{T('যে নাসার তথ্য পড়া হয়', 'The NASA data it reads')}</p>
-            <div className="mt-3 flex flex-wrap gap-2">{nasa.map((n) => <a key={n} href="#data" onClick={(e) => { e.preventDefault(); document.getElementById('data')?.scrollIntoView({ behavior: 'smooth' }); }} className="rounded-full bg-sky-50 px-3 py-1.5 text-[13.5px] font-semibold text-sky-800 ring-1 ring-sky-200 transition hover:bg-sky-100">{n}</a>)}</div>
+            <div className="mt-3 flex flex-wrap gap-2">{nasa.map((n) => <a key={n} {...(PUBLIC_SHOW_DATA ? { href: '#data', onClick: (e) => { e.preventDefault(); document.getElementById('data')?.scrollIntoView({ behavior: 'smooth' }); } } : {})} className="rounded-full bg-sky-50 px-3 py-1.5 text-[13.5px] font-semibold text-sky-800 ring-1 ring-sky-200 transition hover:bg-sky-100">{n}</a>)}</div>
             <p className="mt-3 text-[13.5px] leading-6 text-muted">{T('সঙ্গে সেন্টিনেল-১ ও ২, SoilGrids, আবহাওয়া অধিদপ্তর, বিবিএস আর FAOSTAT।', 'Plus Sentinel-1 and 2, SoilGrids, the Bangladesh Meteorological Department, BBS and FAOSTAT.')}</p>
           </div>
           <div className="glass flat rounded-[24px] p-6">

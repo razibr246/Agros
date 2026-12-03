@@ -25,6 +25,9 @@ export const PROJECT_COMPETITION = {
   domain: { bn: 'অ্যাগ্রিস্ফিয়ার এআই', en: 'AgriSphere AI' },
   challenge: { bn: 'ক্লাইমেট স্মার্ট ফার্মিং', en: 'Climate Smart Farming' },
 };
+// The public home's Data section (dataset register), its nav link and the dataset ticker: hidden on request
+// (3 Dec 2026); set true to show them again. The source label on every number stays either way.
+export const PUBLIC_SHOW_DATA = false;
 export const PROJECT_ORIGIN = { bn: 'নাসা স্পেস অ্যাপস ২০২৬-এ শুরু', en: 'Started at NASA Space Apps 2026' };
 
 // Storage key prefix derived from the name, so a rename does not mix old saved demo state.

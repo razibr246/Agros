@@ -17,7 +17,7 @@ Built for the **CloudCamp Congress AI Builder competition**: domain **AgriSphere
 | 🎬 **Judge's 5-minute tour** | [below](#a-five-minute-tour-for-judges) |
 | 📊 **Evidence sheet** (every dataset, scale, limit, validation) | [docs/EVIDENCE.md](docs/EVIDENCE.md) |
 | 📝 **Submission kit** (project description, challenge mapping) | [docs/SUBMISSION.md](docs/SUBMISSION.md) |
-| 🔁 **Data register in the app** | the **Data** section of [the home page](https://agroscongress.vercel.app/#/) (register: [src/engine/provenance.js](src/engine/provenance.js)) |
+| 🔁 **Data register** | [src/engine/provenance.js](src/engine/provenance.js) and [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md) (the home page's Data section is switched off with `PUBLIC_SHOW_DATA` in `src/config/brand.js`) |
 
 [![The Agros home page: "The right crop. At the right time."](docs/screenshots/home.jpg)](https://agroscongress.vercel.app/#/)
 
@@ -66,7 +66,7 @@ A farmer needs to know what to plant *this* Rabi season **and** what sequence of
 
 **For everyone** (`/`, `/farm`, `/kids`)
 
-- `/`: live forecasts for three demo places run through each sample farmer's risk rules (with a SIMULATED April-heat switch), 25 seasons of change, the decision sandbox, and the **Data** section: every dataset with its scale and limit. (The Science, Stories and games-hub pages were removed on 27 November 2026.)
+- `/`: live forecasts for three demo places run through each sample farmer's risk rules (with a SIMULATED April-heat switch), 25 seasons of change, and the decision sandbox. The Data section (every dataset with its scale and limit) is hidden for now; the register is in `src/engine/provenance.js`. (The Science, Stories and games-hub pages were removed on 27 November 2026.)
 - `/farm` **Harvest Horizon**: a 3D farm game with seven farmers, one per division of Bangladesh (VR-capable); `/kids` **Tara and the Dream Fields**: a children's game with a NASA satellite as the guide.
 
 Seven upazilas, one in each division of Bangladesh, are covered by the full engine: Godagari, Dhamrai, Sitakunda, Dacope, Bakerganj, Gangachara and Gowainghat.
@@ -118,7 +118,7 @@ Everything runs in the browser from committed data: no sign-in, no key, nothing 
 | 1–2 | [`/farmer/signals`](https://agroscongress.vercel.app/#/farmer/signals) | Ten years for one field: as now, the best rotation and the next alternative side by side (water, soil carbon, heat risk), then the warming and rain what-if. Priorities are set on `/farmer/plan`. |
 | 2–3 | [`/farmer/plan`](https://agroscongress.vercel.app/#/farmer/plan) | This season's step: KEEP / ADJUST / SHIFT, tested against 25 seasons, with the crop rule that decided it. |
 | 3–4 | [`/officer/radar`](https://agroscongress.vercel.app/#/officer/radar) | Rain onset (GPM IMERG) versus transplanting (Sentinel-1) by upazila, year by year. |
-| 4–5 | [`/officer/triage`](https://agroscongress.vercel.app/#/officer/triage) | Every planned farm in the upazila, worst risk first, the river flood outlook, and an SMS draft the officer must approve. Then the **Data** section of `/`, and `/kids` or `/farm` if there is a minute left. |
+| 4–5 | [`/officer/triage`](https://agroscongress.vercel.app/#/officer/triage) | Every planned farm in the upazila, worst risk first, the river flood outlook, and an SMS draft the officer must approve. Then `/kids` or `/farm` if there is a minute left. |
 
 Hover any number's label (`SAT`, `STATION`, `MODEL`, `RECORD`, `RULE`, `AI`, `DEMO`) to see what produced it.
 
@@ -143,14 +143,14 @@ From [docs/EVIDENCE.md](docs/EVIDENCE.md), which also lists the model assumption
 | ISRIC SoilGrids 2.0 (0–30 cm) | MODEL | soil carbon, pH, texture | 2020 map | 250 m | **a model estimate, not a soil test** |
 | BMD station normals, SRDI fertiliser guides, FAOSTAT yields, DAM prices, BBS census | STATION / RECORD | correction, doses, yields, prices | varies | station / union / national | the nearest station, the union's typical soil, national averages |
 
-Every number in the app carries one of these kinds as a label, and the register behind the home page's Data section is [src/engine/provenance.js](src/engine/provenance.js). The full source list, with fetch dates, is [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).
+Every number in the app carries one of these kinds as a label, and the register behind them is [src/engine/provenance.js](src/engine/provenance.js). The full source list, with fetch dates, is [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).
 
 ## Challenge statement, line by line
 
 | The challenge asks for | Where Agros answers it |
 | --- | --- |
 | A decision tool for crop rotation | `/farmer/signals` compares the best rotations for the field; `/farmer/plan` turns it into this season's step |
-| NASA Earth observations | the 14 datasets above; listed with scale and limit in the home page's Data section and [docs/EVIDENCE.md](docs/EVIDENCE.md) |
+| NASA Earth observations | the 14 datasets above; listed with scale and limit in [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md) and [docs/EVIDENCE.md](docs/EVIDENCE.md) |
 | Local soil information | SoilGrids per union and per field, SRDI doses, the farmer's own soil test (`/farmer/farm`) |
 | Crop characteristics | the regional crops' duration, sowing windows, FAO-56 Kc, heat / cold / rain thresholds and residue in [src/engine/crops.js](src/engine/crops.js); the rules are in [docs/THRESHOLDS.md](docs/THRESHOLDS.md) |
 | Farmer priorities and constraints | priority re-weighting; crops that need a power tiller, labour, a vegetable market or retting water leave the plan with the reason |
@@ -158,7 +158,7 @@ Every number in the app carries one of these kinds as a label, and the register 
 | Soil health over time | ICBM soil carbon and the NRCS principles for ten years; the months the field is under crop, straw or bare |
 | Shifting temperatures and rainfall | 25 seasons of change on `/` and `/farmer/plan`; rain onset on `/officer/radar` |
 | Water | FAO-56 irrigation per rotation, AWD for Boro, POWER root-zone wetness since 2002, GRACE and SMAP |
-| Explaining the science and combining scales | the source label on every number, the home page's Data section, the glossary, and [docs/EVIDENCE.md](docs/EVIDENCE.md) (sources checked against each other) |
+| Explaining the science and combining scales | the source label on every number, the glossary, and [docs/EVIDENCE.md](docs/EVIDENCE.md) (sources checked against each other) |
 | Long-term resilience | the 40-run NEX-GDDP-CMIP6 × FAOSTAT ensemble |
 | Reaching farmers | Bangla first, voice ([docs/VOICE.md](docs/VOICE.md)), 70-character SMS mode, works offline after the first visit |
 

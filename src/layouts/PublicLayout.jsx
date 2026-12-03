@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X, Swords, Search } from 'lucide-react';
 import BrandMark from '../components/brand/BrandMark';
+import { PUBLIC_SHOW_DATA } from '../config/brand';
 import PublicAtmosphere from '../components/brand/PublicAtmosphere';
 import { LangToggle, PlaceholderBanner, SkipToMain } from '../components/chrome';
 import { useStore } from '../store';
@@ -11,7 +12,7 @@ import { openCommandPalette } from '../components/CommandPalette';
 
 export const scrollToId = (id) => scrollToEl(document.getElementById(id), 0); // sections carry their own scroll margin for the header
 
-const SECTIONS = ['how', 'land', 'data', 'officer'];
+const SECTIONS = ['how', 'land', 'data', 'officer'].filter((id) => PUBLIC_SHOW_DATA || id !== 'data');
 const GAME_PATHS = ['/farm', '/kids'];
 const SPY_LINE = 140; // a section counts as "current" once its top passes this far below the top of the window
 
@@ -55,7 +56,7 @@ export default function PublicLayout() {
     };
   }, [loc.pathname]);
 
-  const nav = [['how', T('কীভাবে কাজ করে', 'How it works')], ['land', T('জমি বাছাই', 'Your field')], ['data', T('তথ্যের উৎস', 'Data')], ['officer', T('কৃষি কর্মকর্তা', 'Officers')]];
+  const nav = [['how', T('কীভাবে কাজ করে', 'How it works')], ['land', T('জমি বাছাই', 'Your field')], ...(PUBLIC_SHOW_DATA ? [['data', T('তথ্যের উৎস', 'Data')]] : []), ['officer', T('কৃষি কর্মকর্তা', 'Officers')]];
   const onGames = GAME_PATHS.some((p) => loc.pathname === p || loc.pathname.startsWith(`${p}/`));
   const onScience = loc.pathname === '/science' || loc.pathname.startsWith('/science/');
   const active = onGames ? 'games' : onScience ? 'science' : loc.pathname === '/' ? spy : null;
