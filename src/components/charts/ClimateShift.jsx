@@ -15,7 +15,7 @@ const SHORT = {
   coldNights: { bn: 'শীতের কনকনে রাত', en: 'cold winter nights' },
   lateHeat: { bn: 'ফাল্গুন-চৈত্রের গরম দিন', en: 'warm late-winter days' },
   hotMarApr: { bn: 'মার্চ-এপ্রিলের খুব গরম দিন', en: 'very hot March–April days' },
-  rabiRain: { bn: 'রবি মৌসুমের বৃষ্টি', en: 'Rabi-season rain' },
+  rabiRain: { bn: 'রবি মৌসুমের বৃষ্টি', en: 'Rabi-season rain', one: true },
 };
 // Bangladesh as a whole: the seven upazilas the app follows, one in each division, each measure averaged season by
 // season over them (Godagari, Dhamrai, Sitakunda, Dacope, Bakerganj, Gangachara, Gowainghat).
@@ -68,7 +68,7 @@ function ClimateShiftView() {
   const dir = (k) => { const m = tm[k]; const rel = Math.abs(m.change) / Math.max(m.then, 1); return rel < 0.05 ? 0 : Math.sign(m.change); };
   const said = ORDER.map((k) => {
     const d = dir(k), w = SHORT[k];
-    return d === 0 ? T(`${w.bn} প্রায় একই আছে`, `${w.en} are about the same`) : T(`${w.bn} ${d > 0 ? 'বেড়েছে' : 'কমেছে'}`, `${w.en} have ${d > 0 ? 'risen' : 'fallen'}`);
+    return d === 0 ? T(`${w.bn} প্রায় একই আছে`, `${w.en} ${w.one ? 'is' : 'are'} about the same`) : T(`${w.bn} ${d > 0 ? 'বেড়েছে' : 'কমেছে'}`, `${w.en} ${w.one ? 'has' : 'have'} ${d > 0 ? 'risen' : 'fallen'}`);
   });
   const rain = tm.rabiRain.series.filter((x) => NOW.includes(x.season) && x.value !== null).map((x) => x.value);
   const lead = T(

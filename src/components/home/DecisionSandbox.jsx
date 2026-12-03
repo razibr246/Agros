@@ -261,10 +261,10 @@ export default function DecisionSandbox() {
                 );
                 const cd =
                   left > 0
-                    ? T(`আর ${num(left, 'bn')} দিন`, `${left} days to go`)
+                    ? T(`আর ${num(left, 'bn')} দিন`, `${left} ${left === 1 ? 'day' : 'days'} to go`)
                     : left === 0
                     ? T('আজই', 'today')
-                    : T(`${num(-left, 'bn')} দিন আগে পেরিয়েছে`, `${-left} days ago`);
+                    : T(`${num(-left, 'bn')} দিন আগে পেরিয়েছে`, `${-left} ${-left === 1 ? 'day' : 'days'} ago`);
                 return (
                   <>
                     {when} ·{' '}
