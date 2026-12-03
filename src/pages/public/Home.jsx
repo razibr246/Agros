@@ -10,12 +10,12 @@ import AgroAtmosphereCanvas from '../../components/home/AgroAtmosphereCanvas';
 import RiverWater, { hasWater } from '../../components/home/RiverWater';
 import RecommendationScene from '../../components/home/RecommendationScene';
 import DataLayersScene from '../../components/home/DataLayersScene';
+import FieldFirstStep from '../../components/home/FieldFirstStep';
 import OfficerLoopScene, { PHASES } from '../../components/home/OfficerLoopScene';
 import { startRiver, stopRiver, closeRiver, setRiverLevel, riverSoundSupported } from '../../components/home/riverSound';
 import LiveStrip from '../../components/home/LiveStrip';
 const LiveWeather = lazy(() => import('../../components/charts/LiveWeather'));
 const DecisionSandbox = lazy(() => import('../../components/home/DecisionSandbox'));
-const FieldPinDemo = lazy(() => import('../../components/home/FieldPinDemo'));
 const FieldReview = lazy(() => import('../../components/home/FieldReview'));
 const RainCheck = lazy(() => import('../../components/charts/RainCheck'));
 const ClimateShift = lazy(() => import('../../components/charts/ClimateShift'));
@@ -157,36 +157,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Your field: the aerial photo, with a pin dropping onto one plot to show what to do, beside three short steps. */}
-      <section id="land" className="scroll-mt-20 py-16 sm:py-20">
-        <div className="page-shell">
-          <div data-reveal className="relative overflow-hidden rounded-[26px] bg-primary-950 shadow-[0_30px_60px_-30px_rgba(13,38,20,.55)]">
-            <div className="relative aspect-[16/11] sm:aspect-[16/8] lg:aspect-auto lg:h-[max(600px,50vw)] lg:max-h-[680px]">
-              <Photo name="landParcels" fill focus="50% 50%" sizes="(min-width: 1200px) 1200px, 100vw" />
-              <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(13,38,20,0)_55%,rgba(13,38,20,.7)_100%)] lg:bg-[linear-gradient(270deg,rgba(13,38,20,0)_45%,rgba(13,38,20,.78)_100%)]" />
-              <Suspense fallback={null}><FieldPinDemo /></Suspense>
-            </div>
-            <div className="relative bg-primary-950 p-6 text-white sm:p-8 lg:absolute lg:inset-y-6 lg:left-6 lg:flex lg:w-[35%] lg:flex-col lg:justify-center lg:rounded-[24px] lg:border lg:border-white/15 lg:bg-primary-950/55 lg:p-7 lg:shadow-[inset_0_1px_0_rgba(255,255,255,.22),0_20px_50px_-20px_rgba(0,0,0,.6)] lg:backdrop-blur-xl xl:p-8">
-              <p className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/12 px-3 py-1 text-[12.5px] font-semibold text-amber-200 ring-1 ring-white/15"><MapPinned size={14} />{T('প্রথম ধাপ', 'First step')}</p>
-              <h2 className="mt-3 text-[28px] font-bold leading-tight sm:text-[34px]">{T('আগে নিজের জমিটা দেখিয়ে দিন', 'Start by showing us your field')}</h2>
-              <p className="mt-2 text-[15.5px] leading-7 text-white/80">{T('উপগ্রহের ছবিতে জমিতে একটা পিন — বাকি হিসাব সেখান থেকেই।', 'One pin on the satellite map — the rest is worked out from there.')}</p>
-              <ol className="mt-5 space-y-3.5">
-                {[
-                  [MapPinned, T('জমিতে পিন বসান', 'Drop a pin on your field'), T('পিন টেনে সরান বা মানচিত্রে চাপ দিন; গ্রামের নাম বা ফোনের লোকেশন দিয়েও খোঁজা যায়।', 'Drag it or tap the map; or search a village, or use your phone’s location.')],
-                  [Ruler, T('জমির মাপ দিন', 'Enter the size'), T('শতক বা বিঘায়, যেটা আপনি জানেন।', 'In decimal or bigha, whichever you know.')],
-                  [Layers, T('বাকিটা অ্যাপ বের করে', 'The app works out the rest'), <>{T('কোন ইউনিয়ন, সেখানকার মাটি আর ২৫ বছরের নাসার আবহাওয়া।', 'Your union, its soil and 25 years of NASA weather.')} <Tags list={['MODEL']} /></>],
-                ].map(([Icon, head, body], i) => (
-                  <li key={i} className="flex gap-3">
-                    <span className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/12 text-amber-200 ring-1 ring-white/20"><Icon size={17} /><span className="absolute -right-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-amber-400 text-[10px] font-bold text-primary-950">{num(i + 1, lang)}</span></span>
-                    <div className="min-w-0"><p className="text-[15.5px] font-semibold leading-6">{head}</p><p className="text-[14px] leading-6 text-white/70">{body}</p></div>
-                  </li>
-                ))}
-              </ol>
-              <div className="mt-6"><Button to="/farmer/farm" variant="light" className="px-5 py-3"><MapPinned size={18} />{T('মানচিত্রে জমি বাছাই করুন', 'Mark my field on the map')}</Button></div>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* Your field: the aerial photo with the example field acted out beside the three steps it shows. */}
+      <FieldFirstStep />
 
       {/* Recommendation: the seedlings photo beside the three possible answers. */}
       <section className="py-16 sm:py-20">
