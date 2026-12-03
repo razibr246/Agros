@@ -11,16 +11,16 @@ import { polygonFrom, fromTrack, polygonsOf, latLngs } from '../../engine/landge
 const ringOf = (g) => (polygonsOf(g)[0]?.[0] ? latLngs(polygonsOf(g)[0][0]) : []);
 
 function Tap({ on }) { useMapEvents({ click: (e) => on([e.latlng.lat, e.latlng.lng]) }); return null; }
-function Fit({ rings, k }) {
+function Fit({ rings, k, maxZoom = 19 }) {
   const map = useMap();
-  useEffect(() => { const pts = rings.flat(); if (pts.length) map.fitBounds(pts, { padding: [30, 30], maxZoom: 19 }); }, [k]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { const pts = rings.flat(); if (pts.length) map.fitBounds(pts, { padding: [40, 40], maxZoom }); }, [k]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
 }
 
 const TONE = { submitted: '#0ea5e9', pending_review: '#f59e0b', info_required: '#f59e0b', field_inspection: '#8b5cf6', confirmed: '#16a34a', referred: '#8b5cf6', rejected: '#dc2626', withdrawn: '#64748b' };
 
 /** Read-only map of applications; `selected` is highlighted; `onPick(id)` when a field is tapped. */
-export function ApplicationsMap({ apps, selected, onPick, center, height = 380 }) {
+export function ApplicationsMap({ apps, selected, clashes = [], onPick, center, height = 380 }) {
   const { T } = useStore();
   const shown = apps.filter((a) => a.boundary);
   const sel = shown.find((a) => a.id === selected);
@@ -28,11 +28,11 @@ export function ApplicationsMap({ apps, selected, onPick, center, height = 380 }
     <MapFrame center={center} zoom={13} height={height} basemap="satellite" label={T('আবেদনের জমির মানচিত্র', 'Map of applied fields')} locateZoom={17}>
       {shown.map((a) => (
         <Polygon key={a.id} positions={ringOf(a.boundary)} eventHandlers={{ click: () => onPick?.(a.id) }}
-          pathOptions={{ color: a.id === selected ? '#facc15' : TONE[a.status] ?? '#fff', weight: a.id === selected ? 4 : 2, fillOpacity: a.id === selected ? 0.35 : 0.18 }}>
+          pathOptions={{ color: a.id === selected ? '#facc15' : clashes.includes(a.id) ? '#ef4444' : TONE[a.status] ?? '#fff', weight: a.id === selected || clashes.includes(a.id) ? 4 : 2, dashArray: clashes.includes(a.id) ? '6 5' : undefined, fillOpacity: a.id === selected ? 0.35 : 0.18 }}>
           <Tooltip>{a.id}</Tooltip>
         </Polygon>
       ))}
-      <Fit rings={sel ? [ringOf(sel.boundary)] : shown.map((a) => ringOf(a.boundary))} k={sel?.id ?? shown.length} />
+      <Fit rings={sel ? [sel, ...shown.filter((a) => clashes.includes(a.id))].map((a) => ringOf(a.boundary)) : shown.map((a) => ringOf(a.boundary))} k={`${sel?.id ?? shown.length}-${clashes.join()}`} maxZoom={17} />
     </MapFrame>
   );
 }

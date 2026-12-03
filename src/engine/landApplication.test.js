@@ -95,3 +95,19 @@ test('point in ring and office stats', () => {
   assert.ok(!insideLatLonRing(2, 0.5, [[0, 0], [0, 1], [1, 1], [1, 0]]));
   assert.equal(officeStats([{ status: 'submitted' }, { status: 'confirmed' }]).open, 1);
 });
+
+test('officer helpers: waiting days, overdue, a suggested next step and a referral note', async () => {
+  const { ageDays, overdue, suggestNext, referralNote, WAIT_TARGET_DAYS } = await import('./landApplication.js');
+  const app = buildApplication(farmer, validateApplication(form).value, { id: 'A', at: '2026-12-01T00:00:00Z' });
+  const now = Date.parse('2026-12-11T00:00:00Z');
+  assert.equal(ageDays(app, now), 10); assert.equal(overdue(app, now), 10 > WAIT_TARGET_DAYS);
+  assert.equal(suggestNext(app, verifyApplication(app, ctx())).action, 'start_review');
+  const b = buildApplication({ id: 'acc2', name: 'B', role: 'farmer' }, validateApplication({ ...form, boundary: sq(24.41625, 88.49105) }).value, { id: 'B', at: 't' });
+  const vb = verifyApplication(b, ctx([app]));
+  assert.equal(suggestNext(b, vb).action, 'refer', 'a clash is never suggested for confirming');
+  const far = buildApplication(farmer, validateApplication({ ...form, boundary: sq(23.81, 90.41) }).value, { id: 'F', at: 't' });
+  assert.equal(suggestNext(far, verifyApplication(far, ctx())).action, 'request_info');
+  const note = referralNote(b, vb, { office: 'Godagari' });
+  assert.match(note, /does not decide ownership/); assert.match(note, /V6_OVERLAP/);
+  assert.equal(suggestNext({ ...app, status: 'confirmed' }, verifyApplication(app, ctx())), null);
+});

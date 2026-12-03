@@ -322,3 +322,50 @@ export function officeStats(apps) {
   const by = (st) => apps.filter((a) => a.status === st).length;
   return { total: apps.length, open: apps.filter((a) => OPEN.has(a.status)).length, submitted: by('submitted'), info: by('info_required'), inspection: by('field_inspection'), confirmed: by('confirmed'), referred: by('referred'), rejected: by('rejected') };
 }
+
+// ---------------------------------------------------------------- helping the officer decide
+
+export const WAIT_TARGET_DAYS = 7; // office target for a first look (an assumption, shown as such on the page)
+const DAYMS = 864e5;
+/** Days since the application was submitted (whole days). */
+export const ageDays = (app, now = Date.now()) => Math.max(0, Math.floor((now - Date.parse(app.createdAt)) / DAYMS));
+/** Open and past the office target. */
+export const overdue = (app, now = Date.now()) => OPEN.has(app.status) && ageDays(app, now) > WAIT_TARGET_DAYS;
+
+/**
+ * A suggested next step from the verifier's results, with the reason. Only a suggestion: the page says the officer
+ * decides. Never suggests confirming a field that clashes with another application or is outside the upazila.
+ */
+export function suggestNext(app, v) {
+  if (!OPEN.has(app.status)) return null;
+  const st = Object.fromEntries(v.checks.map((c) => [c.id, c.status]));
+  const s = (action, bn, en) => ({ action, why: { bn, en } });
+  if (st.V6_OVERLAP === 'fail' || st.V7_DUPLICATE_CLAIM === 'fail')
+    return s('refer', 'অন্য আবেদনের সাথে একই জমি বা দাগ: এটি মালিকানার প্রশ্ন হতে পারে, ভূমি অফিস দেখবে।', 'Same land or dag as another application: this may be an ownership question for the land office.');
+  if (st.V1_GEOMETRY === 'fail' || st.V3_IN_UPAZILA === 'fail')
+    return s('request_info', 'সীমানা ঠিক নয় বা উপজেলার বাইরে: কৃষককে আবার আঁকতে বলুন।', 'The boundary is invalid or outside the upazila: ask the farmer to draw it again.');
+  if (st.V2_AREA === 'fail' || st.V8_ID_FORMAT === 'fail')
+    return s('request_info', 'লেখা আয়তন আর আঁকা জমি মেলেনি, বা নম্বরের ধাঁচ ভুল: কৃষকের কাছে জানতে চান।', 'The declared area and the drawn field disagree, or a number is malformed: ask the farmer.');
+  if (st.V3_IN_UPAZILA === 'warn' || st.V2_AREA === 'warn' || st.V4_NEAR_UNION === 'fail')
+    return s('schedule_inspection', 'কিছু অমিল আছে যা মাঠে গিয়েই দেখা ভালো।', 'Some mismatches are best checked on the ground.');
+  if (app.status === 'submitted') return s('start_review', 'যা মেলানো গেছে সব মিলেছে: পর্যালোচনা শুরু করুন।', 'Everything checked is consistent: start the review.');
+  return s('confirm', 'যা মেলানো গেছে সব মিলেছে; কাগজ দেখে চাষের তথ্য নিশ্চিত করা যায়।', 'Everything checked is consistent; after seeing the papers you can confirm the farming details.');
+}
+
+/** Plain-text note to send with a referral to the land office (AC Land): what was claimed, what the app found. */
+export function referralNote(app, v, { office = '', officer = '' } = {}) {
+  const lines = [
+    `Referral to the land office — ${app.id}`,
+    `From: ${office} upazila agriculture office${officer ? ` (${officer})` : ''}`,
+    `Applicant: ${app.applicantName ?? app.applicantId}${app.applicantPhone ? `, ${app.applicantPhone}` : ''}`,
+    `Claimed: mouza ${app.claim.mouza}, JL ${app.claim.jl}, ${app.claim.survey} survey, dag ${app.claim.dag}, khatian ${app.claim.khatian}${app.claim.sheet ? `, sheet ${app.claim.sheet}` : ''}`,
+    `Area: declared ${app.declaredDec} decimals; drawn boundary ${app.measuredDec?.toFixed(1) ?? '?'} decimals`,
+    '',
+    `Checks run by the app (rules, not a record search; ${Math.round(v.coverage * 100)}% of checks could run):`,
+    ...v.checks.map((c) => `- [${c.status}] ${c.id}: ${c.evidence.en}`),
+    '',
+    'The agriculture office does not decide ownership. Please check the record of rights.',
+    `Boundary (GeoJSON): ${JSON.stringify(app.boundary)}`,
+  ];
+  return lines.join('\n');
+}
