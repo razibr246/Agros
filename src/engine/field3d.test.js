@@ -105,3 +105,29 @@ test('monthlyRainNormal averages whole months over the record; rainIntensity sca
   assert.equal(rainIntensity(10), 0);
   assert.equal(rainIntensity(400), 1);
 });
+
+test('the sun: Dhaka at noon in June is nearly overhead, in December low in the south; days are long in June', async () => {
+  const { sunPosition, atBdHour, sunDay, directionName, shadowRatio } = await import('./field3d.js');
+  // Dhaka 23.81 N, 90.41 E. Solar noon there is about 12:00 BST (90° E is UTC+6 exactly), give or take the equation of time.
+  const june = sunPosition(23.81, 90.41, atBdHour(Date.UTC(2026, 5, 21), 11.97));
+  assert.ok(june.altitude > 88.5, `June noon altitude ${june.altitude}`);
+  const dec = sunPosition(23.81, 90.41, atBdHour(Date.UTC(2026, 11, 21), 11.9));
+  assert.ok(Math.abs(dec.altitude - 42.8) < 0.8, `December noon altitude ${dec.altitude}`);
+  assert.ok(Math.abs(dec.azimuth - 180) < 4, `December noon azimuth ${dec.azimuth}`);
+  assert.equal(directionName(dec.azimuth), 'south');
+  const morning = sunPosition(23.81, 90.41, atBdHour(Date.UTC(2026, 2, 20), 8));
+  assert.ok(morning.azimuth > 80 && morning.azimuth < 120, 'March morning sun is in the east');
+  const dj = sunDay(23.81, 90.41, Date.UTC(2026, 5, 21)), dd = sunDay(23.81, 90.41, Date.UTC(2026, 11, 21));
+  assert.ok(dj.set - dj.rise > 13.4 && dj.set - dj.rise < 13.9, `June day ${dj.set - dj.rise} h`);
+  assert.ok(dd.set - dd.rise > 10.4 && dd.set - dd.rise < 10.9, `December day ${dd.set - dd.rise} h`);
+  assert.ok(Math.abs(dj.rise - 5.2) < 0.25, `June sunrise ${dj.rise}`); // Dhaka: about 05:11
+  assert.equal(shadowRatio(-3), null);
+  assert.ok(Math.abs(shadowRatio(45) - 1) < 1e-9);
+});
+
+test('grain crops show their ears from heading on', async () => {
+  const { stageAt } = await import('./field3d.js');
+  const band = { start: 0, end: 100 * 864e5, crop: { id: 'boro' } };
+  assert.equal(stageAt([band], 20 * 864e5).head, 0);
+  assert.ok(stageAt([band], 80 * 864e5).head > 0.99);
+});

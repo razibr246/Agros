@@ -31,18 +31,50 @@ const shapeOf = (ring, hole) => {
   return s;
 };
 
+// One leaf as a thin ribbon that leans out and arches over (quadratic bend), unit height before scaling.
+function ribbon(h, w, arch, rot) {
+  const g = new THREE.PlaneGeometry(w, h, 1, 6);
+  g.translate(0, h / 2, 0);
+  const pos = g.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const y = pos.getY(i), k = y / h;
+    pos.setX(i, pos.getX(i) * (1 - 0.7 * k)); // narrows to the tip
+    pos.setZ(i, arch * k * k); // leans out more towards the tip
+    pos.setY(i, y - arch * 0.35 * k * k * k); // and droops a little
+  }
+  g.rotateY(rot);
+  g.computeVertexNormals();
+  return g;
+}
+// The ear: a panicle for rice (a spray of grains on a bending stalk), a spike for wheat. Unit height, tip up; the
+// scene bends it over as the grain fills.
+function earGeometry(look) {
+  const parts = [];
+  const stalk = new THREE.CylinderGeometry(0.008, 0.012, 0.32, 4); stalk.translate(0, 0.16, 0); parts.push(stalk);
+  const n = look === 'rice' ? 14 : 10;
+  for (let i = 0; i < n; i++) {
+    const k = i / n;
+    const g = new THREE.SphereGeometry(look === 'rice' ? 0.022 : 0.026, 4, 3); g.scale(0.7, 1.6, 0.7);
+    const side = look === 'rice' ? 0.05 * Math.sin(i * 2.4) * (1 - k) : 0.018 * (i % 2 ? 1 : -1);
+    g.translate(side, 0.3 + k * 0.26, look === 'rice' ? 0.05 * Math.cos(i * 2.4) * (1 - k) : 0);
+    parts.push(g);
+  }
+  const out = mergeGeometries(parts.map((p) => p.toNonIndexed()));
+  parts.forEach((p) => p.dispose());
+  return out;
+}
+
 // One plant at unit height, per look. Merged so each look is one draw call.
 function plantGeometry(look) {
   const parts = [];
-  const blade = (h, r, tilt, rot) => {
-    const g = new THREE.ConeGeometry(r, h, 4, 1);
-    g.translate(0, h / 2, 0); g.rotateZ(tilt); g.rotateY(rot);
-    return g;
-  };
   if (look === 'rice' || look === 'grain') {
-    const n = look === 'rice' ? 7 : 5;
-    for (let i = 0; i < n; i++) parts.push(blade(0.85 + 0.15 * ((i * 37) % 7) / 7, 0.06, 0.18 + 0.12 * (i % 3), (i / n) * Math.PI * 2));
-    if (look === 'grain') for (let i = 0; i < 3; i++) { const e = new THREE.CapsuleGeometry(0.03, 0.14, 2, 5); e.translate(0, 1.0, 0); e.rotateZ(0.12); e.rotateY(i * 2.1); parts.push(e); }
+    // A hill (clump) of narrow leaves that rise and arch outwards, like a rice or wheat tuft, not a cone of grass.
+    const n = look === 'rice' ? 11 : 8;
+    for (let i = 0; i < n; i++) {
+      const h = 0.78 + 0.22 * (((i * 37) % 7) / 7), arch = 0.18 + 0.22 * (((i * 13) % 5) / 5);
+      parts.push(ribbon(h, look === 'rice' ? 0.035 : 0.03, arch, (i / n) * Math.PI * 2 + 0.3 * (i % 2)));
+    }
+    const stem = new THREE.CylinderGeometry(0.012, 0.02, 0.55, 4); stem.translate(0, 0.27, 0); parts.push(stem);
   } else if (look === 'leafy') {
     const stem = new THREE.CylinderGeometry(0.02, 0.03, 0.6, 5); stem.translate(0, 0.3, 0); parts.push(stem);
     for (let i = 0; i < 5; i++) { const l = new THREE.IcosahedronGeometry(0.22, 0); l.scale(1, 0.35, 0.7); l.translate(0.18, 0.35 + 0.12 * i, 0); l.rotateY(i * 1.3); parts.push(l); }
@@ -60,7 +92,7 @@ function plantGeometry(look) {
 
 // A material whose plants bend in the wind (more at the top) and rise one by one as `uIntro` goes from 0 to 1.
 function swayingMaterial(shared, opts = {}) {
-  const m = new THREE.MeshStandardMaterial({ roughness: 0.75, metalness: 0, flatShading: true, ...opts });
+  const m = new THREE.MeshStandardMaterial({ roughness: 0.75, metalness: 0, flatShading: true, side: THREE.DoubleSide, ...opts });
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uTime = shared.uTime; sh.uniforms.uWind = shared.uWind; sh.uniforms.uIntro = shared.uIntro;
     sh.vertexShader = sh.vertexShader
@@ -97,6 +129,7 @@ export function createFieldScene(host, { field, soil = {}, reduced = false, bund
 
   const scene = new THREE.Scene();
   const span = Math.max(8, field.span);
+  scene.background = new THREE.Color(0xe9efe4);
   scene.fog = new THREE.Fog(0xe9efe4, span * 2.2, span * 5);
 
   const camera = new THREE.PerspectiveCamera(36, W() / H(), 0.1, span * 20);
@@ -111,7 +144,7 @@ export function createFieldScene(host, { field, soil = {}, reduced = false, bund
   controls.addEventListener('end', () => { idleAt = performance.now(); });
 
   // Light: soft sky, a warm sun casting shadows, a cool fill.
-  scene.add(new THREE.HemisphereLight(0xf3f8ff, 0x6b5a3a, 1.15));
+  const hemi = new THREE.HemisphereLight(0xf3f8ff, 0x6b5a3a, 1.15); scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xfff1d6, 2.2);
   sun.position.set(span * 0.7, span * 1.2, span * 0.5);
   sun.castShadow = true;
@@ -120,6 +153,10 @@ export function createFieldScene(host, { field, soil = {}, reduced = false, bund
   sun.shadow.bias = -0.0008;
   scene.add(sun);
   const fill = new THREE.DirectionalLight(0xcfe3ff, 0.45); fill.position.set(-span, span * 0.4, -span * 0.6); scene.add(fill);
+  // The sun's disc in the sky, placed where the real sun is (setSun); hidden at night.
+  const discG = new THREE.SphereGeometry(span * 0.06, 16, 12);
+  const discM = new THREE.MeshBasicMaterial({ color: 0xfff2c4, fog: false });
+  const disc = new THREE.Mesh(discG, discM); disc.visible = false; scene.add(disc);
 
   // The block. Depth is drawn larger than life (EXAG) so the layers read; labels give the real depths.
   const root = new THREE.Group(); scene.add(root);
@@ -177,14 +214,14 @@ export function createFieldScene(host, { field, soil = {}, reduced = false, bund
   // Plants.
   const shared = { uTime: { value: 0 }, uWind: { value: reduced ? 0 : 1 }, uIntro: { value: reduced ? 1 : 0 } };
   const plantMats = {};
-  let plants = null, flowers = null, look = null, positions = [], plantScale = 1;
+  let plants = null, flowers = null, ears = null, look = null, positions = [], plantScale = 1;
   const green = new THREE.Color(0x3f8f2f), young = new THREE.Color(0x7cc35a), gold = new THREE.Color(0xd8b04a), straw = new THREE.Color(0xc9b27a);
   const dummy = new THREE.Object3D(), col = new THREE.Color();
   let stage = { canopy: 0.8, ripe: 0, flower: 0, water: 0, prep: 0, stubble: 0, look: 'rice' };
 
   function clearPlants() {
-    for (const m of [plants, flowers]) if (m) { root.remove(m); m.geometry.dispose(); }
-    plants = flowers = null;
+    for (const m of [plants, flowers, ears]) if (m) { root.remove(m); m.geometry.dispose(); }
+    plants = flowers = ears = null;
   }
   /** Lay out plants at `pos` ([x, y] metres) drawn as `lk`, `scale` times life size (thinned drawings use larger plants). */
   function setPlants(pos, lk, scale = 1) {
@@ -208,8 +245,20 @@ export function createFieldScene(host, { field, soil = {}, reduced = false, bund
       flowers = new THREE.InstancedMesh(fg, plantMats.bloom, pos.length);
       root.add(flowers);
     }
+    if (lk === 'rice' || lk === 'grain') {
+      // Three ears per hill; they come out at heading (stage.head) and bend over and turn gold as the grain fills.
+      const eg = earGeometry(lk);
+      const d3 = new Float32Array(pos.length * 3); for (let i = 0; i < pos.length; i++) d3[i * 3] = d3[i * 3 + 1] = d3[i * 3 + 2] = delays[i];
+      eg.setAttribute('aDelay', new THREE.InstancedBufferAttribute(d3, 1));
+      plantMats.ear ??= swayingMaterial(shared, {});
+      ears = new THREE.InstancedMesh(eg, plantMats.ear, pos.length * 3);
+      ears.castShadow = true;
+      ears.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(pos.length * 9), 3);
+      root.add(ears);
+    }
     applyStage();
   }
+  const earGreen = new THREE.Color(0x9bbf4a), earGold = new THREE.Color(0xe0b648);
   function applyStage() {
     const s = stage;
     // surface colour
@@ -224,6 +273,7 @@ export function createFieldScene(host, { field, soil = {}, reduced = false, bund
     const showPlants = Boolean(s.look) || stubbleOnly;
     plants.visible = showPlants;
     if (flowers) flowers.visible = s.flower > 0.02;
+    if (ears) ears.visible = showPlants && !stubbleOnly && (s.head ?? 0) > 0.02;
     if (!showPlants) return;
     const hReal = H_REAL[look] ?? 1;
     const h = (stubbleOnly ? 0.12 : s.canopy) * hReal * plantScale;
@@ -235,10 +285,23 @@ export function createFieldScene(host, { field, soil = {}, reduced = false, bund
       dummy.scale.set(w * (0.85 + 0.3 * j), h * (0.85 + 0.3 * ((j * 7) % 1)), w * (0.85 + 0.3 * j));
       dummy.updateMatrix();
       plants.setMatrixAt(i, dummy.matrix);
-      col.copy(young).lerp(green, Math.min(1, s.canopy * 1.3)).lerp(gold, s.ripe);
+      col.copy(young).lerp(green, Math.min(1, s.canopy * 1.3)).lerp(gold, (look === 'rice' || look === 'grain') ? 0.6 * s.ripe : s.ripe); // leaves stay greener than the ripe ears
       if (stubbleOnly) col.copy(straw);
       col.offsetHSL(0, 0, (j - 0.5) * 0.06);
       plants.setColorAt(i, col);
+      if (ears && ears.visible) {
+        const head = s.head ?? 0, droop = 0.25 + 1.1 * s.ripe; // radians: upright at heading, bowed when ripe
+        for (let k = 0; k < 3; k++) {
+          const a = j * 6.28 + k * 2.1;
+          dummy.position.set(x + Math.cos(a) * 0.04 * w, h * (0.72 + 0.08 * k) * (0.6 + 0.4 * head), -z + Math.sin(a) * 0.04 * w);
+          dummy.rotation.set(0, a, 0); dummy.rotateX(droop * (0.8 + 0.2 * k));
+          dummy.scale.setScalar(h * 0.55 * head + 1e-3);
+          dummy.updateMatrix();
+          ears.setMatrixAt(i * 3 + k, dummy.matrix);
+          col.copy(earGreen).lerp(earGold, s.ripe).offsetHSL(0, 0, (j - 0.5) * 0.05);
+          ears.setColorAt(i * 3 + k, col);
+        }
+      }
       if (flowers) {
         dummy.position.set(x, h * 1.0, -z);
         dummy.scale.setScalar(plantScale * (0.4 + 0.9 * s.flower));
@@ -249,6 +312,7 @@ export function createFieldScene(host, { field, soil = {}, reduced = false, bund
     plants.instanceMatrix.needsUpdate = true;
     if (plants.instanceColor) plants.instanceColor.needsUpdate = true;
     if (flowers) flowers.instanceMatrix.needsUpdate = true;
+    if (ears) { ears.instanceMatrix.needsUpdate = true; if (ears.instanceColor) ears.instanceColor.needsUpdate = true; }
   }
   function setStage(s) { stage = { ...stage, ...s }; applyStage(); }
 
@@ -285,14 +349,29 @@ export function createFieldScene(host, { field, soil = {}, reduced = false, bund
     rainG.attributes.position.needsUpdate = true;
   }
   // Season light: the sun lower and warmer in winter, higher and whiter in summer; greyer under monsoon cloud.
-  const baseSun = sun.position.clone();
-  function setSeason(month, rainK01 = 0) {
-    const summer = Math.cos(((month - 5.5) / 12) * Math.PI * 2) * 0.5 + 0.5; // 1 in June, 0 in December
-    sun.position.set(baseSun.x, baseSun.y * (0.7 + 0.5 * summer), baseSun.z);
-    sun.color.setHSL(0.1 - 0.03 * summer, 0.6 - 0.35 * rainK01, 0.86 + 0.06 * summer);
-    sun.intensity = 2.3 - 1.0 * rainK01;
-    scene.fog.color.setHSL(0.27, 0.12 - 0.06 * rainK01, 0.92 - 0.1 * rainK01);
-    rainK = rainK01;
+  // Season: only the month's usual rain now (cloud and falling rain); the light itself comes from setSun.
+  function setSeason(month, rainK01 = 0) { // eslint-disable-line no-unused-vars
+    rainK = rainK01; cloud = rainK01;
+  }
+
+  // The real sun (engine/field3d.js sunPosition): direction from altitude/azimuth (x east, -z north, y up), with the
+  // sky, light colour and strength following how high it is. Below the horizon: dusk, then a moonlit night.
+  const sky = { night: new THREE.Color(0x1d2b45), dusk: new THREE.Color(0xf0c49a), day: new THREE.Color(0xdde9f2) };
+  let cloud = 0;
+  function setSun({ altitude, azimuth }) {
+    const alt = Math.max(altitude, 2) * Math.PI / 180, az = azimuth * Math.PI / 180, r = span * 2;
+    sun.position.set(Math.sin(az) * Math.cos(alt) * r, Math.sin(alt) * r, -Math.cos(az) * Math.cos(alt) * r);
+    disc.position.copy(sun.position).multiplyScalar(2.2); disc.visible = altitude > -1;
+    sc.far = span * 6; sc.updateProjectionMatrix();
+    const day = THREE.MathUtils.smoothstep(altitude, -6, 20), low = 1 - THREE.MathUtils.smoothstep(altitude, 0, 25);
+    sun.intensity = (2.4 - 1.0 * cloud) * THREE.MathUtils.smoothstep(altitude, -2, 12);
+    sun.color.setHSL(0.09 - 0.04 * low, 0.75 * low + 0.25, 0.8 + 0.12 * (1 - low));
+    hemi.intensity = 0.25 + 0.95 * day;
+    const bg = sky.night.clone().lerp(sky.dusk, THREE.MathUtils.smoothstep(altitude, -8, 0)).lerp(sky.day, THREE.MathUtils.smoothstep(altitude, 3, 22));
+    bg.lerp(new THREE.Color(0xb9c2c9), 0.5 * cloud * day);
+    scene.background.copy(bg); scene.fog.color.copy(bg);
+    discM.color.setHSL(0.12 - 0.06 * low, 1, 0.82 - 0.12 * low);
+    renderer.toneMappingExposure = 0.75 + 0.3 * day;
   }
 
   // Camera views.
@@ -300,12 +379,21 @@ export function createFieldScene(host, { field, soil = {}, reduced = false, bund
   const views = {
     '3d': () => new THREE.Vector3(span * 0.95, span * 0.78, span * 1.05),
     top: () => new THREE.Vector3(0.001, span * 1.9, 0.001),
+    // Standing on the bund at the south-east corner, eyes 1.6 m up (times the plant drawing scale, so the crop is
+    // the right height against you), looking across the field.
+    eye: () => { const c = field.ring.reduce((a, p) => (p[0] - p[1] > a[0] - a[1] ? p : a)); const d = norm(c); return new THREE.Vector3(c[0] + d[0] * 0.6, 1.6 * Math.max(1, plantScale), -(c[1] + d[1] * 0.6)); },
   };
   let view = '3d';
   let fly = null; // { from, to, t0, ms }
   function flyTo(pos, ms = 900) { fly = { from: camera.position.clone(), to: pos, t0: performance.now(), ms: reduced ? 1 : ms }; }
-  function setView(v) { view = v; controls.autoRotate = false; idleAt = v === '3d' ? performance.now() : Infinity; flyTo(views[v]()); }
-  function zoom(dir) { const d = camera.position.clone().sub(target); flyTo(target.clone().add(d.multiplyScalar(dir > 0 ? 0.8 : 1.25)), 400); }
+  function setView(v) {
+    view = v; controls.autoRotate = false; idleAt = v === '3d' ? performance.now() : Infinity;
+    const eye = v === 'eye';
+    controls.minDistance = eye ? 0.3 : span * 0.5;
+    controls.maxPolarAngle = eye ? Math.PI * 0.58 : Math.PI * 0.47;
+    fly = { from: camera.position.clone(), to: views[v](), t0: performance.now(), ms: reduced ? 1 : 1100, target: eye ? new THREE.Vector3(0, 0.9 * Math.max(1, plantScale), 0) : target.clone(), fromT: controls.target.clone() };
+  }
+  function zoom(dir) { const c = controls.target.clone(), d = camera.position.clone().sub(c); flyTo(c.add(d.multiplyScalar(dir > 0 ? 0.8 : 1.25)), 400); }
   function reset() { setView(view); }
   controls.target.copy(target);
   // Opening move: from far and low, swinging up into place.
@@ -346,6 +434,7 @@ export function createFieldScene(host, { field, soil = {}, reduced = false, bund
       if (fly) {
         const k = Math.min(1, (now - fly.t0) / fly.ms), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
         camera.position.lerpVectors(fly.from, fly.to, e);
+        if (fly.target) controls.target.lerpVectors(fly.fromT, fly.target, e);
         if (k >= 1) fly = null;
       }
       if (!reduced && view === '3d' && !controls.autoRotate && now - idleAt > 7000) controls.autoRotate = true;
@@ -363,7 +452,7 @@ export function createFieldScene(host, { field, soil = {}, reduced = false, bund
     setAnchors(list) { anchors = list.map((a) => ({ ...a, p: anchorOf(a) })); },
     onFrame(cb) { frameCb = cb; },
     exag: EXAG,
-    setSeason,
+    setSeason, setSun,
     destroy() {
       running = false;
       renderer.setAnimationLoop(null);
@@ -371,6 +460,7 @@ export function createFieldScene(host, { field, soil = {}, reduced = false, bund
       clearPlants();
       Object.values(plantMats).forEach((m) => m.dispose());
       disposables.forEach((d) => d.dispose());
+      discG.dispose(); discM.dispose();
       renderer.dispose();
       renderer.domElement.remove();
     },

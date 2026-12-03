@@ -6,12 +6,12 @@
 // components/field3d/fieldScene.js. Depth is drawn larger than life and says so; plants are thinned for drawing and say so.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Box, Map as MapIcon, Plus, Minus, RotateCcw, Play, Pause, Sparkles, Sprout, CalendarRange, Ruler, Layers } from 'lucide-react';
+import { Box, Map as MapIcon, Plus, Minus, RotateCcw, Play, Pause, Sparkles, Sprout, CalendarRange, Ruler, Layers, Eye, Sun, Moon, Sunrise, Sunset } from 'lucide-react';
 import { useStore } from '../../store';
 import { Card, Note, PageHeader, Tags } from '../../components/ui';
 import CitedPassages from '../../components/farmer/CitedPassages';
 import { boundaryOf } from '../../engine/landgeom';
-import { stageName, monthlyRainNormal, rainIntensity, fieldInMetres, plantingLayout, yearBands, yearWindow, stageAt, plantLook, kindOfCrop, dayOfBand, bandDays, PLANT_KINDS, DEFAULT_BUND_M } from '../../engine/field3d';
+import { stageName, monthlyRainNormal, rainIntensity, fieldInMetres, plantingLayout, yearBands, yearWindow, stageAt, plantLook, kindOfCrop, dayOfBand, bandDays, PLANT_KINDS, DEFAULT_BUND_M, sunPosition, atBdHour, sunDay, directionName, shadowRatio } from '../../engine/field3d';
 import { HARVEST_AFTER } from '../../engine/outlook';
 import '../../components/field3d/field3d.css';
 import { MONTHS_EN, MONTHS_BN, num, bnDigits, fmtDate, DAY } from '../../engine/dates';
@@ -33,7 +33,7 @@ function useReduced() {
 }
 
 // The viewer: the canvas host, the HTML labels drawn over it and the view buttons.
-function Viewer({ field, soil, sceneRef, anchors, renderLabel, children }) {
+function Viewer({ field, soil, sceneRef, anchors, renderLabel, legend, children }) {
   const { T } = useStore();
   const host = useRef(null);
   const labelEls = useRef({});
@@ -86,7 +86,7 @@ function Viewer({ field, soil, sceneRef, anchors, renderLabel, children }) {
         ))}
       </div>
       <div className="absolute left-3 top-3 flex gap-1 rounded-2xl bg-white/85 p-1 shadow-sm ring-1 ring-black/5 backdrop-blur">
-        {[['3d', Box, '৩ডি', '3D'], ['top', MapIcon, 'উপর থেকে', 'Top']].map(([v, Icon, bn, en]) => (
+        {[['3d', Box, '৩ডি', '3D'], ['top', MapIcon, 'উপর থেকে', 'Top'], ['eye', Eye, 'আলে দাঁড়িয়ে', 'From the bund']].map(([v, Icon, bn, en]) => (
           <button key={v} type="button" onClick={() => go(v)} aria-pressed={view === v}
             className={`inline-flex min-h-9 items-center gap-1.5 rounded-xl px-3 text-[13.5px] font-bold transition ${view === v ? 'bg-primary-800 text-white' : 'text-ink hover:bg-primary-50'}`}><Icon size={15} aria-hidden />{T(bn, en)}</button>
         ))}
@@ -97,6 +97,7 @@ function Viewer({ field, soil, sceneRef, anchors, renderLabel, children }) {
         <button type="button" className={btn} onClick={() => sceneRef.current?.reset()} aria-label={T('আগের জায়গায়', 'Reset view')}><RotateCcw size={16} /></button>
         <button type="button" className={btn} onClick={() => sceneRef.current?.replay()} aria-label={T('গাছ আবার গজাক', 'Grow again')}><Sparkles size={16} /></button>
       </div>
+      {view !== 'top' && legend}
       {children}
     </div>
   );
@@ -183,13 +184,31 @@ export default function Field3D({ embed = false, initialMode = 'year' }) {
     sc.setSeason?.(month, mode === 'plan' ? 0 : rainIntensity(rainNormal?.[month]?.mm));
   }, [mode, stage, drawLook, kind, ready, t, rainNormal]);
 
+  // ---- the sun: where it really is over this field on the day shown, at the hour chosen ----
+  const lat = activeParcel?.lat ?? farmer?.lat ?? 23.8, lon = activeParcel?.lon ?? farmer?.lon ?? 90.4;
+  const dayMs = mode === 'plan' ? Date.now() : t;
+  const [hour, setHour] = useState(() => { const h = new Date(Date.now() + 6 * 3600000).getUTCHours(); return h >= 7 && h <= 16 ? h : 10; });
+  const sunAt = useMemo(() => sunPosition(lat, lon, atBdHour(dayMs, hour)), [lat, lon, dayMs, hour]);
+  const daylight = useMemo(() => sunDay(lat, lon, dayMs), [lat, lon, Math.floor(dayMs / DAY)]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [dayPlay, setDayPlay] = useState(false);
+  useEffect(() => {
+    if (!dayPlay) return undefined;
+    let raf, last = performance.now();
+    const step = (now) => {
+      const dt = (now - last) / 1000; last = now;
+      setHour((h) => { const n = h + dt * 1.2; if (n >= (daylight.set ?? 18) + 0.6) { setDayPlay(false); return (daylight.set ?? 18) + 0.6; } return n; });
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [dayPlay, daylight]);
+  useEffect(() => { sceneRef.current?.setSun?.(sunAt); }, [sunAt, ready]);
+
   // Labels: the longest edges, the soil layers at the corner nearest the viewer, and spacing on a plant.
   const anchors = useMemo(() => {
     if (!field) return [];
     const out = [...field.edges].map((e, i) => ({ ...e, i })).sort((a, b) => b.len - a.len).slice(0, 3)
       .map((e) => ({ id: `edge${e.i}`, kind: 'edge', x: (e.a[0] + e.b[0]) / 2, z: (e.a[1] + e.b[1]) / 2, y: 0.5, len: e.len }));
-    const corner = field.ring.reduce((a, p) => (p[0] - p[1] > a[0] - a[1] ? p : a));
-    out.push({ id: 'layers', kind: 'layer', layer: 'root', x: corner[0], z: corner[1] });
     if (mode === 'plan' && planLayout?.positions.length) {
       const mid = planLayout.positions[Math.floor(planLayout.positions.length / 2)];
       out.push({ id: 'spacing', kind: 'spacing', x: mid[0], z: mid[1], y: 1.6 * plantScaleOf(planLayout) });
@@ -198,17 +217,17 @@ export default function Field3D({ embed = false, initialMode = 'year' }) {
   }, [field, mode, planLayout]);
   const renderLabel = (a) => {
     if (a.kind === 'edge') return <Chip tone="light">{num(a.len, lang, { dp: 1 })} {T('মি', 'm')}</Chip>;
-    if (a.kind === 'spacing') return <Chip>↔ {num(rowCm, lang)} {T('সেমি', 'cm')} · ↕ {num(plantCm, lang)} {T('সেমি', 'cm')}</Chip>;
+    return <Chip>↔ {num(rowCm, lang)} {T('সেমি', 'cm')} · ↕ {num(plantCm, lang)} {T('সেমি', 'cm')}</Chip>;
+  };
+  // The soil layers' key sits in a corner of the viewer, so it never covers the field.
+  const legend = (() => {
     const rows = [['top', T('উপরের মাটি', 'Topsoil'), '0–15', '#6b4428'], ['root', T('শিকড়ের স্তর', 'Root zone'), '15–60', '#8a5f3a'], ['deep', T('গভীর মাটি', 'Deep soil'), '60–120', '#3f5e8c']];
     return (
-      <span className="flex items-center gap-1.5">
-        <span className="h-px w-6 bg-ink/50" />
-        <span className="flex flex-col gap-1 rounded-2xl bg-white/90 p-1.5 shadow-sm ring-1 ring-black/5 backdrop-blur">
-          {rows.map(([k, name, cm, c]) => <span key={k} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-[12px] font-bold text-white" style={{ background: c }}>{name} · {T(bnDigits(cm), cm)} {T('সেমি', 'cm')}</span>)}
-        </span>
-      </span>
+      <div className="pointer-events-none absolute bottom-11 right-3 hidden flex-col gap-1 rounded-2xl bg-white/85 p-1.5 shadow-sm ring-1 ring-black/5 backdrop-blur sm:flex">
+        {rows.map(([k, name, cm, c]) => <span key={k} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-[11.5px] font-bold text-white" style={{ background: c }}>{name} · {T(bnDigits(cm), cm)} {T('সেমি', 'cm')}</span>)}
+      </div>
     );
-  };
+  })();
 
   if (!field) {
     if (embed) return null;
@@ -254,9 +273,9 @@ export default function Field3D({ embed = false, initialMode = 'year' }) {
 
       <div className={embed ? 'grid gap-4' : 'grid gap-5 xl:grid-cols-[1.6fr_1fr]'}>
         <div className="space-y-3">
-          <Viewer field={field} soil={soil} sceneRef={sceneRef} anchors={anchors} renderLabel={renderLabel}>
+          <Viewer field={field} soil={soil} sceneRef={sceneRef} anchors={anchors} renderLabel={renderLabel} legend={legend}>
             {mode === 'year' && stage && (
-              <div className="pointer-events-none absolute left-1/2 top-3 hidden -translate-x-1/2 sm:block">
+              <div className="pointer-events-none absolute left-1/2 top-[60px] hidden -translate-x-1/2 sm:block">
                 <div key={`${stage.band?.key ?? 'none'}-${stName.id}`} className="f3d-chip flex items-center gap-2 rounded-2xl bg-primary-950/85 px-3.5 py-2 text-white shadow-lg backdrop-blur">
                   <span className="h-2.5 w-2.5 rounded-full" style={{ background: stage.band ? BAND_COLOR[stage.band.key] : '#a08a63' }} />
                   <span className="text-[13.5px] font-bold">{stage.band ? L(stage.band.crop.name) : T('জমি', 'Land')}</span>
@@ -271,6 +290,9 @@ export default function Field3D({ embed = false, initialMode = 'year' }) {
               {drawLayout && drawLayout.stride > 1 && <span className="rounded-full bg-white/90 px-2 py-0.5 font-semibold text-muted ring-1 ring-line">{T(`প্রতি ${bnDigits(drawLayout.stride)}টি সারি ও গাছের একটি আঁকা`, `One in ${drawLayout.stride} rows and plants drawn`)}</span>}
             </div>
           </Viewer>
+
+          <SunCard hour={hour} setHour={(h) => { setDayPlay(false); setHour(h); }} sunAt={sunAt} daylight={daylight} dayMs={dayMs} playing={dayPlay}
+            onPlay={() => { if (!dayPlay && hour >= (daylight.set ?? 18)) setHour(Math.max(4, (daylight.rise ?? 6) - 0.5)); setDayPlay((p) => !p); }} />
 
           {mode === 'year' && win && (
             <Card className="p-4">
@@ -377,5 +399,43 @@ export default function Field3D({ embed = false, initialMode = 'year' }) {
         </div>
       </div>
     </div>
+  );
+}
+
+const hhmm = (h, lang) => { const m = Math.round(h * 60); const t = `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; return lang === 'bn' ? bnDigits(t) : t; };
+
+// The sun over this field: a clock-hour slider for the day shown, with where the sun is, how long shadows are, and
+// sunrise and sunset. All computed (NOAA solar position), so it is tagged RULE; cloud is the month's usual rain only.
+function SunCard({ hour, setHour, sunAt, daylight, dayMs, playing, onPlay }) {
+  const { T, s } = useStore();
+  const lang = s.lang;
+  const up = sunAt.altitude > -0.833;
+  const ratio = shadowRatio(sunAt.altitude);
+  return (
+    <Card className="p-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="button" onClick={onPlay} className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-amber-500 text-white shadow-sm transition hover:bg-amber-600" aria-label={playing ? T('থামান', 'Pause') : T('দিনটা চালান', 'Play the day')}>{playing ? <Pause size={18} /> : <Play size={18} />}</button>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2 text-[14.5px] font-bold">
+            {up ? <Sun size={17} className="text-amber-500" aria-hidden /> : <Moon size={17} className="text-indigo-500" aria-hidden />}
+            <span className="tabular">{hhmm(hour, lang)}</span>
+            <span className="font-semibold text-muted">· {fmtDate(dayMs, lang)}</span>
+            <Tags list={['RULE']} />
+          </div>
+          <input type="range" min={4} max={20} step={0.25} value={hour} onChange={(e) => setHour(+e.target.value)} className="mt-1.5 w-full accent-amber-500" aria-label={T('দিনের সময়', 'Time of day')} />
+          <div className="flex justify-between text-[12px] text-muted">
+            <span className="inline-flex items-center gap-1"><Sunrise size={13} aria-hidden />{daylight.rise != null ? hhmm(daylight.rise, lang) : '—'}</span>
+            <span className="inline-flex items-center gap-1"><Sunset size={13} aria-hidden />{daylight.set != null ? hhmm(daylight.set, lang) : '—'}</span>
+          </div>
+        </div>
+      </div>
+      <p className="mt-2 text-[13.5px] leading-6">
+        {up
+          ? T(`সূর্য ${bnDigits(Math.round(sunAt.altitude))}° উঁচুতে, ${directionName(sunAt.azimuth, 'bn')} দিকে।${ratio ? ` গাছের ছায়া গাছের ${num(ratio, 'bn', { dp: 1 })} গুণ লম্বা।` : ''} দিন ${num((daylight.set - daylight.rise), 'bn', { dp: 1 })} ঘণ্টার।`,
+            `Sun ${Math.round(sunAt.altitude)}° up, in the ${directionName(sunAt.azimuth, 'en')}.${ratio ? ` A plant’s shadow is ${num(ratio, 'en', { dp: 1 })}× its height.` : ''} Daylight ${num((daylight.set - daylight.rise), 'en', { dp: 1 })} h.`)
+          : T('সূর্য দিগন্তের নিচে।', 'The sun is below the horizon.')}
+      </p>
+      <p className="mt-1 text-[12px] text-muted">{T('এই জমির অক্ষাংশ-দ্রাঘিমা আর দিন থেকে হিসাব করা সূর্যের আসল অবস্থান (NOAA সূত্র); ছায়াও সেই দিকে পড়ে। মেঘ শুধু মাসের সাধারণ বৃষ্টি থেকে, পূর্বাভাস নয়।', 'The sun’s real position for this field’s latitude, longitude and day (NOAA formulas); shadows fall the same way. Cloud follows only the month’s usual rain, not a forecast.')}</p>
+    </Card>
   );
 }

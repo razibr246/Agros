@@ -164,7 +164,7 @@ export function stageAt(bands, t) {
     const nextBand = bands.find((b) => b.start > t);
     const last = [...bands].reverse().find((b) => b.end < t);
     return {
-      band: null, progress: 0, canopy: 0, ripe: 0, flower: 0, water: 0,
+      band: null, progress: 0, canopy: 0, ripe: 0, flower: 0, head: 0, water: 0,
       prep: nextBand ? smooth(nextBand.start - 14 * DAY, nextBand.start, t) : 0,
       stubble: last && t - last.end < STUBBLE_DAYS * DAY ? 1 - smooth(STUBBLE_DAYS * 0.6 * DAY, STUBBLE_DAYS * DAY, t - last.end) : 0,
       look: null, nextBand,
@@ -176,7 +176,9 @@ export function stageAt(bands, t) {
   const ripe = look === 'rice' || look === 'grain' ? smooth(0.68, 0.95, p) : look === 'leafy' ? 0.4 * smooth(0.8, 1, p) : smooth(0.8, 1, p);
   const flower = look === 'flower' ? smooth(0.3, 0.45, p) * (1 - smooth(0.7, 0.85, p)) : 0;
   const water = look === 'rice' ? 1 - smooth(0.7, 0.85, p) : 0; // rice stands in water until it is drained before harvest
-  return { band, progress: p, canopy, ripe, flower, water, prep: 0, stubble: 0, look, nextBand: null };
+  // Grain crops: the ears (panicles) come out at heading and bend over as the grain fills (drawing aid, as stageName).
+  const head = look === 'rice' || look === 'grain' ? smooth(0.45, 0.62, p) : 0;
+  return { band, progress: p, canopy, ripe, flower, head, water, prep: 0, stubble: 0, look, nextBand: null };
 }
 
 /** Day of the season for the label ("day 42 of 115"). */
@@ -225,3 +227,58 @@ export function monthlyRainNormal(clim, { firstYear = 2001, lastYear = 2025 } = 
 
 /** How hard the drawing rains for a month's usual rain: none under 30 mm, full by 350 mm (a drawing scale). */
 export const rainIntensity = (mm) => (mm == null ? 0 : smooth(30, 350, mm));
+
+// ---------------------------------------------------------------- the sun over the field
+
+const RAD = Math.PI / 180;
+/**
+ * Where the sun is over a place at a moment (NOAA's solar position equations, accurate to well under a degree, which
+ * is plenty for drawing shadows). Returns { altitude, azimuth } in degrees; azimuth from north, clockwise (90 = east).
+ */
+export function sunPosition(lat, lon, ms) {
+  const jd = ms / 86400000 + 2440587.5;
+  const T = (jd - 2451545) / 36525;
+  const L0 = (280.46646 + T * (36000.76983 + 0.0003032 * T)) % 360;
+  const M = 357.52911 + T * (35999.05029 - 0.0001537 * T);
+  const e = 0.016708634 - T * (0.000042037 + 0.0000001267 * T);
+  const C = Math.sin(M * RAD) * (1.914602 - T * (0.004817 + 0.000014 * T)) + Math.sin(2 * M * RAD) * (0.019993 - 0.000101 * T) + Math.sin(3 * M * RAD) * 0.000289;
+  const omega = 125.04 - 1934.136 * T;
+  const lambda = L0 + C - 0.00569 - 0.00478 * Math.sin(omega * RAD);
+  const eps0 = 23 + (26 + (21.448 - T * (46.815 + T * (0.00059 - T * 0.001813))) / 60) / 60;
+  const eps = eps0 + 0.00256 * Math.cos(omega * RAD);
+  const decl = Math.asin(Math.sin(eps * RAD) * Math.sin(lambda * RAD));
+  const y = Math.tan((eps / 2) * RAD) ** 2;
+  const eqTime = 4 / RAD * (y * Math.sin(2 * L0 * RAD) - 2 * e * Math.sin(M * RAD) + 4 * e * y * Math.sin(M * RAD) * Math.cos(2 * L0 * RAD)
+    - 0.5 * y * y * Math.sin(4 * L0 * RAD) - 1.25 * e * e * Math.sin(2 * M * RAD)); // minutes
+  const d = new Date(ms);
+  const utcMin = d.getUTCHours() * 60 + d.getUTCMinutes() + d.getUTCSeconds() / 60;
+  const trueSolar = (((utcMin + eqTime + 4 * lon) % 1440) + 1440) % 1440;
+  const ha = (trueSolar / 4 < 0 ? trueSolar / 4 + 180 : trueSolar / 4 - 180) * RAD;
+  const cosZ = Math.sin(lat * RAD) * Math.sin(decl) + Math.cos(lat * RAD) * Math.cos(decl) * Math.cos(ha);
+  const zen = Math.acos(Math.max(-1, Math.min(1, cosZ)));
+  const az = Math.atan2(Math.sin(ha), Math.cos(ha) * Math.sin(lat * RAD) - Math.tan(decl) * Math.cos(lat * RAD)) / RAD + 180;
+  return { altitude: 90 - zen / RAD, azimuth: ((az % 360) + 360) % 360 };
+}
+
+export const BD_OFFSET_H = 6; // Bangladesh Standard Time, UTC+6, no daylight saving
+/** The moment for a Bangladesh clock hour (0–24, decimals allowed) on the day of `ms`. */
+export function atBdHour(ms, hour) {
+  const local = new Date(ms + BD_OFFSET_H * 3600000);
+  return Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate()) + (hour - BD_OFFSET_H) * 3600000;
+}
+/** Sunrise and sunset (Bangladesh clock hours) for a place and day, found by stepping the sun's altitude. */
+export function sunDay(lat, lon, ms) {
+  let rise = null, set = null, prev = sunPosition(lat, lon, atBdHour(ms, 0)).altitude;
+  for (let h = 0.1; h <= 24.001; h += 0.1) {
+    const a = sunPosition(lat, lon, atBdHour(ms, h)).altitude;
+    if (prev < -0.833 && a >= -0.833 && rise == null) rise = h;
+    if (prev >= -0.833 && a < -0.833) set = h;
+    prev = a;
+  }
+  return { rise, set };
+}
+const DIRS = { bn: ['উত্তর', 'উত্তর-পূর্ব', 'পূর্ব', 'দক্ষিণ-পূর্ব', 'দক্ষিণ', 'দক্ষিণ-পশ্চিম', 'পশ্চিম', 'উত্তর-পশ্চিম'], en: ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'] };
+/** "south-east" etc. for an azimuth. */
+export const directionName = (az, lang = 'en') => DIRS[lang][Math.round((((az % 360) + 360) % 360) / 45) % 8];
+/** How long a plant's shadow is, as a multiple of its height (null at night). */
+export const shadowRatio = (altitude) => (altitude > 0.5 ? 1 / Math.tan(altitude * RAD) : null);

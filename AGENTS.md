@@ -143,7 +143,9 @@ added there.
   rebuilt, no SeedWise code): `engine/field3d.js` (pure, tested) turns the field's own boundary into metres, lays out
   plants for a spacing, and builds the year from the decision, the rotation and the radar Aman day; three.js in
   `components/field3d/fieldScene.js`. Never draw it without a boundary; keep the "depth drawn ×N" and thinned-plants
-  notes; rain shown is the month's NASA POWER normal, never a forecast; only rice spacing is cited.
+  notes; rain shown is the month's NASA POWER normal, never a forecast; only rice spacing is cited; the sun is the real one for
+  the field's place, day and clock hour (`sunPosition`, NOAA equations, tested against Dhaka's solstices), never a
+  weather reading.
 - Land applications (SmartLand; `/farmer/land`, `/officer/land`, create-account on `/login`): rules, request ids, the
   verifier (`V1_`–`V10_`, each with evidence; checks needing cadastral records or documents are "not available" and
   left out of the score) and the chained audit log in `src/engine/landApplication.js` (pure, tested); state in
