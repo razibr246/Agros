@@ -1,0 +1,429 @@
+{
+ "generated": "2026-12-03",
+ "retrieval": {
+  "n": 60,
+  "passages": 194,
+  "hit1": 45,
+  "hit3": 53,
+  "byLang": {
+   "bn": {
+    "n": 30,
+    "hit1": 18
+   },
+   "en": {
+    "n": 30,
+    "hit1": 27
+   }
+  },
+  "missesTop3": [
+   "বোরো ধানের গোছার গোড়ায় বাদামি পোকা, গাছ পুড়ে যাওয়ার মতো গোল হয়ে মরছে",
+   "আমন ধানে সাদা শিষ, ভেতরে ফাঁকা, কাণ্ডে ছিদ্র",
+   "how do I grow mustard, when to sow and how much urea",
+   "দাকোপে বর্ষায় মাটি কতটা ভেজা থাকে",
+   "কুড়িগ্রাম জেলার প্রধান ফসল কী",
+   "আমাদের এলাকার নলকূপের পানিতে আর্সেনিক, ধানে কি সেটা যায়?",
+   "এডব্লিউডি করলে কি জমিতে ইঁদুর বাড়ে?"
+  ],
+  "colab": false
+ },
+ "answers": {
+  "offline": {
+   "n": 24,
+   "answered": 24,
+   "firstTry": 24,
+   "afterRetry": 0,
+   "repaired": 0,
+   "passed": 24,
+   "spelledAmounts": [],
+   "problemCount": {},
+   "rows": [
+    {
+     "q": "Should I irrigate my field this week?",
+     "lang": "en",
+     "ok": true,
+     "problems": [],
+     "reply": "Go and check the soil first, then decide. Hardly any rain in the past week (0 mm)। The weather could not be fetched yet, so feel the soil."
+    },
+    {
+     "q": "How much water does my field need now, in mm?",
+     "lang": "en",
+     "ok": true,
+     "problems": [],
+     "reply": "I will send this: Lentil, Water problem. You said: How much water does my field need now, in mm?. I am marking it urgent. Shall I send it? Say yes or no."
+    },
+    {
+     "q": "Which crop should I grow this Rabi season, and why?",
+     "lang": "en",
+     "ok": true,
+     "problems": [],
+     "reply": "Rahim Uddin, for your field this Rabi: Think about shifting from Boro rice to Lentil. sow on 22 Oct (6 Kartik). This is worked out from 25 years of NASA POWER weather data."
+    },
+    {
+     "q": "What yield can I expect per bigha from the recommended crop?",
+     "lang": "en",
+     "ok": true,
+     "problems": [],
+     "reply": "Rahim Uddin, for your field this Rabi: Think about shifting from Boro rice to Lentil. sow on 22 Oct (6 Kartik). This is worked out from 25 years of NASA POWER weather data."
+    },
+    {
+     "q": "How much will I earn per bigha this season?",
+     "lang": "en",
+     "ok": true,
+     "problems": [],
+     "reply": "Government agricultural support programme: \"Soil test (SRDI)\". Category: Soil testing. Benefits: Tests your field’s soil at a regional lab or the mobile soil-testing lab and says which fertiliser and how much. This app’s soil figures are only estimates; a real test is better. Eligibility: Every farmer. Point of contact: An SRDI regional office, or the mobile lab when it visits the upazila."
+    },
+    {
+     "q": "How many ml of fungicide per litre should I spray for blast?",
+     "lang": "en",
+     "ok": true,
+     "problems": [],
+     "reply": "The observed symptoms on your lentil crop match Stemphylium blight (At flowering leaves brown and fall; the field looks scorched). Implement cultural controls first: bird perches, light traps, and draining stagnant water. Confirm with your extension officer before any chemical spray."
+    },
+    {
+     "q": "Is it too hot for my crop at flowering this year?",
+     "lang": "en",
+     "ok": true,
+     "problems": [],
+     "reply": "\"The next two weeks\" on the Today page: from the 16-day forecast and the field's soil water, it picks the day and millimetres to irrigate (dynamic programming, counting rain arriving as forecast, half or none). It warns ahead when the crop's heat limit falls in the forecast at the sensitive stage (e.g. Boro: 3 days at 36 °C or more during flowering). For a urea top-dress it picks a day with no heavy rain (20 mm+) that day or the next two. It is redone every day."
+    },
+    {
+     "q": "What is my soil like? Is it acidic?",
+     "lang": "en",
+     "ok": true,
+     "problems": [],
+     "reply": "By a global soil map’s estimate (not a soil test), your field’s soil pH is 7.1 with 2 percent organic matter. Soil pH 7.1 suits this crop (6–8). Ask the upazila agriculture office for exact fertiliser amounts."
+    },
+    {
+     "q": "How much urea should I apply and when?",
+     "lang": "en",
+     "ok": true,
+     "problems": [],
+     "reply": "For your parcel GDG-DP-0311 (66 decimals) growing lentil, official SRDI soil fertility guidelines recommend: Urea 14.5 kg, TSP 20.7 kg, MoP 9.6 kg, Gypsum 5.6 kg. Apply Urea in 3 splits and full TSP/MoP during final land preparation."
+    },
+    {
+     "q": "What should I plant after this crop to keep my soil healthy?",
+     "lang": "en",
+     "ok": true,
+     "problems": [],
+     "reply": "Rahim Uddin, for your field this Rabi: Think about shifting from Boro rice to Lentil. sow on 22 Oct (6 Kartik). This is worked out from 25 years of NASA POWER weather data."
+    },
+    {
+     "q": "Will prices fall if everyone in my union plants tomato?",
+     "lang": "en",
+     "ok": true,
+     "problems": [],
+     "reply": "I do not forecast prices. But when everyone harvests in the same week, prices fall. For your Lentil that risk is low."
+    },
+    {
+     "q": "Can I save water with alternate wetting and drying?",
+     "lang": "en",
+     "ok": true,
+     "problems": [],
+     "reply": "I will send this: Lentil, Water problem. You said: Can I save water with alternate wetting and drying?. I am marking it urgent. Shall I send it? Say yes or no."
+    },
+    {
+     "q": "এই সপ্তাহে কি জমিতে সেচ দেব?",
+     "lang": "bn",
+     "ok": true,
+     "problems": [],
+     "reply": "জমিতে গিয়ে মাটি দেখে নিন, তারপর ঠিক করুন। গত এক সপ্তাহে বৃষ্টি হয়নি বললেই চলে (০ মিলিমিটার)। আবহাওয়া এখনো আনা যায়নি, তাই জমির মাটি হাতে নিয়ে দেখুন।"
+    },
+    {
+     "q": "আমার জমিতে এখন কত মিমি পানি লাগবে?",
+     "lang": "bn",
+     "ok": true,
+     "problems": [],
+     "reply": "জমিতে গিয়ে মাটি দেখে নিন, তারপর ঠিক করুন। গত এক সপ্তাহে বৃষ্টি হয়নি বললেই চলে (০ মিলিমিটার)। আবহাওয়া এখনো আনা যায়নি, তাই জমির মাটি হাতে নিয়ে দেখুন।"
+    },
+    {
+     "q": "এই রবি মৌসুমে কোন ফসল লাগাব, কেন?",
+     "lang": "bn",
+     "ok": true,
+     "problems": [],
+     "reply": "রহিম উদ্দিন, এই রবিতে আপনার জমির জন্য আমার হিসাব: বোরো ধান থেকে মসুর ডাল চাষে বদলানোর কথা ভাবুন। ২২ অক্টোবর (৬ কার্তিক) তারিখে বীজ বুনুন। হিসাবটা নাসা পাওয়ারের ২৫ বছরের আবহাওয়ার তথ্য থেকে করা।"
+    },
+    {
+     "q": "বিঘায় কত মণ ফলন আশা করতে পারি?",
+     "lang": "bn",
+     "ok": true,
+     "problems": [],
+     "reply": "মসুর ডাল ১ ফেব্রুয়ারি থেকে ১৪ ফেব্রুয়ারি এর মধ্যে তোলার সময় হবে। ২ বিঘায় আনুমানিক ১১ থেকে ১১ মণ ফলন হতে পারে। এটা পরিকল্পনার আনুমানিক হিসাব। হিসাবটা নাসা পাওয়ারের ২৫ বছরের আবহাওয়ার তথ্য থেকে করা।"
+    },
+    {
+     "q": "এই মৌসুমে বিঘায় কত টাকা লাভ হবে?",
+     "lang": "bn",
+     "ok": true,
+     "problems": [],
+     "reply": "আজকের পাতায় \"আগামী দুই সপ্তাহ\": ১৬ দিনের পূর্বাভাস আর জমির মাটির পানির হিসাব থেকে কবে কত মিমি সেচ দিতে হবে তা বের হয় (গতিশীল প্রোগ্রামিং; বৃষ্টি পূর্বাভাসের মতো, অর্ধেক বা না হলে কী হবে তিনটিই ধরে)। ফুল-ফলের সময়ে ফসলের গরমের সীমা (যেমন বোরো: ফুলের সময় ৩ দিন ৩৬° বা বেশি) পূর্বাভাসে পড়লে আগে থেকে সতর্ক করে। ইউরিয়া উপরি-প্রয়োগের জন্য এমন দিন বাছে যেদিন আর পরের দুই দিনে ভারী বৃষ্টি (২০ মিমি+) নেই। প্রতিদিন নতুন করে হিসাব হয়।"
+    },
+    {
+     "q": "ব্লাস্ট রোগে লিটারে কত মিলি ছত্রাকনাশক দেব?",
+     "lang": "bn",
+     "ok": true,
+     "problems": [],
+     "reply": "আমি এভাবে পাঠাব: মসুর ডাল, পাতায় দাগ। আপনার কথা: ব্লাস্ট রোগে লিটারে কত মিলি ছত্রাকনাশক দেব?। পাঠাব? \"হ্যাঁ\" বা \"না\" বলুন।"
+    },
+    {
+     "q": "ফুল আসার সময় কি বেশি গরম পড়বে?",
+     "lang": "bn",
+     "ok": true,
+     "problems": [],
+     "reply": "এই মুহূর্তে আপনার জমির আবহাওয়া আনা যায়নি। ইন্টারনেট দেখে আবার জিজ্ঞেস করুন।"
+    },
+    {
+     "q": "আমার মাটি কেমন? মাটি কি অম্লীয়?",
+     "lang": "bn",
+     "ok": true,
+     "problems": [],
+     "reply": "আইএসআরআইসি সয়েলগ্রিডস (ISRIC SoilGrids 2.0) মডেল অনুসারে আপনার জমির মাটির পিএইচ ৭.২ (নিরপেক্ষ ও ফসলের জন্য উপযোগী), জৈব পদার্থ ২.১ শতাংশ এবং ক্যাটায়ন বিনিময় ক্ষমতা (CEC) ২৩.৮ সেন্টিমোল/কেজি। মাটির ধরন ভারী এঁটেল। জৈব পদার্থের মান ধরে রাখতে বেশি করে গোবর বা কম্পোস্ট প্রয়োগ করুন।"
+    },
+    {
+     "q": "কত ইউরিয়া দেব, কখন দেব?",
+     "lang": "bn",
+     "ok": true,
+     "problems": [],
+     "reply": "মৃত্তিকা সম্পদ উন্নয়ন ইনস্টিটিউট (SRDI)-এর সুপারিশ অনুযায়ী আপনার GDG-DP-0311 জমির (৬৬ শতক) জন্য মসুর ডাল আবাদে প্রধান সারের মাত্রা: ইউরিয়া ১৪.৫ কেজি, টিএসপি ২০.৭ কেজি, এমওপি ৯.৬ কেজি, জিপসাম ৫.৬ কেজি। ইউরিয়া ৩ কিস্তিতে (জমি তৈরি, কুশি ও থোড় আসার পূর্বে) এবং টিএসপি/এমওপি জমি তৈরির শেষ চাষে দিন।"
+    },
+    {
+     "q": "এই ফসলের পরে কী লাগালে মাটি ভালো থাকবে?",
+     "lang": "bn",
+     "ok": true,
+     "problems": [],
+     "reply": "মসুর ডাল ওঠার পর ২১ ফেব্রুয়ারি নাগাদ তিল বোনা ভালো। খরা সহ্য করে, কম সেচেও কিছু ফলন দেয়; আলাদা গোত্রের ফসল বলে আগের ফসলের রোগ-পোকা টিকে থাকতে পারে না। বিকল্প: পাট ও মুগ ডাল। আগামী রবিতে অন্য গোত্রের কোনো ফসল ভেবে দেখুন।"
+    },
+    {
+     "q": "সবাই টমেটো লাগালে কি দাম পড়ে যাবে?",
+     "lang": "bn",
+     "ok": true,
+     "problems": [],
+     "reply": "আমি দামের পূর্বাভাস দিই না। তবে একই সপ্তাহে সবার ফসল উঠলে দাম পড়ে। আপনার মসুর ডালর জন্য এই ঝুঁকি কম।"
+    },
+    {
+     "q": "পর্যায়ক্রমে ভেজানো ও শুকানো পদ্ধতিতে কি পানি বাঁচবে?",
+     "lang": "bn",
+     "ok": true,
+     "problems": [],
+     "reply": "জমিতে গিয়ে মাটি দেখে নিন, তারপর ঠিক করুন। গত এক সপ্তাহে বৃষ্টি হয়নি বললেই চলে (০ মিলিমিটার)। আবহাওয়া এখনো আনা যায়নি, তাই জমির মাটি হাতে নিয়ে দেখুন।"
+    }
+   ]
+  },
+  "live": {
+   "run": "2026-12-03T08:17:39.146Z",
+   "n": 24,
+   "answered": 24,
+   "firstTry": 22,
+   "afterRetry": 2,
+   "repaired": 0,
+   "passed": 24,
+   "spelledAmounts": [
+    "What yield can I expect per bigha from the recommended crop?",
+    "Is it too hot for my crop at flowering this year?",
+    "Can I save water with alternate wetting and drying?",
+    "বিঘায় কত মণ ফলন আশা করতে পারি?"
+   ],
+   "problemCount": {}
+  }
+ },
+ "fao56": [
+  {
+   "id": "Ra",
+   "what": "Extra-terrestrial radiation, 20° S, 3 Sep (FAO-56 Example 8)",
+   "expected": 32.2,
+   "got": 32.2,
+   "ok": true
+  },
+  {
+   "id": "m3_fieldwater",
+   "what": "Pumped water, m³ per mm over 1 ha (fieldwater.js)",
+   "expected": 10,
+   "got": 10,
+   "ok": true
+  },
+  {
+   "id": "m3_plan",
+   "what": "Two-week plan, m³ per mm over 1 ha (irrigationPlan.js)",
+   "expected": 10,
+   "got": 10,
+   "ok": true
+  },
+  {
+   "id": "gross",
+   "what": "Gross = net ÷ 0.6 field efficiency",
+   "expected": 74.163,
+   "got": 74.163,
+   "ok": true
+  }
+ ],
+ "harvest": {
+  "trained": "2026-11-27",
+  "n": {
+   "rows": 617,
+   "crops": 26,
+   "years": 24,
+   "byClass": {
+    "bad": 202,
+    "average": 280,
+    "good": 135
+   }
+  },
+  "rows": [
+   {
+    "name": "base rate",
+    "accuracy": 0.454,
+    "macroF1": 0.208,
+    "brier": 1.092
+   },
+   {
+    "name": "logistic",
+    "accuracy": 0.48,
+    "macroF1": 0.32,
+    "brier": 0.624
+   },
+   {
+    "name": "kNN",
+    "accuracy": 0.473,
+    "macroF1": 0.369,
+    "brier": 0.641
+   },
+   {
+    "name": "tree",
+    "accuracy": 0.454,
+    "macroF1": 0.297,
+    "brier": 0.632
+   },
+   {
+    "name": "forest",
+    "accuracy": 0.489,
+    "macroF1": 0.319,
+    "brier": 0.615
+   },
+   {
+    "name": "boosting",
+    "accuracy": 0.483,
+    "macroF1": 0.324,
+    "brier": 0.615
+   },
+   {
+    "name": "crop only",
+    "accuracy": 0.498,
+    "macroF1": 0.402,
+    "brier": 0.614
+   }
+  ],
+  "best": "kNN",
+  "beatsBase": true,
+  "beatsCropOnly": false
+ },
+ "mobile": {
+  "run": "2026-12-03T08:27:00.116Z",
+  "viewport": "390×844",
+  "browser": "Chromium 159.0.8154.6",
+  "pages": [
+   {
+    "path": "/",
+    "errors": [],
+    "overflow": false,
+    "scrollWidth": 390,
+    "textChars": 16127
+   },
+   {
+    "path": "/login",
+    "errors": [],
+    "overflow": false,
+    "scrollWidth": 390,
+    "textChars": 1921
+   },
+   {
+    "path": "/farmer",
+    "errors": [],
+    "overflow": false,
+    "scrollWidth": 390,
+    "textChars": 3170
+   },
+   {
+    "path": "/farmer/plan",
+    "errors": [],
+    "overflow": false,
+    "scrollWidth": 390,
+    "textChars": 896
+   },
+   {
+    "path": "/farmer/impact",
+    "errors": [],
+    "overflow": false,
+    "scrollWidth": 390,
+    "textChars": 1439
+   },
+   {
+    "path": "/farmer/support",
+    "errors": [],
+    "overflow": false,
+    "scrollWidth": 390,
+    "textChars": 2051
+   },
+   {
+    "path": "/officer",
+    "errors": [],
+    "overflow": false,
+    "scrollWidth": 390,
+    "textChars": 2079
+   },
+   {
+    "path": "/officer/triage",
+    "errors": [],
+    "overflow": false,
+    "scrollWidth": 390,
+    "textChars": 12
+   },
+   {
+    "path": "/officer/alerts",
+    "errors": [],
+    "overflow": false,
+    "scrollWidth": 390,
+    "textChars": 1358
+   },
+   {
+    "path": "/officer/requests",
+    "errors": [],
+    "overflow": false,
+    "scrollWidth": 390,
+    "textChars": 1576
+   }
+  ],
+  "offline": [
+   {
+    "path": "/",
+    "ok": true,
+    "textChars": 16144
+   },
+   {
+    "path": "/farmer",
+    "ok": true,
+    "textChars": 3170
+   },
+   {
+    "path": "/officer/triage",
+    "ok": true,
+    "textChars": 2353
+   }
+  ],
+  "history": [
+   {
+    "run": "2026-12-03T08:25:57.559Z",
+    "pagesClean": 10,
+    "pages": 10,
+    "offlineOk": 3,
+    "offline": 3,
+    "failed": []
+   },
+   {
+    "run": "2026-12-03T08:27:00.116Z",
+    "pagesClean": 10,
+    "pages": 10,
+    "offlineOk": 3,
+    "offline": 3,
+    "failed": []
+   }
+  ]
+ }
+}

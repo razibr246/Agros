@@ -146,11 +146,20 @@ Dates are targets. MVP freeze 10 Dec; feature freeze 18 Dec; after that only evi
       forecast gave no risk at any farm, so the SMS cards were checked by the tests, not on screen.
 
 ### Step 6 — Evidence (18–22 Dec)
-- [ ] Measured, from scripts in the repo: retrieval (Colab notebook), answer-check pass rate on a fixed question set
+- [x] Measured, from scripts in the repo: retrieval (Colab notebook), answer-check pass rate on a fixed question set
       (`replyCheck`), FAO-56 unit checks (1 mm over 1 ha = 10 m³), harvest model scores, mobile and offline test runs.
-- [ ] Write them into `docs/EVIDENCE.md` with the command that produced each number. Real users or reviewers only in
+      Done 3 Dec: `npm run evidence` (`scripts/build/evidence.mjs`), `-- --live`, `-- --tests`, and
+      `npm run check:mobile`. Retrieval is measured with BM25 as the app runs it; the Colab notebook has **not** been
+      run, so its comparison is listed as missing. The live answer check found that amounts written in words are not
+      read by the G1 number check (4 of 24 answers); it is reported, not fixed. The first offline run failed on
+      `/farmer` and the next three passed (later runs kept in `docs/evidence/mobile.json`).
+- [x] Write them into `docs/EVIDENCE.md` with the command that produced each number. Real users or reviewers only in
       `docs/USER_TESTING.md` / `docs/REVIEW_LOG.md`.
-- Check: every number in the deck traces to `docs/EVIDENCE.md`.
+- [ ] Check: every number in the deck traces to `docs/EVIDENCE.md`.
+      3 Dec: the test count in `docs/SUBMISSION.md` now comes from `docs/EVIDENCE.md`; "AgroVision" renamed to Agros in
+      the submission, video and demo scripts. **Open:** the "one field, in numbers" table was read from the removed
+      Field Future page and no script reproduces it (marked in `docs/SUBMISSION.md`); the dataset, census and
+      validation figures are records or earlier checks with their own scripts, not yet in the generated section.
 
 ### Step 7 — Deploy and rehearse (22–26 Dec)
 - [ ] Production deploy on Vercel with the keys set there; health check of each AI endpoint.

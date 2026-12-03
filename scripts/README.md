@@ -12,6 +12,14 @@ retrieval chunks, and the hand-written retrieval questions (`build/chakra_retrie
 `notebooks/agros_colab_training.ipynb` in Colab (T4 GPU) and run it top to bottom; it clones the repo or asks you to
 upload those three files.
 
+## Evidence
+
+`npm run evidence` recomputes every measured number in `docs/EVIDENCE.md` (retrieval, the answer check on
+`build/answer_check_eval.json`, FAO-56 unit checks, harvest scores, the last browser run) and writes it between the
+`evidence:start/end` markers, with raw results in `docs/evidence/`. `-- --live` also asks the live Chakra agent (keys
+from `.env.local`); `-- --tests` records `npm test`. `npm run check:mobile` (`check/mobile_offline.mjs`) opens the
+build at 390×844 in headless Chromium and reloads pages offline; it needs `npm i --no-save playwright`.
+
 ## Keeping the data current
 
 `bash scripts/refresh-data.sh` re-fetches every dataset whose source keeps publishing (NASA POWER climate and soil

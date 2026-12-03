@@ -1,12 +1,12 @@
 # Judging videos: one farmer, one field, one decision
 
-- **Challenge:** Field Shift: Adapting Farms with NASA Data · **Project:** AgroVision · **Team:** BRM AstraX
+- **Challenge:** Field Shift: Adapting Farms with NASA Data · **Project:** Agros · **Team:** BRM AstraX
 - **Live site:** https://agrovision.vercel.app · **Code:** https://github.com/razibr246/agrovision
 - **Local judging video:** 240 seconds, due 13 November 2026, 6:30 PM. **Global video:** 30 seconds, due 14 November,
   12:00 PM. Check both times in the participant portal.
 
 Both videos tell one story: Rahim, a sample farmer in Godagari on the Barind, grows Boro on a field that is drying
-out. AgroVision shows him whether to keep it, what ten years of each rotation would do to his soil and water,
+out. Agros shows him whether to keep it, what ten years of each rotation would do to his soil and water,
 and whether the answer holds in the 2040s. Everything else in the app (the games, the other countries, AR and VR)
 is left out, or gets one sentence at the end.
 
@@ -27,7 +27,7 @@ is left out, or gets one sentence at the end.
 
 | Time | Part | Screen | Narration (Bangla, with English subtitle) |
 | --- | --- | --- | --- |
-| 0:00–0:20 | **Who** | Team on camera or the team card; then the home page | "We are BRM AstraX from Barishal. AgroVision helps a Bangladeshi farmer decide what to plant, field by field, with NASA data." |
+| 0:00–0:20 | **Who** | Team on camera or the team card; then the home page | "We are BRM AstraX from Barishal. Agros helps a Bangladeshi farmer decide what to plant, field by field, with NASA data." |
 | 0:20–0:45 | **Why** | Home page, "The weather is not what it used to be": the four NASA POWER cards. Lower-third: *NASA POWER, 2001–2025* | "Farmers plant by their grandparents' calendar. But in 25 years of NASA POWER data, cold nights, hot days and Rabi rain have all moved: [read the two changes from screen]. One wrong crop costs a season." |
 | 0:45–1:05 | **Why** (water) | Field Future water card for Godagari; GRACE line. Lower-third: *NASA GRACE (regional, approximate)* | "On the Barind, Boro takes the most water. NASA GRACE shows the water stored under this region falling about 9 cm a decade; it is a regional figure, not a well." |
 | 1:05–1:35 | **What** (this season) | `/farmer/plan` for Rahim: the answer card and score ring. Tap **Why?** | "For this field the app replays five Rabi crops at three sowing dates through 25 seasons of NASA weather, with the soil estimate and Rahim's priorities. Its answer: [read crop and date]. Here is why: [read the top reason]." |
@@ -37,7 +37,7 @@ is left out, or gets one sentence at the end.
 | 2:40–2:55 | **What** (the officer) | `/officer`: the area alert and one request | "The upazila agriculture officer sees the same numbers, gets an alert when several farmers report the same problem, and approves every reply before it is sent." |
 | 2:55–3:20 | **So what** | The source labels on a number; `/science#coverage` | "Every number says where it came from: satellite, station, model, record, rule, AI or sample. Where the data is weak, the app says so." |
 | 3:20–3:45 | **Next** | `docs/SUBMISSION.md` plan, or a slide | "Next: a recorded test with farmers and officers, a local officer's review of the crop rules starting with Boro's heat limit, and soil tests on ten fields. The same engine works anywhere NASA POWER and SoilGrids reach." |
-| 3:45–4:00 | **Close** | Closing card: project name, live link, team, NASA data used, credits | "AgroVision. The right crop, at the right time." |
+| 3:45–4:00 | **Close** | Closing card: project name, live link, team, NASA data used, credits | "Agros. The right crop, at the right time." |
 
 Optional, one sentence only, inside "Next": "The same pages already run for sample farms in eight more countries."
 
@@ -46,10 +46,10 @@ Optional, one sentence only, inside "Next": "The same pages already run for samp
 | Time | Screen | Words (spoken or on screen, with English subtitles) |
 | --- | --- | --- |
 | 0:00–0:05 | Cracked Barind field, then the home page | "Bangladesh's farmers plant by an old calendar. The weather has changed." |
-| 0:05–0:12 | `/farmer/plan` on a phone: the answer card | "AgroVision replays 25 years of NASA weather for one field and says what to plant, and when." |
+| 0:05–0:12 | `/farmer/plan` on a phone: the answer card | "Agros replays 25 years of NASA weather for one field and says what to plant, and when." |
 | 0:12–0:22 | `/farmer/future`: the water figure and the bare-months strip, then the 40-future line | "A quarter less irrigation, 110 fewer bare days a year, and the soil ends better in all 40 NASA climate futures." [check each figure against the screen] |
 | 0:22–0:27 | Dataset names: NASA POWER, GPM IMERG, NEX-GDDP-CMIP6, GRACE, MODIS | "Built on NASA data, in Bangla, for farmers and their officers." |
-| 0:27–0:30 | Closing card | "AgroVision · BRM AstraX · agrovision.vercel.app" |
+| 0:27–0:30 | Closing card | "Agros · BRM AstraX · agrovision.vercel.app" |
 
 ## Recording
 

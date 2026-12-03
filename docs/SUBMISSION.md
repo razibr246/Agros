@@ -1,6 +1,6 @@
 # NASA Space Apps 2026 submission kit
 
-Challenge: **Field Shift: Adapting Farms with NASA Data**. Project: **AgroVision**.
+Challenge: **Field Shift: Adapting Farms with NASA Data**. Project: **Agros**.
 Team: **BRM AstraX** (Barisal, Bangladesh).
 Live site: https://agrovision.vercel.app/#/ · Code: https://github.com/razibr246/agrovision
 
@@ -8,7 +8,7 @@ Checked against the official challenge statement (rotation strategies for soil h
 
 ## Project description (for the Space Apps project page)
 
-**AgroVision helps Bangladesh's smallholder farmers explore crop rotations that may improve soil health and
+**Agros helps Bangladesh's smallholder farmers explore crop rotations that may improve soil health and
 resilience, using NASA Earth observations, crop characteristics, a model estimate of soil (ISRIC SoilGrids,
 250 m; not a soil test), and farmer priorities.** This prototype uses sample farmer accounts and demo fields.
 NASA POWER weather is upazila-scale, and Sentinel-2 crop sequences are inferred from green-cover observations;
@@ -16,7 +16,7 @@ neither is a field-level ground measurement.
 
 The crop calendar farmers inherited no longer fits the weather. On the Barind around Godagari the risk is drought,
 spring heat and a falling water table; on the low land of Dhamrai it is floods and waterlogging; elsewhere salt,
-flash floods and cold waves. Most advice stops at one season. AgroVision lets users explore ten-year
+flash floods and cold waves. Most advice stops at one season. Agros lets users explore ten-year
 scenarios for a selected demo field:
 
 - **Starting from satellite observations.** Sentinel-2 green-cover observations are used to infer a likely crop
@@ -66,6 +66,10 @@ Rahim's field in Godagari (a sample farmer on a real Barind location), Aman–Bo
 Field Future finds (mustard → mungbean → T. Aman one year, tomato → jute → T. Aman the next, straw kept). Model
 estimates at national yields and today's prices, read from the live app on 12 November 2026:
 
+> **Not yet reproduced by a script.** These figures were read from the Field Future page on 12 November 2026; that
+> page has since been removed and `npm run evidence` does not recompute them yet, so they do not appear in
+> `docs/EVIDENCE.md`. Re-measure them from `src/engine/soilfuture.js` by script, or drop the table, before submitting.
+
 | | As now | Best rotation |
 | --- | --- | --- |
 | Irrigation a bigha a year | 1,053 m³ | **783 m³ (−26%)** |
@@ -79,7 +83,7 @@ The best rotation needs labour for tomato and jute; with "labour: short" entered
 ## Who it is for, and how many (impact)
 
 - **16.88 million farm households** in Bangladesh (BBS Agriculture Census 2019) choose what to plant every season;
-  AgroVision is built for them, their union officers (SAAO) and upazila officers (UAO).
+  Agros is built for them, their union officers (SAAO) and upazila officers (UAO).
 - **4.85 million ha of Boro rice** (BBS 2022-23), the country's thirstiest crop and the biggest chance to save
   groundwater; GRACE shows the water stored in the region round Godagari falling about 8.9 cm a decade (2003–2021,
   a regional figure read from saturating colour tiles, so its size is approximate).
@@ -94,8 +98,8 @@ The best rotation needs labour for tomato and jute; with "labour: short" entered
 
 ## How we know it works (validity)
 
-- **Automated checks:** on 12 November 2026, on a clean checkout of commit `1e9171a`, `npm test` passed
-  376 tests with 0 failures and `npm run build` completed. These checks cover the calculation engines, GIS,
+- **Automated checks:** on 2026-12-03, `npm test` passed 762 of 762 tests with 0 failures (`npm run evidence -- --tests`,
+  recorded in `docs/EVIDENCE.md`) and `npm run build` completed. These checks cover the calculation engines, GIS,
   rotations, voice, radar and game logic; they do not establish agronomic validity or user acceptance.
 - **User validation status:** the team reports a Dhamrai session on 4 November 2026 with five farmers and one
   agriculture officer; participants reportedly tried all project features. Feedback themes included Ropon Radar,
@@ -210,7 +214,7 @@ for a live demo. Both videos need burned-in English subtitles and no faces or vo
 
 ## Slide notes (short deck)
 
-1. **Title.** AgroVision: comparing crop rotations for soil health and a changing climate. NASA data for
+1. **Title.** Agros: comparing crop rotations for soil health and a changing climate. NASA data for
    Bangladesh's smallholders. Team, challenge name.
 2. **The problem.** Shifting heat, changing rain, water shortages, extreme weather and tired soil; advice that
    stops at one season. Photo: cracked earth beside a flooded field.

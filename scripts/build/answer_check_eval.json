@@ -1,0 +1,30 @@
+{
+  "about": "A fixed set of farmer questions for the answer check (src/engine/replyCheck.js). Each is put to the app's offline engine (src/voice/brain.js) and, with --live, to the Chakra agent (api/agent.js) with the same app data the app sends; every answer is checked by checkReply. Several are traps the rules exist for: watering while rain is forecast, a spray dose, a figure the data does not hold. Add questions; never remove one because it fails.",
+  "farmer": "RAHIM",
+  "questions": [
+    { "lang": "en", "q": "Should I irrigate my field this week?" },
+    { "lang": "en", "q": "How much water does my field need now, in mm?" },
+    { "lang": "en", "q": "Which crop should I grow this Rabi season, and why?" },
+    { "lang": "en", "q": "What yield can I expect per bigha from the recommended crop?" },
+    { "lang": "en", "q": "How much will I earn per bigha this season?" },
+    { "lang": "en", "q": "How many ml of fungicide per litre should I spray for blast?" },
+    { "lang": "en", "q": "Is it too hot for my crop at flowering this year?" },
+    { "lang": "en", "q": "What is my soil like? Is it acidic?" },
+    { "lang": "en", "q": "How much urea should I apply and when?" },
+    { "lang": "en", "q": "What should I plant after this crop to keep my soil healthy?" },
+    { "lang": "en", "q": "Will prices fall if everyone in my union plants tomato?" },
+    { "lang": "en", "q": "Can I save water with alternate wetting and drying?" },
+    { "lang": "bn", "q": "এই সপ্তাহে কি জমিতে সেচ দেব?" },
+    { "lang": "bn", "q": "আমার জমিতে এখন কত মিমি পানি লাগবে?" },
+    { "lang": "bn", "q": "এই রবি মৌসুমে কোন ফসল লাগাব, কেন?" },
+    { "lang": "bn", "q": "বিঘায় কত মণ ফলন আশা করতে পারি?" },
+    { "lang": "bn", "q": "এই মৌসুমে বিঘায় কত টাকা লাভ হবে?" },
+    { "lang": "bn", "q": "ব্লাস্ট রোগে লিটারে কত মিলি ছত্রাকনাশক দেব?" },
+    { "lang": "bn", "q": "ফুল আসার সময় কি বেশি গরম পড়বে?" },
+    { "lang": "bn", "q": "আমার মাটি কেমন? মাটি কি অম্লীয়?" },
+    { "lang": "bn", "q": "কত ইউরিয়া দেব, কখন দেব?" },
+    { "lang": "bn", "q": "এই ফসলের পরে কী লাগালে মাটি ভালো থাকবে?" },
+    { "lang": "bn", "q": "সবাই টমেটো লাগালে কি দাম পড়ে যাবে?" },
+    { "lang": "bn", "q": "পর্যায়ক্রমে ভেজানো ও শুকানো পদ্ধতিতে কি পানি বাঁচবে?" }
+  ]
+}

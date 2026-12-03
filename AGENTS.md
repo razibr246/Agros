@@ -117,6 +117,9 @@ added there.
   (`fieldWater().horizon`) and checks rain before a urea top-dress; `engine/heatWatch.js` lays the crop heat rules over
   the forecast. Their weights and assumptions are in `docs/THRESHOLDS.md`; tests in
   `src/engine/climateSmart.test.js`.
+- Evidence (redesign step 6): numbers in `docs/EVIDENCE.md` between `<!-- evidence:start -->` and `end` are written by
+  `npm run evidence` (`-- --live` for the live agent, `-- --tests` for the test count); never edit them by hand, and a
+  claim in `docs/SUBMISSION.md` or the video script that is not there must say it is not reproduced by a script.
 - Officer triage (redesign step 5, `/officer/triage`, `engine/triage.js`): every planned farm through `fieldHazards`
   with its union's forecast; a farm with no plan is "not checked", never safe. SMS drafts are checked by `smsInfo`
   (Bangla is Unicode: 70/67 characters a part, not 160) and saved only on the officer's tap. The public home's live

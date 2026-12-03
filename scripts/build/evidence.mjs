@@ -1,0 +1,199 @@
+// Evidence (redesign step 6): recomputes every measured number from the committed data and code and writes it, each
+// with the command that produced it, into the "Measured by script" section of docs/EVIDENCE.md and into
+// docs/evidence/measured.json. Nothing here is typed in by hand: a number that cannot be measured is listed as missing.
+//
+//   npm run evidence            retrieval, offline answer check, FAO-56 unit checks, harvest scores, last mobile run
+//   npm run evidence -- --live  also puts the fixed questions to the live Chakra agent (api/agent.js, keys from
+//                               .env.local) and saves the answers to docs/evidence/answers_live.json
+//   npm run evidence -- --tests also runs npm test and saves the counts to docs/evidence/tests.json
+//   npm run check:mobile        the mobile and offline browser run (scripts/check/mobile_offline.mjs) it reads
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { spawnSync, execSync } from 'node:child_process';
+import { searchRAG } from '../../src/engine/chakraLLM.js';
+import { checkReply } from '../../src/engine/replyCheck.js';
+import { createSession, respond } from '../../src/voice/brain.js';
+import { hargreaves } from '../../src/engine/agroclimate.js';
+import { fieldWater } from '../../src/engine/fieldwater.js';
+import { planIrrigation } from '../../src/engine/irrigationPlan.js';
+import { RABI_CROPS } from '../../src/engine/crops.js';
+import { ymd, addDays, iso } from '../../src/engine/dates.js';
+import { farmerContext, agentData } from '../lib/evidence_ctx.mjs';
+
+const ROOT = new URL('../../', import.meta.url);
+const rel = (p) => new URL(p, ROOT);
+const readJson = (p) => JSON.parse(readFileSync(rel(p)));
+const LIVE = process.argv.includes('--live');
+const TESTS = process.argv.includes('--tests');
+const today = new Date().toISOString().slice(0, 10);
+const r3 = (x) => Math.round(x * 1000) / 1000;
+const pct = (a, b) => (b ? Math.round((100 * a) / b) : 0);
+mkdirSync(rel('docs/evidence/'), { recursive: true });
+
+// ---- 1. Retrieval: the Chakra knowledge base against hand-written farmer questions (BM25, as the app runs it) ----
+function retrieval() {
+  const set = readJson('scripts/build/chakra_retrieval_eval.json').questions;
+  let hit1 = 0, hit3 = 0;
+  const byLang = {};
+  const misses = [];
+  for (const q of set) {
+    const r = searchRAG(q.q, { topK: 3 });
+    const titles = (r.results ?? r).map((c) => (c.chunk ?? c).title);
+    const lang = /[ঀ-৿]/.test(q.q) ? 'bn' : 'en';
+    byLang[lang] ??= { n: 0, hit1: 0 };
+    byLang[lang].n += 1;
+    if (titles[0]?.includes(q.expect)) { hit1++; byLang[lang].hit1++; }
+    if (titles.some((t) => t?.includes(q.expect))) hit3++;
+    else misses.push(q.q);
+  }
+  const kb = readJson('src/data/models/chakra_knowledge_base.json');
+  const colab = existsSync(rel('src/data/models/colab/'));
+  return { n: set.length, passages: kb.rag.chunks.length, hit1, hit3, byLang, missesTop3: misses, colab };
+}
+
+// ---- 2. Answer check: the fixed question set through the offline engine and, with --live, the live agent ----
+function offlineAnswers(set) {
+  const c = farmerContext(set.farmer);
+  return set.questions.map(({ q, lang }) => {
+    const reply = String(respond(q, c.snap, createSession({ role: 'farmer', lang })).say ?? '');
+    const chk = checkReply({ reply, data: agentData(c, q), role: 'farmer', message: q, lang });
+    return { q, lang, ok: chk.ok, problems: chk.problems.map((p) => p.id), reply };
+  });
+}
+
+async function liveAnswers(set) {
+  for (const line of existsSync(rel('.env.local')) ? readFileSync(rel('.env.local'), 'utf8').split('\n') : []) {
+    const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
+    if (m && !(m[1] in process.env)) process.env[m[1]] = m[2].replace(/^["']|["']$/g, '');
+  }
+  const { default: handler } = await import('../../api/agent.js');
+  const c = farmerContext(set.farmer);
+  const out = [];
+  for (const { q, lang } of set.questions) {
+    let status = 0, body = null;
+    const res = { setHeader() {}, status(s) { status = s; return this; }, json(b) { body = b; return this; } };
+    const t0 = Date.now();
+    try {
+      await handler({ method: 'POST', headers: {}, body: { role: 'farmer', lang, message: q, history: [], data: agentData(c, q) } }, res);
+    } catch (e) { status = -1; body = { error: String(e?.message ?? e) }; }
+    const chk = body?.check ?? null;
+    out.push({ q, lang, status, ms: Date.now() - t0, model: body?.model ?? null, provider: body?.provider ?? null,
+      ok: chk?.ok ?? null, attempts: chk?.attempts ?? null, repaired: chk?.repaired ?? null,
+      problems: (chk?.problems ?? []).map((p) => p.id), reply: body?.reply ?? null, error: body?.error ?? null });
+    process.stdout.write(`${status === 200 ? (chk?.ok ? '✓' : '~') : '✗'} `);
+  }
+  process.stdout.write('\n');
+  return out;
+}
+
+// An amount written in words ("four to six maunds", "চার থেকে ছয় মণ") is not read by the G1 number check, which
+// looks at digits; it is counted here so the gap is measured rather than hidden.
+const WORD_NUM = String.raw`(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|hundred|এক|দুই|তিন|চার|পাঁচ|ছয়|সাত|আট|নয়|দশ|বিশ|ত্রিশ|পঞ্চাশ|একশ)`;
+const UNIT_WORD = String.raw`(?:maunds?|kg|kilos?|mm|millimet\w*|taka|percent|degrees?|মণ|কেজি|মিমি|মিলিমিটার|টাকা|শতাংশ|ডিগ্রি)`;
+const SPELLED = new RegExp(String.raw`${WORD_NUM}(?:\s+(?:to|or|থেকে|বা)\s+${WORD_NUM})?\s+${UNIT_WORD}`, 'i');
+const spelled = (t) => SPELLED.test(String(t ?? ''));
+
+function summarise(rows) {
+  const answered = rows.filter((r) => r.status === undefined || r.status === 200);
+  const problemCount = {};
+  for (const r of rows) for (const id of r.problems ?? []) problemCount[id] = (problemCount[id] ?? 0) + 1;
+  return {
+    n: rows.length, answered: answered.length,
+    firstTry: answered.filter((r) => r.ok && (r.attempts ?? 1) === 1).length,
+    afterRetry: answered.filter((r) => r.ok && r.attempts === 2).length,
+    repaired: answered.filter((r) => r.repaired).length,
+    passed: answered.filter((r) => r.ok).length,
+    spelledAmounts: answered.filter((r) => spelled(r.reply)).map((r) => r.q),
+    problemCount,
+  };
+}
+
+// ---- 3. FAO-56 unit checks, run on the engine's own functions ----
+function fao56() {
+  const checks = [];
+  // FAO-56 Example 8: extra-terrestrial radiation at 20° S on 3 September is 32.2 MJ m⁻² day⁻¹. hargreaves() is
+  // 0.0023 · 0.408 · Ra · (Tmean + 17.8) · √ΔT (eq. 52); with ΔT = 1 and Tmean = −16.8 it returns 0.0023 · 0.408 · Ra.
+  const ra = hargreaves(-16.3, -17.3, -20, ymd(2026, 9, 3)) / (0.0023 * 0.408);
+  checks.push({ id: 'Ra', what: 'Extra-terrestrial radiation, 20° S, 3 Sep (FAO-56 Example 8)', expected: 32.2, got: Math.round(ra * 10) / 10, ok: Math.abs(ra - 32.2) < 0.1 });
+  // 1 mm over 1 ha = 10 m³. 1 ha = 247.105 decimals (1 decimal = 40.4686 m²).
+  const plantT = ymd(2026, 11, 20), now = ymd(2026, 12, 20);
+  const wx = { today: 30, days: Array.from({ length: 46 }, (_, i) => ({ d: iso(addDays(addDays(now, -30), i)), tmax: 27, tmin: 13, rain: 0, et0: 3.5 })) };
+  const soil = readJson('src/data/soil/soil_godagari.json').unions.Deopara; // committed SoilGrids soil of a demo union
+  const fw = fieldWater({ crop: RABI_CROPS.wheat, plantT, soil, area_dec: 247.105, wx, today: now });
+  const perMmHa = fw?.gross ? fw.m3 / fw.gross : null;
+  checks.push({ id: 'm3_fieldwater', what: 'Pumped water, m³ per mm over 1 ha (fieldwater.js)', expected: 10, got: perMmHa == null ? null : r3(perMmHa), ok: perMmHa != null && Math.abs(perMmHa - 10) < 0.001 });
+  const plan = fw ? planIrrigation(fw) : null;
+  checks.push({ id: 'm3_plan', what: 'Two-week plan, m³ per mm over 1 ha (irrigationPlan.js)', expected: 10, got: plan ? r3(plan.m3PerMm) : null, ok: !!plan && Math.abs(plan.m3PerMm - 10) < 0.001 });
+  // Net to gross: the plan pumps net ÷ 0.6 field efficiency.
+  checks.push({ id: 'gross', what: 'Gross = net ÷ 0.6 field efficiency', expected: fw ? r3(fw.net / 0.6) : null, got: fw ? r3(fw.gross) : null, ok: !!fw && Math.abs(fw.gross - fw.net / 0.6) < 1e-9 });
+  return checks;
+}
+
+// ---- 4. Harvest models (written by npm run train:harvest) ----
+function harvest() {
+  const m = readJson('src/data/models/harvest_model.json');
+  const rows = Object.entries(m.results).map(([name, r]) => ({ name, accuracy: r.accuracy, macroF1: r.macroF1, brier: r.brier }));
+  return { trained: m.provenance.trained, n: m.n, rows, best: m.best, beatsBase: m.beatsBase, beatsCropOnly: m.beatsCropOnly };
+}
+
+// ---- 5. The last mobile and offline browser run ----
+const mobile = () => (existsSync(rel('docs/evidence/mobile.json')) ? readJson('docs/evidence/mobile.json') : null);
+
+// ---- Write ----
+const set = readJson('scripts/build/answer_check_eval.json');
+const R = retrieval();
+const off = offlineAnswers(set);
+let live = existsSync(rel('docs/evidence/answers_live.json')) ? readJson('docs/evidence/answers_live.json') : null;
+if (LIVE) {
+  const rows = await liveAnswers(set);
+  live = { run: new Date().toISOString(), farmer: set.farmer, rows };
+  writeFileSync(rel('docs/evidence/answers_live.json'), JSON.stringify(live, null, 1) + '\n');
+}
+if (TESTS) {
+  const r = spawnSync('npm', ['test'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  const out = `${r.stdout}\n${r.stderr}`;
+  const n = (k) => Number(out.match(new RegExp(`ℹ ${k} (\\d+)`))?.[1] ?? NaN);
+  const commit = execSync('git rev-parse --short HEAD', { cwd: ROOT, encoding: 'utf8' }).trim();
+  const dirty = execSync('git status --porcelain', { cwd: ROOT, encoding: 'utf8' }).trim().length > 0;
+  writeFileSync(rel('docs/evidence/tests.json'), JSON.stringify({ run: new Date().toISOString(), commit, dirty, tests: n('tests'), pass: n('pass'), fail: n('fail'),
+    failed: [...out.matchAll(/^✖ (.+?) \(\d/gm)].map((m) => m[1]).filter((t, i, a) => t !== 'failing tests:' && a.indexOf(t) === i) }, null, 1) + '\n');
+}
+const T = existsSync(rel('docs/evidence/tests.json')) ? readJson('docs/evidence/tests.json') : null;
+const F = fao56(), H = harvest(), M = mobile();
+const offS = summarise(off), liveS = live ? summarise(live.rows) : null;
+const measured = { generated: today, retrieval: R, answers: { offline: { ...offS, rows: off }, live: live ? { run: live.run, ...liveS } : null }, fao56: F, harvest: H, mobile: M };
+writeFileSync(rel('docs/evidence/measured.json'), JSON.stringify(measured, null, 1) + '\n');
+
+const fmt = (x) => (x == null ? '–' : String(x));
+const probs = (pc) => Object.entries(pc).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(', ') || 'none';
+const models = [...new Set((live?.rows ?? []).map((r) => r.model).filter(Boolean))].join(', ');
+const lines = [];
+lines.push(`Generated ${today} by \`npm run evidence\` (\`scripts/build/evidence.mjs\`); raw results in \`docs/evidence/measured.json\`. Do not edit this section by hand.`, '');
+lines.push('| Check | Result | Command |', '| --- | --- | --- |');
+lines.push(`| Chakra retrieval (BM25, as the app runs it), ${R.n} hand-written farmer questions, ${R.passages}-passage knowledge base | right passage first ${R.hit1}/${R.n} (${pct(R.hit1, R.n)}%), in the top three ${R.hit3}/${R.n} (${pct(R.hit3, R.n)}%); first, Bangla ${R.byLang.bn?.hit1 ?? 0}/${R.byLang.bn?.n ?? 0}, English ${R.byLang.en?.hit1 ?? 0}/${R.byLang.en?.n ?? 0} | \`npm run evidence\`; floor in \`src/engine/chakraRetrieval.test.js\` |`);
+lines.push(`| Retrieval in the Colab notebook (BM25 against multilingual embeddings) | **not measured yet**: \`src/data/models/colab/\` ${R.colab ? 'exists' : 'does not exist'}; the notebook has not been run | \`npm run colab:data\`, then run \`notebooks/agros_colab_training.ipynb\` |`);
+lines.push(`| Answer check, offline engine (\`src/voice/brain.js\`), ${offS.n} fixed questions (\`scripts/build/answer_check_eval.json\`, farmer ${set.farmer}, 12 Bangla, 12 English) | ${offS.passed}/${offS.n} pass \`checkReply\` (${pct(offS.passed, offS.n)}%); problems: ${probs(offS.problemCount)}. The engine writes from the same data, so this shows the rules do not misfire, not that answers are good | \`npm run evidence\` |`);
+lines.push(liveS
+  ? `| Answer check, live Chakra agent (\`api/agent.js\`${models ? `, ${models}` : ''}), same ${liveS.n} questions and app data, run ${live.run.slice(0, 10)} | answered ${liveS.answered}/${liveS.n}; passed first time ${liveS.firstTry}, after one retry ${liveS.afterRetry}, repaired before sending ${liveS.repaired}; problems left in the answers sent: ${probs(liveS.problemCount)}. **Gap:** ${liveS.spelledAmounts.length} answer(s) state an amount in words, which the digit-based number check (G1) does not read${liveS.spelledAmounts.length ? ` (${liveS.spelledAmounts.map((q) => `"${q}"`).join(', ')})` : ''} | \`npm run evidence -- --live\` (keys in \`.env.local\`) |`
+  : `| Answer check, live Chakra agent | **not measured yet** | \`npm run evidence -- --live\` (keys in \`.env.local\`) |`);
+for (const c of F) lines.push(`| FAO-56: ${c.what} | expected ${fmt(c.expected)}, engine ${fmt(c.got)}: ${c.ok ? 'pass' : '**fail**'} | \`npm run evidence\` |`);
+const hb = H.rows.map((r) => `${r.name} ${r.macroF1}`).join(', ');
+lines.push(`| Harvest models, FAOSTAT Bangladesh, ${H.n.rows} crop-years (${H.n.crops} crops, ${H.n.years} years), one year left out, trained ${H.trained} | macro-F1: ${hb}. Best: ${H.best}; ${H.beatsBase ? 'beats' : 'does not beat'} the base rate, ${H.beatsCropOnly ? 'beats' : '**does not beat**'} the crop-only floor | \`npm run train:harvest\` |`);
+if (M) {
+  const bad = M.pages.filter((p) => p.errors.length || p.overflow);
+  lines.push(`| Mobile run, ${M.viewport}, ${M.pages.length} pages, ${M.run.slice(0, 10)} | ${M.pages.length - bad.length}/${M.pages.length} with no console error and no sideways scroll${bad.length ? `; not clean: ${bad.map((p) => p.path).join(', ')}` : ''} | \`npm run check:mobile\` |`);
+  lines.push(`| Offline run, same date: server stopped, pages reloaded from the service worker | ${M.offline.filter((p) => p.ok).length}/${M.offline.length} pages opened offline${M.offline.some((p) => !p.ok) ? `; failed: ${M.offline.filter((p) => !p.ok).map((p) => p.path).join(', ')}` : ''} | \`npm run check:mobile\` |`);
+  const hist = M.history ?? [];
+  if (hist.length > 1) lines.push(`| All recorded mobile and offline runs (${hist.length}) | ${hist.filter((h) => !h.failed.length).length} fully clean; ${hist.filter((h) => h.failed.length).map((h) => `${h.run.slice(0, 16).replace('T', ' ')}: ${h.failed.join(', ')}`).join('; ') || 'no failures'} | \`docs/evidence/mobile.json\` |`);
+} else lines.push('| Mobile and offline runs | **not measured yet** | `npm run check:mobile` |');
+lines.push(T
+  ? `| Automated tests (\`npm test\`, the file list in package.json), ${T.run.slice(0, 10)}, commit ${T.commit}${T.dirty ? ' with uncommitted changes in the folder' : ''} | ${T.pass}/${T.tests} passed, ${T.fail} failed${T.failed.length ? ` (${T.failed.join('; ')})` : ''}. They check the engines' logic, not agronomic validity or user acceptance | \`npm run evidence -- --tests\` |`
+  : '| Automated tests | **not recorded yet** | `npm run evidence -- --tests` |');
+lines.push('', 'Not measured here: field outcomes (no harvest of a field that followed the app has been recorded), and any user numbers beyond the sessions written in `docs/USER_TESTING.md`.');
+
+const START = '<!-- evidence:start -->', END = '<!-- evidence:end -->';
+let doc = readFileSync(rel('docs/EVIDENCE.md'), 'utf8');
+const block = `${START}\n${lines.join('\n')}\n${END}`;
+if (doc.includes(START)) doc = doc.slice(0, doc.indexOf(START)) + block + doc.slice(doc.indexOf(END) + END.length);
+else doc = doc.replace('## Validation results today', `## Measured by script\n\n${block}\n\n## Validation results today`);
+writeFileSync(rel('docs/EVIDENCE.md'), doc);
+console.log(lines.slice(2, -2).join('\n'));
