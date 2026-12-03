@@ -360,10 +360,10 @@ export default function SimpleFarmerDashboard() {
             <span className="grid h-8 w-8 place-items-center rounded-xl bg-sky-100 text-sky-800 font-black text-[15px]">🛰️</span>
             <div>
               <h2 className="text-[19px] sm:text-[20px] font-black text-ink">
-                {T('নাসার ৬টি উপগ্রহের পাহারা: আপনার জমির বর্তমান স্থিতি', 'NASA 6-Satellite Shield: Live Field Observation')}
+                {T('উপগ্রহ আর মডেল থেকে আপনার জমির খবর', 'Your field, from satellites and models')}
               </h2>
               <p className="text-[12.5px] font-semibold text-muted">
-                {T('মহাকাশ থেকে সরাসরি আপনার জমির মাটি, বৃষ্টি, রোদ ও ভূগর্ভস্থ পানির ওপর নজরদারি', 'Real-time monitoring of soil, rain, heat & groundwater from space')}
+                {T('মাটির আর্দ্রতা, বৃষ্টি, তাপ, সবুজ, ভূগর্ভস্থ পানি আর উচ্চতা: প্রতিটির উৎস কার্ডে লেখা। এলাকার হিসাব, জমির মাপ নয়।', 'Soil wetness, rain, heat, greenness, groundwater and height, each card naming its source. Area estimates, not measurements of your plot.')}
               </p>
             </div>
           </div>
@@ -372,8 +372,8 @@ export default function SimpleFarmerDashboard() {
             onClick={() =>
               playSpeech(
                 T(
-                  'নাসার ছয়টি উপগ্রহ আপনার জমির সার্বক্ষণিক পাহারা দিচ্ছে। এসএমএপি মাটির গভীরের আর্দ্রতা মাপে, জিপিএম সরাসরি বৃষ্টিপাত দেখে, নাসা পাওয়ার ও ইকোস্ট্রেস তাপদাহ পর্যবেক্ষণ করে, ল্যান্ডস্যাট ও মডিস ফসলের সবুজ আবরণ ট্র্যাক করে, গ্রেস ভূগর্ভস্থ পানির স্তর মাপে এবং এসআরটিএম জমির উচ্চতা ও প্লাবন গভীরতা হিসাব করে।',
-                  'Six NASA and partner satellites monitor your field continuously: SMAP tracks root-zone moisture, GPM watches rainfall, POWER and ECOSTRESS monitor heat stress, Landsat and MODIS track canopy greenness, GRACE tracks deep groundwater, and SRTM maps elevation and flood depth.'
+                  'এই কার্ডগুলো উপগ্রহ আর মডেলের এলাকাভিত্তিক হিসাব থেকে: এসএমএপি মাটির গভীরের আর্দ্রতা, জিপিএম বৃষ্টি, আজকের পূর্বাভাস তাপ, মডিস ও ল্যান্ডস্যাট ফসলের সবুজ, গ্রেস অঞ্চলের ভূগর্ভস্থ পানি, আর এসআরটিএম জমির উচ্চতা। এগুলো আপনার জমির মাপ নয়।',
+                  'These cards come from area estimates by satellites and models: SMAP for root-zone wetness, GPM for rain, today’s forecast for heat, MODIS and Landsat for crop greenness, GRACE for the region’s groundwater, and SRTM for the height of the land. They are not measurements of your own plot.'
                 ),
                 'nasa-shield'
               )
@@ -420,14 +420,14 @@ export default function SimpleFarmerDashboard() {
             </div>
           </div>
 
-          {/* 3. NASA POWER & ECOSTRESS */}
+          {/* 3. Heat: today's forecast against the crop's limit */}
           <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-3.5 shadow-2xs hover:shadow-xs transition-all">
             <div className="flex items-center justify-between mb-1.5">
               <span className="text-[20px]">🌡️</span>
-              <span className="rounded bg-amber-200/80 px-1.5 py-0.5 text-[10px] font-black text-amber-900 font-mono">POWER / ECO</span>
+              <span className="rounded bg-amber-200/80 px-1.5 py-0.5 text-[10px] font-black text-amber-900 font-mono">FORECAST</span>
             </div>
             <div className="text-[13px] font-extrabold text-amber-950 leading-tight">
-              {T('রোদ ও তাপদাহ', 'Heat & Evaporation')}
+              {T('আজকের তাপ', 'Heat today')}
             </div>
             <div className="text-[11px] font-semibold text-amber-800 mt-1 leading-snug">
               {num(Math.round(weather?.days?.[0]?.tmax ?? 28), s.lang)}{T('°সে · ফুল ফোটার তাপসীমা ৩৫°সে', '°C · Limit 35°C')}
@@ -827,7 +827,7 @@ export default function SimpleFarmerDashboard() {
 
         <p className="text-[14px] text-muted leading-relaxed">
           {T(
-            'নাসার উপগ্রহ উপাত্ত (SMAP, GPM, ECOSTRESS, Landsat, GRACE, SRTM) এবং মাটির উর্বরতা মিলিয়ে ৩টি বিকল্প সাজানো হয়েছে। প্রতিটি চক্রে কেন এই পরামর্শ, কী বৈজ্ঞানিক প্রমাণ আছে, কী লাভ ও স্থানীয় কী ঝুঁকি আছে তা নিচে দেখুন:',
+            'নাসার উপাত্ত (SMAP, GPM, MODIS, Landsat, GRACE, SRTM) এবং মাটির উর্বরতা মিলিয়ে ৩টি বিকল্প সাজানো হয়েছে। প্রতিটি চক্রে কেন এই পরামর্শ, কী বৈজ্ঞানিক প্রমাণ আছে, কী লাভ ও স্থানীয় কী ঝুঁকি আছে তা নিচে দেখুন:',
             'Comparing 3 strategies using NASA Earth observations and local soil records. Explore why each is suggested, evidence, benefits, gaps, and local risks:'
           )}
         </p>
@@ -1154,8 +1154,8 @@ export default function SimpleFarmerDashboard() {
             </h3>
             <p className="text-[12.5px] text-red-900/90 font-medium leading-relaxed">
               {T(
-                'NASA POWER ও ECOSTRESS-এর ১৩ বছরের তথ্যে দেখা যায়, ফুল ফোটার সময় টানা ৩ দিন তাপমাত্রা ৩৫°সে-এর ওপরে উঠলে পরাগরেণু নষ্ট হয়ে ৩০-৪০% চিটা ধান তৈরি হয়।',
-                'NASA POWER & ECOSTRESS show >35°C for 3 consecutive days during anthesis causes pollen sterility and 30-40% yield loss.'
+                'NASA POWER-এর ১৩ বছরের তথ্যে দেখা যায়, ফুল ফোটার সময় টানা ৩ দিন তাপমাত্রা ৩৫°সে-এর ওপরে উঠলে পরাগরেণু নষ্ট হয়ে ৩০-৪০% চিটা ধান তৈরি হয়।',
+                'NASA POWER shows >35°C for 3 consecutive days during anthesis causes pollen sterility and 30-40% yield loss.'
               )}
             </p>
             <div className="rounded-xl bg-white/80 p-2 text-[11.5px] font-bold text-red-800">

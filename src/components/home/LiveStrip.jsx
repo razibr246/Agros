@@ -23,7 +23,7 @@ const store = () => { try { return window.localStorage; } catch { return null; }
 
 function Sim() {
   const { T } = useStore();
-  return <span className="ml-1 rounded bg-fuchsia-100 px-1 py-px align-middle text-[10.5px] font-bold uppercase tracking-wide text-fuchsia-800">{T('অনুকরণ', 'Simulated')}</span>;
+  return <span className="ml-1 rounded border border-dashed border-clay-300 bg-clay-50 px-1 py-px align-middle text-[10.5px] font-bold uppercase tracking-wide text-clay-700">{T('অনুকরণ', 'Simulated')}</span>;
 }
 
 function usePlace(p, lat, lon) {
@@ -46,19 +46,19 @@ export default function LiveStrip() {
   const { T, s } = useStore();
   const [sim, setSim] = useState(false);
   return (
-    <section aria-labelledby="live-strip-h" className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <section aria-labelledby="live-strip-h" className="page-shell py-12 sm:py-16">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-[13px] font-bold uppercase tracking-wide text-primary-700">{T('এখনকার পূর্বাভাস, তিন জায়গায়', 'Live now, in three places')}</p>
-          <h2 id="live-strip-h" className="font-display text-[26px] font-bold leading-tight sm:text-[30px]">{T('কৃষক নিজের জমিতে যা দেখেন', 'What a farmer sees on their own field')}</h2>
+          <h2 id="live-strip-h" className="mt-1 font-display text-[28px] font-bold leading-tight sm:text-[36px]">{T('কৃষক নিজের জমিতে যা দেখেন', 'What a farmer sees on their own field')}</h2>
           <p className="mt-1 max-w-2xl text-[14.5px] text-muted">{T('আগামী ১৬ দিনের পূর্বাভাস প্রতিটি নমুনা কৃষকের বোরো জমির নিয়মে চালানো। কৃষক নমুনা; আবহাওয়া আর নদী আসল।', 'The next 16 days of forecast run through each sample farmer’s Boro field rules. The farmers are sample; the weather and river are real.')}</p>
         </div>
         <button type="button" aria-pressed={sim} onClick={() => setSim(!sim)}
-          className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-[14px] font-semibold ring-1 transition ${sim ? 'bg-fuchsia-700 text-white ring-fuchsia-700' : 'bg-white text-ink ring-border hover:ring-fuchsia-300'}`}>
+          className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-[14px] font-semibold ring-1 transition ${sim ? 'bg-clay-700 text-white ring-clay-700' : 'bg-white text-ink ring-border hover:ring-clay-300'}`}>
           <FlaskConical size={16} aria-hidden />{sim ? T('অনুকরণ চলছে: বন্ধ করুন', 'Simulation on: turn off') : T('এপ্রিলের গরম, ফুল আসার সময়', 'April heat at flowering')}
         </button>
       </div>
-      {sim && <p className="mt-3 rounded-xl bg-fuchsia-50 px-3 py-2 text-[13.5px] text-fuchsia-900 ring-1 ring-fuchsia-200">{T(
+      {sim && <p className="mt-3 rounded-xl border border-dashed border-clay-300 bg-clay-50 px-3 py-2 text-[13.5px] text-clay-700">{T(
         'অনুকরণ: "আজ" ধরা হয়েছে বোরোর ফুল আসার ৩ দিন আগে, আর তিন দিন তাপমাত্রা ফসলের সীমার ওপরে বসানো। এটি পূর্বাভাস নয়; বদলানো প্রতিটি সংখ্যায় "অনুকরণ" লেখা।',
         'Simulated: "today" is set 3 days before Boro flowering, and three days are lifted above the crop’s heat limit. This is not a forecast; every number it changed is marked Simulated.')}</p>}
       <div className="mt-5 grid gap-4 md:grid-cols-3">
@@ -95,7 +95,7 @@ function PlaceCard({ p, sim, lang }) {
   const open = () => { dispatch({ type: 'chooseFarmer', id: p.farmerId }); navigate('/farmer'); };
   const hz = view?.hz?.hazards ?? [];
   return (
-    <article className={`flex flex-col rounded-2xl bg-white p-4 shadow-xs ring-1 ${sim ? 'ring-fuchsia-200' : 'ring-border/80'}`}>
+    <article className={`flex flex-col rounded-2xl bg-white p-4 shadow-xs ring-1 ${sim ? 'ring-clay-300' : 'ring-border/80'}`}>
       <div className="flex items-start justify-between gap-2">
         <div>
           <h3 className="text-[17px] font-bold">{L(upz?.name)}</h3>
