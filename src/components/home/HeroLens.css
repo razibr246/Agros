@@ -1,0 +1,56 @@
+/* Motion for the hero's field lens (HeroOrbitalCore.jsx). Transform, opacity and stroke only. */
+
+/* Entrance: halo, telemetry, glass, then the five chips in turn. (Tailwind v4 centres the chips with the `translate`
+   property, so animating `transform` here leaves the centring alone.) */
+.hl .hl-in { animation: hl-fade .9s cubic-bezier(.22,1,.36,1) calc(var(--i, 0) * 110ms + 150ms) backwards; }
+.hl .hl-lens.hl-in { animation-name: hl-lens-in; animation-duration: 1.1s; }
+.hl .hl-chip.hl-in { animation-name: hl-chip-in; }
+@keyframes hl-fade { from { opacity: 0; transform: scale(.94); } }
+@keyframes hl-lens-in { from { opacity: 0; transform: scale(.7) rotate(-20deg); } 60% { opacity: 1; } }
+@keyframes hl-chip-in { from { opacity: 0; transform: scale(.6); } }
+@keyframes hl-spin { to { transform: rotate(360deg); } }
+
+/* Light lines need a dark edge to read on a bright paddy photo. */
+.hl .hl-svg { filter: drop-shadow(0 0 1.2px rgba(13,38,20,.55)); }
+.hl .hl-lock { filter: drop-shadow(0 0 3px rgba(13,38,20,.6)); }
+
+/* Telemetry ring and orbit */
+.hl .hl-ticks { transform-origin: 50px 50px; animation: hl-spin 140s linear infinite reverse; }
+.hl .hl-orbit-ring { transform-origin: 50px 50px; animation: hl-spin 90s linear infinite; }
+.hl .hl-sat { transform-origin: 50px 50px; animation: hl-spin 36s linear infinite; }
+.hl .hl-trail { stroke-dasharray: 18 100; }
+
+/* The beam to the chip being read draws out, then a pulse runs along it; a ring spreads where it lands. */
+.hl .hl-beam { stroke-dasharray: 1; stroke-dashoffset: 1; animation: hl-draw .6s cubic-bezier(.22,1,.36,1) forwards; filter: drop-shadow(0 0 .6px rgba(246,196,69,.9)); }
+@keyframes hl-draw { to { stroke-dashoffset: 0; } }
+.hl .hl-pulse { filter: drop-shadow(0 0 .8px #fff); }
+.hl .hl-hit { transform-box: fill-box; transform-origin: 50% 50%; animation: hl-hit 1.4s cubic-bezier(.22,1,.36,1) .5s infinite; }
+@keyframes hl-hit { from { transform: scale(.6); opacity: .9; } to { transform: scale(3.4); opacity: 0; } }
+
+/* Inside the glass: a ring that breathes outwards, and the target lock gliding and snapping on. */
+.hl .hl-ripple { animation: hl-ripple 3.6s cubic-bezier(.22,1,.36,1) infinite; }
+@keyframes hl-ripple { from { transform: scale(.4); opacity: .8; } to { transform: scale(2.3); opacity: 0; } }
+.hl .hl-lock { transition: transform .9s cubic-bezier(.65,0,.25,1); }
+.hl .hl-lock-in { animation: hl-lock .7s cubic-bezier(.34,1.5,.64,1) .45s backwards; }
+@keyframes hl-lock { from { transform: scale(1.8) rotate(45deg); opacity: 0; } }
+
+/* The readout: a recording dot that blinks, the text that flips in. */
+.hl .hl-rec { animation: hl-blink 1.2s steps(2, jump-none) infinite; }
+@keyframes hl-blink { 50% { opacity: .2; } }
+.hl .hl-readout { display: inline-block; animation: hl-flip .45s cubic-bezier(.22,1,.36,1) backwards; }
+@keyframes hl-flip { from { opacity: 0; transform: translateY(5px); filter: blur(2px); } }
+
+/* The chip being read: its foot bar fills over the reading time. */
+.hl .hl-fill { background: linear-gradient(90deg, #f6c445, #f42a41); transform-origin: 0 50%; animation: hl-bar 2.8s linear both; opacity: .8; }
+@keyframes hl-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* The chips float gently (each from its own point in the cycle) and their dots ping; self-contained, so the lens does
+   not depend on any page's own float or ping classes. */
+.hl .hl-float { animation: hl-float 6s ease-in-out infinite; }
+@keyframes hl-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.hl .hl-ping { animation: hl-ping 2.2s cubic-bezier(0,0,.2,1) infinite; }
+@keyframes hl-ping { 75%, 100% { transform: scale(2.4); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hl *, .hl .hl-in { animation: none !important; transition: none !important; }
+}

@@ -10,6 +10,7 @@ import AgroAtmosphereCanvas from '../../components/home/AgroAtmosphereCanvas';
 import RiverWater, { hasWater } from '../../components/home/RiverWater';
 import RecommendationScene from '../../components/home/RecommendationScene';
 import DataLayersScene from '../../components/home/DataLayersScene';
+import HeroOrbitalCore from '../../components/home/HeroOrbitalCore';
 import FieldFirstStep from '../../components/home/FieldFirstStep';
 import OfficerLoopScene, { PHASES } from '../../components/home/OfficerLoopScene';
 import { startRiver, stopRiver, closeRiver, setRiverLevel, riverSoundSupported } from '../../components/home/riverSound';
@@ -56,6 +57,11 @@ export default function Home() {
       {/* Hero: the dawn aerial with its open haze on the left for the headline. */}
       <section className="relative isolate overflow-hidden" {...swipe(gallery)}>
         <HeroBackdrop gallery={gallery} />
+        {/* Right, on wide screens: the field lens (HeroOrbitalCore), a see-through instrument over the photo that reads
+            out, chip by chip, what Agros reads in a field. Below 1360 px the headline needs the width, so it is left out. */}
+        <div className="pointer-events-none absolute inset-y-0 right-[max(1.5rem,calc((100vw-1320px)/2))] z-[2] hidden items-start pt-[128px] min-[1360px]:flex">
+          <div className="pointer-events-auto origin-right scale-[.84] 2xl:scale-95"><HeroOrbitalCore /></div>
+        </div>
 
         {/* Above-the-fold Hero Screen: Clean, grand, spacious Apple layout matching Image 2 */}
         <div className="page-shell flex min-h-[calc(100svh-var(--app-header,76px))] flex-col justify-between pb-12 pt-[120px] sm:pt-[135px] lg:pt-[145px]">
