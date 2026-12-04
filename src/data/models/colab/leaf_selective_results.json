@@ -1,0 +1,74 @@
+{
+ "status": "MODEL",
+ "generated": "2026-12-04T09:36:34Z",
+ "target": 0.95,
+ "features": "DINOv2-small + DINOv2-base (frozen), CLS + mean patch, averaged with the mirror image",
+ "data": "PlantDoc tomato photos (field)",
+ "healthyVsDiseased": {
+  "photos": 731,
+  "healthy": 60,
+  "duplicatesGrouped": 31,
+  "C": [
+   0.003,
+   0.001,
+   0.001,
+   0.001,
+   0.003
+  ],
+  "thresholds": [
+   0.86,
+   0.845,
+   0.8,
+   0.765,
+   0.88
+  ],
+  "allPhotos": {
+   "accuracy": 0.948,
+   "balancedAccuracy": 0.919,
+   "auc": 0.977
+  },
+  "answeredWhenSure": {
+   "answeredShare": 0.84,
+   "answered": 614,
+   "accuracy": 0.98,
+   "ci95": [
+    0.966,
+    0.989
+   ],
+   "healthyRight": 0.927,
+   "healthyAnswered": 41,
+   "healthyCi95": [
+    0.806,
+    0.975
+   ],
+   "diseasedRight": 0.984,
+   "diseasedAnswered": 573,
+   "balancedAccuracy": 0.956
+  }
+ },
+ "eightDiseases": {
+  "trainPhotos": 662,
+  "testPhotos": 69,
+  "classes": [
+   "Tomato Early blight leaf",
+   "Tomato Septoria leaf spot",
+   "Tomato leaf",
+   "Tomato leaf bacterial spot",
+   "Tomato leaf late blight",
+   "Tomato leaf mosaic virus",
+   "Tomato leaf yellow virus",
+   "Tomato mold leaf"
+  ],
+  "C": 0.03,
+  "innerCvAccuracy": 0.637,
+  "allPhotos": {
+   "accuracy": 0.609,
+   "ci95": [
+    0.491,
+    0.715
+   ]
+  },
+  "thresholdFound": false,
+  "note": "No confidence threshold gave 95% right on at least 30 training photos in cross-validation, so there is no honest \"sure\" setting: more labelled field photos are needed."
+ }
+}

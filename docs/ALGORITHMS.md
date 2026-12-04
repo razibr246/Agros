@@ -197,3 +197,20 @@ The crop doctor (8 tomato diseases, PlantDoc test split, 69 photos) moved the sa
 - Trained with PlantDoc's field training photos added (run B): 58.0% (95% CI 46–69%).
 - A logistic probe on frozen DINOv2-small features, with field photos: 58–61%. Its C was not chosen in advance, so read
   this as a range.
+
+### 8c. Answering only when sure (95% target, 4 Dec 2026)
+
+`notebooks/local/run_leaf_selective.py` (output: `src/data/models/colab/leaf_selective_results.json`) adds DINOv2-base to
+DINOv2-small and lets the model decline when unsure:
+- The 95% target was set before any test photo was seen.
+- The confidence threshold is chosen inside the training photos: the lowest threshold at which cross-validated answers
+  are at least 95% right, overall and for each class.
+
+| Task | All photos | Answered when sure | Share answered |
+|---|---|---|---|
+| Healthy vs diseased (731 field photos, grouped 5-fold CV) | 94.8% (balanced 91.9%, AUC 0.977) | **98.0%** (95% CI 96.6–98.9%); diseased 98.4%, healthy 92.7% (41 photos, CI 81–98%); balanced 95.6% | 84% |
+| Which of 8 diseases (PlantDoc test, 69 photos) | 60.9% (CI 49–72%) | No threshold reached 95% in training CV, so there is no honest "sure" setting | – |
+
+- Healthy vs diseased clears 95% on the photos it answers. The other 16% should go to a person.
+- Telling the 8 diseases apart from field photos does not reach 95% with 662 labelled training photos. That needs more
+  labelled field photos, ideally from Bangladeshi fields, labelled by plant pathologists.
