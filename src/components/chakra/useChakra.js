@@ -1,6 +1,8 @@
 // Ties চক্র এজেন্ট (engine/chakra.js) to the app: the tasks it sees from the store, the actions it takes on its own in
 // agent mode, the officer's verdict queue, and the conversation (Claude through api/agent.js when it is switched on,
 // otherwise the app's own voice brain), spoken both ways through the browser.
+import { historyKey, mergeHistory, chatMemory } from '../../engine/chatMemory';
+import { STORAGE_PREFIX } from '../../config/brand.js';
 import { trimHistory } from '../../engine/chakraLimits';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useStore, soilData, demo } from '../../store';
@@ -20,7 +22,9 @@ import { createRecognizer, sttSupported, speakNatural, stopSpeaking } from '../.
 import { searchRAG } from '../../engine/chakraLLM';
 
 let uid = 0;
-const mk = (who, text, extra = {}) => ({ id: `c${++uid}`, who, text, ...extra });
+// ids unique across visits (the conversation is saved), with the time each message was made
+const SESSION = Date.now().toString(36);
+const mk = (who, text, extra = {}) => ({ id: `c${SESSION}-${++uid}`, who, text, at: new Date().toISOString(), ...extra });
 // "What should I do today?" and the like: the crew answers at once from the app's own numbers (no AI call, no quota).
 // A season goal is said with a wish word: "... চাই", "... লাগুক", "... হোক".
 const GOAL_Q = /চাই|লাগুক|হোক|লক্ষ্য|কীভাবে|কিভাবে|i want|goal|how can i|how do i/i;
@@ -136,6 +140,22 @@ export function useChakra(role) {
   if (!session.current || session.current.role !== brainRole) session.current = createSession({ role: brainRole, lang: s.lang });
   useEffect(() => { if (session.current) session.current.lang = s.lang; }, [s.lang]);
   const [messages, setMessages] = useState([]);
+  // The conversation is saved on this phone (engine/chatMemory.js): it comes back after a reload, and a short summary
+  // of the person's past questions goes with each new one. clearHistory() deletes it.
+  const histKey = historyKey(STORAGE_PREFIX, role, role === 'farmer' ? store.farmer?.id : (store.officerUpazila?.id ?? 'office'));
+  const [history, setHistory] = useState(() => { try { return JSON.parse(localStorage.getItem(histKey) || '[]'); } catch { return []; } });
+  useEffect(() => { try { setHistory(JSON.parse(localStorage.getItem(histKey) || '[]')); } catch { setHistory([]); } }, [histKey]);
+  useEffect(() => {
+    if (!messages.length) return;
+    setHistory((h) => {
+      const next = mergeHistory(h, messages);
+      try { localStorage.setItem(histKey, JSON.stringify(next)); } catch { /* storage full or blocked: keep it for this visit */ }
+      return next;
+    });
+  }, [messages, histKey]);
+  const clearHistory = useCallback(() => { try { localStorage.removeItem(histKey); } catch { /* blocked */ } setHistory([]); setMessages([]); }, [histKey]);
+  const historyRef = useRef(history);
+  historyRef.current = history;
   const [phase, setPhase] = useState('idle'); // idle | listening | thinking | speaking
   const [thinkingDeep, setThinkingDeep] = useState(false); // the current question went to the largest model
   const [interim, setInterim] = useState('');
@@ -258,6 +278,8 @@ export function useChakra(role) {
         const data = role === 'farmer'
           ? { farmer: sn.farmer, plan: sn.plan, today: sn.today, soil: sn.soil, rotation: sn.rotation, requests: sn.requests, advisories: sn.advisories, compare: sn.compare, crew_findings: crew.top.map((n) => ({ by: n.member, text: n.text })), agent_tasks: tasks.map((t) => ({ id: t.id, kind: t.kind, title: t.title, body: t.body })) }
           : { area: sn.area, upazila: sn.upazila, crew_findings: crew.top.map((n) => ({ by: n.member, text: n.text })), agent_tasks: tasks.map((t) => ({ id: t.id, kind: t.kind, request: t.request, title: t.title, body: t.body })) };
+        const memory = chatMemory(historyRef.current);
+        if (memory) data.chat_memory = memory;
         // Gemini can be slow to start; after half a minute the app's own engine answers instead of keeping the farmer waiting.
         // More to think with: every season option, soil, price seasons, the crop's problems, programmes, cases.
         const pack = knowledgePack({ options: c.decision?.options, chosen: c.chosen, soil: c.soil, cropNow: c.daysAfter >= 0 ? c.chosen.crop.id : 'aman', cases: caseList, farmer: role === 'farmer' ? c.farmer : null, upazila: role === 'farmer' ? c.upazila : c.officerUpazila });
@@ -311,7 +333,9 @@ export function useChakra(role) {
     // The crew's three most important points, with a word on the agent when it is on.
     const brief = crew.top.length ? T(`${crew.say.bn}${flags.current.mode === 'agent' && role === 'farmer' ? ' এজেন্ট চালু আছে, জরুরি কিছু হলে আমি নিজেই অফিসে জানাব।' : ''}`,
       `${crew.say.en}${flags.current.mode === 'agent' && role === 'farmer' ? ' The agent is on: I will tell the office myself if something is urgent.' : ''}`) : null;
-    setMessages([mk('bot', g.say, { chips: g.chips }), ...(brief ? [mk('bot', brief)] : [])]);
+    // the last part of the saved conversation first (marked past, so it is not saved twice), then today's greeting
+    const past = historyRef.current.slice(-40).map((m) => ({ ...m, past: true }));
+    setMessages([...past, mk('bot', g.say, { chips: g.chips, greeting: true }), ...(brief ? [mk('bot', brief, { greeting: true })] : [])]);
     say(brief ?? g.say);
   }, [T, crew, messages.length, role, say, snap]);
   const stopAll = useCallback(() => { stopSpeaking(); try { rec.current?.abort(); } catch { /* idle */ } setPhase('idle'); }, []);
@@ -319,6 +343,6 @@ export function useChakra(role) {
 
   return {
     role, mode, setMode, tasks, verdicts, crew, caseList, deepOn, setDeepOn, thinkingDeep, approve, act, reject, dismiss, audit, auditOk: verifyAudit(audit),
-    messages, phase, interim, voiceOn, setVoiceOn, voiceNote, ai, send, listen, stopAll, start,
+    messages, phase, interim, voiceOn, setVoiceOn, voiceNote, ai, send, listen, stopAll, start, history, clearHistory,
   };
 }

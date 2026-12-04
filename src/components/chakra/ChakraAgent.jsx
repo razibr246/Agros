@@ -16,6 +16,7 @@ import { fmtDate } from '../../engine/dates';
 import ChakraLogo from './ChakraLogo';
 import CiteChips from './CiteChips';
 import ChakraPhoto from './ChakraPhoto';
+import ChakraMemory from './ChakraMemory';
 import { CHAKRA_LIMITS } from '../../engine/chakraLimits';
 import { MacTrafficLights, MinimizedWindowPill, publishChakraDockState } from '../MacOSPortalChrome';
 import './chakra.css';
@@ -268,9 +269,10 @@ function Panel({ c, onClose, onMinimize }) {
           <div ref={end} />
         </div>
 
+        {tab === 'talk' && <ChakraMemory c={c} />}
         {typing && tab === 'talk' && (
           <form onSubmit={submit} className="relative mx-4 mb-2 flex items-center gap-2 rounded-full bg-white/10 pl-1.5 pr-1.5">
-            <ChakraPhoto />
+            <ChakraPhoto c={c} />
             <input autoFocus value={text} onChange={(e) => setText(e.target.value)} maxLength={CHAKRA_LIMITS.messageChars} className="h-11 min-w-0 flex-1 bg-transparent text-[15px] text-white outline-none placeholder:text-white/40" placeholder={c.role === 'farmer' ? T('যেমন: ধানে পোকা লেগেছে', 'e.g. insects on my rice') : T('যেমন: আজকের অবস্থা', 'e.g. today’s briefing')} aria-label={T('লিখে বলুন', 'Type to the agent')} />
             <button type="submit" className="grid h-9 w-9 place-items-center rounded-full bg-white text-primary-950" aria-label={T('পাঠান', 'Send')}><SendHorizontal size={17} /></button>
           </form>

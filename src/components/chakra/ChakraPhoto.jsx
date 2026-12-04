@@ -1,5 +1,5 @@
 // Photo button for the Chakra chat: pick or take a crop photo, see it, agree to send it, and the crop doctor's first
-// look (api/doctor.js) goes into the conversation through the same 'chakra-ask' event the Crop Doctor page uses.
+// look (api/doctor.js) goes into the conversation as the person's next message, with the findings as doctorContext.
 // Helpers and wording rules: src/engine/chakraPhoto.js. The photo is shrunk and re-encoded in the browser (drops
 // EXIF/GPS) and never stored; only the doctor's short findings reach Chakra.
 import { useRef, useState } from 'react';
@@ -17,7 +17,7 @@ async function shrink(dataUrl) {
   return c.toDataURL('image/jpeg', 0.86);
 }
 
-export default function ChakraPhoto() {
+export default function ChakraPhoto({ c }) {
   const { T, s, plan } = useStore();
   const lang = s?.lang === 'en' ? 'en' : 'bn';
   const fileRef = useRef(null);
@@ -51,7 +51,7 @@ export default function ChakraPhoto() {
         return;
       }
       const turn = photoTurn(j.report, { crop, lang });
-      window.dispatchEvent(new CustomEvent('chakra-ask', { detail: { text: turn.question, doctorContext: turn.doctorContext } }));
+      c.send(turn.question, false, { doctorContext: turn.doctorContext });
       setImg(null);
     } catch { setErr({ bn: 'নেটওয়ার্ক নেই; পরে চেষ্টা করুন।', en: 'No network; try later.' }); }
     finally { setBusy(false); }

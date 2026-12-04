@@ -44,7 +44,7 @@ const DEEP_TOTAL = 62_000; // all tries together; the browser waits 70 s in deep
 const GEMINI_API = 'https://generativelanguage.googleapis.com/v1beta/models';
 const GEMINI_TIMEOUT = 14_000; // per model; the browser gives up at 32 s and answers from the app's own engine
 const SOURCES = ['dae.gov.bd', 'bari.gov.bd', 'brri.gov.bd', 'ais.gov.bd', 'krishi.gov.bd', 'bmd.gov.bd', 'ffwc.gov.bd', 'dam.gov.bd', 'market.dam.gov.bd', 'barc.gov.bd', 'srdi.gov.bd', 'fao.org', 'power.larc.nasa.gov', 'earthdata.nasa.gov'];
-const SECTIONS = ['farmer', 'plan', 'today', 'soil', 'rotation', 'requests', 'advisories', 'compare', 'area', 'upazila', 'radar', 'agent_tasks', 'crew_findings', 'season_options', 'soil_detail', 'price_seasons', 'crop_problems', 'problem_cases', 'government_support', 'parcel_detail', 'fertilizer_detail', 'place_context', 'rag_context'];
+const SECTIONS = ['farmer', 'plan', 'today', 'soil', 'rotation', 'requests', 'advisories', 'compare', 'area', 'upazila', 'radar', 'agent_tasks', 'crew_findings', 'season_options', 'soil_detail', 'price_seasons', 'crop_problems', 'problem_cases', 'government_support', 'parcel_detail', 'fertilizer_detail', 'place_context', 'rag_context', 'chat_memory'];
 const MAX_DATA = 160_000; // bytes of app data the browser may send (the knowledge pack, engine/knowledge.js, is ~50 KB)
 
 const READ_TOOL = {
