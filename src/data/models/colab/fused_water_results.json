@@ -1,0 +1,104 @@
+{
+ "status": "MODEL",
+ "kind": "twin experiment (synthetic seasons, not field data)",
+ "generated": "2026-12-04T05:26:27.953Z",
+ "seasons": 200,
+ "days": 90,
+ "noise": {
+  "etcRel": 0.2,
+  "rainRel": 0.25,
+  "base": 1,
+  "probeGeneric": 6,
+  "probeCalibrated": 2.5,
+  "gate": 3
+ },
+ "unrecordedIrrigationShare": 0.5,
+ "cases": [
+  {
+   "case": "probe calibrated, daily",
+   "modelOnly": {
+    "rmse": 32.46693937533191,
+    "stressRight": 0.46183333333333343
+   },
+   "sensorOnly": {
+    "rmse": 9.332734002648602,
+    "stressRight": 0.8608888888888881
+   },
+   "fused": {
+    "rmse": 9.809386403388753,
+    "stressRight": 0.8882777777777775
+   },
+   "refusedShare": 0.03499999999999993,
+   "fusedBetterSeasons": 0.995
+  },
+  {
+   "case": "probe generic calibration, daily",
+   "modelOnly": {
+    "rmse": 32.46693937533191,
+    "stressRight": 0.46183333333333343
+   },
+   "sensorOnly": {
+    "rmse": 19.439454151608935,
+    "stressRight": 0.7286111111111114
+   },
+   "fused": {
+    "rmse": 21.82863734600237,
+    "stressRight": 0.596388888888889
+   },
+   "refusedShare": 0,
+   "fusedBetterSeasons": 0.97
+  },
+  {
+   "case": "probe calibrated, every 3 days",
+   "modelOnly": {
+    "rmse": 32.488905204636474,
+    "stressRight": 0.4646111111111109
+   },
+   "sensorOnly": {
+    "rmse": 13.98063215200275,
+    "stressRight": 0.8146111111111116
+   },
+   "fused": {
+    "rmse": 17.075476137208952,
+    "stressRight": 0.7639444444444442
+   },
+   "refusedShare": 0.0849999999999999,
+   "fusedBetterSeasons": 0.99
+  },
+  {
+   "case": "probe stuck from mid-season",
+   "modelOnly": {
+    "rmse": 32.46693937533191,
+    "stressRight": 0.46183333333333343
+   },
+   "sensorOnly": {
+    "rmse": 14.92463333652396,
+    "stressRight": 0.8033333333333327
+   },
+   "fused": {
+    "rmse": 20.1026263891797,
+    "stressRight": 0.7353333333333332
+   },
+   "refusedShare": 0.03532608695652172,
+   "fusedBetterSeasons": 0.92
+  },
+  {
+   "case": "probe with wild readings (8% of days)",
+   "modelOnly": {
+    "rmse": 31.75064506630229,
+    "stressRight": 0.47294444444444395
+   },
+   "sensorOnly": {
+    "rmse": 14.455348253407378,
+    "stressRight": 0.8313333333333336
+   },
+   "fused": {
+    "rmse": 10.270598392561046,
+    "stressRight": 0.8777222222222208
+   },
+   "refusedShare": 0.07234367551923719,
+   "fusedBetterSeasons": 0.99
+  }
+ ],
+ "seconds": 0.07
+}

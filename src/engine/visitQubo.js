@@ -133,11 +133,12 @@ export function exact(q) {
  * The week's visits: the K farms, in a short route order (nearest next, from the most urgent), the trips they share,
  * and how the plan compares with simply taking the riskiest K.
  */
-export function planVisits(rows, { k = 5, seed = 7, nearKm = NEAR_KM } = {}) {
+export function planVisits(rows, { k = 5, seed = 7, nearKm = NEAR_KM, annealer = anneal } = {}) {
   const cand = rows.filter((r) => farmValue(r) > 0.15);
   if (!cand.length || k <= 0) return { picks: [], k: 0, considered: cand.length, gain: 0 };
   const q = buildVisitQubo(cand, { k, nearKm });
-  const sol = anneal(q, { seed });
+  // `annealer` may be the WebAssembly one (visitQuboWasm.js annealFast), which gives the same answer faster.
+  const sol = annealer(q, { seed });
   const g = greedy(q);
   const chosen = [...sol.x].map((on, i) => (on ? i : -1)).filter((i) => i >= 0);
   // route: start at the most valuable, then nearest unvisited

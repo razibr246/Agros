@@ -32,6 +32,7 @@ const FieldUpdate = load(() => import('./pages/farmer/FieldUpdate'));
 const Field3D = load(() => import('./pages/farmer/Field3D'));
 const YieldMax = load(() => import('./pages/farmer/YieldMax'));
 const CropGuardian = load(() => import('./pages/farmer/CropGuardian'));
+const AgentTeam = load(() => import('./pages/farmer/AgentTeam'));
 const LandApply = load(() => import('./pages/farmer/LandApply'));
 const LandDesk = load(() => import('./pages/officer/LandDesk'));
 const Signals = load(() => import('./pages/farmer/Signals'));
@@ -136,6 +137,7 @@ export default function App() {
           <Route path="field3d" element={page(<Field3D />)} />
           <Route path="yieldmax" element={page(<YieldMax />)} />
           <Route path="guardian" element={page(<CropGuardian />)} />
+          <Route path="agents" element={page(<AgentTeam />)} />
           <Route path="land" element={page(<LandApply />)} />
           <Route path="future" element={<Navigate to="/farmer" replace />} />
           <Route path="signals" element={page(<Signals />)} />

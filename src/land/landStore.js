@@ -143,11 +143,29 @@ const demoActions = {
     return acc;
   },
   signIn(id) { set({ currentId: id }); },
+  /**
+   * The farmer already signed in to the app (store.jsx `farmer`) gets a land account of their own on this device, once,
+   * so the land page never asks them to create one. Found again by `farmerId` on later visits; name and place follow the
+   * farmer's profile. Consent to share field details is still asked on every application (its own checkbox).
+   */
+  linkFarmer({ farmerId, name, nameBn = null, phone = null, upazila, union }) {
+    if (!farmerId) return null;
+    const found = state.accounts.find((a) => a.farmerId === farmerId);
+    if (found) {
+      const acc = { ...found, name: name || found.name, nameBn: nameBn ?? found.nameBn ?? null, phone: phone ?? found.phone, upazila: upazila || found.upazila, union: union || found.union };
+      set({ accounts: state.accounts.map((a) => (a.id === found.id ? acc : a)), currentId: acc.id });
+      return acc;
+    }
+    const acc = { id: `acc-f-${farmerId}`, farmerId, name, nameBn, email: null, phone, role: 'farmer', upazila, union, createdAt: new Date().toISOString(), demo: true, linked: true };
+    set({ accounts: [...state.accounts, acc], currentId: acc.id });
+    return acc;
+  },
   signOut() { set({ currentId: null }); },
   /** Submits a checked application; returns the new application. */
   submit(account, value) {
     const id = applicationId(new Date().getFullYear(), state.seq);
     const app = buildApplication(account, value, { id, at: new Date().toISOString() });
+    if (account.nameBn) app.applicantNameBn = account.nameBn;
     set({ apps: [app, ...state.apps], seq: state.seq + 1 });
     return app;
   },
@@ -182,7 +200,7 @@ export const landActions = {
   submit: async (a, v) => (mode === 'live' ? liveActions.submit(a, v) : demoActions.submit(a, v)),
   act: async (id, action, actor, reason) => (mode === 'live' ? liveActions.act(id, action, actor, reason) : demoActions.act(id, action, actor, reason)),
   witness: async (id, w, actor) => (mode === 'live' ? liveActions.witness(id, w) : demoActions.witness(id, w, actor)),
-  signIn: demoActions.signIn, signOut: demoActions.signOut, resetDemo: demoActions.resetDemo,
+  signIn: demoActions.signIn, signOut: demoActions.signOut, resetDemo: demoActions.resetDemo, linkFarmer: demoActions.linkFarmer,
 };
 
 export function useLand() {

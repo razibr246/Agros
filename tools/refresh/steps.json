@@ -1,0 +1,25 @@
+{
+  "note": "The same steps as scripts/refresh-data.sh, as a dependency graph. Steps with no unmet 'after' run in parallel (at most -jobs at once); 'net' steps are retried. {UPAZILAS} expands to one step per src/data/climate/climate_*.json.",
+  "steps": [
+    { "name": "power-{u}", "each": "UPAZILAS", "cmd": ["node", "scripts/fetch/power.mjs", "--upazila", "{u}", "--lat", "{lat}", "--lon", "{lon}"], "net": true },
+    { "name": "wetness", "cmd": ["node", "scripts/fetch/soil-wetness.mjs"], "net": true },
+    { "name": "land", "cmd": ["node", "scripts/fetch/gibs-land.mjs"], "net": true },
+    { "name": "water", "cmd": ["node", "scripts/fetch/gibs-water.mjs"], "net": true },
+    { "name": "glofas", "cmd": ["node", "scripts/fetch/glofas.mjs"], "net": true },
+    { "name": "prices", "cmd": ["{py}", "scripts/build/build_market_prices.py"], "net": true },
+    { "name": "seasons", "cmd": ["{py}", "scripts/build/build_price_seasons.py"], "after": ["prices"] },
+    { "name": "fields", "cmd": ["{py}", "scripts/build/build_field_watch.py"], "net": true },
+    { "name": "aman", "cmd": ["bash", "-c", "node scripts/build/build_aman_radar.mjs && node scripts/build/build_aman_hazards.mjs"], "after": ["power-*"] },
+    { "name": "onset", "cmd": ["node", "scripts/onset/onset.mjs", "godagari", "dhamrai", "sitakunda", "dacope", "bakerganj", "gangachara", "gowainghat"], "after": ["power-*"] },
+    { "name": "onset-bmd", "cmd": ["node", "scripts/onset/compare_bmd.mjs"], "after": ["onset"] },
+    { "name": "events", "cmd": ["node", "scripts/build/check_events.mjs"], "after": ["power-*", "glofas"] },
+    { "name": "giovanni", "cmd": ["node", "scripts/fetch/giovanni.mjs"], "net": true, "needsEnv": "EARTHDATA_TOKEN" },
+    { "name": "fields-ndvi", "cmd": ["node", "scripts/fetch/modis-fields.mjs"], "net": true, "full": true },
+    { "name": "trend-fields", "cmd": ["node", "scripts/fetch/trend-fields.mjs"], "net": true, "full": true },
+    { "name": "harvest", "cmd": ["{py}", "scripts/build/build_harvest_records.py"], "net": true, "after": ["power-*"] },
+    { "name": "train-stress", "cmd": ["node", "scripts/build/train_stress_model.mjs"], "after": ["*fetch*"] },
+    { "name": "train-harvest", "cmd": ["node", "scripts/build/train_harvest_model.mjs"], "after": ["harvest", "train-stress"] },
+    { "name": "train-chakra", "cmd": ["node", "scripts/build/train_chakra_brain.mjs"], "after": ["train-harvest"] },
+    { "name": "sync-voice", "cmd": ["node", "scripts/sync-voice.mjs"], "after": ["train-chakra"] }
+  ]
+}

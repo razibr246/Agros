@@ -1,11 +1,12 @@
 // This week's visits (officer triage): which K farms to go to, picked by engine/visitQubo.js. The choice is a QUBO,
 // the problem form quantum annealers take, solved here on the phone by simulated annealing (no quantum hardware), and
 // it can be downloaded for an outside quantum or quantum-inspired solver. Farms close together share a trip.
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Route, Download, Atom } from 'lucide-react';
 import { useStore } from '../../store';
 import { Card, Tags } from '../ui';
 import { planVisits, exportQubo, NEAR_KM } from '../../engine/visitQubo';
+import { loadVisitWasm, annealFast, visitWasmReady } from '../../engine/visitQuboWasm';
 import { num, bnDigits } from '../../engine/dates';
 import { UNIONS } from '../../data/demo';
 
@@ -15,7 +16,15 @@ export default function VisitPlanner({ rows }) {
   const { s, T, L } = useStore();
   const lang = s.lang;
   const [k, setK] = useState(5);
-  const plan = useMemo(() => planVisits(rows ?? [], { k }), [rows, k]);
+  // The Rust/WebAssembly annealer (public/wasm/visit_anneal.wasm, same answer as the JavaScript one) once it loads.
+  const [wasm, setWasm] = useState(visitWasmReady());
+  useEffect(() => {
+    if (wasm || typeof WebAssembly === 'undefined') return;
+    let live = true;
+    fetch(`${import.meta.env.BASE_URL}wasm/visit_anneal.wasm`).then((r) => (r.ok ? loadVisitWasm(r) : false)).then((ok) => { if (live && ok) setWasm(true); }).catch(() => {});
+    return () => { live = false; };
+  }, [wasm]);
+  const plan = useMemo(() => planVisits(rows ?? [], { k, ...(wasm ? { annealer: annealFast } : {}) }), [rows, k, wasm]);
   const unionName = (id) => { const u = UNIONS.find((x) => x.id === id); return u ? L(u.full) : id; };
   const farmName = (r) => (r.name && typeof r.name === 'object' ? L(r.name) : r.name ?? r.id);
   const download = () => {

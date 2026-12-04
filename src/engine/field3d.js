@@ -35,7 +35,21 @@ export function fieldInMetres(boundary) {
   const edges = ring.map((a, i) => { const b = ring[(i + 1) % ring.length]; return { a, b, len: Math.hypot(b[0] - a[0], b[1] - a[1]) }; });
   const xs = ring.map((p) => p[0]), ys = ring.map((p) => p[1]);
   const box = { minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) };
-  return { ring, areaM2: A, perimeterM: edges.reduce((a, e) => a + e.len, 0), edges, box, span: Math.max(box.maxX - box.minX, box.maxY - box.minY), parts: polys.length };
+  // Field metres ↔ lat/lon, for things placed in the field (sensor nodes, sampling points). The inverse is two Newton
+  // steps on the projection, exact to well under a millimetre at field scale.
+  const toXY = (lat, lon) => { const [x, y] = P([lat, lon]); return [x - cx, y - cy]; };
+  const toLatLon = (x, y) => {
+    let lat = lat0, lon = lon0;
+    for (let k = 0; k < 3; k++) {
+      const [x0, y0] = toXY(lat, lon), e = 1e-6;
+      const [xa, ya] = toXY(lat + e, lon), [xb, yb] = toXY(lat, lon + e);
+      const a = (xa - x0) / e, b = (xb - x0) / e, c = (ya - y0) / e, d = (yb - y0) / e, det = a * d - b * c;
+      const dx = x - x0, dy = y - y0;
+      lat += (d * dx - b * dy) / det; lon += (-c * dx + a * dy) / det;
+    }
+    return [lat, lon];
+  };
+  return { ring, areaM2: A, perimeterM: edges.reduce((a, e) => a + e.len, 0), edges, box, span: Math.max(box.maxX - box.minX, box.maxY - box.minY), parts: polys.length, toXY, toLatLon };
 }
 
 export function pointInRing(x, y, ring) {

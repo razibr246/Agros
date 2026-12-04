@@ -1,0 +1,41 @@
+{
+  "note": "Hand-written cases for scripts/check/agent_eval.mjs, labelled before any model ran. member = the specialist that should answer; expect = fact keys a right answer may cite.",
+  "scenarios": [
+    { "id": "dry-hot", "ctx": { "water": { "color": "RED" }, "weather": { "rainNext3": 0, "tmax": 36 } },
+      "questions": [
+        { "lang": "bn", "q": "আজ কি জমিতে সেচ দেব?", "member": "weather", "expect": ["water-now"] },
+        { "lang": "bn", "q": "এত গরমে কখন পানি দেব?", "member": "weather", "expect": ["heat", "water-now"] },
+        { "lang": "en", "q": "Should I irrigate my field today?", "member": "weather", "expect": ["water-now"] },
+        { "lang": "en", "q": "It is very hot. When should I water?", "member": "weather", "expect": ["heat", "water-now"] } ] },
+    { "id": "dry-rain-coming", "ctx": { "water": { "color": "RED" }, "weather": { "rainNext3": 30, "tmax": 30 } },
+      "questions": [
+        { "lang": "bn", "q": "মাটি শুকনো, সেচ দেব নাকি বৃষ্টির অপেক্ষা করব?", "member": "weather", "expect": ["water-wait"] },
+        { "lang": "bn", "q": "সামনে বৃষ্টি হবে? পানি দেওয়া লাগবে?", "member": "weather", "expect": ["water-wait"] },
+        { "lang": "en", "q": "The soil is dry. Water now or wait for rain?", "member": "weather", "expect": ["water-wait"] },
+        { "lang": "en", "q": "Is rain coming, or do I need to irrigate?", "member": "weather", "expect": ["water-wait"] } ] },
+    { "id": "pest-heavy-rain", "ctx": { "weather": { "rainNext3": 45, "tmax": 29 }, "requests": [{ "id": "R1", "status": "open", "symptom": "aphid", "created": 1793664000000 }] },
+      "questions": [
+        { "lang": "bn", "q": "জমিতে পোকা লেগেছে, এখন কি ওষুধ দেব?", "member": "doctor", "expect": ["no-spray", "disease-rain"] },
+        { "lang": "bn", "q": "রোগ বাড়ছে, বৃষ্টিতে কী করব?", "member": "doctor", "expect": ["disease-rain", "no-spray"] },
+        { "lang": "en", "q": "There are insects on my crop. Should I spray now?", "member": "doctor", "expect": ["no-spray", "disease-rain"] },
+        { "lang": "en", "q": "My crop problem is getting worse with the rain. What do I do?", "member": "doctor", "expect": ["disease-rain", "no-spray"] } ] },
+    { "id": "harvest-rain", "ctx": { "weather": { "rainNext3": 25, "tmax": 29 }, "harvest": { "daysTo": 3, "glut": "High", "crop": { "id": "mustard", "bn": "সরিষা", "en": "Mustard" } } },
+      "questions": [
+        { "lang": "bn", "q": "সরিষা কবে কাটব?", "member": "market", "expect": ["harvest-before-rain"] },
+        { "lang": "bn", "q": "সরিষা কবে বেচব, দাম কেমন যাবে?", "member": "market", "expect": ["sell-plan", "harvest-before-rain"] },
+        { "lang": "en", "q": "When should I harvest my mustard?", "member": "market", "expect": ["harvest-before-rain"] },
+        { "lang": "en", "q": "Should I sell all my mustard at once?", "member": "market", "expect": ["sell-plan"] } ] },
+    { "id": "planting-soon", "ctx": { "weather": { "rainNext3": 25, "tmax": 28 }, "plan": { "crop": { "id": "wheat", "bn": "গম", "en": "Wheat" }, "confirmed": false, "daysToPlant": 4 } },
+      "questions": [
+        { "lang": "bn", "q": "গম কবে বুনব?", "member": "planner", "expect": ["sow-jo", "plan-confirm"] },
+        { "lang": "bn", "q": "বীজ বোনার আগে কী করব?", "member": "planner", "expect": ["plan-confirm", "sow-jo"] },
+        { "lang": "en", "q": "When should I sow the wheat?", "member": "planner", "expect": ["sow-jo", "plan-confirm"] },
+        { "lang": "en", "q": "What should I do before planting?", "member": "planner", "expect": ["plan-confirm", "sow-jo"] } ] },
+    { "id": "office", "ctx": { "unread": 2 }, "tasks": [{ "id": "follow-R9", "kind": "followUp" }],
+      "questions": [
+        { "lang": "bn", "q": "অফিস থেকে কোনো উত্তর এসেছে?", "member": "liaison", "expect": ["unread", "follow"] },
+        { "lang": "bn", "q": "কর্মকর্তা কি কোনো বার্তা পাঠিয়েছেন?", "member": "liaison", "expect": ["unread"] },
+        { "lang": "en", "q": "Did the agriculture office reply to me?", "member": "liaison", "expect": ["unread", "follow"] },
+        { "lang": "en", "q": "Any new message from the officer?", "member": "liaison", "expect": ["unread"] } ] }
+  ]
+}

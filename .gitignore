@@ -37,3 +37,5 @@ tools/night-agent/memory/
 /TEST_READY.md
 /ORIGINAL_REQUEST.md
 /scratch/
+firmware/*/config.h
+native/*/target/

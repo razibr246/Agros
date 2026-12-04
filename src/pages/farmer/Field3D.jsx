@@ -14,6 +14,7 @@ import { boundaryOf } from '../../engine/landgeom';
 import { stageName, monthlyRainNormal, rainIntensity, fieldInMetres, plantingLayout, yearBands, whatIfBands, CUT_FROM, CUT_TO, yearWindow, stageAt, plantLook, kindOfCrop, dayOfBand, bandDays, PLANT_KINDS, DEFAULT_BUND_M, sunPosition, atBdHour, sunDay, directionName, shadowRatio } from '../../engine/field3d';
 import { HARVEST_AFTER } from '../../engine/outlook';
 import '../../components/field3d/field3d.css';
+import { useFieldSensors, SensorChip, FieldSensorsCard } from '../../components/field3d/FieldSensors';
 import { MONTHS_EN, MONTHS_BN, num, bnDigits, fmtDate, DAY } from '../../engine/dates';
 
 const BAND_COLOR = { now: '#3f8f2f', next: '#d29a2b', aman: '#2f7fa8' };
@@ -116,6 +117,9 @@ export default function Field3D({ embed = false, initialMode = 'year' }) {
   const field = useMemo(() => fieldInMetres(boundary), [boundary]);
   const sceneRef = useRef(null);
   const [mode, setMode] = useState(initialMode);
+  // Field sensors (DEMO nodes until real ones report; components/field3d/FieldSensors.jsx).
+  const [showSensors, setShowSensors] = useState(false);
+  const sensorNodes = useFieldSensors(field, { paddy: chosen?.crop?.id === 'boro' || chosen?.crop?.id === 'aman' });
 
   // ---- year ----
   // Other crops the season decision ranked can be previewed on the same field ("what if"); the farmer's plan stays.
@@ -219,14 +223,16 @@ export default function Field3D({ embed = false, initialMode = 'year' }) {
     if (!field) return [];
     const out = [...field.edges].map((e, i) => ({ ...e, i })).sort((a, b) => b.len - a.len).slice(0, 3)
       .map((e) => ({ id: `edge${e.i}`, kind: 'edge', x: (e.a[0] + e.b[0]) / 2, z: (e.a[1] + e.b[1]) / 2, y: 0.5, len: e.len }));
+    if (showSensors) for (const n of sensorNodes) out.push({ id: `sensor-${n.id}`, kind: 'sensor', x: n.x, z: n.z, y: 1.4, node: n });
     if (mode === 'plan' && planLayout?.positions.length) {
       const mid = planLayout.positions[Math.floor(planLayout.positions.length / 2)];
       out.push({ id: 'spacing', kind: 'spacing', x: mid[0], z: mid[1], y: 1.6 * plantScaleOf(planLayout) });
     }
     return out;
-  }, [field, mode, planLayout]);
+  }, [field, mode, planLayout, showSensors, sensorNodes]);
   const renderLabel = (a) => {
     if (a.kind === 'edge') return <Chip tone="light">{num(a.len, lang, { dp: 1 })} {T('মি', 'm')}</Chip>;
+    if (a.kind === 'sensor') return <SensorChip node={a.node} />;
     return <Chip>↔ {num(rowCm, lang)} {T('সেমি', 'cm')} · ↕ {num(plantCm, lang)} {T('সেমি', 'cm')}</Chip>;
   };
   // The soil layers' key sits in a corner of the viewer, so it never covers the field.
@@ -434,6 +440,7 @@ export default function Field3D({ embed = false, initialMode = 'year' }) {
                 : <p className="mt-4 text-[13px] text-muted">{T('এই ফসলের শুরুর ফাঁক একটি অনুমান; আপনার নিজের ফাঁক দিন বা কৃষি অফিসে জেনে নিন।', 'The starting spacing for this crop is an assumption: set your own, or ask the agriculture office.')}</p>}
             </Card>
           )}
+          {!embed && <FieldSensorsCard field={field} nodes={sensorNodes} show={showSensors} setShow={setShowSensors} />}
           <p className="px-1 text-[12px] text-muted">{T('ধারণা: SeedWise (Apache-2.0), এই অ্যাপের নিজের হিসাবে নতুন করে বানানো।', 'Idea from SeedWise (Apache-2.0), rebuilt on this app’s own engines.')}</p>
         </div>
       </div>

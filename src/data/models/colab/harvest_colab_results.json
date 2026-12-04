@@ -1,0 +1,408 @@
+{
+ "status": "REAL",
+ "generated": "2026-12-04T04:11:58Z",
+ "data": {
+  "rows": 617,
+  "crops": 26,
+  "years": [
+   2001,
+   2024
+  ],
+  "source": "FAOSTAT Production_Crops_Livestock (Bangladesh) + NASA POWER, notebooks/data/harvest_table.csv"
+ },
+ "method": "Leave one whole year out; settings fixed in advance; scaling and imputing fitted on each training fold.",
+ "results": [
+  {
+   "features": "+ crop + 12-month weather",
+   "model": "hist. gradient boosting",
+   "accuracy": 0.4603,
+   "macroF1": 0.4379,
+   "balancedAcc": 0.4397,
+   "badRecall": 0.4604
+  },
+  {
+   "features": "+ crop + 12-month weather",
+   "model": "LightGBM",
+   "accuracy": 0.4716,
+   "macroF1": 0.4225,
+   "balancedAcc": 0.4245,
+   "badRecall": 0.4554
+  },
+  {
+   "features": "+ crop + 12-month weather",
+   "model": "XGBoost",
+   "accuracy": 0.5008,
+   "macroF1": 0.4117,
+   "balancedAcc": 0.4271,
+   "badRecall": 0.4455
+  },
+  {
+   "features": "DL: 12-month weather + season + crop",
+   "model": "GRU",
+   "accuracy": 0.4344,
+   "macroF1": 0.4025,
+   "balancedAcc": 0.4047,
+   "badRecall": 0.495
+  },
+  {
+   "features": "+ crop + 12-month weather",
+   "model": "kNN (k=15)",
+   "accuracy": 0.5122,
+   "macroF1": 0.3989,
+   "balancedAcc": 0.4336,
+   "badRecall": 0.5495
+  },
+  {
+   "features": "DL: 12-month weather + season + crop",
+   "model": "1D-CNN",
+   "accuracy": 0.4441,
+   "macroF1": 0.3985,
+   "balancedAcc": 0.4053,
+   "badRecall": 0.5495
+  },
+  {
+   "features": "+ crop + 12-month weather",
+   "model": "soft-voting ensemble (LR + RF + LightGBM)",
+   "accuracy": 0.4425,
+   "macroF1": 0.3979,
+   "balancedAcc": 0.3992,
+   "badRecall": 0.4406
+  },
+  {
+   "features": "crop + season only (no weather)",
+   "model": "XGBoost",
+   "accuracy": 0.4992,
+   "macroF1": 0.3977,
+   "balancedAcc": 0.4203,
+   "badRecall": 0.4257
+  },
+  {
+   "features": "+ crop + 12-month weather",
+   "model": "extra trees",
+   "accuracy": 0.4457,
+   "macroF1": 0.3954,
+   "balancedAcc": 0.3995,
+   "badRecall": 0.5149
+  },
+  {
+   "features": "+ crop + 12-month weather",
+   "model": "random forest",
+   "accuracy": 0.4311,
+   "macroF1": 0.3888,
+   "balancedAcc": 0.3929,
+   "badRecall": 0.4901
+  },
+  {
+   "features": "+ crop + 12-month weather",
+   "model": "Gaussian naive Bayes",
+   "accuracy": 0.4457,
+   "macroF1": 0.387,
+   "balancedAcc": 0.4204,
+   "badRecall": 0.7673
+  },
+  {
+   "features": "+ crop + 12-month weather",
+   "model": "SVM (RBF)",
+   "accuracy": 0.4036,
+   "macroF1": 0.386,
+   "balancedAcc": 0.3876,
+   "badRecall": 0.4307
+  },
+  {
+   "features": "+ crop + 12-month weather",
+   "model": "logistic regression",
+   "accuracy": 0.4084,
+   "macroF1": 0.3853,
+   "balancedAcc": 0.3847,
+   "badRecall": 0.4307
+  },
+  {
+   "features": "weather + season (as in the app)",
+   "model": "soft-voting ensemble (LR + RF + LightGBM)",
+   "accuracy": 0.3922,
+   "macroF1": 0.3737,
+   "balancedAcc": 0.3752,
+   "badRecall": 0.401
+  },
+  {
+   "features": "crop + season only (no weather)",
+   "model": "MLP (small neural net)",
+   "accuracy": 0.483,
+   "macroF1": 0.3735,
+   "balancedAcc": 0.4087,
+   "badRecall": 0.5396
+  },
+  {
+   "features": "weather + season (as in the app)",
+   "model": "kNN (k=15)",
+   "accuracy": 0.4425,
+   "macroF1": 0.3666,
+   "balancedAcc": 0.3822,
+   "badRecall": 0.4505
+  },
+  {
+   "features": "+ crop + 12-month weather",
+   "model": "ridge classifier",
+   "accuracy": 0.3809,
+   "macroF1": 0.3658,
+   "balancedAcc": 0.3681,
+   "badRecall": 0.401
+  },
+  {
+   "features": "weather + season (as in the app)",
+   "model": "LightGBM",
+   "accuracy": 0.3922,
+   "macroF1": 0.3645,
+   "balancedAcc": 0.3641,
+   "badRecall": 0.3366
+  },
+  {
+   "features": "crop + season only (no weather)",
+   "model": "kNN (k=15)",
+   "accuracy": 0.4846,
+   "macroF1": 0.3642,
+   "balancedAcc": 0.4088,
+   "badRecall": 0.5693
+  },
+  {
+   "features": "weather + season (as in the app)",
+   "model": "hist. gradient boosting",
+   "accuracy": 0.3793,
+   "macroF1": 0.3636,
+   "balancedAcc": 0.365,
+   "badRecall": 0.3663
+  },
+  {
+   "features": "weather + season (as in the app)",
+   "model": "extra trees",
+   "accuracy": 0.3793,
+   "macroF1": 0.3629,
+   "balancedAcc": 0.3648,
+   "badRecall": 0.3911
+  },
+  {
+   "features": "crop + season only (no weather)",
+   "model": "random forest",
+   "accuracy": 0.3825,
+   "macroF1": 0.3614,
+   "balancedAcc": 0.3594,
+   "badRecall": 0.3762
+  },
+  {
+   "features": "crop + season only (no weather)",
+   "model": "LightGBM",
+   "accuracy": 0.3906,
+   "macroF1": 0.3607,
+   "balancedAcc": 0.3577,
+   "badRecall": 0.3911
+  },
+  {
+   "features": "weather + season (as in the app)",
+   "model": "SVM (RBF)",
+   "accuracy": 0.3647,
+   "macroF1": 0.357,
+   "balancedAcc": 0.3664,
+   "badRecall": 0.4554
+  },
+  {
+   "features": "crop + season only (no weather)",
+   "model": "ridge classifier",
+   "accuracy": 0.376,
+   "macroF1": 0.3555,
+   "balancedAcc": 0.3538,
+   "badRecall": 0.3812
+  },
+  {
+   "features": "crop + season only (no weather)",
+   "model": "logistic regression",
+   "accuracy": 0.376,
+   "macroF1": 0.3555,
+   "balancedAcc": 0.3538,
+   "badRecall": 0.3812
+  },
+  {
+   "features": "crop + season only (no weather)",
+   "model": "extra trees",
+   "accuracy": 0.376,
+   "macroF1": 0.3555,
+   "balancedAcc": 0.3538,
+   "badRecall": 0.3812
+  },
+  {
+   "features": "+ crop + 12-month weather",
+   "model": "MLP (small neural net)",
+   "accuracy": 0.4765,
+   "macroF1": 0.3538,
+   "balancedAcc": 0.3872,
+   "badRecall": 0.3317
+  },
+  {
+   "features": "weather + season (as in the app)",
+   "model": "ridge classifier",
+   "accuracy": 0.363,
+   "macroF1": 0.3534,
+   "balancedAcc": 0.3631,
+   "badRecall": 0.4604
+  },
+  {
+   "features": "crop + season only (no weather)",
+   "model": "SVM (RBF)",
+   "accuracy": 0.3728,
+   "macroF1": 0.3531,
+   "balancedAcc": 0.3523,
+   "badRecall": 0.3911
+  },
+  {
+   "features": "weather + season (as in the app)",
+   "model": "logistic regression",
+   "accuracy": 0.3614,
+   "macroF1": 0.3505,
+   "balancedAcc": 0.3589,
+   "badRecall": 0.4554
+  },
+  {
+   "features": "weather + season (as in the app)",
+   "model": "random forest",
+   "accuracy": 0.3695,
+   "macroF1": 0.3489,
+   "balancedAcc": 0.3514,
+   "badRecall": 0.4208
+  },
+  {
+   "features": "crop + season only (no weather)",
+   "model": "hist. gradient boosting",
+   "accuracy": 0.3695,
+   "macroF1": 0.3485,
+   "balancedAcc": 0.3474,
+   "badRecall": 0.3911
+  },
+  {
+   "features": "crop + season only (no weather)",
+   "model": "soft-voting ensemble (LR + RF + LightGBM)",
+   "accuracy": 0.3679,
+   "macroF1": 0.3449,
+   "balancedAcc": 0.3423,
+   "badRecall": 0.3762
+  },
+  {
+   "features": "weather + season (as in the app)",
+   "model": "XGBoost",
+   "accuracy": 0.4036,
+   "macroF1": 0.339,
+   "balancedAcc": 0.3473,
+   "badRecall": 0.3416
+  },
+  {
+   "features": "+ crop + 12-month weather",
+   "model": "AdaBoost",
+   "accuracy": 0.4652,
+   "macroF1": 0.3383,
+   "balancedAcc": 0.3744,
+   "badRecall": 0.2426
+  },
+  {
+   "features": "crop + season only (no weather)",
+   "model": "AdaBoost",
+   "accuracy": 0.5073,
+   "macroF1": 0.3331,
+   "balancedAcc": 0.3965,
+   "badRecall": 0.2574
+  },
+  {
+   "features": "weather + season (as in the app)",
+   "model": "Gaussian naive Bayes",
+   "accuracy": 0.3387,
+   "macroF1": 0.3244,
+   "balancedAcc": 0.3276,
+   "badRecall": 0.4356
+  },
+  {
+   "features": "crop + season only (no weather)",
+   "model": "Gaussian naive Bayes",
+   "accuracy": 0.4003,
+   "macroF1": 0.32,
+   "balancedAcc": 0.3895,
+   "badRecall": 0.8762
+  },
+  {
+   "features": "weather + season (as in the app)",
+   "model": "MLP (small neural net)",
+   "accuracy": 0.4652,
+   "macroF1": 0.3033,
+   "balancedAcc": 0.3633,
+   "badRecall": 0.2327
+  },
+  {
+   "features": "weather + season (as in the app)",
+   "model": "AdaBoost",
+   "accuracy": 0.4344,
+   "macroF1": 0.2929,
+   "balancedAcc": 0.3409,
+   "badRecall": 0.2079
+  },
+  {
+   "features": "+ crop + 12-month weather",
+   "model": "stacking (LR + RF + LightGBM -> LR)",
+   "accuracy": 0.4182,
+   "macroF1": 0.2102,
+   "balancedAcc": 0.3094,
+   "badRecall": 0.0248
+  },
+  {
+   "features": "weather + season (as in the app)",
+   "model": "stacking (LR + RF + LightGBM -> LR)",
+   "accuracy": 0.4473,
+   "macroF1": 0.209,
+   "balancedAcc": 0.329,
+   "badRecall": 0.005
+  },
+  {
+   "features": "crop + season only (no weather)",
+   "model": "base rate (always the commonest)",
+   "accuracy": 0.4538,
+   "macroF1": 0.2081,
+   "balancedAcc": 0.3333,
+   "badRecall": 0.0
+  },
+  {
+   "features": "weather + season (as in the app)",
+   "model": "base rate (always the commonest)",
+   "accuracy": 0.4538,
+   "macroF1": 0.2081,
+   "balancedAcc": 0.3333,
+   "badRecall": 0.0
+  },
+  {
+   "features": "+ crop + 12-month weather",
+   "model": "base rate (always the commonest)",
+   "accuracy": 0.4538,
+   "macroF1": 0.2081,
+   "balancedAcc": 0.3333,
+   "badRecall": 0.0
+  },
+  {
+   "features": "crop + season only (no weather)",
+   "model": "stacking (LR + RF + LightGBM -> LR)",
+   "accuracy": 0.3776,
+   "macroF1": 0.2025,
+   "balancedAcc": 0.2814,
+   "badRecall": 0.0297
+  }
+ ],
+ "best": {
+  "model": "hist. gradient boosting",
+  "features": "+ crop + 12-month weather"
+ },
+ "luck_macroF1": {
+  "mean": 0.39368530060339924,
+  "sd": 0.020184601812073454
+ },
+ "crop_only_macroF1": 0.3976731418888873,
+ "leaky_split_not_for_report": {
+  "accuracy": 0.4343598055105348,
+  "macroF1": 0.4200129365343485,
+  "balancedAcc": 0.4255889080971589,
+  "badRecall": 0.37623762376237624
+ },
+ "ran_on": "local arm64 (macOS-27.2.1-arm64-arm-64bit), notebook code; deep-learning cell ported to PyTorch"
+}

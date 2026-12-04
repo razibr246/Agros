@@ -1,0 +1,65 @@
+// The tomato leaf model's output turned into an answer the crop doctor can show. Pure (no ONNX, no DOM), so Node tests
+// run it; src/ai/tomatoDoctor.js runs the network itself in the browser. [MODEL]
+// The model (public/models/doctor/tomato_doctor.onnx) was trained on PlantVillage lab photos plus PlantDoc field
+// photos and scored on PlantDoc's own test photos (notebooks/local/run_doctor.py; scores in
+// src/data/models/colab/doctor_colab_results.json). It knows tomato leaves only, and only these ten classes.
+// It answers only when its top class reaches CUT; below that it says it is not sure and the photo goes to the officer.
+
+export const CUT = 0.7; // fixed before the field test was scored (one of the cut-offs reported in the results file)
+
+// PlantVillage class -> name shown, and the app's own problem key where one exists (src/data/crop_problems.js).
+export const CLASSES = {
+  Tomato___Bacterial_spot: { bn: 'ব্যাকটেরিয়াজনিত দাগ', en: 'Bacterial spot' },
+  Tomato___Early_blight: { bn: 'আগাম ধসা', en: 'Early blight', key: 'early_blight' },
+  Tomato___Late_blight: { bn: 'নাবি ধসা (মড়ক)', en: 'Late blight', key: 'late_blight' },
+  Tomato___Leaf_Mold: { bn: 'পাতার ছাতা', en: 'Leaf mould' },
+  Tomato___Septoria_leaf_spot: { bn: 'সেপ্টোরিয়া পাতার দাগ', en: 'Septoria leaf spot' },
+  'Tomato___Spider_mites Two-spotted_spider_mite': { bn: 'মাকড় (লাল মাকড়)', en: 'Spider mites' },
+  Tomato___Target_Spot: { bn: 'টার্গেট দাগ', en: 'Target spot' },
+  Tomato___Tomato_Yellow_Leaf_Curl_Virus: { bn: 'পাতা কোঁকড়ানো ভাইরাস', en: 'Yellow leaf curl virus', key: 'leaf_curl' },
+  Tomato___Tomato_mosaic_virus: { bn: 'মোজাইক ভাইরাস', en: 'Mosaic virus' },
+  Tomato___healthy: { bn: 'সুস্থ পাতা', en: 'Healthy leaf' },
+};
+
+export function softmax(logits) {
+  const m = Math.max(...logits);
+  const e = logits.map((x) => Math.exp(x - m));
+  const s = e.reduce((a, x) => a + x, 0);
+  return e.map((x) => x / s);
+}
+
+/**
+ * logits: the network's 10 outputs; classes: labels.json `classes` (same order). Returns the top three with their
+ * probabilities, and `sure` only when the top one reaches `cut`.
+ */
+export function readOut(logits, classes, { cut = CUT } = {}) {
+  if (!logits?.length || logits.length !== classes?.length) return null;
+  const p = softmax(Array.from(logits));
+  const ranked = p.map((prob, i) => ({ id: classes[i], prob, ...(CLASSES[classes[i]] ?? { bn: classes[i], en: classes[i] }) }))
+    .sort((a, b) => b.prob - a.prob);
+  const top = ranked[0];
+  return {
+    sure: top.prob >= cut,
+    top: top.prob >= cut ? top : null,
+    ranked: ranked.slice(0, 3),
+    cut,
+    healthy: top.prob >= cut && top.id === 'Tomato___healthy',
+    tags: ['MODEL'],
+  };
+}
+
+/**
+ * Resize-and-crop plan for a w × h photo: shorter side to `size`, centre crop `size` × `size` (as in training's test
+ * transform). Returns the source rectangle to draw.
+ */
+export function centreCrop(w, h) {
+  const s = Math.min(w, h);
+  return { sx: Math.round((w - s) / 2), sy: Math.round((h - s) / 2), sw: s, sh: s };
+}
+
+/** RGBA bytes (size × size) -> Float32 CHW tensor data, normalised with the training mean and std. */
+export function toTensor(rgba, size, mean, std) {
+  const n = size * size, out = new Float32Array(3 * n);
+  for (let i = 0; i < n; i++) for (let c = 0; c < 3; c++) out[c * n + i] = (rgba[i * 4 + c] / 255 - mean[c]) / std[c];
+  return out;
+}
