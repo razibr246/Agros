@@ -1,0 +1,133 @@
+{
+ "status": "MODEL",
+ "generated": "2026-12-04T11:16:23Z",
+ "ran_on": "local arm64 (macOS-27.2.1-arm64-arm-64bit)",
+ "goal": "WER 0% (100% accuracy) is the goal; the numbers below are what was measured",
+ "data": {
+  "bn": {
+   "source": "OpenSLR 53 subset (HF santhi99/bengali_data_openslr53; no speaker ids, its test may share voices) + OpenSLR 37 bn_bd (HF santhi99/bengali_data_from_openslr37bn_bd; Bangladesh Bengali, test only)",
+   "license": "CC BY-SA 4.0",
+   "train": {
+    "utterances": 7311,
+    "speakers": 1
+   },
+   "val": {
+    "utterances": 914,
+    "speakers": 1
+   },
+   "test": {
+    "utterances": 914,
+    "speakers": 1
+   },
+   "test2_bn_bd": {
+    "utterances": 1035,
+    "speakers": 6
+   }
+  },
+  "en": {
+   "source": "OpenSLR 83 UK and Ireland English (HF ylacombe/english_dialects): Midlands female and male, Northern female, split by speaker",
+   "license": "CC BY-SA 4.0",
+   "train": {
+    "utterances": 600,
+    "speakers": 4
+   },
+   "val": {
+    "utterances": 450,
+    "speakers": 3
+   },
+   "test": {
+    "utterances": 396,
+    "speakers": 3
+   }
+  }
+ },
+ "split": "English by speaker; Bangla OpenSLR 53 by its published random split (voices may repeat), Bangladesh bn_bd never trained on; checkpoints chosen on validation only",
+ "normalisation": "NFC, lower case (English), punctuation and danda removed, spaces collapsed",
+ "scores": {
+  "whisper-small|bn|test": {
+   "wer": 1.7952,
+   "cer": 1.6241,
+   "exactSentences": 0.0,
+   "n": 400,
+   "secondsPerUtterance": 4.284,
+   "examples": [
+    {
+     "ref": "হিন্দু ধর্মালম্বী",
+     "hyp": " अगर अगर अगर अगर अगर अगर अगर अगर अगर अगर अगर अगर अगर अगर अगर अगर अगर अगर अगर अगर अगर अगर अगर अगर अगर अगर अगर अगर अगर अगर अगर अगर अगर अगर अगर अगर अगर अगर अगर अगर"
+    },
+    {
+     "ref": "তিনি বলছেন যে মার্কিন গোয়েন্দা সংস্থাগুলো বিশ্বজুড়ে একটি অত্যন্ত গোপন নজরদারির ব্যবস্থা পরিচালনা করছিল",
+     "hyp": " ្្្្្្្្្្្្្្្្្្្្្្្្្្្្្្្្្្្្្្្្្្្្្្្្្្្្្្្្្្្្្្្្្្�"
+    },
+    {
+     "ref": "এই ঘটনার ব্যত্যয় ঘটেছিল",
+     "hyp": " एई गटोनार बेट्ताय गटे चिलो"
+    }
+   ]
+  },
+  "whisper-large-v3-turbo|bn|test": {
+   "wer": 1.2628,
+   "cer": 0.8078,
+   "exactSentences": 0.0,
+   "n": 100,
+   "secondsPerUtterance": 5.33,
+   "examples": [
+    {
+     "ref": "হিন্দু ধর্মালম্বী",
+     "hyp": " Hindu dharmabalmi"
+    },
+    {
+     "ref": "তিনি বলছেন যে মার্কিন গোয়েন্দা সংস্থাগুলো বিশ্বজুড়ে একটি অত্যন্ত গোপন নজরদারির ব্যবস্থা পরিচালনা করছিল",
+     "hyp": " तीनी বল্ছেন জে মারকিন গোয়েন্দা সংখ্সতকা গুলো বিশ্ষো জুরে একটি অত্তন্ত গুপন নজর্দারির ব্য়েবস্তা পর�"
+    },
+    {
+     "ref": "এই ঘটনার ব্যত্যয় ঘটেছিল",
+     "hyp": " एই গোটনার বেতায় গোটে ছিলো"
+    }
+   ]
+  },
+  "whisper-large-v3-turbo|bn|test2": {
+   "wer": 0.9418,
+   "cer": 0.5022,
+   "exactSentences": 0.0,
+   "n": 100,
+   "secondsPerUtterance": 7.227,
+   "examples": [
+    {
+     "ref": "মিরপুর দশ নং গোলচত্বর এ দ্বিতীয় প্রস্থান ধরুন এবং বেগম রোকেয়া সরণী এ থাকুন",
+     "hyp": " मिर्पूर দশণগোলচত্তরে দিতিযপ্রস্থান ধরুণ এবং ভেগম রকেযা সারনিয় থাকুণ।"
+    },
+    {
+     "ref": "এই হল ডেভিড বেকহামের পরিসংখ্যান ম্যেক্সিক ক্যামিরুন ম্যাচের জন্য",
+     "hyp": " A হলো ডে঵িড বেখ হামের পরি সংখান মেক্সিকো কামেরুন মাছের জন্নো."
+    },
+    {
+     "ref": "আজ খুলনাতে বাতাসের গতিবেগের পূর্বাভাস",
+     "hyp": " आজ খুলনাতে বাতাশে গোতিবেগে পুর্বাভাস্"
+    }
+   ]
+  },
+  "whisper-large-v3-turbo|en|test": {
+   "wer": 0.0429,
+   "cer": 0.0194,
+   "exactSentences": 0.66,
+   "n": 100,
+   "secondsPerUtterance": 1.204,
+   "examples": [
+    {
+     "ref": "The standard comparative overview of this aspect of Indo-European mythology is McCone's work",
+     "hyp": " The standard comparative overview of this aspect of the Indo-European mythology is McCone's work"
+    },
+    {
+     "ref": "A brochure is an informative paper document that can be folded into a template pamphlet or leaflet",
+     "hyp": " A brochure is an informative paper document that can be folded into a template pamphlet or leaflet"
+    },
+    {
+     "ref": "The width of the coloured band increases as the size of the drops increases",
+     "hyp": " The width of the coloured band increases as the size of the drops increases"
+    }
+   ]
+  }
+ },
+ "training": {}
+}
