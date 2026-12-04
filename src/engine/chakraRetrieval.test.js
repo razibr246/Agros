@@ -15,7 +15,10 @@ const kb = JSON.parse(readFileSync(new URL('../data/models/chakra_knowledge_base
 // 3 Dec 2026, 60 questions (17 added, 12 of them for the cited passages of src/data/knowledge/) on the 194-passage
 // base: 45 first, 53 in the top three; the first 43 still score 33 and 38. Misses kept, not tuned away: Bangla
 // questions on arsenic and on rats under AWD, and the Boro AWD and methane questions land second or third.
-const FLOOR = { hit1: 44, hit3: 52 };
+// 4 Dec 2026, 65 questions (5 added for the research-paper passages: Ray 2015, Shamsudduha 2009, Islam 2016) on the
+// 199-passage base: 48 first, 57 in the top three. "How much of crop yield swing is weather" lands on the harvest-model
+// passage first; kept as a miss.
+const FLOOR = { hit1: 47, hit3: 56 };
 
 test('every retrieval question names exactly one passage', () => {
   for (const q of evalSet.questions) {
