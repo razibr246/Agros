@@ -88,17 +88,28 @@ export function zzFeatureMap(xv, reps = 2) {
   return s;
 }
 
-/** Gram matrices for a fidelity quantum kernel: K(A, B)[i][j] = |⟨φ(aᵢ)|φ(bⱼ)⟩|². */
-export function quantumKernel(A, B = A, { reps = 2 } = {}) {
-  const sa = A.map((v) => zzFeatureMap(v, reps)), sb = B === A ? sa : B.map((v) => zzFeatureMap(v, reps));
+/**
+ * Gram matrices for a fidelity quantum kernel: K(A, B)[i][j] = |⟨φ(aᵢ)|φ(bⱼ)⟩|². `bandwidth` scales every angle before
+ * encoding: with many qubits and full-size angles the states of different inputs are nearly orthogonal, K tends to the
+ * identity and nothing generalises; a smaller bandwidth keeps the kernel informative.
+ */
+export function quantumKernel(A, B = A, { reps = 2, bandwidth = 1 } = {}) {
+  const enc = (v) => zzFeatureMap(bandwidth === 1 ? v : v.map((t) => t * bandwidth), reps);
+  const sa = A.map(enc), sb = B === A ? sa : B.map(enc);
   return sa.map((a) => sb.map((b) => fidelity(a, b)));
 }
 /** The classical counterpart: Gaussian (RBF) kernel. */
 export const rbfKernel = (A, B = A, gamma = 1) => A.map((a) => B.map((b) => Math.exp(-gamma * a.reduce((s, v, i) => s + (v - b[i]) ** 2, 0))));
 
-/** Kernel ridge classifier on labels ±1: solves (K + λI)α = y by Cholesky; returns score(Ktest) → decision values. */
-export function kernelRidge(K, y, lambda = 0.1) {
-  const n = K.length, L = K.map((row, i) => row.map((v, j) => v + (i === j ? lambda : 0)));
+/**
+ * Kernel ridge classifier on labels ±1: solves (K + λW⁻¹)α = y by Cholesky (W = per-sample weights, default all 1,
+ * which is weighted least squares; 'balanced' weighs each class by n / (2·count)); returns score(Ktest) → decision values.
+ */
+export function kernelRidge(K, y, lambda = 0.1, weights = null) {
+  const n = K.length;
+  let w = weights;
+  if (w === 'balanced') { const pos = y.filter((t) => t > 0).length; w = y.map((t) => n / (2 * Math.max(1, t > 0 ? pos : n - pos))); }
+  const L = K.map((row, i) => row.map((v, j) => v + (i === j ? lambda / (w ? w[i] : 1) : 0)));
   for (let j = 0; j < n; j++) { // Cholesky in place (lower)
     let d = L[j][j];
     for (let k = 0; k < j; k++) d -= L[j][k] ** 2;

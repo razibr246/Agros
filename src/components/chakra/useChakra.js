@@ -1,6 +1,7 @@
 // Ties চক্র এজেন্ট (engine/chakra.js) to the app: the tasks it sees from the store, the actions it takes on its own in
 // agent mode, the officer's verdict queue, and the conversation (Claude through api/agent.js when it is switched on,
 // otherwise the app's own voice brain), spoken both ways through the browser.
+import { trimHistory } from '../../engine/chakraLimits';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useStore, soilData, demo } from '../../store';
 import { runCrew } from '../../engine/crew';
@@ -271,7 +272,7 @@ export function useChakra(role) {
         }
         const deep = flags.current.deepOn || DEEP_Q.test(text);
         setThinkingDeep(deep);
-        const r = await fetch('/api/agent', { signal: AbortSignal.timeout(deep ? 70000 : 32000), method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ role, lang, deep, message: text, history: messages.filter((m) => m.who === 'user' || m.who === 'bot').slice(-8), data }) });
+        const r = await fetch('/api/agent', { signal: AbortSignal.timeout(deep ? 70000 : 32000), method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ role, lang, deep, message: text, history: trimHistory(messages.filter((m) => m.who === 'user' || m.who === 'bot')), data }) });
         if (r.status === 503 || r.status === 404) setAi('off');
         else if (r.ok) {
           const j = await r.json();

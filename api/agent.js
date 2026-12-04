@@ -16,6 +16,7 @@ import { poolCall, geminiKeys, restFor, markRest, available } from './_keypool.j
 import { parseBody } from './body.js';
 import { rateLimitResponse } from './rateLimit.js';
 import { checkReply, retryNote, repairReply, stripCitations, citationsOf } from '../src/engine/replyCheck.js';
+import { CHAKRA_LIMITS, trimHistory } from '../src/engine/chakraLimits.js';
 
 const RETRY_BEFORE = 12_000; // ms: a second try only if the first answer came quickly (the browser gives up at 32 s)
 
@@ -143,7 +144,7 @@ async function metaAnswer({ role, contents }) {
   const r = await poolCall(`meta:${model}`, async (key, index, signal) => {
     const resp = await fetch(META_API, {
       method: 'POST', headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ model, messages, max_tokens: 700, temperature: 0.4 }), signal,
+      body: JSON.stringify({ model, messages, max_tokens: CHAKRA_LIMITS.outputTokens, temperature: 0.4 }), signal,
     });
     const body = typeof resp.text === 'function' ? await resp.text().catch(() => '') : '';
     if (!resp.ok) return { status: resp.status, body, ...(resp.status === 402 ? { restMs: 30 * 60_000 } : {}) };
@@ -183,7 +184,7 @@ async function hfAnswer({ role, contents }) {
   const messages = [{ role: 'system', content: geminiSystem(role) }, ...contents.map((c) => ({ role: c.role === 'model' ? 'assistant' : 'user', content: c.parts.map((p) => p.text).join('') }))];
   const r = await fetch('https://router.huggingface.co/v1/chat/completions', {
     method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ model: HF_MODEL, messages, max_tokens: 700, temperature: 0.4, response_format: { type: 'json_object' } }),
+    body: JSON.stringify({ model: HF_MODEL, messages, max_tokens: CHAKRA_LIMITS.outputTokens, temperature: 0.4, response_format: { type: 'json_object' } }),
     signal: AbortSignal.timeout(GEMINI_TIMEOUT),
   });
   if (!r.ok) { markRest('hf', HF_MODEL, restFor(r.status, await r.text().catch(() => '')) || 10 * 60_000); return null; }
@@ -207,7 +208,7 @@ async function geminiOnce({ key, signal, role, contents, model: name, thinking =
       systemInstruction: { parts: [{ text: geminiSystem(role) }] },
       contents,
       ...(search ? { tools: [{ googleSearch: {} }] } : {}),
-      generationConfig: { responseMimeType: 'application/json', responseJsonSchema: GEMINI_SCHEMA, temperature: 0.4, thinkingConfig: { thinkingLevel: thinking } },
+      generationConfig: { responseMimeType: 'application/json', responseJsonSchema: GEMINI_SCHEMA, temperature: 0.4, maxOutputTokens: CHAKRA_LIMITS.outputTokens, thinkingConfig: { thinkingLevel: thinking } },
     }),
     signal,
   });
@@ -239,7 +240,7 @@ function parseAnswer(text, grounding, model) {
   const proposals = (Array.isArray(out.proposals) ? out.proposals : []).slice(0, 2)
     .filter((p) => PROPOSALS.properties.action.enum.includes(p?.action)).map((p) => ({ action: p.action, text: clip(p.text, 600), target: clip(p.target, 120) }));
   const sources = (grounding?.groundingChunks ?? []).map((c) => c.web).filter((w) => w?.uri).slice(0, 4).map((w) => ({ url: w.uri, title: w.title || w.uri }));
-  return { reply: clip(out.reply, 1500).trim(), proposals, sources, model };
+  return { reply: clip(out.reply, CHAKRA_LIMITS.replyChars).trim(), proposals, sources, model };
 }
 
 export default async function handler(req, res) {
@@ -252,13 +253,13 @@ export default async function handler(req, res) {
   const body = parsed.value;
   const role = body?.role === 'officer' ? 'officer' : 'farmer';
   const lang = body?.lang === 'en' ? 'en' : 'bn';
-  const message = clip(body?.message, 600).trim();
+  const message = clip(body?.message, CHAKRA_LIMITS.messageChars).trim();
   const deep = body?.deep === true;
   if (!message) return res.status(400).json({ error: 'empty message' });
   const data = typeof body?.data === 'object' && body.data ? body.data : {};
   if (JSON.stringify(data).length > MAX_DATA) return res.status(413).json({ error: 'data too large' });
-  const history = (Array.isArray(body?.history) ? body.history : []).slice(-8)
-    .map((m) => ({ role: m.who === 'user' ? 'user' : 'assistant', content: clip(m.text, 800) })).filter((m) => m.content);
+  const history = trimHistory(body?.history)
+    .map((m) => ({ role: m.who === 'user' ? 'user' : 'assistant', content: clip(m.text, CHAKRA_LIMITS.historyTurnChars) })).filter((m) => m.content);
   // The conversation must start with the person and alternate; merge or drop what does not fit.
   while (history.length && history[0].role !== 'user') history.shift();
   const messages = [];

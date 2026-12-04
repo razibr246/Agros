@@ -1,0 +1,37 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { PHOTO_CROPS, defaultPhotoCrop, photoProblem, photoTurn } from './chakraPhoto.js';
+
+test('the chat offers exactly the crops the doctor API accepts', () => {
+  const api = readFileSync(new URL('../../api/doctor.js', import.meta.url), 'utf8');
+  const set = JSON.parse(api.match(/const CROPS = new Set\((\[[^\]]+\])\)/)[1].replace(/'/g, '"'));
+  assert.deepEqual(PHOTO_CROPS.map((c) => c.key).sort(), [...set].sort());
+  assert.equal(defaultPhotoCrop('tomato'), 'tomato');
+  assert.equal(defaultPhotoCrop('potato'), 'boro');
+});
+
+test('only images under 25 MB can be sent', () => {
+  assert.ok(photoProblem({ type: 'application/pdf', size: 10 }));
+  assert.ok(photoProblem({ type: 'image/jpeg', size: 30 * 1024 * 1024 }));
+  assert.equal(photoProblem({ type: 'image/jpeg', size: 200000 }), null);
+});
+
+test('a finding becomes a question with the most likely cause and its likelihood', () => {
+  const t = photoTurn({ is_crop_photo: true, image_quality: 'good', urgency: 'medium', summary: 'Spots on lower leaves',
+    findings: [{ key: 'brown_spot', name_bn: 'বাদামি দাগ', name_en: 'Brown spot', likelihood: 0.4 }, { key: 'blast', name_bn: 'ব্লাস্ট', name_en: 'Blast', likelihood: 0.62 }] }, { crop: 'boro', lang: 'en' });
+  assert.equal(t.ok, true);
+  assert.match(t.question, /"Blast" \(about 62% likely\)/);
+  assert.equal(t.doctorContext.topFinding.key, 'blast');
+  assert.equal(t.doctorContext.others[0].key, 'brown_spot');
+  assert.equal(t.doctorContext.photoInChat, true);
+  assert.match(photoTurn({ is_crop_photo: true, findings: [{ key: 'blast', name_bn: 'ব্লাস্ট', name_en: 'Blast', likelihood: 0.62 }] }, { crop: 'boro' }).question, /ব্লাস্ট/);
+});
+
+test('a photo that is not a crop never turns into a diagnosis', () => {
+  const t = photoTurn({ is_crop_photo: false, image_quality: 'good', retake_tip: 'Show one leaf in daylight', findings: [{ key: 'blast', name_en: 'Blast', likelihood: 0.9 }] }, { crop: 'boro', lang: 'en' });
+  assert.equal(t.ok, false);
+  assert.equal(t.doctorContext.topFinding, undefined);
+  assert.match(t.question, /better photo/);
+  assert.equal(photoTurn(null, { crop: 'boro' }).ok, false);
+});

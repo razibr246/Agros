@@ -15,6 +15,8 @@ import { cropName } from '../../engine/crops';
 import { fmtDate } from '../../engine/dates';
 import ChakraLogo from './ChakraLogo';
 import CiteChips from './CiteChips';
+import ChakraPhoto from './ChakraPhoto';
+import { CHAKRA_LIMITS } from '../../engine/chakraLimits';
 import { MacTrafficLights, MinimizedWindowPill, publishChakraDockState } from '../MacOSPortalChrome';
 import './chakra.css';
 
@@ -267,8 +269,9 @@ function Panel({ c, onClose, onMinimize }) {
         </div>
 
         {typing && tab === 'talk' && (
-          <form onSubmit={submit} className="mx-4 mb-2 flex items-center gap-2 rounded-full bg-white/10 pl-4 pr-1.5">
-            <input autoFocus value={text} onChange={(e) => setText(e.target.value)} maxLength={600} className="h-11 min-w-0 flex-1 bg-transparent text-[15px] text-white outline-none placeholder:text-white/40" placeholder={c.role === 'farmer' ? T('যেমন: ধানে পোকা লেগেছে', 'e.g. insects on my rice') : T('যেমন: আজকের অবস্থা', 'e.g. today’s briefing')} aria-label={T('লিখে বলুন', 'Type to the agent')} />
+          <form onSubmit={submit} className="relative mx-4 mb-2 flex items-center gap-2 rounded-full bg-white/10 pl-1.5 pr-1.5">
+            <ChakraPhoto />
+            <input autoFocus value={text} onChange={(e) => setText(e.target.value)} maxLength={CHAKRA_LIMITS.messageChars} className="h-11 min-w-0 flex-1 bg-transparent text-[15px] text-white outline-none placeholder:text-white/40" placeholder={c.role === 'farmer' ? T('যেমন: ধানে পোকা লেগেছে', 'e.g. insects on my rice') : T('যেমন: আজকের অবস্থা', 'e.g. today’s briefing')} aria-label={T('লিখে বলুন', 'Type to the agent')} />
             <button type="submit" className="grid h-9 w-9 place-items-center rounded-full bg-white text-primary-950" aria-label={T('পাঠান', 'Send')}><SendHorizontal size={17} /></button>
           </form>
         )}
@@ -494,7 +497,7 @@ function Verdict({
             {adv ? (
               <label className="block">
                 <span className="text-[12.5px] font-semibold">{T(`যা পাঠানো হবে (${num(adv.to.length, 'bn')} জন কৃষককে)`, `What will be sent (to ${adv.to.length} farmer(s))`)}</span>
-                <textarea value={text} onChange={(e) => setText(e.target.value)} rows={5} maxLength={600} className="mt-1 w-full rounded-2xl border border-border bg-white/90 p-3 text-[14.5px] leading-6 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20" />
+                <textarea value={text} onChange={(e) => setText(e.target.value)} rows={5} maxLength={CHAKRA_LIMITS.messageChars} className="mt-1 w-full rounded-2xl border border-border bg-white/90 p-3 text-[14.5px] leading-6 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20" />
               </label>
             ) : <p className="macos-verdict-card rounded-2xl !bg-amber-50/90 p-3.5">{L(task.body)}</p>}
             <div className="flex flex-wrap gap-2 pt-1">

@@ -166,3 +166,34 @@ not plain accuracy.
 
 Quantum methods stay in the repo as a tested, measured simulation. They should only be claimed as useful once one beats
 its classical baseline on field data.
+
+### 8b. Field photos with deep features (4 Dec 2026)
+
+Learning from lab photos alone fails on field photos, so a second protocol trains on field photos:
+- `notebooks/local/prep_quantum_deep.py` passes all 731 PlantDoc tomato photos through a frozen DINOv2-small, averaging
+  each photo with its mirror image.
+- Near-duplicate photos (cosine above 0.95; 31 photos joined a group) stay in one fold.
+- In each of the 5 folds, the scaler and the PCA to 8 numbers (one per qubit) are fitted on the training photos only.
+- Each model's settings (the quantum kernel's bandwidth and λ, the RBF's γ and λ) are chosen by 3-fold CV inside the
+  training photos.
+- Kernel ridge weighs the classes equally, because only 60 of the 731 photos are healthy.
+
+| Model | Accuracy | Balanced accuracy | AUC |
+|---|---|---|---|
+| Quantum kernel, ZZ map, 8 qubits | 90.6% | 84.2% | 0.918 |
+| Classical RBF kernel, same 8 numbers | 90.0% | 89.2% | 0.962 |
+| Variational quantum net, 8 qubits, 32 parameters | 57.6% | 67.0% | 0.766 |
+| Logistic regression, same 8 numbers | 88.4% | 89.9% | 0.962 |
+| Logistic regression, all 768 numbers | 93.7% | 91.3% | 0.971 |
+
+- Good features and field training lift the quantum kernel from chance (49.7% balanced) to 84.2% balanced.
+- The quantum kernel needed a small bandwidth. At full angles, 8-qubit states of different photos are nearly orthogonal,
+  and the kernel tends to the identity.
+- It still trails both classical models that see the same 8 numbers, so no quantum model is used for advice.
+- No model reaches 95% balanced accuracy on field photos. The best is 91.3%, with AUC 0.971.
+
+The crop doctor (8 tomato diseases, PlantDoc test split, 69 photos) moved the same way:
+- MobileNetV3 trained on lab photos only: 31.9%.
+- Trained with PlantDoc's field training photos added (run B): 58.0% (95% CI 46–69%).
+- A logistic probe on frozen DINOv2-small features, with field photos: 58–61%. Its C was not chosen in advance, so read
+  this as a range.

@@ -75,3 +75,17 @@ test('scoreBinary: AUC 1 for a perfect ranking, 0.5 for ties; min–max clips un
   const f = minMax([[0, 10], [2, 20]]);
   assert.deepEqual(f([1, 30]), [0.5, 1]);
 });
+
+test('kernel bandwidth: a small bandwidth keeps far-apart inputs similar, full angles make them near-orthogonal', () => {
+  const A = [[0.3, 1.1, 2.0, 0.4, 2.8, 1.5], [2.1, 0.2, 0.9, 2.6, 0.5, 1.9]];
+  const full = quantumKernel(A), narrow = quantumKernel(A, A, { bandwidth: 0.1 });
+  close(narrow[0][0], 1); close(full[1][1], 1);
+  assert.ok(narrow[0][1] > 50 * full[0][1], `${narrow[0][1]} vs ${full[0][1]}`);
+});
+
+test('balanced kernel ridge moves the decision toward the rare class', () => {
+  const A = [[0.1], [0.2], [0.3], [0.4], [0.5], [0.6], [0.7], [2.5], [2.6]], y = [1, 1, 1, 1, 1, 1, 1, -1, -1];
+  const K = quantumKernel(A, A, { bandwidth: 0.5 }), Kt = quantumKernel([[1.6]], A, { bandwidth: 0.5 });
+  const plain = kernelRidge(K, y, 1).score(Kt)[0], bal = kernelRidge(K, y, 1, 'balanced').score(Kt)[0];
+  assert.ok(bal < plain, `${bal} < ${plain}`);
+});

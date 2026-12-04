@@ -1,6 +1,6 @@
 {
  "generated": "2026-12-04",
- "seconds": 114,
+ "seconds": 530,
  "hardware": "none: exact statevector simulation on a laptop (src/engine/quantum.js); no quantum computer was used",
  "data": {
   "source": "PlantVillage (train, lab photos) / PlantDoc train+test splits (field photos, unseen), tomato only",
@@ -102,6 +102,143 @@
    "specificity": 0.533,
    "rank": 731,
    "parameters": 7
+  }
+ },
+ "fieldCv": {
+  "quantum_kernel_zz8": {
+   "n": 731,
+   "accuracy": 0.906,
+   "balancedAccuracy": 0.842,
+   "auc": 0.918,
+   "sensitivity": 0.918,
+   "specificity": 0.767,
+   "rank": 731,
+   "qubits": 8,
+   "picked": [
+    {
+     "bandwidth": 0.05,
+     "lambda": 0.3
+    },
+    {
+     "bandwidth": 0.05,
+     "lambda": 0.3
+    },
+    {
+     "bandwidth": 0.05,
+     "lambda": 3
+    },
+    {
+     "bandwidth": 0.05,
+     "lambda": 0.3
+    },
+    {
+     "bandwidth": 0.05,
+     "lambda": 3
+    }
+   ]
+  },
+  "classical_rbf8": {
+   "n": 731,
+   "accuracy": 0.9,
+   "balancedAccuracy": 0.892,
+   "auc": 0.962,
+   "sensitivity": 0.902,
+   "specificity": 0.883,
+   "rank": 731,
+   "picked": [
+    {
+     "gamma": 0.03,
+     "lambda": 3
+    },
+    {
+     "gamma": 0.01,
+     "lambda": 3
+    },
+    {
+     "gamma": 0.01,
+     "lambda": 3
+    },
+    {
+     "gamma": 0.03,
+     "lambda": 3
+    },
+    {
+     "gamma": 0.01,
+     "lambda": 0.3
+    }
+   ]
+  },
+  "vqc_reuploading8": {
+   "n": 731,
+   "accuracy": 0.576,
+   "balancedAccuracy": 0.67,
+   "auc": 0.766,
+   "sensitivity": 0.557,
+   "specificity": 0.783,
+   "rank": 731,
+   "qubits": 8,
+   "layers": 2,
+   "parameters": 32,
+   "training": [
+    {
+     "lossStart": 0.828,
+     "lossEnd": 0.566
+    },
+    {
+     "lossStart": 0.881,
+     "lossEnd": 0.645
+    },
+    {
+     "lossStart": 0.642,
+     "lossEnd": 0.584
+    },
+    {
+     "lossStart": 0.808,
+     "lossEnd": 0.66
+    },
+    {
+     "lossStart": 0.847,
+     "lossEnd": 0.542
+    }
+   ]
+  },
+  "classical_logistic8": {
+   "n": 731,
+   "accuracy": 0.884,
+   "balancedAccuracy": 0.899,
+   "auc": 0.962,
+   "sensitivity": 0.881,
+   "specificity": 0.917,
+   "rank": 731
+  },
+  "classical_logistic768": {
+   "accuracy": 0.937,
+   "balancedAccuracy": 0.913,
+   "auc": 0.971,
+   "C": [
+    0.003,
+    0.003,
+    0.003,
+    0.003,
+    0.003
+   ],
+   "features": 768,
+   "note": "all 768 DINOv2 numbers, no PCA (scored in prep_quantum_deep.py on the same folds)"
+  },
+  "data": {
+   "photos": 731,
+   "healthy": 60,
+   "diseased": 671,
+   "backbone": "facebook/dinov2-small",
+   "duplicatesGrouped": 31,
+   "pcaVariance": [
+    0.404,
+    0.406,
+    0.4,
+    0.402,
+    0.4
+   ],
+   "source": "PlantDoc tomato photos (train+test splits, field), DINOv2-small frozen features, grouped 5-fold CV"
   }
  }
 }
