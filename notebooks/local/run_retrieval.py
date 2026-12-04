@@ -12,7 +12,8 @@ import torch
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 DATA, OUT = ROOT / 'notebooks' / 'data', ROOT / 'src' / 'data' / 'models' / 'colab'
 SEED = 7
-DEV = 'mps' if torch.backends.mps.is_available() else 'cpu'
+import os
+DEV = 'cpu' if os.environ.get('RETR_CPU') or not torch.backends.mps.is_available() else 'mps'   # CPU when the GPU is training
 t0 = time.time()
 
 chunks = json.load(open(DATA / 'chakra_chunks.json'))['chunks']
@@ -45,6 +46,7 @@ RET, RANKS = {}, {}
 RANKS['BM25'] = [rank_bm25(q['q']) for q in qs]
 EMB = {  # (model, query prefix, passage prefix)
     'multilingual-MiniLM-L12': ('sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2', '', ''),
+    'multilingual-e5-small': ('intfloat/multilingual-e5-small', 'query: ', 'passage: '),   # phone-sized: could run in the browser
     'multilingual-e5-base': ('intfloat/multilingual-e5-base', 'query: ', 'passage: '),
     'BGE-M3': ('BAAI/bge-m3', '', ''),
 }

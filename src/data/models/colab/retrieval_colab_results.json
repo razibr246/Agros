@@ -1,8 +1,8 @@
 {
  "status": "MODEL",
- "generated": "2026-12-04T03:52:30Z",
- "ran_on": "local arm64 (macOS-27.2.1-arm64-arm-64bit), mps",
- "seconds": 3091,
+ "generated": "2026-12-04T15:22:41Z",
+ "ran_on": "local arm64 (macOS-27.2.1-arm64-arm-64bit), cpu",
+ "seconds": 2482,
  "data": {
   "passages": 194,
   "questions": 60,
@@ -91,6 +91,29 @@
     "লবণাক্ত জমিতে ধানে পটাশ সার কম কাজ করে, কী করব?",
     "এডব্লিউডি করলে কি জমিতে ইঁদুর বাড়ে?",
     "আবহাওয়া দেখে কি ভালো খারাপ ফলনের বছর আগে বলা যায়?"
+   ]
+  },
+  "multilingual-e5-small": {
+   "hit1": 0.8833333333333333,
+   "hit3": 1.0,
+   "mrr10": 0.9361111111111111,
+   "hit1_ci95": [
+    0.8,
+    0.9666666666666667
+   ],
+   "misses": []
+  },
+  "BM25 + multilingual-e5-small": {
+   "hit1": 0.9166666666666666,
+   "hit3": 0.9666666666666667,
+   "mrr10": 0.9472222222222222,
+   "hit1_ci95": [
+    0.8333333333333334,
+    0.9833333333333333
+   ],
+   "misses": [
+    "how do I grow mustard, when to sow and how much urea",
+    "how deep are the roots of wheat and potato for irrigation"
    ]
   },
   "multilingual-e5-base": {

@@ -1,0 +1,132 @@
+"""Leaf and fruit disease models for 19 more crops grown in Bangladesh, scored the same way as rice
+(notebooks/local/run_rice.py): frozen DINOv2-base features, logistic regression with C chosen by inner CV, 5 grouped
+folds (near-duplicate photos, cosine > 0.95, kept in one fold), and "answer only when sure" with the cut-off chosen
+inside the training folds. Each crop's photos come from one published dataset (all CC BY 4.0, Project AgML copies on
+Hugging Face); only the original photos are used, never a dataset's "augmented" copies (edited duplicates of the same
+photos would leak into the test). One source per crop means one set of fields, cameras and seasons: the scores say
+how well the model separates these classes in that collection, and are expected to drop on photos from elsewhere
+(rice fell from 73% to 47% across sources). Writes src/data/models/colab/crop_disease_results.json.
+Run: RICE_CPU=1 .cache/venv-train/bin/python notebooks/local/run_crops.py [crop ...]"""
+import io, json, os, pathlib, sys, time, datetime, platform
+import numpy as np
+import pandas as pd
+from PIL import Image
+
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+import run_rice as rr
+
+ROOT = rr.ROOT
+DS = ROOT / '.cache' / 'datasets' / 'crops'; DS.mkdir(parents=True, exist_ok=True)
+CACHE = ROOT / '.cache' / 'crops'; CACHE.mkdir(parents=True, exist_ok=True)
+OUT = ROOT / 'src' / 'data' / 'models' / 'colab' / 'crop_disease_results.json'
+t0 = time.time(); log = lambda *a: print(f'[{time.time() - t0:6.0f}s]', *a, flush=True)
+
+# crop key -> (repo, bn name, en name, source note, doi). Licence of every repo checked on its card: cc-by-4.0.
+CROPS = {
+    'jute': ('jute_disease_classification', 'পাট', 'Jute', 'Islam & Sheikh 2025, Bangladesh', '10.7910/DVN/FJ1DM1'),
+    'tea': ('tea_leaf_disease_classification_bangladesh', 'চা', 'Tea', 'Bormon et al. 2025, Bangladesh tea gardens', '10.17632/tt2smzrzrs.4'),
+    'potato': ('potato_leaf_disease_classification', 'আলু', 'Potato', 'Shabrina et al. 2024, uncontrolled field conditions', '10.17632/ptz377bwb8.1'),
+    'lentil': ('lentil_disease_classification', 'মসুর', 'Lentil', 'Mahamud et al. 2025', '10.17632/7vb77bz2st.2'),
+    'chili': ('COLD_chili_leaf_disease_classification', 'মরিচ', 'Chili', 'Aishwarya et al. 2024 (COLD)', None),
+    'onion': ('COLD_onion_leaf_disease_classification', 'পেঁয়াজ', 'Onion', 'Aishwarya et al. 2024 (COLD)', None),
+    'blackgram': ('blackgram_plant_leaf_disease_classification', 'মাষকলাই', 'Black gram', 'Talasila et al. 2022', '10.17632/zfcv9fmrgv.3'),
+    'banana': ('banana_leaf_disease_classification', 'কলা', 'Banana', 'Hailu 2021', '10.17632/rjykr62kdh.1'),
+    'papaya': ('papaya_leaf_disease_classification_bangladesh', 'পেঁপে', 'Papaya', 'Bangladesh', None),
+    'guava': ('guava_disease_classification', 'পেয়ারা', 'Guava', 'fruits and leaves', None),
+    'cotton': ('cotton_leaf_disease_classification_bangladesh_2', 'তুলা', 'Cotton', 'Bangladesh', None),
+    'groundnut': ('groundnut_leaf_disease_classification', 'চিনাবাদাম', 'Groundnut', 'Sasmal et al. 2024', '10.17632/x6x5jkk873.2'),
+    'ashgourd': ('ash_gourd_disease_classification', 'চালকুমড়া', 'Ash gourd', 'Jahan & Hasan 2025', '10.17632/zj4th6xvdp.2'),
+    'lemon': ('lemon_leaf_disease_classification', 'লেবু', 'Lemon', '', None),
+    'betel': ('betel_leaf_disease_classification_2', 'পান', 'Betel leaf', 'Hridoy et al. 2025', None),
+    'turmeric': ('turmeric_leaf_disease_classification', 'হলুদ', 'Turmeric', '', None),
+    'bean': ('bean_cowpea_leaf_disease_classification', 'শিম ও বরবটি', 'Bean and cowpea', 'Hasan et al. 2024, Bangladesh vegetable fields', None),
+    'malabar': ('malabar_spinach_disease_classification', 'পুঁইশাক', 'Malabar spinach', 'Rahman et al. 2025', None),
+    'cauliflower': ('cauliflower_leaf_disease_classification', 'ফুলকপি', 'Cauliflower', 'Durjoy et al. 2025, Bangladesh', '10.17632/x995snz7p3.1'),
+}
+
+def fetch(repo):
+    from huggingface_hub import snapshot_download
+    d = DS / repo
+    snapshot_download(repo_id=f'Project-AgML/{repo}', repo_type='dataset', local_dir=str(d), ignore_patterns=['augmented/*', '*augmented*'])
+    return d
+
+def names(d):
+    head = (d / 'README.md').read_text().split('---')[1]
+    out = []
+    for line in head.split('names:')[1].splitlines()[1:]:
+        line = line.strip()
+        if not line.startswith("'"): break
+        out.append(line.split(':', 1)[1].strip())
+    return out
+
+def rows(d):
+    files = sorted(p for p in d.rglob('*.parquet') if 'augment' not in str(p).lower())
+    out = []
+    for f in files:
+        df = pd.read_parquet(f, columns=['image', 'label'])
+        out += [(r['image']['bytes'], int(r['label'])) for r in df.to_dict('records')]
+    return out
+
+def features(images):
+    import torch
+    from torchvision import transforms as T
+    from transformers import AutoModel
+    dev = torch.device('cuda' if torch.cuda.is_available() else 'cpu' if os.environ.get('RICE_CPU') or not torch.backends.mps.is_available() else 'mps')   # cloud GPU, else the Mac's (CPU when it is busy)
+    tf = T.Compose([T.Resize(256), T.CenterCrop(224), T.ToTensor(), T.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])])
+    m = features.m = getattr(features, 'm', None) or AutoModel.from_pretrained(rr.MODEL).eval().to(dev)
+    out = []
+    with torch.no_grad():
+        for i in range(0, len(images), 16):
+            ims = []
+            for b in images[i:i + 16]:
+                im = Image.open(io.BytesIO(b)); im.draft('RGB', (512, 512)); ims.append(im.convert('RGB'))
+            h = m(pixel_values=torch.stack([tf(x) for x in ims]).to(dev)).last_hidden_state
+            out.append(torch.cat([h[:, 0], h[:, 1:].mean(1)], 1).float().cpu().numpy())
+    return np.concatenate(out)
+
+def score(X, y, classes):
+    Z = X / np.linalg.norm(X, axis=1, keepdims=True); S = Z @ Z.T; par = np.arange(len(Z))
+    def find(i):
+        while par[i] != i: par[i] = par[par[i]]; i = par[i]
+        return i
+    for i, j in zip(*np.where(np.triu(S, 1) > 0.95)): par[find(i)] = find(j)
+    roots = np.array([find(i) for i in range(len(Z))]); groups = np.unique(roots)
+    perm = {r: k for k, r in enumerate(np.random.default_rng(5).permutation(groups))}
+    fold = np.array([perm[r] % 5 for r in roots])
+    pred, conf, cuts = np.zeros(len(y), int), np.zeros(len(y)), [None] * len(y)
+    for k in range(5):
+        tr, te = fold != k, fold == k
+        sc, lr, C, cut = rr.fit(X[tr], y[tr])
+        p = lr.predict_proba(sc.transform(X[te])); pred[te] = lr.classes_[p.argmax(1)]; conf[te] = p.max(1)
+        for i in np.where(te)[0]: cuts[i] = cut
+    r = rr.report(y, pred, conf, cuts, classes); r['duplicatesGrouped'] = int(len(Z) - len(groups))
+    return r
+
+if __name__ == '__main__':
+    # Big datasets (over 0.7 GB each, about 19 GB together) run only when named, to spare the laptop's disk and heat;
+    # they are better run on a cloud GPU (Colab/Kaggle).
+    BIG = {'cauliflower', 'papaya', 'turmeric', 'guava', 'ashgourd', 'bean', 'malabar'}
+    want = sys.argv[1:] or [k for k in CROPS if k not in BIG]
+    res = json.loads(OUT.read_text())['crops'] if OUT.exists() else {}
+    for key in want:
+        repo, bn, en, note, doi = CROPS[key]
+        try:
+            d = fetch(repo); cls = names(d); data = rows(d)
+            y = np.array([l for _, l in data]); classes = [cls[i] for i in range(len(cls))]
+            log(key, len(y), 'photos', {classes[c]: int((y == c).sum()) for c in np.unique(y)})
+            cache = CACHE / f'{key}_{len(y)}.npy'
+            X = np.load(cache) if cache.exists() else features([b for b, _ in data]); np.save(cache, X)
+            if os.environ.get('DELETE_AFTER'):   # cloud disk: keep the features, drop the photos
+                import shutil; shutil.rmtree(d, ignore_errors=True)
+            r = score(X, y, classes)
+            res[key] = dict(bn=bn, en=en, dataset=f'Project-AgML/{repo}', license='CC BY 4.0', source=note, doi=doi,
+                            photos=int(len(y)), classes=classes, **r)
+            log(key, 'all photos', r['accuracy'], 'when sure', r['whenSure']['accuracy'], 'on', r['whenSure']['share'])
+        except Exception as e:   # one bad dataset does not stop the others; it is reported, not hidden
+            res[key] = dict(bn=bn, en=en, dataset=f'Project-AgML/{repo}', error=str(e)[:300]); log(key, 'FAILED', e)
+        json.dump(dict(status='MODEL', generated=datetime.datetime.now(datetime.UTC).isoformat(timespec='seconds'),
+                       ran_on=('kaggle T4' if os.environ.get('KAGGLE_KERNEL_RUN_TYPE') else f'local {platform.machine()}'), backbone=rr.MODEL,
+                       method='frozen DINOv2-base (CLS + mean patch), logistic regression, 5 grouped folds; cut-off for answering when sure chosen inside training folds (95% target)',
+                       caveat='one published dataset per crop: scores are within that collection and will be lower on photos from other fields, cameras and seasons',
+                       crops=res), open(OUT, 'w'), indent=1, ensure_ascii=False)
+    log('wrote', OUT)

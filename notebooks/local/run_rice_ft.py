@@ -41,7 +41,7 @@ def groups_folds(n):
 def train_eval(imgs, y, tr, te, roots, ncls, seed=0):
     import torch, torch.nn as nn
     from torchvision import models, transforms as T
-    dev = torch.device('mps' if torch.backends.mps.is_available() else 'cpu'); torch.manual_seed(seed)
+    dev = torch.device('cuda' if torch.cuda.is_available() else 'mps' if torch.backends.mps.is_available() else 'cpu'); torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     g = np.unique(roots[tr]); held = set(rng.choice(g, max(1, len(g) // 10), replace=False))
     va = np.array([i for i in np.where(tr)[0] if roots[i] in held]); fit = np.array([i for i in np.where(tr)[0] if roots[i] not in held])
@@ -110,7 +110,7 @@ if __name__ == '__main__':
     log('new place and year', {k: v for k, v in transfer.items() if k != 'perClass'})
 
     json.dump(dict(status='MODEL', generated=datetime.datetime.now(datetime.UTC).isoformat(timespec='seconds'),
-                   ran_on=f'local {platform.machine()}', model='ConvNeXt-Tiny (ImageNet), fine-tuned end to end',
+                   ran_on=('kaggle T4' if __import__('os').environ.get('KAGGLE_KERNEL_RUN_TYPE') else f'local {platform.machine()}'), model='ConvNeXt-Tiny (ImageNet), fine-tuned end to end',
                    settings=dict(epochs=EPOCHS, batch=BATCH, lr=LR, size=SIZE, target=TARGET), classes=classes,
                    splits='same near-duplicate groups and folds as run_rice.py; epoch and cut-off chosen on a held-back tenth of each training fold',
                    pooledCv=pooled, newPlaceAndYear=dict(trainedOn='DS', testedOn='BD', classes=[classes[s] for s in shared], **transfer)),

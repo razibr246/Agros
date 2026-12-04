@@ -14,12 +14,12 @@ Two honest tests:
 accuracy reaches 95%), then applied once to the test fold; photos below it go to the officer.
 Writes src/data/models/colab/rice_results.json. Run after the datasets are in .cache/datasets/rice:
   .cache/venv-train/bin/python notebooks/local/run_rice.py"""
-import io, json, pathlib, time, datetime, platform
+import io, json, os, pathlib, time, datetime, platform
 import numpy as np
 import pandas as pd
 from PIL import Image
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
+ROOT = pathlib.Path(os.environ.get('AGROS_ROOT') or pathlib.Path(__file__).resolve().parents[2])   # AGROS_ROOT on Kaggle
 DS_DIR = ROOT / '.cache' / 'datasets' / 'rice'
 OUT = ROOT / 'src' / 'data' / 'models' / 'colab' / 'rice_results.json'
 CACHE = ROOT / '.cache' / 'rice'; CACHE.mkdir(parents=True, exist_ok=True)
@@ -53,7 +53,8 @@ def features(images):
     import torch
     from torchvision import transforms as T
     from transformers import AutoModel
-    import os; dev = torch.device('cpu' if os.environ.get('RICE_CPU') or not torch.backends.mps.is_available() else 'mps')   # CPU when the GPU is busy training
+    import os
+    dev = torch.device('cuda' if torch.cuda.is_available() else 'cpu' if os.environ.get('RICE_CPU') or not torch.backends.mps.is_available() else 'mps')   # cloud GPU, else the Mac's (CPU when it is busy)
     norm = T.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])
     tfs = [T.Compose([T.Resize(256), T.CenterCrop(224), T.ToTensor(), norm]),
            T.Compose([T.Resize(256), T.CenterCrop(224), T.RandomHorizontalFlip(1.0), T.ToTensor(), norm])]
@@ -149,7 +150,7 @@ if __name__ == '__main__':
     log('new place and year', {k: v for k, v in transfer.items() if k != 'perClass'})
 
     json.dump(dict(status='MODEL', generated=datetime.datetime.utcnow().isoformat(timespec='seconds') + 'Z',
-                   ran_on=f'local {platform.machine()}', backbone=MODEL, classes=classes,
+                   ran_on=('kaggle T4' if os.environ.get('KAGGLE_KERNEL_RUN_TYPE') else f'local {platform.machine()}'), backbone=MODEL, classes=classes,
                    data=dict(DS=dict(name='Dhan-Shomadhan (Bangladeshi local rice)', license='CC BY 4.0', doi='10.17632/znsxdctwtt.1', photos=int((src == 'DS').sum())),
                              BD=dict(name='Rice Leaf Disease BD (Aman 2025 field photos)', license='CC BY 4.0', doi='10.5281/zenodo.21140529', photos=int((src == 'BD').sum()))),
                    duplicatesGrouped=int(len(Z) - len(groups)),
