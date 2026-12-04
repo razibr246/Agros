@@ -17,6 +17,7 @@ import ChakraLogo from './ChakraLogo';
 import CiteChips from './CiteChips';
 import ChakraPhoto from './ChakraPhoto';
 import ChakraMemory from './ChakraMemory';
+import ChakraWatches from './ChakraWatches';
 import { CHAKRA_LIMITS } from '../../engine/chakraLimits';
 import { MacTrafficLights, MinimizedWindowPill, publishChakraDockState } from '../MacOSPortalChrome';
 import './chakra.css';
@@ -269,6 +270,7 @@ function Panel({ c, onClose, onMinimize }) {
           <div ref={end} />
         </div>
 
+        {tab === 'talk' && <ChakraWatches c={c} />}
         {tab === 'talk' && <ChakraMemory c={c} />}
         {typing && tab === 'talk' && (
           <form onSubmit={submit} className="relative mx-4 mb-2 flex items-center gap-2 rounded-full bg-white/10 pl-1.5 pr-1.5">
