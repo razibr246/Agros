@@ -17,13 +17,16 @@ HERE = pathlib.Path(__file__).resolve().parent
 LOCAL = HERE.parent / 'local'
 user = sys.argv[1] if len(sys.argv) > 1 else 'YOUR-KAGGLE-USERNAME'
 # optional: a second job that scores only the named crops (no rice), e.g. the small datasets
-SMALL = len(sys.argv) > 2 and sys.argv[2] == 'small'
-CROPS = ('jute', 'tea', 'potato', 'lentil', 'chili', 'onion', 'blackgram', 'cotton', 'groundnut', 'lemon', 'betel') if SMALL else \
-        ('cauliflower', 'papaya', 'turmeric', 'guava', 'ashgourd', 'bean', 'malabar')
-SLUG = 'agros-crop-doctor-small' if SMALL else 'agros-crop-doctor'
-JOB = HERE / ('job_small' if SMALL else 'job'); JOB.mkdir(exist_ok=True)
+# third job ('ft'): fine-tune the crops that stayed below 95% when sure (run_crops_ft.py), on the GPU
+MODE = sys.argv[2] if len(sys.argv) > 2 else 'big'
+SMALL, FT = MODE == 'small', MODE == 'ft'
+CROPS = {'small': ('jute', 'tea', 'potato', 'lentil', 'chili', 'onion', 'blackgram', 'cotton', 'groundnut', 'lemon', 'betel'),
+         'ft': tuple(sys.argv[3:]) or ('papaya', 'guava', 'ashgourd', 'malabar'),
+         'big': ('cauliflower', 'papaya', 'turmeric', 'guava', 'ashgourd', 'bean', 'malabar')}[MODE]
+SLUG = {'small': 'agros-crop-doctor-small', 'ft': 'agros-crop-doctor-ft', 'big': 'agros-crop-doctor'}[MODE]
+JOB = HERE / {'small': 'job_small', 'ft': 'job_ft', 'big': 'job'}[MODE]; JOB.mkdir(exist_ok=True)
 
-mods = {n: (LOCAL / n).read_text() for n in ('run_rice.py', 'run_rice_ft.py', 'run_crops.py')}
+mods = {n: (LOCAL / n).read_text() for n in ('run_rice.py', 'run_rice_ft.py', 'run_crops.py', 'run_crops_ft.py')}
 script = f'''# Agros crop doctor training on Kaggle (built by notebooks/kaggle/make_kernel.py; edit the local scripts, not this).
 import os, subprocess, sys, shutil, pathlib, glob
 ROOT = pathlib.Path('/kaggle/tmp/agros'); (ROOT / 'src/data/models/colab').mkdir(parents=True, exist_ok=True)
@@ -36,12 +39,12 @@ def run(*args):
     r = subprocess.run([sys.executable, *args], cwd=CODE, env=env)
     print('exit', r.returncode, flush=True)
 subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'huggingface_hub', 'pyarrow'])
-run('run_crops.py', *{list(CROPS)!r})
+run({'run_crops_ft.py' if FT else 'run_crops.py'!r}, *{list(CROPS)!r})
 # rice: download the two Bangladeshi sets, then the frozen-feature model, then the fine-tuned one
 from huggingface_hub import snapshot_download
-for r in ([] if {SMALL!r} else ('Dhan-Shomadhan_rice_leaf_disease_classification', 'rice_leaf_disease_classification_bd')):
+for r in ([] if {SMALL or FT!r} else ('Dhan-Shomadhan_rice_leaf_disease_classification', 'rice_leaf_disease_classification_bd')):
     snapshot_download(repo_id='Project-AgML/' + r, repo_type='dataset', local_dir=str(ROOT / '.cache/datasets/rice' / r))
-if not {SMALL!r}:
+if not {SMALL or FT!r}:
     run('run_rice.py')
     run('run_rice_ft.py')
 for f in glob.glob(str(ROOT / 'src/data/models/colab/*.json')): shutil.copy(f, '/kaggle/working/')

@@ -17,6 +17,7 @@ import run_rice as rr
 ROOT = rr.ROOT; OUT = ROOT / 'src' / 'data' / 'models' / 'colab' / 'rice_ft_results.json'
 EPOCHS, BATCH, LR, SIZE, TARGET = 12, 24, 3e-4, 224, 0.95
 t0 = time.time(); log = lambda *a: print(f'[{time.time() - t0:6.0f}s]', *a, flush=True)
+LAST_PROBS = {}   # the last train_eval's probabilities: 'held' (held-back tenth, best epoch) and 'test' (run_crops_ft.py uses them)
 
 def data():
     sets = {'DS': 'Dhan-Shomadhan_rice_leaf_disease_classification', 'BD': 'rice_leaf_disease_classification_bd'}
@@ -85,6 +86,7 @@ def train_eval(imgs, y, tr, te, roots, ncls, seed=0):
         keep = conf >= t
         if keep.sum() >= 15 and right[keep].mean() >= TARGET: cut = round(float(t), 3); break
     p = predict(np.where(te)[0])
+    LAST_PROBS.update(held=pv, test=p)
     return p.argmax(1), p.max(1), cut, best[1] + 1
 
 if __name__ == '__main__':

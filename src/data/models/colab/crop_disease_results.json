@@ -1,0 +1,489 @@
+{
+ "status": "MODEL",
+ "generated": "2026-12-04T16:51:48+00:00",
+ "ran_on": "per crop: see ranOn",
+ "backbone": "facebook/dinov2-base",
+ "method": "frozen DINOv2-base (CLS + mean patch), logistic regression, 5 grouped folds; cut-off for answering when sure chosen inside training folds (95% target)",
+ "caveat": "one published dataset per crop: scores are within that collection and will be lower on photos from other fields, cameras and seasons",
+ "crops": {
+  "banana": {
+   "bn": "কলা",
+   "en": "Banana",
+   "dataset": "Project-AgML/banana_leaf_disease_classification",
+   "license": "CC BY 4.0",
+   "source": "Hailu 2021",
+   "doi": "10.17632/rjykr62kdh.1",
+   "photos": 1288,
+   "classes": [
+    "healthy",
+    "segatoka",
+    "xamthomonas"
+   ],
+   "n": 1288,
+   "accuracy": 0.852,
+   "ci": [
+    0.832,
+    0.871
+   ],
+   "balancedAccuracy": 0.853,
+   "whenSure": {
+    "answered": 872,
+    "share": 0.677,
+    "accuracy": 0.952,
+    "ci": [
+     0.936,
+     0.964
+    ],
+    "cutoffs": [
+     0.87,
+     0.88,
+     0.9
+    ],
+    "noCutoffFolds": 0
+   },
+   "perClass": {
+    "healthy": {
+     "n": 154,
+     "recall": 0.818
+    },
+    "segatoka": {
+     "n": 320,
+     "recall": 0.903
+    },
+    "xamthomonas": {
+     "n": 814,
+     "recall": 0.839
+    }
+   },
+   "duplicatesGrouped": 39,
+   "ranOn": "local arm64"
+  },
+  "cauliflower": {
+   "bn": "ফুলকপি",
+   "en": "Cauliflower",
+   "dataset": "Project-AgML/cauliflower_leaf_disease_classification",
+   "license": "CC BY 4.0",
+   "source": "Durjoy et al. 2025, Bangladesh",
+   "doi": "10.17632/x995snz7p3.1",
+   "photos": 2661,
+   "classes": [
+    "Black Rot",
+    "Healthy",
+    "Insect Hole"
+   ],
+   "n": 2661,
+   "accuracy": 0.884,
+   "ci": [
+    0.871,
+    0.896
+   ],
+   "balancedAccuracy": 0.88,
+   "whenSure": {
+    "answered": 2119,
+    "share": 0.796,
+    "accuracy": 0.955,
+    "ci": [
+     0.945,
+     0.963
+    ],
+    "cutoffs": [
+     0.77,
+     0.78,
+     0.79,
+     0.81
+    ],
+    "noCutoffFolds": 0
+   },
+   "perClass": {
+    "Black Rot": {
+     "n": 1088,
+     "recall": 0.884
+    },
+    "Healthy": {
+     "n": 934,
+     "recall": 0.907
+    },
+    "Insect Hole": {
+     "n": 639,
+     "recall": 0.85
+    }
+   },
+   "duplicatesGrouped": 60,
+   "ranOn": "kaggle T4"
+  },
+  "papaya": {
+   "bn": "পেঁপে",
+   "en": "Papaya",
+   "dataset": "Project-AgML/papaya_leaf_disease_classification_bangladesh",
+   "license": "CC BY 4.0",
+   "source": "Bangladesh",
+   "doi": null,
+   "photos": 1400,
+   "classes": [
+    "Healthy Leaf",
+    "Leaf Curl",
+    "Mealybug",
+    "Mite Disease",
+    "Mosaic",
+    "Ring Spot"
+   ],
+   "n": 1400,
+   "accuracy": 0.826,
+   "ci": [
+    0.806,
+    0.845
+   ],
+   "balancedAccuracy": 0.79,
+   "whenSure": {
+    "answered": 1400,
+    "share": 1.0,
+    "accuracy": 0.826,
+    "ci": [
+     0.806,
+     0.845
+    ],
+    "cutoffs": [
+     0.3
+    ],
+    "noCutoffFolds": 0
+   },
+   "perClass": {
+    "Healthy Leaf": {
+     "n": 182,
+     "recall": 0.0
+    },
+    "Leaf Curl": {
+     "n": 284,
+     "recall": 0.944
+    },
+    "Mealybug": {
+     "n": 233,
+     "recall": 0.901
+    },
+    "Mite Disease": {
+     "n": 243,
+     "recall": 1.0
+    },
+    "Mosaic": {
+     "n": 214,
+     "recall": 0.897
+    },
+    "Ring Spot": {
+     "n": 244,
+     "recall": 1.0
+    }
+   },
+   "duplicatesGrouped": 959,
+   "ranOn": "kaggle T4"
+  },
+  "turmeric": {
+   "bn": "হলুদ",
+   "en": "Turmeric",
+   "dataset": "Project-AgML/turmeric_leaf_disease_classification",
+   "license": "CC BY 4.0",
+   "source": "",
+   "doi": null,
+   "photos": 865,
+   "classes": [
+    "Aphids_Disease",
+    "Blotch",
+    "Healthy_Leaf",
+    "Leaf_Spot"
+   ],
+   "n": 865,
+   "accuracy": 0.96,
+   "ci": [
+    0.944,
+    0.971
+   ],
+   "balancedAccuracy": 0.959,
+   "whenSure": {
+    "answered": 865,
+    "share": 1.0,
+    "accuracy": 0.96,
+    "ci": [
+     0.944,
+     0.971
+    ],
+    "cutoffs": [
+     0.3
+    ],
+    "noCutoffFolds": 0
+   },
+   "perClass": {
+    "Aphids_Disease": {
+     "n": 221,
+     "recall": 0.986
+    },
+    "Blotch": {
+     "n": 238,
+     "recall": 0.987
+    },
+    "Healthy_Leaf": {
+     "n": 213,
+     "recall": 0.864
+    },
+    "Leaf_Spot": {
+     "n": 193,
+     "recall": 1.0
+    }
+   },
+   "duplicatesGrouped": 427,
+   "ranOn": "kaggle T4"
+  },
+  "guava": {
+   "bn": "পেয়ারা",
+   "en": "Guava",
+   "dataset": "Project-AgML/guava_disease_classification",
+   "license": "CC BY 4.0",
+   "source": "fruits and leaves",
+   "doi": null,
+   "photos": 3049,
+   "classes": [
+    "Anthracnose",
+    "Canker",
+    "Dot",
+    "Healthy",
+    "Rust",
+    "Scab",
+    "Styler end root"
+   ],
+   "n": 3049,
+   "accuracy": 0.829,
+   "ci": [
+    0.815,
+    0.842
+   ],
+   "balancedAccuracy": 0.766,
+   "whenSure": {
+    "answered": 1687,
+    "share": 0.553,
+    "accuracy": 0.946,
+    "ci": [
+     0.934,
+     0.956
+    ],
+    "cutoffs": [
+     0.82,
+     0.85,
+     0.86,
+     0.89
+    ],
+    "noCutoffFolds": 0
+   },
+   "perClass": {
+    "Anthracnose": {
+     "n": 500,
+     "recall": 0.716
+    },
+    "Canker": {
+     "n": 192,
+     "recall": 0.74
+    },
+    "Dot": {
+     "n": 219,
+     "recall": 0.653
+    },
+    "Healthy": {
+     "n": 1590,
+     "recall": 0.912
+    },
+    "Rust": {
+     "n": 167,
+     "recall": 0.856
+    },
+    "Scab": {
+     "n": 119,
+     "recall": 0.681
+    },
+    "Styler end root": {
+     "n": 262,
+     "recall": 0.802
+    }
+   },
+   "duplicatesGrouped": 1004,
+   "ranOn": "kaggle T4"
+  },
+  "ashgourd": {
+   "bn": "চালকুমড়া",
+   "en": "Ash gourd",
+   "dataset": "Project-AgML/ash_gourd_disease_classification",
+   "license": "CC BY 4.0",
+   "source": "Jahan & Hasan 2025",
+   "doi": "10.17632/zj4th6xvdp.2",
+   "photos": 2676,
+   "classes": [
+    "Aphid",
+    "Downy mildew",
+    "Healthy",
+    "Leaf curl",
+    "Leaf miner"
+   ],
+   "n": 2676,
+   "accuracy": 0.778,
+   "ci": [
+    0.762,
+    0.793
+   ],
+   "balancedAccuracy": 0.635,
+   "whenSure": {
+    "answered": 1476,
+    "share": 0.552,
+    "accuracy": 0.902,
+    "ci": [
+     0.886,
+     0.916
+    ],
+    "cutoffs": [
+     0.69,
+     0.86,
+     0.87,
+     0.88,
+     0.91
+    ],
+    "noCutoffFolds": 0
+   },
+   "perClass": {
+    "Aphid": {
+     "n": 140,
+     "recall": 0.429
+    },
+    "Downy mildew": {
+     "n": 1066,
+     "recall": 0.81
+    },
+    "Healthy": {
+     "n": 803,
+     "recall": 0.981
+    },
+    "Leaf curl": {
+     "n": 528,
+     "recall": 0.612
+    },
+    "Leaf miner": {
+     "n": 139,
+     "recall": 0.345
+    }
+   },
+   "duplicatesGrouped": 2504,
+   "ranOn": "kaggle T4"
+  },
+  "bean": {
+   "bn": "শিম ও বরবটি",
+   "en": "Bean and cowpea",
+   "dataset": "Project-AgML/bean_cowpea_leaf_disease_classification",
+   "license": "CC BY 4.0",
+   "source": "Hasan et al. 2024, Bangladesh vegetable fields",
+   "doi": null,
+   "photos": 4467,
+   "classes": [
+    "Bacterial wilt",
+    "Blight",
+    "Fresh Leaf",
+    "Mosaic Virus",
+    "Rust",
+    "Septoria leaf spot"
+   ],
+   "n": 4467,
+   "accuracy": 0.991,
+   "ci": [
+    0.987,
+    0.993
+   ],
+   "balancedAccuracy": 0.99,
+   "whenSure": {
+    "answered": 4467,
+    "share": 1.0,
+    "accuracy": 0.991,
+    "ci": [
+     0.987,
+     0.993
+    ],
+    "cutoffs": [
+     0.3
+    ],
+    "noCutoffFolds": 0
+   },
+   "perClass": {
+    "Bacterial wilt": {
+     "n": 581,
+     "recall": 1.0
+    },
+    "Blight": {
+     "n": 510,
+     "recall": 1.0
+    },
+    "Fresh Leaf": {
+     "n": 1090,
+     "recall": 0.99
+    },
+    "Mosaic Virus": {
+     "n": 1141,
+     "recall": 0.996
+    },
+    "Rust": {
+     "n": 568,
+     "recall": 0.952
+    },
+    "Septoria leaf spot": {
+     "n": 577,
+     "recall": 1.0
+    }
+   },
+   "duplicatesGrouped": 3924,
+   "ranOn": "kaggle T4"
+  },
+  "malabar": {
+   "bn": "পুঁইশাক",
+   "en": "Malabar spinach",
+   "dataset": "Project-AgML/malabar_spinach_disease_classification",
+   "license": "CC BY 4.0",
+   "source": "Rahman et al. 2025",
+   "doi": null,
+   "photos": 603,
+   "classes": [
+    "anthracnose_leaf_spot",
+    "healthy",
+    "straw_mite"
+   ],
+   "n": 603,
+   "accuracy": 0.828,
+   "ci": [
+    0.795,
+    0.856
+   ],
+   "balancedAccuracy": 0.835,
+   "whenSure": {
+    "answered": 298,
+    "share": 0.494,
+    "accuracy": 0.946,
+    "ci": [
+     0.915,
+     0.967
+    ],
+    "cutoffs": [
+     0.86,
+     0.9,
+     0.93
+    ],
+    "noCutoffFolds": 112
+   },
+   "perClass": {
+    "anthracnose_leaf_spot": {
+     "n": 214,
+     "recall": 0.799
+    },
+    "healthy": {
+     "n": 150,
+     "recall": 0.893
+    },
+    "straw_mite": {
+     "n": 239,
+     "recall": 0.812
+    }
+   },
+   "duplicatesGrouped": 58,
+   "ranOn": "kaggle T4"
+  }
+ }
+}

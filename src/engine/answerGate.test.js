@@ -30,3 +30,15 @@ test('the measured models are held to the bar as measured', () => {
     assert.equal(gateOf(rice.newPlaceAndYear.whenSure).mayAnswer, false, 'new fields: far below 95%');
   }
 });
+
+test('every scored crop answers on its own only if it measured 95% or more when sure', () => {
+  const f = new URL('../data/models/colab/crop_disease_results.json', import.meta.url);
+  if (!existsSync(f)) return;
+  const { crops } = json('crop_disease_results.json');
+  for (const [key, c] of Object.entries(crops)) {
+    if (c.error) { assert.equal(gateOf(null).mayAnswer, false, key); continue; }
+    const g = gateOf(c.whenSure);
+    assert.equal(g.mayAnswer, c.whenSure.accuracy >= TARGET, key);
+    if (!g.mayAnswer) assert.equal(decide(g, 0.999).route, 'officer', `${key}: below 95% goes to the officer`);
+  }
+});
