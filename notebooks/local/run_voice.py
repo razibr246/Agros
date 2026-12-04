@@ -83,6 +83,19 @@ def prep():
             uid = pathlib.Path(r['audio']['path']).stem
             add('en', f'slr83_{f.stem}', role[r['speaker_id']], f'83-{f.stem}-{r["speaker_id"]}', uid, r['text'], r['audio'])
         log(f.stem, len(rows), 'utterances', n, 'speakers')
+    # Extra Bangla training speech: Google FLEURS bn_in (CC BY 4.0; read Wikipedia sentences, other speakers and corpus).
+    # Training only; any sentence that also appears in a Bangla test set is dropped, so no test text is learned.
+    F = RAW / 'bn' / 'fleurs'
+    if (F / 'train.tsv').exists():
+        seen = {norm(i['text'], 'bn') for i in items if i['lang'] == 'bn' and i['split'] in ('test', 'test2')}
+        dropped = 0
+        for row in csv.reader(open(F / 'train.tsv', encoding='utf-8'), delimiter='\t', quoting=csv.QUOTE_NONE):
+            if len(row) < 3: continue
+            wav = F / 'train' / row[1]
+            if not wav.exists(): continue
+            if norm(row[2], 'bn') in seen: dropped += 1; continue
+            add('bn', 'fleurs_bn_in', 'train', None, 'fleurs-' + pathlib.Path(row[1]).stem, row[2], dict(bytes=wav.read_bytes()))
+        log('FLEURS bn_in training utterances', sum(i['corpus'] == 'fleurs_bn_in' for i in items), 'dropped as test text', dropped)
     json.dump(items, open(MAN, 'w'), ensure_ascii=False)
     for lang in ('bn', 'en'):
         for sp in ('train', 'val', 'test', 'test2'):
@@ -105,17 +118,43 @@ def device():
     import torch
     return torch.device('cuda' if torch.cuda.is_available() else 'mps' if torch.backends.mps.is_available() else 'cpu')
 
-def transcribe(model, proc, items, lang, batch=8):
+def transcribe(model, proc, items, lang, batch=8, with_conf=False):
+    """Texts, and with with_conf the mean log-probability of each text's tokens (how sure the model was)."""
     import torch
-    dev = next(model.parameters()).device; out = []
+    dev = next(model.parameters()).device; out, confs = [], []
     model.eval()
     for k in range(0, len(items), batch):
         audio = [load_audio(i['path']) for i in items[k:k + batch]]
         feats = proc.feature_extractor(audio, sampling_rate=SR, return_tensors='pt').input_features.to(dev, next(model.parameters()).dtype)
         with torch.no_grad():
-            ids = model.generate(feats, language='bengali' if lang == 'bn' else 'english', task='transcribe', max_new_tokens=200, num_beams=1)
-        out += proc.batch_decode(ids, skip_special_tokens=True)
-    return out
+            g = model.generate(feats, language='bengali' if lang == 'bn' else 'english', task='transcribe', max_new_tokens=200, num_beams=1,
+                               return_dict_in_generate=True, output_scores=with_conf)
+        out += proc.batch_decode(g.sequences, skip_special_tokens=True)
+        if with_conf:
+            ts = model.compute_transition_scores(g.sequences, g.scores, normalize_logits=True).float()
+            gen = g.sequences[:, -ts.shape[1]:]
+            keep = (gen != proc.tokenizer.pad_token_id) & (gen != proc.tokenizer.eos_token_id) & torch.isfinite(ts)
+            confs += ((ts * keep).sum(1) / keep.sum(1).clamp(min=1)).tolist()
+    return (out, confs) if with_conf else out
+
+def when_sure(model, proc, lang, test_items, test_hyps, test_conf, target=0.05):
+    """'Ask again when unsure': the lowest confidence cut-off whose word error rate on validation speech is at most
+    target (5%), chosen on validation only, then applied once to the test. Returns WER on what is accepted and the share
+    the agent would ask to hear again."""
+    import jiwer
+    val = subset(lang, 'val', 200)
+    vh, vc = transcribe(model, proc, val, lang, with_conf=True)
+    vr = [norm(i['text'], lang) or '∅' for i in val]; vh = [norm(x, lang) for x in vh]
+    cut = None
+    for t in sorted(set(vc)):
+        kept = [k for k, c in enumerate(vc) if c >= t]
+        if len(kept) < 20: break
+        if jiwer.wer([vr[k] for k in kept], [vh[k] for k in kept]) <= target: cut = t; break
+    if cut is None: return dict(cutoff=None, note='no cut-off reached the target on validation: ask the person to confirm every time')
+    kept = [k for k, c in enumerate(test_conf) if c >= cut]
+    r = [norm(test_items[k]['text'], lang) or '∅' for k in kept]; h = [norm(test_hyps[k], lang) for k in kept]
+    return dict(cutoff=round(cut, 4), target=target, accepted=len(kept), share=round(len(kept) / len(test_items), 3),
+                wer=round(jiwer.wer(r, h), 4) if kept else None, exactSentences=round(sum(a == b for a, b in zip(r, h)) / len(kept), 4) if kept else None)
 
 def save_score(key, value):
     s = json.load(open(SCORES)) if SCORES.exists() else {}
@@ -131,9 +170,11 @@ def evaluate(name_or_path, label, n_test=400, langs=('bn', 'en')):
         if lang not in langs: continue
         items = subset(lang, split, n_test if split != 'test2' else (int(os.environ.get('VOICE_N2', 0)) or n_test))
         if not items: continue
-        t = time.time(); hyps = transcribe(model, proc, items, lang)
+        t = time.time(); hyps, confs = transcribe(model, proc, items, lang, with_conf=True)
         sc = score([i['text'] for i in items], hyps, lang)
         sc['secondsPerUtterance'] = round((time.time() - t) / len(items), 3)
+        try: sc['whenSure'] = when_sure(model, proc, lang, items, hyps, confs)
+        except Exception as e: sc['whenSure'] = dict(error=str(e)[:200])
         sc['examples'] = [dict(ref=i['text'], hyp=h) for i, h in list(zip(items, hyps))[:3]]
         log(label, lang, split, {k: v for k, v in sc.items() if k != 'examples'})
         save_score(f'{label}|{lang}|{split}', sc)
@@ -211,6 +252,20 @@ def fetch():
         if not dest.exists():
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_bytes(pathlib.Path(hf_hub_download('ylacombe/english_dialects', f'{name}/{f}', repo_type='dataset')).read_bytes())
+    if os.environ.get('VOICE_FLEURS', '1') == '1':   # FLEURS bn_in training audio (about 2 GB; cloud runs only)
+        import tarfile
+        F = RAW / 'bn' / 'fleurs'; F.mkdir(parents=True, exist_ok=True)
+        if not (F / 'train.tsv').exists():
+            (F / 'train.tsv').write_bytes(pathlib.Path(hf_hub_download('google/fleurs', 'data/bn_in/train.tsv', repo_type='dataset')).read_bytes())
+        if not (F / 'train').exists():
+            tar = hf_hub_download('google/fleurs', 'data/bn_in/audio/train.tar.gz', repo_type='dataset')
+            with tarfile.open(tar) as t:
+                for m in t:
+                    if m.isfile() and m.name.endswith('.wav'):
+                        dest = F / 'train' / pathlib.Path(m.name).name; dest.parent.mkdir(parents=True, exist_ok=True)
+                        dest.write_bytes(t.extractfile(m).read())
+            if os.environ.get('DELETE_AFTER'): pathlib.Path(tar).unlink(missing_ok=True)
+        log('FLEURS bn_in', len(list((F / 'train').glob('*.wav'))), 'training recordings')
     log('fetched', sorted(str(p.relative_to(RAW)) for p in RAW.rglob('*.parquet')))
 
 def results():
@@ -223,7 +278,7 @@ def results():
     json.dump(dict(status='MODEL', generated=datetime.datetime.utcnow().isoformat(timespec='seconds') + 'Z',
                    ran_on=('kaggle T4' if os.environ.get('KAGGLE_KERNEL_RUN_TYPE') else f'local {platform.machine()} ({platform.platform()})'),
                    trainedOn=TRAINED_ON, goal='WER 0% (100% accuracy) is the goal; the numbers below are what was measured',
-                   data=dict(bn=dict(source='OpenSLR 53 subset (HF santhi99/bengali_data_openslr53; no speaker ids, its test may share voices) + OpenSLR 37 bn_bd (HF santhi99/bengali_data_from_openslr37bn_bd; Bangladesh Bengali, test only)', license='CC BY-SA 4.0',
+                   data=dict(bn=dict(source='OpenSLR 53 subset (HF santhi99/bengali_data_openslr53; no speaker ids, its test may share voices) + OpenSLR 37 bn_bd (HF santhi99/bengali_data_from_openslr37bn_bd; Bangladesh Bengali, test only) + Google FLEURS bn_in train (CC BY 4.0, training only, test sentences removed)', license='CC BY-SA 4.0 (OpenSLR), CC BY 4.0 (FLEURS)',
                                      train=count('bn', 'train'), val=count('bn', 'val'), test=count('bn', 'test'), test2_bn_bd=count('bn', 'test2')),
                              en=dict(source='OpenSLR 83 UK and Ireland English (HF ylacombe/english_dialects): Midlands female and male, Northern female, split by speaker', license='CC BY-SA 4.0',
                                      train=count('en', 'train'), val=count('en', 'val'), test=count('en', 'test'))),
