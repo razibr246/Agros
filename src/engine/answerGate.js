@@ -15,11 +15,16 @@ export function gateOf(whenSure) {
   // the strictest cut-off any fold needed, so no fold's bar is lowered
   const cutoff = cuts.length ? Math.max(...cuts) : null;
   const ci = whenSure.ci ?? whenSure.ci95 ?? [null, null];
-  const accuracy = whenSure.accuracy;
-  const ok = cutoff != null && accuracy >= TARGET;
+  // exact when the results file keeps the counts; a share rounded to exactly 95.0% without them is not proof of 95%
+  const exact = whenSure.correct != null && whenSure.answered > 0;
+  const accuracy = exact ? whenSure.correct / whenSure.answered : whenSure.accuracy;
+  const roundedAtBar = !exact && Math.abs(accuracy - TARGET) < 0.0005;
+  const ok = cutoff != null && accuracy >= TARGET && !roundedAtBar;
   return {
-    mayAnswer: ok, cutoff, accuracy, ciLow: ci[0], share: whenSure.share ?? whenSure.answeredShare ?? null,
-    reason: ok ? 'meets 95%' : cutoff == null ? 'no cut-off reached 95% in training' : `measured ${Math.round(accuracy * 1000) / 10}% when sure, below 95%`,
+    mayAnswer: ok, cutoff, accuracy, exact, ciLow: ci[0], share: whenSure.share ?? whenSure.answeredShare ?? null,
+    reason: ok ? 'meets 95%' : cutoff == null ? 'no cut-off reached 95% in training'
+      : roundedAtBar ? 'rounded to 95.0% without exact counts; re-score to decide'
+      : `measured ${Math.floor(accuracy * 1000) / 10}% when sure, below 95%`,
   };
 }
 

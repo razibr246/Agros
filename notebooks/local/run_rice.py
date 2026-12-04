@@ -99,10 +99,11 @@ def fit(Xtr, ytr, Cs=(0.01, 0.03, 0.1, 0.3, 1.0), target=0.95):
 
 def report(y, pred, conf, cuts, names):
     from sklearn.metrics import balanced_accuracy_score
-    right = pred == y; out = dict(n=int(len(y)), accuracy=round(float(right.mean()), 3), ci=wilson(int(right.sum()), len(y)),
+    right = pred == y; out = dict(n=int(len(y)), correct=int(right.sum()), accuracy=round(float(right.mean()), 3), ci=wilson(int(right.sum()), len(y)),
                                   balancedAccuracy=round(float(balanced_accuracy_score(y, pred)), 3))
     keep = np.array([c >= (k if k is not None else 2) for c, k in zip(conf, cuts)])
-    out['whenSure'] = dict(answered=int(keep.sum()), share=round(float(keep.mean()), 3),
+    # exact counts kept beside the rounded share, so the 95% rule (src/engine/answerGate.js) never decides on rounding
+    out['whenSure'] = dict(answered=int(keep.sum()), correct=int(right[keep].sum()), share=round(float(keep.mean()), 3),
                            accuracy=round(float(right[keep].mean()), 3) if keep.any() else None,
                            ci=wilson(int(right[keep].sum()), int(keep.sum())), cutoffs=sorted({c for c in cuts if c is not None}),
                            noCutoffFolds=int(sum(c is None for c in cuts)))
@@ -150,7 +151,7 @@ if __name__ == '__main__':
     log('new place and year', {k: v for k, v in transfer.items() if k != 'perClass'})
 
     json.dump(dict(status='MODEL', generated=datetime.datetime.utcnow().isoformat(timespec='seconds') + 'Z',
-                   ran_on=('kaggle T4' if os.environ.get('KAGGLE_KERNEL_RUN_TYPE') else f'local {platform.machine()}'), backbone=MODEL, classes=classes,
+                   ran_on=(('kaggle T4' if __import__('torch').cuda.is_available() else 'kaggle CPU') if os.environ.get('KAGGLE_KERNEL_RUN_TYPE') else f'local {platform.machine()}'), backbone=MODEL, classes=classes,
                    data=dict(DS=dict(name='Dhan-Shomadhan (Bangladeshi local rice)', license='CC BY 4.0', doi='10.17632/znsxdctwtt.1', photos=int((src == 'DS').sum())),
                              BD=dict(name='Rice Leaf Disease BD (Aman 2025 field photos)', license='CC BY 4.0', doi='10.5281/zenodo.21140529', photos=int((src == 'BD').sum()))),
                    duplicatesGrouped=int(len(Z) - len(groups)),

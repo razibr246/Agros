@@ -17,6 +17,11 @@ test('a model answers on its own only when measured at 95% or more on what it an
   assert.equal(decide(short, 0.999).route, 'officer', 'a model below 95% never answers, however sure');
   assert.equal(gateOf(null).mayAnswer, false);
   assert.equal(gateOf({ accuracy: 0.99 }).mayAnswer, false, 'no cut-off, no answer');
+  // exact counts decide; a rounded 0.95 alone does not
+  assert.equal(gateOf({ accuracy: 0.95, answered: 1971, correct: 1872, cutoffs: [0.8] }).mayAnswer, false, '1872/1971 = 94.98%');
+  assert.equal(gateOf({ accuracy: 0.95, answered: 1971, correct: 1873, cutoffs: [0.8] }).mayAnswer, true, '1873/1971 = 95.03%');
+  assert.equal(gateOf({ accuracy: 0.95, cutoffs: [0.8] }).mayAnswer, false, 'rounded to the bar, no counts');
+  assert.equal(gateOf({ accuracy: 0.951, cutoffs: [0.8] }).mayAnswer, true, 'rounded above the bar is above it');
 });
 
 test('the measured models are held to the bar as measured', () => {
@@ -38,7 +43,8 @@ test('every scored crop answers on its own only if it measured 95% or more when 
   for (const [key, c] of Object.entries(crops)) {
     if (c.error) { assert.equal(gateOf(null).mayAnswer, false, key); continue; }
     const g = gateOf(c.whenSure);
-    assert.equal(g.mayAnswer, c.whenSure.accuracy >= TARGET, key);
+    const exact = c.whenSure.correct != null ? c.whenSure.correct / c.whenSure.answered : null;
+    assert.equal(g.mayAnswer, exact != null ? exact >= TARGET : c.whenSure.accuracy >= TARGET + 0.0005, key);
     if (!g.mayAnswer) assert.equal(decide(g, 0.999).route, 'officer', `${key}: below 95% goes to the officer`);
   }
 });

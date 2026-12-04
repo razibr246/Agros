@@ -20,7 +20,7 @@ user = sys.argv[1] if len(sys.argv) > 1 else 'YOUR-KAGGLE-USERNAME'
 # third job ('ft'): fine-tune the crops that stayed below 95% when sure (run_crops_ft.py), on the GPU
 MODE = sys.argv[2] if len(sys.argv) > 2 else 'big'
 SMALL, FT = MODE == 'small', MODE == 'ft'
-CROPS = {'small': ('jute', 'tea', 'potato', 'lentil', 'chili', 'onion', 'blackgram', 'cotton', 'groundnut', 'lemon', 'betel'),
+CROPS = {'small': tuple(sys.argv[3:]) or ('jute', 'tea', 'potato', 'lentil', 'chili', 'onion', 'blackgram', 'cotton', 'groundnut', 'lemon', 'betel'),
          'ft': tuple(sys.argv[3:]) or ('papaya', 'guava', 'ashgourd', 'malabar'),
          'big': ('cauliflower', 'papaya', 'turmeric', 'guava', 'ashgourd', 'bean', 'malabar')}[MODE]
 SLUG = {'small': 'agros-crop-doctor-small', 'ft': 'agros-crop-doctor-ft', 'big': 'agros-crop-doctor'}[MODE]
