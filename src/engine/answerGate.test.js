@@ -1,0 +1,32 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { gateOf, decide, TARGET } from './answerGate.js';
+
+const json = (f) => JSON.parse(readFileSync(new URL(`../data/models/colab/${f}`, import.meta.url)));
+
+test('a model answers on its own only when measured at 95% or more on what it answers', () => {
+  assert.equal(TARGET, 0.95);
+  const good = gateOf({ accuracy: 0.98, cutoffs: [0.8, 0.88], ci: [0.966, 0.989], share: 0.84 });
+  assert.equal(good.mayAnswer, true);
+  assert.equal(good.cutoff, 0.88, 'the strictest fold cut-off');
+  assert.equal(decide(good, 0.9).route, 'model');
+  assert.equal(decide(good, 0.85).route, 'officer', 'below the cut-off goes to the officer');
+  const short = gateOf({ accuracy: 0.944, cutoffs: [0.9] });
+  assert.equal(short.mayAnswer, false);
+  assert.equal(decide(short, 0.999).route, 'officer', 'a model below 95% never answers, however sure');
+  assert.equal(gateOf(null).mayAnswer, false);
+  assert.equal(gateOf({ accuracy: 0.99 }).mayAnswer, false, 'no cut-off, no answer');
+});
+
+test('the measured models are held to the bar as measured', () => {
+  const leaf = json('leaf_selective_results.json');
+  const hd = leaf.healthyVsDiseased.answeredWhenSure;
+  assert.equal(gateOf({ ...hd, thresholds: leaf.healthyVsDiseased.thresholds }).mayAnswer, hd.accuracy >= TARGET);
+  assert.equal(gateOf(null).mayAnswer, false, 'tomato eight diseases: no cut-off reached 95%');
+  if (existsSync(new URL('../data/models/colab/rice_results.json', import.meta.url))) {
+    const rice = json('rice_results.json');
+    assert.equal(gateOf(rice.pooledCv.whenSure).mayAnswer, rice.pooledCv.whenSure.accuracy >= TARGET);
+    assert.equal(gateOf(rice.newPlaceAndYear.whenSure).mayAnswer, false, 'new fields: far below 95%');
+  }
+});
