@@ -1,0 +1,107 @@
+{
+ "generated": "2026-12-04",
+ "seconds": 114,
+ "hardware": "none: exact statevector simulation on a laptop (src/engine/quantum.js); no quantum computer was used",
+ "data": {
+  "source": "PlantVillage (train, lab photos) / PlantDoc train+test splits (field photos, unseen), tomato only",
+  "train": 940,
+  "test": 731,
+  "testHealthy": 60,
+  "testDiseased": 671,
+  "label": "0 healthy, 1 diseased"
+ },
+ "note": "Field test is 92% diseased, so accuracy alone flatters a model that always says \"diseased\": read balanced accuracy and AUC. Settings chosen by 5-fold CV on training photos only.",
+ "results": {
+  "kernel_quantum_zz": {
+   "n": 731,
+   "accuracy": 0.843,
+   "balancedAccuracy": 0.497,
+   "auc": 0.528,
+   "sensitivity": 0.911,
+   "specificity": 0.083,
+   "rank": 731,
+   "qubits": 6,
+   "lambda": 0.1,
+   "cvBalanced": 0.815
+  },
+  "kernel_classical_rbf": {
+   "n": 731,
+   "accuracy": 0.867,
+   "balancedAccuracy": 0.518,
+   "auc": 0.559,
+   "sensitivity": 0.936,
+   "specificity": 0.1,
+   "rank": 731,
+   "gamma": 2,
+   "lambda": 0.01,
+   "cvBalanced": 0.843
+  },
+  "vision_quanvolution_logistic": {
+   "n": 731,
+   "accuracy": 0.335,
+   "balancedAccuracy": 0.433,
+   "auc": 0.381,
+   "sensitivity": 0.316,
+   "specificity": 0.55,
+   "rank": 731,
+   "features": 64,
+   "qubitsPerPatch": 4,
+   "patches": 16
+  },
+  "vision_pixels_logistic": {
+   "n": 731,
+   "accuracy": 0.212,
+   "balancedAccuracy": 0.396,
+   "auc": 0.36,
+   "sensitivity": 0.176,
+   "specificity": 0.617,
+   "rank": 731,
+   "features": 64
+  },
+  "vision_quanvolution_plus_colour": {
+   "n": 731,
+   "accuracy": 0.547,
+   "balancedAccuracy": 0.465,
+   "auc": 0.392,
+   "sensitivity": 0.563,
+   "specificity": 0.367,
+   "rank": 731,
+   "features": 70
+  },
+  "vision_pixels_plus_colour": {
+   "n": 731,
+   "accuracy": 0.402,
+   "balancedAccuracy": 0.439,
+   "auc": 0.44,
+   "sensitivity": 0.395,
+   "specificity": 0.483,
+   "rank": 731,
+   "features": 70
+  },
+  "dl_vqc_reuploading": {
+   "n": 731,
+   "accuracy": 0.691,
+   "balancedAccuracy": 0.445,
+   "auc": 0.39,
+   "sensitivity": 0.739,
+   "specificity": 0.15,
+   "rank": 731,
+   "qubits": 6,
+   "layers": 3,
+   "parameters": 36,
+   "cvBalanced": 0.736,
+   "lossStart": 0.591,
+   "lossEnd": 0.641
+  },
+  "dl_classical_logistic": {
+   "n": 731,
+   "accuracy": 0.748,
+   "balancedAccuracy": 0.65,
+   "auc": 0.689,
+   "sensitivity": 0.768,
+   "specificity": 0.533,
+   "rank": 731,
+   "parameters": 7
+  }
+ }
+}

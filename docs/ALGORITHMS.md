@@ -129,3 +129,40 @@ hardware is used.
 
 It uses only Go's standard library and is tested with `go test`. It has not yet been run against the live sources, so
 the shell script stays the default.
+
+## 8. Quantum models, simulated: kernel, quanvolution and a variational classifier
+
+`src/engine/quantum.js` (statevector simulator, tested in `quantum.test.js`), scored by `scripts/check/quantum_eval.mjs`
+→ `src/data/models/colab/quantum_results.json`. Inputs come from `notebooks/local/prep_quantum_leaves.py`.
+
+**No quantum computer is used.** The simulator keeps all 2ⁿ amplitudes, which is exact for ≤ 12 qubits and is what
+ideal, noise-free hardware would compute. Real devices add noise, so these scores are an upper bound for these
+circuits.
+
+**Task.** Is a tomato leaf healthy or diseased? Models train on 940 PlantVillage lab photos and are scored once on
+731 PlantDoc field photos that none of them saw (60 healthy, 671 diseased). Settings were chosen by 5-fold
+cross-validation on the lab photos only. Because 92% of the field photos are diseased, read balanced accuracy and AUC,
+not plain accuracy.
+
+| Kind | Model | Inputs | Balanced accuracy (field) | AUC (field) | CV balanced accuracy (lab) |
+|---|---|---|---|---|---|
+| Quantum machine learning | ZZ feature-map fidelity kernel + kernel ridge | 6 colour features, 6 qubits | 49.7% | 0.53 | 81.5% |
+| (classical) | RBF kernel + kernel ridge | same | 51.8% | 0.56 | 84.3% |
+| Quantum computer vision | Quanvolution (2×2 patches, 4-qubit random circuit) + logistic | 8×8 grey image | 43.3% | 0.38 | – |
+| (classical) | Logistic on raw pixels | same | 39.6% | 0.36 | – |
+| Quantum deep learning | Variational classifier, data re-uploading, 3 layers, 36 parameters, parameter-shift + Adam | 6 colour features, 6 qubits | 44.5% | 0.39 | 73.6% |
+| (classical) | Logistic regression, 7 parameters | same | 65.0% | 0.69 | – |
+
+**What this shows.**
+
+- On the lab photos the quantum kernel learns the task: 81.5% in cross-validation, close to the RBF kernel's 84.3%.
+- On field photos every model here is near a coin toss. The cause is the move from lab photos to field photos, not the
+  quantum part.
+- The quanvolution features came out slightly above raw pixels, but both are below chance in AUC, so that difference
+  means nothing.
+- The variational classifier did worse than a 7-parameter logistic regression, and its training loss did not fall
+  (0.59 → 0.64).
+- None of these models is used for any advice in the app. The crop doctor uses the trained MobileNetV3 instead.
+
+Quantum methods stay in the repo as a tested, measured simulation. They should only be claimed as useful once one beats
+its classical baseline on field data.

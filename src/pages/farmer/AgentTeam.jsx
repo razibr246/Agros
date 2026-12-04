@@ -4,7 +4,7 @@
 // a failed check gives the rules' answer instead. Agents never act: a proposal goes to চক্র এজেন্ট for approval.
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bot, Cpu, Download, Send, ListTree, ShieldCheck, Gauge } from 'lucide-react';
+import { Bot, Cpu, Download, Send, ListTree, ShieldCheck, Gauge, Atom } from 'lucide-react';
 import { useStore } from '../../store';
 import { Card, Note, PageHeader, Tags } from '../../components/ui';
 import { runTeam } from '../../engine/agentTeam';
@@ -18,6 +18,7 @@ import { LOCAL_MODELS, hasWebGPU, loadLocalModel, localLLM, localModelLoaded } f
 const EVAL = Object.values(import.meta.glob('../../data/models/colab/agent_eval_results.json', { eager: true, import: 'default' }))[0] ?? null;
 // Next-year yield forecast scores (notebooks/local/run_yield.py), and the FAOSTAT records the market watch forecasts from.
 const YF = Object.values(import.meta.glob('../../data/models/colab/yield_forecast_results.json', { eager: true, import: 'default' }))[0] ?? null;
+const QR = Object.values(import.meta.glob('../../data/models/colab/quantum_results.json', { eager: true, import: 'default' }))[0] ?? null;
 
 const QUICK = [
   { bn: 'আজ কি সেচ দেব?', en: 'Should I water today?' },
@@ -174,6 +175,19 @@ export default function AgentTeam() {
             <li>{T(`সব পূর্বাভাস একটি সংখ্যা হিসেবে: ${pct(YF.test_hit)} ±১০%-এর মধ্যে (৯৫% হয়নি)`, `Every forecast as one number: ${pct(YF.test_hit)} within ±10% (not 95%)`)}</li>
           </ul>
           <p className="mt-2 text-[12px] text-muted">{T('এটি দেশের গড়, আপনার জমির নয়।', 'This is the national average, not your field.')}</p>
+        </Card>
+      )}
+
+      {QR && (
+        <Card className="p-5">
+          <h2 className="flex items-center gap-2 text-[18px] font-bold"><Atom size={19} className="text-violet-700" aria-hidden />{T('কোয়ান্টাম মডেল (সিমুলেশন): মাপা ফল', 'Quantum models (simulated): measured')} <Tags list={['MODEL']} /></h2>
+          <p className="mt-1 text-[13px] text-muted">{T(
+            `টমেটো পাতা সুস্থ না রোগা: ল্যাবের ${bnDigits(QR.data.train)}টি ছবিতে শেখা, মাঠের ${bnDigits(QR.data.test)}টি নতুন ছবিতে মাপা। কোনো কোয়ান্টাম কম্পিউটার ব্যবহার হয়নি; ল্যাপটপে নিখুঁত সিমুলেশন।`,
+            `Tomato leaf healthy or diseased: learned on ${QR.data.train} lab photos, measured on ${QR.data.test} unseen field photos. No quantum computer was used; exact simulation on a laptop.`)}</p>
+          <table className="mt-2 w-full text-[13.5px]"><thead><tr className="text-left text-muted"><th className="py-1 font-semibold">{T('মডেল', 'Model')}</th><th className="font-semibold">{T('সুষম নির্ভুলতা', 'Balanced accuracy')}</th><th className="font-semibold">AUC</th></tr></thead>
+            <tbody>{[['kernel_quantum_zz', 'কোয়ান্টাম কার্নেল (৬ কিউবিট)', 'Quantum kernel (6 qubits)'], ['kernel_classical_rbf', 'সাধারণ RBF কার্নেল', 'Classical RBF kernel'], ['vision_quanvolution_logistic', 'কোয়ান্টাম কনভোলিউশন (ছবি)', 'Quanvolution (image)'], ['vision_pixels_logistic', 'সাধারণ পিক্সেল (ছবি)', 'Raw pixels (image)'], ['dl_vqc_reuploading', 'ভ্যারিয়েশনাল কোয়ান্টাম নেট', 'Variational quantum net'], ['dl_classical_logistic', 'সাধারণ লজিস্টিক', 'Classical logistic']].filter(([k]) => QR.results[k]).map(([k, bn, en]) => (
+              <tr key={k} className="border-t border-border"><td className="py-1">{T(bn, en)}</td><td className="tabular">{pct(QR.results[k].balancedAccuracy)}</td><td className="tabular">{QR.results[k].auc == null ? '–' : (lang === 'bn' ? bnDigits(QR.results[k].auc.toFixed(2)) : QR.results[k].auc.toFixed(2))}</td></tr>))}</tbody></table>
+          <p className="mt-2 text-[12px] text-muted">{T('মাঠের ছবিতে কোনো মডেলই ভালো নয় (৫০% মানে আন্দাজ), আর কোয়ান্টাম মডেলগুলো সাধারণ মডেলকে হারায়নি। তাই অ্যাপের সিদ্ধান্তে এগুলো ব্যবহার হয় না।', 'On field photos no model is good (50% is a guess), and the quantum models did not beat the classical ones. So none of them is used for any advice in the app.')}</p>
         </Card>
       )}
 
