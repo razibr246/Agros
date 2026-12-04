@@ -20,7 +20,8 @@ Run: .cache/venv-train/bin/python notebooks/local/run_voice.py prep|baseline|tra
 import csv, json, math, pathlib, random, re, sys, time, unicodedata, datetime, platform
 import numpy as np
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
+import os
+ROOT = pathlib.Path(os.environ.get('AGROS_ROOT') or pathlib.Path(__file__).resolve().parents[2])   # AGROS_ROOT: a cloud run (notebooks/kaggle/)
 V = ROOT / '.cache' / 'voice'
 RAW, MAN, MODELS = V / 'raw', V / 'manifest.json', V / 'models'
 OUT = ROOT / 'src' / 'data' / 'models' / 'colab' / 'voice_results.json'
@@ -102,7 +103,7 @@ def subset(lang, split, n=None, seed=11):
 # ---------------------------------------------------------------- Whisper
 def device():
     import torch
-    return torch.device('mps' if torch.backends.mps.is_available() else 'cpu')
+    return torch.device('cuda' if torch.cuda.is_available() else 'mps' if torch.backends.mps.is_available() else 'cpu')
 
 def transcribe(model, proc, items, lang, batch=8):
     import torch
@@ -123,10 +124,12 @@ def save_score(key, value):
 def evaluate(name_or_path, label, n_test=400, langs=('bn', 'en')):
     from transformers import WhisperForConditionalGeneration, WhisperProcessor
     proc = WhisperProcessor.from_pretrained(name_or_path)
-    model = WhisperForConditionalGeneration.from_pretrained(name_or_path).to(device())
+    import torch
+    half = device().type == 'cuda'   # half precision on a cloud GPU, so the medium models fit and run fast
+    model = WhisperForConditionalGeneration.from_pretrained(name_or_path, torch_dtype=torch.float16 if half else torch.float32).to(device())
     for lang, split in (('bn', 'test'), ('bn', 'test2'), ('en', 'test')):
         if lang not in langs: continue
-        items = subset(lang, split, n_test)
+        items = subset(lang, split, n_test if split != 'test2' else (int(os.environ.get('VOICE_N2', 0)) or n_test))
         if not items: continue
         t = time.time(); hyps = transcribe(model, proc, items, lang)
         sc = score([i['text'] for i in items], hyps, lang)
@@ -181,6 +184,35 @@ def train(lang, base='openai/whisper-small', steps=2000, batch=16, lr=1e-5, eval
               open(dest / 'training.json', 'w'), ensure_ascii=False, indent=1)
     log('kept the checkpoint from step', best['step'], 'validation', best)
 
+# What each public model says it was trained on (its model card, read 5 Dec 2026): a test drawn from the same corpus is
+# not a fair test for that model. OpenSLR 37 bn_bd (test2) is in none of these lists.
+TRAINED_ON = {
+    'bangla-asr-whisper-medium': 'OmiKhan (Apache-2.0): DL Sprint 4.0 (no licence stated), Common Voice 27, Kathbath, Shrutilipi, OpenSLR 53 -> its OpenSLR 53 test score is not fair',
+    'tugstugi_bengaliai-asr_whisper-medium': 'bengaliAI (Apache-2.0): Bengali.AI speech competition data (card gives no list)',
+    'tugstugi_bengaliai-regional-asr_whisper-medium': 'bengaliAI (Apache-2.0): Ben-10 regional dialects',
+    'bengali-whisper-medium': 'SayedShaun (Apache-2.0): Bengali.AI Speech Recognition competition data',
+    'whisper-bangla': 'asif00 (Apache-2.0): Common Voice 17',
+    'bangla-ASR-v5': 'arif11 (Apache-2.0): Common Voice 13',
+    'whisper-medium-vaani-bengali': 'ARTPARK-IISc (MIT): Vaani',
+}
+
+def fetch():
+    """Downloads the three Hugging Face copies into .cache/voice/raw under the names prep() reads (cloud runs)."""
+    from huggingface_hub import hf_hub_download
+    for repo, short in (('santhi99/bengali_data_openslr53', 'bengali_data_openslr53'), ('santhi99/bengali_data_from_openslr37bn_bd', 'bengali_data_from_openslr37bn_bd')):
+        for split in ('train', 'valid', 'test'):
+            dest = RAW / 'bn' / f'{short}_{split}.parquet'
+            if not dest.exists():
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes(pathlib.Path(hf_hub_download(repo, f'data/{split}-00000-of-00001.parquet', repo_type='dataset')).read_bytes())
+    for name, f in (('midlands_female', 'train-00000-of-00001-1b72e37a96191510.parquet'), ('midlands_male', 'train-00000-of-00001-49c48937e7376123.parquet'),
+                    ('northern_female', 'train-00000-of-00001-9372d2899e0c3bf8.parquet')):
+        dest = RAW / 'en' / f'{name}.parquet'
+        if not dest.exists():
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(pathlib.Path(hf_hub_download('ylacombe/english_dialects', f'{name}/{f}', repo_type='dataset')).read_bytes())
+    log('fetched', sorted(str(p.relative_to(RAW)) for p in RAW.rglob('*.parquet')))
+
 def results():
     s = json.load(open(SCORES)) if SCORES.exists() else {}
     items = json.load(open(MAN))
@@ -189,7 +221,8 @@ def results():
     train_logs = {p.parent.name: json.load(open(p)) for p in MODELS.glob('*/training.json')}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     json.dump(dict(status='MODEL', generated=datetime.datetime.utcnow().isoformat(timespec='seconds') + 'Z',
-                   ran_on=f'local {platform.machine()} ({platform.platform()})', goal='WER 0% (100% accuracy) is the goal; the numbers below are what was measured',
+                   ran_on=('kaggle T4' if os.environ.get('KAGGLE_KERNEL_RUN_TYPE') else f'local {platform.machine()} ({platform.platform()})'),
+                   trainedOn=TRAINED_ON, goal='WER 0% (100% accuracy) is the goal; the numbers below are what was measured',
                    data=dict(bn=dict(source='OpenSLR 53 subset (HF santhi99/bengali_data_openslr53; no speaker ids, its test may share voices) + OpenSLR 37 bn_bd (HF santhi99/bengali_data_from_openslr37bn_bd; Bangladesh Bengali, test only)', license='CC BY-SA 4.0',
                                      train=count('bn', 'train'), val=count('bn', 'val'), test=count('bn', 'test'), test2_bn_bd=count('bn', 'test2')),
                              en=dict(source='OpenSLR 83 UK and Ireland English (HF ylacombe/english_dialects): Midlands female and male, Northern female, split by speaker', license='CC BY-SA 4.0',
@@ -202,8 +235,14 @@ def results():
 if __name__ == '__main__':
     cmd = sys.argv[1] if len(sys.argv) > 1 else 'prep'
     if cmd == 'prep': prep()
+    elif cmd == 'fetch': fetch()
     elif cmd == 'baseline':
-        for m in sys.argv[2:] or ['openai/whisper-large-v3-turbo']: evaluate(m, m.split('/')[-1], n_test=100)
+        for m in sys.argv[2:] or ['openai/whisper-large-v3-turbo']:
+            try: evaluate(m, m.split('/')[-1], n_test=int(os.environ.get('VOICE_N', 100)))
+            except Exception as e: log('FAILED', m, str(e)[:300]); save_score(f"{m.split('/')[-1]}|error", str(e)[:300])
+            if os.environ.get('DELETE_AFTER'):   # cloud disk: drop each downloaded model once scored
+                import shutil; from huggingface_hub import constants
+                shutil.rmtree(pathlib.Path(constants.HF_HUB_CACHE) / ('models--' + m.replace('/', '--')), ignore_errors=True)
     elif cmd == 'train':
         lang = sys.argv[2]; steps = int(sys.argv[3]) if len(sys.argv) > 3 else 2000
         train(lang, steps=steps); evaluate(str(MODELS / f'whisper-small-{lang}'), f'whisper-small-finetuned-{lang}', langs=(lang,))
