@@ -20,6 +20,9 @@ import { createSession, greeting, respond } from '../../voice/brain';
 import { farmerSnapshot, officerSnapshot } from '../../voice/snapshot';
 import { createRecognizer, sttSupported, speakNatural, stopSpeaking } from '../../voice/speech';
 import { searchRAG } from '../../engine/chakraLLM';
+import knowledgeBase from '../../data/models/chakra_knowledge_base.json';
+import { hybridHits } from '../../engine/semanticSearch';
+import { loadEncoder, encodeQuery } from './semanticEncoder';
 
 let uid = 0;
 // ids unique across visits (the conversation is saved), with the time each message was made
@@ -161,12 +164,28 @@ export function useChakra(role) {
   const [interim, setInterim] = useState('');
   const [voiceOn, setVoiceOn] = useState(true); // speak answers aloud and listen again: the hands-free mode
   const [deepOn, setDeepOn] = useState(false); // the farmer's own "গভীর ভাবনা": every AI question to the largest model
+  // "Better search": the person's choice to download the meaning-based search model (about 118 MB), remembered here
+  const smartKey = `${STORAGE_PREFIX}.chakra-smart-search`;
+  const [smart, setSmartState] = useState(() => { try { return localStorage.getItem(smartKey) === '1' ? 'loading' : 'off'; } catch { return 'off'; } });
+  const [smartPct, setSmartPct] = useState(0);
+  useEffect(() => {
+    if (smart !== 'loading') return;
+    let live = true;
+    loadEncoder((p) => { if (live && p?.status === 'progress' && p.file?.endsWith('.onnx')) setSmartPct(Math.round(p.progress ?? 0)); })
+      .then(() => { if (live) setSmartState('on'); })
+      .catch(() => { if (live) setSmartState('failed'); });
+    return () => { live = false; };
+  }, [smart]);
+  const setSmart = (on) => {
+    try { on ? localStorage.setItem(smartKey, '1') : localStorage.removeItem(smartKey); } catch { /* private mode */ }
+    setSmartState(on ? 'loading' : 'off');
+  };
   const [voiceNote, setVoiceNote] = useState(null); // why the natural voice is off this visit ('quota' | 'no-key'), shown under the orb
   const [ai, setAi] = useState('unknown'); // unknown | on | off (api/agent.js not switched on)
   const pending = useRef(null); // a problem report waiting for the farmer's yes
   const rec = useRef(null);
   const flags = useRef({});
-  flags.current = { voiceOn, mode, deepOn };
+  flags.current = { voiceOn, mode, deepOn, smart };
 
   const snap = useCallback(() => {
     const c = ref.current;
@@ -286,11 +305,14 @@ export function useChakra(role) {
         Object.assign(data, pack.sections);
         // The three best passages, plus up to two cited ones (a published source's own words) the model may quote with
         // [cite:<id>]; api/agent.js checks every citation against this list (replyCheck C1).
-        const ragHits = searchRAG(text, { topK: 3 });
+        // With "Better search" on, the passages are BM25 and the e5 meaning search fused (src/engine/semanticSearch.js);
+        // otherwise, or if the model is not ready, BM25 alone.
+        const enc = flags.current.smart === 'on' ? await encodeQuery(text) : null;
+        const ragHits = enc ? hybridHits(searchRAG(text, { topK: 20, threshold: 0 }), enc.qVec, enc.emb, knowledgeBase.rag.chunks) : searchRAG(text, { topK: 3 });
         const citedHits = searchRAG(text, { topK: 8, threshold: 2 }).filter((h) => h.type === 'cited' && !ragHits.some((x) => x.id === h.id)).slice(0, 2);
         const hits = [...ragHits, ...citedHits];
         if (hits.length) {
-          data.rag_context = hits.map((h) => ({ id: h.id, type: h.type, title: h.title, bn: h.bn, en: h.en, score: h.score, ...(h.metadata?.cite ? { cite: h.metadata.cite } : {}) }));
+          data.rag_context = hits.map((h) => ({ id: h.id, type: h.type, title: h.title, bn: h.bn, en: h.en, score: h.score, ...(h.found ? { found: h.found } : {}), ...(h.metadata?.cite ? { cite: h.metadata.cite } : {}) }));
         }
         const deep = flags.current.deepOn || DEEP_Q.test(text);
         setThinkingDeep(deep);
@@ -342,7 +364,7 @@ export function useChakra(role) {
   useEffect(() => () => stopAll(), [stopAll]);
 
   return {
-    role, mode, setMode, tasks, verdicts, crew, caseList, deepOn, setDeepOn, thinkingDeep, approve, act, reject, dismiss, audit, auditOk: verifyAudit(audit),
+    role, mode, setMode, tasks, verdicts, crew, caseList, deepOn, setDeepOn, smart, smartPct, setSmart, thinkingDeep, approve, act, reject, dismiss, audit, auditOk: verifyAudit(audit),
     messages, phase, interim, voiceOn, setVoiceOn, voiceNote, ai, send, listen, stopAll, start, history, clearHistory,
   };
 }

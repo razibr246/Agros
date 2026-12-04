@@ -10,12 +10,13 @@ def run(*args):
     r = subprocess.run([sys.executable, *args], cwd=CODE, env=env)
     print('exit', r.returncode, flush=True)
 subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'huggingface_hub', 'pyarrow'])
-run('run_crops.py', 'cauliflower', 'papaya', 'turmeric', 'guava', 'ashgourd', 'bean', 'malabar')
+run('run_crops.py', *['cauliflower', 'papaya', 'turmeric', 'guava', 'ashgourd', 'bean', 'malabar'])
 # rice: download the two Bangladeshi sets, then the frozen-feature model, then the fine-tuned one
 from huggingface_hub import snapshot_download
-for r in ('Dhan-Shomadhan_rice_leaf_disease_classification', 'rice_leaf_disease_classification_bd'):
+for r in ([] if False else ('Dhan-Shomadhan_rice_leaf_disease_classification', 'rice_leaf_disease_classification_bd')):
     snapshot_download(repo_id='Project-AgML/' + r, repo_type='dataset', local_dir=str(ROOT / '.cache/datasets/rice' / r))
-run('run_rice.py')
-run('run_rice_ft.py')
+if not False:
+    run('run_rice.py')
+    run('run_rice_ft.py')
 for f in glob.glob(str(ROOT / 'src/data/models/colab/*.json')): shutil.copy(f, '/kaggle/working/')
 print('outputs:', os.listdir('/kaggle/working'))

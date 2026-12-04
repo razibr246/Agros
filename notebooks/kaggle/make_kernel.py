@@ -15,8 +15,13 @@ import json, pathlib, sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 LOCAL = HERE.parent / 'local'
-JOB = HERE / 'job'; JOB.mkdir(exist_ok=True)
 user = sys.argv[1] if len(sys.argv) > 1 else 'YOUR-KAGGLE-USERNAME'
+# optional: a second job that scores only the named crops (no rice), e.g. the small datasets
+SMALL = len(sys.argv) > 2 and sys.argv[2] == 'small'
+CROPS = ('jute', 'tea', 'potato', 'lentil', 'chili', 'onion', 'blackgram', 'cotton', 'groundnut', 'lemon', 'betel') if SMALL else \
+        ('cauliflower', 'papaya', 'turmeric', 'guava', 'ashgourd', 'bean', 'malabar')
+SLUG = 'agros-crop-doctor-small' if SMALL else 'agros-crop-doctor'
+JOB = HERE / ('job_small' if SMALL else 'job'); JOB.mkdir(exist_ok=True)
 
 mods = {n: (LOCAL / n).read_text() for n in ('run_rice.py', 'run_rice_ft.py', 'run_crops.py')}
 script = f'''# Agros crop doctor training on Kaggle (built by notebooks/kaggle/make_kernel.py; edit the local scripts, not this).
@@ -31,21 +36,22 @@ def run(*args):
     r = subprocess.run([sys.executable, *args], cwd=CODE, env=env)
     print('exit', r.returncode, flush=True)
 subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'huggingface_hub', 'pyarrow'])
-run('run_crops.py', 'cauliflower', 'papaya', 'turmeric', 'guava', 'ashgourd', 'bean', 'malabar')
+run('run_crops.py', *{list(CROPS)!r})
 # rice: download the two Bangladeshi sets, then the frozen-feature model, then the fine-tuned one
 from huggingface_hub import snapshot_download
-for r in ('Dhan-Shomadhan_rice_leaf_disease_classification', 'rice_leaf_disease_classification_bd'):
+for r in ([] if {SMALL!r} else ('Dhan-Shomadhan_rice_leaf_disease_classification', 'rice_leaf_disease_classification_bd')):
     snapshot_download(repo_id='Project-AgML/' + r, repo_type='dataset', local_dir=str(ROOT / '.cache/datasets/rice' / r))
-run('run_rice.py')
-run('run_rice_ft.py')
+if not {SMALL!r}:
+    run('run_rice.py')
+    run('run_rice_ft.py')
 for f in glob.glob(str(ROOT / 'src/data/models/colab/*.json')): shutil.copy(f, '/kaggle/working/')
 print('outputs:', os.listdir('/kaggle/working'))
 '''
 (JOB / 'agros_crop_doctor.py').write_text(script)
 (JOB / 'kernel-metadata.json').write_text(json.dumps({
-    'id': f'{user}/agros-crop-doctor', 'title': 'agros-crop-doctor', 'code_file': 'agros_crop_doctor.py',
+    'id': f'{user}/{SLUG}', 'title': SLUG, 'code_file': 'agros_crop_doctor.py',
     'language': 'python', 'kernel_type': 'script', 'is_private': True,
-    'enable_gpu': True, 'enable_tpu': False, 'enable_internet': True,
+    'enable_gpu': not SMALL, 'enable_tpu': False, 'enable_internet': True,
     'dataset_sources': [], 'competition_sources': [], 'kernel_sources': [], 'model_sources': [],
 }, indent=1))
 print('built', JOB, 'for', user)

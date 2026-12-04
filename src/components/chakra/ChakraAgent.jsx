@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
-import { Volume2, VolumeX, Keyboard, SendHorizontal, ShieldCheck, ShieldAlert, ListChecks, MessageCircle, CheckCircle2, ChevronLeft, ChevronRight, ChevronDown, Smartphone, Gavel, UsersRound, Route, Target, Brain, Layers } from 'lucide-react';
+import { Volume2, VolumeX, Keyboard, SendHorizontal, ShieldCheck, ShieldAlert, ListChecks, MessageCircle, CheckCircle2, ChevronLeft, ChevronRight, ChevronDown, Smartphone, Gavel, UsersRound, Route, Target, Brain, Layers, Search } from 'lucide-react';
 import { useStore } from '../../store';
 import { Tags } from '../ui';
 import { num, bnDigits } from '../../engine/dates';
@@ -192,10 +192,22 @@ function Panel({ c, onClose, onMinimize }) {
             : T('এজেন্ট শুধু পরামর্শ দেবে; প্রতিটি কাজ আপনি নিজে করবেন।', 'The agent only suggests; you do every step yourself.')}
         </p>
         {/* গভীর ভাবনা: every AI question goes to the largest model and thinks hard (slower, and only when the AI is on). */}
+        <div className="mt-2 flex flex-wrap justify-center gap-2">
         <button type="button" onClick={() => c.setDeepOn(!c.deepOn)} aria-pressed={c.deepOn}
-          className={`mx-auto mt-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-semibold ${c.deepOn ? 'bg-paddy-300 text-primary-950' : 'chakra-chip text-white/75'}`}>
+          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-semibold ${c.deepOn ? 'bg-paddy-300 text-primary-950' : 'chakra-chip text-white/75'}`}>
           <Brain size={13} />{c.deepOn ? T('গভীর ভাবনা চালু: সবচেয়ে বড় মডেল', 'Deep thinking on: the largest model') : T('গভীর ভাবনা', 'Deep thinking')}
         </button>
+        {/* ভালো খোঁজ: download the meaning-based search model once (about 118 MB) so Chakra finds passages by meaning, not only words. */}
+        <button type="button" onClick={() => c.setSmart(c.smart === 'off' || c.smart === 'failed')} aria-pressed={c.smart !== 'off'}
+          title={T('একবার প্রায় ১১৮ MB নামাবে; ওয়াই-ফাইতে চালু করুন। বন্ধ থাকলেও চক্র শব্দ মিলিয়ে খোঁজে।', 'Downloads about 118 MB once; turn on over Wi-Fi. When off, Chakra still searches by words.')}
+          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-semibold ${c.smart === 'on' ? 'bg-paddy-300 text-primary-950' : 'chakra-chip text-white/75'}`}>
+          <Search size={13} />
+          {c.smart === 'on' ? T('ভালো খোঁজ চালু', 'Better search on')
+            : c.smart === 'loading' ? T(`ভালো খোঁজ নামছে ${bnDigits(String(c.smartPct))}%`, `Better search downloading ${c.smartPct}%`)
+            : c.smart === 'failed' ? T('ভালো খোঁজ নামেনি, আবার চেষ্টা করুন', 'Better search failed, try again')
+            : T('ভালো খোঁজ (১১৮ MB)', 'Better search (118 MB)')}
+        </button>
+        </div>
 
         <div className="mx-4 mt-2 flex gap-1 border-b border-white/10">
           {tabs.map(([id, Icon, label]) => (
