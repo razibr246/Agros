@@ -49,7 +49,8 @@
     "photos:cards": ".cache/venv-sr/bin/python scripts/photos/game_cards.py",
     "radar": "python public/radar/serve.py",
     "sync:voice": "node scripts/sync-voice.mjs",
-    "design:voice": "node scripts/design-bangla-voice.mjs"
+    "design:voice": "node scripts/design-bangla-voice.mjs",
+    "bot:30m": "node scripts/bot/agros_bot.mjs --continuous --interval-ms=1800000"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.135.0",

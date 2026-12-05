@@ -36,8 +36,10 @@ jobs:
           GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
         run: node scripts/bot/agros_bot.mjs --once
 
-      - name: Refresh lightweight data & sync voice/evidence
+      - name: Refresh live river/price data, database check & sync voice/evidence
         run: |
+          test -s db/postgres/land.sql && test -s db/postgis/parcels.sql
+          node scripts/fetch/glofas.mjs || true
           npm run train:chakra || true
           npm run sync:voice
           npm run evidence -- --tests || true
