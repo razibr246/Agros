@@ -23,6 +23,7 @@ import { searchRAG } from '../../engine/chakraLLM';
 import knowledgeBase from '../../data/models/chakra_knowledge_base.json';
 import { hybridHits } from '../../engine/semanticSearch';
 import { loadEncoder, encodeQuery } from './semanticEncoder';
+import { libraryHits } from './library';
 
 let uid = 0;
 // ids unique across visits (the conversation is saved), with the time each message was made
@@ -314,6 +315,9 @@ export function useChakra(role) {
         if (hits.length) {
           data.rag_context = hits.map((h) => ({ id: h.id, type: h.type, title: h.title, bn: h.bn, en: h.en, score: h.score, ...(h.found ? { found: h.found } : {}), ...(h.metadata?.cite ? { cite: h.metadata.cite } : {}) }));
         }
+        // the KrishiGyan reference library (AI-drafted, human-checked sample 96.5%): background only, never citable
+        const lib = await libraryHits(text, enc?.qVec ?? null);
+        if (lib.length) data.rag_context = [...(data.rag_context ?? []), ...lib];
         const deep = flags.current.deepOn || DEEP_Q.test(text);
         setThinkingDeep(deep);
         const r = await fetch('/api/agent', { signal: AbortSignal.timeout(deep ? 70000 : 32000), method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ role, lang, deep, message: text, history: trimHistory(messages.filter((m) => m.who === 'user' || m.who === 'bot')), data }) });

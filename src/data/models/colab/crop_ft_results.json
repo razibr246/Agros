@@ -476,6 +476,257 @@
      }
     }
    }
+  },
+  "potato": {
+   "bn": "আলু",
+   "en": "Potato",
+   "dataset": "Project-AgML/potato_leaf_disease_classification",
+   "license": "CC BY 4.0",
+   "photos": 3076,
+   "classes": [
+    "Bacteria",
+    "Fungi",
+    "Healthy",
+    "Nematode",
+    "Pest",
+    "Phytopthora",
+    "Virus"
+   ],
+   "bestEpochs": [
+    12,
+    6,
+    9,
+    11,
+    9
+   ],
+   "finetuned": {
+    "n": 3076,
+    "correct": 2776,
+    "accuracy": 0.902,
+    "ci": [
+     0.891,
+     0.912
+    ],
+    "balancedAccuracy": 0.912,
+    "whenSure": {
+     "answered": 2808,
+     "correct": 2618,
+     "share": 0.913,
+     "accuracy": 0.932,
+     "ci": [
+      0.922,
+      0.941
+     ],
+     "cutoffs": [
+      0.39,
+      0.465,
+      0.54,
+      0.625,
+      0.715
+     ],
+     "noCutoffFolds": 0
+    },
+    "perClass": {
+     "Bacteria": {
+      "n": 569,
+      "recall": 0.974
+     },
+     "Fungi": {
+      "n": 748,
+      "recall": 0.885
+     },
+     "Healthy": {
+      "n": 201,
+      "recall": 0.925
+     },
+     "Nematode": {
+      "n": 68,
+      "recall": 0.956
+     },
+     "Pest": {
+      "n": 611,
+      "recall": 0.84
+     },
+     "Phytopthora": {
+      "n": 347,
+      "recall": 0.888
+     },
+     "Virus": {
+      "n": 532,
+      "recall": 0.917
+     }
+    }
+   },
+   "ensemble": {
+    "n": 3076,
+    "correct": 2792,
+    "accuracy": 0.908,
+    "ci": [
+     0.897,
+     0.917
+    ],
+    "balancedAccuracy": 0.917,
+    "whenSure": {
+     "answered": 2845,
+     "correct": 2666,
+     "share": 0.925,
+     "accuracy": 0.937,
+     "ci": [
+      0.928,
+      0.945
+     ],
+     "cutoffs": [
+      0.38,
+      0.425,
+      0.45,
+      0.53,
+      0.57
+     ],
+     "noCutoffFolds": 0
+    },
+    "perClass": {
+     "Bacteria": {
+      "n": 569,
+      "recall": 0.988
+     },
+     "Fungi": {
+      "n": 748,
+      "recall": 0.878
+     },
+     "Healthy": {
+      "n": 201,
+      "recall": 0.935
+     },
+     "Nematode": {
+      "n": 68,
+      "recall": 0.956
+     },
+     "Pest": {
+      "n": 611,
+      "recall": 0.845
+     },
+     "Phytopthora": {
+      "n": 347,
+      "recall": 0.882
+     },
+     "Virus": {
+      "n": 532,
+      "recall": 0.936
+     }
+    }
+   },
+   "ranOn": "kaggle T4",
+   "generated": "2026-12-05T00:51:27+00:00"
+  },
+  "onion": {
+   "bn": "পেঁয়াজ",
+   "en": "Onion",
+   "dataset": "Project-AgML/COLD_onion_leaf_disease_classification",
+   "license": "CC BY 4.0",
+   "photos": 815,
+   "classes": [
+    "Iris yellow virus",
+    "Stemphylium leaf blight and collectrichum leaf blight",
+    "healthy",
+    "purple blotch"
+   ],
+   "bestEpochs": [
+    7,
+    12,
+    7,
+    12,
+    7
+   ],
+   "finetuned": {
+    "n": 815,
+    "correct": 683,
+    "accuracy": 0.838,
+    "ci": [
+     0.811,
+     0.862
+    ],
+    "balancedAccuracy": 0.832,
+    "whenSure": {
+     "answered": 312,
+     "correct": 276,
+     "share": 0.383,
+     "accuracy": 0.885,
+     "ci": [
+      0.844,
+      0.915
+     ],
+     "cutoffs": [
+      0.315,
+      0.435
+     ],
+     "noCutoffFolds": 489
+    },
+    "perClass": {
+     "Iris yellow virus": {
+      "n": 281,
+      "recall": 0.843
+     },
+     "Stemphylium leaf blight and collectrichum leaf blight": {
+      "n": 90,
+      "recall": 0.811
+     },
+     "healthy": {
+      "n": 426,
+      "recall": 0.84
+     },
+     "purple blotch": {
+      "n": 18,
+      "recall": 0.833
+     }
+    }
+   },
+   "ensemble": {
+    "n": 815,
+    "correct": 713,
+    "accuracy": 0.875,
+    "ci": [
+     0.85,
+     0.896
+    ],
+    "balancedAccuracy": 0.833,
+    "whenSure": {
+     "answered": 505,
+     "correct": 476,
+     "share": 0.62,
+     "accuracy": 0.943,
+     "ci": [
+      0.919,
+      0.96
+     ],
+     "cutoffs": [
+      0.45,
+      0.475,
+      0.625,
+      0.66
+     ],
+     "noCutoffFolds": 161
+    },
+    "perClass": {
+     "Iris yellow virus": {
+      "n": 281,
+      "recall": 0.858
+     },
+     "Stemphylium leaf blight and collectrichum leaf blight": {
+      "n": 90,
+      "recall": 0.789
+     },
+     "healthy": {
+      "n": 426,
+      "recall": 0.908
+     },
+     "purple blotch": {
+      "n": 18,
+      "recall": 0.778
+     }
+    }
+   },
+   "ranOn": "kaggle T4",
+   "generated": "2026-12-05T00:51:27+00:00"
   }
  }
 }

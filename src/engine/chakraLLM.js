@@ -79,13 +79,18 @@ export function normalizeQuery(text = '') {
   return s;
 }
 
-// Tokenize supporting Bengali and Latin words (minimum length 2)
-export function tokenize(text = '') {
+// Very common Bangla words (question words, auxiliaries, conjunctions, pronouns) carry no topic: matching on them alone
+// ranked an irrigation passage above crop insurance for "ফসল নষ্ট হলে বিমা পাওয়া যায়?". Kept identical in
+// scripts/build/train_chakra_brain.mjs, which builds the index.
+export const BN_STOPWORDS = new Set('কী কি কেন কীভাবে কিভাবে কোন কোনো কোথায় কখন কত কতটা হলে হয় হবে হয়ে হচ্ছে যায় যাবে যাচ্ছে পাওয়া পাব করে করা করতে করব করি দিয়ে দেব দিতে এবং ও বা আর না নয় এই সেই এটা এটি ওটা কিছু থেকে জন্য সাথে সঙ্গে মধ্যে উপর আমার আমি আমরা আমাদের তার তাদের যে যা একটি একটা আছে ছিল বলে এখন তবে কিন্তু'.split(' '));
+
+// Tokenize supporting Bengali and Latin words (minimum length 2); Bangla vowel signs (\p{M}) are part of the word
+export function tokenize(text = '', { keepStopwords = false } = {}) {
   return String(text ?? '')
     .toLowerCase()
-    .replace(/[^\p{L}\p{N}\s_]/gu, ' ')
+    .replace(/[^\p{L}\p{M}\p{N}\s_]/gu, ' ')
     .split(/\s+/)
-    .filter((w) => w.length >= 2);
+    .filter((w) => w.length >= 2 && (keepStopwords || !BN_STOPWORDS.has(w)));
 }
 
 // In-Browser BM25 Retrieval-Augmented Generation (RAG) search over 155 semantic chunks
