@@ -688,6 +688,7 @@
     "Powdery Mildew"
    ],
    "n": 5349,
+   "correct": 4520,
    "accuracy": 0.845,
    "ci": [
     0.835,
@@ -696,6 +697,7 @@
    "balancedAccuracy": 0.849,
    "whenSure": {
     "answered": 3200,
+    "correct": 3040,
     "share": 0.598,
     "accuracy": 0.95,
     "ci": [
@@ -1135,6 +1137,7 @@
     "Leaf_Spot"
    ],
    "n": 2037,
+   "correct": 1908,
    "accuracy": 0.937,
    "ci": [
     0.925,
@@ -1143,6 +1146,7 @@
    "balancedAccuracy": 0.914,
    "whenSure": {
     "answered": 1971,
+    "correct": 1873,
     "share": 0.968,
     "accuracy": 0.95,
     "ci": [
