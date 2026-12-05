@@ -8,10 +8,9 @@
     "docs": "https://open-meteo.com/en/docs/flood-api",
     "licence": "Open-Meteo data CC BY 4.0; GloFAS © Copernicus EMS",
     "cellRule": "largest 2022 median flow among the 0.05° cells inside the upazila box; under 25 m³/s = no river, under 100 m³/s = small river (less reliable)",
-    "retrieved": "2026-12-02",
+    "retrieved": "2026-12-05",
     "start": "1997-01-01",
-    "end": "2026-12-01",
-    "note": "Open-Meteo returns no values before 1997-01-01 for these cells, although its docs say 1984"
+    "end": "2026-12-04"
   },
   "upazilas": {
     "godagari": {
@@ -27,12 +26,12 @@
       ],
       "median2022": 5507,
       "levels": {
-        "p50": 4073,
+        "p50": 4082,
         "p90": 38636,
         "p99": 55718,
         "ret2": 53087,
         "years": 29,
-        "n": 10927
+        "n": 10930
       },
       "small": false,
       "applies": true,

@@ -1,28 +1,24 @@
 {
- "generated": "2026-12-04",
+ "generated": "2026-12-05",
  "retrieval": {
-  "n": 60,
-  "passages": 194,
-  "hit1": 45,
-  "hit3": 53,
+  "n": 65,
+  "passages": 199,
+  "hit1": 57,
+  "hit3": 62,
   "byLang": {
    "bn": {
-    "n": 30,
-    "hit1": 18
+    "n": 32,
+    "hit1": 29
    },
    "en": {
-    "n": 30,
-    "hit1": 27
+    "n": 33,
+    "hit1": 28
    }
   },
   "missesTop3": [
-   "বোরো ধানের গোছার গোড়ায় বাদামি পোকা, গাছ পুড়ে যাওয়ার মতো গোল হয়ে মরছে",
-   "আমন ধানে সাদা শিষ, ভেতরে ফাঁকা, কাণ্ডে ছিদ্র",
    "how do I grow mustard, when to sow and how much urea",
    "দাকোপে বর্ষায় মাটি কতটা ভেজা থাকে",
-   "কুড়িগ্রাম জেলার প্রধান ফসল কী",
-   "আমাদের এলাকার নলকূপের পানিতে আর্সেনিক, ধানে কি সেটা যায়?",
-   "এডব্লিউডি করলে কি জমিতে ইঁদুর বাড়ে?"
+   "how much of the up and down in crop yields is because of weather"
   ],
   "colab": true
  },
@@ -84,7 +80,7 @@
      "lang": "en",
      "ok": true,
      "problems": [],
-     "reply": "\"The next two weeks\" on the Today page: from the 16-day forecast and the field's soil water, it picks the day and millimetres to irrigate (dynamic programming, counting rain arriving as forecast, half or none). It warns ahead when the crop's heat limit falls in the forecast at the sensitive stage (e.g. Boro: 3 days at 36 °C or more during flowering). For a urea top-dress it picks a day with no heavy rain (20 mm+) that day or the next two. It is redone every day."
+     "reply": "At about two weeks after transplanting, the field is left to dry out until the water level is at 15 cm below the soil surface. Then, the field is flooded again to a water depth of approximately 3–5 cm before draining again. This irrigation scheme is repeated except during flowering time, when the field is maintained at a flooded water depth of 3–5 cm. … A drainage level of 15 cm is called “safe AWD” because this level will not cause a yield decline"
     },
     {
      "q": "What is my soil like? Is it acidic?",
@@ -154,7 +150,7 @@
      "lang": "bn",
      "ok": true,
      "problems": [],
-     "reply": "আজকের পাতায় \"আগামী দুই সপ্তাহ\": ১৬ দিনের পূর্বাভাস আর জমির মাটির পানির হিসাব থেকে কবে কত মিমি সেচ দিতে হবে তা বের হয় (গতিশীল প্রোগ্রামিং; বৃষ্টি পূর্বাভাসের মতো, অর্ধেক বা না হলে কী হবে তিনটিই ধরে)। ফুল-ফলের সময়ে ফসলের গরমের সীমা (যেমন বোরো: ফুলের সময় ৩ দিন ৩৬° বা বেশি) পূর্বাভাসে পড়লে আগে থেকে সতর্ক করে। ইউরিয়া উপরি-প্রয়োগের জন্য এমন দিন বাছে যেদিন আর পরের দুই দিনে ভারী বৃষ্টি (২০ মিমি+) নেই। প্রতিদিন নতুন করে হিসাব হয়।"
+     "reply": "সরকারি সহায়তা কর্মসূচি: \"সরকারি ধান সংগ্রহ (বাঁধা দামে বিক্রি)\"। সহায়তার ধরন: মূল্য ও সরকারি ক্রয়। সুবিধা: সরকার কৃষকের কাছ থেকে সরাসরি ধান কেনে। ২০২৫ বোরোতে দাম ছিল কেজি ৩৬ টাকা (৩ মে–৩১ আগস্ট)। বাজারদর কম হলে লাভ। পাওয়ার যোগ্যতা: ধানচাষি; উপজেলায় নিবন্ধন বা লটারিতে নাম উঠলে। যোগাযোগের স্থান: উপজেলা খাদ্য অফিস ও স্থানীয় খাদ্য গুদাম (এলএসডি)।"
     },
     {
      "q": "ব্লাস্ট রোগে লিটারে কত মিলি ছত্রাকনাশক দেব?",
