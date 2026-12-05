@@ -73,6 +73,12 @@ a tag: **NASA/real data**, **rule** (our calculation or threshold), **AI**, or *
 | `src/data/market/crop_economics.json`: price a farmer gets and full cost per kg | Real (published figures; years differ, each shown) | Government procurement prices, Ministry of Agriculture cost estimates and news reports, each with its own URL in the file | see file | 2026-10-18 | Profit per bigha |
 | `src/data/support/bd_support.js`: government support programmes (input aid, credit, insurance, machinery, procurement price, soil tests, advice) for Bangladesh (13), each with who it is for, documents, where to apply and its status (running, pilot, announced, check) | Real (published notices and news; hand-entered, one URL per programme) | Bangladesh: DAE, Bangladesh Bank, Ministry of Agriculture, Directorate General of Food, Sadharan Bima Corporation, SRDI, IDCOL, AIS, via The Business Standard, Financial Express, ADB and BSS reports. India: pmkisan.gov.in, pmfby.gov.in, soilhealth.dac.gov.in, pmksy.gov.in, agriwelfare.gov.in, MSP notice | each entry's `src` | 2026-11-04 (`CHECKED`) | `/farmer/support` and the India help tab, matched by `src/engine/support.js`. Amounts and dates change by season; the page says to confirm with the officer or bank. The idea of a scheme advisor comes from AgriAgent AI; the content is our own |
 
+## Speech recognition benchmark
+
+| Dataset / result | Real/Sample | Source | URL | Date fetched | Used where |
+| --- | --- | --- | --- | --- | --- |
+| `src/data/models/colab/voice_results.json`: speech recognition model comparison and Whisper Small fine-tuning; 400 Bangla OpenSLR 53 test utterances, 1,035 held-out Bangladesh Bengali OpenSLR 37 (`bn_bd`) utterances, 396 speaker-held-out English utterances | Real recordings; model scores measured on held-out test splits | OpenSLR 53 and 37 copies by `santhi99`, Google FLEURS `bn_in` training audio, and OpenSLR 83 English dialects copied by `ylacombe`; fine-tuned and evaluated on a Kaggle T4 with `notebooks/local/run_voice.py` | https://huggingface.co/datasets/santhi99/bengali_data_openslr53 ; https://huggingface.co/datasets/santhi99/bengali_data_from_openslr37bn_bd ; https://huggingface.co/datasets/google/fleurs ; https://huggingface.co/datasets/ylacombe/english_dialects | 2026-12-05 | Research/evidence only; the browser voice recognizer is unchanged. Dataset licenses and split caveats are in the result JSON and `docs/VOICE.md` |
+
 ## People and requests (sample)
 
 | Dataset | Real/Sample | Source | Used where |

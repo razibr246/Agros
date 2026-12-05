@@ -1,14 +1,23 @@
 {
  "status": "MODEL",
- "generated": "2026-12-04T11:16:23Z",
- "ran_on": "local arm64 (macOS-27.2.1-arm64-arm-64bit)",
+ "generated": "2026-12-05T09:46:59Z",
+ "ran_on": "kaggle T4",
+ "trainedOn": {
+  "bangla-asr-whisper-medium": "OmiKhan (Apache-2.0): DL Sprint 4.0 (no licence stated), Common Voice 27, Kathbath, Shrutilipi, OpenSLR 53 -> its OpenSLR 53 test score is not fair",
+  "tugstugi_bengaliai-asr_whisper-medium": "bengaliAI (Apache-2.0): Bengali.AI speech competition data (card gives no list)",
+  "tugstugi_bengaliai-regional-asr_whisper-medium": "bengaliAI (Apache-2.0): Ben-10 regional dialects",
+  "bengali-whisper-medium": "SayedShaun (Apache-2.0): Bengali.AI Speech Recognition competition data",
+  "whisper-bangla": "asif00 (Apache-2.0): Common Voice 17",
+  "bangla-ASR-v5": "arif11 (Apache-2.0): Common Voice 13",
+  "whisper-medium-vaani-bengali": "ARTPARK-IISc (MIT): Vaani"
+ },
  "goal": "WER 0% (100% accuracy) is the goal; the numbers below are what was measured",
  "data": {
   "bn": {
-   "source": "OpenSLR 53 subset (HF santhi99/bengali_data_openslr53; no speaker ids, its test may share voices) + OpenSLR 37 bn_bd (HF santhi99/bengali_data_from_openslr37bn_bd; Bangladesh Bengali, test only)",
-   "license": "CC BY-SA 4.0",
+   "source": "OpenSLR 53 subset (HF santhi99/bengali_data_openslr53; no speaker ids, its test may share voices) + OpenSLR 37 bn_bd (HF santhi99/bengali_data_from_openslr37bn_bd; Bangladesh Bengali, test only) + Google FLEURS bn_in train (CC BY 4.0, training only, test sentences removed)",
+   "license": "CC BY-SA 4.0 (OpenSLR), CC BY 4.0 (FLEURS)",
    "train": {
-    "utterances": 7311,
+    "utterances": 10317,
     "speakers": 1
    },
    "val": {
@@ -45,11 +54,15 @@
  "normalisation": "NFC, lower case (English), punctuation and danda removed, spaces collapsed",
  "scores": {
   "whisper-small|bn|test": {
-   "wer": 1.7952,
-   "cer": 1.6241,
+   "wer": 1.7967,
+   "cer": 1.6181,
    "exactSentences": 0.0,
    "n": 400,
-   "secondsPerUtterance": 4.284,
+   "secondsPerUtterance": 0.465,
+   "whenSure": {
+    "cutoff": null,
+    "note": "no cut-off reached the target on validation: ask the person to confirm every time"
+   },
    "examples": [
     {
      "ref": "হিন্দু ধর্মালম্বী",
@@ -65,12 +78,70 @@
     }
    ]
   },
-  "whisper-large-v3-turbo|bn|test": {
-   "wer": 1.2628,
-   "cer": 0.8078,
+  "whisper-small|bn|test2": {
+   "wer": 1.2625,
+   "cer": 1.1162,
    "exactSentences": 0.0,
-   "n": 100,
-   "secondsPerUtterance": 5.33,
+   "n": 1035,
+   "secondsPerUtterance": 0.442,
+   "whenSure": {
+    "cutoff": null,
+    "note": "no cut-off reached the target on validation: ask the person to confirm every time"
+   },
+   "examples": [
+    {
+     "ref": "মিরপুর দশ নং গোলচত্বর এ দ্বিতীয় প্রস্থান ধরুন এবং বেগম রোকেয়া সরণী এ থাকুন",
+     "hyp": " मिर्पूर दश्णांगल्चात्तरे दितिवा प्रस्थां दोरून आबंबेकों रोक्या सरूनिये थाकुन."
+    },
+    {
+     "ref": "এই হল ডেভিড বেকহামের পরিসংখ্যান ম্যেক্সিক ক্যামিরুন ম্যাচের জন্য",
+     "hyp": " आई अलो देविद बेख हमेर पूरी सांखन मेक्सी को कमेरून माचे जोन नो"
+    },
+    {
+     "ref": "আজ খুলনাতে বাতাসের গতিবেগের পূর্বাভাস",
+     "hyp": " आज खुलनाते बाताशे गोतिबेकर पुर भावाश"
+    }
+   ]
+  },
+  "whisper-small|en|test": {
+   "wer": 0.0757,
+   "cer": 0.0351,
+   "exactSentences": 0.5101,
+   "n": 396,
+   "secondsPerUtterance": 0.131,
+   "whenSure": {
+    "cutoff": -0.3481,
+    "target": 0.05,
+    "accepted": 385,
+    "share": 0.972,
+    "wer": 0.0704,
+    "exactSentences": 0.5247
+   },
+   "examples": [
+    {
+     "ref": "The standard comparative overview of this aspect of Indo-European mythology is McCone's work",
+     "hyp": " The standard comparative overview of this aspect of the Indo-European mythology is McCone's work."
+    },
+    {
+     "ref": "A brochure is an informative paper document that can be folded into a template pamphlet or leaflet",
+     "hyp": " A brochure is an informative paper document that can be folded into a template, pamphlet or leaflet."
+    },
+    {
+     "ref": "The width of the coloured band increases as the size of the drops increases",
+     "hyp": " The width of the coloured band increases as the size of the drops increases."
+    }
+   ]
+  },
+  "whisper-large-v3-turbo|bn|test": {
+   "wer": 1.3011,
+   "cer": 0.812,
+   "exactSentences": 0.0,
+   "n": 400,
+   "secondsPerUtterance": 0.343,
+   "whenSure": {
+    "cutoff": null,
+    "note": "no cut-off reached the target on validation: ask the person to confirm every time"
+   },
    "examples": [
     {
      "ref": "হিন্দু ধর্মালম্বী",
@@ -87,11 +158,15 @@
    ]
   },
   "whisper-large-v3-turbo|bn|test2": {
-   "wer": 0.9418,
-   "cer": 0.5022,
+   "wer": 0.9463,
+   "cer": 0.5449,
    "exactSentences": 0.0,
-   "n": 100,
-   "secondsPerUtterance": 7.227,
+   "n": 1035,
+   "secondsPerUtterance": 0.366,
+   "whenSure": {
+    "cutoff": null,
+    "note": "no cut-off reached the target on validation: ask the person to confirm every time"
+   },
    "examples": [
     {
      "ref": "মিরপুর দশ নং গোলচত্বর এ দ্বিতীয় প্রস্থান ধরুন এবং বেগম রোকেয়া সরণী এ থাকুন",
@@ -108,11 +183,19 @@
    ]
   },
   "whisper-large-v3-turbo|en|test": {
-   "wer": 0.0429,
-   "cer": 0.0194,
-   "exactSentences": 0.66,
-   "n": 100,
-   "secondsPerUtterance": 1.204,
+   "wer": 0.0389,
+   "cer": 0.0186,
+   "exactSentences": 0.6919,
+   "n": 396,
+   "secondsPerUtterance": 0.21,
+   "whenSure": {
+    "cutoff": -0.4226,
+    "target": 0.05,
+    "accepted": 395,
+    "share": 0.997,
+    "wer": 0.0379,
+    "exactSentences": 0.6937
+   },
    "examples": [
     {
      "ref": "The standard comparative overview of this aspect of Indo-European mythology is McCone's work",
@@ -127,7 +210,599 @@
      "hyp": " The width of the coloured band increases as the size of the drops increases"
     }
    ]
+  },
+  "bangla-asr-whisper-medium|bn|test": {
+   "wer": 0.087,
+   "cer": 0.0158,
+   "exactSentences": 0.7375,
+   "n": 400,
+   "secondsPerUtterance": 0.383,
+   "whenSure": {
+    "cutoff": -0.0402,
+    "target": 0.05,
+    "accepted": 323,
+    "share": 0.807,
+    "wer": 0.0589,
+    "exactSentences": 0.8142
+   },
+   "examples": [
+    {
+     "ref": "হিন্দু ধর্মালম্বী",
+     "hyp": "হিন্দু ধর্মাবলম্বী"
+    },
+    {
+     "ref": "তিনি বলছেন যে মার্কিন গোয়েন্দা সংস্থাগুলো বিশ্বজুড়ে একটি অত্যন্ত গোপন নজরদারির ব্যবস্থা পরিচালনা করছিল",
+     "hyp": "তিনি বলছেন যে মার্কিন গোয়েন্দা সংস্থাগুলো বিশ্বজুড়ে একটি অত্যন্ত গোপন নজরদারির ব্যবস্থা পরিচালনা করছিলো"
+    },
+    {
+     "ref": "এই ঘটনার ব্যত্যয় ঘটেছিল",
+     "hyp": "এই ঘটনার ব্যত্যয় ঘটেছিল"
+    }
+   ]
+  },
+  "bangla-asr-whisper-medium|bn|test2": {
+   "wer": 0.1819,
+   "cer": 0.0513,
+   "exactSentences": 0.3063,
+   "n": 1035,
+   "secondsPerUtterance": 0.485,
+   "whenSure": {
+    "cutoff": -0.0402,
+    "target": 0.05,
+    "accepted": 746,
+    "share": 0.721,
+    "wer": 0.1371,
+    "exactSentences": 0.3954
+   },
+   "examples": [
+    {
+     "ref": "মিরপুর দশ নং গোলচত্বর এ দ্বিতীয় প্রস্থান ধরুন এবং বেগম রোকেয়া সরণী এ থাকুন",
+     "hyp": "মিরপুর 10 নং গোল চত্বরে দ্বিতীয় প্রস্থান ধরুন এবং বেগম রোকেয়া সরণী এ থাকুন।"
+    },
+    {
+     "ref": "এই হল ডেভিড বেকহামের পরিসংখ্যান ম্যেক্সিক ক্যামিরুন ম্যাচের জন্য",
+     "hyp": "এই হলো ডেভিড বেকহামের পরিসংখ্যান মেক্সিকো ক্যামেরুন ম্যাচের জন্য।"
+    },
+    {
+     "ref": "আজ খুলনাতে বাতাসের গতিবেগের পূর্বাভাস",
+     "hyp": "আজ খুলনাতে বাতাসের গতিবেগের পূর্বাভাস।"
+    }
+   ]
+  },
+  "bangla-asr-whisper-medium|en|test": {
+   "wer": 1.0149,
+   "cer": 0.9121,
+   "exactSentences": 0.0,
+   "n": 396,
+   "secondsPerUtterance": 0.534,
+   "whenSure": {
+    "cutoff": null,
+    "note": "no cut-off reached the target on validation: ask the person to confirm every time"
+   },
+   "examples": [
+    {
+     "ref": "The standard comparative overview of this aspect of Indo-European mythology is McCone's work",
+     "hyp": "দ্য স্ট্যান্ডার্ড কম্পারেটিভ রিভিউ অফ লিস্ট আস্পেক্ট অফ দ্য ইন্ডো ইউরোপিয়া মিথোলজি ইজ ম্যাকাউন্স ওয়ার্ক।"
+    },
+    {
+     "ref": "A brochure is an informative paper document that can be folded into a template pamphlet or leaflet",
+     "hyp": "আব্রোসিয়া ইজ এন ইনফরমেটিভ পেপার ডকুমেন্ট যা কেন্ত্রি ফোলেটেন্ট ইন্টাও টেমপ্লেট পামফ্ল্যাট ও লিফল্যাট।"
+    },
+    {
+     "ref": "The width of the coloured band increases as the size of the drops increases",
+     "hyp": "দ্য ওয়েথ অফ দ্য কলের বান্ডিং ক্রিসিস এস দ্য সয়েজ অফ দ্য ড্রপ ইনক্রিসিস"
+    }
+   ]
+  },
+  "tugstugi_bengaliai-asr_whisper-medium|error": "The generation config is outdated and is thus not compatible with the `language` argument to `generate`. Please update the generation config as per the instructions https://github.com/huggingface/transformers/issues/25084#issuecomment-1664398224",
+  "tugstugi_bengaliai-regional-asr_whisper-medium|error": "The generation config is outdated and is thus not compatible with the `language` argument to `generate`. Please update the generation config as per the instructions https://github.com/huggingface/transformers/issues/25084#issuecomment-1664398224",
+  "bengali-whisper-medium|bn|test": {
+   "wer": 0.1024,
+   "cer": 0.0192,
+   "exactSentences": 0.705,
+   "n": 400,
+   "secondsPerUtterance": 0.376,
+   "whenSure": {
+    "cutoff": -0.0108,
+    "target": 0.05,
+    "accepted": 281,
+    "share": 0.703,
+    "wer": 0.0593,
+    "exactSentences": 0.8363
+   },
+   "examples": [
+    {
+     "ref": "হিন্দু ধর্মালম্বী",
+     "hyp": "হিন্দু ধর্মাবলম্বী"
+    },
+    {
+     "ref": "তিনি বলছেন যে মার্কিন গোয়েন্দা সংস্থাগুলো বিশ্বজুড়ে একটি অত্যন্ত গোপন নজরদারির ব্যবস্থা পরিচালনা করছিল",
+     "hyp": "তিনি বলছেন যে মার্কিন গোয়েন্দা সংস্থাগুলো বিশ্বজুড়ে একটি অত্যন্ত গোপন নজরদারির ব্যবস্থা পরিচালনা করছিল"
+    },
+    {
+     "ref": "এই ঘটনার ব্যত্যয় ঘটেছিল",
+     "hyp": "এই ঘটনার বেত্রায় ঘটেছিল"
+    }
+   ]
+  },
+  "bengali-whisper-medium|bn|test2": {
+   "wer": 0.1509,
+   "cer": 0.0267,
+   "exactSentences": 0.3401,
+   "n": 1035,
+   "secondsPerUtterance": 0.477,
+   "whenSure": {
+    "cutoff": -0.0108,
+    "target": 0.05,
+    "accepted": 768,
+    "share": 0.742,
+    "wer": 0.1337,
+    "exactSentences": 0.3867
+   },
+   "examples": [
+    {
+     "ref": "মিরপুর দশ নং গোলচত্বর এ দ্বিতীয় প্রস্থান ধরুন এবং বেগম রোকেয়া সরণী এ থাকুন",
+     "hyp": "মিরপুর দশ নং গোলচক্তরে দ্বিতীয় প্রস্থান ধরুন এবং বেগম রোকেয়া সরণি এ থাকুন"
+    },
+    {
+     "ref": "এই হল ডেভিড বেকহামের পরিসংখ্যান ম্যেক্সিক ক্যামিরুন ম্যাচের জন্য",
+     "hyp": "এই হল ডেভিড বেকহামের পরিসংখ্যান মেক্সিকো ক্যামেরুন ম্যাচের জন্য"
+    },
+    {
+     "ref": "আজ খুলনাতে বাতাসের গতিবেগের পূর্বাভাস",
+     "hyp": "আজ খুলনাতে বাতাসের গতিবেগের পূর্বাভাস"
+    }
+   ]
+  },
+  "bengali-whisper-medium|en|test": {
+   "wer": 1.0113,
+   "cer": 0.9249,
+   "exactSentences": 0.0,
+   "n": 396,
+   "secondsPerUtterance": 0.515,
+   "whenSure": {
+    "cutoff": null,
+    "note": "no cut-off reached the target on validation: ask the person to confirm every time"
+   },
+   "examples": [
+    {
+     "ref": "The standard comparative overview of this aspect of Indo-European mythology is McCone's work",
+     "hyp": "দ্য স্ট্যান্ডার্ড কম্পারেটিভার রিভিউ অব দিস আস্পট অব দ্য ইন্ডো ইউরোপীয় মেথডি ইজ ম্যাকহাউন্স ওয়াক"
+    },
+    {
+     "ref": "A brochure is an informative paper document that can be folded into a template pamphlet or leaflet",
+     "hyp": "অপ্রোশা ইজ এন ইনফরমেটিভ পাইপের ডকুমেন্ট যা কাম বিফল্ডেড ইন্টুয়া টেমপ্লাইট পামফ্ল্যাট ও লিফল্যাট"
+    },
+    {
+     "ref": "The width of the coloured band increases as the size of the drops increases",
+     "hyp": "দ্য ওয়েথ দ্য কলের বান্ডিং ক্রিসিস এস দ্য সাইজ অব দ্য ড্রপ ইন্ক্রিসিস"
+    }
+   ]
+  },
+  "whisper-bangla|bn|test": {
+   "wer": 0.527,
+   "cer": 0.1451,
+   "exactSentences": 0.11,
+   "n": 400,
+   "secondsPerUtterance": 0.347,
+   "whenSure": {
+    "cutoff": null,
+    "note": "no cut-off reached the target on validation: ask the person to confirm every time"
+   },
+   "examples": [
+    {
+     "ref": "হিন্দু ধর্মালম্বী",
+     "hyp": "হিন্ডু ধর্মা বলবী।"
+    },
+    {
+     "ref": "তিনি বলছেন যে মার্কিন গোয়েন্দা সংস্থাগুলো বিশ্বজুড়ে একটি অত্যন্ত গোপন নজরদারির ব্যবস্থা পরিচালনা করছিল",
+     "hyp": "তিনি বল চেন্যে মার্কিন গয়েন্দার সংস্কাগুলো বিশ্বজুরে একটি অত্যন্ত গুপন নজরদারীর ব্যবস্থা পরিচালনা �"
+    },
+    {
+     "ref": "এই ঘটনার ব্যত্যয় ঘটেছিল",
+     "hyp": "এই ঘটনার ব্যত্যায় ঘটে ছিল।"
+    }
+   ]
+  },
+  "whisper-bangla|bn|test2": {
+   "wer": 0.4905,
+   "cer": 0.1518,
+   "exactSentences": 0.0251,
+   "n": 1035,
+   "secondsPerUtterance": 0.445,
+   "whenSure": {
+    "cutoff": null,
+    "note": "no cut-off reached the target on validation: ask the person to confirm every time"
+   },
+   "examples": [
+    {
+     "ref": "মিরপুর দশ নং গোলচত্বর এ দ্বিতীয় প্রস্থান ধরুন এবং বেগম রোকেয়া সরণী এ থাকুন",
+     "hyp": "মির্পুর দশনং গলচ্চত্রে দ্বীতিয়া প্রস্থান ধরুন এবং বেগম রকেও সরনিয়ে থাকন।"
+    },
+    {
+     "ref": "এই হল ডেভিড বেকহামের পরিসংখ্যান ম্যেক্সিক ক্যামিরুন ম্যাচের জন্য",
+     "hyp": "এই হলো ডেভিট বেখামের পরিসংখ্যান মেক্সিকো ক্যামেরুণ ম্যাচের জন্য।"
+    },
+    {
+     "ref": "আজ খুলনাতে বাতাসের গতিবেগের পূর্বাভাস",
+     "hyp": "আজ খুলনাতে বাতাসের গতিবেগের প্রভাবাস।"
+    }
+   ]
+  },
+  "whisper-bangla|en|test": {
+   "wer": 0.0991,
+   "cer": 0.045,
+   "exactSentences": 0.4091,
+   "n": 396,
+   "secondsPerUtterance": 0.128,
+   "whenSure": {
+    "cutoff": -0.2397,
+    "target": 0.05,
+    "accepted": 302,
+    "share": 0.763,
+    "wer": 0.0639,
+    "exactSentences": 0.5132
+   },
+   "examples": [
+    {
+     "ref": "The standard comparative overview of this aspect of Indo-European mythology is McCone's work",
+     "hyp": " The standard comparative overview of this aspect of the Indo-European mythology is McCone's work."
+    },
+    {
+     "ref": "A brochure is an informative paper document that can be folded into a template pamphlet or leaflet",
+     "hyp": " A brochure is an informative paper document that can be folded into a template, pamphlet or leaflet."
+    },
+    {
+     "ref": "The width of the coloured band increases as the size of the drops increases",
+     "hyp": " The width of the coloured band increases as the size of the drops increases."
+    }
+   ]
+  },
+  "bangla-ASR-v5|bn|test": {
+   "wer": 1.2491,
+   "cer": 1.5099,
+   "exactSentences": 0.0,
+   "n": 400,
+   "secondsPerUtterance": 0.345,
+   "whenSure": {
+    "cutoff": null,
+    "note": "no cut-off reached the target on validation: ask the person to confirm every time"
+   },
+   "examples": [
+    {
+     "ref": "হিন্দু ধর্মালম্বী",
+     "hyp": "<|startoftranscript|><|bn|><|transcribe|><|notimestamps|>হিন্ডু ধর্মাবল্মী।"
+    },
+    {
+     "ref": "তিনি বলছেন যে মার্কিন গোয়েন্দা সংস্থাগুলো বিশ্বজুড়ে একটি অত্যন্ত গোপন নজরদারির ব্যবস্থা পরিচালনা করছিল",
+     "hyp": "<|startoftranscript|><|bn|><|transcribe|><|notimestamps|>তিনি বলচেন যে মার্কিন গোয়েন্দা সংস্কা গুলো বিশ্বজুরে একটি অত্যন্ত গোপন নজরদাড়ীর ব্যবস্থা পরিচালনা"
+    },
+    {
+     "ref": "এই ঘটনার ব্যত্যয় ঘটেছিল",
+     "hyp": "<|startoftranscript|><|bn|><|transcribe|><|notimestamps|>এই ঘটনার ব্যাত্রায় ঘটেছিল।"
+    }
+   ]
+  },
+  "bangla-ASR-v5|bn|test2": {
+   "wer": 0.7768,
+   "cer": 0.7961,
+   "exactSentences": 0.0,
+   "n": 1035,
+   "secondsPerUtterance": 0.432,
+   "whenSure": {
+    "cutoff": null,
+    "note": "no cut-off reached the target on validation: ask the person to confirm every time"
+   },
+   "examples": [
+    {
+     "ref": "মিরপুর দশ নং গোলচত্বর এ দ্বিতীয় প্রস্থান ধরুন এবং বেগম রোকেয়া সরণী এ থাকুন",
+     "hyp": "<|startoftranscript|><|bn|><|transcribe|><|notimestamps|>মিরপুর দশনঙ্গলচাত্তরে দৃতীয় প্রস্থান ধরুন এবং বেগম রোকেয়া স্মরণীয়ে থাকুন।"
+    },
+    {
+     "ref": "এই হল ডেভিড বেকহামের পরিসংখ্যান ম্যেক্সিক ক্যামিরুন ম্যাচের জন্য",
+     "hyp": "<|startoftranscript|><|bn|><|transcribe|><|notimestamps|>এই হলো ডেভিড বেকহামের পরিসংখ্যান মেক্সেকো-ক্যামেডুন ম্যাচের জন্য।"
+    },
+    {
+     "ref": "আজ খুলনাতে বাতাসের গতিবেগের পূর্বাভাস",
+     "hyp": "<|startoftranscript|><|bn|><|transcribe|><|notimestamps|>আজ খুলনাতে বাতাসের গতিবেগের প্রোভাবাস।"
+    }
+   ]
+  },
+  "bangla-ASR-v5|en|test": {
+   "wer": 0.4514,
+   "cer": 0.6413,
+   "exactSentences": 0.0,
+   "n": 396,
+   "secondsPerUtterance": 0.148,
+   "whenSure": {
+    "cutoff": null,
+    "note": "no cut-off reached the target on validation: ask the person to confirm every time"
+   },
+   "examples": [
+    {
+     "ref": "The standard comparative overview of this aspect of Indo-European mythology is McCone's work",
+     "hyp": "<|startoftranscript|><|en|><|transcribe|><|notimestamps|> The standard comparative overview view of this aspect, of the Indo-European mythology, is McCone's work"
+    },
+    {
+     "ref": "A brochure is an informative paper document that can be folded into a template pamphlet or leaflet",
+     "hyp": "<|startoftranscript|><|en|><|transcribe|><|notimestamps|> A brochure is an informative paper-document document that can be folded into a template, pamphlet, or leaflet"
+    },
+    {
+     "ref": "The width of the coloured band increases as the size of the drops increases",
+     "hyp": "<|startoftranscript|><|en|><|transcribe|><|notimestamps|> The width of the coloured band increases, as the size of the drops increases"
+    }
+   ]
+  },
+  "whisper-medium-vaani-bengali|bn|test": {
+   "wer": 0.5939,
+   "cer": 0.1767,
+   "exactSentences": 0.115,
+   "n": 400,
+   "secondsPerUtterance": 0.677,
+   "whenSure": {
+    "cutoff": null,
+    "note": "no cut-off reached the target on validation: ask the person to confirm every time"
+   },
+   "examples": [
+    {
+     "ref": "হিন্দু ধর্মালম্বী",
+     "hyp": "হিন্দু ধার্মা বল্মবি"
+    },
+    {
+     "ref": "তিনি বলছেন যে মার্কিন গোয়েন্দা সংস্থাগুলো বিশ্বজুড়ে একটি অত্যন্ত গোপন নজরদারির ব্যবস্থা পরিচালনা করছিল",
+     "hyp": "তিনি বলছেন যে মার্কিং গোয়েন্দা সংস্থাগুলো বিশ্বজুরে একটি অত্যন্ত গোপন নজরদারের ব্যবস্থা পরে চলানা "
+    },
+    {
+     "ref": "এই ঘটনার ব্যত্যয় ঘটেছিল",
+     "hyp": "এই গটনার বেত্তায় ঘটে ছিল"
+    }
+   ]
+  },
+  "whisper-medium-vaani-bengali|bn|test2": {
+   "wer": 0.4865,
+   "cer": 0.1508,
+   "exactSentences": 0.0309,
+   "n": 1035,
+   "secondsPerUtterance": 0.831,
+   "whenSure": {
+    "cutoff": null,
+    "note": "no cut-off reached the target on validation: ask the person to confirm every time"
+   },
+   "examples": [
+    {
+     "ref": "মিরপুর দশ নং গোলচত্বর এ দ্বিতীয় প্রস্থান ধরুন এবং বেগম রোকেয়া সরণী এ থাকুন",
+     "hyp": "মিরপুর দর্শনং গোলচত্রে দৃত্যিও প্রস্থান ধরুন এবং বেগ্রম রকেয়া সরু নিয়ে থাকুন"
+    },
+    {
+     "ref": "এই হল ডেভিড বেকহামের পরিসংখ্যান ম্যেক্সিক ক্যামিরুন ম্যাচের জন্য",
+     "hyp": "এই হল ডেভিড বেক হামের পরিসংখান মেকসিকো ক্যামেরুন ম্যাচ এর জন্য"
+    },
+    {
+     "ref": "আজ খুলনাতে বাতাসের গতিবেগের পূর্বাভাস",
+     "hyp": "আজ খুলনাতে বাতাসের গতিবেগের পুর্ভাবাস"
+    }
+   ]
+  },
+  "whisper-medium-vaani-bengali|en|test": {
+   "wer": 0.0764,
+   "cer": 0.0376,
+   "exactSentences": 0.4949,
+   "n": 396,
+   "secondsPerUtterance": 0.304,
+   "whenSure": {
+    "cutoff": -0.3662,
+    "target": 0.05,
+    "accepted": 375,
+    "share": 0.947,
+    "wer": 0.0682,
+    "exactSentences": 0.5227
+   },
+   "examples": [
+    {
+     "ref": "The standard comparative overview of this aspect of Indo-European mythology is McCone's work",
+     "hyp": " The standard comparative overview of this aspect of the Indo-Europeopian mythology is McCone's work"
+    },
+    {
+     "ref": "A brochure is an informative paper document that can be folded into a template pamphlet or leaflet",
+     "hyp": " A brochure is an informative paper document that can be folded into a template, pamphlet or leaflet"
+    },
+    {
+     "ref": "The width of the coloured band increases as the size of the drops increases",
+     "hyp": " The width of the coloured band increases as the size of the drops increases"
+    }
+   ]
+  },
+  "whisper-small-finetuned-bn|bn|test": {
+   "wer": 0.4411,
+   "cer": 0.1252,
+   "exactSentences": 0.1425,
+   "n": 400,
+   "secondsPerUtterance": 0.351,
+   "whenSure": {
+    "cutoff": null,
+    "note": "no cut-off reached the target on validation: ask the person to confirm every time"
+   },
+   "examples": [
+    {
+     "ref": "হিন্দু ধর্মালম্বী",
+     "hyp": "হিন্দু ধর্মাবল্ভি"
+    },
+    {
+     "ref": "তিনি বলছেন যে মার্কিন গোয়েন্দা সংস্থাগুলো বিশ্বজুড়ে একটি অত্যন্ত গোপন নজরদারির ব্যবস্থা পরিচালনা করছিল",
+     "hyp": "তিনি বলছেন যে মার্কিনগোয়েন্দা সংস্কাগুলো বিশ্বজুড়ে একটি অত্যন্ত গুপন নজর দারীর ব্যবস্থা পরিচলন�"
+    },
+    {
+     "ref": "এই ঘটনার ব্যত্যয় ঘটেছিল",
+     "hyp": "এই ঘটনার ব্যত্যায় ঘটেছিল"
+    }
+   ]
+  },
+  "whisper-small-finetuned-bn|bn|test2": {
+   "wer": 0.5094,
+   "cer": 0.1748,
+   "exactSentences": 0.0261,
+   "n": 1035,
+   "secondsPerUtterance": 0.425,
+   "whenSure": {
+    "cutoff": null,
+    "note": "no cut-off reached the target on validation: ask the person to confirm every time"
+   },
+   "examples": [
+    {
+     "ref": "মিরপুর দশ নং গোলচত্বর এ দ্বিতীয় প্রস্থান ধরুন এবং বেগম রোকেয়া সরণী এ থাকুন",
+     "hyp": "মির্পুর দশনং গলচত্রে দ্বিতীয়া প্রস্থান ধরুন এবং বেগম রোকেয়া সরণিয়ে থাকুন"
+    },
+    {
+     "ref": "এই হল ডেভিড বেকহামের পরিসংখ্যান ম্যেক্সিক ক্যামিরুন ম্যাচের জন্য",
+     "hyp": "এই হলো ডেভিড বেখামের পরিসংখ্যান মেক্সিকো ক্যামেরুন ম্যাচের জন্য"
+    },
+    {
+     "ref": "আজ খুলনাতে বাতাসের গতিবেগের পূর্বাভাস",
+     "hyp": "আজ খুলনাতে বাতাসের গতিবেগে পূর্ভাবাস"
+    }
+   ]
+  },
+  "whisper-small-finetuned-en|en|test": {
+   "wer": 0.0457,
+   "cer": 0.0211,
+   "exactSentences": 0.6591,
+   "n": 396,
+   "secondsPerUtterance": 0.134,
+   "whenSure": {
+    "cutoff": -0.4402,
+    "target": 0.05,
+    "accepted": 394,
+    "share": 0.995,
+    "wer": 0.0449,
+    "exactSentences": 0.6624
+   },
+   "examples": [
+    {
+     "ref": "The standard comparative overview of this aspect of Indo-European mythology is McCone's work",
+     "hyp": "The standard comparative overview of this aspect of the Indo-European mythology is McCone's work"
+    },
+    {
+     "ref": "A brochure is an informative paper document that can be folded into a template pamphlet or leaflet",
+     "hyp": "A brochure is an informative paper document that can be folded into a template pamphlet or leaflet"
+    },
+    {
+     "ref": "The width of the coloured band increases as the size of the drops increases",
+     "hyp": "The width of the coloured band increases as the size of the drops increases"
+    }
+   ]
   }
  },
- "training": {}
+ "training": {
+  "whisper-small-en": {
+   "lang": "en",
+   "base": "openai/whisper-small",
+   "steps": 600,
+   "batch": 16,
+   "lr": 1e-05,
+   "train": 600,
+   "best": {
+    "step": 250,
+    "wer": 0.0328,
+    "cer": 0.0118,
+    "exactSentences": 0.74,
+    "n": 200
+   },
+   "history": [
+    {
+     "step": 250,
+     "wer": 0.0328,
+     "cer": 0.0118,
+     "exactSentences": 0.74,
+     "n": 200
+    },
+    {
+     "step": 500,
+     "wer": 0.0353,
+     "cer": 0.013,
+     "exactSentences": 0.7,
+     "n": 200
+    },
+    {
+     "step": 600,
+     "wer": 0.0357,
+     "cer": 0.013,
+     "exactSentences": 0.695,
+     "n": 200
+    }
+   ]
+  },
+  "whisper-small-bn": {
+   "lang": "bn",
+   "base": "openai/whisper-small",
+   "steps": 2000,
+   "batch": 16,
+   "lr": 1e-05,
+   "train": 10317,
+   "best": {
+    "step": 2000,
+    "wer": 0.4261,
+    "cer": 0.1202,
+    "exactSentences": 0.15,
+    "n": 200
+   },
+   "history": [
+    {
+     "step": 250,
+     "wer": 0.6799,
+     "cer": 0.2088,
+     "exactSentences": 0.03,
+     "n": 200
+    },
+    {
+     "step": 500,
+     "wer": 0.5719,
+     "cer": 0.1662,
+     "exactSentences": 0.05,
+     "n": 200
+    },
+    {
+     "step": 750,
+     "wer": 0.5301,
+     "cer": 0.1508,
+     "exactSentences": 0.08,
+     "n": 200
+    },
+    {
+     "step": 1000,
+     "wer": 0.4985,
+     "cer": 0.1398,
+     "exactSentences": 0.085,
+     "n": 200
+    },
+    {
+     "step": 1250,
+     "wer": 0.4669,
+     "cer": 0.1321,
+     "exactSentences": 0.11,
+     "n": 200
+    },
+    {
+     "step": 1500,
+     "wer": 0.4516,
+     "cer": 0.1223,
+     "exactSentences": 0.125,
+     "n": 200
+    },
+    {
+     "step": 1750,
+     "wer": 0.4516,
+     "cer": 0.1225,
+     "exactSentences": 0.125,
+     "n": 200
+    },
+    {
+     "step": 2000,
+     "wer": 0.4261,
+     "cer": 0.1202,
+     "exactSentences": 0.15,
+     "n": 200
+    }
+   ]
+  }
+ }
 }
