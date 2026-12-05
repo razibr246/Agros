@@ -1,0 +1,8 @@
+{
+  "appId": "com.agros.app",
+  "appName": "Agros",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}

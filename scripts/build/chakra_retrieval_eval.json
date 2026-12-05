@@ -240,6 +240,26 @@
     {
       "q": "heat waves and heavy rain extremes in Godagari",
       "expect": "Climate Hazards & Weather Extremes: Godagari"
+    },
+    {
+      "q": "২০১৬ সালে গমে যে ব্লাস্ট রোগ এসেছিল সেটা কতটা ছড়িয়েছিল?",
+      "expect": "The 2016 wheat blast outbreak in Bangladesh"
+    },
+    {
+      "q": "can the wheat blast fungus also attack my rice?",
+      "expect": "Where the 2016 blast outbreak on Bangladeshi wheat came from"
+    },
+    {
+      "q": "আমাদের এলাকায় নলকূপের পানির স্তর কি প্রতি বছর নিচে নামছে?",
+      "expect": "Groundwater level trends 1985–2005"
+    },
+    {
+      "q": "is temperature or rainfall more important for rice yield in Bangladesh",
+      "expect": "Temperature variability and rice yield variability in Bangladesh"
+    },
+    {
+      "q": "how much of the up and down in crop yields is because of weather",
+      "expect": "Climate variability and year-to-year crop yield variability"
     }
   ]
 }

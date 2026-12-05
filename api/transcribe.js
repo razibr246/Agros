@@ -2,6 +2,7 @@ import { poolCall, geminiKeys } from './_keypool.js';
 import { parseBody } from './body.js';
 import { rateLimitResponse } from './rateLimit.js';
 import { AUDIO_TYPES, MAX_AUDIO_B64, CROP_KEYS, SYMPTOM_KEYS, ITEM_KINDS, UNITS, extractJson, normalizeTranscript, normalizeCallNote } from '../src/engine/callnote.js';
+import { DIALECTS, detectDialect, normalizeDialect } from '../src/voice/bn.js';
 
 // Call notes (src/pages/officer/CallNotes.jsx): one recorded officer–farmer conversation, sent here only after the
 // farmer's consent is logged in the browser, comes back as a transcript and a short structured note. Vercel
@@ -17,10 +18,11 @@ const GEMINI_API = 'https://generativelanguage.googleapis.com/v1beta/models';
 const GROQ_API = 'https://api.groq.com/openai/v1/audio/transcriptions';
 const GROQ_MODEL = 'whisper-large-v3-turbo';
 const TIMEOUT = 60_000;
-const models = () => [...new Set([process.env.GEMINI_MODEL || 'gemini-3.8-flash', 'gemini-3.1-flash-lite'])];
+const models = () => [...new Set([process.env.GEMINI_MODEL || 'gemini-4-hydrogen', 'gemini-3.5-flash-lite'])];
 
-export function prompt(lang, crop) {
-  return `You are the note-taker for an agriculture officer of Bangladesh's Department of Agricultural Extension. The audio is a phone or field conversation between the officer and a smallholder farmer, usually in Bangla (often a regional dialect), sometimes with English words. The farmer agreed to the recording.
+export function prompt(lang, crop, dialect = null) {
+  const dialectHint = dialect && DIALECTS.includes(dialect) ? ` Expected regional dialect: ${dialect}.` : '';
+  return `You are the note-taker for an agriculture officer of Bangladesh's Department of Agricultural Extension. The audio is a phone or field conversation between the officer and a smallholder farmer, usually in Bangla (spanning regional Bangladeshi dialects: Standard Dhaka, Sylheti, Rangpuri, Barishal, and Chittagonian), sometimes with English words.${dialectHint} The farmer agreed to the recording.
 
 1. Transcribe exactly what was said, in the language spoken (Bangla in Bangla script). Do not translate the transcript. Write every number that is spoken as digits (for example "পাঁচশো" as "৫০০", "two hundred" as "200"), keeping the unit words as spoken. Audio may be noisy or held close to the mouth: reconstruct the likely words from context, but never invent words, names or amounts; write "[অস্পষ্ট]" for a part that cannot be heard. Split segments at turns; speaker is "officer", "farmer" or "other"; start and end are seconds.
 2. Then write the note, using only what was said:
@@ -43,14 +45,14 @@ async function timed(url, init) {
 }
 
 // Gemini: the first model that answers; a busy (429/503) or timed-out model hands over to the next one.
-async function geminiHear({ audio, mime, lang, crop }) {
+async function geminiHear({ audio, mime, lang, crop, dialect }) {
   let last = null;
   for (const model of models()) {
     // Every key in turn for this model (api/_keypool.js); a busy or timed-out key hands over to the next.
     const r = await poolCall(`hear:${model}`, async (key, index, signal) => {
       const resp = await fetch(`${GEMINI_API}/${model}:generateContent`, {
         method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
-        body: JSON.stringify({ contents: [{ parts: [{ inline_data: { mime_type: mime, data: audio } }, { text: prompt(lang, crop) }] }], generationConfig: { temperature: 0.1, responseMimeType: 'application/json' } }),
+        body: JSON.stringify({ contents: [{ parts: [{ inline_data: { mime_type: mime, data: audio } }, { text: prompt(lang, crop, dialect) }] }], generationConfig: { temperature: 0.1, responseMimeType: 'application/json' } }),
         signal,
       });
       if (!resp.ok) return { status: resp.status, body: typeof resp.text === 'function' ? await resp.text().catch(() => '') : '' };
@@ -94,7 +96,8 @@ export function cleanRequest(body) {
   if (!AUDIO_TYPES.includes(mime)) return { error: 'unsupported audio type' };
   if (!audio || audio.length > MAX_AUDIO_B64) return { error: audio ? 'audio too long' : 'no audio' };
   if (audio.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(audio)) return { error: 'bad audio encoding' };
-  return { audio, mime, lang: b.lang === 'en' ? 'en' : 'bn', crop: CROP_KEYS.includes(b.crop) ? b.crop : null };
+  const dialect = typeof b.dialect === 'string' && DIALECTS.includes(b.dialect.toLowerCase()) ? b.dialect.toLowerCase() : null;
+  return { audio, mime, lang: b.lang === 'en' ? 'en' : 'bn', crop: CROP_KEYS.includes(b.crop) ? b.crop : null, dialect };
 }
 
 export default async function handler(req, res) {
@@ -113,7 +116,15 @@ export default async function handler(req, res) {
     let out = gemini ? await geminiHear(input) : null;
     let engine = 'gemini';
     if (!out?.transcript && groq) { out = await groqHear(input); engine = 'groq'; }
-    if (out?.transcript) return res.status(200).json({ transcript: out.transcript, note: out.note, engine, model: out.model, at: Date.now() });
+    if (out?.transcript) {
+      const detected = out.transcript.lang === 'bn' ? detectDialect(out.transcript.text) : { dialect: null, confidence: 0, markers: [] };
+      const dialect = input.dialect ?? detected.dialect;
+      const transcript = {
+        ...out.transcript,
+        ...(dialect ? { dialect, normalizedText: normalizeDialect(out.transcript.text, dialect) } : {}),
+      };
+      return res.status(200).json({ transcript, note: out.note, engine, model: out.model, at: Date.now() });
+    }
     if (out?.auth) return res.status(503).json({ error: 'transcription not configured' });
     if (out?.busy) return res.status(503).json({ error: 'transcription busy, try again in a minute' });
     return res.status(502).json({ error: 'transcription failed' });

@@ -9,7 +9,7 @@
 //   officer) is returned as an `effect` and only after the person says yes. The UI applies effects through the
 //   same reducer actions the on-screen buttons use, so voice and screen can never disagree.
 // * No imports except ./bn.js and ./lexicon.js, so this file also runs in Node tests and in services/voice-agent.
-import { fold, foldAll, bestHit, hasAny, tokens, makeT, joinList, num, speakable } from './bn.js';
+import { fold, foldAll, bestHit, hasAny, tokens, makeT, joinList, num, speakable, normalizeDialect, detectDialect } from './bn.js';
 import { CROP_WORDS, YES, NO, INTENTS, SYMPTOM_WORDS, URGENT_WORDS, EMERGENCY_WORDS, ORDINALS } from './lexicon.js';
 import { fmtDate } from '../engine/dates.js';
 import { queryChakraLLM } from '../engine/chakraLLM.js';
@@ -18,12 +18,13 @@ const FARMER_INTENTS = ['stop', 'repeat', 'langEn', 'langBn', 'help', 'compare',
 const OFFICER_INTENTS = ['stop', 'repeat', 'langEn', 'langBn', 'help', 'briefing', 'requests', 'open_req', 'more_photo', 'resolve', 'alerts', 'send_advice', 'escalate', 'supply', 'slots', 'farmers', 'upazila_advice', 'upazila', 'ack', 'radar', 'nasa', 'greet'];
 
 export const KRISHI_CALL_CENTRE = '১৬১২৩'; // Agriculture Information Service helpline; verify before a public launch
+export const IVR_SHORTCODE = '16123';
 export const EMERGENCY_NUMBER = '৯৯৯';
 
 export function createSession(opts = {}) {
-  const { role = 'farmer', lang } = opts ?? {};
+  const { role = 'farmer', lang, dialect = null } = opts ?? {};
   const hasLang = lang === 'bn' || lang === 'en';
-  return { role, lang: hasLang ? lang : 'en', autoLang: !hasLang, state: null, focusRequest: null, lastSay: '', spoken: {}, turns: 0 };
+  return { role, lang: hasLang ? lang : 'en', autoLang: !hasLang, dialect, state: null, focusRequest: null, lastSay: '', spoken: {}, turns: 0 };
 }
 
 const clip = (s, n) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
@@ -92,7 +93,10 @@ export function greeting(snap, session) {
 
 export function respond(rawText, snap, session) {
   session.turns += 1;
-  const text = fold(rawText);
+  const dialectInfo = detectDialect(rawText);
+  if (dialectInfo.markers.length || !session.dialect) session.dialect = dialectInfo.dialect;
+  const normalizedRaw = normalizeDialect(rawText, session.dialect);
+  const text = fold(normalizedRaw);
   const early = classify(text, session.role);
   if (session.autoLang && early !== 'langEn' && early !== 'langBn') {
     if (/[\u0980-\u09ff]/.test(String(rawText ?? ''))) {
@@ -634,6 +638,39 @@ function officerTurn(text, raw, snap, session, intent) {
       return fallback(session, officerChips(session));
     }
   }
+}
+
+// Pure SMS segmentation matching GSM-7 (160/153) vs Unicode UCS-2 (70/67) limits for SMS & IVR 16123 bridge parity.
+export function splitSmsReply(text = '') {
+  const s = String(text ?? '').trim();
+  if (!s) return [];
+  const gsmOnly = /^[@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !"#¤%&'()*+,\-./0-9:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà^{}\\[~\]|€]*$/.test(s);
+  const one = gsmOnly ? 160 : 70;
+  const partLimit = gsmOnly ? 153 : 67;
+  if (s.length <= one) return [s];
+  const out = [];
+  let cur = '';
+  for (const w of s.split(' ')) {
+    const next = cur ? `${cur} ${w}` : w;
+    if (next.length > partLimit - 6 && cur) { out.push(cur); cur = w; } else cur = next;
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+
+export function respondChannel(rawText, snap, session, { channel = 'voice' } = {}) {
+  const res = respond(rawText, snap, session);
+  const ch = channel === 'sms' || channel === 'ivr_16123' ? channel : 'voice';
+  const smsPartsList = ch === 'sms' ? splitSmsReply(res.say) : null;
+  return {
+    ...res,
+    channel: ch,
+    ivrShortcode: IVR_SHORTCODE,
+    dialect: session.dialect ?? 'dhaka',
+    simulated: ch !== 'voice',
+    provenance: ch !== 'voice' ? 'SIMULATED' : 'RULE',
+    smsParts: smsPartsList,
+  };
 }
 
 export { farmerChips, officerChips, classify };

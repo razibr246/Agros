@@ -2,7 +2,7 @@
 // haor field, and the three demo places worked out by hand. The forecasts here are made-up test weather.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fieldHazards, awdAllowed, SALINE_EC, STRONG_EC, LATE_DAYS } from './hazards.js';
+import { fieldHazards, awdAllowed, salinityCultivarAdvice, SALINE_EC, STRONG_EC, LATE_DAYS } from './hazards.js';
 import { BMD } from './weatherRisk.js';
 import { RABI_CROPS } from './crops.js';
 import { fieldWater } from './fieldwater.js';
@@ -116,4 +116,42 @@ test('the three demo places, worked out by hand', () => {
   const dacope = fieldHazards({ crop: tomato, plantT: addDays(today, -60), today, wx: forecast(), soil: { ec_dsm: 9 } });
   assert.deepEqual(ids(dacope), ['salinity:high']);
   assert.ok(['heat', 'cold', 'rain', 'salinity'].every((id) => dacope.clear.includes(id) || dacope.hazards.some((h) => h.id === id)));
+});
+
+test('salinityCultivarAdvice recommends BRRI dhan67/97/99 (<= 14 dS/m seedling) and BINA dhan8/10 (<= 12 dS/m) for >8-12 dS/m', () => {
+  assert.equal(salinityCultivarAdvice(null), null);
+  const nonSaline = salinityCultivarAdvice(2.1);
+  assert.equal(nonSaline.band, 'non_saline');
+  assert.equal(nonSaline.cultivars.length, 0);
+
+  const strong = salinityCultivarAdvice(10.5);
+  assert.equal(strong.band, 'strong');
+  assert.equal(strong.severity, 'high');
+  for (const name of ['BRRI dhan67', 'BRRI dhan97', 'BRRI dhan99', 'BINA dhan8', 'BINA dhan10']) {
+    assert.ok(strong.cultivars.includes(name), `expected ${name} in >8-12 dS/m advice`);
+  }
+  const brri67 = strong.recommended.find((c) => c.label === 'BRRI dhan67');
+  const bina8 = strong.recommended.find((c) => c.label === 'BINA dhan8');
+  assert.equal(brri67.seedlingMaxEcDsm, 14);
+  assert.equal(bina8.seedlingMaxEcDsm, 12);
+
+  // > 12 dS/m drops BINA dhan8/10 (12 dS/m cap) and warns on extreme salinity
+  const extreme = salinityCultivarAdvice(13.2);
+  assert.equal(extreme.band, 'extreme');
+  assert.ok(!extreme.cultivars.includes('BINA dhan8'));
+  assert.ok(extreme.cultivars.includes('BRRI dhan97'));
+
+  // fieldHazards attaches cultivarAdvice on saline soils and handles haorFlashFlood fallback
+  const hz = fieldHazards({
+    crop: boro,
+    today,
+    soil: { ec_dsm: 10 },
+    field: { landform: 'haor' },
+    haorFlashFlood: { sarSaturation: 0.72, barakRainMm36h: 135, ffwcOnline: false, maturityPct: 85 },
+  });
+  const sal = hz.hazards.find((h) => h.id === 'salinity');
+  const flash = hz.hazards.find((h) => h.id === 'haor_flash_flood');
+  assert.ok(sal.cultivarAdvice.cultivars.includes('BRRI dhan99'));
+  assert.equal(flash.severity, 'high');
+  assert.equal(flash.earlyHarvestAlert, true);
 });

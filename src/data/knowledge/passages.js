@@ -39,6 +39,31 @@ const BRRI = {
   via: 'scanned page read by eye',
 };
 
+const RAY2015 = {
+  org: 'Nature Communications',
+  title: 'Climate variation explains a third of global crop yield variability',
+  authors: 'Ray DK, Gerber JS, MacDonald GK, West PC',
+  year: 2015,
+  url: 'https://doi.org/10.1038/ncomms6989',
+  via: 'html', // Europe PMC full text (PMC4354156), CC BY 4.0
+};
+const SHAMSUDDUHA2009 = {
+  org: 'Hydrology and Earth System Sciences',
+  title: 'Recent trends in groundwater levels in a highly seasonal hydrological system: the Ganges-Brahmaputra-Meghna Delta',
+  authors: 'Shamsudduha M, Chandler RE, Taylor RG, Ahmed KM',
+  year: 2009,
+  url: 'https://doi.org/10.5194/hess-13-2373-2009',
+  via: 'pdf text', // CC BY 3.0
+};
+const ISLAM2016 = {
+  org: 'BMC Biology',
+  title: 'Emergence of wheat blast in Bangladesh was caused by a South American lineage of Magnaporthe oryzae',
+  authors: 'Islam MT, Croll D, Gladieux P, Soanes DM, et al.',
+  year: 2016,
+  url: 'https://doi.org/10.1186/s12915-016-0309-7',
+  via: 'html', // Europe PMC full text (PMC5047043), CC BY 4.0
+};
+
 export const PASSAGES = [
   // ── FAO-56 ────────────────────────────────────────────────────────────────
   {
@@ -177,6 +202,43 @@ export const PASSAGES = [
     quote_bn: 'বাংলাদেশের ২.৮৩ মিলিয়ন হেক্টর উপকূলীয় অঞ্চলের মধ্যে প্রায় ০.৮৩ মিলিয়ন হেক্টর জমিতে বিভিন্ন মাত্রার লবণাক্ততা বিদ্যমান। … ছাই প্রয়োগ করা সম্ভব না হলে হেক্টরপ্রতি অতিরিক্ত ৪০ কেজি এমওপি সার ধান গাছের সর্বোচ্চ কুশি পর্যায়ে উপরিপ্রয়োগ করতে হবে। প্রযুক্তিটি সাতক্ষীরা, খুলনাসহ বাংলাদেশের অন্যান্য লবণাক্ত এলাকার দো-আঁশ মাটির জন্য প্রযোজ্য।',
     summary_bn: 'উপকূলের লবণাক্ত মাটিতে পটাশ: হেক্টরে ৫ টন ছাই, না পারলে সর্বোচ্চ কুশির সময় বাড়তি ৪০ কেজি এমওপি।',
     crops: ['rice'], hazards: ['salinity'],
+  },
+
+  // ── Research papers (open access, CC BY; read from the publisher's PDF or the Europe PMC full text) ──────────
+  {
+    ...RAY2015, id: 'ray2015-third', topic: 'Climate variability and year-to-year crop yield variability worldwide', page: null, section: 'Abstract',
+    quote: 'Globally, climate variability accounts for roughly a third (~32–39%) of the observed yield variability.',
+    quote_bn: null,
+    summary_bn: 'জলবায়ুর বছরভিত্তিক ওঠানামা বিশ্বে ফলন-ওঠানামার প্রায় এক-তৃতীয়াংশ (৩২–৩৯%) ব্যাখ্যা করে।',
+    crops: ['rice', 'wheat', 'maize'], hazards: ['climate', 'heat', 'rain'],
+  },
+  {
+    ...RAY2015, id: 'ray2015-bangladesh-rice', topic: 'Temperature variability and rice yield variability in Bangladesh', page: null, section: 'Discussion',
+    quote: 'Temperature variability was the important factor for rice yield variability in Bangladesh due to high availability of water and intense irrigation controlling the influence of precipitation variability.',
+    quote_bn: null,
+    summary_bn: 'তাপমাত্রার বছরভিত্তিক ওঠানামা ফলন-ওঠানামা ব্যাখ্যা করে; সেচের কারণে বৃষ্টির ওঠানামার প্রভাব কম।',
+    crops: ['rice'], hazards: ['heat', 'climate'],
+  },
+  {
+    ...SHAMSUDDUHA2009, id: 'shamsudduha2009-groundwater', topic: 'Groundwater level trends 1985–2005 and dry-season irrigation', page: 2373, section: 'Abstract',
+    quote: 'Seasonality dominates observed variance in groundwater levels but declining groundwater levels (>1 m/yr) are detected in urban and peri-urban areas around Dhaka as well as in north-central, northwestern, and southwestern parts of the country (0.1–0.5 m/yr) where intensive abstraction of groundwater is conducted for dry-season rice cultivation. Rising groundwater levels (0.5–2.5 cm/yr) are observed in the estuarine and southern coastal regions.',
+    quote_bn: null,
+    summary_bn: 'ভূগর্ভস্থ পানির স্তর: শুকনো মৌসুমে নলকূপে বেশি পানি তোলায় উত্তর-মধ্য, উত্তর-পশ্চিম ও দক্ষিণ-পশ্চিমে স্তর বছরে ০.১–০.৫ মিটার নামছে; উপকূলে বাড়ছে।',
+    crops: ['rice', 'boro'], hazards: ['water', 'drought'],
+  },
+  {
+    ...ISLAM2016, id: 'islam2016-wheat-blast-outbreak', topic: 'The 2016 wheat blast outbreak in Bangladesh', page: null, section: 'Abstract, Background',
+    quote: 'In February 2016, a new fungal disease was spotted in wheat fields across eight districts in Bangladesh. The epidemic spread to an estimated 15,000 hectares, about 16 % of the cultivated wheat area in Bangladesh, with yield losses reaching up to 100 %.',
+    quote_bn: null,
+    summary_bn: '২০১৬ সালের ফেব্রুয়ারিতে বাংলাদেশের ৮ জেলায় গমে ব্লাস্ট রোগ দেখা দেয়; প্রায় ১৫,০০০ হেক্টরে ছড়ায়, কোথাও পুরো ফলন নষ্ট হয়।',
+    crops: ['wheat'], hazards: ['disease'],
+  },
+  {
+    ...ISLAM2016, id: 'islam2016-wheat-blast-origin', topic: 'Where the 2016 blast outbreak on Bangladeshi wheat came from (not rice)', page: null, section: 'Abstract, Results',
+    quote: 'Reinoculation of seedlings with strains isolated from infected wheat grains showed wheat blast symptoms on leaves of wheat but not rice. Our phylogenomic and population genomic analyses revealed that the wheat blast outbreak in Bangladesh was most likely caused by a wheat-infecting South American lineage of the blast fungus Magnaporthe oryzae.',
+    quote_bn: null,
+    summary_bn: 'বাংলাদেশের গমের ব্লাস্ট সম্ভবত দক্ষিণ আমেরিকার গম-আক্রমণকারী ছত্রাক থেকে এসেছে; পরীক্ষায় এটি গমের পাতায় রোগ করেছে, ধানে নয়।',
+    crops: ['wheat'], hazards: ['disease'],
   },
 ];
 

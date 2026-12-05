@@ -1,0 +1,50 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { gateOf, decide, TARGET } from './answerGate.js';
+
+const json = (f) => JSON.parse(readFileSync(new URL(`../data/models/colab/${f}`, import.meta.url)));
+
+test('a model answers on its own only when measured at 95% or more on what it answers', () => {
+  assert.equal(TARGET, 0.95);
+  const good = gateOf({ accuracy: 0.98, cutoffs: [0.8, 0.88], ci: [0.966, 0.989], share: 0.84 });
+  assert.equal(good.mayAnswer, true);
+  assert.equal(good.cutoff, 0.88, 'the strictest fold cut-off');
+  assert.equal(decide(good, 0.9).route, 'model');
+  assert.equal(decide(good, 0.85).route, 'officer', 'below the cut-off goes to the officer');
+  const short = gateOf({ accuracy: 0.944, cutoffs: [0.9] });
+  assert.equal(short.mayAnswer, false);
+  assert.equal(decide(short, 0.999).route, 'officer', 'a model below 95% never answers, however sure');
+  assert.equal(gateOf(null).mayAnswer, false);
+  assert.equal(gateOf({ accuracy: 0.99 }).mayAnswer, false, 'no cut-off, no answer');
+  // exact counts decide; a rounded 0.95 alone does not
+  assert.equal(gateOf({ accuracy: 0.95, answered: 1971, correct: 1872, cutoffs: [0.8] }).mayAnswer, false, '1872/1971 = 94.98%');
+  assert.equal(gateOf({ accuracy: 0.95, answered: 1971, correct: 1873, cutoffs: [0.8] }).mayAnswer, true, '1873/1971 = 95.03%');
+  assert.equal(gateOf({ accuracy: 0.95, cutoffs: [0.8] }).mayAnswer, false, 'rounded to the bar, no counts');
+  assert.equal(gateOf({ accuracy: 0.951, cutoffs: [0.8] }).mayAnswer, true, 'rounded above the bar is above it');
+});
+
+test('the measured models are held to the bar as measured', () => {
+  const leaf = json('leaf_selective_results.json');
+  const hd = leaf.healthyVsDiseased.answeredWhenSure;
+  assert.equal(gateOf({ ...hd, thresholds: leaf.healthyVsDiseased.thresholds }).mayAnswer, hd.accuracy >= TARGET);
+  assert.equal(gateOf(null).mayAnswer, false, 'tomato eight diseases: no cut-off reached 95%');
+  if (existsSync(new URL('../data/models/colab/rice_results.json', import.meta.url))) {
+    const rice = json('rice_results.json');
+    assert.equal(gateOf(rice.pooledCv.whenSure).mayAnswer, rice.pooledCv.whenSure.accuracy >= TARGET);
+    assert.equal(gateOf(rice.newPlaceAndYear.whenSure).mayAnswer, false, 'new fields: far below 95%');
+  }
+});
+
+test('every scored crop answers on its own only if it measured 95% or more when sure', () => {
+  const f = new URL('../data/models/colab/crop_disease_results.json', import.meta.url);
+  if (!existsSync(f)) return;
+  const { crops } = json('crop_disease_results.json');
+  for (const [key, c] of Object.entries(crops)) {
+    if (c.error) { assert.equal(gateOf(null).mayAnswer, false, key); continue; }
+    const g = gateOf(c.whenSure);
+    const exact = c.whenSure.correct != null ? c.whenSure.correct / c.whenSure.answered : null;
+    assert.equal(g.mayAnswer, exact != null ? exact >= TARGET : c.whenSure.accuracy >= TARGET + 0.0005, key);
+    if (!g.mayAnswer) assert.equal(decide(g, 0.999).route, 'officer', `${key}: below 95% goes to the officer`);
+  }
+});

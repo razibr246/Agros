@@ -6,6 +6,7 @@ import { WhyDrawer, DataInfo, Toast } from './components/Overlays';
 import { MotionManager } from './components/Motion';
 import DemoTour from './components/tour/DemoTour';
 import CommandPalette from './components/CommandPalette';
+import CongressDemoRunner from './components/demo/CongressDemoRunner';
 import { useStore } from './store';
 import { LogoGlyph } from './components/brand/BrandMark';
 
@@ -17,6 +18,8 @@ const FarmerLayout = load(() => import('./layouts/FarmerLayout'));
 const OfficerLayout = load(() => import('./layouts/OfficerLayout'));
 const Login = load(() => import('./pages/public/Login'));
 const KidsDream = load(() => import('./pages/public/KidsDream'));
+const Games = load(() => import('./pages/public/Games'));
+const Play = load(() => import('./pages/public/Play'));
 const TestKit = load(() => import('./pages/public/TestKit'));
 const FarmGame = load(() => import('./pages/public/FarmGame'));
 const FarmerDashboard = load(() => import('./pages/farmer/Dashboard'));
@@ -35,6 +38,7 @@ const CropGuardian = load(() => import('./pages/farmer/CropGuardian'));
 const AgentTeam = load(() => import('./pages/farmer/AgentTeam'));
 const LandApply = load(() => import('./pages/farmer/LandApply'));
 const LandDesk = load(() => import('./pages/officer/LandDesk'));
+const FieldFuture = load(() => import('./pages/farmer/FieldFuture'));
 const Signals = load(() => import('./pages/farmer/Signals'));
 const MyFarm = load(() => import('./pages/farmer/MyFarm'));
 const FarmerVoice = load(() => import('./pages/farmer/Voice'));
@@ -54,6 +58,7 @@ const Triage = load(() => import('./pages/officer/Triage'));
 const Planting = load(() => import('./pages/officer/Planting'));
 const Upazila = load(() => import('./pages/officer/UpazilaSupply'), 'Upazila');
 const Supply = load(() => import('./pages/officer/UpazilaSupply'), 'Supply');
+const Institutional = load(() => import('./pages/officer/Institutional'));
 
 // A quiet placeholder while a page's code arrives (usually a fraction of a second).
 function PageLoading() {
@@ -121,7 +126,7 @@ export default function App() {
   return (
     <>
       <Routes>
-        <Route element={<PublicLayout />}><Route path="/" element={<Home />} /><Route path="/farm" element={page(<FarmGame />)} /><Route path="/kids" element={page(<KidsDream />)} /><Route path="/testkit" element={page(<TestKit />)} /></Route>
+        <Route element={<PublicLayout />}><Route path="/" element={<Home />} /><Route path="/games" element={page(<Games />)} /><Route path="/play" element={page(<Play />)} /><Route path="/farm" element={page(<FarmGame />)} /><Route path="/kids" element={page(<KidsDream />)} /><Route path="/testkit" element={page(<TestKit />)} /></Route>
         <Route path="/login" element={page(<Login />)} />
         <Route path="/farmer" element={page(<FarmerLayout />)}>
           <Route index element={page(<FarmerDashboard />)} />
@@ -139,7 +144,7 @@ export default function App() {
           <Route path="guardian" element={page(<CropGuardian />)} />
           <Route path="agents" element={page(<AgentTeam />)} />
           <Route path="land" element={page(<LandApply />)} />
-          <Route path="future" element={<Navigate to="/farmer" replace />} />
+          <Route path="future" element={page(<FieldFuture />)} />
           <Route path="signals" element={page(<Signals />)} />
           <Route path="farm" element={page(<MyFarm />)} />
           <Route path="voice" element={page(<FarmerVoice />)} />
@@ -157,6 +162,7 @@ export default function App() {
           <Route path="planting" element={page(<Planting />)} />
           <Route path="supply" element={page(<Supply />)} />
           <Route path="upazila" element={page(<Upazila />)} />
+          <Route path="institutional" element={page(<Institutional />)} />
           <Route path="voice" element={page(<OfficerVoice />)} />
           <Route path="calls" element={page(<CallNotes />)} />
           <Route path="land" element={page(<LandDesk />)} />
@@ -171,6 +177,7 @@ export default function App() {
       <Toast />
       <DemoTour />
       <CommandPalette />
+      <CongressDemoRunner />
     </>
   );
 }

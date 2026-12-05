@@ -12,6 +12,7 @@
 // A satellite cannot name a disease or a pest; it can only show where the crop is weaker. Every warning says so
 // and points to a field visit or the crop doctor.
 import { DAY, parseISO, iso, daysBetween, bnDigits, todayDhaka } from './dates.js';
+import { s1SarFallback } from './sentinel.js';
 
 // ---- typical green-cover curves (NDVI) ----
 // pts: [month, day, NDVI] through the season; a point in an earlier month than the first is in the next year.
@@ -197,9 +198,17 @@ function seasonRisks(id, t) {
 }
 
 // [RULE] The whole reading of one field. `today` is used only to say how old the latest picture is.
-export function readField(watch, { today = todayDhaka() } = {}) {
-  const series = despike(watch.series);
+export function readField(watch, { today = todayDhaka(), s1Series = null, s2CloudCoverPct = 0 } = {}) {
+  const series = despike(watch?.series ?? []);
   const obs = series.map((o) => ({ ...o, t: parseISO(o.d) }));
+  const sarFallback = s1Series ? s1SarFallback({ s2ClearCount: obs.length, s2CloudCoverPct, s1Series }) : null;
+  if (!obs.length) {
+    return {
+      series: [], last: null, prev: null, season: seasonOf(today), guess: [], lastRabi: [], top: null,
+      stage: null, expected: null, yearAgo: null, vsLastYear: null, findings: [], level: 'watch',
+      risks: [], ageDays: null, expectedCurve: [], sarFallback,
+    };
+  }
   const last = obs[obs.length - 1];
   const season = seasonOf(last.t);
   const isField = looksLikeField(series, last.t);
@@ -250,5 +259,6 @@ export function readField(watch, { today = todayDhaka() } = {}) {
     risks: top ? seasonRisks(top.id, last.t) : [],
     ageDays: daysBetween(last.t, today),
     expectedCurve: top ? curve(top.pattern, season, top.shift).map(([t, v]) => ({ d: iso(t), v })) : [],
+    ...(sarFallback ? { sarFallback } : {}),
   };
 }

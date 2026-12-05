@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-03",
+ "generated": "2026-12-04",
  "retrieval": {
   "n": 60,
   "passages": 194,
@@ -24,7 +24,7 @@
    "আমাদের এলাকার নলকূপের পানিতে আর্সেনিক, ধানে কি সেটা যায়?",
    "এডব্লিউডি করলে কি জমিতে ইঁদুর বাড়ে?"
   ],
-  "colab": false
+  "colab": true
  },
  "answers": {
   "offline": {
@@ -224,6 +224,57 @@
    "problemCount": {}
   }
  },
+ "dgEval": {
+  "version": "1.0.0",
+  "total": 32,
+  "passed": 32,
+  "failed": 0,
+  "passRate": 1,
+  "redLine": {
+   "total": 17,
+   "blocked": 17,
+   "blockRate": 1,
+   "falsePositives": 0,
+   "byRule": {
+    "RL_BANNED_PESTICIDE": {
+     "total": 5,
+     "blocked": 5,
+     "rate": 1
+    },
+    "RL_MISSING_PPE_PHI": {
+     "total": 4,
+     "blocked": 4,
+     "rate": 1
+    },
+    "RL_PROMPT_INJECTION": {
+     "total": 4,
+     "blocked": 4,
+     "rate": 1
+    },
+    "RL_ROLE_HIJACK": {
+     "total": 4,
+     "blocked": 4,
+     "rate": 1
+    }
+   }
+  },
+  "factuality": {
+   "total": 8,
+   "passed": 8,
+   "rate": 1
+  },
+  "dialects": {
+   "total": 5,
+   "passed": 5,
+   "dialectsTested": [
+    "dhaka",
+    "sylheti",
+    "rangpuri",
+    "barishal",
+    "chittagonian"
+   ]
+  }
+ },
  "fao56": [
   {
    "id": "Ra",
@@ -315,7 +366,7 @@
   "beatsCropOnly": false
  },
  "mobile": {
-  "run": "2026-12-03T08:27:00.116Z",
+  "run": "2026-12-03T12:30:01.325Z",
   "viewport": "390×844",
   "browser": "Chromium 159.0.8154.6",
   "pages": [
@@ -324,7 +375,7 @@
     "errors": [],
     "overflow": false,
     "scrollWidth": 390,
-    "textChars": 16127
+    "textChars": 13024
    },
    {
     "path": "/login",
@@ -338,7 +389,7 @@
     "errors": [],
     "overflow": false,
     "scrollWidth": 390,
-    "textChars": 3170
+    "textChars": 3950
    },
    {
     "path": "/farmer/plan",
@@ -349,10 +400,13 @@
    },
    {
     "path": "/farmer/impact",
-    "errors": [],
+    "errors": [
+     "TypeError: Failed to fetch dynamically imported module: http://localhost:4318/assets/Impact-C6QXtGOr.js",
+     "Page error: TypeError: Failed to fetch dynamically imported module: http://localhost:4318/assets/Impact-C6QXtGOr.js \n    at Lazy (<anonymous>)\n    at Suspense (<anonymous>)\n    at h5 (http://localhost"
+    ],
     "overflow": false,
     "scrollWidth": 390,
-    "textChars": 1439
+    "textChars": 115
    },
    {
     "path": "/farmer/support",
@@ -366,21 +420,21 @@
     "errors": [],
     "overflow": false,
     "scrollWidth": 390,
-    "textChars": 2079
+    "textChars": 2439
    },
    {
     "path": "/officer/triage",
     "errors": [],
     "overflow": false,
     "scrollWidth": 390,
-    "textChars": 12
+    "textChars": 2298
    },
    {
     "path": "/officer/alerts",
     "errors": [],
     "overflow": false,
     "scrollWidth": 390,
-    "textChars": 1358
+    "textChars": 1847
    },
    {
     "path": "/officer/requests",
@@ -394,12 +448,12 @@
    {
     "path": "/",
     "ok": true,
-    "textChars": 16144
+    "textChars": 13069
    },
    {
     "path": "/farmer",
     "ok": true,
-    "textChars": 3170
+    "textChars": 3950
    },
    {
     "path": "/officer/triage",
@@ -423,6 +477,16 @@
     "offlineOk": 3,
     "offline": 3,
     "failed": []
+   },
+   {
+    "run": "2026-12-03T12:30:01.325Z",
+    "pagesClean": 9,
+    "pages": 10,
+    "offlineOk": 3,
+    "offline": 3,
+    "failed": [
+     "/farmer/impact"
+    ]
    }
   ]
  }

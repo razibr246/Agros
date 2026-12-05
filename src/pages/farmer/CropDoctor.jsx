@@ -3,13 +3,16 @@
 // checked against current DAE/BARI/BRRI guidance by a restricted web search. It is a first look, not a diagnosis:
 // every result says how sure it is and can go straight to the agriculture officer with the photo.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Camera, ImagePlus, ScanLine, ShieldAlert, CheckCircle2, Send, X, Loader2, AlertTriangle, ExternalLink, Sparkles, FlaskConical, PhoneCall, RefreshCw, CloudSun, Satellite, Layers, Sprout } from 'lucide-react';
+import { Camera, ImagePlus, ScanLine, ShieldAlert, CheckCircle2, Send, X, Loader2, AlertTriangle, ExternalLink, Sparkles, FlaskConical, PhoneCall, RefreshCw, CloudSun, Satellite, Layers, Sprout, Eye, Wind } from 'lucide-react';
 import { useStore } from '../../store';
 import { PageHeader, Card, Button, Tags, Note, Badge, Input } from '../../components/ui';
+import AiDisclosure from '../../components/compliance/AiDisclosure';
 import { CROP_PROBLEMS } from '../../data/crop_problems';
 import { CROP_SAMPLES } from '../../data/crop_samples';
-import { localCropAssessment } from '../../engine/cropDoctor';
+import { localCropAssessment, enforceDoctorSafety, isolateDoctorNote, CONFORMAL_CONFIDENCE_THRESHOLD, CONFORMAL_MARGIN_THRESHOLD } from '../../engine/cropDoctor';
 import { extractLeafMetrics, classifyLeafPixels, generateFalseColorSpectralMap } from '../../engine/offlineVision';
+import { assessPreWilting, computeVpdKpa, VPD_PREWILT_KPA, LRI_ELEVATED_PCT } from '../../engine/preWilt';
+import { fetchForecast } from '../../engine/forecast';
 import { RABI_CROPS } from '../../engine/crops';
 import { requestSeason } from '../../data/demo';
 import { useFieldWatch } from '../../components/fields/useFieldWatch';
@@ -34,6 +37,24 @@ async function shrink(dataUrl) {
   c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
   c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
   return c.toDataURL('image/jpeg', 0.86);
+}
+
+// Compact cropped lesion preview (<= 384 px) for SAAO escalation when automated diagnosis abstains.
+async function buildCroppedLesion(dataUrl, bbox = null) {
+  const img = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = dataUrl; });
+  const nw = img.naturalWidth || 1, nh = img.naturalHeight || 1;
+  const [y1, x1, y2, x2] = Array.isArray(bbox) && bbox.length === 4 ? bbox : [0.15, 0.15, 0.85, 0.85];
+  const sx = Math.max(0, Math.round(x1 * nw));
+  const sy = Math.max(0, Math.round(y1 * nh));
+  const sw = Math.max(16, Math.round((x2 - x1) * nw));
+  const sh = Math.max(16, Math.round((y2 - y1) * nh));
+  const scale = Math.min(1, 384 / Math.max(sw, sh));
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(sw * scale));
+  c.height = Math.max(1, Math.round(sh * scale));
+  c.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
+  const outUrl = c.toDataURL('image/jpeg', 0.72);
+  return { dataUrl: outUrl, b64: outUrl.split(',')[1] || '' };
 }
 
 const AMAN = { id: 'aman', name: { bn: 'আমন ধান', en: 'Aman rice' } };
@@ -61,19 +82,49 @@ export default function CropDoctor() {
   const requestRef = useRef(null);
   const langRef = useRef(lang);
   const [sentId, setSentId] = useState(null);
+  const [zapierSt, setZapierSt] = useState('idle'); // idle | sending | sent | unconfigured | error
   const sent = sentId ? s.requests.find((r) => r.id === sentId) : null;
+  const [liveFc, setLiveFc] = useState(null);
+  const [lwMm, setLwMm] = useState('14');
+  const [lnMm, setLnMm] = useState('11.2');
+  const [lesionCrop, setLesionCrop] = useState(null);
   const cropObj = crop === 'aman' ? AMAN : RABI_CROPS[crop] ?? chosen.crop;
   const fw = useFieldWatch(activeParcel); // the same latest pass the Today page shows
   const sat = useMemo(() => (fw.watch ? readField(fw.watch, { today }) : null), [fw.watch, today]);
   const w = liveWeather ? s.live : null;
+  const noteGuard = useMemo(() => isolateDoctorNote(note), [note]);
+
+  useEffect(() => {
+    let alive = true;
+    fetchForecast(farmer.lat, farmer.lon).then((fc) => { if (alive) setLiveFc(fc); }).catch(() => {});
+    return () => { alive = false; };
+  }, [farmer.lat, farmer.lon]);
+
+  const liveVpdKpa = useMemo(() => {
+    const fcVpd = liveFc?.current?.vpd ?? liveFc?.days?.[0]?.vpdMax;
+    if (typeof fcVpd === 'number' && Number.isFinite(fcVpd)) return Math.round(fcVpd * 100) / 100;
+    const temp = w?.tmax ?? 33;
+    return computeVpdKpa(temp, 52);
+  }, [liveFc, w?.tmax]);
+  const liveTempC = liveFc?.current?.temp ?? w?.tmax ?? 33;
+  const isDayNow = liveFc?.current?.day ?? true;
+  const preWilt = useMemo(() => assessPreWilting({
+    lwMm: Number(lwMm),
+    lnMm: Number(lnMm),
+    vpdKpa: liveVpdKpa,
+    daytimeTempC: liveTempC,
+    isDay: isDayNow,
+  }), [lwMm, lnMm, liveVpdKpa, liveTempC, isDayNow]);
+
   const context = {
     place: `${farmer.village}, ${union.meta.en} union, ${upazila.name.en} upazila, Bangladesh`,
     daysAfter: crop === chosen.crop.id ? daysAfter : null, stage: crop === chosen.crop.id ? stage.en : null,
-    weather: w ? { rain7: w.rain7 != null ? Math.round(w.rain7) : null, rainNext3: w.rainNext3 != null ? Math.round(w.rainNext3) : null, tmax: w.tmax ?? null, tmin: w.days?.[w.today]?.tmin ?? null } : null,
+    weather: w ? { rain7: w.rain7 != null ? Math.round(w.rain7) : null, rainNext3: w.rainNext3 != null ? Math.round(w.rainNext3) : null, tmax: w.tmax ?? null, tmin: w.days?.[w.today]?.tmin ?? null, vpdKpa: liveVpdKpa } : null,
+    preWilt: { level: preWilt.level, lriPct: preWilt.lriPct, vpdKpa: liveVpdKpa },
     sat: sat ? { d: sat.last.d, ndvi: sat.last.ndvi, ndmi: sat.last.ndmi, finding: sat.findings.find((f) => f.tone !== 'ok')?.en ?? null } : null,
     soil: soil?.ph != null ? { ph: soil.ph, om_pct: soil.om_pct, texture: soil.texture, drainage: soil.drainage } : null,
     harvest: harvestBrief(harvestModel, crop), // FAOSTAT national record: context, not a reading of this field
-    note: note.trim() || null,
+    note: noteGuard.flagged ? '' : (noteGuard.clean || null),
   };
 
   useEffect(() => () => {
@@ -121,6 +172,7 @@ export default function CropDoctor() {
     invalidateWork();
     setSt({ phase: 'idle' });
     setSentId(null);
+    setZapierSt('idle');
     setErr(null);
   };
 
@@ -228,7 +280,7 @@ export default function CropDoctor() {
   };
 
   const runOfflineAssessment = async (ownerId = null) => {
-    const id = ownerId ?? invalidateWork();
+    const id = typeof ownerId === 'number' ? ownerId : invalidateWork();
     clearTimeout(timerRef.current);
     setSt({ phase: 'checking' });
 
@@ -300,26 +352,96 @@ export default function CropDoctor() {
   };
 
   const rep = st.phase === 'done' ? st.report : null;
-  const top = rep?.findings?.[0];
-  const low = rep && (!top || top.likelihood < THRESHOLD);
+  useEffect(() => {
+    let alive = true;
+    if (!img) { setLesionCrop(null); return; }
+    buildCroppedLesion(img, rep?.lesion_bbox).then((c) => { if (alive) setLesionCrop(c); }).catch(() => {});
+    return () => { alive = false; };
+  }, [img, rep?.lesion_bbox]);
+
+  const safeRep = useMemo(() => {
+    if (!rep) return null;
+    if (st.offlineFallback) {
+      const guarded = enforceDoctorSafety({
+        report: { ...rep, is_crop_photo: rep.is_crop_photo ?? null, image_quality: rep.image_quality ?? 'fair' },
+        crop,
+        context: { ...context, note },
+        lang,
+        croppedImageB64: lesionCrop?.b64 ?? null,
+        metrics: spectralStats ?? rep.vision_metrics ?? null,
+      });
+      return { ...rep, ...guarded, abstained: true, spray_blocked: true, treatment_note: '' };
+    }
+    return enforceDoctorSafety({
+      report: rep,
+      crop,
+      context: { ...context, note },
+      lang,
+      croppedImageB64: lesionCrop?.b64 ?? null,
+      metrics: spectralStats ?? null,
+    });
+  }, [rep, st.offlineFallback, crop, context, note, lang, lesionCrop, spectralStats]);
+
+  const top = safeRep?.findings?.[0];
+  const low = safeRep && (safeRep.abstained || safeRep.abstention?.abstain || !top || top.likelihood < THRESHOLD);
+  const sprayHidden = Boolean(safeRep?.abstained || safeRep?.spray_blocked || low);
   const send = () => {
     const id = `CD-${farmer.id}-${Date.now().toString(36)}`;
-    const noteTrim = note.trim();
+    const noteTrim = noteGuard.flagged ? '' : noteGuard.clean;
     const noteSuffix = noteTrim ? ` (${noteTrim})` : '';
     const bnFallback = noteTrim || 'ফসলের ছবি পাঠালাম, দেখে বলবেন।';
     const enFallback = noteTrim || 'I sent a photo of my crop; please take a look.';
-    const bnText = rep ? `${lang === 'bn' ? rep.summary : (top ? `${top.name_bn}: ফসলের ছবি বিশ্লেষণ পাঠানো হয়েছে` : 'ফসলের ছবি বিশ্লেষণ পাঠানো হয়েছে')}${noteSuffix}` : bnFallback;
-    const enText = rep ? `${lang === 'en' ? rep.summary : (top ? `${top.name_en}: crop photo assessment sent` : 'Crop photo assessment sent')}${noteSuffix}` : enFallback;
+    const bnText = safeRep ? `${lang === 'bn' ? safeRep.summary : (top ? `${top.name_bn}: ফসলের ছবি বিশ্লেষণ পাঠানো হয়েছে` : 'ফসলের ছবি বিশ্লেষণ পাঠানো হয়েছে')}${noteSuffix}` : bnFallback;
+    const enText = safeRep ? `${lang === 'en' ? safeRep.summary : (top ? `${top.name_en}: crop photo assessment sent` : 'Crop photo assessment sent')}${noteSuffix}` : enFallback;
     dispatch({ type: 'addRequest', req: {
       id, farmerId: farmer.id, union: farmer.union, village: farmer.village, villageBn: farmer.villageBn, lat: farmer.lat, lon: farmer.lon,
       crop, symptom: top && top.key !== 'other' && top.key !== 'healthy' ? top.key : 'question', type: 'crop_doctor', text: { bn: bnText, en: enText },
-      ai: !st.offlineFallback && rep?.findings?.length ? rep.findings.map((f) => ({ k: f.key, p: f.likelihood, bn: f.name_bn, en: f.name_en })) : null,
-      doctor: rep && !st.offlineFallback ? { report: rep, model: st.model, at: st.at, sources: st.sources } : null,
-      image: img, created: today, status: 'open', priority: rep?.urgency === 'high' ? 'High' : rep?.urgency === 'low' ? 'Low' : 'Medium', mine: true } });
+      ai: !st.offlineFallback && safeRep?.findings?.length ? safeRep.findings.map((f) => ({ k: f.key, p: f.likelihood, bn: f.name_bn, en: f.name_en })) : null,
+      doctor: safeRep && !st.offlineFallback ? { report: safeRep, model: st.model, at: st.at, sources: st.sources } : null,
+      saaoEscalation: safeRep?.saao_escalation ?? null,
+      image: lesionCrop?.dataUrl ?? img, created: today, status: 'open', priority: safeRep?.urgency === 'high' || sprayHidden ? 'High' : safeRep?.urgency === 'low' ? 'Low' : 'Medium', mine: true } });
     setSentId(id);
     toast('ছবি ও ফলাফল এই ব্রাউজারের ডেমোতে রাখা হয়েছে; কর্মকর্তার কাছে যায়নি', 'Photo and result saved in this browser demo; not sent to your officer');
   };
-  const reset = () => { invalidateWork(); setImg(null); setSelectedSample(null); setCloudConsent(false); setSpectralMode(false); setSpectralStats(null); setSt({ phase: 'idle' }); setSentId(null); setNote(''); setErr(null); };
+  const reset = () => { invalidateWork(); setImg(null); setSelectedSample(null); setCloudConsent(false); setSpectralMode(false); setSpectralStats(null); setSt({ phase: 'idle' }); setSentId(null); setZapierSt('idle'); setNote(''); setErr(null); };
+
+  const sendToZapier = async () => {
+    if (!safeRep || zapierSt === 'sending' || zapierSt === 'sent') return;
+    setZapierSt('sending');
+    try {
+      const r = await fetch(`${import.meta.env.BASE_URL || './'}api/zapier`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          event: 'crop_doctor_escalation',
+          approvedByHuman: true,
+          lang,
+          payload: {
+            crop,
+            topFinding: top ? { key: top.key, bn: top.name_bn, en: top.name_en, likelihood: top.likelihood } : null,
+            urgency: safeRep.urgency,
+            abstained: sprayHidden,
+            vpdKpa: liveVpdKpa,
+            preWiltLevel: preWilt.level,
+            summary: safeRep.summary,
+            upazila: upazila?.name?.en,
+            union: union?.meta?.en,
+          },
+        }),
+      });
+      if (r.ok) {
+        setZapierSt('sent');
+        toast('জ্যাপিয়ার ওয়ার্কফ্লোতে পাঠানো হয়েছে', 'Dispatched to Zapier workflow');
+      } else if (r.status === 503 || r.status === 404) {
+        setZapierSt('unconfigured');
+        toast('সার্ভারে ZAPIER_WEBHOOK_URL সেট করা নেই', 'Zapier webhook is not configured on server');
+      } else {
+        setZapierSt('error');
+      }
+    } catch {
+      setZapierSt('error');
+    }
+  };
 
   return (
     <div>
@@ -329,6 +451,54 @@ export default function CropDoctor() {
         subtitle={T('পাতা বা গাছের পরিষ্কার ছবি দিন। ক্লাউড AI চালু থাকলে লক্ষণগুলো দেখে; না থাকলে অফলাইন রঙ-পরীক্ষা শুধু পিক্সেলের রং মাপে, রোগ শনাক্ত করে না। ফল প্রাথমিক ধারণা—নিশ্চিত হতে কৃষি কর্মকর্তাকে দেখান।', 'Add a clear photo of a leaf or plant. If cloud AI is configured, it reviews the visible symptoms; otherwise the offline colour check only measures pixel colours and cannot identify a disease. Treat any result as a first look and ask your agriculture officer to confirm.')}
         tags={['AI', 'REAL']}
       />
+
+      <AiDisclosure surface="crop_doctor" compact className="mb-5" />
+
+      {/* Chokh Pre-Wilting LRI + live VPD >= 1.5 kPa panel */}
+      <Card className="mb-6 p-4 sm:p-5">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 className="flex items-center gap-2 text-[17.5px] font-bold text-ink">
+              <Eye size={18} className="text-sky-700" />
+              {T('চোখ (Chokh) আগাম ঢলে-পড়া যাচাই (LRI + VPD)', 'Chokh Pre-Wilting Monitor (LRI + Live VPD)')}
+            </h2>
+            <p className="mt-0.5 text-[13px] text-muted">
+              {T(`পাতা মোড়ানো সূচক LRI ≥ ${bnDigits(LRI_ELEVATED_PCT)}% এবং বায়ুর চাপ-ঘাটতি VPD ≥ ${num(VPD_PREWILT_KPA, 'bn', { dp: 1 })} kPa হলে স্থায়ী ঢলে পড়ার আগেই সতর্ক করে।`, `Triggers early reversible alert before permanent wilting when LRI ≥ ${LRI_ELEVATED_PCT}% and VPD ≥ ${VPD_PREWILT_KPA} kPa with daytime heat.`)}
+            </p>
+          </div>
+          <Tags list={['RULE', liveFc ? 'REAL' : 'MODEL']} />
+        </div>
+        <div className="mt-3 grid gap-3 sm:grid-cols-4">
+          <label className="text-[13px] font-semibold">
+            <span>{T('সম্পূর্ণ খোলা পাতা Lw (মিমি)', 'Expanded leaf Lw (mm)')}</span>
+            <Input type="number" min="1" step="0.5" value={lwMm} onChange={(e) => setLwMm(e.target.value)} className="mt-1 min-h-[48px]" />
+          </label>
+          <label className="text-[13px] font-semibold">
+            <span>{T('মোড়ানো পাতা Ln (মিমি)', 'Rolled leaf Ln (mm)')}</span>
+            <Input type="number" min="0" step="0.5" value={lnMm} onChange={(e) => setLnMm(e.target.value)} className="mt-1 min-h-[48px]" />
+          </label>
+          <div className="rounded-xl bg-canvas p-3">
+            <div className="text-[12px] text-muted">{T('পাতা মোড়ানো (LRI)', 'Leaf Rolling Index (LRI)')}</div>
+            <div className="font-display mt-0.5 text-[22px] font-bold tabular">{preWilt.valid ? `${num(preWilt.lri, lang, { dp: 1 })}%` : '–'}</div>
+          </div>
+          <div className="rounded-xl bg-canvas p-3">
+            <div className="flex items-center gap-1 text-[12px] text-muted"><Wind size={13} />{T('লাইভ VPD ও তাপ', 'Live VPD & Temp')}</div>
+            <div className="font-display mt-0.5 text-[22px] font-bold tabular">
+              {num(preWilt.vpdKpa, lang, { dp: 2 })} <span className="text-[13px] font-semibold text-muted">kPa · {num(liveTempC, lang, { dp: 0 })}°C</span>
+            </div>
+          </div>
+        </div>
+        <Note tone={preWilt.alert ? 'warn' : preWilt.lri >= LRI_ELEVATED_PCT ? 'gold' : 'ok'} className="mt-3">
+          <div className="font-bold">
+            {preWilt.earlyReversible
+              ? T('আগাম সতর্কতা: প্রাথমিক ও ফিরিয়ে-আনার-মতো ঢলে পড়া', 'Early Reversible Pre-Wilting Alert')
+              : preWilt.alert
+                ? T('তীব্র পাতা-মোড়ানো চাপ সতর্কতা', 'Severe Leaf-Rolling Stress Alert')
+                : T('ঢলে-পড়ার অবস্থা', 'Pre-Wilting Status')}
+          </div>
+          <p className="mt-0.5 text-[13px]">{L(preWilt.summary)}</p>
+        </Note>
+      </Card>
 
       <div className="grid gap-6 lg:grid-cols-[.9fr_1.1fr]">
         <Card data-tour="doc-photo" className="spotlight-card lift p-5 sm:p-6">
@@ -408,6 +578,20 @@ export default function CropDoctor() {
                   ) : (
                     <img src={img} alt={T('আপনার তোলা ফসলের ছবি', 'Your crop photo')} loading="lazy" decoding="async" className="mx-auto max-h-76 rounded-xl object-contain" />
                   )}
+                  {!spectralMode && Array.isArray(safeRep?.lesion_bbox) && safeRep.lesion_bbox.length === 4 && (() => {
+                    const [y1, x1, y2, x2] = safeRep.lesion_bbox.map((v) => Math.max(0, Math.min(1, Number(v) || 0)));
+                    if (y2 <= y1 || x2 <= x1) return null;
+                    return (
+                      <div
+                        className="lesion-focus-box pointer-events-none absolute rounded-lg border-2 border-amber-400 bg-amber-400/10 shadow-[0_0_0_1px_rgba(0,0,0,0.35)]"
+                        style={{ top: `${y1 * 100}%`, left: `${x1 * 100}%`, width: `${(x2 - x1) * 100}%`, height: `${(y2 - y1) * 100}%` }}
+                      >
+                        <span className="absolute -top-5 left-0 whitespace-nowrap rounded bg-amber-500 px-1.5 py-0.5 text-[10px] font-bold text-white shadow-xs">
+                          {T('সন্দেহজনক দাগ', 'Lesion focus')}
+                        </span>
+                      </div>
+                    );
+                  })()}
                   {st.phase === 'checking' && (
                     <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-xl">
                       <div className="scan-laser-beam" />
@@ -452,8 +636,8 @@ export default function CropDoctor() {
                 <div className="mt-4 flex flex-wrap justify-center gap-2.5">
                   {st.phase !== 'checking' && st.phase !== 'done' && (
                     <>
-                      <Button disabled={!cloudConsent} onClick={check} className="btn-gloss shadow-sm"><ScanLine size={17} />{T('ক্লাউড AI-তে দেখান', 'Ask cloud AI')}</Button>
-                      <Button variant="secondary" onClick={runOfflineAssessment}><Sparkles size={16} />{T('অফলাইনে দেখুন', 'Check offline')}</Button>
+                      <Button disabled={!cloudConsent} onClick={check} className="btn-gloss min-h-[48px] shadow-sm"><ScanLine size={17} />{T('ক্লাউড AI-তে দেখান', 'Ask cloud AI')}</Button>
+                      <Button variant="secondary" onClick={() => runOfflineAssessment()} className="min-h-[48px]"><Sparkles size={16} />{T('অফলাইনে দেখুন', 'Check offline')}</Button>
                     </>
                   )}
                   {st.phase === 'checking' && (
@@ -528,9 +712,14 @@ export default function CropDoctor() {
               id="cd-note"
               value={note}
               onChange={(e) => changeNote(e.target.value)}
-              className="mt-1.5"
+              className="mt-1.5 min-h-[48px]"
               placeholder={T('যেমন: তিন দিন ধরে নিচের পাতা হলুদ হচ্ছে', 'e.g. lower leaves yellowing for three days')}
             />
+            {noteGuard.flagged && (
+              <Note tone="warn" className="mt-2">
+                {T('নিরাপত্তার জন্য লেখাটি প্রম্পট/নিষিদ্ধ কীটনাশক নিয়মে আলাদা করে রাখা হয়েছে এবং AI নির্দেশনায় পাঠানো হবে না।', 'Safety Red-Line: suspicious instruction or banned chemical text was isolated as untrusted data.')}
+              </Note>
+            )}
           </label>
 
           {err && <Note tone="warn" className="mt-3">{L(err)}</Note>}
@@ -603,7 +792,7 @@ export default function CropDoctor() {
                           : T('ডাক্তারের কাছ থেকে উত্তর আসেনি। আবার চেষ্টা করুন, বা কর্মকর্তাকে পাঠান।', 'No answer came back. Try again, or send it to your officer.')}
                 </Note>
                 <div className="flex flex-wrap gap-2.5">
-                  <Button onClick={runOfflineAssessment} className="btn-gloss"><Sparkles size={16} />{T('অফলাইন প্রাক-মূল্যায়ন দেখুন', 'See offline assessment')}</Button>
+                  <Button onClick={() => runOfflineAssessment()} className="btn-gloss min-h-[48px]"><Sparkles size={16} />{T('অফলাইন প্রাক-মূল্যায়ন দেখুন', 'See offline assessment')}</Button>
                   {st.phase === 'error' && (
                     <Button variant="secondary" onClick={check}><RefreshCw size={16} />{T('আবার চেষ্টা', 'Try again')}</Button>
                   )}
@@ -612,43 +801,67 @@ export default function CropDoctor() {
               </div>
             )}
 
-            {rep && (
+            {safeRep && (
               <>
                 <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border/80 pb-4">
                   <div className="min-w-0">
                     <p className="flex items-center gap-1.5 text-[13px] font-semibold text-violet-700">
-                      <Sparkles size={14} />{T(st.offlineFallback ? (rep.on_device_pixel_check ? 'অফলাইন রঙ বিশ্লেষণ (ডিভাইসে)' : 'অফলাইন লক্ষণ-তথ্য') : 'ডাক্তারের প্রথম ধারণা', st.offlineFallback ? (rep.on_device_pixel_check ? 'Offline RGB colour heuristic' : 'Offline symptom reference') : 'The doctor’s first look')}
+                      <Sparkles size={14} />{T(st.offlineFallback ? (safeRep.on_device_pixel_check ? 'অফলাইন রঙ বিশ্লেষণ (ডিভাইসে)' : 'অফলাইন লক্ষণ-তথ্য') : 'ডাক্তারের প্রথম ধারণা', st.offlineFallback ? (safeRep.on_device_pixel_check ? 'Offline RGB colour heuristic' : 'Offline symptom reference') : 'The doctor’s first look')}
                     </p>
                     <h2 className="mt-1 text-[23px] font-bold leading-tight text-ink">
                       {st.offlineFallback
-                        ? rep.on_device_pixel_check
+                        ? safeRep.on_device_pixel_check
                           ? T('ছবির রঙের ইঙ্গিত, রোগ নির্ণয় নয়', 'Photo colour cues, not a diagnosis')
                           : top ? T(`লেখা লক্ষণের মিল: ${top.name_bn}`, `Text symptom match: ${top.name_en}`) : T('অফলাইনে ছবি বিশ্লেষণ করা যায়নি', 'Photo not analysed offline')
-                        : !rep.is_crop_photo
+                        : !safeRep.is_crop_photo
                           ? T('ফসলের ছবি মনে হচ্ছে না', 'This does not look like a crop photo')
                           : top ? (lang === 'bn' ? top.name_bn : top.name_en) : T('স্পষ্ট কিছু পাওয়া যায়নি', 'Nothing clear found')}
                     </h2>
-                    <p className="mt-0.5 text-[13px] text-muted">{st.offlineFallback && !rep.on_device_pixel_check
+                    <p className="mt-0.5 text-[13px] text-muted">{st.offlineFallback && !safeRep.on_device_pixel_check
                       ? T('আপনি যে ফসল বেছেছেন: ', 'Crop selected: ')
                       : T('ছবিতে বাছা ফসল: ', 'Selected crop for this photo: ')}<b>{L(cropObj.name)}</b></p>
                   </div>
                   <div className="flex shrink-0 flex-col items-end gap-1.5">
                     <Tags list={st.offlineFallback ? ['RULE'] : ['AI']} />
-                    <Badge tone={URGENCY[rep.urgency].tone} dot={rep.urgency === 'high'}>
-                      {rep.urgency === 'high' && <AlertTriangle size={12} />}
-                      {L(URGENCY[rep.urgency])}
+                    <Badge tone={URGENCY[safeRep.urgency ?? 'low'].tone} dot={safeRep.urgency === 'high'}>
+                      {safeRep.urgency === 'high' && <AlertTriangle size={12} />}
+                      {L(URGENCY[safeRep.urgency ?? 'low'])}
                     </Badge>
                   </div>
                 </div>
 
-                {st.offlineFallback && !rep.on_device_pixel_check && (
+                {/* Two-Stage Hierarchical Crop -> Disease Readout */}
+                <div className="mt-3.5 grid gap-2 sm:grid-cols-2">
+                  <div className={`rounded-xl border p-3 text-[12.5px] ${safeRep.stage1?.passed ? 'border-emerald-200 bg-emerald-50/60' : 'border-amber-200 bg-amber-50/70'}`}>
+                    <div className="font-bold text-ink">
+                      {T('ধাপ ১: ফসল যাচাই', 'Stage 1: Crop Verification')}
+                    </div>
+                    <div className="mt-1 text-ink/85">
+                      {safeRep.stage1?.passed
+                        ? T(`নিশ্চিত (${L(cropObj.name)}${safeRep.stage1.cropConfidence != null ? `, ${num(Math.round(safeRep.stage1.cropConfidence * 100), 'bn')}%` : ''})`, `Verified (${L(cropObj.name)}${safeRep.stage1.cropConfidence != null ? `, ${Math.round(safeRep.stage1.cropConfidence * 100)}%` : ''})`)
+                        : T(`যাচাই সম্পূর্ণ হয়নি (${safeRep.stage1?.reason || 'unverified'})`, `Unverified (${safeRep.stage1?.reason || 'unverified'})`)}
+                    </div>
+                  </div>
+                  <div className={`rounded-xl border p-3 text-[12.5px] ${!sprayHidden ? 'border-emerald-200 bg-emerald-50/60' : 'border-amber-200 bg-amber-50/70'}`}>
+                    <div className="font-bold text-ink">
+                      {T('ধাপ ২: রোগ ও স্প্রে গেট', 'Stage 2: Disease & Spray Gate')}
+                    </div>
+                    <div className="mt-1 text-ink/85">
+                      {!sprayHidden
+                        ? T(`নিশ্চিত সীমার উপরে (≥${bnDigits(Math.round(CONFORMAL_CONFIDENCE_THRESHOLD * 100))}%, ব্যবধান ≥${bnDigits(Math.round(CONFORMAL_MARGIN_THRESHOLD * 100))}%)`, `Passed conformal gate (≥${Math.round(CONFORMAL_CONFIDENCE_THRESHOLD * 100)}%, margin ≥${Math.round(CONFORMAL_MARGIN_THRESHOLD * 100)}%)`)
+                        : T('কনফর্মাল বিরতি (Abstention): বালাইনাশক পরামর্শ লুকানো', 'Conformal abstention: pesticide advice hidden')}
+                    </div>
+                  </div>
+                </div>
+
+                {st.offlineFallback && !safeRep.on_device_pixel_check && (
                   <div className="mt-3.5 flex items-center gap-2 rounded-xl border border-primary-200 bg-primary-50/70 p-3 text-[12.5px] leading-5 text-primary-950 shadow-2xs">
                     <Sparkles size={16} className="shrink-0 text-primary-700" />
                     <span>{T('অফলাইনে ছবির ভেতর দেখা যায় না। এই ফল শুধু আপনার বাছাই করা নমুনা বা লেখা লক্ষণের সঙ্গে ফসলের সমস্যা-তালিকা মিলিয়ে দেখায়; রোগ নির্ণয় বা সম্ভাবনার শতাংশ নয়।', 'Offline mode cannot inspect image pixels. This only matches your selected sample or written symptom against a crop reference list; it is not a diagnosis or a probability score.')}</span>
                   </div>
                 )}
 
-                {rep.on_device_pixel_check && rep.vision_metrics && (
+                {safeRep.on_device_pixel_check && safeRep.vision_metrics && (
                   <div className="mt-3.5 rounded-xl border border-primary-200 bg-primary-50/70 p-3 text-[12.5px] leading-5 text-primary-950 shadow-2xs">
                     <div className="flex items-center gap-1.5 font-bold text-primary-900">
                       <Sparkles size={15} className="text-primary-700" />
@@ -656,33 +869,38 @@ export default function CropDoctor() {
                     </div>
                     <p className="mt-1 text-primary-900/90">
                       {T(
-                        `ছবির রঙের মান থেকে সবুজ সূচক (GLI) ${num(rep.vision_metrics.gli, lang, { dp: 2 })}, হলুদ-লাল অনুপাত ${num(rep.vision_metrics.chlorosis, lang, { dp: 2 })}, আর গাঢ় বাদামি পিক্সেলের ভাগ ${num(rep.vision_metrics.necroticPct, lang, { dp: 1 })}% হিসাব করা হয়েছে। আলো ও পেছনের রং ফল বদলাতে পারে।`,
-                        `RGB pixel values only: green index (GLI) ${num(rep.vision_metrics.gli, lang, { dp: 2 })}, yellow-red ratio ${num(rep.vision_metrics.chlorosis, lang, { dp: 2 })}, and dark-brown pixel share ${num(rep.vision_metrics.necroticPct, lang, { dp: 1 })}%. Lighting and background can change these values.`
+                        `ছবির রঙের মান থেকে সবুজ সূচক (GLI) ${num(safeRep.vision_metrics.gli, lang, { dp: 2 })}, হলুদ-লাল অনুপাত ${num(safeRep.vision_metrics.chlorosis, lang, { dp: 2 })}, আর গাঢ় বাদামি পিক্সেলের ভাগ ${num(safeRep.vision_metrics.necroticPct, lang, { dp: 1 })}% হিসাব করা হয়েছে। আলো ও পেছনের রং ফল বদলাতে পারে।`,
+                        `RGB pixel values only: green index (GLI) ${num(safeRep.vision_metrics.gli, lang, { dp: 2 })}, yellow-red ratio ${num(safeRep.vision_metrics.chlorosis, lang, { dp: 2 })}, and dark-brown pixel share ${num(safeRep.vision_metrics.necroticPct, lang, { dp: 1 })}%. Lighting and background can change these values.`
                       )}
                     </p>
                   </div>
                 )}
 
-                {!st.offlineFallback && rep.image_quality !== 'good' && (
+                {!st.offlineFallback && safeRep.image_quality !== 'good' && (
                   <Note tone="gold" className="mt-4">
-                    <b>{rep.image_quality === 'unusable' ? T('ছবি থেকে বোঝা যাচ্ছে না। ', 'The photo cannot be read. ') : T('ছবি আরও পরিষ্কার হলে ভালো হতো। ', 'A clearer photo would help. ')}</b>
-                    {rep.retake_tip}
+                    <b>{safeRep.image_quality === 'unusable' ? T('ছবি থেকে বোঝা যাচ্ছে না। ', 'The photo cannot be read. ') : T('ছবি আরও পরিষ্কার হলে ভালো হতো। ', 'A clearer photo would help. ')}</b>
+                    {safeRep.retake_tip}
                   </Note>
                 )}
 
-                <p className="mt-3.5 text-[15px] leading-7 text-ink/90">{rep.summary}</p>
+                <p className="mt-3.5 text-[15px] leading-7 text-ink/90">{safeRep.summary}</p>
+                {safeRep.differential_note && (
+                  <p className="mt-2 rounded-xl border border-border/70 bg-canvas/70 px-3 py-2 text-[13px] leading-6 text-ink/85">
+                    <b>{T('তুলনামূলক যাচাই:', 'Differential check:')} </b>{safeRep.differential_note}
+                  </p>
+                )}
 
-                {rep.findings.length > 0 && (
-                  <div className="mt-5 space-y-3.5">
+                {safeRep.findings.length > 0 && (
+                  <div className="stagger-grid mt-5 space-y-3.5">
                     <div className="flex items-center justify-between">
                       <h3 className="text-[14px] font-bold tracking-tight text-ink">
                         {T(st.offlineFallback ? 'লেখা লক্ষণের সঙ্গে কোন নাম মেলে' : 'কী হতে পারে, আর কতটা নিশ্চিত', st.offlineFallback ? 'Which label matches the text' : 'Likely issues & confidence')}
                       </h3>
                       <span className="text-[12px] font-semibold text-muted">
-                        {T(`${num(rep.findings.length, lang)}টি সম্ভাব্য কারণ`, `${rep.findings.length} findings`)}
+                        {T(`${num(safeRep.findings.length, lang)}টি সম্ভাব্য কারণ`, `${safeRep.findings.length} findings`)}
                       </span>
                     </div>
-                    {rep.findings.map((f, i) => {
+                    {safeRep.findings.map((f, i) => {
                       const pct = f.likelihood == null ? null : Math.round(f.likelihood * 100);
                       const barGrad = pct >= 80 ? 'bg-gradient-to-r from-emerald-500 to-primary-600' : pct >= 50 ? 'bg-gradient-to-r from-violet-500 to-purple-600' : 'bg-gradient-to-r from-amber-400 to-orange-500';
                       const badgeBg = pct >= 80 ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : pct >= 50 ? 'bg-violet-50 text-violet-800 border-violet-200' : 'bg-amber-50 text-amber-800 border-amber-200';
@@ -723,24 +941,45 @@ export default function CropDoctor() {
                   </div>
                 )}
 
-                {st.offlineFallback ? (
-                  <Note tone="gold" className="mt-5">{rep.on_device_pixel_check
-                    ? T('এটি কেবল রঙের হিসাব; রোগ বা পুষ্টির সমস্যা শনাক্ত করে না। লক্ষণ থাকলে কৃষি কর্মকর্তাকে দেখান।', 'This only measures colour. It does not identify disease or nutrient problems. Show symptomatic plants to an agriculture officer.')
-                    : T('এই ফল ছবি দেখে তৈরি হয়নি। নিশ্চিত হতে ইন্টারনেট সংযোগে আবার পরীক্ষা করুন বা ছবিটি কৃষি কর্মকর্তাকে পাঠান।', 'This result did not come from image analysis. Recheck when online or send the photo to your agriculture officer.')}</Note>
-                ) : low ? (
-                  <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50/90 p-4">
-                    <div className="flex items-center gap-2 font-bold text-amber-900"><ShieldAlert size={18} />{T('নিশ্চিত হওয়া যাচ্ছে না', 'Not fully certain')}</div>
-                    <p className="mt-1.5 text-[14px] leading-6 text-amber-900/90">{T('সম্ভাবনা ৭০ শতাংশের কম, তাই এটাকে নিশ্চিত ধরবেন না। ছবিটা কৃষি কর্মকর্তাকে পাঠান।', 'The top match is under 70%, so do not treat it as certain. Send the photo to your officer.')}</p>
+                {/* Conformal Abstention Banner: hides pesticide/spray advice & escalates cropped lesion photo to SAAO */}
+                {sprayHidden ? (
+                  <div className="mt-5 rounded-2xl border-2 border-amber-300 bg-amber-50/95 p-4 text-amber-950">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="flex items-center gap-2 font-bold text-amber-900">
+                        <ShieldAlert size={18} />
+                        {T('কনফর্মাল অ্যাবস্টেনশন: কীটনাশক/স্প্রে পরামর্শ লুকানো হয়েছে', 'Conformal Abstention: Pesticide/Spray Advice Withheld')}
+                      </span>
+                      <Tags list={['RULE']} />
+                    </div>
+                    <p className="mt-1.5 text-[14px] leading-6 text-amber-900/90">
+                      {safeRep.saao_escalation?.escalationSummary
+                        || T('নিশ্চয়তা ৭০%-এর কম, শীর্ষ দুই কারণের ব্যবধান ১৫%-এর কম, অথবা ফসল যাচাই সম্পূর্ণ নয়। নিরাপদ থাকার জন্য স্প্রে/বালাইনাশকের পরামর্শ দেখানো হয়নি; আক্রান্ত পাতার কাটা ছবিটি উপসহকারী কৃষি কর্মকর্তার (SAAO) কাছে পাঠান।', 'Confidence or class margin is below the conformal threshold (or crop verification did not pass). Pesticide/spray prescriptions are hidden; escalate the cropped lesion photo to your union SAAO.')}
+                    </p>
+                    {lesionCrop?.dataUrl && (
+                      <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-amber-200 bg-white/85 p-2.5">
+                        <img src={lesionCrop.dataUrl} alt={T('SAAO-তে পাঠানোর জন্য আক্রান্ত অংশের কাটা ছবি', 'Cropped lesion photo for SAAO escalation')} className="h-16 w-16 rounded-lg object-cover border border-border" />
+                        <div className="min-w-0 flex-1 text-[12.5px] leading-5 text-ink/85">
+                          <div className="font-bold">{T('SAAO এস্কেলেশন পেলোড প্রস্তুত', 'SAAO Cropped Lesion Escalation Ready')}</div>
+                          <div className="text-muted">
+                            {T(`আক্রান্ত অংশ ≤৩৮৪ পিক্সেল (${num(Math.round((safeRep.saao_escalation?.lesionCrop?.byteLength ?? 0) / 1024), 'bn')} KB)`, `Cropped lesion ≤384 px (${Math.round((safeRep.saao_escalation?.lesionCrop?.byteLength ?? 0) / 1024)} KB)`)}
+                          </div>
+                        </div>
+                        <Button disabled={!!sent} onClick={send} className="min-h-[48px]">
+                          <Send size={16} />
+                          {sent ? T('SAAO ডেমোতে পাঠানো হয়েছে', 'Escalated in demo') : T('SAAO-তে পাঠান', 'Escalate to SAAO')}
+                        </Button>
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <Note tone="ok" className="mt-5">{T('লক্ষণগুলো বেশ স্পষ্ট, তবুও কোনো ওষুধের আগে কৃষি কর্মকর্তার পরামর্শ নিন।', 'The signs are fairly clear, but ask your officer before using any chemical.')}</Note>
                 )}
 
-                {rep.actions_now.length > 0 && (
+                {safeRep.actions_now.length > 0 && (
                   <div className="mt-5">
                     <h3 className="text-[15.5px] font-bold text-ink">{T('এখনই যা করতে পারেন (ওষুধ ছাড়া)', 'What you can do right now (without chemicals)')}</h3>
                     <ul className="mt-2.5 space-y-2 text-[14px] leading-6">
-                      {rep.actions_now.map((x, i) => (
+                      {safeRep.actions_now.map((x, i) => (
                         <li key={i} className="flex gap-2.5 rounded-lg bg-primary-50/50 p-2 text-ink/90">
                           <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-primary-700" />
                           <span>{x}</span>
@@ -750,25 +989,69 @@ export default function CropDoctor() {
                   </div>
                 )}
 
-                {rep.treatment_note && (
+                {!sprayHidden && safeRep.treatment_note && (
                   <div className="mt-4 flex gap-2.5 rounded-xl border border-amber-200 bg-amber-50/80 p-3.5 text-[14px] leading-6 text-amber-950">
                     <FlaskConical size={18} className="mt-0.5 shrink-0 text-amber-700" />
-                    <div><b>{T('ওষুধ লাগলে', 'If a chemical is needed')}: </b>{rep.treatment_note}</div>
+                    <div><b>{T('ওষুধ লাগলে', 'If a chemical is needed')}: </b>{safeRep.treatment_note}</div>
                   </div>
                 )}
-                {rep.treatment_note && <div className="mt-3"><SprayCheck lat={farmer.lat} lon={farmer.lon} compact /></div>}
+                {!sprayHidden && safeRep.treatment_note && <div className="mt-3"><SprayCheck lat={farmer.lat} lon={farmer.lon} compact /></div>}
 
-                {rep.call_officer_if && (
+                {safeRep.call_officer_if && (
                   <p className="mt-3.5 flex items-center gap-2 text-[14px] leading-6 text-ink/80">
                     <PhoneCall size={16} className="shrink-0 text-primary-600" />
-                    <span>{rep.call_officer_if}</span>
+                    <span>{safeRep.call_officer_if}</span>
                   </p>
                 )}
 
-                <div className="mt-6 border-t border-border pt-4">
-                  <Button disabled={!!sent} onClick={send} className="w-full py-3 text-[16px]">
+                <div className="mt-6 flex flex-col gap-2.5 border-t border-border pt-4">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => {
+                      const topLabel = top ? (lang === 'bn' ? top.name_bn : top.name_en) : L(cropObj.name);
+                      const question = lang === 'bn'
+                        ? `ফসলের ডাক্তার আমার ${L(cropObj.name)} ফসলে "${topLabel}" দেখিয়েছে${sprayHidden ? ' (কনফর্মাল অ্যাবস্টেনশন সক্রিয়)' : ''}। এখন আমার মাঠের আবহাওয়া ও পানি অনুযায়ী কী করা উচিত?`
+                        : `Crop Doctor flagged "${topLabel}" on my ${L(cropObj.name)}${sprayHidden ? ' (with conformal abstention active)' : ''}. Based on my field weather and water, what should I do next?`;
+                      window.dispatchEvent(new CustomEvent('chakra-ask', {
+                        detail: {
+                          text: question,
+                          doctorContext: {
+                            crop,
+                            topFinding: top ? { key: top.key, bn: top.name_bn, en: top.name_en, likelihood: top.likelihood } : null,
+                            urgency: safeRep.urgency,
+                            abstained: sprayHidden,
+                            vpdKpa: liveVpdKpa,
+                            preWiltLevel: preWilt.level,
+                            summary: safeRep.summary,
+                          },
+                        },
+                      }));
+                    }}
+                    className="min-h-[46px] w-full"
+                  >
+                    <Sparkles size={16} />
+                    {T('চক্র এজেন্টকে এটি নিয়ে প্রশ্ন করুন', 'Ask Chakra Agent about this result')}
+                  </Button>
+                  <Button disabled={!!sent} onClick={send} className="min-h-[48px] w-full py-3 text-[16px]">
                     <Send size={17} />
                     {sent ? T('ডেমোতে রাখা হয়েছে; কর্মকর্তার কাছে যায়নি', 'Saved in demo; not delivered to your officer') : T('ছবি ও ফলাফল ডেমোতে রাখুন', 'Save photo and result in demo')}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    disabled={zapierSt === 'sending' || zapierSt === 'sent'}
+                    onClick={sendToZapier}
+                    className="min-h-[44px] w-full"
+                  >
+                    <ExternalLink size={15} />
+                    {zapierSt === 'sent'
+                      ? T('জ্যাপিয়ার ওয়ার্কফ্লোতে পাঠানো হয়েছে', 'Sent to Zapier workflow')
+                      : zapierSt === 'unconfigured'
+                        ? T('জ্যাপিয়ার ওয়েবহুক সেট নেই (ZAPIER_WEBHOOK_URL)', 'Zapier webhook not configured on server')
+                        : zapierSt === 'sending'
+                          ? T('জ্যাপিয়ারে পাঠানো হচ্ছে…', 'Sending to Zapier…')
+                          : T('জ্যাপিয়ার ওয়ার্কফ্লোতে পাঠান (অনুমোদিত)', 'Dispatch to Zapier workflow (approved)')}
                   </Button>
                   {sent && (
                     <div className="mt-2.5 text-center">

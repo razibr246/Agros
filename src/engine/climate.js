@@ -6,18 +6,31 @@ export const THEN = SEASONS.filter((y) => y <= 2012); // 12 seasons
 export const NOW = SEASONS.filter((y) => y >= 2013); // 13 seasons
 export const PLAN_SEASON = 2027; // Rabi 2026–27
 
+export const CLIMATE_FILL_SENTINEL = -998; // NASA POWER uses -999 (filter any <= -998 to null)
+
+const cleanVal = (x) => (x == null || (typeof x === 'number' && (!Number.isFinite(x) || x <= CLIMATE_FILL_SENTINEL)) ? null : x);
+
+function sanitizeClimateJson(json) {
+  const out = { ...json };
+  for (const [k, arr] of Object.entries(json)) {
+    if (Array.isArray(arr)) out[k] = arr.map(cleanVal);
+  }
+  return out;
+}
+
 export function makeClimate(json) {
-  const start = parseISO(json.start);
-  const n = json.tmax.length;
+  const clean = sanitizeClimateJson(json);
+  const start = parseISO(clean.start);
+  const n = clean.tmax.length;
   const end = addDays(start, n - 1);
   const idx = (t) => Math.round((t - start) / DAY);
   const val = (v, t) => {
     const i = idx(t);
-    if (i < 0 || i >= n) return undefined; // outside data
-    const x = json[v][i];
-    return x === null ? null : x;
+    const series = clean[v];
+    if (!series || i < 0 || i >= n) return undefined; // outside data
+    return cleanVal(series[i]);
   };
-  return { prov: json.provenance, start, end, n, val, idx, raw: json };
+  return { prov: clean.provenance, start, end, n, val, idx, raw: clean };
 }
 
 // values of variable v from t0+from .. t0+to (inclusive). Returns null if any day is outside the data.
@@ -259,7 +272,8 @@ export function stationCorrect(json, station) {
   const monthOf = (i) => new Date(start + i * DAY).getUTCMonth();
   const bias = (v) => {
     const sum = new Array(12).fill(0), n = new Array(12).fill(0);
-    json[v].forEach((x, i) => {
+    json[v].forEach((rawX, i) => {
+      const x = cleanVal(rawX);
       const y = new Date(start + i * DAY).getUTCFullYear();
       if (x == null || y < 2001 || y > 2020) return;
       sum[monthOf(i)] += x; n[monthOf(i)]++;
@@ -274,7 +288,10 @@ export function stationCorrect(json, station) {
     const a = Math.floor(pos), f = pos - a;
     return b[(a + 12) % 12] * (1 - f) + b[(a + 13) % 12] * f;
   };
-  const fix = (v, b) => json[v].map((x, i) => (x == null ? x : Math.round((x - daily(b)(i)) * 100) / 100));
+  const fix = (v, b) => json[v].map((rawX, i) => {
+    const x = cleanVal(rawX);
+    return x == null ? null : Math.round((x - daily(b)(i)) * 100) / 100;
+  });
   const bTmax = bias('tmax'), bTmin = station.urban ? null : bias('tmin');
   return {
     ...json, tmax: fix('tmax', bTmax), tmin: bTmin ? fix('tmin', bTmin) : json.tmin, tmax_raw: json.tmax, tmin_raw: json.tmin,

@@ -2,7 +2,7 @@
 // matcher thinks is growing, the open-rule health reading, what to look for at this time of year, and the
 // field's green-cover line through the seasons.
 import { useEffect, useMemo, useState } from 'react';
-import { Satellite, RefreshCw, Sprout, ScanLine, Send, Pencil, Sparkles, Loader2, WifiOff, CheckCircle2, Clock } from 'lucide-react';
+import { Satellite, RefreshCw, Sprout, ScanLine, Send, Pencil, Sparkles, Loader2, WifiOff, CheckCircle2, Clock, CloudOff, Layers, Download } from 'lucide-react';
 import { useStore, demo } from '../../store';
 import { Card, Badge, Button, Note, Tags, Segmented } from '../ui';
 import NdviChart from './NdviChart';
@@ -10,14 +10,22 @@ import MultiSpectralInspector from './MultiSpectralInspector';
 import { LEVEL_LOOK } from './FieldsMap';
 import { useFieldWatch } from './useFieldWatch';
 import { readField } from '../../engine/fieldwatch';
-import { pictureBox } from '../../engine/sentinel';
+import { pictureBox, BOA_ADD_OFFSET, S2_PB04_DATE, s1SarFallback } from '../../engine/sentinel';
+import { FTW_SAFEGUARD, agroPolygonScaleMismatch } from '../../engine/harmonize';
+import { toFiboaGeoJSON, toStacItem } from '../../engine/openExports';
 import { boundaryOf, measure } from '../../engine/landgeom';
-import { ShapeOverPhoto, BoundaryBadge } from '../map/FieldShape';
+import { ShapeOverPhoto, BoundaryBadge, FtwExploratoryBadge } from '../map/FieldShape';
 import { cropName, IRRIGATION } from '../../engine/crops';
 import { num, fmtDate, parseISO, todayDhaka } from '../../engine/dates';
 import { WATCH_PROV } from '../../data/fieldWatch';
 
 const pctLabel = (p, lang) => `${num(Math.round(p * 100), lang)}%`;
+const downloadJson = (name, obj) => {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' }));
+  const a = Object.assign(document.createElement('a'), { href: url, download: name });
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+};
 
 // The field over the picture: its real boundary, or only its pin when no boundary has been given (never a square).
 function Outline({ parcel, box }) {
@@ -114,6 +122,13 @@ export default function FieldSatellite({ parcel, index, active, onPlan, onEdit, 
   useEffect(() => { if (r) onReading?.(parcel.id, r); }, [r]); // eslint-disable-line react-hooks/exhaustive-deps
   const notField = r?.top?.pattern.notField;
   const registeredMatch = r?.lastRabi?.[0] && r.lastRabi[0].pattern.crops.includes(parcel.last_crop);
+  const sarInfo = useMemo(() => s1SarFallback({
+    s2ClearCount: r?.series?.length ?? 0,
+    s2CloudCoverPct: (r?.top?.n ?? 0) < 3 ? 85 : 20,
+    s1Series: fw.watch?.s1Series ?? [],
+  }), [r, fw.watch]);
+  const scaleMismatch = useMemo(() => agroPolygonScaleMismatch({ polygonHa: 150, areaDec: parcel.area_dec }), [parcel.area_dec]);
+  const hasBoundary = Boolean(boundaryOf(parcel));
 
   const tellOffice = () => {
     const issues = r.findings.filter((f) => f.tone !== 'ok');
@@ -137,14 +152,50 @@ export default function FieldSatellite({ parcel, index, active, onPlan, onEdit, 
               {parcel.pending ? <Badge tone="amber"><Clock size={12} />{T('উপজেলা অফিসের যাচাই বাকি', 'Waiting for the office to check')}</Badge>
                 : <Badge><CheckCircle2 size={12} />{T(`উপজেলা কৃষি অফিসে নিবন্ধিত · ${parcel.id}`, `Registered with the upazila office · ${parcel.id}`)}</Badge>}
               <BoundaryBadge parcel={parcel} />
+              <FtwExploratoryBadge />
+              <Badge tone="blue" title={T(`সেন্টিনেল-২ PB04+ (${S2_PB04_DATE} থেকে) BOA_ADD_OFFSET = ${BOA_ADD_OFFSET} DN সমন্বিত`, `Sentinel-2 PB04+ (since ${S2_PB04_DATE}) harmonized with BOA_ADD_OFFSET = ${BOA_ADD_OFFSET}`)}>
+                <Layers size={12} />{T(`S2 BOA অফসেট ${num(BOA_ADD_OFFSET, 'bn')}`, `S2 BOA_ADD_OFFSET ${BOA_ADD_OFFSET}`)}
+              </Badge>
+              <Badge tone={sarInfo.opticalBlocked ? 'amber' : 'mint'}>
+                <CloudOff size={12} />
+                {sarInfo.active
+                  ? T('মেঘমুক্ত S1 SAR ফলব্যাক সক্রিয়', 'Cloud-proof S1 SAR Fallback Active')
+                  : sarInfo.opticalBlocked
+                    ? T('মেঘের কারণে S1 SAR ফলব্যাক প্রস্তুত', 'Cloudy S2 · S1 SAR Fallback Ready')
+                    : T('S1 SAR মেঘ-প্রতিরোধী ফলব্যাক প্রস্তুত', 'S1 SAR Fallback Ready')}
+              </Badge>
               {active && <Badge tone="blue"><Sprout size={12} />{T('এই জমির মৌসুম পরিকল্পনা চলছে', 'Season plan is for this field')}</Badge>}
             </div>
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          {!active && <Button onClick={onPlan} className="!py-2"><Sprout size={16} />{T('এই জমির পরিকল্পনা করুন', 'Plan this field')}</Button>}
-          <Button variant="secondary" onClick={onEdit} className="!py-2"><Pencil size={15} />{T('অবস্থান ঠিক করুন', 'Correct the position')}</Button>
+          {!active && <Button onClick={onPlan} className="min-h-[48px] !py-2"><Sprout size={16} />{T('এই জমির পরিকল্পনা করুন', 'Plan this field')}</Button>}
+          <Button variant="secondary" onClick={onEdit} className="min-h-[48px] !py-2"><Pencil size={15} />{T('অবস্থান ঠিক করুন', 'Correct the position')}</Button>
+          {hasBoundary && (
+            <>
+              <Button variant="secondary" onClick={() => downloadJson(`${parcel.id}.fiboa.geojson`, toFiboaGeoJSON(parcel, { crop: parcel.last_crop }))} className="min-h-[48px] !py-2">
+                <Download size={15} />fiboa GeoJSON
+              </Button>
+              <Button variant="secondary" onClick={() => downloadJson(`${parcel.id}.stac.json`, toStacItem(parcel, { crop: parcel.last_crop, s1FallbackUsed: sarInfo.active }))} className="min-h-[48px] !py-2">
+                <Download size={15} />STAC
+              </Button>
+            </>
+          )}
         </div>
+      </div>
+
+      <div className="mx-4 mt-4 space-y-2 sm:mx-5">
+        <Note tone="gold">
+          <b>{T('নন-ক্যাডাস্ট্রাল সতর্কতা (FTW ১০মি): ', 'Non-cadastral boundary notice (FTW 10m): ')}</b>
+          {L(FTW_SAFEGUARD.caveat)}{' '}
+          {T('জমির মালিকানা বা ভর্তুকি বাতিলের কাজে ব্যবহার করা নিষিদ্ধ।', 'Legal tenure or subsidy denial is strictly prohibited.')}
+        </Note>
+        {scaleMismatch?.mismatch && (
+          <Note tone="info">
+            <b>{T('গ্রাম/ব্লক স্কেল-অমিল (৫০–৫০০ হে. বনাম ≤১ হে.): ', 'Village/Block scale-mismatch (50–500 ha vs ≤1 ha): ')}</b>
+            {L(scaleMismatch.warning)}
+          </Note>
+        )}
       </div>
 
       {!fw.watch ? (

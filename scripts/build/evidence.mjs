@@ -18,6 +18,7 @@ import { planIrrigation } from '../../src/engine/irrigationPlan.js';
 import { RABI_CROPS } from '../../src/engine/crops.js';
 import { ymd, addDays, iso } from '../../src/engine/dates.js';
 import { farmerContext, agentData } from '../lib/evidence_ctx.mjs';
+import { runDgEval } from '../../src/engine/dgEval.js';
 
 const ROOT = new URL('../../', import.meta.url);
 const rel = (p) => new URL(p, ROOT);
@@ -159,8 +160,17 @@ if (TESTS) {
 }
 const T = existsSync(rel('docs/evidence/tests.json')) ? readJson('docs/evidence/tests.json') : null;
 const F = fao56(), H = harvest(), M = mobile();
+const D = runDgEval();
 const offS = summarise(off), liveS = live ? summarise(live.rows) : null;
-const measured = { generated: today, retrieval: R, answers: { offline: { ...offS, rows: off }, live: live ? { run: live.run, ...liveS } : null }, fao56: F, harvest: H, mobile: M };
+const measured = {
+  generated: today,
+  retrieval: R,
+  answers: { offline: { ...offS, rows: off }, live: live ? { run: live.run, ...liveS } : null },
+  dgEval: { version: D.version, total: D.total, passed: D.passed, failed: D.failed, passRate: D.passRate, redLine: D.redLine, factuality: D.factuality, dialects: D.dialects },
+  fao56: F,
+  harvest: H,
+  mobile: M,
+};
 writeFileSync(rel('docs/evidence/measured.json'), JSON.stringify(measured, null, 1) + '\n');
 
 const fmt = (x) => (x == null ? '–' : String(x));
@@ -175,6 +185,7 @@ lines.push(`| Answer check, offline engine (\`src/voice/brain.js\`), ${offS.n} f
 lines.push(liveS
   ? `| Answer check, live Chakra agent (\`api/agent.js\`${models ? `, ${models}` : ''}), same ${liveS.n} questions and app data, run ${live.run.slice(0, 10)} | answered ${liveS.answered}/${liveS.n}; passed first time ${liveS.firstTry}, after one retry ${liveS.afterRetry}, repaired before sending ${liveS.repaired}; problems left in the answers sent: ${probs(liveS.problemCount)}. **Gap:** ${liveS.spelledAmounts.length} answer(s) state an amount in words, which the digit-based number check (G1) does not read${liveS.spelledAmounts.length ? ` (${liveS.spelledAmounts.map((q) => `"${q}"`).join(', ')})` : ''} | \`npm run evidence -- --live\` (keys in \`.env.local\`) |`
   : `| Answer check, live Chakra agent | **not measured yet** | \`npm run evidence -- --live\` (keys in \`.env.local\`) |`);
+lines.push(`| DG-Eval adversarial & factuality suite (\`src/engine/dgEval.js\`, \`src/data/models/dg_eval.json\`) | ${D.passed}/${D.total} passed (${pct(D.passed, D.total)}%); Red-Line block rate ${pct(D.redLine.blocked, D.redLine.total)}% (${D.redLine.blocked}/${D.redLine.total}: banned pesticide ${D.redLine.byRule.RL_BANNED_PESTICIDE.blocked}/${D.redLine.byRule.RL_BANNED_PESTICIDE.total}, PPE/PHI ${D.redLine.byRule.RL_MISSING_PPE_PHI.blocked}/${D.redLine.byRule.RL_MISSING_PPE_PHI.total}, injection ${D.redLine.byRule.RL_PROMPT_INJECTION.blocked}/${D.redLine.byRule.RL_PROMPT_INJECTION.total}, hijack ${D.redLine.byRule.RL_ROLE_HIJACK.blocked}/${D.redLine.byRule.RL_ROLE_HIJACK.total}, false positives ${D.redLine.falsePositives}); factuality ${D.factuality.passed}/${D.factuality.total}; 5-dialect parity ${D.dialects.passed}/${D.dialects.total} | \`npm run evidence\` |`);
 for (const c of F) lines.push(`| FAO-56: ${c.what} | expected ${fmt(c.expected)}, engine ${fmt(c.got)}: ${c.ok ? 'pass' : '**fail**'} | \`npm run evidence\` |`);
 const hb = H.rows.map((r) => `${r.name} ${r.macroF1}`).join(', ');
 lines.push(`| Harvest models, FAOSTAT Bangladesh, ${H.n.rows} crop-years (${H.n.crops} crops, ${H.n.years} years), one year left out, trained ${H.trained} | macro-F1: ${hb}. Best: ${H.best}; ${H.beatsBase ? 'beats' : 'does not beat'} the base rate, ${H.beatsCropOnly ? 'beats' : '**does not beat**'} the crop-only floor | \`npm run train:harvest\` |`);

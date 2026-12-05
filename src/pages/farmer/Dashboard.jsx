@@ -16,6 +16,7 @@ import { readField } from '../../engine/fieldwatch';
 import SimpleFarmerDashboard from '../../components/farmer/SimpleFarmerDashboard';
 import RiskLights from '../../components/farmer/RiskLights';
 import ActionCards from '../../components/farmer/ActionCards';
+import TriangleLoopCard from '../../components/triangle/TriangleLoopCard';
 
 export default function Dashboard() {
   const { s, dispatch, T, L, farmer, union, decision: d, chosen, rotation: r, water, weather, stage, today, myAdvisories, unreadAdvisories, confirmedPlan, landConfirmed, clim, myParcels } = useStore();
@@ -48,12 +49,13 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <section data-tour="dash-hero" className="relative isolate overflow-hidden rounded-[28px] bg-gradient-to-br from-primary-950 via-primary-900 to-sky-950 text-white shadow-xl ring-1 ring-white/15">
-        <div className="absolute inset-0 -z-10"><Photo name="seedlings" fill sizes="(min-width: 1200px) 1200px, 100vw" priority /><div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(13,38,20,.94)_0%,rgba(13,38,20,.82)_50%,rgba(13,38,20,.35)_100%)]" /><div className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-primary-500/15 blur-3xl" /></div>
+      <section data-tour="dash-hero" className="beam-border relative isolate overflow-hidden rounded-[28px] bg-gradient-to-br from-void-900 via-void-800 to-sky-950 text-white shadow-xl ring-1 ring-white/15">
+        <div className="bg-grid-fade pointer-events-none absolute inset-0 -z-10 opacity-45" aria-hidden="true" />
+        <div className="absolute inset-0 -z-10"><Photo name="seedlings" fill sizes="(min-width: 1200px) 1200px, 100vw" priority /><div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(14,26,22,.94)_0%,rgba(14,26,22,.82)_50%,rgba(14,26,22,.38)_100%)]" /><div className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-mint-400/15 blur-3xl" /><div className="absolute -left-16 -bottom-16 h-64 w-64 rounded-full bg-coral-400/12 blur-3xl" /></div>
         <div className="grid gap-6 p-5 sm:p-8 lg:grid-cols-[1.2fr_.8fr] lg:items-end">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[13px] font-semibold text-white/90 backdrop-blur-md ring-1 ring-white/20">{T(`আসসালামু আলাইকুম, ${farmer.name.bn}`, `Assalamu alaikum, ${farmer.name.en}`)}</p>
-            <h1 className="mt-3 text-[30px] font-bold leading-tight sm:text-[42px]">{L(st)}<span className="grad-shine block">{T(`${chosen.crop.name.bn}, ${chosen.crop.action.bn} ${fmtBangla(chosen.t0, 'bn')}`, `${chosen.crop.name.en}, ${chosen.crop.action.en.toLowerCase()} ${fmtDate(chosen.t0, 'en')}`)}</span></h1>
+            <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 font-mono text-[12px] font-semibold text-mint-300 backdrop-blur-md">{T(`আসসালামু আলাইকুম, ${farmer.name.bn}`, `Assalamu alaikum, ${farmer.name.en}`)}</p>
+            <h1 className="ag-chrome mt-3 text-[30px] font-bold leading-tight sm:text-[42px]">{L(st)}<span className="em-accent ag-em-grad-dark block">{T(`${chosen.crop.name.bn}, ${chosen.crop.action.bn} ${fmtBangla(chosen.t0, 'bn')}`, `${chosen.crop.name.en}, ${chosen.crop.action.en.toLowerCase()} ${fmtDate(chosen.t0, 'en')}`)}</span></h1>
             <p className="mt-3.5 max-w-xl text-[15.5px] leading-7 text-white/85">{T(`${farmer.villageBn}, ${union.meta.full.bn}। আপনার জমির জায়গা, মাটি, সেচের উৎস, ২৫ মৌসুমের আবহাওয়া আর পাশের কৃষকদের পরিকল্পনা মিলিয়ে এই পরামর্শ।`, `${farmer.village}, ${union.meta.full.en}. Based on your field, soil, water source, 25 seasons of weather and your neighbours’ plans.`)}</p>
             <div className="mt-4 flex flex-wrap items-center gap-2.5">
               <Tags list={[climateTag(), 'RULE']} />
@@ -123,6 +125,7 @@ export default function Dashboard() {
 
       <RiskLights />
       <ActionCards />
+      <TriangleLoopCard role="farmer" />
 
       <QuickPath />
 

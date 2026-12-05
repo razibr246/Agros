@@ -42,6 +42,7 @@ import { PASSAGES, citeLabel } from '../../src/data/knowledge/passages.js';
 import { UPAZILA_FACTS } from '../../src/data/upazila_facts.js';
 import { UPAZILAS } from '../../src/data/upazilas.js';
 import { UNIONS, buildDemo } from '../../src/data/demo.js';
+import { BN_STOPWORDS } from '../../src/engine/chakraLLM.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (p) => JSON.parse(readFileSync(path.join(ROOT, p), 'utf8'));
@@ -546,9 +547,9 @@ console.log(`📦 Compiled ${ragChunks.length} semantic RAG chunks. Building BM2
 const tokenize = (text) => {
   return String(text ?? '')
     .toLowerCase()
-    .replace(/[^\p{L}\p{N}\s_]/gu, ' ')
+    .replace(/[^\p{L}\p{M}\p{N}\s_]/gu, ' ')
     .split(/\s+/)
-    .filter((w) => w.length >= 2);
+    .filter((w) => w.length >= 2 && !BN_STOPWORDS.has(w));   // same rule as src/engine/chakraLLM.js tokenize
 };
 
 const invertedIndex = {}; // token -> [{ id, tf }]

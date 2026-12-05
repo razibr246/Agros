@@ -125,6 +125,8 @@ const AUTO = 'main .surface-card, main section, main [data-reveal-children] > *,
 const PREFETCHED = new Set();
 const PREFETCHING = new Set();
 const PREFETCH_MAP = {
+  '/games': () => import('../pages/public/Games'),
+  '/play': () => import('../pages/public/Play'),
   '/farm': () => import('../pages/public/FarmGame'),
   '/kids': () => import('../pages/public/KidsDream'),
   '/testkit': () => import('../pages/public/TestKit'),
@@ -132,6 +134,7 @@ const PREFETCH_MAP = {
   '/farmer': () => Promise.all([import('../layouts/FarmerLayout'), import('../pages/farmer/Dashboard')]),
   '/farmer/farm': () => import('../pages/farmer/MyFarm'),
   '/farmer/plan': () => import('../pages/farmer/Plan'),
+  '/farmer/future': () => import('../pages/farmer/FieldFuture'),
   '/farmer/today': () => import('../pages/farmer/Today'),
   '/farmer/doctor': () => import('../pages/farmer/CropDoctor'),
   '/farmer/help': () => import('../pages/farmer/Help'),
@@ -268,11 +271,27 @@ export function MotionManager() {
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize, { passive: true });
     document.addEventListener('mouseleave', onPointerLeave, { passive: true });
+
+    // Subtle click ripple ring on interactive controls (razib-miah .click-ring feel)
+    const onPointerDown = (e) => {
+      if (e.button !== 0 || e.pointerType === 'touch') return;
+      if (!e.target?.closest?.('a, button, [role="button"]')) return;
+      if (e.target?.closest?.('.leaflet-container, canvas')) return;
+      const ring = document.createElement('span');
+      ring.className = 'ag-click-ring';
+      ring.style.left = `${e.clientX}px`;
+      ring.style.top = `${e.clientY}px`;
+      document.body.appendChild(ring);
+      setTimeout(() => ring.remove(), 580);
+    };
+    window.addEventListener('pointerdown', onPointerDown, { passive: true });
+
     return () => {
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
       document.removeEventListener('mouseleave', onPointerLeave);
+      window.removeEventListener('pointerdown', onPointerDown);
       if (raf) cancelAnimationFrame(raf);
     };
   }, []);

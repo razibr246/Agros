@@ -4,18 +4,22 @@ import { clockText } from '../../engine/forecast';
 // BRRI's alternate wetting and drying); with the field's latest Sentinel-2 picture and the week's forecast.
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CloudRain, Droplets, SunMedium, Thermometer, Sprout, AlertTriangle, ScanLine, Satellite, Loader2, CalendarDays, Wind, CheckCircle2, RefreshCw, Sparkles } from 'lucide-react';
+import { CloudRain, Droplets, SunMedium, Thermometer, Sprout, AlertTriangle, ScanLine, Satellite, Loader2, CalendarDays, Wind, CheckCircle2, RefreshCw, Sparkles, Ruler, Trash2 } from 'lucide-react';
 import { useStore } from '../../store';
-import { PageHeader, Card, Button, WhyButton, Note, Tags, Segmented, WATER_STYLE, CountUp } from '../../components/ui';
+import { PageHeader, Card, Button, WhyButton, Note, Tags, Segmented, WATER_STYLE, CountUp, Input } from '../../components/ui';
 import { Picture, PhotoPicture } from '../../components/fields/FieldSatellite';
 import { useFieldWatch } from '../../components/fields/useFieldWatch';
 import { readField } from '../../engine/fieldwatch';
 import { WATER_COLORS, fetchLiveWeather } from '../../engine/water';
-import { FIELD_EFF, ROOTS } from '../../engine/fieldwater';
+import { FIELD_EFF, ROOTS, estimateVirtualSoilWaterState, AWD_PIPE_THRESHOLD_CM } from '../../engine/fieldwater';
+import { awdAllowed } from '../../engine/hazards';
 import { fertilizerPlan } from '../../engine/soil';
 import SprayCheck from '../../components/fields/SprayCheck';
 import ClimateSmartPlan from '../../components/fields/ClimateSmartPlan';
+import PhenologyFertilizerCard from '../../components/fields/PhenologyFertilizerCard';
 import AquiferDepthMeter from '../../components/charts/AquiferDepthMeter';
+import { splitFertilizerSchedule } from '../../engine/phenology';
+import { cropName } from '../../engine/crops';
 import SpokenTodayBrief from '../../components/voice/SpokenTodayBrief';
 import { num, fmtDate, fmtBangla, bnDigits, iso, parseISO, daysBetween } from '../../engine/dates';
 
@@ -140,7 +144,7 @@ function FieldNow({ parcel, crop, dToday }) {
 }
 
 export default function Today() {
-  const { s, dispatch, T, L, toast, chosen, farmer, today, weather, liveWeather, water, soil, srdiUnion, activeParcel } = useStore();
+  const { s, dispatch, T, L, toast, chosen, farmer, today, weather, liveWeather, water, soil, srdiUnion, activeParcel, thermal, myPaniPipeLogs } = useStore();
   const lang = s.lang;
   const crop = chosen.crop;
   const fw = water.fw;
@@ -149,8 +153,44 @@ export default function Today() {
   const wx = liveWeather ? s.live : null;
   const alerts = forecastAlerts(wx, crop, dToday);
   const fieldName = activeParcel ? L(activeParcel.name) : T('আপনার জমি', 'your field');
-  const fp = dToday < 0 ? fertilizerPlan(srdiUnion, crop.id, { land: soil.tested?.land, areaDec: farmer.area_dec, landform: soil.landform }) : null;
+  const fpAll = useMemo(() => fertilizerPlan(srdiUnion, crop.id, { land: soil.tested?.land, areaDec: farmer.area_dec, landform: soil.landform }), [srdiUnion, crop.id, soil.tested?.land, farmer.area_dec, soil.landform]);
+  const fp = dToday < 0 ? fpAll : null;
+  const splitSchedule = useMemo(() => splitFertilizerSchedule({ fertPlan: fpAll, cropId: crop.id, thermal, wx }), [fpAll, crop.id, thermal, wx]);
   const irrigatedOn = s.irrigated[farmer.id];
+  const [pipeInputCm, setPipeInputCm] = useState('12');
+  const fwActive = useFieldWatch(activeParcel);
+  const satActive = useMemo(() => (fwActive.watch ? readField(fwActive.watch, { today }) : null), [fwActive.watch, today]);
+  const awdGuard = useMemo(() => awdAllowed({ soil, field: activeParcel }), [soil, activeParcel]);
+  const virtualState = useMemo(() => estimateVirtualSoilWaterState({
+    crop,
+    plantT: chosen.t0,
+    soil,
+    wx,
+    today,
+    reset: irrigatedOn ?? null,
+    fieldCheck: s.fieldCheck,
+    keepFlooded: awdGuard.ok ? null : awdGuard.reason,
+    sentinel: satActive?.last ?? null,
+    paniPipeLogs: myPaniPipeLogs,
+    area_dec: farmer.area_dec,
+  }), [crop, chosen.t0, soil, wx, today, irrigatedOn, s.fieldCheck, awdGuard, satActive?.last, myPaniPipeLogs, farmer.area_dec]);
+
+  const logPaniPipe = (e) => {
+    e?.preventDefault?.();
+    const cm = Number(pipeInputCm);
+    if (!Number.isFinite(cm) || cm < -15 || cm > 35) return;
+    dispatch({
+      type: 'addPaniPipeLog',
+      entry: {
+        depthBelowCm: cm,
+        parcelId: activeParcel?.id ?? null,
+        lat: farmer.lat,
+        lon: farmer.lon,
+        d: iso(today),
+      },
+    });
+    toast(`পাইপের মাপ (${bnDigits(cm)} সেমি) সংরক্ষণ করা হয়েছে`, `Pani-pipe reading (${cm} cm) logged`);
+  };
 
   // A red signal tells the farmer's officer automatically (once per farmer).
   useEffect(() => {
@@ -234,8 +274,8 @@ export default function Today() {
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[.95fr_1.05fr]">
-        <section data-tour="today-advice" className={`spotlight-card lift relative overflow-hidden rounded-[22px] bg-gradient-to-br ${dToday < 0 ? 'from-primary-700 to-primary-900' : ws.grad} p-6 text-white shadow-[var(--shadow-card)] sm:p-8 lg:sticky lg:top-32 lg:self-start`} aria-live="polite">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,.95fr)_minmax(0,1.05fr)]">
+        <section data-tour="today-advice" className={`spotlight-card lift relative min-w-0 overflow-hidden rounded-[22px] bg-gradient-to-br ${dToday < 0 ? 'from-primary-700 to-primary-900' : ws.grad} p-6 text-white shadow-[var(--shadow-card)] sm:p-8 lg:sticky lg:top-32 lg:self-start`} aria-live="polite">
           <div className="flex items-center justify-between">
             <div className="grid h-14 w-14 place-items-center rounded-2xl bg-white/20">{dToday < 0 ? <Sprout size={28} /> : <Droplets size={28} />}</div>
             {dToday >= 0 && <span className="chip bg-white/20 !text-[13px] text-white">{L(ws)}</span>}
@@ -287,9 +327,92 @@ export default function Today() {
             </div>
           )}
           {water.color === 'RED' && <div className="mt-3 rounded-xl bg-white/20 p-3 text-[14.5px] font-semibold">{T('আপনার ইউনিয়নের কৃষি কর্মকর্তাকে নিজে থেকেই জানানো হয়েছে।', 'Your union’s agriculture officer has been told automatically.')}</div>}
+
+          {/* Boro AWD 15cm Pani-Pipe Input & Virtual Soil-Water State Estimator */}
+          <div className="mt-5 rounded-2xl bg-white/15 p-3.5 text-white">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="flex items-center gap-1.5 text-[14px] font-bold">
+                <Ruler size={15} />
+                {T('পানি-পাইপ মাপ (AWD ১৫ সেমি) ও ভার্চুয়াল আর্দ্রতা', 'Pani-Pipe Input (AWD 15 cm) & Virtual Soil-Water State')}
+              </span>
+              <span className="rounded-full bg-white/20 px-2 py-0.5 text-[11px] font-semibold">
+                {virtualState?.triggerIrrigate ? T('সেচ দিন', 'Irrigate') : T('নিরাপদ', 'Safe')}
+              </span>
+            </div>
+            <form onSubmit={logPaniPipe} className="mt-2.5 flex flex-wrap items-center gap-2">
+              <label className="sr-only" htmlFor="pani-pipe-cm">{T('মাটির নিচে পানির গভীরতা (সেমি)', 'Water depth below soil surface (cm)')}</label>
+              <Input
+                id="pani-pipe-cm"
+                type="number"
+                step="0.5"
+                min="-15"
+                max="35"
+                value={pipeInputCm}
+                onChange={(e) => setPipeInputCm(e.target.value)}
+                className="min-h-[48px] w-28 !bg-white !text-ink"
+              />
+              <span className="text-[12.5px] text-white/85">{T('সেমি নিচে', 'cm below')}</span>
+              <button
+                type="submit"
+                className="min-h-[48px] rounded-xl bg-white px-3.5 py-2 text-[13.5px] font-bold text-ink shadow-xs hover:bg-white/90 cursor-pointer"
+              >
+                {T('মাপ লিখুন', 'Log cm')}
+              </button>
+            </form>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {[-3, 8, AWD_PIPE_THRESHOLD_CM].map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => setPipeInputCm(String(preset))}
+                  className="min-h-[48px] rounded-xl bg-white/15 px-2.5 py-1 text-[12px] font-semibold hover:bg-white/25 cursor-pointer"
+                >
+                  {preset < 0
+                    ? T(`+${num(Math.abs(preset), 'bn')} সেমি ভাসমান`, `+${Math.abs(preset)} cm ponded`)
+                    : preset === AWD_PIPE_THRESHOLD_CM
+                      ? T(`${num(preset, 'bn')} সেমি (AWD সীমা)`, `${preset} cm (AWD trigger)`)
+                      : T(`${num(preset, 'bn')} সেমি নিচে`, `${preset} cm down`)}
+                </button>
+              ))}
+            </div>
+            {virtualState && (
+              <div className="mt-2.5 rounded-xl bg-black/20 p-2.5 text-[12.5px] leading-5">
+                <div className="flex flex-wrap items-center justify-between gap-2 font-semibold">
+                  <span>
+                    {virtualState.mode === 'boro_awd'
+                      ? T(`ভার্চুয়াল পাইপ: ${num(virtualState.virtualPipeDepthCm, 'bn', { dp: 1 })} সেমি (ভাসমান ${num(virtualState.standingWaterCm, 'bn', { dp: 1 })} সেমি)`, `Virtual pipe: ${virtualState.virtualPipeDepthCm} cm (standing ${virtualState.standingWaterCm} cm)`)
+                      : T(`ভার্চুয়াল আর্দ্রতা: ${num(virtualState.moisturePct, 'bn')}% (ঘাটতি ${num(virtualState.depletionMm, 'bn', { dp: 0 })} মিমি)`, `Virtual moisture: ${virtualState.moisturePct}% (depletion ${virtualState.depletionMm} mm)`)}
+                  </span>
+                  <span className="text-white/80">
+                    {T(`নিশ্চয়তা ${num(Math.round(virtualState.confidence * 100), 'bn')}%`, `Conf ${Math.round(virtualState.confidence * 100)}%`)}
+                  </span>
+                </div>
+                <div className="mt-0.5 text-[11.5px] text-white/75">
+                  {T('সমন্বিত উৎস:', 'Fused sources:')} {virtualState.sourcesFused.join(', ') || 'FAO-56'}
+                </div>
+              </div>
+            )}
+            {myPaniPipeLogs.length > 0 && (
+              <ul className="mt-2 space-y-1 text-[12px] text-white/90">
+                {myPaniPipeLogs.slice(0, 3).map((l) => (
+                  <li key={l.id} className="flex items-center justify-between rounded-lg bg-white/10 px-2.5 py-1">
+                    <span>{l.d} · {num(l.depthBelowCm, lang, { dp: 1 })} {T('সেমি নিচে', 'cm down')}</span>
+                    <button
+                      type="button"
+                      onClick={() => dispatch({ type: 'removePaniPipeLog', id: l.id })}
+                      aria-label={T('মুছুন', 'Remove log')}
+                      className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg hover:bg-white/20 cursor-pointer"
+                    >
+                      <Trash2 size={13} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </section>
 
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           <Card className="spotlight-card lift cv-auto p-5 sm:p-6" data-tour="today-weather">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-[20px] font-bold">{T('আপনার জমির আবহাওয়া', 'Weather at your field')}</h2>
@@ -336,7 +459,9 @@ export default function Today() {
             <Note tone="gold">{T('আপনার জমি এখনো উপজেলা কৃষি অফিসে নিবন্ধিত নয়, তাই উপগ্রহের ছবি দেখানো যাচ্ছে না। "আমার জমি" পাতায় জমিটা মানচিত্রে চিহ্নিত করুন।', 'Your field is not registered with the upazila office yet, so there is no satellite picture. Mark it on the map in "My farm".')}</Note>
           )}
 
-          <ClimateSmartPlan fw={fw} crop={crop} plantT={chosen.t0} wx={wx} today={today} />
+          <ClimateSmartPlan fw={fw} crop={crop} plantT={chosen.t0} wx={wx} today={today} virtualState={virtualState} soil={soil} activeParcel={activeParcel} />
+
+          <PhenologyFertilizerCard thermal={thermal} schedule={splitSchedule} cropNameText={cropName(crop.id, lang)} cropId={crop.id} areaDec={farmer.area_dec} />
 
           <Card className="spotlight-card lift cv-auto p-5 sm:p-6" data-tour="today-alerts">
             <h2 className="text-[20px] font-bold">{T('সতর্কতা', 'Alerts')}</h2>

@@ -23,7 +23,8 @@ import { CH4 } from './soilfuture.js';
 export const LIGHT_IDS = ['heat', 'cold', 'rain', 'flood', 'water', 'salinity', 'late'];
 export const HAZARD_NAMES = {
   heat: { bn: 'গরম', en: 'Heat' }, cold: { bn: 'শৈত্য', en: 'Cold' }, rain: { bn: 'ভারী বৃষ্টি', en: 'Heavy rain' },
-  flood: { bn: 'নদীর বন্যা', en: 'River flood' }, water: { bn: 'পানির টান', en: 'Water shortage' },
+  flood: { bn: 'নদীর বন্যা', en: 'River flood' }, haor_flash_flood: { bn: 'হাওর আগাম বন্যা', en: 'Haor flash flood' },
+  water: { bn: 'পানির টান', en: 'Water shortage' },
   salinity: { bn: 'লবণাক্ততা', en: 'Salinity' }, late: { bn: 'দেরিতে লাগানো', en: 'Late planting' },
 };
 
@@ -58,6 +59,10 @@ function calcOf(h) {
     case 'cold': return [{ label: { bn: 'সবচেয়ে কম', en: 'Lowest' }, value: { bn: `${bnDigits(t.minTmin)}° (${bnDigits(t.days)} দিন ≤ ${bnDigits(t.thr)}°)`, en: `${t.minTmin} °C (${t.days} day${t.days === 1 ? '' : 's'} ≤ ${t.thr} °C)` } }];
     case 'rain': return [{ label: { bn: 'সবচেয়ে বেশি বৃষ্টি', en: 'Most rain' }, value: { bn: `${bnDigits(n0(t.maxRain))} মিমি (${bnDigits(t.days)} দিন ≥ ${bnDigits(t.thr)} মিমি)`, en: `${n0(t.maxRain)} mm (${t.days} day${t.days === 1 ? '' : 's'} ≥ ${t.thr} mm)` } }];
     case 'flood': return [{ label: { bn: 'নদীর প্রবাহ', en: 'River flow' }, value: { bn: `${bnDigits(n0(t.peakQ))} ঘমি/সে (১০ দিনে ১ দিনের মাত্রা ${bnDigits(n0(t.p90))})`, en: `${n0(t.peakQ)} m³/s (1-in-10-days level ${n0(t.p90)})` } }];
+    case 'haor_flash_flood': return [
+      ...(t.barakRainMm36h != null ? [{ label: { bn: 'বরাক ৩৬ঘণ্টা বৃষ্টি', en: 'Barak 36h rain' }, value: { bn: `${bnDigits(n0(t.barakRainMm36h))} মিমি`, en: `${n0(t.barakRainMm36h)} mm` } }] : []),
+      ...(t.sarSaturation != null ? [{ label: { bn: 'রাডার আর্দ্রতা', en: 'SAR saturation' }, value: both(`${n0(t.sarSaturation * 100)}%`) }] : []),
+    ];
     case 'water': return [{ label: { bn: 'মাটির পানির ঘাটতি', en: 'Soil water used' }, value: { bn: `${bnDigits(t.deficitMm)} মিমি (সহজলভ্য ${bnDigits(t.rawMm)} মিমি)`, en: `${t.deficitMm} mm (easily available ${t.rawMm} mm)` } }];
     case 'salinity': return [{ label: { bn: 'মাটির ইসি', en: 'Soil EC' }, value: { bn: `${bnDigits(t.ec)} ডিএস/মি (লবণাক্ত ≥ ${bnDigits(t.thr)})`, en: `${t.ec} dS/m (saline ≥ ${t.thr})` } }];
     case 'late': return [{ label: { bn: 'দেরি', en: 'Late by' }, value: { bn: `${bnDigits(t.lateBy)} দিন (সীমা ${bnDigits(t.thr)})`, en: `${t.lateBy} days (limit ${t.thr})` } }];

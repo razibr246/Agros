@@ -81,3 +81,119 @@ export function historyAsForecast({ start, values }, from, days) {
   const i0 = daysBetween(t0, f);
   return { days: Array.from({ length: days }, (_, k) => ({ d: iso(addDays(f, k)), q: values[i0 + k] ?? null, qMax: null })) };
 }
+
+export const HAOR_EARLY_HARVEST_MATURITY_PCT = 80;
+export const BARAK_36H_RAIN_MEDIUM_MM = 60;
+export const BARAK_36H_RAIN_HIGH_MM = 120;
+
+/**
+ * Haor flash-flood alert with cloud-proof Sentinel-1 SAR saturation + Barak basin ~36h rainfall fallback
+ * when BWDB FFWC gauge telemetry is offline (`ffwcOnline === false` or gauge missing).
+ * Emits an early-harvest alert whenever flash-flood risk is active and `maturityPct >= 80`.
+ */
+export function haorFlashFloodAlert({
+  sarSaturation = 0,
+  sarBaselineSaturation = null,
+  sarAnomaly = null,
+  barakRainMm36h = 0,
+  ffwcGauge = null,
+  ffwcOnline = true,
+  maturityPct = null,
+} = {}) {
+  const satRaw = sarSaturation != null && Number.isFinite(sarSaturation) ? sarSaturation : 0;
+  const sat = satRaw > 1 ? Math.min(1, satRaw / 100) : Math.max(0, satRaw);
+  const baseRaw = sarBaselineSaturation != null && Number.isFinite(sarBaselineSaturation) ? sarBaselineSaturation : null;
+  const baseSat = baseRaw == null ? null : (baseRaw > 1 ? Math.min(1, baseRaw / 100) : Math.max(0, baseRaw));
+  const anomRaw = sarAnomaly != null && Number.isFinite(sarAnomaly) ? sarAnomaly : null;
+  const deseasonalizedAnomaly = anomRaw != null
+    ? (anomRaw > 1 ? Math.min(1, anomRaw / 100) : Math.max(0, anomRaw))
+    : baseSat != null
+      ? Math.max(0, Math.round((sat - baseSat) * 1000) / 1000)
+      : null;
+  const satForTrigger = deseasonalizedAnomaly != null ? deseasonalizedAnomaly : sat;
+
+  const rain = barakRainMm36h != null && Number.isFinite(barakRainMm36h) ? Math.max(0, barakRainMm36h) : 0;
+  const matureVal = maturityPct != null && Number.isFinite(maturityPct) ? maturityPct : null;
+
+  let useFfwc = ffwcOnline === true && ffwcGauge != null;
+  if (useFfwc) {
+    if (typeof ffwcGauge === 'object') {
+      const levelM = ffwcGauge.levelM ?? ffwcGauge.level ?? null;
+      const dangerM = ffwcGauge.dangerM ?? ffwcGauge.danger ?? null;
+      const hasLevels = levelM != null && dangerM != null && Number.isFinite(levelM) && Number.isFinite(dangerM);
+      const hasFlags = typeof ffwcGauge.aboveDanger === 'boolean' || typeof ffwcGauge.alert === 'boolean';
+      const offlineFlag = ffwcGauge.status === 'offline' || ffwcGauge.online === false;
+      if (offlineFlag || (!hasLevels && !hasFlags)) useFfwc = false;
+    } else if (typeof ffwcGauge !== 'number' || !Number.isFinite(ffwcGauge)) {
+      useFfwc = false;
+    }
+  }
+
+  let severity = 'none';
+
+  if (useFfwc) {
+    if (typeof ffwcGauge === 'object') {
+      const levelM = ffwcGauge.levelM ?? ffwcGauge.level ?? null;
+      const dangerM = ffwcGauge.dangerM ?? ffwcGauge.danger ?? null;
+      if (levelM != null && dangerM != null && Number.isFinite(levelM) && Number.isFinite(dangerM)) {
+        const diff = levelM - dangerM;
+        severity = diff >= 0 ? 'high' : diff >= -0.5 ? 'medium' : 'none';
+      } else if (ffwcGauge.aboveDanger === true || ffwcGauge.alert === true) {
+        severity = 'high';
+      }
+    } else if (typeof ffwcGauge === 'number' && Number.isFinite(ffwcGauge)) {
+      severity = ffwcGauge >= 1 ? 'high' : ffwcGauge >= 0.85 ? 'medium' : 'none';
+    }
+  } else {
+    // Cloud-proof deseasonalized S1 SAR saturation + Barak/Silchar ~36h upstream rain fallback (72-hr flash-flood window)
+    if ((rain >= BARAK_36H_RAIN_HIGH_MM && satForTrigger >= 0.35) || rain >= 180 || satForTrigger >= 0.75 || (rain >= 80 && satForTrigger >= 0.6)) {
+      severity = 'high';
+    } else if (rain >= BARAK_36H_RAIN_MEDIUM_MM || satForTrigger >= 0.4) {
+      severity = 'medium';
+    }
+  }
+
+  const alert = severity !== 'none';
+  const fallbackUsed = !useFfwc;
+  const earlyHarvestAlert = alert && matureVal != null && matureVal >= HAOR_EARLY_HARVEST_MATURITY_PCT;
+
+  const advice = [];
+  if (earlyHarvestAlert) {
+    advice.push({
+      bn: `ধান ${Math.round(matureVal)}% পেকেছে (≥৮০%) এবং ৭২ ঘণ্টার আগাম ঢলের ঝুঁকি আছে—এখনই ধান কেটে উঁচু জায়গায় তুলুন।`,
+      en: `Crop is ${Math.round(matureVal)}% mature (>= 80%) under active 72-hr flash-flood risk—harvest immediately and move grain to high ground.`,
+    });
+  } else if (alert) {
+    advice.push({
+      bn: 'হাওরে ৭২ ঘণ্টার আগাম ঢলের ঝুঁকি দেখা যাচ্ছে (বরাক/শিলচর ঢল ~৩৬ ঘণ্টায় নামে)। আইল মজবুত রাখুন এবং ৮০% পাকলেই কাটার প্রস্তুতি নিন।',
+      en: '72-hr haor flash-flood risk is elevated (Barak/Silchar upstream flow ~36h travel time). Reinforce bunds and prepare to harvest at 80% maturity.',
+    });
+  }
+  if (fallbackUsed && alert) {
+    advice.push({
+      bn: 'FFWC গেজ অকার্যকর/অফলাইন থাকায় মৌসুমি স্বাভাবিকের তুলনায় Sentinel-1 রাডার আর্দ্রতা ও বরাক অববাহিকার ৩৬ ঘণ্টার বৃষ্টি থেকে সতর্কতা দেওয়া হয়েছে।',
+      en: 'FFWC gauge unavailable/offline; alert derived from deseasonalized Sentinel-1 SAR saturation and 36h Barak/Silchar upstream rainfall fallback.',
+    });
+  }
+
+  return {
+    alert,
+    severity,
+    mode: fallbackUsed ? 'S1_SAR_BARAK_36H' : 'FFWC_GAUGE',
+    fallbackUsed,
+    ffwcOnline: Boolean(ffwcOnline) && (!ffwcGauge || (ffwcGauge.status !== 'offline' && ffwcGauge.online !== false)),
+    earlyHarvestAlert,
+    maturityPct: matureVal,
+    leadHours: 72,
+    barakTravelHours: 36,
+    deseasonalizedAnomaly,
+    metrics: { sarSaturation: sat, sarBaselineSaturation: baseSat, deseasonalizedAnomaly, barakRainMm36h: rain, ffwcGauge },
+    headline: earlyHarvestAlert
+      ? { bn: 'জরুরি: ৮০%+ পাকা হাওর ধান এখনই কাটুন (৭২ ঘণ্টা আগাম ঢল সতর্কতা)', en: 'Urgent: Harvest >= 80% mature haor Boro now (72-hr flash-flood alert)' }
+      : alert
+        ? { bn: '৭২ ঘণ্টার হাওর আগাম বন্যার সতর্কতা', en: '72-hr haor flash-flood watch' }
+        : { bn: 'হাওরে ৭২ ঘণ্টায় আগাম ঢলের তাৎক্ষণিক ঝুঁকি নেই', en: 'No immediate 72-hr haor flash-flood alert' },
+    advice,
+    tags: fallbackUsed ? ['SAT', 'MODEL', 'RULE'] : ['STATION', 'RULE'],
+  };
+}

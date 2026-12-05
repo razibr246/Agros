@@ -1,0 +1,745 @@
+{
+ "status": "MODEL",
+ "generated": "2026-12-04T23:52:46+00:00",
+ "ran_on": "kaggle T4",
+ "model": "ConvNeXt-Tiny (ImageNet) fine-tuned end to end; ensemble = mean of its probabilities and the frozen DINOv2-base logistic model",
+ "settings": {
+  "epochs": 12,
+  "batch": 24,
+  "lr": 0.0003,
+  "size": 224,
+  "target": 0.95
+ },
+ "splits": "same near-duplicate groups and 5 folds as run_crops.py; epoch and cut-offs chosen on a held-back tenth of each training fold",
+ "crops": {
+  "papaya": {
+   "bn": "পেঁপে",
+   "en": "Papaya",
+   "dataset": "Project-AgML/papaya_leaf_disease_classification_bangladesh",
+   "license": "CC BY 4.0",
+   "photos": 1400,
+   "classes": [
+    "Healthy Leaf",
+    "Leaf Curl",
+    "Mealybug",
+    "Mite Disease",
+    "Mosaic",
+    "Ring Spot"
+   ],
+   "bestEpochs": [
+    12,
+    12,
+    12,
+    2,
+    12
+   ],
+   "finetuned": {
+    "n": 1400,
+    "correct": 965,
+    "accuracy": 0.689,
+    "ci": [
+     0.665,
+     0.713
+    ],
+    "balancedAccuracy": 0.697,
+    "whenSure": {
+     "answered": 796,
+     "correct": 766,
+     "share": 0.569,
+     "accuracy": 0.962,
+     "ci": [
+      0.947,
+      0.973
+     ],
+     "cutoffs": [
+      0.3
+     ],
+     "noCutoffFolds": 604
+    },
+    "perClass": {
+     "Healthy Leaf": {
+      "n": 182,
+      "recall": 1.0
+     },
+     "Leaf Curl": {
+      "n": 284,
+      "recall": 0.764
+     },
+     "Mealybug": {
+      "n": 233,
+      "recall": 0.502
+     },
+     "Mite Disease": {
+      "n": 243,
+      "recall": 0.885
+     },
+     "Mosaic": {
+      "n": 214,
+      "recall": 0.607
+     },
+     "Ring Spot": {
+      "n": 244,
+      "recall": 0.426
+     }
+    }
+   },
+   "ensemble": {
+    "n": 1400,
+    "correct": 1272,
+    "accuracy": 0.909,
+    "ci": [
+     0.892,
+     0.923
+    ],
+    "balancedAccuracy": 0.897,
+    "whenSure": {
+     "answered": 1157,
+     "correct": 1111,
+     "share": 0.826,
+     "accuracy": 0.96,
+     "ci": [
+      0.947,
+      0.97
+     ],
+     "cutoffs": [
+      0.3,
+      0.525
+     ],
+     "noCutoffFolds": 0
+    },
+    "perClass": {
+     "Healthy Leaf": {
+      "n": 182,
+      "recall": 0.659
+     },
+     "Leaf Curl": {
+      "n": 284,
+      "recall": 0.94
+     },
+     "Mealybug": {
+      "n": 233,
+      "recall": 0.88
+     },
+     "Mite Disease": {
+      "n": 243,
+      "recall": 1.0
+     },
+     "Mosaic": {
+      "n": 214,
+      "recall": 0.911
+     },
+     "Ring Spot": {
+      "n": 244,
+      "recall": 0.992
+     }
+    }
+   },
+   "ranOn": "colab T4",
+   "generated": "2026-12-05T03:21:01+00:00"
+  },
+  "guava": {
+   "bn": "পেয়ারা",
+   "en": "Guava",
+   "dataset": "Project-AgML/guava_disease_classification",
+   "license": "CC BY 4.0",
+   "photos": 3049,
+   "classes": [
+    "Anthracnose",
+    "Canker",
+    "Dot",
+    "Healthy",
+    "Rust",
+    "Scab",
+    "Styler end root"
+   ],
+   "bestEpochs": [
+    7,
+    12,
+    8,
+    8,
+    9
+   ],
+   "finetuned": {
+    "n": 3049,
+    "correct": 2616,
+    "accuracy": 0.858,
+    "ci": [
+     0.845,
+     0.87
+    ],
+    "balancedAccuracy": 0.819,
+    "whenSure": {
+     "answered": 603,
+     "correct": 572,
+     "share": 0.198,
+     "accuracy": 0.949,
+     "ci": [
+      0.928,
+      0.964
+     ],
+     "cutoffs": [
+      0.775,
+      0.78,
+      0.88,
+      0.885,
+      0.91
+     ],
+     "noCutoffFolds": 0
+    },
+    "perClass": {
+     "Anthracnose": {
+      "n": 500,
+      "recall": 0.744
+     },
+     "Canker": {
+      "n": 192,
+      "recall": 0.865
+     },
+     "Dot": {
+      "n": 219,
+      "recall": 0.717
+     },
+     "Healthy": {
+      "n": 1590,
+      "recall": 0.919
+     },
+     "Rust": {
+      "n": 167,
+      "recall": 0.928
+     },
+     "Scab": {
+      "n": 119,
+      "recall": 0.723
+     },
+     "Styler end root": {
+      "n": 262,
+      "recall": 0.836
+     }
+    }
+   },
+   "ensemble": {
+    "n": 3049,
+    "correct": 2645,
+    "accuracy": 0.867,
+    "ci": [
+     0.855,
+     0.879
+    ],
+    "balancedAccuracy": 0.823,
+    "whenSure": {
+     "answered": 1696,
+     "correct": 1614,
+     "share": 0.556,
+     "accuracy": 0.952,
+     "ci": [
+      0.94,
+      0.961
+     ],
+     "cutoffs": [
+      0.61,
+      0.675,
+      0.68,
+      0.71,
+      0.89
+     ],
+     "noCutoffFolds": 0
+    },
+    "perClass": {
+     "Anthracnose": {
+      "n": 500,
+      "recall": 0.758
+     },
+     "Canker": {
+      "n": 192,
+      "recall": 0.865
+     },
+     "Dot": {
+      "n": 219,
+      "recall": 0.708
+     },
+     "Healthy": {
+      "n": 1590,
+      "recall": 0.934
+     },
+     "Rust": {
+      "n": 167,
+      "recall": 0.91
+     },
+     "Scab": {
+      "n": 119,
+      "recall": 0.748
+     },
+     "Styler end root": {
+      "n": 262,
+      "recall": 0.836
+     }
+    }
+   },
+   "ranOn": "colab T4",
+   "generated": "2026-12-05T03:21:01+00:00"
+  },
+  "ashgourd": {
+   "bn": "চালকুমড়া",
+   "en": "Ash gourd",
+   "dataset": "Project-AgML/ash_gourd_disease_classification",
+   "license": "CC BY 4.0",
+   "photos": 2676,
+   "classes": [
+    "Aphid",
+    "Downy mildew",
+    "Healthy",
+    "Leaf curl",
+    "Leaf miner"
+   ],
+   "bestEpochs": [
+    5,
+    5,
+    5,
+    6,
+    9
+   ],
+   "finetuned": {
+    "n": 2676,
+    "accuracy": 0.68,
+    "ci": [
+     0.662,
+     0.698
+    ],
+    "balancedAccuracy": 0.613,
+    "whenSure": {
+     "answered": 1606,
+     "share": 0.6,
+     "accuracy": 0.757,
+     "ci": [
+      0.736,
+      0.778
+     ],
+     "cutoffs": [
+      0.3,
+      0.665,
+      0.7,
+      0.71
+     ],
+     "noCutoffFolds": 445
+    },
+    "perClass": {
+     "Aphid": {
+      "n": 140,
+      "recall": 0.557
+     },
+     "Downy mildew": {
+      "n": 1066,
+      "recall": 0.673
+     },
+     "Healthy": {
+      "n": 803,
+      "recall": 0.857
+     },
+     "Leaf curl": {
+      "n": 528,
+      "recall": 0.517
+     },
+     "Leaf miner": {
+      "n": 139,
+      "recall": 0.46
+     }
+    }
+   },
+   "ensemble": {
+    "n": 2676,
+    "accuracy": 0.771,
+    "ci": [
+     0.754,
+     0.786
+    ],
+    "balancedAccuracy": 0.647,
+    "whenSure": {
+     "answered": 1953,
+     "share": 0.73,
+     "accuracy": 0.794,
+     "ci": [
+      0.776,
+      0.812
+     ],
+     "cutoffs": [
+      0.3,
+      0.495,
+      0.55,
+      0.595
+     ],
+     "noCutoffFolds": 445
+    },
+    "perClass": {
+     "Aphid": {
+      "n": 140,
+      "recall": 0.514
+     },
+     "Downy mildew": {
+      "n": 1066,
+      "recall": 0.799
+     },
+     "Healthy": {
+      "n": 803,
+      "recall": 0.971
+     },
+     "Leaf curl": {
+      "n": 528,
+      "recall": 0.581
+     },
+     "Leaf miner": {
+      "n": 139,
+      "recall": 0.367
+     }
+    }
+   }
+  },
+  "malabar": {
+   "bn": "পুঁইশাক",
+   "en": "Malabar spinach",
+   "dataset": "Project-AgML/malabar_spinach_disease_classification",
+   "license": "CC BY 4.0",
+   "photos": 603,
+   "classes": [
+    "anthracnose_leaf_spot",
+    "healthy",
+    "straw_mite"
+   ],
+   "bestEpochs": [
+    12,
+    4,
+    12,
+    12,
+    6
+   ],
+   "finetuned": {
+    "n": 603,
+    "accuracy": 0.876,
+    "ci": [
+     0.847,
+     0.9
+    ],
+    "balancedAccuracy": 0.88,
+    "whenSure": {
+     "answered": 433,
+     "share": 0.718,
+     "accuracy": 0.921,
+     "ci": [
+      0.892,
+      0.943
+     ],
+     "cutoffs": [
+      0.5,
+      0.61,
+      0.685,
+      0.81
+     ],
+     "noCutoffFolds": 111
+    },
+    "perClass": {
+     "anthracnose_leaf_spot": {
+      "n": 214,
+      "recall": 0.888
+     },
+     "healthy": {
+      "n": 150,
+      "recall": 0.907
+     },
+     "straw_mite": {
+      "n": 239,
+      "recall": 0.845
+     }
+    }
+   },
+   "ensemble": {
+    "n": 603,
+    "accuracy": 0.874,
+    "ci": [
+     0.845,
+     0.898
+    ],
+    "balancedAccuracy": 0.877,
+    "whenSure": {
+     "answered": 398,
+     "share": 0.66,
+     "accuracy": 0.935,
+     "ci": [
+      0.906,
+      0.955
+     ],
+     "cutoffs": [
+      0.555,
+      0.7,
+      0.715,
+      0.8
+     ],
+     "noCutoffFolds": 111
+    },
+    "perClass": {
+     "anthracnose_leaf_spot": {
+      "n": 214,
+      "recall": 0.883
+     },
+     "healthy": {
+      "n": 150,
+      "recall": 0.893
+     },
+     "straw_mite": {
+      "n": 239,
+      "recall": 0.854
+     }
+    }
+   }
+  },
+  "potato": {
+   "bn": "আলু",
+   "en": "Potato",
+   "dataset": "Project-AgML/potato_leaf_disease_classification",
+   "license": "CC BY 4.0",
+   "photos": 3076,
+   "classes": [
+    "Bacteria",
+    "Fungi",
+    "Healthy",
+    "Nematode",
+    "Pest",
+    "Phytopthora",
+    "Virus"
+   ],
+   "bestEpochs": [
+    12,
+    6,
+    9,
+    11,
+    9
+   ],
+   "finetuned": {
+    "n": 3076,
+    "correct": 2776,
+    "accuracy": 0.902,
+    "ci": [
+     0.891,
+     0.912
+    ],
+    "balancedAccuracy": 0.912,
+    "whenSure": {
+     "answered": 2808,
+     "correct": 2618,
+     "share": 0.913,
+     "accuracy": 0.932,
+     "ci": [
+      0.922,
+      0.941
+     ],
+     "cutoffs": [
+      0.39,
+      0.465,
+      0.54,
+      0.625,
+      0.715
+     ],
+     "noCutoffFolds": 0
+    },
+    "perClass": {
+     "Bacteria": {
+      "n": 569,
+      "recall": 0.974
+     },
+     "Fungi": {
+      "n": 748,
+      "recall": 0.885
+     },
+     "Healthy": {
+      "n": 201,
+      "recall": 0.925
+     },
+     "Nematode": {
+      "n": 68,
+      "recall": 0.956
+     },
+     "Pest": {
+      "n": 611,
+      "recall": 0.84
+     },
+     "Phytopthora": {
+      "n": 347,
+      "recall": 0.888
+     },
+     "Virus": {
+      "n": 532,
+      "recall": 0.917
+     }
+    }
+   },
+   "ensemble": {
+    "n": 3076,
+    "correct": 2792,
+    "accuracy": 0.908,
+    "ci": [
+     0.897,
+     0.917
+    ],
+    "balancedAccuracy": 0.917,
+    "whenSure": {
+     "answered": 2845,
+     "correct": 2666,
+     "share": 0.925,
+     "accuracy": 0.937,
+     "ci": [
+      0.928,
+      0.945
+     ],
+     "cutoffs": [
+      0.38,
+      0.425,
+      0.45,
+      0.53,
+      0.57
+     ],
+     "noCutoffFolds": 0
+    },
+    "perClass": {
+     "Bacteria": {
+      "n": 569,
+      "recall": 0.988
+     },
+     "Fungi": {
+      "n": 748,
+      "recall": 0.878
+     },
+     "Healthy": {
+      "n": 201,
+      "recall": 0.935
+     },
+     "Nematode": {
+      "n": 68,
+      "recall": 0.956
+     },
+     "Pest": {
+      "n": 611,
+      "recall": 0.845
+     },
+     "Phytopthora": {
+      "n": 347,
+      "recall": 0.882
+     },
+     "Virus": {
+      "n": 532,
+      "recall": 0.936
+     }
+    }
+   },
+   "ranOn": "kaggle T4",
+   "generated": "2026-12-05T00:51:27+00:00"
+  },
+  "onion": {
+   "bn": "পেঁয়াজ",
+   "en": "Onion",
+   "dataset": "Project-AgML/COLD_onion_leaf_disease_classification",
+   "license": "CC BY 4.0",
+   "photos": 815,
+   "classes": [
+    "Iris yellow virus",
+    "Stemphylium leaf blight and collectrichum leaf blight",
+    "healthy",
+    "purple blotch"
+   ],
+   "bestEpochs": [
+    7,
+    12,
+    7,
+    12,
+    7
+   ],
+   "finetuned": {
+    "n": 815,
+    "correct": 683,
+    "accuracy": 0.838,
+    "ci": [
+     0.811,
+     0.862
+    ],
+    "balancedAccuracy": 0.832,
+    "whenSure": {
+     "answered": 312,
+     "correct": 276,
+     "share": 0.383,
+     "accuracy": 0.885,
+     "ci": [
+      0.844,
+      0.915
+     ],
+     "cutoffs": [
+      0.315,
+      0.435
+     ],
+     "noCutoffFolds": 489
+    },
+    "perClass": {
+     "Iris yellow virus": {
+      "n": 281,
+      "recall": 0.843
+     },
+     "Stemphylium leaf blight and collectrichum leaf blight": {
+      "n": 90,
+      "recall": 0.811
+     },
+     "healthy": {
+      "n": 426,
+      "recall": 0.84
+     },
+     "purple blotch": {
+      "n": 18,
+      "recall": 0.833
+     }
+    }
+   },
+   "ensemble": {
+    "n": 815,
+    "correct": 713,
+    "accuracy": 0.875,
+    "ci": [
+     0.85,
+     0.896
+    ],
+    "balancedAccuracy": 0.833,
+    "whenSure": {
+     "answered": 505,
+     "correct": 476,
+     "share": 0.62,
+     "accuracy": 0.943,
+     "ci": [
+      0.919,
+      0.96
+     ],
+     "cutoffs": [
+      0.45,
+      0.475,
+      0.625,
+      0.66
+     ],
+     "noCutoffFolds": 161
+    },
+    "perClass": {
+     "Iris yellow virus": {
+      "n": 281,
+      "recall": 0.858
+     },
+     "Stemphylium leaf blight and collectrichum leaf blight": {
+      "n": 90,
+      "recall": 0.789
+     },
+     "healthy": {
+      "n": 426,
+      "recall": 0.908
+     },
+     "purple blotch": {
+      "n": 18,
+      "recall": 0.778
+     }
+    }
+   },
+   "ranOn": "kaggle T4",
+   "generated": "2026-12-05T00:51:27+00:00"
+  }
+ }
+}

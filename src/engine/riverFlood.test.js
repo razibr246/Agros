@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { dischargeLevels, riverFloodCheck, historyAsForecast, riverForecastUrl } from './riverFlood.js';
+import { dischargeLevels, riverFloodCheck, historyAsForecast, riverForecastUrl, haorFlashFloodAlert } from './riverFlood.js';
 import { fieldHazards } from './hazards.js';
 import { RABI_CROPS } from './crops.js';
 import { ymd, addDays, iso, parseISO, daysBetween } from './dates.js';
@@ -88,4 +88,55 @@ test('Gowainghat history: fires on the 2022 and 2017 Sylhet floods; misses the M
   assert.deepEqual([aug2017.found, aug2017.severity], [true, 'high']);
   assert.deepEqual(seen('2017-03-28', 20), { found: false }, 'the flash-flood onset is not seen at this cell');
   assert.equal(seen('2017-04-15', 10).first, '2017-04-22');
+});
+
+test('haorFlashFloodAlert falls back to S1 SAR + Barak 36h rain when ffwcOnline === false and emits early-harvest at >= 80% maturity', () => {
+  // FFWC online and above danger level + maturity >= 80%
+  const onlineAlert = haorFlashFloodAlert({
+    ffwcOnline: true,
+    ffwcGauge: { levelM: 7.9, dangerM: 7.8, station: 'Sunamganj' },
+    maturityPct: 82,
+  });
+  assert.equal(onlineAlert.alert, true);
+  assert.equal(onlineAlert.severity, 'high');
+  assert.equal(onlineAlert.fallbackUsed, false);
+  assert.equal(onlineAlert.mode, 'FFWC_GAUGE');
+  assert.equal(onlineAlert.earlyHarvestAlert, true);
+
+  // FFWC offline: falls back to S1 SAR saturation + Barak ~36h rainfall; maturity 80% -> early harvest alert
+  const offlineAlert = haorFlashFloodAlert({
+    ffwcOnline: false,
+    ffwcGauge: { levelM: 5.0, dangerM: 7.8 }, // ignored because ffwcOnline === false
+    sarSaturation: 0.65,
+    barakRainMm36h: 130,
+    maturityPct: 80,
+  });
+  assert.equal(offlineAlert.alert, true);
+  assert.equal(offlineAlert.severity, 'high');
+  assert.equal(offlineAlert.fallbackUsed, true);
+  assert.equal(offlineAlert.mode, 'S1_SAR_BARAK_36H');
+  assert.equal(offlineAlert.earlyHarvestAlert, true);
+  assert.match(offlineAlert.advice[0].en, /harvest immediately/i);
+
+  // FFWC offline with active flood alert but immature crop (< 80%) -> no early-harvest alert
+  const immature = haorFlashFloodAlert({
+    ffwcOnline: false,
+    sarSaturation: 0.45,
+    barakRainMm36h: 75,
+    maturityPct: 65,
+  });
+  assert.equal(immature.alert, true);
+  assert.equal(immature.severity, 'medium');
+  assert.equal(immature.earlyHarvestAlert, false);
+
+  // Quiet dry conditions offline -> clear
+  const quiet = haorFlashFloodAlert({
+    ffwcOnline: false,
+    sarSaturation: 0.1,
+    barakRainMm36h: 10,
+    maturityPct: 90,
+  });
+  assert.equal(quiet.alert, false);
+  assert.equal(quiet.severity, 'none');
+  assert.equal(quiet.earlyHarvestAlert, false);
 });

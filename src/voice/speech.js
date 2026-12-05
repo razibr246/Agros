@@ -10,10 +10,34 @@ export const ttsSupported = () => browserTtsSupported() || (!!w.fetch && !!w.Aud
 // What this device can do before the farmer taps anything. Chrome's listening sends the sound to Google's speech
 // service, so it needs the internet; the microphone needs an https page; Bangla listening on iPhone and iPad is not
 // reliable, so they are told to type.
+let lowBandwidthPref = 'auto'; // 'auto' | true | false
+
+export function detectNetworkProfile(nav = w.navigator ?? {}) {
+  const conn = nav.connection || nav.mozConnection || nav.webkitConnection || null;
+  const effectiveType = String(conn?.effectiveType ?? '').toLowerCase() || null;
+  const saveData = conn?.saveData === true;
+  const downlink = typeof conn?.downlink === 'number' ? conn.downlink : null;
+  const lowBandwidth = saveData || effectiveType === 'slow-2g' || effectiveType === '2g' || (downlink !== null && downlink > 0 && downlink < 0.25);
+  return { effectiveType, saveData, downlink, lowBandwidth };
+}
+
+export function setLowBandwidthMode(mode = 'auto') {
+  lowBandwidthPref = mode === true || mode === '2g' ? true : mode === false || mode === 'standard' ? false : 'auto';
+  return lowBandwidthPref;
+}
+
+export function isLowBandwidth(opts = {}, nav = w.navigator ?? {}) {
+  if (typeof opts?.lowBandwidth === 'boolean') return opts.lowBandwidth;
+  if (opts?.bandwidth === '2g' || opts?.bandwidth === 'low') return true;
+  if (lowBandwidthPref !== 'auto') return lowBandwidthPref;
+  return detectNetworkProfile(nav).lowBandwidth;
+}
+
 export function voiceSupport(nav = w.navigator ?? {}) {
   const ua = nav.userAgent ?? '';
   const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && (nav.maxTouchPoints ?? 0) > 1);
-  return { stt: sttSupported(), tts: ttsSupported(), online: nav.onLine !== false, secure: w.isSecureContext !== false, ios };
+  const net = detectNetworkProfile(nav);
+  return { stt: sttSupported(), tts: ttsSupported(), online: nav.onLine !== false, secure: w.isSecureContext !== false, ios, ...net };
 }
 
 // Keep recognition tuned to the caller, and speech tuned to the voice the user asked for.
@@ -156,16 +180,20 @@ async function storeClip(key, src) {
 }
 
 // One clip: memory, then Cache Storage, then api/tts.js with one retry on a slow or failed request.
-async function fetchClip(text, lang, speaker = 'agent') {
-  const key = `${lang}|${speaker}|${text}`;
+async function fetchClip(text, lang, speaker = 'agent', opts = {}) {
+  const lowBw = isLowBandwidth(opts);
+  const key = `${lang}|${speaker}|${lowBw ? '2g' : 'std'}|${text}`;
   const mem = clips.get(key);
   if (mem) return { src: mem };
   const kept = await storedClip(key);
   if (kept) { keepClip(key, kept); return { src: kept }; }
   if (ttsOff || w.navigator?.onLine === false) return { fail: ttsOff ?? 'offline' };
+  const payload = lowBw
+    ? { text, lang, speaker, bandwidth: '2g', codec: 'opus', maxBitrateKbps: 12 }
+    : { text, lang, speaker };
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      const r = await fetch('/api/tts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, lang, speaker }), signal: AbortSignal.timeout(25000) });
+      const r = await fetch('/api/tts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload), signal: AbortSignal.timeout(25000) });
       if (r.status === 503 || r.status === 404) { ttsOff = 'no-key'; return { fail: ttsOff }; }
       if (r.status === 429) { ttsOff = 'quota'; return { fail: ttsOff }; }
       if (r.ok) {
@@ -180,19 +208,20 @@ async function fetchClip(text, lang, speaker = 'agent') {
 }
 
 // What one reply is spoken as: its Bangla and English parts in order (each with its own voice), and the first part's
-// opening sentence on its own when the reply is long, so speech starts sooner.
-function speechParts(t, lang) {
+// opening sentence on its own when the reply is long, so speech starts sooner (single request in 2G mode).
+function speechParts(t, lang, lowBw = false) {
   const segs = segmentsByLanguage(t, lang);
   if (!segs.length) return [{ text: t, lang }];
+  if (lowBw) return segs;
   const [head, ...rest] = segs;
   return [...splitFirst(head.text).map((x) => ({ text: x, lang: head.lang })), ...rest];
 }
 
 // Make a line's audio ahead of time (the next line of a story while this one plays): it waits in the clip cache.
-export function prefetchNatural(text, lang, speaker = 'agent') {
+export function prefetchNatural(text, lang, speaker = 'agent', opts = {}) {
   const t = String(text ?? '').trim();
-  if (!t || typeof Audio === 'undefined' || ttsOff) return Promise.resolve(false);
-  return Promise.all(speechParts(t, lang).map((p) => fetchClip(p.text, p.lang, speaker))).then((r) => r.every((x) => x.src), () => false);
+  if (!t || typeof Audio === 'undefined' || ttsOff || isLowBandwidth(opts)) return Promise.resolve(false);
+  return Promise.all(speechParts(t, lang, false).map((p) => fetchClip(p.text, p.lang, speaker, opts))).then((r) => r.every((x) => x.src), () => false);
 }
 
 // The first sentence, and the rest, of a reply long enough to be worth two requests.
@@ -221,10 +250,11 @@ export async function speakNatural(text, lang, opts = {}) {
   if (typeof Audio === 'undefined') return speak(t, lang, opts);
   stopSpeaking();
   const me = ++chain;
-  const parts = speechParts(t, lang);
+  const lowBw = isLowBandwidth(opts);
+  const parts = speechParts(t, lang, lowBw);
   const speaker = opts.speaker ?? 'agent';
   // All parts requested at once (two or three at most); the first plays as soon as it is ready.
-  const pending = parts.map((p) => fetchClip(p.text, p.lang, speaker));
+  const pending = parts.map((p) => fetchClip(p.text, p.lang, speaker, opts));
   const first = await pending[0];
   if (me !== chain) return { ok: false, reason: 'stopped' };
   if (!first.src) return { ...(await speak(t, lang, opts)), fallback: first.fail };

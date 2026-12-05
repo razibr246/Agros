@@ -23,6 +23,7 @@ import gangacharaBoundary from './gangachara_boundary.json';
 import gangacharaPlaces from './gangachara_places.json';
 import gowainghatBoundary from './gowainghat_boundary.json';
 import gowainghatPlaces from './gowainghat_places.json';
+import agroPolygonsData from './agro_polygons.json';
 
 // Ropon Radar's other upazilas (every rural upazila of the seven districts) have light maps in ./radar/, built by
 // scripts/build/build_radar_geo.py and fetched only when the radar page opens one (loadGeo adds it to GEO).
@@ -48,3 +49,17 @@ export const GEO = {
   gangachara: { boundary: gangacharaBoundary, places: gangacharaPlaces },
   gowainghat: { boundary: gowainghatBoundary, places: gowainghatPlaces },
 };
+
+export const AGRO_POLYGONS = agroPolygonsData;
+
+export function agroPolygonOf(parcel) {
+  const blocks = AGRO_POLYGONS?.blocks ?? [];
+  if (!parcel || !blocks.length) return null;
+  return (
+    blocks.find((b) => Array.isArray(b.parcelIds) && b.parcelIds.includes(parcel.id))
+    ?? blocks.find((b) => b.upazila === parcel.upazila && b.union === parcel.union && b.village === parcel.village)
+    ?? blocks.find((b) => b.upazila === parcel.upazila && b.union === parcel.union)
+    ?? blocks.find((b) => b.upazila === parcel.upazila)
+    ?? null
+  );
+}

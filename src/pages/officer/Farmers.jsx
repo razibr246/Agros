@@ -4,7 +4,10 @@ import { Search, UsersRound, ArrowLeft, ChevronRight, Sprout, Droplets, Layers, 
 import FieldRisks from '../../components/fields/FieldRisks';
 import LandsatThen from '../../components/fields/LandsatThen';
 import { tms, useStore, soilData, srdi } from '../../store';
-import { srdiUnionOf } from '../../engine/soil';
+import { srdiUnionOf, fertilizerPlan } from '../../engine/soil';
+import { thermalProgress, splitFertilizerSchedule } from '../../engine/phenology';
+import { BLOCKER_CATALOG } from '../../engine/triangle';
+import PhenologyFertilizerCard from '../../components/fields/PhenologyFertilizerCard';
 import priceSeasons from '../../data/market/price_seasons.json';
 import cropEconomics from '../../data/market/crop_economics.json';
 import { PageHeader, Card, Badge, Button, Tags, EmptyState, RISK_STYLE, LABEL_STYLE, ScoreRing } from '../../components/ui';
@@ -176,6 +179,12 @@ export function FarmDetail() {
   const soil = soilData.unions[f.union];
   const reqs = s.requests.filter((r) => r.farmerId === f.id);
   const st = LABEL_STYLE[d.label];
+  const targetCrop = plan ? RABI_CROPS[plan.crop] ?? d.rec.crop : d.rec.crop;
+  const targetPlantT = plan?.date ?? d.rec.t0;
+  const farmerThermal = useMemo(() => thermalProgress({ crop: targetCrop, plantT: targetPlantT, today: todayDhaka(), clim }), [targetCrop, targetPlantT, clim]);
+  const fpFarmer = useMemo(() => fertilizerPlan(srdiUnionOf(srdi, f.union), targetCrop.id, { areaDec: f.area_dec }), [f.union, targetCrop.id, f.area_dec]);
+  const farmerSplitSched = useMemo(() => splitFertilizerSchedule({ fertPlan: fpFarmer, cropId: targetCrop.id, thermal: farmerThermal }), [fpFarmer, targetCrop.id, farmerThermal]);
+  const activeBlockers = (s.farmerFeedback ?? []).filter((fb) => fb.farmerId === f.id && fb.blocker);
   return (
     <div>
       <Link to="/officer/farmers" className="mb-4 inline-flex items-center gap-2 text-[14.5px] font-semibold text-muted hover:text-primary-700"><ArrowLeft size={16} />{T('কৃষকের তালিকা', 'All farmers')}</Link>
@@ -203,6 +212,17 @@ export function FarmDetail() {
             <div className="mt-3 flex flex-wrap gap-1.5">{d.options.map((o) => <span key={o.crop.id} className="chip bg-black/5 text-ink/75">{L(o.crop.name)} {num(o.score, lang)}</span>)}</div>
             <div className="mt-3 text-[13.5px] text-muted">{T('দাম পড়ার ঝুঁকি', 'Price-drop risk')}: <span className={`chip ${RISK_STYLE[d.rec.glut.level].cls}`}>{L(RISK_STYLE[d.rec.glut.level])}</span></div>
           </Card>
+          {activeBlockers.length > 0 && (
+            <Card className="border-l-4 !border-l-amber-500 border-amber-200 bg-amber-50/75 p-5">
+              <h2 className="text-[17px] font-bold text-amber-950">{T('কৃষকের জানানো মাঠের বাধা', 'Field blockers reported by farmer')}</h2>
+              <ul className="mt-2 space-y-1.5 text-[14px] text-amber-900">
+                {activeBlockers.map((fb) => (
+                  <li key={fb.id} className="font-semibold">• {L(BLOCKER_CATALOG[fb.blocker])}{fb.note ? ` — "${fb.note}"` : ''}</li>
+                ))}
+              </ul>
+            </Card>
+          )}
+          <PhenologyFertilizerCard thermal={farmerThermal} schedule={farmerSplitSched} cropNameText={cropName(targetCrop.id, lang)} />
           <Card className="p-5">
             <h2 className="flex items-center gap-2 text-[19px] font-bold"><LifeBuoy size={18} className="text-primary-600" />{T('আগের অনুরোধ', 'Past requests')}</h2>
             {reqs.length === 0 ? <p className="mt-2 text-[14px] text-muted">{T('এই কৃষক এখনো কিছু জানাননি।', 'This farmer has not sent any requests.')}</p> : (

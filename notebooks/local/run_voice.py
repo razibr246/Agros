@@ -20,7 +20,8 @@ Run: .cache/venv-train/bin/python notebooks/local/run_voice.py prep|baseline|tra
 import csv, json, math, pathlib, random, re, sys, time, unicodedata, datetime, platform
 import numpy as np
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
+import os
+ROOT = pathlib.Path(os.environ.get('AGROS_ROOT') or pathlib.Path(__file__).resolve().parents[2])   # AGROS_ROOT: a cloud run (notebooks/kaggle/)
 V = ROOT / '.cache' / 'voice'
 RAW, MAN, MODELS = V / 'raw', V / 'manifest.json', V / 'models'
 OUT = ROOT / 'src' / 'data' / 'models' / 'colab' / 'voice_results.json'
@@ -82,6 +83,19 @@ def prep():
             uid = pathlib.Path(r['audio']['path']).stem
             add('en', f'slr83_{f.stem}', role[r['speaker_id']], f'83-{f.stem}-{r["speaker_id"]}', uid, r['text'], r['audio'])
         log(f.stem, len(rows), 'utterances', n, 'speakers')
+    # Extra Bangla training speech: Google FLEURS bn_in (CC BY 4.0; read Wikipedia sentences, other speakers and corpus).
+    # Training only; any sentence that also appears in a Bangla test set is dropped, so no test text is learned.
+    F = RAW / 'bn' / 'fleurs'
+    if (F / 'train.tsv').exists():
+        seen = {norm(i['text'], 'bn') for i in items if i['lang'] == 'bn' and i['split'] in ('test', 'test2')}
+        dropped = 0
+        for row in csv.reader(open(F / 'train.tsv', encoding='utf-8'), delimiter='\t', quoting=csv.QUOTE_NONE):
+            if len(row) < 3: continue
+            wav = F / 'train' / row[1]
+            if not wav.exists(): continue
+            if norm(row[2], 'bn') in seen: dropped += 1; continue
+            add('bn', 'fleurs_bn_in', 'train', None, 'fleurs-' + pathlib.Path(row[1]).stem, row[2], dict(bytes=wav.read_bytes()))
+        log('FLEURS bn_in training utterances', sum(i['corpus'] == 'fleurs_bn_in' for i in items), 'dropped as test text', dropped)
     json.dump(items, open(MAN, 'w'), ensure_ascii=False)
     for lang in ('bn', 'en'):
         for sp in ('train', 'val', 'test', 'test2'):
@@ -102,19 +116,45 @@ def subset(lang, split, n=None, seed=11):
 # ---------------------------------------------------------------- Whisper
 def device():
     import torch
-    return torch.device('mps' if torch.backends.mps.is_available() else 'cpu')
+    return torch.device('cuda' if torch.cuda.is_available() else 'mps' if torch.backends.mps.is_available() else 'cpu')
 
-def transcribe(model, proc, items, lang, batch=8):
+def transcribe(model, proc, items, lang, batch=8, with_conf=False):
+    """Texts, and with with_conf the mean log-probability of each text's tokens (how sure the model was)."""
     import torch
-    dev = next(model.parameters()).device; out = []
+    dev = next(model.parameters()).device; out, confs = [], []
     model.eval()
     for k in range(0, len(items), batch):
         audio = [load_audio(i['path']) for i in items[k:k + batch]]
         feats = proc.feature_extractor(audio, sampling_rate=SR, return_tensors='pt').input_features.to(dev, next(model.parameters()).dtype)
         with torch.no_grad():
-            ids = model.generate(feats, language='bengali' if lang == 'bn' else 'english', task='transcribe', max_new_tokens=200, num_beams=1)
-        out += proc.batch_decode(ids, skip_special_tokens=True)
-    return out
+            g = model.generate(feats, language='bengali' if lang == 'bn' else 'english', task='transcribe', max_new_tokens=200, num_beams=1,
+                               return_dict_in_generate=True, output_scores=with_conf)
+        out += proc.batch_decode(g.sequences, skip_special_tokens=True)
+        if with_conf:
+            ts = model.compute_transition_scores(g.sequences, g.scores, normalize_logits=True).float()
+            gen = g.sequences[:, -ts.shape[1]:]
+            keep = (gen != proc.tokenizer.pad_token_id) & (gen != proc.tokenizer.eos_token_id) & torch.isfinite(ts)
+            confs += ((ts * keep).sum(1) / keep.sum(1).clamp(min=1)).tolist()
+    return (out, confs) if with_conf else out
+
+def when_sure(model, proc, lang, test_items, test_hyps, test_conf, target=0.05):
+    """'Ask again when unsure': the lowest confidence cut-off whose word error rate on validation speech is at most
+    target (5%), chosen on validation only, then applied once to the test. Returns WER on what is accepted and the share
+    the agent would ask to hear again."""
+    import jiwer
+    val = subset(lang, 'val', 200)
+    vh, vc = transcribe(model, proc, val, lang, with_conf=True)
+    vr = [norm(i['text'], lang) or '∅' for i in val]; vh = [norm(x, lang) for x in vh]
+    cut = None
+    for t in sorted(set(vc)):
+        kept = [k for k, c in enumerate(vc) if c >= t]
+        if len(kept) < 20: break
+        if jiwer.wer([vr[k] for k in kept], [vh[k] for k in kept]) <= target: cut = t; break
+    if cut is None: return dict(cutoff=None, note='no cut-off reached the target on validation: ask the person to confirm every time')
+    kept = [k for k, c in enumerate(test_conf) if c >= cut]
+    r = [norm(test_items[k]['text'], lang) or '∅' for k in kept]; h = [norm(test_hyps[k], lang) for k in kept]
+    return dict(cutoff=round(cut, 4), target=target, accepted=len(kept), share=round(len(kept) / len(test_items), 3),
+                wer=round(jiwer.wer(r, h), 4) if kept else None, exactSentences=round(sum(a == b for a, b in zip(r, h)) / len(kept), 4) if kept else None)
 
 def save_score(key, value):
     s = json.load(open(SCORES)) if SCORES.exists() else {}
@@ -123,14 +163,18 @@ def save_score(key, value):
 def evaluate(name_or_path, label, n_test=400, langs=('bn', 'en')):
     from transformers import WhisperForConditionalGeneration, WhisperProcessor
     proc = WhisperProcessor.from_pretrained(name_or_path)
-    model = WhisperForConditionalGeneration.from_pretrained(name_or_path).to(device())
+    import torch
+    half = device().type == 'cuda'   # half precision on a cloud GPU, so the medium models fit and run fast
+    model = WhisperForConditionalGeneration.from_pretrained(name_or_path, torch_dtype=torch.float16 if half else torch.float32).to(device())
     for lang, split in (('bn', 'test'), ('bn', 'test2'), ('en', 'test')):
         if lang not in langs: continue
-        items = subset(lang, split, n_test)
+        items = subset(lang, split, n_test if split != 'test2' else (int(os.environ.get('VOICE_N2', 0)) or n_test))
         if not items: continue
-        t = time.time(); hyps = transcribe(model, proc, items, lang)
+        t = time.time(); hyps, confs = transcribe(model, proc, items, lang, with_conf=True)
         sc = score([i['text'] for i in items], hyps, lang)
         sc['secondsPerUtterance'] = round((time.time() - t) / len(items), 3)
+        try: sc['whenSure'] = when_sure(model, proc, lang, items, hyps, confs)
+        except Exception as e: sc['whenSure'] = dict(error=str(e)[:200])
         sc['examples'] = [dict(ref=i['text'], hyp=h) for i, h in list(zip(items, hyps))[:3]]
         log(label, lang, split, {k: v for k, v in sc.items() if k != 'examples'})
         save_score(f'{label}|{lang}|{split}', sc)
@@ -181,6 +225,49 @@ def train(lang, base='openai/whisper-small', steps=2000, batch=16, lr=1e-5, eval
               open(dest / 'training.json', 'w'), ensure_ascii=False, indent=1)
     log('kept the checkpoint from step', best['step'], 'validation', best)
 
+# What each public model says it was trained on (its model card, read 5 Dec 2026): a test drawn from the same corpus is
+# not a fair test for that model. OpenSLR 37 bn_bd (test2) is in none of these lists.
+TRAINED_ON = {
+    'bangla-asr-whisper-medium': 'OmiKhan (Apache-2.0): DL Sprint 4.0 (no licence stated), Common Voice 27, Kathbath, Shrutilipi, OpenSLR 53 -> its OpenSLR 53 test score is not fair',
+    'tugstugi_bengaliai-asr_whisper-medium': 'bengaliAI (Apache-2.0): Bengali.AI speech competition data (card gives no list)',
+    'tugstugi_bengaliai-regional-asr_whisper-medium': 'bengaliAI (Apache-2.0): Ben-10 regional dialects',
+    'bengali-whisper-medium': 'SayedShaun (Apache-2.0): Bengali.AI Speech Recognition competition data',
+    'whisper-bangla': 'asif00 (Apache-2.0): Common Voice 17',
+    'bangla-ASR-v5': 'arif11 (Apache-2.0): Common Voice 13',
+    'whisper-medium-vaani-bengali': 'ARTPARK-IISc (MIT): Vaani',
+}
+
+def fetch():
+    """Downloads the three Hugging Face copies into .cache/voice/raw under the names prep() reads (cloud runs)."""
+    from huggingface_hub import hf_hub_download
+    for repo, short in (('santhi99/bengali_data_openslr53', 'bengali_data_openslr53'), ('santhi99/bengali_data_from_openslr37bn_bd', 'bengali_data_from_openslr37bn_bd')):
+        for split in ('train', 'valid', 'test'):
+            dest = RAW / 'bn' / f'{short}_{split}.parquet'
+            if not dest.exists():
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes(pathlib.Path(hf_hub_download(repo, f'data/{split}-00000-of-00001.parquet', repo_type='dataset')).read_bytes())
+    for name, f in (('midlands_female', 'train-00000-of-00001-1b72e37a96191510.parquet'), ('midlands_male', 'train-00000-of-00001-49c48937e7376123.parquet'),
+                    ('northern_female', 'train-00000-of-00001-9372d2899e0c3bf8.parquet')):
+        dest = RAW / 'en' / f'{name}.parquet'
+        if not dest.exists():
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(pathlib.Path(hf_hub_download('ylacombe/english_dialects', f'{name}/{f}', repo_type='dataset')).read_bytes())
+    if os.environ.get('VOICE_FLEURS', '1') == '1':   # FLEURS bn_in training audio (about 2 GB; cloud runs only)
+        import tarfile
+        F = RAW / 'bn' / 'fleurs'; F.mkdir(parents=True, exist_ok=True)
+        if not (F / 'train.tsv').exists():
+            (F / 'train.tsv').write_bytes(pathlib.Path(hf_hub_download('google/fleurs', 'data/bn_in/train.tsv', repo_type='dataset')).read_bytes())
+        if not (F / 'train').exists():
+            tar = hf_hub_download('google/fleurs', 'data/bn_in/audio/train.tar.gz', repo_type='dataset')
+            with tarfile.open(tar) as t:
+                for m in t:
+                    if m.isfile() and m.name.endswith('.wav'):
+                        dest = F / 'train' / pathlib.Path(m.name).name; dest.parent.mkdir(parents=True, exist_ok=True)
+                        dest.write_bytes(t.extractfile(m).read())
+            if os.environ.get('DELETE_AFTER'): pathlib.Path(tar).unlink(missing_ok=True)
+        log('FLEURS bn_in', len(list((F / 'train').glob('*.wav'))), 'training recordings')
+    log('fetched', sorted(str(p.relative_to(RAW)) for p in RAW.rglob('*.parquet')))
+
 def results():
     s = json.load(open(SCORES)) if SCORES.exists() else {}
     items = json.load(open(MAN))
@@ -189,8 +276,9 @@ def results():
     train_logs = {p.parent.name: json.load(open(p)) for p in MODELS.glob('*/training.json')}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     json.dump(dict(status='MODEL', generated=datetime.datetime.utcnow().isoformat(timespec='seconds') + 'Z',
-                   ran_on=f'local {platform.machine()} ({platform.platform()})', goal='WER 0% (100% accuracy) is the goal; the numbers below are what was measured',
-                   data=dict(bn=dict(source='OpenSLR 53 subset (HF santhi99/bengali_data_openslr53; no speaker ids, its test may share voices) + OpenSLR 37 bn_bd (HF santhi99/bengali_data_from_openslr37bn_bd; Bangladesh Bengali, test only)', license='CC BY-SA 4.0',
+                   ran_on=__import__('os').environ.get('AGROS_RAN_ON') or ('kaggle T4' if os.environ.get('KAGGLE_KERNEL_RUN_TYPE') else f'local {platform.machine()} ({platform.platform()})'),
+                   trainedOn=TRAINED_ON, goal='WER 0% (100% accuracy) is the goal; the numbers below are what was measured',
+                   data=dict(bn=dict(source='OpenSLR 53 subset (HF santhi99/bengali_data_openslr53; no speaker ids, its test may share voices) + OpenSLR 37 bn_bd (HF santhi99/bengali_data_from_openslr37bn_bd; Bangladesh Bengali, test only) + Google FLEURS bn_in train (CC BY 4.0, training only, test sentences removed)', license='CC BY-SA 4.0 (OpenSLR), CC BY 4.0 (FLEURS)',
                                      train=count('bn', 'train'), val=count('bn', 'val'), test=count('bn', 'test'), test2_bn_bd=count('bn', 'test2')),
                              en=dict(source='OpenSLR 83 UK and Ireland English (HF ylacombe/english_dialects): Midlands female and male, Northern female, split by speaker', license='CC BY-SA 4.0',
                                      train=count('en', 'train'), val=count('en', 'val'), test=count('en', 'test'))),
@@ -202,8 +290,14 @@ def results():
 if __name__ == '__main__':
     cmd = sys.argv[1] if len(sys.argv) > 1 else 'prep'
     if cmd == 'prep': prep()
+    elif cmd == 'fetch': fetch()
     elif cmd == 'baseline':
-        for m in sys.argv[2:] or ['openai/whisper-large-v3-turbo']: evaluate(m, m.split('/')[-1], n_test=100)
+        for m in sys.argv[2:] or ['openai/whisper-large-v3-turbo']:
+            try: evaluate(m, m.split('/')[-1], n_test=int(os.environ.get('VOICE_N', 100)))
+            except Exception as e: log('FAILED', m, str(e)[:300]); save_score(f"{m.split('/')[-1]}|error", str(e)[:300])
+            if os.environ.get('DELETE_AFTER'):   # cloud disk: drop each downloaded model once scored
+                import shutil; from huggingface_hub import constants
+                shutil.rmtree(pathlib.Path(constants.HF_HUB_CACHE) / ('models--' + m.replace('/', '--')), ignore_errors=True)
     elif cmd == 'train':
         lang = sys.argv[2]; steps = int(sys.argv[3]) if len(sys.argv) > 3 else 2000
         train(lang, steps=steps); evaluate(str(MODELS / f'whisper-small-{lang}'), f'whisper-small-finetuned-{lang}', langs=(lang,))

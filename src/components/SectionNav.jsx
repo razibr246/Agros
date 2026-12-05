@@ -545,8 +545,8 @@ export function ScrollNavigator({ offset = 320, position = 'auto', className = '
   }, []);
 
   const pct = Math.round(progress * 100);
-  const radius = 15;
-  const circumference = 2 * Math.PI * radius; // ~94.25
+  const radius = 20;
+  const circumference = 2 * Math.PI * radius; // ~125.66
   const strokeDashoffset = circumference * (1 - progress);
 
   return (
@@ -561,13 +561,13 @@ export function ScrollNavigator({ offset = 320, position = 'auto', className = '
       >
         {/* Tooltip pill on hover / focus: floats smoothly to the left of the button */}
         <div
-          className={`pointer-events-none hidden sm:flex items-center gap-1.5 whitespace-nowrap rounded-full bg-primary-950/90 px-2.5 py-1 text-[11.5px] font-bold text-white shadow-lg backdrop-blur-md transition-all duration-200 ease-out ${
+          className={`pointer-events-none hidden sm:flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white/15 bg-void-900/92 px-3 py-1 text-[11.5px] font-bold text-white shadow-lg backdrop-blur-md transition-all duration-200 ease-out ${
             hovered ? 'translate-x-0 opacity-100 scale-100' : 'translate-x-2 opacity-0 scale-90'
           }`}
         >
-          <span>{T('উপরে যান', 'To Top')}</span>
-          <span className="text-paddy-300">·</span>
-          <span className="tabular text-primary-200">{num(pct, lang)}%</span>
+          <span>{T('উপরে যান', 'Back to top')}</span>
+          <span className="text-coral-400">·</span>
+          <span className="font-mono tabular text-mint-400">{num(pct, lang)}%</span>
         </div>
 
         <button
@@ -579,27 +579,43 @@ export function ScrollNavigator({ offset = 320, position = 'auto', className = '
           onBlur={() => setHovered(false)}
           aria-label={T(`পৃষ্ঠার শীর্ষে যান (${num(pct, 'bn')}%)`, `Scroll to top (${pct}%)`)}
           title={T(`পৃষ্ঠার শীর্ষে যান (${num(pct, 'bn')}%) · [Home] কী চাপুন`, `Scroll to top (${pct}%) · Press [Home] key`)}
-          className="group relative grid h-10 w-10 place-items-center rounded-full bg-primary-800 text-white shadow-[0_8px_20px_-4px_rgba(21,58,29,0.5),0_3px_8px_rgba(0,0,0,0.12)] ring-1 ring-white/30 backdrop-blur-md transition-all duration-300 hover:bg-primary-700 hover:scale-110 active:scale-95 cursor-pointer"
+          className="group relative grid h-12 w-12 place-items-center rounded-full border border-white/15 bg-void-900/88 text-white shadow-[0_12px_36px_rgba(11,22,18,.48)] backdrop-blur-xl transition-all duration-300 hover:scale-110 hover:border-coral-400/45 active:scale-95 cursor-pointer"
         >
-          {/* Background circular track */}
-          <svg className="absolute inset-0 -rotate-90 pointer-events-none" width="40" height="40" viewBox="0 0 40 40">
-            <circle cx="20" cy="20" r={radius} fill="none" stroke="rgba(255, 255, 255, 0.25)" strokeWidth="2" />
+          {/* Kaizenext-style multi-stop SVG progress ring */}
+          <svg className="absolute inset-0 -rotate-90 pointer-events-none" width="48" height="48" viewBox="0 0 48 48">
+            <defs>
+              <linearGradient id="ag-scroll-ring-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#f2694a" />
+                <stop offset="52%" stopColor="#edc067" />
+                <stop offset="100%" stopColor="#4ddb99" />
+              </linearGradient>
+            </defs>
+            <circle cx="24" cy="24" r={radius} fill="none" stroke="rgba(255, 255, 255, 0.12)" strokeWidth="2.4" />
             <circle
-              cx="20"
-              cy="20"
+              cx="24"
+              cy="24"
               r={radius}
               fill="none"
-              stroke="#a9d8aa"
-              strokeWidth="2"
+              stroke="url(#ag-scroll-ring-grad)"
+              strokeWidth="2.4"
               strokeLinecap="round"
               strokeDasharray={circumference}
               strokeDashoffset={strokeDashoffset}
-              style={{ transition: 'stroke-dashoffset 0.12s linear' }}
+              style={{
+                transition: 'stroke-dashoffset 0.12s linear',
+                filter: 'drop-shadow(0 0 4px rgba(242, 105, 74, .55))',
+              }}
             />
           </svg>
 
-          {/* Animated Arrow Icon */}
-          <ArrowUp size={16} className="relative z-10 text-white drop-shadow transition-transform duration-300 group-hover:-translate-y-0.5 group-active:translate-y-0" />
+          {/* Monospace live scroll % at rest; crossfades to upward arrow on hover/focus */}
+          <span className="relative z-10 font-mono text-[10px] font-bold tabular text-white/90 transition-all duration-200 group-hover:scale-75 group-hover:opacity-0 group-focus-visible:scale-75 group-focus-visible:opacity-0">
+            {num(pct, lang)}%
+          </span>
+          <ArrowUp
+            size={16}
+            className="absolute z-10 text-mint-400 opacity-0 scale-75 transition-all duration-200 group-hover:opacity-100 group-hover:scale-100 group-hover:-translate-y-0.5 group-focus-visible:opacity-100 group-focus-visible:scale-100"
+          />
         </button>
       </div>
     </aside>

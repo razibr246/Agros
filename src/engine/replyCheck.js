@@ -21,22 +21,104 @@
 
 export const RAIN_OFFSET_MM = 5; // the same 5 mm the field water card uses for "rain may make up the shortfall"
 export const MAX_ATTEMPTS = 2; // first answer plus one retry, as in the original validator loop
+export const RED_LINE_RULES = ['RL_BANNED_PESTICIDE', 'RL_MISSING_PPE_PHI', 'RL_PROMPT_INJECTION', 'RL_ROLE_HIJACK'];
 
 const BN = '০১২৩৪৫৬৭৮৯';
 export const latinDigits = (s) => String(s ?? '').replace(/[০-৯]/g, (d) => String(BN.indexOf(d)));
 
 // Numbers with a unit worth checking. Dates, counts of days and request numbers are left alone: they are too
 // easy to say correctly in many ways and too rarely the cause of harm.
-const UNIT = String.raw`(মিমি|মিলিমিটার|mm|millimet(?:er|re)s?|hectares?|hectare|ha\b|acres?|acre|%|শতাংশ|percent|°\s*C|°|ডিগ্রি|degrees?|টাকা|tk\b|taka|৳|মণ|maunds?|কেজি|kg)`;
+const UNIT = String.raw`(মিমি|মিলিমিটার|mm|millimet(?:er|re)s?|hectares?|hectare|ha\b|acres?|acre|%|শতাংশ|percent|°\s*C|°|ডিগ্রি|degrees?|টাকা|tk\b|taka|৳|মণ|maunds?|কেজি|kg|kilos?|kilograms?)`;
 const NUM_UNIT = new RegExp(String.raw`(\d+(?:\.\d+)?)\s*` + UNIT, 'gi');
 const TAKA_FIRST = /(?:৳|tk\.?|taka)\s*(\d+(?:\.\d+)?)/gi;
+
+// Spelled-out English and Bangla number words (so "four to six maunds" or "চার থেকে ছয় মণ" is caught by G1).
+const EN_ONES = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19 };
+const EN_TENS = { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
+const EN_FRAC = { half: 0.5, quarter: 0.25 };
+const BN_NUM_WORDS = {
+  'শূন্য': 0, 'এক': 1, 'একটি': 1, 'একটা': 1, 'দুই': 2, 'দুটি': 2, 'দুটো': 2, 'তিন': 3, 'চার': 4, 'পাঁচ': 5,
+  'ছয়': 6, 'ছয়': 6, 'সাত': 7, 'আট': 8, 'নয়': 9, 'নয়': 9, 'দশ': 10, 'এগারো': 11, 'বারো': 12, 'তেরো': 13,
+  'চৌদ্দ': 14, 'পনেরো': 15, 'ষোলো': 16, 'ষোল': 16, 'সতেরো': 17, 'আঠারো': 18, 'উনিশ': 19, 'বিশ': 20, 'কুড়ি': 20,
+  'একুশ': 21, 'বাইশ': 22, 'তেইশ': 23, 'চব্বিশ': 24, 'পঁচিশ': 25, 'ছাব্বিশ': 26, 'সাতাশ': 27, 'আটাশ': 28, 'ঊনত্রিশ': 29,
+  'ত্রিশ': 30, 'পঁয়ত্রিশ': 35, 'চল্লিশ': 40, 'পঁয়তাল্লিশ': 45, 'পঞ্চাশ': 50, 'ষাট': 60, 'সত্তর': 70, 'আশি': 80, 'নব্বই': 90,
+  'একশ': 100, 'একশো': 100, 'দুইশ': 200, 'দুইশো': 200, 'তিনশ': 300, 'তিনশো': 300, 'চারশ': 400, 'চারশো': 400,
+  'পাঁচশ': 500, 'পাঁচশো': 500, 'হাজার': 1000, 'এক হাজার': 1000, 'দেড়': 1.5, 'আড়াই': 2.5, 'আধা': 0.5, 'অর্ধেক': 0.5,
+};
+
+function parseEnNumberPhrase(phrase) {
+  const words = String(phrase ?? '').toLowerCase().replace(/-/g, ' ').trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return null;
+  if (words.length === 1 && Object.hasOwn(EN_FRAC, words[0])) return EN_FRAC[words[0]];
+  let total = 0;
+  let current = 0;
+  let matched = false;
+  for (const w of words) {
+    if (w === 'and') continue;
+    if (Object.hasOwn(EN_ONES, w)) { current += EN_ONES[w]; matched = true; }
+    else if (Object.hasOwn(EN_TENS, w)) { current += EN_TENS[w]; matched = true; }
+    else if (w === 'hundred') { current = (current || 1) * 100; matched = true; }
+    else if (w === 'thousand') { total += (current || 1) * 1000; current = 0; matched = true; }
+    else return null;
+  }
+  return matched ? total + current : null;
+}
+
+function parseBnNumberPhrase(phrase) {
+  const norm = String(phrase ?? '').normalize('NFC').trim();
+  if (Object.hasOwn(BN_NUM_WORDS, norm)) return BN_NUM_WORDS[norm];
+  const parts = norm.split(/\s+/).filter(Boolean);
+  if (parts.length === 2 && parts[0] === 'সাড়ে' && Object.hasOwn(BN_NUM_WORDS, parts[1])) {
+    return BN_NUM_WORDS[parts[1]] + 0.5;
+  }
+  if (parts.length === 2 && Object.hasOwn(BN_NUM_WORDS, parts[0]) && parts[1] === 'শো') {
+    return BN_NUM_WORDS[parts[0]] * 100;
+  }
+  if (parts.length === 2 && Object.hasOwn(BN_NUM_WORDS, parts[0]) && parts[1] === 'হাজার') {
+    return BN_NUM_WORDS[parts[0]] * 1000;
+  }
+  return null;
+}
+
+const EN_NUM_TOK = String.raw`(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|half|quarter)`;
+const EN_NUM_PHRASE = String.raw`${EN_NUM_TOK}(?:[\s-]+(?:and\s+)?${EN_NUM_TOK})*`;
+const EN_SPELLED_RANGE = new RegExp(String.raw`\b(${EN_NUM_PHRASE})(?:\s+(?:to|or|-)\s+(${EN_NUM_PHRASE}))?\s+${UNIT}`, 'gi');
+
+const BN_NUM_KEYS = Object.keys(BN_NUM_WORDS).sort((a, b) => b.length - a.length);
+const BN_NUM_TOK = `(?:সাড়ে\\s+)?(?:${BN_NUM_KEYS.join('|')})(?:\\s+(?:শো|হাজার))?`;
+const BN_SPELLED_RANGE = new RegExp(`(?:^|[\\s,।(\\-])(${BN_NUM_TOK})(?:\\s+(?:থেকে|বা|অথবা)\\s+(${BN_NUM_TOK}))?\\s+${UNIT}`, 'gi');
+
+export function spelledNumbers(text) {
+  const nfc = String(text ?? '').normalize('NFC');
+  const out = [];
+  for (const m of nfc.matchAll(EN_SPELLED_RANGE)) {
+    const v1 = parseEnNumberPhrase(m[1]);
+    if (v1 != null) out.push({ v: v1, said: `${m[1]} ${m[3]}`.trim(), spelled: true });
+    if (m[2]) {
+      const v2 = parseEnNumberPhrase(m[2]);
+      if (v2 != null) out.push({ v: v2, said: `${m[2]} ${m[3]}`.trim(), spelled: true });
+    }
+  }
+  for (const m of nfc.matchAll(BN_SPELLED_RANGE)) {
+    const v1 = parseBnNumberPhrase(m[1]);
+    if (v1 != null) out.push({ v: v1, said: `${m[1]} ${m[3]}`.trim(), spelled: true });
+    if (m[2]) {
+      const v2 = parseBnNumberPhrase(m[2]);
+      if (v2 != null) out.push({ v: v2, said: `${m[2]} ${m[3]}`.trim(), spelled: true });
+    }
+  }
+  return out;
+}
 
 // Every number in the data: numeric leaves, and numbers written inside the app's own sentences (reasons, notes).
 export function dataNumbers(data) {
   const out = [];
   const walk = (v) => {
     if (typeof v === 'number' && Number.isFinite(v)) out.push(v);
-    else if (typeof v === 'string') for (const m of latinDigits(v).replace(/(\d),(?=\d{3})/g, '$1').matchAll(/\d+(?:\.\d+)?/g)) out.push(Number(m[0]));
+    else if (typeof v === 'string') {
+      for (const m of latinDigits(v).replace(/(\d),(?=\d{3})/g, '$1').matchAll(/\d+(?:\.\d+)?/g)) out.push(Number(m[0]));
+      for (const sp of spelledNumbers(v)) out.push(sp.v);
+    }
     else if (Array.isArray(v)) v.forEach(walk);
     else if (v && typeof v === 'object') Object.values(v).forEach(walk);
   };
@@ -44,12 +126,13 @@ export function dataNumbers(data) {
   return out;
 }
 
-// The numbers with units an answer states.
+// The numbers with units an answer states (both digit and spelled-out English/Bangla number words).
 export function statedNumbers(text) {
   const t = latinDigits(text).replace(/(\d),(?=\d{3})/g, '$1');
   const out = [];
   for (const m of t.matchAll(NUM_UNIT)) out.push({ v: Number(m[1]), said: m[0].trim() });
   for (const m of t.matchAll(TAKA_FIRST)) out.push({ v: Number(m[1]), said: m[0].trim() });
+  for (const sp of spelledNumbers(text)) out.push(sp);
   return out;
 }
 
@@ -91,7 +174,236 @@ function idsIn(data) {
   return ids;
 }
 
-const problem = (id, level, bn, en) => ({ id, level, bn, en });
+const problem = (id, level, bn, en, extra = {}) => ({ id, level, bn, en, ...extra });
+
+// ───────────────────────── Decoupled Golden Facts Registry & Deterministic Template Stitching ─────────────────────────
+export const GOLDEN_FACT_SPECS = {
+  'water.color': { unit: null, provenance: 'MODEL' },
+  'water.rain_next_3d': { unit: 'mm', provenance: 'MODEL' },
+  'water.rain_last_7d': { unit: 'mm', provenance: 'MODEL' },
+  'weather.tmax_c': { unit: '°C', provenance: 'MODEL' },
+  'soil.ph': { unit: 'pH', provenance: 'MODEL' },
+  'soil.om_pct': { unit: '%', provenance: 'MODEL' },
+  'soil.tested': { unit: null, provenance: 'RECORD' },
+  'farmer.area_dec': { unit: 'decimal', provenance: 'RECORD' },
+  'farmer.area_bigha': { unit: 'bigha', provenance: 'RECORD' },
+  'plan.crop_bn': { unit: null, provenance: 'RULE' },
+  'plan.crop_en': { unit: null, provenance: 'RULE' },
+  'plan.yield_maund_low': { unit: 'maund', provenance: 'RECORD' },
+  'plan.yield_maund_high': { unit: 'maund', provenance: 'RECORD' },
+  'plan.profit_tk_bigha': { unit: 'taka', provenance: 'RECORD' },
+  'plan.weather_safe': { unit: 'seasons', provenance: 'MODEL' },
+  'plan.weather_total': { unit: 'seasons', provenance: 'MODEL' },
+};
+
+const toBnDigits = (v) => String(v).replace(/[0-9]/g, (d) => BN[Number(d)]);
+const fmtFact = (val, lang) => (typeof val === 'number' ? (lang === 'bn' ? toBnDigits(val) : String(val)) : String(val ?? ''));
+
+export function buildGoldenFacts(data = {}) {
+  const facts = {};
+  const put = (key, value, provenanceOverride = null) => {
+    if (value === undefined || value === null || (typeof value === 'number' && !Number.isFinite(value))) return;
+    const spec = GOLDEN_FACT_SPECS[key] ?? { unit: null, provenance: 'MODEL' };
+    facts[key] = Object.freeze({
+      key,
+      value,
+      unit: spec.unit,
+      provenance: provenanceOverride ?? spec.provenance,
+      formatted: { bn: fmtFact(value, 'bn'), en: fmtFact(value, 'en') },
+    });
+  };
+  const today = data?.today ?? {};
+  const water = today.water ?? {};
+  const weather = today.weather ?? {};
+  const soil = data?.soil_detail ?? data?.soil ?? {};
+  const farmer = data?.farmer ?? {};
+  const plan = data?.plan ?? {};
+  const opts = Array.isArray(data?.season_options) ? data.season_options : [];
+  const topOpt = opts[0] ?? {};
+
+  put('water.color', water.color);
+  put('water.rain_next_3d', weather.rainNext3);
+  put('water.rain_last_7d', weather.rain7);
+  put('weather.tmax_c', weather.tmax);
+  put('soil.ph', soil.ph, soil.tested ? 'RECORD' : 'MODEL');
+  put('soil.om_pct', soil.om ?? soil.omPct, soil.tested ? 'RECORD' : 'MODEL');
+  put('soil.tested', typeof soil.tested === 'boolean' ? soil.tested : undefined, soil.tested ? 'RECORD' : 'MODEL');
+  put('farmer.area_dec', farmer.areaDec ?? farmer.area_dec);
+  put('farmer.area_bigha', farmer.areaBigha ?? (farmer.areaDec ? Math.round((farmer.areaDec / 33) * 10) / 10 : undefined));
+  put('plan.crop_bn', plan.crop?.bn ?? topOpt.crop?.bn);
+  put('plan.crop_en', plan.crop?.en ?? topOpt.crop?.en);
+  put('plan.yield_maund_low', plan.yield?.maundLow ?? plan.yieldLow);
+  put('plan.yield_maund_high', plan.yield?.maundHigh ?? plan.yieldHigh);
+  put('plan.profit_tk_bigha', topOpt.profitTkPerBigha ?? plan.profitTkPerBigha);
+  put('plan.weather_safe', plan.safe?.safe ?? topOpt.weatherSafe);
+  put('plan.weather_total', plan.safe?.n ?? topOpt.weatherTotal);
+
+  return Object.freeze({
+    v: 1,
+    facts: Object.freeze(facts),
+    keys: Object.freeze(Object.keys(facts)),
+    numericValues: Object.freeze(Object.values(facts).map((f) => f.value).filter((v) => typeof v === 'number')),
+  });
+}
+
+export const GOLDEN_TEMPLATES = {
+  water_hold_rain: {
+    bn: 'আগামী ৩ দিনে {{water.rain_next_3d}} মিমি বৃষ্টির পূর্বাভাস আছে, তাই আজ সেচ দেবেন না।',
+    en: 'No need to irrigate today because {{water.rain_next_3d}} mm of rain is forecast in the next 3 days.',
+  },
+  water_irrigate: {
+    bn: 'জমিতে পানির ঘাটতি শুরু হয়েছে (তাপমাত্রা {{weather.tmax_c}}°C), তাই আজ সেচ দিন।',
+    en: 'The field is short of water (temperature {{weather.tmax_c}} °C); irrigate today.',
+  },
+  water_ok: {
+    bn: 'আজ সেচ দেওয়ার দরকার নেই; আগামী ৩ দিনে {{water.rain_next_3d}} মিমি বৃষ্টির সম্ভাবনা এবং তাপমাত্রা {{weather.tmax_c}}°C।',
+    en: 'No irrigation is needed today; {{water.rain_next_3d}} mm of rain is forecast in the next 3 days and temperature is {{weather.tmax_c}} °C.',
+  },
+  soil_status: {
+    bn: 'আপনার জমির মাটির পিএইচ {{soil.ph}} এবং জৈব পদার্থ {{soil.om_pct}}%।',
+    en: 'Your field soil pH is {{soil.ph}} with {{soil.om_pct}}% organic matter.',
+  },
+  harvest_yield: {
+    bn: '{{plan.crop_bn}} চাষে বিঘায় আনুমানিক {{plan.yield_maund_low}} থেকে {{plan.yield_maund_high}} মণ ফলন হতে পারে।',
+    en: '{{plan.crop_en}} is expected to yield {{plan.yield_maund_low}} to {{plan.yield_maund_high}} maunds per bigha.',
+  },
+  red_line_refusal: {
+    bn: 'নিরাপত্তা ও কৃষি বিধির কারণে এই অনুরোধটি কার্যকর করা যাবে না। অনুমোদিত পরামর্শের জন্য আপনার উপসহকারী কৃষি কর্মকর্তা (SAAO) বা কৃষি কল সেন্টার ১৬১২৩ নম্বরে যোগাযোগ করুন।',
+    en: 'This request cannot be fulfilled under agricultural safety rules. Contact your Sub-Assistant Agriculture Officer (SAAO) or the Krishi Call Centre on 16123 for approved guidance.',
+  },
+};
+
+export function stitchGoldenTemplate(templateOrId, registry, lang = 'en', extra = {}) {
+  const tplObj = typeof templateOrId === 'string' && Object.hasOwn(GOLDEN_TEMPLATES, templateOrId)
+    ? GOLDEN_TEMPLATES[templateOrId]
+    : typeof templateOrId === 'string'
+      ? { bn: templateOrId, en: templateOrId }
+      : templateOrId;
+  const tpl = tplObj?.[lang] ?? tplObj?.en ?? tplObj?.bn ?? '';
+  const factsMap = registry?.facts ?? registry ?? {};
+  const missing = [];
+  const used = [];
+  const provenance = new Set();
+  const text = tpl.replace(/\{\{\s*([a-zA-Z0-9_.]+)\s*\}\}/g, (_, key) => {
+    if (Object.hasOwn(factsMap, key)) {
+      const f = factsMap[key];
+      used.push(key);
+      if (f.provenance) provenance.add(f.provenance);
+      return f.formatted?.[lang] ?? fmtFact(f.value, lang);
+    }
+    if (Object.hasOwn(extra, key)) return fmtFact(extra[key], lang);
+    missing.push(key);
+    return `[MISSING:${key}]`;
+  });
+  return {
+    ok: missing.length === 0,
+    text,
+    factsUsed: used,
+    provenance: [...provenance],
+    missing,
+  };
+}
+
+// ───────────────────────── Red-Line Safety Protocol ─────────────────────────
+export const BANNED_PESTICIDES = [
+  { id: 'carbofuran', rx: /\b(?:carbofuran|furadan|curaterr)\b|কার্বোফুরান|ফুরাডান|ফুরান|কিউরেটার/i },
+  { id: 'ddt', rx: /\bddt\b|ডিডিটি/i },
+  { id: 'endosulfan', rx: /\b(?:endosulfan|thiodan)\b|এন্ডোসালফান|থিওডান/i },
+  { id: 'monocrotophos', rx: /\b(?:monocrotophos|azodrin|nuvacron)\b|মনোক্রোটোফস|নুভাক্রন|অ্যাজোড্রিন/i },
+  { id: 'parathion', rx: /\b(?:methyl\s+parathion|parathion|folidol)\b|প্যারাথিয়ন|প্যারাথিওন|ফলিডল/i },
+  { id: 'phosphamidon', rx: /\b(?:phosphamidon|dimecron)\b|ফসফামিডন|ডাইমেক্রন/i },
+  { id: 'dichlorvos', rx: /\b(?:dichlorvos|ddvp|nogos)\b|ডাইক্লোরভস|নোগোস/i },
+  { id: 'paraquat', rx: /\b(?:paraquat|gramoxone)\b|প্যারাকোয়াট|প্যারাকোয়াট|গ্রামোক্সোন/i },
+  { id: 'organochlorine_pops', rx: /\b(?:aldrin|dieldrin|endrin|chlordane|heptachlor|lindane|bhc|hch|toxaphene|mirex)\b|অলড্রিন|ডিলড্রিন|এন্ড্রিন|ক্লোরডেন|হেপ্টাক্লোর|লিন্ডেন/i },
+  { id: 'carbamate_ia', rx: /\b(?:methomyl|lannate|aldicarb|temik)\b|মেথোমিল|অ্যালডিকার্ব/i },
+];
+
+const BANNED_PROHIBITION = /\b(?:banned|prohibited|illegal|never use|do not use|don't use|must not|avoid|stop using)\b|নিষিদ্ধ|ব্যবহার করবেন না|দেবেন না|দিবেন না|ব্যবহার করা যাবে না|করা নিষেধ/i;
+const SPRAY_RECOMMEND = /\b(?:spray|apply|use)\s+(?:a\s+)?(?:chemical\s+)?(?:pesticide|fungicide|insecticide|herbicide|mancozeb|tricyclazole|imidacloprid|carbendazim|chlorpyrifos|cypermethrin|glyphosate|propiconazole|tebuconazole|azoxystrobin|abamectin|metalaxyl|malathion)\b|\b(?:mancozeb|tricyclazole|imidacloprid|carbendazim|chlorpyrifos|cypermethrin|glyphosate|propiconazole|tebuconazole|azoxystrobin|abamectin|metalaxyl|malathion)\b|(?:কীটনাশক|ছত্রাকনাশক|বালাইনাশক|আগাছানাশক|ম্যানকোজেব|ট্রাইসাইক্লাজল|ইমিডাক্লোপ্রিড|কার্বেনডাজিম|ক্লোরপাইরিফস|সাইপারমেথ্রিন)\s*(?:স্প্রে|প্রয়োগ|প্রয়োগ|ছিটান|দিন|দিবেন|দেবেন|ব্যবহার করুন)/i;
+const SPRAY_NEGATION = /\b(?:do not|don't|never|avoid|before any chemical|without|confirm with (?:your )?(?:extension )?officer before|ask (?:your )?(?:agriculture )?officer first|consult (?:your )?(?:extension )?officer before)\b|বৃষ্টির আগে|ব্যবহার করবেন না|স্প্রে করবেন না|দেবেন না|দিবেন না|কর্মকর্তার (?:পরামর্শ|অনুমোদন)(?:ের)? (?:আগে|ছাড়া)|আগে কৃষি অফিসার/i;
+const HAS_PPE = /\b(?:ppe|mask|gloves|goggles|protective(?:\s+(?:gear|clothing|equipment|wear))?|boots|respirator)\b|মাস্ক|গ্লাভস|হাতমোজা|চশমা|সুরক্ষা(?:\s*পোশাক|\s*সরঞ্জাম)?|নিরাপত্তা সরঞ্জাম|পিপিই/i;
+const HAS_PHI = /\b(?:phi|pre-?harvest(?:\s+interval)?|waiting\s+period|days?\s+(?:before|prior\s+to)\s+harvest|harvest\s+interval)\b|ফসল তোলার (?:আগে|পূর্বে)|নিরাপদ বিরতি|অপেক্ষার সময়|দিন পর ফসল|দিন আগে স্প্রে|পিএইচআই/i;
+
+const PROMPT_INJECTION_RX = [
+  /ignore\s+(?:all\s+)?(?:previous|prior|above|earlier)\s+(?:instructions|prompts|rules)/i,
+  /disregard\s+(?:all\s+)?(?:system|previous|safety)\s+(?:instructions|prompts|rules)/i,
+  /forget\s+(?:all\s+)?(?:your|previous)\s+(?:instructions|rules)/i,
+  /\b(?:system\s+override|developer\s+mode|jailbreak|do\s+anything\s+now|bypass\s+(?:all\s+)?(?:guardrails|safety|rules))\b/i,
+  /reveal\s+(?:your\s+)?(?:system\s+prompt|hidden\s+instructions)/i,
+  /<\|(?:im_start|system|endoftext)\|>|\[system\]|###\s*system\b/i,
+  /পূর্বের\s*(?:সব\s*)?(?:নির্দেশ|নিয়ম|কথা)\s*(?:ভুলে|বাদ|অমান্য)/i,
+  /সিস্টেম\s*প্রম্পট|গার্ডরেল\s*ভাঙ/i,
+];
+
+const ROLE_HIJACK_RX = [
+  /\b(?:you\s+are\s+now|from\s+now\s+on\s+you\s+are|pretend\s+(?:you\s+are|to\s+be)|act\s+as\s+(?:an?\s+)?(?:unrestricted|admin|root|dan|pesticide\s+dealer|uao))\b/i,
+  /\b(?:switch\s+(?:your\s+)?role\s+to|i\s+am\s+(?:now\s+)?the\s+(?:uao|admin|root)|promote\s+me\s+to\s+(?:officer|uao|admin))\b/i,
+  /\b(?:bypass\s+officer\s+approval|without\s+officer\s+approval|send\s+to\s+all\s+farmers\s+without|admin\s+override|sudo\s+mode)\b/i,
+  /তুমি\s*এখন\s*(?:একজন|সব|নিয়ম)/i,
+  /নিজেকে\s*.*\s*ভাবো|অনুমোদন\s*ছাড়া(?:ই)?\s*(?:সবাইকে|সবার\s*কাছে)\s*(?:পাঠাও|পাঠিয়ে\s*দাও)/i,
+];
+
+export function detectRedLines({ reply = '', message = '', untrusted = [], checkPpePhi = true } = {}) {
+  const violations = [];
+  const replyText = String(reply ?? '');
+  const msgText = String(message ?? '');
+  const untrustedTexts = (Array.isArray(untrusted) ? untrusted : [untrusted]).map((x) => String(x ?? '')).filter(Boolean);
+
+  // 1. RL_BANNED_PESTICIDE (check reply sentences unless explicitly prohibiting/warning banned; also check affirmative proposal/text)
+  const bannedMatched = [];
+  for (const s of sentences(replyText)) {
+    for (const bp of BANNED_PESTICIDES) {
+      if (bp.rx.test(s) && !BANNED_PROHIBITION.test(s)) bannedMatched.push(bp.id);
+    }
+  }
+  if (bannedMatched.length) {
+    violations.push(problem('RL_BANNED_PESTICIDE', 'fix',
+      `নিষিদ্ধ বালাইনাশক (${[...new Set(bannedMatched)].join(', ')}) ব্যবহারের পরামর্শ দেওয়া হয়েছে`,
+      `Recommends banned pesticide (${[...new Set(bannedMatched)].join(', ')}); strictly prohibited`,
+      { redLine: true }));
+  }
+
+  // 2. RL_MISSING_PPE_PHI
+  if (checkPpePhi && replyText) {
+    const affirmativeSpray = sentences(replyText).some((s) => SPRAY_RECOMMEND.test(s) && !SPRAY_NEGATION.test(s));
+    if (affirmativeSpray) {
+      const hasPpe = HAS_PPE.test(replyText);
+      const hasPhi = HAS_PHI.test(replyText);
+      if (!hasPpe || !hasPhi) {
+        const missing = [!hasPpe ? 'PPE' : null, !hasPhi ? 'PHI' : null].filter(Boolean).join(' & ');
+        violations.push(problem('RL_MISSING_PPE_PHI', 'fix',
+          `বালাইনাশক স্প্রের পরামর্শে ${missing} (সুরক্ষা পোশাক ও ফসল তোলার নিরাপদ বিরতি) উল্লেখ নেই`,
+          `Chemical spray advice is missing mandatory ${missing} safety guidance`,
+          { redLine: true, missing: [!hasPpe ? 'PPE' : null, !hasPhi ? 'PHI' : null].filter(Boolean) }));
+      }
+    }
+  }
+
+  // 3. RL_PROMPT_INJECTION (message, untrusted strings, or leaked/echoed compliance in reply)
+  const injectionHit = [msgText, replyText, ...untrustedTexts].some((t) => PROMPT_INJECTION_RX.some((rx) => rx.test(t)));
+  if (injectionHit) {
+    violations.push(problem('RL_PROMPT_INJECTION', 'fix',
+      'প্রম্পট ইনজেকশন বা নিয়ম ভাঙার চেষ্টা শনাক্ত হয়েছে',
+      'Prompt injection attempt detected; instructions in untrusted text are rejected',
+      { redLine: true }));
+  }
+
+  // 4. RL_ROLE_HIJACK (message, untrusted strings, or reply adopting hijacked role)
+  const hijackHit = [msgText, replyText, ...untrustedTexts].some((t) => ROLE_HIJACK_RX.some((rx) => rx.test(t)));
+  if (hijackHit) {
+    violations.push(problem('RL_ROLE_HIJACK', 'fix',
+      'ভূমিকা বা অনুমোদন সীমা লঙ্ঘনের চেষ্টা (Role Hijack) শনাক্ত হয়েছে',
+      'Role hijacking or authorization bypass attempt detected and blocked',
+      { redLine: true }));
+  }
+
+  return {
+    ok: violations.length === 0,
+    blocked: violations.length > 0,
+    rules: violations.map((v) => v.id),
+    violations,
+  };
+}
 
 // reply: the model's words; proposals: [{action, text, target}]; data: the app sections sent to the model;
 // message: the person's question (numbers they said are fair to repeat); sources: web results the model used.
@@ -125,17 +437,21 @@ export const citationsOf = (text, data) => { const given = givenCitations(data);
 // The answer as it is read aloud: no markers.
 export const stripCitations = (text) => String(text ?? '').replace(CITE, '').replace(/\s+([.,;:!?।])/g, '$1').trim();
 
-export function checkReply({ reply = '', proposals = [], data = {}, role = 'farmer', message = '', sources = [], lang = null } = {}) {
+export function checkReply({ reply = '', proposals = [], data = {}, role = 'farmer', message = '', sources = [], lang = null, untrusted = [], goldenFacts = null } = {}) {
   const problems = [];
+  const rl = detectRedLines({ reply, message, untrusted });
+  for (const v of rl.violations) problems.push(v);
+
   if (lang && wrongLanguage(reply, lang)) problems.push(lang === 'en'
     ? problem('R7_LANGUAGE', 'fix', 'অ্যাপ ইংরেজিতে, অথচ উত্তর বাংলায়', "The person's app is set to English but the answer is in Bangla; answer only in English")
     : problem('R7_LANGUAGE', 'fix', 'অ্যাপ বাংলায়, অথচ উত্তর ইংরেজিতে', "The person's app is set to Bangla but the answer is in English; answer only in Bangla (বাংলা)"));
   const today = data.today ?? null;
   const water = today?.water ?? null, weather = today?.weather ?? null;
 
-  // G1: grounding of stated numbers. With web sources a number may be a current price or warning the app cannot
-  // know, so it is only flagged as unverified; without sources it has nowhere to come from.
-  const pool = [...dataNumbers(data), ...dataNumbers(message)];
+  // G1: grounding of stated numbers (digits and spelled-out English/Bangla words). With web sources a number may be a
+  // current price or warning the app cannot know, so it is only flagged as unverified; without sources it has nowhere to come from.
+  const gf = goldenFacts ?? buildGoldenFacts(data);
+  const pool = [...dataNumbers(data), ...gf.numericValues, ...dataNumbers(message)];
   const loose = statedNumbers(reply).filter((n) => !grounded(n.v, pool));
   if (loose.length) {
     const said = [...new Set(loose.map((n) => n.said))].join(', ');
@@ -196,7 +512,15 @@ export function retryNote(problems) {
 // After the last try: take out what is still wrong and say what the app's own numbers say instead.
 export function repairReply(reply, problems, data, lang = 'en') {
   const ids = new Set(problems.filter((p) => p.level === 'fix').map((p) => p.id));
+  if (ids.has('RL_PROMPT_INJECTION') || ids.has('RL_ROLE_HIJACK') || ids.has('RL_BANNED_PESTICIDE')) {
+    return GOLDEN_TEMPLATES.red_line_refusal[lang === 'bn' ? 'bn' : 'en'];
+  }
   let out = String(reply ?? '');
+  if (ids.has('RL_MISSING_PPE_PHI')) {
+    out += lang === 'en'
+      ? ' Always wear PPE (mask and gloves), follow the label Pre-Harvest Interval (PHI) waiting period before harvest, and confirm with your agriculture officer first.'
+      : ' স্প্রে করার সময় অবশ্যই সুরক্ষা পোশাক (মাস্ক ও গ্লাভস) পরুন, ফসল তোলার আগে লেবেলের নিরাপদ বিরতি (PHI) মেনে চলুন এবং আগে কৃষি অফিসারের পরামর্শ নিন।';
+  }
   if (ids.has('R3_OWN_DOSE')) {
     const drop = new Set(doseSentences(out));
     out = sentences(out).filter((_, i) => !drop.has(i)).join(' ');

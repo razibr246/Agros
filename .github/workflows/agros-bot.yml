@@ -1,0 +1,56 @@
+name: Agros Bot (24/7 Backend Improver)
+
+on:
+  schedule:
+    # Runs 24/7 every 2 hours (UTC)
+    - cron: '0 */2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  agros-bot:
+    name: Agros Bot (অ্যাগ্রোস বট)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run baseline verification
+        run: npm test && npm run build
+
+      - name: Run Agros Bot backend hardening cycle
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
+        run: node scripts/bot/agros_bot.mjs --once
+
+      - name: Verify tests & build before PR
+        run: npm test && npm run build
+
+      - name: Open Pull Request as Agros Bot
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "bot(api): Agros Bot automated backend stability & scale hardening"
+          committer: "Agros Bot <agros-bot@users.noreply.github.com>"
+          author: "Agros Bot <agros-bot@users.noreply.github.com>"
+          branch: agros-bot/backend-hardening
+          delete-branch: true
+          title: "Agros Bot (অ্যাগ্রোস বট): Automated Backend Stability & Scale Hardening"
+          body: |
+            Automated 24/7 backend reliability & high-concurrency hardening by **Agros Bot (অ্যাগ্রোস বট)**.
+
+            - Audited `api/*.js` handlers for timeouts, HTTP method/cache guards, 429/503 resilience, and test coverage.
+            - Verified `npm test` and `npm run build` passed 100% before opening this PR.

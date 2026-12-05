@@ -5,8 +5,20 @@ import App from './App';
 import AppError from './components/AppError';
 import { StoreProvider, bootClimate } from './store';
 import { AppAuthProvider } from './auth/AuthProvider';
-// Self-hosted variable fonts: Inter for Latin, Noto Sans Bengali for Bangla (only the alphabets a page uses download).
+// Self-hosted fonts: Schibsted Grotesk, DM Serif Display, Instrument Serif italic, JetBrains Mono,
+// Hind Siliguri, Noto Serif Bengali, Inter, and Noto Sans Bengali (offline-ready; only used alphabets download).
 import '@fontsource-variable/inter/opsz.css';
+import '@fontsource-variable/schibsted-grotesk/wght.css';
+import '@fontsource-variable/jetbrains-mono/wght.css';
+import '@fontsource/dm-serif-display/400.css';
+import '@fontsource/dm-serif-display/400-italic.css';
+import '@fontsource/instrument-serif/400-italic.css';
+import '@fontsource/hind-siliguri/400.css';
+import '@fontsource/hind-siliguri/500.css';
+import '@fontsource/hind-siliguri/600.css';
+import '@fontsource/hind-siliguri/700.css';
+import '@fontsource/noto-serif-bengali/600.css';
+import '@fontsource/noto-serif-bengali/700.css';
 import '@fontsource-variable/noto-sans-bengali/index.css';
 import './index.css';
 

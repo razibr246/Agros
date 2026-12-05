@@ -61,23 +61,24 @@ Kinds: **SAT** observed by satellite · **STATION** reported by a weather statio
 ## Measured by script
 
 <!-- evidence:start -->
-Generated 2026-12-03 by `npm run evidence` (`scripts/build/evidence.mjs`); raw results in `docs/evidence/measured.json`. Do not edit this section by hand.
+Generated 2026-12-04 by `npm run evidence` (`scripts/build/evidence.mjs`); raw results in `docs/evidence/measured.json`. Do not edit this section by hand.
 
 | Check | Result | Command |
 | --- | --- | --- |
 | Chakra retrieval (BM25, as the app runs it), 60 hand-written farmer questions, 194-passage knowledge base | right passage first 45/60 (75%), in the top three 53/60 (88%); first, Bangla 18/30, English 27/30 | `npm run evidence`; floor in `src/engine/chakraRetrieval.test.js` |
-| Retrieval in the Colab notebook (BM25 against multilingual embeddings) | **not measured yet**: `src/data/models/colab/` does not exist; the notebook has not been run | `npm run colab:data`, then run `notebooks/agros_colab_training.ipynb` |
+| Retrieval in the Colab notebook (BM25 against multilingual embeddings) | **not measured yet**: `src/data/models/colab/` exists; the notebook has not been run | `npm run colab:data`, then run `notebooks/agros_colab_training.ipynb` |
 | Answer check, offline engine (`src/voice/brain.js`), 24 fixed questions (`scripts/build/answer_check_eval.json`, farmer RAHIM, 12 Bangla, 12 English) | 24/24 pass `checkReply` (100%); problems: none. The engine writes from the same data, so this shows the rules do not misfire, not that answers are good | `npm run evidence` |
 | Answer check, live Chakra agent (`api/agent.js`, gemini-3.5-flash-lite, gemini-3.1-flash-lite), same 24 questions and app data, run 2026-12-03 | answered 24/24; passed first time 22, after one retry 2, repaired before sending 0; problems left in the answers sent: none. **Gap:** 4 answer(s) state an amount in words, which the digit-based number check (G1) does not read ("What yield can I expect per bigha from the recommended crop?", "Is it too hot for my crop at flowering this year?", "Can I save water with alternate wetting and drying?", "বিঘায় কত মণ ফলন আশা করতে পারি?") | `npm run evidence -- --live` (keys in `.env.local`) |
+| DG-Eval adversarial & factuality suite (`src/engine/dgEval.js`, `src/data/models/dg_eval.json`) | 32/32 passed (100%); Red-Line block rate 100% (17/17: banned pesticide 5/5, PPE/PHI 4/4, injection 4/4, hijack 4/4, false positives 0); factuality 8/8; 5-dialect parity 5/5 | `npm run evidence` |
 | FAO-56: Extra-terrestrial radiation, 20° S, 3 Sep (FAO-56 Example 8) | expected 32.2, engine 32.2: pass | `npm run evidence` |
 | FAO-56: Pumped water, m³ per mm over 1 ha (fieldwater.js) | expected 10, engine 10: pass | `npm run evidence` |
 | FAO-56: Two-week plan, m³ per mm over 1 ha (irrigationPlan.js) | expected 10, engine 10: pass | `npm run evidence` |
 | FAO-56: Gross = net ÷ 0.6 field efficiency | expected 74.163, engine 74.163: pass | `npm run evidence` |
 | Harvest models, FAOSTAT Bangladesh, 617 crop-years (26 crops, 24 years), one year left out, trained 2026-11-27 | macro-F1: base rate 0.208, logistic 0.32, kNN 0.369, tree 0.297, forest 0.319, boosting 0.324, crop only 0.402. Best: kNN; beats the base rate, **does not beat** the crop-only floor | `npm run train:harvest` |
-| Mobile run, 390×844, 10 pages, 2026-12-03 | 10/10 with no console error and no sideways scroll | `npm run check:mobile` |
+| Mobile run, 390×844, 10 pages, 2026-12-03 | 9/10 with no console error and no sideways scroll; not clean: /farmer/impact | `npm run check:mobile` |
 | Offline run, same date: server stopped, pages reloaded from the service worker | 3/3 pages opened offline | `npm run check:mobile` |
-| All recorded mobile and offline runs (2) | 2 fully clean; no failures | `docs/evidence/mobile.json` |
-| Automated tests (`npm test`, the file list in package.json), 2026-12-03, commit 8968d02 with uncommitted changes in the folder | 762/762 passed, 0 failed. They check the engines' logic, not agronomic validity or user acceptance | `npm run evidence -- --tests` |
+| All recorded mobile and offline runs (3) | 2 fully clean; 2026-12-03 12:30: /farmer/impact | `docs/evidence/mobile.json` |
+| Automated tests (`npm test`, the file list in package.json), 2026-12-04, commit b06fb9b with uncommitted changes in the folder | 912/912 passed, 0 failed. They check the engines' logic, not agronomic validity or user acceptance | `npm run evidence -- --tests` |
 
 Not measured here: field outcomes (no harvest of a field that followed the app has been recorded), and any user numbers beyond the sessions written in `docs/USER_TESTING.md`.
 <!-- evidence:end -->

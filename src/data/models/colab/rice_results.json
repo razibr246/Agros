@@ -1,0 +1,143 @@
+{
+ "status": "MODEL",
+ "generated": "2026-12-04T17:25:09Z",
+ "ran_on": "kaggle T4",
+ "backbone": "facebook/dinov2-base",
+ "classes": [
+  "bacterial_leaf_blight",
+  "brown_spot",
+  "healthy",
+  "leaf_blast",
+  "leaf_scald",
+  "narrow_brown_spot",
+  "sheath_blight",
+  "tungro"
+ ],
+ "data": {
+  "DS": {
+   "name": "Dhan-Shomadhan (Bangladeshi local rice)",
+   "license": "CC BY 4.0",
+   "doi": "10.17632/znsxdctwtt.1",
+   "photos": 1106
+  },
+  "BD": {
+   "name": "Rice Leaf Disease BD (Aman 2025 field photos)",
+   "license": "CC BY 4.0",
+   "doi": "10.5281/zenodo.21140529",
+   "photos": 773
+  }
+ },
+ "duplicatesGrouped": 284,
+ "pooledCv": {
+  "n": 1879,
+  "accuracy": 0.735,
+  "ci": [
+   0.715,
+   0.754
+  ],
+  "balancedAccuracy": 0.76,
+  "whenSure": {
+   "answered": 555,
+   "share": 0.295,
+   "accuracy": 0.944,
+   "ci": [
+    0.922,
+    0.96
+   ],
+   "cutoffs": [
+    0.86,
+    0.89,
+    0.94,
+    0.96,
+    0.98
+   ],
+   "noCutoffFolds": 0
+  },
+  "perClass": {
+   "bacterial_leaf_blight": {
+    "n": 116,
+    "recall": 0.672
+   },
+   "brown_spot": {
+    "n": 329,
+    "recall": 0.632
+   },
+   "healthy": {
+    "n": 110,
+    "recall": 0.991
+   },
+   "leaf_blast": {
+    "n": 405,
+    "recall": 0.741
+   },
+   "leaf_scald": {
+    "n": 324,
+    "recall": 0.583
+   },
+   "narrow_brown_spot": {
+    "n": 117,
+    "recall": 0.812
+   },
+   "sheath_blight": {
+    "n": 283,
+    "recall": 0.912
+   },
+   "tungro": {
+    "n": 195,
+    "recall": 0.738
+   }
+  },
+  "C": [
+   0.03,
+   0.01,
+   0.1,
+   0.03,
+   0.01
+  ]
+ },
+ "newPlaceAndYear": {
+  "trainedOn": "DS",
+  "testedOn": "BD",
+  "classes": [
+   "brown_spot",
+   "leaf_blast",
+   "leaf_scald"
+  ],
+  "n": 430,
+  "accuracy": 0.472,
+  "ci": [
+   0.425,
+   0.519
+  ],
+  "balancedAccuracy": 0.512,
+  "whenSure": {
+   "answered": 73,
+   "share": 0.17,
+   "accuracy": 0.562,
+   "ci": [
+    0.448,
+    0.67
+   ],
+   "cutoffs": [
+    0.93
+   ],
+   "noCutoffFolds": 0
+  },
+  "perClass": {
+   "brown_spot": {
+    "n": 190,
+    "recall": 0.332
+   },
+   "leaf_blast": {
+    "n": 133,
+    "recall": 0.429
+   },
+   "leaf_scald": {
+    "n": 107,
+    "recall": 0.776
+   }
+  },
+  "C": 0.01
+ },
+ "note": "Answer-when-sure cut-offs were chosen inside training photos only; photos below the cut-off go to the officer."
+}

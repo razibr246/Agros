@@ -1,6 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { extractLeafMetrics, classifyLeafPixels, generateFalseColorSpectralMap } from './offlineVision.js';
+import {
+  extractLeafMetrics,
+  classifyLeafPixels,
+  generateFalseColorSpectralMap,
+  assessPreWilting,
+  assessOfflineLeafPreWilt,
+} from './offlineVision.js';
 
 test('offline colour check: neutral pixels do not produce a green signal or a diagnosis', () => {
   const width = 10, height = 10;
@@ -155,5 +161,24 @@ test('generateFalseColorSpectralMap categorises healthy foliage, chlorosis, and 
   assert.equal(falseColorData[necIdx], 239);
   assert.equal(falseColorData[necIdx + 1], 68);
   assert.equal(falseColorData[necIdx + 2], 68);
+});
+
+test('offlineVision re-exports assessPreWilting and runs combined pixel + LRI/VPD pre-wilt check', () => {
+  const width = 10, height = 10;
+  const data = new Uint8ClampedArray(width * height * 4);
+  for (let i = 0; i < data.length; i += 4) {
+    data[i] = 45; data[i + 1] = 165; data[i + 2] = 50; data[i + 3] = 255;
+  }
+  const direct = assessPreWilting({ lwMm: 20, lnMm: 16, vpdKpa: 1.7, daytimeTempC: 33, isDay: true });
+  assert.equal(direct.alert, true);
+
+  const combined = assessOfflineLeafPreWilt({
+    data, width, height, lwMm: 20, lnMm: 16, vpdKpa: 1.7, daytimeTempC: 33, isDay: true, lang: 'en',
+  });
+  assert.equal(combined.offline, true);
+  assert.equal(combined.visionMetrics.isCrop, true);
+  assert.equal(combined.alert, true);
+  assert.equal(combined.earlyReversible, true);
+  assert.match(combined.summary, /LRI is 20%/);
 });
 

@@ -2,10 +2,12 @@
 // avoid this Boro season with the nitrous-oxide trade-off (projection), hazards the app warned of ahead (measured from
 // its own log on this phone) and the jobs the farmer marked done (farmer-reported). Numbers from engine/farmerHome.js.
 import { useMemo } from 'react';
-import { Droplets, Wind, BellRing, CheckCircle2 } from 'lucide-react';
+import { Droplets, Wind, BellRing, CheckCircle2, Coins, Scale } from 'lucide-react';
 import { useStore } from '../../store';
 import { Card, Note, PageHeader, Tags } from '../../components/ui';
+import { ProvenanceBadges } from '../../components/compliance/AiDisclosure';
 import { impactSummary, warnedAhead, HAZARD_NAMES, PUMP_TK_PER_HA_MM } from '../../engine/farmerHome';
+import { calculateSmallholderRoi, evaluateCausalReadiness } from '../../engine/roiHonesty';
 import { bnDigits, num, iso, parseISO, fmtDate } from '../../engine/dates';
 import CitedPassages from '../../components/farmer/CitedPassages';
 
@@ -38,6 +40,9 @@ export default function Impact() {
   const todayISO = iso(today);
   const warned = useMemo(() => warnedAhead(s.hazardLog, { farmerId: farmer.id, todayISO }), [s.hazardLog, farmer.id, todayISO]);
   const r = useMemo(() => impactSummary({ plan, areaDec: farmer.area_dec, crop: chosen.crop, awd: hazards?.awd, actions: s.actionLog, warned, farmerId: farmer.id }), [plan, farmer.area_dec, chosen.crop, hazards, s.actionLog, warned, farmer.id]);
+  const areaHa = Math.max(0.05, (farmer.area_dec ?? 33) * 0.00404686);
+  const roi = useMemo(() => calculateSmallholderRoi({ areaHa }), [areaHa]);
+  const causal = useMemo(() => evaluateCausalReadiness({ hasClusterRandomization: false, sampleFarms: 0, seasons: 0, hasCropCuts: false, hasBaselineSurvey: false }), []);
   const n = (v, dp = 0) => num(v, lang, { dp });
   const w = r.water, m = r.methane;
 
@@ -86,6 +91,56 @@ export default function Impact() {
           <p className="text-[12.5px] text-muted">{T('আপনি যা জানিয়েছেন তা-ই; অ্যাপ নিজে মাপেনি।', 'As you reported it; the app did not measure it.')}</p>
         </Block>
       </div>
+
+      {/* Smallholder Modeled ROI & RCT Causal Honesty Panel */}
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Card className="p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 text-[18px] font-bold">
+              <Coins size={19} className="text-primary-700" />
+              {T('ক্ষুদ্র কৃষক প্রাক-হিসাব ROI (Ex-Ante মডেল)', 'Smallholder Modeled ROI (Ex-Ante)')}
+            </h2>
+            <ProvenanceBadges list={roi.tags} />
+          </div>
+          <div className="mt-2 font-display text-[26px] font-bold leading-tight tabular text-ink">
+            {T(`৳${n(roi.breakdown.netBenefitBdt)} / বছর`, `Tk ${n(roi.breakdown.netBenefitBdt)} / yr`)}{' '}
+            <span className="text-[14px] font-semibold text-muted">
+              ({T(`প্রায় $${n(roi.breakdown.netBenefitUsd, 1)} নিট`, `~$${n(roi.breakdown.netBenefitUsd, 1)} net`)})
+            </span>
+          </div>
+          <p className="mt-1 text-[13px] text-muted">
+            {T(
+              `আপনার ${n(farmer.area_dec)} শতক (${n(areaHa, 2)} হে.) জমির জন্য ৩০% রক্ষণশীল ছাড় ধরে হিসাব: সার সাশ্রয় ৳${n(roi.breakdown.fertilizerSavedBdt)}, সেচ সাশ্রয় ৳${n(roi.breakdown.irrigationSavedBdt)}, ক্ষতি এড়ানো ৳${n(roi.breakdown.lossAvoidedBdt)} (সম্ভাব্য পরিসর ৳${n(roi.sensitivityRangeBdt.low)}–৳${n(roi.sensitivityRangeBdt.high)})।`,
+              `For ${n(farmer.area_dec)} decimal (${n(areaHa, 2)} ha) with a 30% conservative execution haircut: fertilizer ৳${n(roi.breakdown.fertilizerSavedBdt)}, irrigation ৳${n(roi.breakdown.irrigationSavedBdt)}, loss avoidance ৳${n(roi.breakdown.lossAvoidedBdt)} (range ৳${n(roi.sensitivityRangeBdt.low)}–৳${n(roi.sensitivityRangeBdt.high)}).`
+            )}
+          </p>
+        </Card>
+
+        <Card className="p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 text-[18px] font-bold">
+              <Scale size={19} className="text-amber-700" />
+              {T('RCT কার্যকারণ সততা ও সীমাবদ্ধতা', 'RCT Causal Honesty & Caveats')}
+            </h2>
+            <ProvenanceBadges list={['ASSUMPTION']} />
+          </div>
+          <p className="mt-1.5 text-[13px] font-semibold text-amber-900">
+            {T(
+              `মাঠ-পর্যায়ের র‍্যান্ডমাইজড ট্রায়াল (RCT) অবস্থা: অসম্পূর্ণ (${bnDigits(causal.passedCount ?? 0)}/৫ প্রস্তুতি ধাপ)`,
+              `Field RCT Status: Not completed (${causal.passedCount ?? 0}/5 causal-readiness criteria met)`
+            )}
+          </p>
+          <ul className="mt-2.5 space-y-2 text-[13px] leading-5">
+            {roi.caveats.map((c) => (
+              <li key={c.id} className="rounded-xl border border-amber-200 bg-amber-50/65 p-2.5">
+                <div className="font-bold text-ink">{L(c.title)}</div>
+                <div className="text-ink/80">{L(c.detail)}</div>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      </div>
+
       <Note tone="info">{T('এগুলো আপনার বাছাই করা জমির হিসাব, শুধু এই ফোনে রাখা।', 'These are the numbers for your chosen field, kept on this phone only.')}</Note>
     </div>
   );

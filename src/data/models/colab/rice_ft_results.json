@@ -1,0 +1,132 @@
+{
+ "status": "MODEL",
+ "generated": "2026-12-04T18:08:52+00:00",
+ "ran_on": "kaggle T4",
+ "model": "ConvNeXt-Tiny (ImageNet), fine-tuned end to end",
+ "settings": {
+  "epochs": 12,
+  "batch": 24,
+  "lr": 0.0003,
+  "size": 224,
+  "target": 0.95
+ },
+ "classes": [
+  "bacterial_leaf_blight",
+  "brown_spot",
+  "healthy",
+  "leaf_blast",
+  "leaf_scald",
+  "narrow_brown_spot",
+  "sheath_blight",
+  "tungro"
+ ],
+ "splits": "same near-duplicate groups and folds as run_rice.py; epoch and cut-off chosen on a held-back tenth of each training fold",
+ "pooledCv": {
+  "n": 1879,
+  "accuracy": 0.808,
+  "ci": [
+   0.789,
+   0.825
+  ],
+  "balancedAccuracy": 0.829,
+  "whenSure": {
+   "answered": 613,
+   "share": 0.326,
+   "accuracy": 0.91,
+   "ci": [
+    0.885,
+    0.93
+   ],
+   "cutoffs": [
+    0.7,
+    0.88,
+    0.89,
+    0.895
+   ],
+   "noCutoffFolds": 338
+  },
+  "perClass": {
+   "bacterial_leaf_blight": {
+    "n": 116,
+    "recall": 0.759
+   },
+   "brown_spot": {
+    "n": 329,
+    "recall": 0.766
+   },
+   "healthy": {
+    "n": 110,
+    "recall": 0.991
+   },
+   "leaf_blast": {
+    "n": 405,
+    "recall": 0.751
+   },
+   "leaf_scald": {
+    "n": 324,
+    "recall": 0.701
+   },
+   "narrow_brown_spot": {
+    "n": 117,
+    "recall": 0.855
+   },
+   "sheath_blight": {
+    "n": 283,
+    "recall": 0.965
+   },
+   "tungro": {
+    "n": 195,
+    "recall": 0.846
+   }
+  },
+  "bestEpochs": [
+   9,
+   8,
+   8,
+   7,
+   8
+  ]
+ },
+ "newPlaceAndYear": {
+  "trainedOn": "DS",
+  "testedOn": "BD",
+  "classes": [
+   "brown_spot",
+   "leaf_blast",
+   "leaf_scald"
+  ],
+  "n": 430,
+  "accuracy": 0.484,
+  "ci": [
+   0.437,
+   0.531
+  ],
+  "balancedAccuracy": 0.509,
+  "whenSure": {
+   "answered": 0,
+   "share": 0.0,
+   "accuracy": null,
+   "ci": [
+    null,
+    null
+   ],
+   "cutoffs": [],
+   "noCutoffFolds": 430
+  },
+  "perClass": {
+   "brown_spot": {
+    "n": 190,
+    "recall": 0.484
+   },
+   "leaf_blast": {
+    "n": 133,
+    "recall": 0.173
+   },
+   "leaf_scald": {
+    "n": 107,
+    "recall": 0.869
+   }
+  },
+  "bestEpoch": 7
+ }
+}

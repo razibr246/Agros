@@ -111,10 +111,9 @@ const devDoctorApi = (env) => ({
   },
 });
 
-// The upazila climate files keep every NASA POWER series that was fetched (humidity and solar radiation too), but the
-// app reads only temperature and rain from them, so the built site leaves the other two out: about 40 KB less over the
-// wire for each of Godagari and Dhamrai. The committed files are unchanged.
-const CLIMATE_IN_APP = new Set(['provenance', 'start', 'tmax', 'tmin', 'prec', 'prec_imerg']);
+// The upazila climate files keep every NASA POWER series that was fetched (humidity and solar radiation too),
+// and climate/VPD/ET calculations may read rh and srad as well as temperature and rain.
+export const CLIMATE_IN_APP = new Set(['provenance', 'start', 'tmax', 'tmin', 'prec', 'rh', 'srad', 'prec_imerg']);
 const slimClimate = () => ({
   name: 'slim-climate',
   enforce: 'pre',
@@ -138,7 +137,7 @@ const preloadFirstPaint = () => ({
       const tags = [];
       for (const [name, out] of Object.entries(bundle)) {
         if (out.type === 'chunk' && /climate_godagari/.test(name)) tags.push({ tag: 'link', attrs: { rel: 'modulepreload', crossorigin: true, href: `./${name}` }, injectTo: 'head' });
-        if (out.type === 'asset' && /inter-latin-opsz-normal.*\.woff2$/.test(name)) tags.push({ tag: 'link', attrs: { rel: 'preload', as: 'font', type: 'font/woff2', crossorigin: true, href: `./${name}` }, injectTo: 'head' });
+        if (out.type === 'asset' && /(inter-latin-opsz-normal|schibsted-grotesk-latin-wght-normal).*\.woff2$/.test(name)) tags.push({ tag: 'link', attrs: { rel: 'preload', as: 'font', type: 'font/woff2', crossorigin: true, href: `./${name}` }, injectTo: 'head' });
       }
       return tags;
     },

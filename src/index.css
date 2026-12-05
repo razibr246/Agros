@@ -44,17 +44,54 @@
   --color-clay-500: #a8552a;
   --color-clay-700: #6f3418;
 
+  /* Deep Emerald Void — dark surfaces, satellite bands, telemetry cards (Kaizenext + Razib Miah inspired) */
+  --color-void-950: #0b1612;
+  --color-void-900: #0e1a16;
+  --color-void-800: #14302a;
+  --color-void-700: #1b3a2d;
+  --color-void-600: #234d3e;
+
+  /* Coral Terracotta — warm accent, live badges, italic serif highlights */
+  --color-coral-300: #ff8a6c;
+  --color-coral-400: #f2694a;
+  --color-coral-500: #e8593a;
+  --color-coral-600: #dd4f30;
+
+  /* Emerald Mint & Jade — live status, telemetry rings, glow accents */
+  --color-mint-300: #5ee9b5;
+  --color-mint-400: #4ddb99;
+  --color-mint-500: #3edb9f;
+
+  /* Quantum Periwinkle & Electric Azure — AI, orbital, climate ensemble spectrum */
+  --color-quantum-300: #c7aeff;
+  --color-quantum-400: #ba98ff;
+  --color-quantum-500: #8b87f5;
+  --color-quantum-600: #6929c4;
+  --color-azure-300: #96bcff;
+  --color-azure-400: #7ab8ff;
+  --color-azure-500: #649bff;
+
+  /* Blossom Rose & Caramel Espresso — warm editorial gradients & surface accents */
+  --color-rose-300: #f9a8d4;
+  --color-rose-400: #f48fb1;
+  --color-rose-500: #ff74b2;
+  --color-caramel-200: #ffe2b4;
+  --color-caramel-300: #ebbf82;
+  --color-caramel-500: #ca8f54;
+  --color-espresso-900: #140d09;
+
   --color-ink: #13261b;
   --color-muted: #526458;
   --color-border: #d9e3d7;
   --color-canvas: #f5f7f2;
   --color-soft: #eaf1e5;
 
-  /* Inter Variable leads in English/default; Kohinoor Bangla + Noto Sans Bengali Variable are scoped to :lang(bn)
-     below so English Latin glyphs render in Inter, never Kohinoor Bangla, while stray Bangla labels (e.g. switcher)
-     still fall back cleanly to Noto Sans Bengali Variable. */
-  --font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Noto Sans Bengali Variable", system-ui, sans-serif;
-  --font-display: "Inter Variable", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Noto Sans Bengali Variable", system-ui, sans-serif;
+  /* Typography: Schibsted Grotesk + DM Serif Display + Instrument Serif italic + JetBrains Mono,
+     with Hind Siliguri & Noto Serif Bengali scoped safely for Bangla without conjunct collisions. */
+  --font-sans: "Schibsted Grotesk Variable", "Schibsted Grotesk", "Schibsted Fallback", "Inter Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Noto Sans Bengali Variable", system-ui, sans-serif;
+  --font-display: "DM Serif Display", "DM Serif Fallback", "Schibsted Grotesk Variable", "Inter Variable", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Noto Sans Bengali Variable", Georgia, serif;
+  --font-serif-italic: "Instrument Serif", "Instrument Serif Fallback", "DM Serif Display", Georgia, serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
   --shadow-card: 0 2px 10px -2px rgba(19, 38, 27, .05), 0 10px 26px -12px rgba(19, 38, 27, .12);
   --shadow-lift: 0 20px 48px -16px rgba(13, 38, 20, .32), 0 8px 18px -6px rgba(13, 38, 20, .14);
@@ -62,6 +99,8 @@
   --shadow-glow-amber: 0 0 28px -4px rgba(208, 143, 38, .32);
   --shadow-glow-sky: 0 0 28px -4px rgba(47, 138, 143, .32);
   --shadow-glow-violet: 0 0 28px -4px rgba(139, 92, 246, .32);
+  --shadow-glow-coral: 0 0 32px -4px rgba(232, 89, 58, .42);
+  --shadow-glow-mint: 0 0 32px -4px rgba(77, 219, 153, .35);
 
   /* One easing for the whole site: quick to start, long soft landing. Every Tailwind `transition` uses it.
      --ease-smooth overshoots a touch and settles, like iOS; it is upgraded to a true spring curve below where supported. */
@@ -74,6 +113,32 @@
   --ease-gentle: cubic-bezier(.16, 1, .3, 1);
   --default-transition-duration: 200ms;
   --default-transition-timing-function: cubic-bezier(.22, 1, .36, 1);
+}
+
+/* Metric-matched font fallbacks to eliminate layout shift during font swap (from razib-miah & kaizenext) */
+@font-face {
+  font-family: "Schibsted Fallback";
+  src: local("Helvetica Neue"), local("Arial");
+  size-adjust: 102.5%;
+  ascent-override: 98%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "DM Serif Fallback";
+  src: local("Georgia"), local("Times New Roman");
+  size-adjust: 96%;
+  ascent-override: 106%;
+  descent-override: 28%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Instrument Serif Fallback";
+  src: local("Georgia"), local("Times New Roman");
+  size-adjust: 74%;
+  ascent-override: 118%;
+  descent-override: 28%;
+  line-gap-override: 0%;
 }
 
 @layer base {
@@ -112,22 +177,24 @@
     /* Smoother colour transitions on interactive elements sitewide */
     transition: color .2s var(--ease-smooth);
   }
-  /* Scope Bengali typefaces to :lang(bn) so English Latin glyphs stay on Inter Variable.
-     Bangla reads better a little looser: taller line spacing for the vowel signs above and below the line. */
+  /* Scope Bengali typefaces to :lang(bn) so Latin glyphs stay on Schibsted Grotesk / DM Serif Display,
+     while Bangla uses Hind Siliguri + Noto Serif Bengali + Kohinoor Bangla with looser line spacing. */
   :lang(bn), html[lang="bn"] {
-    --font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Kohinoor Bangla", "Noto Sans Bengali Variable", "Segoe UI", system-ui, sans-serif;
-    --font-display: "Inter Variable", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Kohinoor Bangla", "Noto Sans Bengali Variable", "Segoe UI", system-ui, sans-serif;
+    --font-sans: "Schibsted Grotesk Variable", "Hind Siliguri", "Kohinoor Bangla", "Noto Sans Bengali Variable", "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --font-display: "DM Serif Display", "Noto Serif Bengali", "Hind Siliguri", "Kohinoor Bangla", "Noto Sans Bengali Variable", system-ui, sans-serif;
+    --font-serif-italic: "Instrument Serif", "Noto Serif Bengali", Georgia, serif;
   }
   :lang(bn) body { line-height: 1.7; }
-  /* A still, soft colour field behind every page (like a macOS wallpaper) so the glass has something to refract.
-     It does not move: a moving backdrop would make every glass surface re-blur on each frame. */
+  /* A still, multi-hue agro-aurora colour field behind every page so Liquid Glass has rich colours to refract. */
   body::before {
     content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; transform: translateZ(0); will-change: transform;
     background:
-      radial-gradient(54vmax 40vmax at 6% 10%, rgba(141, 190, 120, .36), transparent 64%),
-      radial-gradient(46vmax 34vmax at 94% 6%, rgba(237, 192, 103, .28), transparent 64%),
-      radial-gradient(52vmax 38vmax at 88% 88%, rgba(120, 184, 185, .30), transparent 64%),
-      radial-gradient(42vmax 32vmax at 10% 92%, rgba(217, 154, 115, .18), transparent 64%),
+      radial-gradient(54vmax 40vmax at 6% 10%, rgba(141, 190, 120, .38), transparent 64%),
+      radial-gradient(46vmax 34vmax at 94% 6%, rgba(237, 192, 103, .30), transparent 64%),
+      radial-gradient(52vmax 38vmax at 88% 88%, rgba(77, 219, 153, .22), transparent 64%),
+      radial-gradient(42vmax 32vmax at 10% 92%, rgba(242, 105, 74, .16), transparent 64%),
+      radial-gradient(40vmax 30vmax at 62% 52%, rgba(139, 135, 245, .11), transparent 68%),
+      radial-gradient(38vmax 30vmax at 36% 42%, rgba(122, 184, 255, .14), transparent 72%),
       radial-gradient(38vmax 30vmax at 50% 45%, rgba(240, 246, 236, .45), transparent 75%);
   }
   /* Apple-style tracking: the bigger the type, the tighter. Bangla is kept close to neutral (see the :lang rules
@@ -832,6 +899,16 @@ img.fade-img.is-loaded { opacity: 1; transform: none; }
   z-index: 10;
 }
 
+/* Crop Doctor lesion bounding-box lock-on animation */
+@keyframes lesion-focus-in {
+  from { opacity: 0; transform: scale(1.08); }
+  to { opacity: 1; transform: scale(1); }
+}
+.lesion-focus-box {
+  animation: lesion-focus-in .38s var(--ease-spring) both;
+  will-change: transform, opacity;
+}
+
 /* Animated Shining Farmer Mode Switch */
 @keyframes mode-shine-sweep {
   0% { transform: translateX(-140%) skewX(-22deg); opacity: 0; }
@@ -927,7 +1004,7 @@ img.fade-img.is-loaded { opacity: 1; transform: none; }
   }
 }
 
-/* Interactive cursor spotlight on cards */
+/* Interactive dual-layer cursor spotlight (inner radial tint + 240px glowing border halo) */
 .spotlight-card, .surface-card {
   position: relative;
 }
@@ -937,27 +1014,67 @@ img.fade-img.is-loaded { opacity: 1; transform: none; }
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  background: radial-gradient(380px circle at var(--mouse-x, -50%) var(--mouse-y, -50%), rgba(67, 134, 58, .10), transparent 70%);
+  background: radial-gradient(420px circle at var(--mouse-x, -50%) var(--mouse-y, -50%), rgba(77, 219, 153, .13), rgba(242, 105, 74, .06) 45%, transparent 72%);
   opacity: var(--spotlight-opacity, 0);
   transition: opacity .35s var(--ease-smooth);
   z-index: 0;
 }
+.spotlight-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  background: radial-gradient(240px circle at var(--mouse-x, -50%) var(--mouse-y, -50%), rgba(242, 105, 74, .75), rgba(77, 219, 153, .55) 45%, rgba(122, 184, 255, .35) 75%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: var(--spotlight-opacity, 0);
+  transition: opacity .3s var(--ease-smooth);
+  z-index: 1;
+}
+@media (hover: hover) {
+  .spotlight-grid:hover > .spotlight-card:not(:hover) {
+    opacity: 0.88;
+  }
+}
 
 /* Radiant text gradients */
 .gradient-text-emerald {
-  background: linear-gradient(135deg, #245a28 0%, #43863a 50%, #237479 100%);
+  background: linear-gradient(135deg, #245a28 0%, #43863a 45%, #2dd4bf 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 .gradient-text-gold {
-  background: linear-gradient(135deg, #b8761b 0%, #d08f26 50%, #e0a12b 100%);
+  background: linear-gradient(135deg, #b8761b 0%, #d08f26 48%, #f2694a 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 .gradient-text-teal {
-  background: linear-gradient(135deg, #184d52 0%, #2f8a8f 50%, #38bdf8 100%);
+  background: linear-gradient(135deg, #184d52 0%, #2f8a8f 50%, #7ab8ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.gradient-text-coral {
+  background: linear-gradient(120deg, #e8593a 0%, #f2694a 45%, #d08f26 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.gradient-text-quantum {
+  background: linear-gradient(120deg, #6929c4 0%, #8b87f5 48%, #2dd4bf 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.gradient-text-spectrum {
+  background: linear-gradient(108deg, #1c4722 2%, #43863a 22%, #e8593a 46%, #8b87f5 72%, #2f8a8f 100%);
+  background-size: 180% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -1120,7 +1237,12 @@ img.fade-img.is-loaded { opacity: 1; transform: none; }
   .drawer-in,
   .toast-pop,
   .menu-pop,
-  .animate-fadeIn {
+  .animate-fadeIn,
+  .lesion-focus-box,
+  .scan-laser-beam,
+  .spectral-laser-line,
+  .progress-sheen::after,
+  .pulse-ring::before {
     animation: none !important;
     transform: none !important;
     opacity: 1 !important;
@@ -1137,7 +1259,7 @@ img.fade-img.is-loaded { opacity: 1; transform: none; }
   -webkit-backface-visibility: hidden;
 }
 @media (hover: hover) {
-  .lift:hover {
+  body:not(.is-scrolling) .lift:hover {
     transform: translate3d(0, -2px, 0);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .98), 0 24px 48px -20px rgba(13, 38, 20, .32), 0 0 0 1px rgba(67, 134, 58, .16);
   }
@@ -3250,22 +3372,560 @@ html { scrollbar-color: #638344 #edf1e9; }
   .data-beacon, .data-streams path, .data-layer-pulses circle { animation: none; }
 }
 
-/* Agros mark motion (components/brand/BrandMark.jsx). Intro, once: the sun rises over the horizon, the two field rows
-   grow down from where they meet, the irrigation channel fills from the middle. Hover: the sun warms. Coordinates are
-   the mark's 64-unit grid (transform-box: view-box). Still under reduced motion. */
-.agros-mark .am-sun, .agros-mark .am-row, .agros-mark .am-bar { transform-box: view-box; }
-.agros-mark .am-sun { transform-origin: 32px 28px; transition: filter .35s ease, transform .45s cubic-bezier(.34,1.4,.64,1); }
-.agros-mark .am-row { transform-origin: 32px 14px; }
-.agros-mark .am-bar { transform-origin: 32px 43.4px; }
-.agros-mark--intro .am-sun { animation: am-sun-rise .9s cubic-bezier(.22,1,.36,1) both; }
-.agros-mark--intro .am-row--l { animation: am-row-grow .75s cubic-bezier(.22,1,.36,1) .28s both; }
-.agros-mark--intro .am-row--r { animation: am-row-grow .75s cubic-bezier(.22,1,.36,1) .38s both; }
-.agros-mark--intro .am-bar { animation: am-bar-fill .5s cubic-bezier(.22,1,.36,1) .85s both; }
-.group:hover .agros-mark .am-sun, .agros-mark:hover .am-sun { filter: brightness(1.12) saturate(1.15); transform: translateY(-1.2px); }
-@keyframes am-sun-rise { from { transform: translateY(15px); } to { transform: none; } }
-@keyframes am-row-grow { from { transform: scaleY(0); } to { transform: none; } }
-@keyframes am-bar-fill { from { transform: scaleX(0); } to { transform: none; } }
+/* Agros mark motion (components/brand/BrandMark.jsx). Intro, once: the sunrise-coral orb rises behind the interlocking
+   field ribbons, the satellite orbital arc traces across, and the curved irrigation channel draws across. Hover warms
+   the sun and illuminates the orbital node. Still under reduced motion. */
+.agros-mark .am-sun, .agros-mark .am-row, .agros-mark .am-bar, .agros-mark .am-orbit, .agros-mark .am-node, .agros-mark .am-node-halo { transform-box: view-box; }
+.agros-mark .am-sun { transform-origin: 32px 23px; transition: filter .35s ease, transform .45s cubic-bezier(.34,1.4,.64,1); }
+.agros-mark .am-row { transform-origin: 32px 12px; transition: filter .35s ease; }
+.agros-mark .am-bar { transform-origin: 32px 40px; stroke-dasharray: 100; stroke-dashoffset: 0; }
+.agros-mark .am-orbit { stroke-dasharray: 100; stroke-dashoffset: 0; }
+.agros-mark .am-node, .agros-mark .am-node-halo { transform-origin: 51.5px 18.5px; transition: transform .35s cubic-bezier(.34,1.4,.64,1); }
+.agros-mark--intro .am-sun { animation: am-sun-rise .85s cubic-bezier(.22,1,.36,1) both; }
+.agros-mark--intro .am-row--l { animation: am-row-grow .7s cubic-bezier(.22,1,.36,1) .24s both; }
+.agros-mark--intro .am-row--r { animation: am-row-grow .7s cubic-bezier(.22,1,.36,1) .34s both; }
+.agros-mark--intro .am-orbit { animation: am-orbit-draw .85s cubic-bezier(.22,1,.36,1) .45s both; }
+.agros-mark--intro .am-node { animation: am-node-pop .45s cubic-bezier(.34,1.56,.64,1) .9s both; }
+.agros-mark--intro .am-node-halo { animation: am-halo-pulse 2.6s ease-out 1.1s infinite; }
+.agros-mark--intro .am-bar { animation: am-bar-draw .55s cubic-bezier(.22,1,.36,1) .72s both; }
+.group:hover .agros-mark .am-sun, .agros-mark:hover .am-sun { filter: brightness(1.14) saturate(1.18); transform: translateY(-1.2px) scale(1.04); }
+.group:hover .agros-mark .am-row, .agros-mark:hover .am-row { filter: brightness(1.08) saturate(1.12); }
+.group:hover .agros-mark .am-node, .agros-mark:hover .am-node { transform: scale(1.25); }
+@keyframes am-sun-rise { from { opacity: .2; transform: translateY(12px) scale(.86); } to { opacity: 1; transform: none; } }
+@keyframes am-row-grow { from { opacity: 0; transform: scaleY(0); } to { opacity: 1; transform: none; } }
+@keyframes am-orbit-draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes am-bar-draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes am-node-pop { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: none; } }
+@keyframes am-halo-pulse { 0% { opacity: .75; transform: scale(.8); } 75%, 100% { opacity: 0; transform: scale(1.65); } }
 @media (prefers-reduced-motion: reduce) {
-  .agros-mark .am-sun, .agros-mark .am-row, .agros-mark .am-bar { animation: none !important; transition: none !important; }
-  .group:hover .agros-mark .am-sun, .agros-mark:hover .am-sun { transform: none; }
+  .agros-mark .am-sun, .agros-mark .am-row, .agros-mark .am-bar, .agros-mark .am-orbit, .agros-mark .am-node, .agros-mark .am-node-halo { animation: none !important; transition: none !important; stroke-dashoffset: 0 !important; }
+  .group:hover .agros-mark .am-sun, .agros-mark:hover .am-sun, .group:hover .agros-mark .am-node, .agros-mark:hover .am-node { transform: none; }
 }
+
+
+/* =========================================================================
+   Agros Design Upgrade — Synthesized from kaizenext.com & razib-miah.vercel.app
+   Typography, multi-color spectrum, Liquid Glass rims, conic beams,
+   moving navigation springs, orbital core, ghost watermarks, & dot-matrix footer.
+   ========================================================================= */
+
+@property --ag-beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@property --ag-btn-angle {
+  syntax: "<angle>";
+  initial-value: 315deg;
+  inherits: false;
+}
+@property --ag-btn-spread {
+  syntax: "<percentage>";
+  initial-value: 0%;
+  inherits: false;
+}
+
+:root {
+  --ag-bar-h: 0px;
+  --ag-ease: cubic-bezier(.22, 1, .36, 1);
+  --grad-em: linear-gradient(108deg, #245a28 2%, #2f6e2f 30%, #9a6512 64%, #c2441f 100%); /* field green → paddy gold → coral (brand palette only; ≥ 4.5:1 on the canvas) */
+  --grad-em-dark: linear-gradient(108deg, #a7f3d0 2%, #ffe2b4 42%, #ffba69 72%, #ff8a6c 100%); /* brighter crisp contrast on deep emerald void */
+  --grad-chrome: linear-gradient(180deg, #ffffff 0% 45%, #b9cac1 100%);
+  --grad-horizon: linear-gradient(90deg, transparent 0%, #f2694a 22%, #edc067 45%, #4ddb99 68%, #7ab8ff 86%, transparent 100%);
+}
+
+/* Editorial typography utilities */
+.font-mono-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+:lang(bn) .font-mono-label {
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+.em-accent {
+  font-family: var(--font-serif-italic);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.08em;
+  letter-spacing: -0.01em;
+}
+.ag-em-grad {
+  background: var(--grad-em);
+  background-size: 180% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: agEmShimmer 11s ease-in-out infinite alternate;
+}
+.ag-em-grad-dark {
+  background: var(--grad-em-dark);
+  background-size: 180% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: agEmShimmer 11s ease-in-out infinite alternate;
+}
+.ag-chrome {
+  background: var(--grad-chrome);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@keyframes agEmShimmer {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
+}
+
+/* Kaizenext-style coral accent text glow */
+.ag-coral-accent {
+  font-family: var(--font-serif-italic);
+  font-style: italic;
+  font-weight: 400;
+  color: #e8593a;
+  text-shadow: 0 0 36px rgba(242, 105, 74, .32);
+}
+
+/* Ghost section watermarks (from razib-miah.vercel.app) */
+.section-ghost {
+  position: relative;
+  overflow-x: clip;
+}
+.ghost-word {
+  position: absolute;
+  top: 0.35rem;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(3.6rem, 11vw, 8.8rem);
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: transparent;
+  -webkit-text-stroke: 1.15px rgba(36, 90, 40, .10);
+  animation: agGhostDrift 18s ease-in-out infinite alternate;
+}
+.ghost-word.is-dark {
+  -webkit-text-stroke: 1.15px rgba(155, 175, 166, .11);
+}
+@keyframes agGhostDrift {
+  0% { transform: translate3d(calc(-50% - 16px), 0, 0); }
+  100% { transform: translate3d(calc(-50% + 16px), 0, 0); }
+}
+
+/* Section glow divider with centered rotating atom/horizon badge (from razib-miah) */
+.glow-line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 54px;
+  margin-inline: auto;
+  width: min(1200px, calc(100% - 32px));
+}
+.glow-line::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(67, 134, 58, .22) 18%, rgba(242, 105, 74, .32) 50%, rgba(47, 138, 143, .22) 82%, transparent 100%);
+}
+.glow-line-badge {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, .94), rgba(240, 246, 236, .88));
+  border: 1px solid rgba(67, 134, 58, .22);
+  box-shadow: inset 0 1px 0 #fff, 0 4px 16px -4px rgba(13, 38, 20, .16);
+  color: #2f6e2f;
+}
+.glow-line-badge svg {
+  animation: agOrbitSpin 16s linear infinite;
+}
+@keyframes agOrbitSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* Coordinate grid overlay with radial fade (from kaizenext.com .bg-grid) */
+.bg-grid-fade {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, .048) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .048) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(74% 66% at 50% 42%, #000 32%, transparent 100%);
+  mask-image: radial-gradient(74% 66% at 50% 42%, #000 32%, transparent 100%);
+}
+.bg-grid-fade-light {
+  background-image:
+    linear-gradient(rgba(19, 38, 27, .042) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(19, 38, 27, .042) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(72% 62% at 50% 42%, #000 26%, transparent 100%);
+  mask-image: radial-gradient(72% 62% at 50% 42%, #000 26%, transparent 100%);
+}
+
+/* Dark emerald-void glass panel & hover tile (from kaizenext.com .panel.tile) */
+.panel-void {
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, .11);
+  background: linear-gradient(170deg, rgba(20, 48, 42, .88) 0%, rgba(14, 26, 22, .94) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 20px 50px -24px rgba(0, 0, 0, .65);
+  color: #e8efeb;
+  overflow: hidden;
+  transition: transform .32s var(--ag-ease), border-color .3s var(--ag-ease), box-shadow .32s var(--ag-ease);
+}
+.panel-void.panel-tile:hover {
+  transform: translateY(-4px);
+  border-color: rgba(242, 105, 74, .48);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 30px 80px -20px rgba(0, 0, 0, .6), 0 0 56px -12px rgba(242, 105, 74, .22);
+}
+
+/* Rotating 1px conic beam border (from kaizenext.com .beam-border) */
+.beam-border {
+  position: relative;
+  isolation: isolate;
+}
+.beam-border::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(from var(--ag-beam-angle, 0deg), transparent 0deg, rgba(242, 105, 74, .92) 38deg, rgba(77, 219, 153, .85) 72deg, rgba(122, 184, 255, .7) 96deg, transparent 130deg, transparent 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: agBeamSpin 6.5s linear infinite;
+  z-index: 2;
+}
+@keyframes agBeamSpin {
+  to { --ag-beam-angle: 360deg; }
+}
+
+/* Rotating conic rim + diagonal sheen on flagship buttons (razib-miah + kaizenext) */
+.btn-rim-spin {
+  position: relative;
+  isolation: isolate;
+}
+.btn-rim-spin::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1.5px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(from var(--ag-btn-angle, 315deg), rgba(255, 255, 255, .45) 0deg, rgba(237, 192, 103, .95) 50deg, rgba(242, 105, 74, .9) 105deg, rgba(77, 219, 153, .85) 160deg, transparent 220deg, rgba(255, 255, 255, .25) 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: agBtnRimSpin 6.5s linear infinite;
+  animation-play-state: paused;
+  z-index: 2;
+}
+.btn-rim-spin:hover::before,
+.btn-rim-spin:focus-visible::before {
+  animation-play-state: running;
+}
+@keyframes agBtnRimSpin {
+  to { --ag-btn-angle: 675deg; }
+}
+
+/* Skewed white sheen sweep (kaizenext .kx-shine) */
+.kx-shine {
+  position: relative;
+  overflow: hidden;
+}
+.kx-shine::after {
+  content: "";
+  position: absolute;
+  top: -15%;
+  bottom: -15%;
+  left: 0;
+  width: 42%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, .48) 50%, transparent 100%);
+  transform: translateX(-160%) skewX(-18deg);
+  transition: transform 0.72s var(--ag-ease);
+}
+.kx-shine:hover::after {
+  transform: translateX(320%) skewX(-18deg);
+}
+
+/* Coral primary CTA variant (kaizenext.com) */
+.btn-coral {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #f47a5c 0%, #e8593a 100%);
+  color: #0e1a16;
+  font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), inset 0 -2px 0 rgba(0, 0, 0, .14), 0 10px 30px -8px rgba(232, 89, 58, .68);
+  transition: transform .25s var(--ag-ease), box-shadow .25s var(--ag-ease);
+}
+.btn-coral:hover {
+  transform: translateY(-1.5px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 -2px 0 rgba(0, 0, 0, .14), 0 16px 42px -8px rgba(232, 89, 58, .88);
+}
+
+/* Liquid Glass Header upgrades: 1px specular diagonal rim, dynamic .is-busy frosting, and scrolled horizon line */
+.lg-bar {
+  --lg-rim: rgba(255, 255, 255, .92);
+  --lg-rim-low: rgba(255, 255, 255, .36);
+}
+.lg-bar.is-busy,
+.lg-bar.is-solid.is-busy {
+  background: linear-gradient(180deg, rgba(247, 251, 244, .88) 0%, rgba(239, 247, 234, .78) 100%);
+  -webkit-backdrop-filter: blur(20px) saturate(195%) brightness(1.06);
+  backdrop-filter: blur(20px) saturate(195%) brightness(1.06);
+  border-color: rgba(255, 255, 255, .86);
+}
+.nav-horizon {
+  position: absolute;
+  left: 50%;
+  bottom: -1px;
+  width: min(640px, 68vw);
+  height: 1.8px;
+  transform: translateX(-50%) scaleX(0.35);
+  border-radius: 9999px;
+  background: var(--grad-horizon);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .35s var(--ag-ease), transform .45s var(--ag-ease);
+}
+.lg-bar.is-solid .nav-horizon {
+  opacity: 0.9;
+  transform: translateX(-50%) scaleX(1);
+}
+
+/* Liquid spring hover & active pill indicators (from razib-miah.vercel.app) */
+.nav-hover-ind {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .72), rgba(240, 246, 236, .48));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), 0 4px 12px -6px rgba(13, 38, 20, .2);
+  will-change: transform, width, height, opacity;
+  z-index: 0;
+}
+.nav-pill-liquid {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: linear-gradient(135deg, #2f6e2f 0%, #43863a 48%, #237479 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .42),
+    inset 0 -1px 0 rgba(0, 0, 0, .18),
+    0 8px 22px -6px rgba(36, 90, 40, .62),
+    0 0 18px -4px rgba(77, 219, 153, .36);
+  transform-origin: center;
+  will-change: transform, width, height, opacity;
+  z-index: 1;
+}
+.nav-pill-liquid::after {
+  content: "";
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  bottom: 2px;
+  height: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, transparent, #edc067, #4ddb99, transparent);
+  opacity: .85;
+}
+.nav-links-base {
+  position: relative;
+  z-index: 2;
+}
+.nav-links-lit {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+}
+
+/* Section arrival pulse when scrolled via moving navigation (from razib-miah) */
+@keyframes agSectionArrive {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(77, 219, 153, .45); }
+  45% { transform: scale(1.04); box-shadow: 0 0 0 8px rgba(77, 219, 153, 0); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(77, 219, 153, 0); }
+}
+.section-arrive-flash {
+  animation: agSectionArrive .75s var(--ag-ease) both;
+}
+
+/* Hero orbital floaters & ping rings (from kaizenext.com) */
+@keyframes agFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+.ag-float {
+  animation: agFloat 6s ease-in-out infinite;
+}
+@keyframes agPing {
+  0% { opacity: .8; transform: scale(1); }
+  100% { opacity: 0; transform: scale(2.8); }
+}
+.ag-ping {
+  animation: agPing 1.9s cubic-bezier(0, 0, .2, 1) infinite;
+}
+
+/* Dual-direction infinite dataset marquee (from razib-miah .ticker) */
+.ag-ticker-wrap {
+  position: relative;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+}
+.ag-ticker-track {
+  display: flex;
+  width: max-content;
+  gap: 0.65rem;
+  will-change: transform;
+  animation: agTickerLeft 42s linear infinite;
+}
+.ag-ticker-track.is-reverse {
+  animation-name: agTickerRight;
+  animation-duration: 48s;
+}
+.ag-ticker-wrap:hover .ag-ticker-track {
+  animation-play-state: paused;
+}
+@keyframes agTickerLeft {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+@keyframes agTickerRight {
+  from { transform: translate3d(-50%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+/* Animated left-to-right underline on footer links (from kaizenext.com) */
+.ag-foot-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+}
+.ag-foot-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1.5px;
+  background: linear-gradient(90deg, #f2694a, #4ddb99);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .28s var(--ag-ease);
+}
+.ag-foot-link:hover::after {
+  transform: scaleX(1);
+}
+
+/* Pulsing dot-matrix footer surface (from razib-miah .foot) */
+.dot-matrix-footer {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(62% 72% at 15% 15%, rgba(67, 134, 58, .22), transparent 60%),
+    radial-gradient(54% 64% at 85% 22%, rgba(242, 105, 74, .14), transparent 62%),
+    radial-gradient(56% 68% at 52% 90%, rgba(47, 138, 143, .18), transparent 64%),
+    linear-gradient(180deg, #0b1913 0%, #09130f 100%);
+}
+.dot-matrix-footer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(155, 175, 166, .22) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(80% 75% at 50% 45%, #000 20%, transparent 100%);
+  mask-image: radial-gradient(80% 75% at 50% 45%, #000 20%, transparent 100%);
+  animation: agDotPulse 6s ease-in-out infinite alternate;
+}
+@keyframes agDotPulse {
+  0% { opacity: .38; }
+  100% { opacity: .72; }
+}
+
+/* Subtle click-ripple rings on interactive pointer taps (from razib-miah .click-ring) */
+.ag-click-ring {
+  position: fixed;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(77, 219, 153, .75);
+  box-shadow: 0 0 12px rgba(242, 105, 74, .35);
+  pointer-events: none;
+  z-index: 9990;
+  animation: agClickRipple .55s var(--ag-ease) forwards;
+}
+@keyframes agClickRipple {
+  0% { opacity: .85; transform: scale(.5); }
+  100% { opacity: 0; transform: scale(3.2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ag-em-grad, .ag-em-grad-dark, .ghost-word, .glow-line-badge svg,
+  .beam-border::before, .btn-rim-spin::before, .ag-float, .ag-ping,
+  .ag-ticker-track, .dot-matrix-footer::before, .section-arrive-flash,
+  .ag-click-ring {
+    animation: none !important;
+  }
+  .kx-shine::after { display: none; }
+}
+
+
+/* Public pages: one palette, taken from the logo (3 Dec 2026). The redesign brought in purple (quantum), periwinkle and
+   blue (azure), pink (rose) and orange (coral) accents that fought the flag green, paddy gold and flag red of the mark.
+   Here they are remapped, for the public pages only (the games and the farmer and officer pages keep theirs):
+   purple and blue become river teal, pink becomes paddy gold, orange becomes a warm flag red. Green stays green. */
+[data-portal="public"] {
+  --color-quantum-300: #8cc9c6;
+  --color-quantum-400: #4fa7a5;
+  --color-quantum-500: #2f8a8f;
+  --color-quantum-600: #1c5f64;
+  --color-azure-300: #a9d8d4;
+  --color-azure-400: #5fb3b0;
+  --color-azure-500: #2f8a8f;
+  --color-rose-300: #f6d58a;
+  --color-rose-400: #f6c445;
+  --color-rose-500: #d08f26;
+  --color-coral-300: #f48a93;
+  --color-coral-400: #e8475a;
+  --color-coral-500: #d6364a;
+  --color-coral-600: #bf2b3e;
+}
+/* On the dark panels the accent words and the main button are ripe-paddy gold, like the ears in the logo. */
+[data-portal="public"] .ag-coral-accent { color: #f6c445; text-shadow: 0 0 36px rgba(246, 196, 69, .28); }
+[data-portal="public"] .btn-coral {
+  background: linear-gradient(180deg, #ffd66b 0%, #f0b532 100%);
+  color: #13261b;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 -2px 0 rgba(0, 0, 0, .12), 0 10px 30px -8px rgba(240, 181, 50, .6);
+}
+[data-portal="public"] .btn-coral:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 -2px 0 rgba(0, 0, 0, .12), 0 16px 42px -8px rgba(240, 181, 50, .8); }

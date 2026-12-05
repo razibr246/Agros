@@ -1,10 +1,12 @@
 // The next two weeks at the field: when to water (14-day plan from engine/irrigationPlan.js), heat ahead at the
 // crop's sensitive stage (engine/heatWatch.js) and a dry day for a urea top-dress. All numbers come from the engine.
-import { useMemo } from 'react';
-import { Droplets, ThermometerSun, Sprout, Moon } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Droplets, ThermometerSun, Sprout, Moon, ShieldAlert, Waves, CheckCircle2 } from 'lucide-react';
 import { useStore } from '../../store';
 import { Card, Note, Tags, WhyButton } from '../ui';
-import { planIrrigation, topdressDays, COST, HEAVY_TOPDRESS_MM } from '../../engine/irrigationPlan';
+import { ProvenanceBadges } from '../compliance/AiDisclosure';
+import { planIrrigation, topdressDays, COST, HEAVY_TOPDRESS_MM, optimizeBoroAwd, AWD_PIPE_TRIGGER_CM } from '../../engine/irrigationPlan';
+import { awdAllowed } from '../../engine/hazards';
 import { heatWatch } from '../../engine/heatWatch';
 import { nightWatch, NIGHT } from '../../engine/nightHeat';
 import { num, fmtDate, parseISO, bnDigits } from '../../engine/dates';
@@ -12,8 +14,14 @@ import ForecastCalendar from './ForecastCalendar';
 
 const HEAT_TONE = { breach: 'warn', near: 'gold', clear: 'ok' };
 const NIGHT_TONE = { warm: 'warn', mild: 'gold', normal: 'ok' };
+const GUARD_TEXT = {
+  flowering: { bn: 'ফুল আসার সময় (৬৫–৯৮ দিন): AWD বন্ধ, ২–৫ সেমি পানি রাখুন', en: 'Flowering guard (65–98 DAT): AWD disabled, keep 2–5 cm water' },
+  establishment: { bn: 'চারা রোপণ-পরবর্তী (≤১৫ দিন): AWD বন্ধ, ২–৫ সেমি পানি রাখুন', en: 'Establishment guard (≤15 DAT): AWD disabled, keep 2–5 cm water' },
+  saline: { bn: 'লবণাক্ত মাটি (EC ≥ ৪ dS/m): AWD নিষিদ্ধ, সারা মৌসুম পানি রাখুন', en: 'Salinity guard (EC ≥ 4 dS/m): AWD disabled, keep flooded' },
+  haor: { bn: 'হাওর জমি: AWD নিষিদ্ধ, আগাম বন্যার সতর্কতা রাখুন', en: 'Haor guard: AWD disabled, maintain standing water' },
+};
 
-export default function ClimateSmartPlan({ fw, crop, plantT, wx, today }) {
+export default function ClimateSmartPlan({ fw, crop, plantT, wx, today, virtualState = null, soil = null, activeParcel = null }) {
   const { s, T, L, clim } = useStore();
   const lang = s.lang;
   const plan = useMemo(() => planIrrigation(fw), [fw]);
@@ -21,9 +29,30 @@ export default function ClimateSmartPlan({ fw, crop, plantT, wx, today }) {
   const heat = useMemo(() => heatWatch({ crop, plantT, forecast, today }), [crop, plantT, forecast, today]);
   const urea = useMemo(() => topdressDays(forecast), [forecast]);
   const nights = useMemo(() => nightWatch({ crop, plantT, forecast, today, clim }), [crop, plantT, forecast, today, clim]);
-  if (!forecast) return null;
+  const [simFloweringGuard, setSimFloweringGuard] = useState(false);
+  const [simSalineGuard, setSimSalineGuard] = useState(false);
+
+  const awdGuard = useMemo(() => awdAllowed({
+    soil: simSalineGuard ? { ...(soil ?? {}), ec_dsm: 6.5 } : soil,
+    field: activeParcel,
+  }), [soil, activeParcel, simSalineGuard]);
+
+  const boroRl = useMemo(() => optimizeBoroAwd({
+    forecast: forecast ?? [],
+    soil: simSalineGuard ? { ...(soil ?? {}), ec_dsm: 6.5 } : soil,
+    field: activeParcel,
+    plantT: crop.id === 'boro' ? plantT : null,
+    today,
+    dap: 35,
+    cropDays: crop.id === 'boro' ? crop.days : 115,
+    initialPipeDepthCm: virtualState?.virtualPipeDepthCm ?? 4,
+    inFlowering: simFloweringGuard ? true : null,
+    keepFlooded: awdGuard.ok ? null : awdGuard.reason,
+  }), [forecast, soil, activeParcel, crop.id, crop.days, plantT, today, virtualState?.virtualPipeDepthCm, simFloweringGuard, awdGuard]);
+
+  if (!forecast && !boroRl) return null;
   const mm = (v) => `${num(v, lang, { dp: 0 })} ${T('মিমি', 'mm')}`;
-  const day = (d) => fmtDate(parseISO(d), lang);
+  const day = (d) => (d && !String(d).startsWith('day-') ? fmtDate(parseISO(d), lang) : d);
   const top = heat?.rules?.[0];
 
   return (
@@ -32,6 +61,81 @@ export default function ClimateSmartPlan({ fw, crop, plantT, wx, today }) {
       <p className="mt-1 text-[13.5px] text-muted">{T('১৬ দিনের পূর্বাভাস আর আপনার জমির মাটির পানির হিসাব থেকে। প্রতিদিন নতুন করে হিসাব হয়।', 'From the 16-day forecast and your field’s soil water. It is worked out again every day.')}</p>
 
       <ForecastCalendar wx={wx} crop={crop} plantT={plantT} plan={plan} />
+
+      {/* Constrained Boro AWD 15cm Pani-Pipe RL Schedule */}
+      {boroRl && (
+        <div className="mt-4 rounded-2xl border border-emerald-200/90 bg-emerald-50/45 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 font-bold text-ink">
+              <Waves size={18} className="text-emerald-700" />
+              {crop.id === 'boro'
+                ? T('বোরো AWD ১৫ সেমি পানি-পাইপ ও সীমাবদ্ধ RL সূচি', 'Boro AWD 15 cm Pani-Pipe & Constrained RL Schedule')
+                : T('বোরো AWD ১৫ সেমি পানি-পাইপ RL সূচি (মডেল প্রিভিউ)', 'Boro AWD 15 cm Pani-Pipe RL Schedule (Preview)')}
+            </div>
+            <div className="flex flex-wrap items-center gap-1">
+              <Tags list={boroRl.tags} />
+              <ProvenanceBadges list={['PROJECTION']} />
+            </div>
+          </div>
+
+          <div className="mt-2.5 grid gap-2 sm:grid-cols-3 text-center">
+            <div className="rounded-xl bg-white p-2.5 shadow-2xs">
+              <div className="text-[11.5px] text-muted">{T('নীতি ও ট্রিগার', 'Active Policy & Pipe Rule')}</div>
+              <div className="font-display mt-0.5 text-[18px] font-bold text-ink">
+                {boroRl.awdEnabled ? T(`AWD (${bnDigits(AWD_PIPE_TRIGGER_CM)} সেমি)`, `AWD (${AWD_PIPE_TRIGGER_CM} cm)`) : T('একটানা পানি (CF)', 'Continuous Flood (CF)')}
+              </div>
+              <div className="text-[11.5px] text-muted">
+                {boroRl.nextIrrigation ? T(`পরের সেচ: ${day(boroRl.nextIrrigation.d)}`, `Next: ${day(boroRl.nextIrrigation.d)}`) : T('হিসাবকৃত দিগন্তে স্থিতিশীল', 'Stable across horizon')}
+              </div>
+            </div>
+            <div className="rounded-xl bg-white p-2.5 shadow-2xs">
+              <div className="text-[11.5px] text-muted">{T('সেচের পানি সাশ্রয় (CF-এর চেয়ে)', 'Water Saved vs CF')}</div>
+              <div className="font-display mt-0.5 text-[18px] font-bold tabular text-sky-800">
+                {num(boroRl.comparison.waterSavedPct, lang, { dp: 1 })}%
+              </div>
+              <div className="text-[11.5px] text-muted">{num(boroRl.comparison.waterSavedMm, lang, { dp: 0 })} {T('মিমি কম', 'mm less')}</div>
+            </div>
+            <div className="rounded-xl bg-white p-2.5 shadow-2xs">
+              <div className="text-[11.5px] text-muted">{T('মিথেন (CH₄) হ্রাস', 'CH₄ Methane Reduction')}</div>
+              <div className="font-display mt-0.5 text-[18px] font-bold tabular text-emerald-800">
+                {num(boroRl.comparison.ch4CutPct, lang, { dp: 1 })}%
+              </div>
+              <div className="text-[11.5px] text-muted">{num(boroRl.comparison.ch4CutKgHa, lang, { dp: 1 })} {T('কেজি/হে. কম', 'kg/ha cut')}</div>
+            </div>
+          </div>
+
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setSimFloweringGuard((v) => !v)}
+              aria-pressed={simFloweringGuard}
+              className={`min-h-[48px] rounded-xl border px-3 py-1.5 text-[12.5px] font-semibold cursor-pointer ${simFloweringGuard ? 'border-amber-500 bg-amber-100 text-amber-950' : 'border-border bg-white text-ink hover:bg-canvas'}`}
+            >
+              {simFloweringGuard ? T('ফুল আসার সুরক্ষা চালু ✓', 'Flowering Guard Active ✓') : T('ফুল আসার সুরক্ষা পরীক্ষা', 'Test Flowering Guard')}
+            </button>
+            <button
+              type="button"
+              onClick={() => setSimSalineGuard((v) => !v)}
+              aria-pressed={simSalineGuard}
+              className={`min-h-[48px] rounded-xl border px-3 py-1.5 text-[12.5px] font-semibold cursor-pointer ${simSalineGuard ? 'border-red-400 bg-red-100 text-red-950' : 'border-border bg-white text-ink hover:bg-canvas'}`}
+            >
+              {simSalineGuard ? T('লবণাক্ততা সুরক্ষা চালু ✓', 'Salinity Guard Active ✓') : T('লবণাক্ততা (≥৪ dS/m) পরীক্ষা', 'Test Salinity Guard')}
+            </button>
+          </div>
+
+          {!boroRl.awdEnabled ? (
+            <Note tone="warn" className="mt-2.5">
+              <ShieldAlert size={15} className="mr-1 inline" />
+              {L(GUARD_TEXT[boroRl.disabledReason] ?? { bn: 'সুরক্ষা শর্তে AWD সাময়িকভাবে বন্ধ; জমিতে ২–৫ সেমি পানি রাখুন।', en: `AWD disabled by safety constraint (${boroRl.disabledReason}); keep 2–5 cm standing water.` })}
+            </Note>
+          ) : (
+            <div className="mt-2.5 flex items-center gap-2 rounded-xl bg-white/80 px-3 py-2 text-[12.5px] text-emerald-950">
+              <CheckCircle2 size={15} className="shrink-0 text-emerald-700" />
+              <span>{T('ফুল আসা ও লবণাক্ততা (EC ≥ ৪ dS/m) সুরক্ষা যাচাই উত্তীর্ণ। রিওয়ার্ড: R_t = Yield_t − α·F_t − β·I_t − λ·CH₄_t।', 'Flowering & salinity (EC ≥ 4 dS/m) guards clear. Reward: R_t = Yield_t − α·F_t − β·I_t − λ·CH₄_t.')}</span>
+            </div>
+          )}
+        </div>
+      )}
 
       {plan && (
         <div className="mt-4 rounded-2xl bg-canvas p-4">
