@@ -35,19 +35,21 @@
    ],
    "finetuned": {
     "n": 1400,
-    "accuracy": 0.691,
+    "correct": 965,
+    "accuracy": 0.689,
     "ci": [
-     0.667,
-     0.715
+     0.665,
+     0.713
     ],
-    "balancedAccuracy": 0.701,
+    "balancedAccuracy": 0.697,
     "whenSure": {
      "answered": 796,
+     "correct": 766,
      "share": 0.569,
-     "accuracy": 0.964,
+     "accuracy": 0.962,
      "ci": [
-      0.948,
-      0.975
+      0.947,
+      0.973
      ],
      "cutoffs": [
       0.3
@@ -61,7 +63,7 @@
      },
      "Leaf Curl": {
       "n": 284,
-      "recall": 0.75
+      "recall": 0.764
      },
      "Mealybug": {
       "n": 233,
@@ -73,7 +75,7 @@
      },
      "Mosaic": {
       "n": 214,
-      "recall": 0.64
+      "recall": 0.607
      },
      "Ring Spot": {
       "n": 244,
@@ -83,34 +85,36 @@
    },
    "ensemble": {
     "n": 1400,
+    "correct": 1272,
     "accuracy": 0.909,
     "ci": [
-     0.893,
+     0.892,
      0.923
     ],
-    "balancedAccuracy": 0.898,
+    "balancedAccuracy": 0.897,
     "whenSure": {
-     "answered": 1147,
-     "share": 0.819,
-     "accuracy": 0.962,
+     "answered": 1157,
+     "correct": 1111,
+     "share": 0.826,
+     "accuracy": 0.96,
      "ci": [
-      0.949,
-      0.971
+      0.947,
+      0.97
      ],
      "cutoffs": [
       0.3,
-      0.535
+      0.525
      ],
      "noCutoffFolds": 0
     },
     "perClass": {
      "Healthy Leaf": {
       "n": 182,
-      "recall": 0.665
+      "recall": 0.659
      },
      "Leaf Curl": {
       "n": 284,
-      "recall": 0.93
+      "recall": 0.94
      },
      "Mealybug": {
       "n": 233,
@@ -122,14 +126,16 @@
      },
      "Mosaic": {
       "n": 214,
-      "recall": 0.921
+      "recall": 0.911
      },
      "Ring Spot": {
       "n": 244,
-      "recall": 0.996
+      "recall": 0.992
      }
     }
-   }
+   },
+   "ranOn": "colab T4",
+   "generated": "2026-12-05T03:21:01+00:00"
   },
   "guava": {
    "bn": "পেয়ারা",
@@ -147,100 +153,105 @@
     "Styler end root"
    ],
    "bestEpochs": [
-    10,
     7,
+    12,
     8,
-    11,
+    8,
     9
    ],
    "finetuned": {
     "n": 3049,
-    "accuracy": 0.854,
+    "correct": 2616,
+    "accuracy": 0.858,
     "ci": [
-     0.841,
-     0.866
+     0.845,
+     0.87
     ],
-    "balancedAccuracy": 0.808,
+    "balancedAccuracy": 0.819,
     "whenSure": {
-     "answered": 607,
-     "share": 0.199,
-     "accuracy": 0.942,
+     "answered": 603,
+     "correct": 572,
+     "share": 0.198,
+     "accuracy": 0.949,
      "ci": [
-      0.921,
-      0.958
+      0.928,
+      0.964
      ],
      "cutoffs": [
-      0.82,
-      0.845,
-      0.86,
-      0.88
+      0.775,
+      0.78,
+      0.88,
+      0.885,
+      0.91
      ],
      "noCutoffFolds": 0
     },
     "perClass": {
      "Anthracnose": {
       "n": 500,
-      "recall": 0.748
+      "recall": 0.744
      },
      "Canker": {
       "n": 192,
-      "recall": 0.839
+      "recall": 0.865
      },
      "Dot": {
       "n": 219,
-      "recall": 0.731
+      "recall": 0.717
      },
      "Healthy": {
       "n": 1590,
-      "recall": 0.925
+      "recall": 0.919
      },
      "Rust": {
       "n": 167,
-      "recall": 0.892
+      "recall": 0.928
      },
      "Scab": {
       "n": 119,
-      "recall": 0.765
+      "recall": 0.723
      },
      "Styler end root": {
       "n": 262,
-      "recall": 0.76
+      "recall": 0.836
      }
     }
    },
    "ensemble": {
     "n": 3049,
-    "accuracy": 0.869,
+    "correct": 2645,
+    "accuracy": 0.867,
     "ci": [
-     0.856,
-     0.88
+     0.855,
+     0.879
     ],
-    "balancedAccuracy": 0.824,
+    "balancedAccuracy": 0.823,
     "whenSure": {
-     "answered": 1834,
-     "share": 0.602,
-     "accuracy": 0.947,
+     "answered": 1696,
+     "correct": 1614,
+     "share": 0.556,
+     "accuracy": 0.952,
      "ci": [
-      0.935,
-      0.956
+      0.94,
+      0.961
      ],
      "cutoffs": [
-      0.6,
-      0.62,
+      0.61,
       0.675,
-      0.7,
-      0.875
+      0.68,
+      0.71,
+      0.89
      ],
      "noCutoffFolds": 0
     },
     "perClass": {
      "Anthracnose": {
       "n": 500,
-      "recall": 0.764
+      "recall": 0.758
      },
      "Canker": {
       "n": 192,
-      "recall": 0.849
+      "recall": 0.865
      },
      "Dot": {
       "n": 219,
@@ -248,22 +259,24 @@
      },
      "Healthy": {
       "n": 1590,
-      "recall": 0.937
+      "recall": 0.934
      },
      "Rust": {
       "n": 167,
-      "recall": 0.916
+      "recall": 0.91
      },
      "Scab": {
       "n": 119,
-      "recall": 0.782
+      "recall": 0.748
      },
      "Styler end root": {
       "n": 262,
-      "recall": 0.813
+      "recall": 0.836
      }
     }
-   }
+   },
+   "ranOn": "colab T4",
+   "generated": "2026-12-05T03:21:01+00:00"
   },
   "ashgourd": {
    "bn": "চালকুমড়া",
