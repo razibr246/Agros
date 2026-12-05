@@ -112,7 +112,7 @@ if __name__ == '__main__':
     log('new place and year', {k: v for k, v in transfer.items() if k != 'perClass'})
 
     json.dump(dict(status='MODEL', generated=datetime.datetime.now(datetime.UTC).isoformat(timespec='seconds'),
-                   ran_on=(('kaggle T4' if __import__('torch').cuda.is_available() else 'kaggle CPU') if __import__('os').environ.get('KAGGLE_KERNEL_RUN_TYPE') else f'local {platform.machine()}'), model='ConvNeXt-Tiny (ImageNet), fine-tuned end to end',
+                   ran_on=__import__('os').environ.get('AGROS_RAN_ON') or (('kaggle T4' if __import__('torch').cuda.is_available() else 'kaggle CPU') if __import__('os').environ.get('KAGGLE_KERNEL_RUN_TYPE') else f'local {platform.machine()}'), model='ConvNeXt-Tiny (ImageNet), fine-tuned end to end',
                    settings=dict(epochs=EPOCHS, batch=BATCH, lr=LR, size=SIZE, target=TARGET), classes=classes,
                    splits='same near-duplicate groups and folds as run_rice.py; epoch and cut-off chosen on a held-back tenth of each training fold',
                    pooledCv=pooled, newPlaceAndYear=dict(trainedOn='DS', testedOn='BD', classes=[classes[s] for s in shared], **transfer)),

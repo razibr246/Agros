@@ -71,7 +71,7 @@ if __name__ == '__main__':
         if os.environ.get('DELETE_AFTER'):
             import shutil; shutil.rmtree(d, ignore_errors=True)
         json.dump(dict(status='MODEL', generated=datetime.datetime.now(datetime.UTC).isoformat(timespec='seconds'),
-                       ran_on=(('kaggle T4' if __import__('torch').cuda.is_available() else 'kaggle CPU') if os.environ.get('KAGGLE_KERNEL_RUN_TYPE') else f'local {platform.machine()}'),
+                       ran_on=__import__('os').environ.get('AGROS_RAN_ON') or (('kaggle T4' if __import__('torch').cuda.is_available() else 'kaggle CPU') if os.environ.get('KAGGLE_KERNEL_RUN_TYPE') else f'local {platform.machine()}'),
                        model='ConvNeXt-Tiny (ImageNet) fine-tuned end to end; ensemble = mean of its probabilities and the frozen DINOv2-base logistic model',
                        settings=dict(epochs=ft.EPOCHS, batch=ft.BATCH, lr=ft.LR, size=ft.SIZE, target=ft.TARGET),
                        splits='same near-duplicate groups and 5 folds as run_crops.py; epoch and cut-offs chosen on a held-back tenth of each training fold',

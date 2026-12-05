@@ -276,7 +276,7 @@ def results():
     train_logs = {p.parent.name: json.load(open(p)) for p in MODELS.glob('*/training.json')}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     json.dump(dict(status='MODEL', generated=datetime.datetime.utcnow().isoformat(timespec='seconds') + 'Z',
-                   ran_on=('kaggle T4' if os.environ.get('KAGGLE_KERNEL_RUN_TYPE') else f'local {platform.machine()} ({platform.platform()})'),
+                   ran_on=__import__('os').environ.get('AGROS_RAN_ON') or ('kaggle T4' if os.environ.get('KAGGLE_KERNEL_RUN_TYPE') else f'local {platform.machine()} ({platform.platform()})'),
                    trainedOn=TRAINED_ON, goal='WER 0% (100% accuracy) is the goal; the numbers below are what was measured',
                    data=dict(bn=dict(source='OpenSLR 53 subset (HF santhi99/bengali_data_openslr53; no speaker ids, its test may share voices) + OpenSLR 37 bn_bd (HF santhi99/bengali_data_from_openslr37bn_bd; Bangladesh Bengali, test only) + Google FLEURS bn_in train (CC BY 4.0, training only, test sentences removed)', license='CC BY-SA 4.0 (OpenSLR), CC BY 4.0 (FLEURS)',
                                      train=count('bn', 'train'), val=count('bn', 'val'), test=count('bn', 'test'), test2_bn_bd=count('bn', 'test2')),

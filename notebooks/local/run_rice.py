@@ -151,7 +151,7 @@ if __name__ == '__main__':
     log('new place and year', {k: v for k, v in transfer.items() if k != 'perClass'})
 
     json.dump(dict(status='MODEL', generated=datetime.datetime.utcnow().isoformat(timespec='seconds') + 'Z',
-                   ran_on=(('kaggle T4' if __import__('torch').cuda.is_available() else 'kaggle CPU') if os.environ.get('KAGGLE_KERNEL_RUN_TYPE') else f'local {platform.machine()}'), backbone=MODEL, classes=classes,
+                   ran_on=__import__('os').environ.get('AGROS_RAN_ON') or (('kaggle T4' if __import__('torch').cuda.is_available() else 'kaggle CPU') if os.environ.get('KAGGLE_KERNEL_RUN_TYPE') else f'local {platform.machine()}'), backbone=MODEL, classes=classes,
                    data=dict(DS=dict(name='Dhan-Shomadhan (Bangladeshi local rice)', license='CC BY 4.0', doi='10.17632/znsxdctwtt.1', photos=int((src == 'DS').sum())),
                              BD=dict(name='Rice Leaf Disease BD (Aman 2025 field photos)', license='CC BY 4.0', doi='10.5281/zenodo.21140529', photos=int((src == 'BD').sum()))),
                    duplicatesGrouped=int(len(Z) - len(groups)),
