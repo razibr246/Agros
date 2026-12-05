@@ -74,7 +74,14 @@ def wilson(k, n, z=1.96):
     p = k / n; d = 1 + z * z / n; c = (p + z * z / (2 * n)) / d; h = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
     return [round(float(c - h), 3), round(float(c + h), 3)]
 
-def fit(Xtr, ytr, Cs=(0.01, 0.03, 0.1, 0.3, 1.0), target=0.95):
+# The share a model must get right on what it answers. 0.95 is the app's bar (src/engine/answerGate.js); AGROS_TARGET=0.97
+# runs the stricter 97% check: the cut-off rises, so the model answers fewer photos and sends more to an officer.
+TARGET = float(__import__('os').environ.get('AGROS_TARGET') or 0.95)
+# cut-offs tried, lowest first; the steps above 0.98 only matter when no lower cut-off reaches the target
+CUT_GRID = [round(float(t), 2) for t in __import__('numpy').arange(0.30, 0.99, 0.01)] + [0.99, 0.995, 0.998, 0.999]
+
+def fit(Xtr, ytr, Cs=(0.01, 0.03, 0.1, 0.3, 1.0), target=None):
+    target = TARGET if target is None else target
     """C by 3-fold inner CV (balanced accuracy); the confidence cut-off from the same inner predictions."""
     from sklearn.linear_model import LogisticRegression
     from sklearn.preprocessing import StandardScaler
@@ -91,9 +98,9 @@ def fit(Xtr, ytr, Cs=(0.01, 0.03, 0.1, 0.3, 1.0), target=0.95):
     C, _, prob, classes = best
     conf, right = prob.max(1), classes[prob.argmax(1)] == ytr
     cut = None
-    for t in np.arange(0.30, 0.99, 0.01):
+    for t in sorted(set(CUT_GRID)):
         keep = conf >= t
-        if keep.sum() >= 20 and right[keep].mean() >= target: cut = round(float(t), 2); break
+        if keep.sum() >= 20 and right[keep].mean() >= target: cut = float(t); break
     sc = StandardScaler().fit(Xtr)
     return sc, LogisticRegression(C=C, max_iter=4000, class_weight='balanced').fit(sc.transform(Xtr), ytr), C, cut
 

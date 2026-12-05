@@ -56,7 +56,10 @@ CROPS = {'small': tuple(sys.argv[3:]) or ('jute', 'tea', 'potato', 'lentil', 'ch
          'big': ('cauliflower', 'papaya', 'turmeric', 'guava', 'ashgourd', 'bean', 'malabar')}[MODE]
 SLUG = {'small': 'agros-crop-doctor-small', 'ft': 'agros-crop-doctor-ft', 'big': 'agros-crop-doctor'}[MODE]
 if FT and os.environ.get('JOB_SUFFIX'): SLUG += '-' + os.environ['JOB_SUFFIX']   # a second fine-tune job alongside the first
-JOB = HERE / ({'small': 'job_small', 'ft': 'job_ft', 'big': 'job'}[MODE] + (('_' + os.environ['JOB_SUFFIX']) if FT and os.environ.get('JOB_SUFFIX') else '')); JOB.mkdir(exist_ok=True)
+# AGROS_TARGET=0.97: the stricter check, as its own job and results file (crop_disease_results_97.json), on the GPU
+TGT = os.environ.get('AGROS_TARGET')
+if TGT: SLUG += f'-t{round(float(TGT) * 100)}'
+JOB = HERE / ({'small': 'job_small', 'ft': 'job_ft', 'big': 'job'}[MODE] + (('_' + os.environ['JOB_SUFFIX']) if FT and os.environ.get('JOB_SUFFIX') else '') + (f'_t{round(float(TGT) * 100)}' if TGT else '')); JOB.mkdir(exist_ok=True)
 
 mods = {n: (LOCAL / n).read_text() for n in ('run_rice.py', 'run_rice_ft.py', 'run_crops.py', 'run_crops_ft.py')}
 script = f'''# Agros crop doctor training on Kaggle (built by notebooks/kaggle/make_kernel.py; edit the local scripts, not this).
@@ -65,7 +68,7 @@ ROOT = pathlib.Path('/kaggle/tmp/agros'); (ROOT / 'src/data/models/colab').mkdir
 CODE = pathlib.Path('/kaggle/tmp/code'); CODE.mkdir(parents=True, exist_ok=True)
 MODS = {json.dumps(mods)}
 for name, src in MODS.items(): (CODE / name).write_text(src)
-env = dict(os.environ, AGROS_ROOT=str(ROOT), DELETE_AFTER='1', PYTHONUNBUFFERED='1')
+env = dict(os.environ, AGROS_ROOT=str(ROOT), DELETE_AFTER='1', PYTHONUNBUFFERED='1'{', AGROS_TARGET=' + repr(TGT) if TGT else ''})
 def run(*args):
     print('$', *args, flush=True)
     r = subprocess.run([sys.executable, *args], cwd=CODE, env=env)
@@ -86,7 +89,7 @@ print('outputs:', os.listdir('/kaggle/working'))
 (JOB / 'kernel-metadata.json').write_text(json.dumps({
     'id': f'{user}/{SLUG}', 'title': SLUG, 'code_file': 'agros_crop_doctor.py',
     'language': 'python', 'kernel_type': 'script', 'is_private': True,
-    'enable_gpu': not SMALL, 'enable_tpu': False, 'enable_internet': True,
+    'enable_gpu': not SMALL or bool(TGT), 'enable_tpu': False, 'enable_internet': True,
     'dataset_sources': [], 'competition_sources': [], 'kernel_sources': [], 'model_sources': [],
 }, indent=1))
 print('built', JOB, 'for', user)

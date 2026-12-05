@@ -18,7 +18,8 @@ import run_rice as rr
 ROOT = rr.ROOT
 DS = ROOT / '.cache' / 'datasets' / 'crops'; DS.mkdir(parents=True, exist_ok=True)
 CACHE = ROOT / '.cache' / 'crops'; CACHE.mkdir(parents=True, exist_ok=True)
-OUT = ROOT / 'src' / 'data' / 'models' / 'colab' / 'crop_disease_results.json'
+# a stricter run (AGROS_TARGET=0.97) writes its own file, so the 95% results the app reads stay as measured
+OUT = ROOT / 'src' / 'data' / 'models' / 'colab' / ('crop_disease_results.json' if rr.TARGET == 0.95 else f'crop_disease_results_{round(rr.TARGET * 100)}.json')
 t0 = time.time(); log = lambda *a: print(f'[{time.time() - t0:6.0f}s]', *a, flush=True)
 
 # crop key -> (repo, bn name, en name, source note, doi). Licence of every repo checked on its card: cc-by-4.0.
@@ -126,7 +127,7 @@ if __name__ == '__main__':
             res[key] = dict(bn=bn, en=en, dataset=f'Project-AgML/{repo}', error=str(e)[:300]); log(key, 'FAILED', e)
         json.dump(dict(status='MODEL', generated=datetime.datetime.now(datetime.UTC).isoformat(timespec='seconds'),
                        ran_on=__import__('os').environ.get('AGROS_RAN_ON') or (('kaggle T4' if __import__('torch').cuda.is_available() else 'kaggle CPU') if os.environ.get('KAGGLE_KERNEL_RUN_TYPE') else f'local {platform.machine()}'), backbone=rr.MODEL,
-                       method='frozen DINOv2-base (CLS + mean patch), logistic regression, 5 grouped folds; cut-off for answering when sure chosen inside training folds (95% target)',
+                       method='frozen DINOv2-base (CLS + mean patch), logistic regression, 5 grouped folds; cut-off for answering when sure chosen inside training folds (' + f'{rr.TARGET:.0%} target)', target=rr.TARGET,
                        caveat='one published dataset per crop: scores are within that collection and will be lower on photos from other fields, cameras and seasons',
                        crops=res), open(OUT, 'w'), indent=1, ensure_ascii=False)
     log('wrote', OUT)
