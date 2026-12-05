@@ -1,3 +1,6 @@
 # Vercel turns every file in api/ into a serverless function, and the Hobby plan allows 12 per deployment.
 # The test suites are not functions: leave them out of the upload (npm test still runs them locally and in CI).
 api/*.test.js
+*.apk
+android/
+.cache/
