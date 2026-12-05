@@ -16,7 +16,7 @@ import { poolCall, geminiKeys, restFor, markRest, available } from './_keypool.j
 import { parseBody } from './body.js';
 import { rateLimitResponse } from './rateLimit.js';
 import { checkReply, retryNote, repairReply, stripCitations, citationsOf } from '../src/engine/replyCheck.js';
-import { CHAKRA_LIMITS, trimHistory } from '../src/engine/chakraLimits.js';
+import { CHAKRA_LIMITS, trimHistory, fitMessages } from '../src/engine/chakraLimits.js';
 
 const RETRY_BEFORE = 12_000; // ms: a second try only if the first answer came quickly (the browser gives up at 32 s)
 
@@ -184,7 +184,7 @@ async function hfAnswer({ role, contents }) {
   const messages = [{ role: 'system', content: geminiSystem(role) }, ...contents.map((c) => ({ role: c.role === 'model' ? 'assistant' : 'user', content: c.parts.map((p) => p.text).join('') }))];
   const r = await fetch('https://router.huggingface.co/v1/chat/completions', {
     method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ model: HF_MODEL, messages, max_tokens: CHAKRA_LIMITS.outputTokens, temperature: 0.4, response_format: { type: 'json_object' } }),
+    body: JSON.stringify({ model: HF_MODEL, messages: fitMessages(messages, CHAKRA_LIMITS.smallModelChars), max_tokens: CHAKRA_LIMITS.outputTokens, temperature: 0.4, response_format: { type: 'json_object' } }),
     signal: AbortSignal.timeout(GEMINI_TIMEOUT),
   });
   if (!r.ok) { markRest('hf', HF_MODEL, restFor(r.status, await r.text().catch(() => '')) || 10 * 60_000); return null; }
