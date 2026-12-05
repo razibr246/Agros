@@ -13,8 +13,8 @@
 // and the result carries `check` { ok, attempts, problems, ceiling, limits }.
 import Anthropic from '@anthropic-ai/sdk';
 import { poolCall, geminiKeys, restFor, markRest, available } from './_keypool.js';
-import { parseBody } from './body.js';
-import { rateLimitResponse } from './rateLimit.js';
+import { parseBody } from './_body.js';
+import { rateLimitResponse } from './_rateLimit.js';
 import { checkReply, retryNote, repairReply, stripCitations, citationsOf, buildGoldenFacts, detectRedLines, GOLDEN_TEMPLATES } from '../src/engine/replyCheck.js';
 import { sandboxUntrustedText, validateToolCall, appendExecutionTrace } from '../src/engine/chakra.js';
 import { DIALECTS, detectDialect, normalizeDialect } from '../src/voice/bn.js';

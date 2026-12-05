@@ -1,6 +1,6 @@
 import { poolCall, geminiKeys } from './_keypool.js';
-import { parseBody } from './body.js';
-import { rateLimitResponse } from './rateLimit.js';
+import { parseBody } from './_body.js';
+import { rateLimitResponse } from './_rateLimit.js';
 import { AUDIO_TYPES, MAX_AUDIO_B64, CROP_KEYS, SYMPTOM_KEYS, ITEM_KINDS, UNITS, extractJson, normalizeTranscript, normalizeCallNote } from '../src/engine/callnote.js';
 import { DIALECTS, detectDialect, normalizeDialect } from '../src/voice/bn.js';
 

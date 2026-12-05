@@ -8,10 +8,11 @@ import { BOT_IDENTITY, isAllowedBotPath, auditBackendFiles, applyBotEdits, runBo
 
 const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 
-test('BOT_IDENTITY and isAllowedBotPath enforce strict api/-only boundaries', () => {
+test('BOT_IDENTITY and isAllowedBotPath enforce strict backend + guardrail boundaries', () => {
   assert.equal(BOT_IDENTITY.name, 'Agros Bot');
   assert.equal(isAllowedBotPath('api/health.js'), true);
   assert.equal(isAllowedBotPath('api/health.test.js'), true);
+  assert.equal(isAllowedBotPath('src/engine/replyCheck.js'), true);
   assert.equal(isAllowedBotPath('src/App.jsx'), false);
   assert.equal(isAllowedBotPath('.github/workflows/agros-bot.yml'), false);
   assert.equal(isAllowedBotPath('api/../package.json'), false);

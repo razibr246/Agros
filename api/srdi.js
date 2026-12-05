@@ -1,4 +1,4 @@
-import { parseBody } from './body.js';
+import { parseBody } from './_body.js';
 
 // Accepts user-entered soil-test values and checks numeric ranges only.
 // It does not authenticate SRDI, a report ID, or the sample location.

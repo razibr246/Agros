@@ -1,5 +1,5 @@
-import { parseBody } from './body.js';
-import { rateLimitResponse } from './rateLimit.js';
+import { parseBody } from './_body.js';
+import { rateLimitResponse } from './_rateLimit.js';
 import { isolateDoctorNote, enforceDoctorSafety } from '../src/engine/cropDoctor.js';
 
 // Crop doctor: a first look at a farmer's crop photo by Google Gemini (vision), with the field's live context and

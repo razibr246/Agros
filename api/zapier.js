@@ -1,5 +1,5 @@
-import { parseBody } from './body.js';
-import { rateLimitResponse } from './rateLimit.js';
+import { parseBody } from './_body.js';
+import { rateLimitResponse } from './_rateLimit.js';
 import { detectRedLines } from '../src/engine/replyCheck.js';
 
 // Zapier Catch Hook bridge for Crop Doctor SAAO escalations and Chakra Agent human-approved advisories.

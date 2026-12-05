@@ -1,5 +1,5 @@
-import { parseBody } from './body.js';
-import { isHostedRuntime } from './runtime.js';
+import { parseBody } from './_body.js';
+import { isHostedRuntime } from './_runtime.js';
 
 // Officer → farmer messages (replies to requests, area advice, weather warnings, upazila notices), so a message sent
 // from the office reaches the farmer's own phone. Same Upstash Redis store as api/plans.js (KV_REST_API_URL /

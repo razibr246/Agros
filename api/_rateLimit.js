@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { isHostedRuntime } from './runtime.js';
+import { isHostedRuntime } from './_runtime.js';
 
 const unavailable = () => ({ ok: false, status: 503, error: 'rate limiter unavailable' });
 

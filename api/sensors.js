@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { isHostedRuntime } from './runtime.js';
-import { consumeRateLimit } from './rateLimit.js';
+import { isHostedRuntime } from './_runtime.js';
+import { consumeRateLimit } from './_rateLimit.js';
 import { parseMessage } from '../src/engine/sensors.js';
 
 // Field sensor nodes (firmware/agros-field-node) post here. Each message is the node's JSON (see src/engine/sensors.js),

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { consumeRateLimit, rateLimitResponse } from './rateLimit.js';
+import { consumeRateLimit, rateLimitResponse } from './_rateLimit.js';
 
 const env = { NODE_ENV: 'production', KV_REST_API_URL: 'https://redis.invalid', KV_REST_API_TOKEN: 'test-token' };
 const request = { headers: { 'x-vercel-forwarded-for': '203.0.113.7' } };

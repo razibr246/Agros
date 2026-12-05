@@ -1,5 +1,5 @@
-import { parseBody } from './body.js';
-import { isHostedRuntime } from './runtime.js';
+import { parseBody } from './_body.js';
+import { isHostedRuntime } from './_runtime.js';
 
 // Shared plan board: every farmer's confirmed season plan, so each union's harvest weeks add up across all users.
 // Vercel serverless function backed by Upstash Redis over its REST API (no SDK). Connect an Upstash Redis store to

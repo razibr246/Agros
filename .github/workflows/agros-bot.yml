@@ -2,8 +2,8 @@ name: Agros Bot (24/7 Backend Improver)
 
 on:
   schedule:
-    # Runs 24/7 every 2 hours (UTC)
-    - cron: '0 */2 * * *'
+    # Runs 24/7 every 30 minutes (UTC)
+    - cron: '*/30 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -30,11 +30,17 @@ jobs:
       - name: Run baseline verification
         run: npm test && npm run build
 
-      - name: Run Agros Bot backend hardening cycle
+      - name: Run Agros Bot backend & related guardrail hardening cycle
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
         run: node scripts/bot/agros_bot.mjs --once
+
+      - name: Refresh lightweight data & sync voice/evidence
+        run: |
+          npm run train:chakra || true
+          npm run sync:voice
+          npm run evidence -- --tests || true
 
       - name: Verify tests & build before PR
         run: npm test && npm run build

@@ -13,10 +13,11 @@ export const BOT_IDENTITY = {
 
 const GEMINI_API = 'https://generativelanguage.googleapis.com/v1beta/models';
 const BOT_MODEL = process.env.AGROS_BOT_MODEL || 'gemini-4-hydrogen';
-const ALLOWED_API_FILE_RE = /^api\/[a-zA-Z0-9_-]+(?:\.test)?\.js$/;
+const ALLOWED_API_FILE_RE = /^(?:api\/[a-zA-Z0-9_-]+(?:\.test)?\.js|src\/engine\/(?:cropDoctor|replyCheck|chakra|landApplication|callnote)(?:\.test)?\.js)$/;
 
 /**
- * Strict path allowlist: Agros Bot may only modify files directly inside `api/*.js` or `api/*.test.js`.
+ * Strict path allowlist: Agros Bot may only modify `api/*.js`, `api/*.test.js`,
+ * and backend-coupled safety/guardrail engines in `src/engine/`.
  */
 export function isAllowedBotPath(relPath) {
   if (typeof relPath !== 'string' || !relPath.trim()) return false;
@@ -32,7 +33,7 @@ export function auditBackendFiles(apiDir) {
   if (!existsSync(apiDir)) return { filesChecked: 0, findings: [], score: 100 };
   const all = readdirSync(apiDir).filter((f) => f.endsWith('.js'));
   const testSet = new Set(all.filter((f) => f.endsWith('.test.js')));
-  const handlers = all.filter((f) => !f.endsWith('.test.js') && !f.startsWith('_') && !['body.js', 'runtime.js'].includes(f));
+  const handlers = all.filter((f) => !f.endsWith('.test.js') && !f.startsWith('_') && !['_body.js', '_runtime.js'].includes(f));
   const findings = [];
 
   for (const file of handlers) {
@@ -118,7 +119,7 @@ export function applyBotEdits(rootDir, edits, verifyFn) {
 async function proposeImprovementWithGemini({ audit, apiDir }) {
   const focusFiles = audit.findings.length
     ? [...new Set(audit.findings.map((f) => f.file))].slice(0, 2)
-    : ['api/rateLimit.js', 'api/_keypool.js', 'api/health.js'];
+    : ['api/_rateLimit.js', 'api/_keypool.js', 'api/health.js'];
 
   const contextSnippets = focusFiles
     .filter((f) => existsSync(resolve(apiDir, '..', f)))

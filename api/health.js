@@ -1,5 +1,5 @@
 import { geminiKeys } from './_keypool.js';
-import { isHostedRuntime } from './runtime.js';
+import { isHostedRuntime } from './_runtime.js';
 import { isValidWebhookUrl } from './zapier.js';
 
 // Read-only health & readiness endpoint for uptime probes, Vercel edge checks, and Agros Bot.
