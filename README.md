@@ -12,7 +12,7 @@
 Built for the **CloudCamp Congress AI Builder competition**: domain **AgriSphere AI**, challenge **Climate Smart Farming** ([entry sheet](docs/CLOUDCAMP_CONGRESS.md)). Team: **Team Doom** (Barisal, Bangladesh). Agros began at NASA Space Apps 2026 (challenge *Field Shift: Adapting Farms with NASA Data*).
 
 | | |
-| --- | --- |
+| --- | --- | 
 | 🌐 **Live app** | [agroscongress.vercel.app](https://agroscongress.vercel.app/#/) |
 | 🎬 **Judge's 5-minute tour** | [below](#a-five-minute-tour-for-judges) |
 | 📊 **Evidence sheet** (every dataset, scale, limit, validation) | [docs/EVIDENCE.md](docs/EVIDENCE.md) |
