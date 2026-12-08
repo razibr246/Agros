@@ -54,7 +54,11 @@ export default function KidsHub({ dreamSlot }) {
   const [section, setSection] = useState(() => (KID_SECTIONS.includes(params.get('section')) ? params.get('section') : 'worlds')); // 'worlds' | 'minigames' | 'labs' | 'dream3d' | 'badges'
   const tabsRef = useRef(null);
   useEffect(() => {
-    if (params.get('section')) tabsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const req = params.get('section');
+    if (req && KID_SECTIONS.includes(req)) {
+      setSection(req);
+      tabsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }, [params]);
   const [miniGameTab, setMiniGameTab] = useState('market'); // 'market' | 'plant' | 'pipeline' | 'pest'
   const [labTab, setLabTab] = useState('chemistry'); // 'chemistry' | 'biology' | 'science'
@@ -219,12 +223,43 @@ export default function KidsHub({ dreamSlot }) {
 
         {/* Section 1: Worlds 1-4 Learning Missions */}
         {section === 'worlds' && (
-          <WorldRunner
-            profile={profile}
-            onCompleteMission={handleCompleteMission}
-            onOpenActivity={handleOpenActivity}
-            fx={playFx}
-          />
+          <div className="space-y-4">
+            {dreamSlot && (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-emerald-200 bg-gradient-to-r from-emerald-50 via-teal-50/70 to-amber-50/70 p-4 shadow-xs">
+                <div className="flex items-center gap-3">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-emerald-600 text-white shadow-sm">
+                    <Box className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <p className="text-sm font-extrabold text-emerald-950">
+                      {T('তারা ও স্বপ্ন-খামার (3D গল্প ও VR)', 'Tara & the Dream Fields (3D Story & VR)')}
+                    </p>
+                    <p className="text-xs text-emerald-800/80">
+                      {T('রহিমু, তারা, মিনু ও শান্তর সাথে ৩ডি খামার ঘুরে দেখো ও বীজ-রক্ষা মিশন খেলো।', 'Explore the 3D farm with Rahimu, Tara, Minu, and Shanto and play seed-saving missions.')}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  data-testid="kids-launch-tara-3d"
+                  onClick={() => {
+                    playFx('pop');
+                    setSection('dream3d');
+                  }}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-2xl bg-emerald-600 px-4 py-2.5 text-xs font-extrabold text-white shadow-sm transition hover:bg-emerald-700 active:scale-95 sm:text-sm"
+                >
+                  <Sparkles className="h-4 w-4" />
+                  {T('তারার 3D খেলা খুলুন', 'Open Tara 3D Game')}
+                </button>
+              </div>
+            )}
+            <WorldRunner
+              profile={profile}
+              onCompleteMission={handleCompleteMission}
+              onOpenActivity={handleOpenActivity}
+              fx={playFx}
+            />
+          </div>
         )}
 
         {/* Section 2: 4 Interactive Mini-Games */}

@@ -44,7 +44,10 @@ export default function Play() {
     setM((p) => ({ crop: clamp(p.crop + (fx.crop || 0)), money: p.money + (fx.money || 0), water: clamp(p.water + (fx.water || 0)) }));
     setDelta({ ...fx, k: Date.now() });
   };
-  const start = () => { setPhase('play'); setI(0); setStage('choose'); setM(START); setTries([]); setMissed(0); setHint(null); setDelta(null); };
+  const start = (startIndex = 0) => {
+    const idx = typeof startIndex === 'number' && startIndex >= 0 && startIndex < SCENES.length ? startIndex : 0;
+    setPhase('play'); setI(idx); setStage('choose'); setM(START); setTries([]); setMissed(0); setHint(null); setDelta(null);
+  };
   const pickHabit = () => { apply(sc.habit.fx); setTries((t) => [...t, 'habit']); setStage('habit'); setHint(null); };
   const pickTool = (k) => {
     if (k === sc.tool) {
@@ -308,7 +311,7 @@ function StartScreen({ onStart }) {
   return (
     <section className="grid items-center gap-10 lg:grid-cols-[1.05fr_.95fr]">
       <div className="hero-rise">
-        <p className="glass-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[13.5px] font-semibold text-primary-800"><Swords size={15} />{T('খেলে শিখুন', 'Learn by playing')}</p>
+        <Link to="/games" className="glass-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[13.5px] font-semibold text-primary-800 transition hover:bg-white/80 hover:shadow-xs"><Swords size={15} />{T('খেলে শিখুন', 'Learn by playing')}</Link>
         <h1 className="mt-5 text-[46px] font-semibold leading-[1.12] tracking-[-0.03em] sm:text-[64px]">
           <span className="block">{L(GAMES.play.name)}</span>
           <span className="block bg-[linear-gradient(100deg,#245a28_0%,#43863a_45%,#237479_100%)] bg-clip-text pb-2 text-transparent">{T('এক মৌসুমের গল্প', 'One season\'s story')}</span>
@@ -318,24 +321,30 @@ function StartScreen({ onStart }) {
             'Live one Rabi season with Rahim. Every month brings a real problem — drought, fog, pests, a price crash. Will you follow the old habit, or reach for a Agros tool?')}
         </p>
         <div className="mt-7 flex flex-wrap items-center gap-4">
-          <button type="button" onClick={onStart} className="btn-gloss inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-[17px] font-semibold text-white"><Swords size={19} />{T('খেলা শুরু করুন', 'Start the game')}</button>
+          <button type="button" onClick={() => onStart(0)} className="btn-gloss cursor-pointer inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-[17px] font-semibold text-white"><Swords size={19} />{T('খেলা শুরু করুন', 'Start the game')}</button>
           <span className="text-[14px] text-muted">{T('৬টি অধ্যায় · প্রায় ৫ মিনিট', '6 chapters · about 5 minutes')}</span>
           <Link to="/games" className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-primary-800 hover:underline"><ArrowRight size={15} className="rotate-180" />{T('তিনটি খেলায় ফিরুন', 'Back to all three games')}</Link>
         </div>
         {best && <p className="mt-3 inline-flex items-center gap-1.5 text-[14px] font-semibold text-paddy-700"><Trophy size={16} />{T(`আপনার সেরা: ${num(best.stars, 'bn')}টি তারা, ${taka(best.money, 'bn')}`, `Your best: ${best.stars} star${best.stars === 1 ? '' : 's'}, ${taka(best.money, 'en')}`)}</p>}
       </div>
       {/* The six tools as a loose, slightly tilted hand of cards, each floating on its own rhythm. */}
-      <div className="hidden grid-cols-2 gap-3 sm:grid sm:grid-cols-3" aria-hidden="true">
+      <div className="hidden grid-cols-2 gap-3 sm:grid sm:grid-cols-3">
         {Object.entries(TOOLS).map(([k, t], n) => {
           const Icon = TOOL_ICON[k];
           return (
-            <div key={k} className="hand-card" style={{ '--n': n, '--rot': `${[-4, 2.5, -1.5, 3.5, -3, 1.5][n]}deg` }}>
+            <button
+              key={k}
+              type="button"
+              onClick={() => onStart(0)}
+              className="hand-card cursor-pointer text-left transition-transform hover:scale-[1.03] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-600"
+              style={{ '--n': n, '--rot': `${[-4, 2.5, -1.5, 3.5, -3, 1.5][n]}deg` }}
+            >
               <div className="glass rounded-[22px] p-4">
                 <span className={`grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br ${TOOL_TINT[k]} text-white shadow-[inset_0_1px_0_rgba(255,255,255,.4),0_8px_18px_-8px_rgba(0,0,0,.45)]`}><Icon size={21} /></span>
                 <p className="mt-3 text-[15px] font-semibold leading-snug">{L(t)}</p>
                 <p className="mt-1 text-[12.5px] leading-5 text-muted">{L(t.note)}</p>
               </div>
-            </div>
+            </button>
           );
         })}
       </div>
@@ -344,12 +353,18 @@ function StartScreen({ onStart }) {
         {SCENES.map((sc, k) => {
           const Icon = TOOL_ICON[sc.tool];
           return (
-            <li key={sc.id} className="hand-card relative isolate overflow-hidden rounded-[20px] bg-primary-950 p-3.5 text-white" style={{ '--n': k, '--rot': '0deg' }}>
-              <PlaySeasonScene scene={sc} thumbnail />
-              <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(8,26,14,.2),rgba(8,26,14,.88))]" />
-              <span className="flex items-center justify-between text-[12px] font-semibold text-white/80">{T(`অধ্যায় ${num(k + 1, 'bn')}`, `Chapter ${k + 1}`)}<Icon size={15} className="text-paddy-300" /></span>
-              <span className="mt-6 block text-[13px] font-semibold text-paddy-300">{L(sc.month)}</span>
-              <span className="block text-[14.5px] font-bold leading-snug">{L(sc.title)}</span>
+            <li key={sc.id} className="hand-card" style={{ '--n': k, '--rot': '0deg' }}>
+              <button
+                type="button"
+                onClick={() => onStart(k)}
+                className="relative isolate block w-full cursor-pointer overflow-hidden rounded-[20px] bg-primary-950 p-3.5 text-left text-white transition-transform hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+              >
+                <PlaySeasonScene scene={sc} thumbnail />
+                <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(8,26,14,.2),rgba(8,26,14,.88))]" />
+                <span className="flex items-center justify-between text-[12px] font-semibold text-white/80">{T(`অধ্যায় ${num(k + 1, 'bn')}`, `Chapter ${k + 1}`)}<Icon size={15} className="text-paddy-300" /></span>
+                <span className="mt-6 block text-[13px] font-semibold text-paddy-300">{L(sc.month)}</span>
+                <span className="block text-[14.5px] font-bold leading-snug">{L(sc.title)}</span>
+              </button>
             </li>
           );
         })}
