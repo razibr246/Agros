@@ -286,13 +286,13 @@ export default function PublicLayout() {
             ref={barRef}
             onPointerMove={glide}
             onPointerLeave={unglide}
-            className={`lg-bar flex h-[64px] items-center justify-between gap-3 rounded-[26px] pl-2.5 pr-2 sm:pl-3 ${solid || open ? 'is-solid' : ''} ${busy ? 'is-busy' : ''}`}
+            className={`lg-bar flex h-[64px] w-full max-w-full items-center justify-between gap-1.5 overflow-hidden rounded-[26px] pl-2.5 pr-2 sm:pl-3 2xl:gap-3 ${solid || open ? 'is-solid' : ''} ${busy ? 'is-busy' : ''}`}
           >
             <Link to="/" aria-label={T('প্রথম পাতা', 'Home')} onClick={toTop} className="flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-2xl">
               <BrandMark size={38} />
             </Link>
 
-            <nav ref={navRef} className="relative hidden items-center whitespace-nowrap xl:flex" aria-label={T('প্রধান', 'Main')}>
+            <nav ref={navRef} className="relative hidden min-w-0 items-center whitespace-nowrap xl:flex" aria-label={T('প্রধান', 'Main')}>
               {/* Ghost hover pill */}
               <span ref={hoverRef} aria-hidden="true" className="nav-hover-ind opacity-0" />
               {/* Liquid droplet active pill */}
@@ -307,26 +307,26 @@ export default function PublicLayout() {
                     data-nav={id}
                     onClick={() => go(id)}
                     aria-current={active === id ? 'true' : undefined}
-                    className="relative rounded-full px-3 py-2 text-[14.5px] font-semibold text-ink/75 transition-colors duration-200 hover:text-primary-900 cursor-pointer"
+                    className="relative rounded-full px-2 py-1.5 text-[13px] font-semibold text-ink/75 transition-colors duration-200 hover:text-primary-900 cursor-pointer 2xl:px-3 2xl:py-2 2xl:text-[14.5px]"
                   >
                     {label}
                   </button>
                 ))}
-                {playLink('relative ml-1 inline-flex min-h-10 items-center gap-1.5 rounded-full bg-primary-600/10 px-3.5 py-2 text-[14.5px] font-semibold text-primary-800 ring-1 ring-primary-600/20 transition-colors duration-200 hover:bg-primary-600/15', true, false)}
+                {playLink('relative ml-0.5 inline-flex min-h-9 items-center gap-1 rounded-full bg-primary-600/10 px-2.5 py-1.5 text-[13px] font-semibold text-primary-800 ring-1 ring-primary-600/20 transition-colors duration-200 hover:bg-primary-600/15 2xl:ml-1 2xl:min-h-10 2xl:gap-1.5 2xl:px-3.5 2xl:py-2 2xl:text-[14.5px]', true, false)}
               </div>
 
               {/* Zero-fringe inverted white text layer clipped to exact pill bounds */}
               <div ref={litLayerRef} aria-hidden="true" className="nav-links-lit" style={{ clipPath: 'inset(0 100% 0 0)' }}>
                 {nav.map(([id, label]) => (
-                  <span key={id} className="rounded-full px-3 py-2 text-[14.5px] font-semibold text-white">
+                  <span key={id} className="rounded-full px-2 py-1.5 text-[13px] font-semibold text-white 2xl:px-3 2xl:py-2 2xl:text-[14.5px]">
                     {label}
                   </span>
                 ))}
-                {playLink('relative ml-1 inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 py-2 text-[14.5px] font-semibold text-white', true, true)}
+                {playLink('relative ml-0.5 inline-flex min-h-9 items-center gap-1 rounded-full px-2.5 py-1.5 text-[13px] font-semibold text-white 2xl:ml-1 2xl:min-h-10 2xl:gap-1.5 2xl:px-3.5 2xl:py-2 2xl:text-[14.5px]', true, true)}
               </div>
             </nav>
 
-            <div className="ml-auto hidden items-center gap-2 whitespace-nowrap sm:flex xl:ml-0">
+            <div className="ml-auto hidden shrink-0 items-center gap-1.5 whitespace-nowrap sm:flex xl:ml-0 2xl:gap-2">
               <span className="hidden lg:inline xl:hidden">{playLink('inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary-600/10 px-3.5 py-2 text-[15px] font-semibold text-primary-800 ring-1 ring-primary-600/20 transition hover:bg-primary-600/20')}</span>
               <button
                 type="button"
@@ -344,7 +344,7 @@ export default function PublicLayout() {
               <LangToggle glass />
               <Link
                 to="/login"
-                className={`btn-gloss kx-shine btn-rim-spin group inline-flex h-11 items-center gap-1.5 rounded-full px-5 text-[15px] font-semibold text-white transition-all hover:scale-[1.03] active:scale-[0.97] shadow-sm ${ctaActive ? 'ring-2 ring-coral-400/70 shadow-[0_0_24px_rgba(242,105,74,.45)]' : ''}`}
+                className={`btn-gloss kx-shine btn-rim-spin group inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-[13.5px] font-semibold text-white transition-all hover:scale-[1.03] active:scale-[0.97] shadow-sm 2xl:h-11 2xl:px-5 2xl:text-[15px] ${ctaActive ? 'ring-2 ring-coral-400/70 shadow-[0_0_24px_rgba(242,105,74,.45)]' : ''}`}
               >
                 <span>{T('শুরু করুন', 'Get started')}</span>
                 <ArrowRight size={15} className="-rotate-45 transition-transform duration-300 ease-[var(--ag-ease)] group-hover:rotate-0" />
