@@ -603,6 +603,15 @@ export function GameStage({ who, mods: modsIn, whatIf = null, onWhatIf = null, r
           <canvas ref={mapRef} width={360} height={360} className="block aspect-square w-full cursor-pointer rounded-xl" aria-label={T('মানচিত্র: যেখানে চাপবেন, কৃষক রাস্তা ধরে সেখানে হাঁটবেন', 'Map: tap a place and the farmer walks there along the paths')} title={T('মানচিত্রে চাপুন, কৃষক সেখানে হাঁটবেন', 'Tap the map to walk there')} />
           <span className="absolute left-2 top-1.5 text-[10px] font-bold text-white/80">{T('উ', 'N')}↑</span>
         </div>
+        <div className="g3-hud flex w-full items-center justify-between gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold text-white/90">
+          <span className="flex items-center gap-1 truncate">
+            {hud.shower > 0 ? <CloudLightning size={12} className="text-sky-300" /> : hud.ev?.heat > 0 ? <Sun size={12} className="text-amber-300" /> : <Sprout size={12} className="text-emerald-300" />}
+            {hud.shower > 0 ? T('বৃষ্টি', 'Rain') : hud.ev?.heat > 0 ? T('তাপ', 'Heat') : hud.night ? T('রাত', 'Night') : T('স্বাভাবিক', 'Clear')}
+          </span>
+          <span className="text-white/60 tabular">
+            {T(`পোকা ${num(hud.pests ?? 0, 'bn')}`, `Pests ${hud.pests ?? 0}`)}
+          </span>
+        </div>
         {/* on a touch screen the round buttons sit under the map, clear of the mission card and the joystick */}
         {touch && !intro && (
           <div className="flex flex-col gap-1.5">
