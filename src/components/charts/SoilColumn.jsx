@@ -296,7 +296,8 @@ export default function SoilColumn({ row, season, soc0, soil = {}, health, title
   const straw = residue === 'retain';
   // Methane bubbles in proportion to the field's methane rate; straw a field goes in with is taken at a typical
   // 5 t/ha of rice straw, three fifths of it kept when straw is retained and a quarter otherwise (CARBON keep).
-  const bubbles = flooded ? Math.round(6 * methaneRate(id, straw ? 3 : 1.25) / CH4.ef) : 0;
+  const ch4Rate = flooded ? methaneRate(id, straw ? 3 : 1.25) : 0;
+  const bubbles = flooded ? Math.max(2, Math.round(6 * ch4Rate / CH4.ef)) : 0;
 
   const key = `${row.year}-${season}`;
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
@@ -430,11 +431,11 @@ export default function SoilColumn({ row, season, soc0, soil = {}, health, title
           })}
 
           {Array.from({ length: bubbles }, (_, i) => {
-            const fromStem = i % 3 === 2 && ps.length, bx = fromStem ? ps[i % ps.length] + 2 : 8 + rnd(i, 61) * (W - 16);
-            const by = fromStem ? SKY - 3 : ycm(1.5 + rnd(i, 62) * 7), rise = by - (SKY - 10);
+            const fromStem = i % 3 === 2 && ps.length, bx = fromStem ? ps[i % ps.length] + 1.5 : 10 + rnd(i, 61) * (W - 20);
+            const by = fromStem ? ycm(2.5) : ycm(3 + rnd(i, 62) * 8), rise = by - (SKY - 10);
             return <circle key={`ch4${i}-${key}`} className="soil-bubble" cx={bx} cy={by} r={0.9 + rnd(i, 63) * 1.1}
               style={{ '--rise': `${-rise}px`, animationDelay: `${(i * 0.37) % 2.4}s`, animationDuration: `${2.2 + rnd(i, 64) * 1.4}s` }}
-              fill="#eef6f2" stroke="#7d9a8c" strokeWidth=".4" />;
+              fill="#eef6f2" stroke="#5b8272" strokeWidth=".45" />;
           })}
 
           {/* Surface: water on a puddled crop, the crop, its pests. */}
@@ -479,11 +480,21 @@ export default function SoilColumn({ row, season, soc0, soil = {}, health, title
           <rect y={SKY} width={W} height={H - SKY} fill={`url(#light-${uid})`} pointerEvents="none" />
           <rect y={SKY} width={W} height={H - SKY} fill={`url(#side-${uid})`} pointerEvents="none" />
 
-          {/* Depth scale. */}
-          {[10, 20].map((cm) => <g key={cm}><line x1="0" x2="6" y1={ycm(cm)} y2={ycm(cm)} stroke="#fff" strokeWidth=".8" opacity=".8" /><text x="8" y={ycm(cm) + 3} fontSize="8" fill="#fff" opacity=".8">{lang === 'bn' ? bnDigits(cm) : cm}</text></g>)}
-          <text x="6" y={H - 8} fontSize="8.5" fill="#fff" opacity=".85">{T('০–৩০ সেমি মাটি', 'Topsoil 0–30 cm')}</text>
+          {/* Depth scale & Soil Horizons (Ap, Plough Pan, B). */}
+          {[10, 20].map((cm) => <g key={cm}><line x1="0" x2="6" y1={ycm(cm)} y2={ycm(cm)} stroke="#fff" strokeWidth=".8" opacity=".8" /><text x="8" y={ycm(cm) + 3} fontSize="7.5" fill="#fff" opacity=".85">{lang === 'bn' ? `${bnDigits(cm)} সেমি` : `${cm} cm`}</text></g>)}
+          <text x={W - 6} y={ycm(5)} textAnchor="end" fontSize="7" fontWeight="600" fill="#fff" opacity=".75">{flooded ? 'Ap (Gley)' : 'Ap'}</text>
+          {pan && <text x={W - 6} y={ycm((pan.top + pan.bottom) / 2) + 2} textAnchor="end" fontSize="6.8" fontWeight="600" fill="#ffe7c2" opacity=".82">{T('শক্ত তলা', 'Plough Pan')}</text>}
+          <text x={W - 6} y={ycm(26)} textAnchor="end" fontSize="7" fontWeight="600" fill="#fff" opacity=".7">B</text>
+          <text x="6" y={H - 8} fontSize="8.5" fill="#fff" opacity=".85">{T('০–৩০ সেমি মাটি (ICBM + SoilGrids)', 'Topsoil 0–30 cm (ICBM + SoilGrids)')}</text>
         </svg>
         <div className="pointer-events-none absolute left-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-[12px] font-bold text-ink shadow-sm">{L(crop.name)}</div>
+        <div className="pointer-events-none absolute right-2 top-2 rounded-full bg-black/55 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-[2px]">
+          {flooded
+            ? T(`CH₄ ~${num(Math.round(ch4Rate * 10) / 10, 'bn')} · অক্সিজেনশূন্য`, `CH₄ ~${ch4Rate.toFixed(1)} · Anoxic`)
+            : nodules
+              ? T('N₂ স্থিরীকরণ (রাইজোবিয়াম)', 'Rhizobium N₂ Fixation')
+              : T(`স্বাস্থ্য ${num(Math.round(health), 'bn')}/১০০`, `Aerobic · ${Math.round(health)}/100`)}
+        </div>
         <div className="pointer-events-none absolute bottom-2 right-1.5 rounded-lg bg-black/45 px-1.5 py-0.5 text-right text-white backdrop-blur-[2px] sm:bottom-7 sm:right-2 sm:px-2 sm:py-1">
           <div className="hidden text-[10.5px] leading-none opacity-85 sm:block">{T('জৈব পদার্থ', 'Organic matter')}</div>
           <div className="font-display text-[13px] font-bold leading-tight tabular sm:text-[17px]">{num(om, lang, { dp: 2 })}%</div>
