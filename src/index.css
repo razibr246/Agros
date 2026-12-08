@@ -3933,3 +3933,28 @@ html { scrollbar-color: #638344 #edf1e9; }
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 -2px 0 rgba(0, 0, 0, .12), 0 10px 30px -8px rgba(240, 181, 50, .6);
 }
 [data-portal="public"] .btn-coral:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 -2px 0 rgba(0, 0, 0, .12), 0 16px 42px -8px rgba(240, 181, 50, .8); }
+
+/* Keep Bengali conjuncts (যুক্তবর্ণ) crisp: disable uppercase transforms and wide/negative tracking in Bangla mode. */
+html[lang="bn"] .uppercase,
+html[lang="bn"] [class*="tracking-"] {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+html[lang="bn"] h1,
+html[lang="bn"] h2,
+html[lang="bn"] h3,
+html[lang="bn"] .font-display {
+  letter-spacing: 0;
+}
+
+/* Guarantee reduced-motion users never get stuck on pre-animation opacity: 0 states. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-rise > *,
+  .scene-in,
+  .page-enter.is-entering,
+  .page-enter.is-entering > * > * {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
