@@ -128,13 +128,19 @@ export default function PublicLayout() {
     ['officer', T('কৃষি কর্মকর্তা', 'Officers')],
     ['ecosystem', T('প্রযুক্তি ও তথ্য', 'Stack')],
     ['faq', T('জিজ্ঞাসা', 'FAQ')],
+    ['whitepaper', T('হোয়াইটপেপার', 'Whitepaper')],
   ];
   const onGames = GAME_PATHS.some((p) => loc.pathname === p || loc.pathname.startsWith(`${p}/`));
   const onScience = loc.pathname === '/science' || loc.pathname.startsWith('/science/');
-  const active = onGames ? 'games' : onScience ? 'science' : loc.pathname === '/' && !ctaActive ? spy : null;
+  const onWhitepaper = loc.pathname === '/whitepaper';
+  const active = onGames ? 'games' : onWhitepaper ? 'whitepaper' : onScience ? 'science' : loc.pathname === '/' && !ctaActive ? spy : null;
 
   const go = (id) => {
     setOpen(false);
+    if (id === 'whitepaper') {
+      navigate('/whitepaper');
+      return;
+    }
     setSpy(id);
     lockUntil.current = Date.now() + 1200;
     if (loc.pathname === '/') scrollToId(id);

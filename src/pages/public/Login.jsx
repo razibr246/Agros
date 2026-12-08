@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ChevronRight, Building2, ShieldCheck, UserRound, Info, MapPinned, UserPlus } from 'lucide-react';
+import { ChevronRight, Building2, ShieldCheck, UserRound, Info, MapPinned, UserPlus, ShoppingBag } from 'lucide-react';
 import BrandMark from '../../components/brand/BrandMark';
 import Photo from '../../components/Photo';
 import { Segmented } from '../../components/ui';
@@ -16,11 +16,14 @@ import { bnDigits } from '../../engine/dates';
 import FarmerAvatar from '../../components/brand/FarmerAvatar';
 import Auth0LoginCard from '../../components/auth/Auth0LoginCard';
 import CreateAccount from '../../components/land/CreateAccount';
+import { usePostHarvest } from '../../context/PostHarvestContext';
 
 export default function Login() {
   const { s, dispatch, T, L, farmers } = useStore();
+  const { buyers, selectBuyer, createBuyerAccount } = usePostHarvest();
   const [role, setRole] = useState('farmer');
   const [signup, setSignup] = useState(false);
+  const [buyerForm, setBuyerForm] = useState({ name: '', city: 'Dhaka', phone: '' });
   const navigate = useNavigate();
   // One sample farmer per upazila, each where that upazila's area alert is: Rahim in Purbapara, Deopara (tomato leaf
   // spot, Godagari) and Razib Miah in Chauhat village, Chauhat union (mustard aphids and a cold-hit seedbed, Dhamrai).
@@ -61,8 +64,12 @@ export default function Login() {
           <div className="mt-5">
             <Auth0LoginCard role={role} />
           </div>
-          <Segmented className="mt-2 grid w-full grid-cols-2" value={role} onChange={setRole}
-            options={[{ value: 'farmer', icon: UserRound, label: T('আমি কৃষক', 'I am a farmer') }, { value: 'officer', icon: ShieldCheck, label: T('আমি কৃষি কর্মকর্তা', 'I am an officer') }]} />
+          <Segmented className="mt-2 grid w-full grid-cols-3" value={role} onChange={setRole}
+            options={[
+              { value: 'farmer', icon: UserRound, label: T('আমি কৃষক', 'I am a farmer') },
+              { value: 'officer', icon: ShieldCheck, label: T('কৃষি কর্মকর্তা', 'Officer') },
+              { value: 'buyer', icon: ShoppingBag, label: T('আমি ক্রেতা', 'Customer / Buyer') },
+            ]} />
           {role === 'farmer' && (
             <div className="mt-4 rounded-2xl border border-primary-200 bg-white p-4">
               <button type="button" onClick={() => setSignup(!signup)} aria-expanded={signup} className="flex w-full items-center gap-2 text-left text-[16px] font-bold text-primary-900"><UserPlus size={19} />{T('নতুন? নিজের অ্যাকাউন্ট খুলুন', 'New here? Create your own account')}<ChevronRight size={18} className={`ml-auto transition ${signup ? 'rotate-90' : ''}`} /></button>
@@ -83,7 +90,7 @@ export default function Login() {
                 </button>
               ))}
             </div>
-          ) : (
+          ) : role === 'officer' ? (
             <div className="mt-5 space-y-2.5">
               {LEVELS.map((l) => UPAZILAS[l.upz]).filter(Boolean).map((u) => (
                 <button key={u.id} type="button" onClick={() => enterOfficer(u)} className="cv-auto group flex w-full items-center gap-3 rounded-2xl bg-primary-950 p-3.5 text-left text-white transition hover:bg-primary-900">
@@ -94,6 +101,45 @@ export default function Login() {
                     <span className="block text-[13.5px] leading-5 text-primary-200">{T('উপজেলা কৃষি অফিসার — উপজেলার সব ইউনিয়ন ও গ্রাম', 'Upazila agriculture officer — every union and village')}</span>
                   </span>
                   <ChevronRight size={20} />
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="mt-5 space-y-3">
+              <div className="rounded-2xl border border-primary-200 bg-white p-4">
+                <button type="button" onClick={() => setSignup(!signup)} aria-expanded={signup} className="flex w-full items-center gap-2 text-left text-[16px] font-bold text-primary-900">
+                  <UserPlus size={19} />{T('নতুন ক্রেতা অ্যাকাউন্ট খুলুন', 'New buyer? Create buyer account')}<ChevronRight size={18} className={`ml-auto transition ${signup ? 'rotate-90' : ''}`} />
+                </button>
+                {signup && (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (!buyerForm.name.trim()) return;
+                      createBuyerAccount(buyerForm.name.trim(), buyerForm.city.trim(), buyerForm.phone.trim());
+                      navigate('/buyer');
+                    }}
+                    className="mt-3 space-y-2.5"
+                  >
+                    <input value={buyerForm.name} onChange={(e) => setBuyerForm((p) => ({ ...p, name: e.target.value }))} placeholder={T('আপনার নাম / প্রতিষ্ঠানের নাম', 'Your name or business')} className="h-10 w-full rounded-xl border border-border px-3 text-[13.5px]" required />
+                    <div className="grid grid-cols-2 gap-2">
+                      <input value={buyerForm.city} onChange={(e) => setBuyerForm((p) => ({ ...p, city: e.target.value }))} placeholder={T('শহর / জেলা', 'City / District')} className="h-10 rounded-xl border border-border px-3 text-[13.5px]" />
+                      <input value={buyerForm.phone} onChange={(e) => setBuyerForm((p) => ({ ...p, phone: e.target.value }))} placeholder="+88017..." className="h-10 rounded-xl border border-border px-3 text-[13.5px]" />
+                    </div>
+                    <button type="submit" className="w-full rounded-xl bg-primary-700 py-2.5 text-[14px] font-bold text-white hover:bg-primary-800 cursor-pointer">
+                      {T('ক্রেতা হিসেবে প্রবেশ করুন', 'Create & Open Buyer Market')}
+                    </button>
+                  </form>
+                )}
+              </div>
+              {buyers.map((b) => (
+                <button key={b.id} type="button" onClick={() => { selectBuyer(b.id); navigate('/buyer'); }} className={`cv-auto ${row} border-border bg-white`}>
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-emerald-100 text-emerald-800"><ShoppingBag size={21} /></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[16px] font-bold text-ink">{L(b.name)}</span>
+                    <span className="block text-[13.5px] font-semibold leading-5 text-primary-800">{L(b.type)}</span>
+                    <span className="block text-[13px] text-muted">{L(b.city)} · {b.phone}</span>
+                  </span>
+                  <ChevronRight size={20} className="text-primary-600" />
                 </button>
               ))}
             </div>

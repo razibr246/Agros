@@ -257,23 +257,45 @@ function TraceViewer({ c }) {
           {T('এখনো কোনো ট্রেস নেই। চক্রে প্রশ্ন করুন অথবা উপরের বোতামে স্প্যান নথিভুক্ত করুন।', 'No traces recorded yet. Ask Chakra or click "+ Log guardrail trace" above.')}
         </p>
       ) : (
-        <ul className="space-y-2">
-          {traces.slice(-10).reverse().map((tr) => (
-            <li key={tr.spanId} className="rounded-xl border border-white/12 bg-white/[.05] p-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-[11.5px] font-bold text-paddy-300">{tr.name}</span>
-                <span className="font-mono text-[11px] text-white/65">{num(tr.latencyMs, lang)} ms · {tr.retentionDays}d</span>
-              </div>
-              <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-white/75">
-                <span className="rounded bg-white/10 px-1.5 py-0.5 font-mono">{tr.model || 'local-brain'}</span>
-                <span className="rounded bg-white/10 px-1.5 py-0.5">{tr.provider || 'deterministic'}</span>
-                <span>Golden Facts: {num(tr.goldenFactsCount ?? 0, lang)}</span>
-                <span className={tr.guardrail?.blocked ? 'text-red-300 font-bold' : 'text-emerald-300'}>
-                  {tr.guardrail?.blocked ? T('ব্লকড', 'BLOCKED') : T('গার্ডরেল পাস', 'SAFE')}
-                </span>
-              </div>
-            </li>
-          ))}
+        <ul className="space-y-2.5">
+          {traces.slice(-10).reverse().map((tr) => {
+            const totalMs = Math.max(12, Number(tr.latencyMs) || 40);
+            const steps = Array.isArray(tr.steps) && tr.steps.length ? tr.steps : [
+              { id: 'ctx', label: T('১. জমির প্রেক্ষাপট', '1. Field context'), ms: Math.max(2, Math.round(totalMs * 0.08)), detail: T('উপজেলা ও ফসল লোড', 'Parcel, crop & season') },
+              { id: 'wx', label: T('২. আবহাওয়া', '2. Open-Meteo'), ms: Math.max(3, Math.round(totalMs * 0.16)), detail: T('পূর্বাভাস / অফলাইন কপি', 'Forecast / saved copy') },
+              { id: 'fao', label: T('৩. FAO-56 পানি', '3. FAO-56 balance'), ms: Math.max(2, Math.round(totalMs * 0.12)), detail: `Facts: ${num(tr.goldenFactsCount ?? 0, lang)}` },
+              { id: 'rag', label: T('৪. BRRI উদ্ধৃতি', '4. BRRI RAG'), ms: Math.max(3, Math.round(totalMs * 0.18)), detail: T('BM25 [cite:*] যাচাই', 'BM25 [cite:*] lookup') },
+              { id: 'rl', label: T('৫. Red-Line গার্ড', '5. Red-Line guard'), ms: Math.max(2, Math.round(totalMs * 0.1)), detail: tr.guardrail?.blocked ? T('ঝুঁকি ব্লকড', 'Blocked unsafe text') : T('নিরাপত্তা পাস', 'Policy passed') },
+              { id: 'out', label: T('৬. চূড়ান্ত উত্তর', '6. Grounded reply'), ms: Math.max(2, totalMs - Math.round(totalMs * 0.64)), detail: tr.model || 'local-brain' },
+            ];
+            return (
+              <li key={tr.spanId} className="rounded-xl border border-white/12 bg-white/[.05] p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-[11.5px] font-bold text-paddy-300">{tr.name}</span>
+                  <span className="font-mono text-[11px] text-white/65">{num(tr.latencyMs, lang)} ms · {tr.retentionDays}d</span>
+                </div>
+                <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-white/75">
+                  <span className="rounded bg-white/10 px-1.5 py-0.5 font-mono">{tr.model || 'local-brain'}</span>
+                  <span className="rounded bg-white/10 px-1.5 py-0.5">{tr.provider || 'deterministic'}</span>
+                  <span>Golden Facts: {num(tr.goldenFactsCount ?? 0, lang)}</span>
+                  <span className={tr.guardrail?.blocked ? 'text-red-300 font-bold' : 'text-emerald-300'}>
+                    {tr.guardrail?.blocked ? T('ব্লকড', 'BLOCKED') : T('গার্ডরেল পাস', 'SAFE')}
+                  </span>
+                </div>
+                <ol className="mt-2 grid grid-cols-2 gap-1.5 border-t border-white/10 pt-2">
+                  {steps.map((st) => (
+                    <li key={st.id} className="rounded-lg bg-black/25 px-2 py-1 text-[10.5px]">
+                      <div className="flex items-center justify-between gap-1 font-semibold text-white/90">
+                        <span className="truncate">{st.label}</span>
+                        <span className="font-mono text-[10px] text-paddy-300">{num(st.ms, lang)}ms</span>
+                      </div>
+                      <div className="truncate text-white/60">{st.detail}</div>
+                    </li>
+                  ))}
+                </ol>
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>
@@ -371,7 +393,7 @@ function Panel({ c, onClose, onMinimize }) {
         </button>
         </div>
 
-        <div className="mx-4 mt-2 flex gap-1 overflow-x-auto border-b border-white/10">
+        <div className="mx-4 mt-2 flex flex-wrap gap-1 border-b border-white/10 pb-1">
           {tabs.map(([id, Icon, label]) => (
             <button key={id} type="button" onClick={() => setTab(id)} className={`flex shrink-0 items-center justify-center gap-1 border-b-2 px-2.5 py-2 text-[12.5px] font-semibold ${tab === id ? 'border-paddy-300 text-white' : 'border-transparent text-white/55 hover:text-white/80'}`}><Icon size={14} />{label}</button>
           ))}

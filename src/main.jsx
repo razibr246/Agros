@@ -5,6 +5,7 @@ import App from './App';
 import AppError from './components/AppError';
 import { StoreProvider, bootClimate } from './store';
 import { AppAuthProvider } from './auth/AuthProvider';
+import { PostHarvestProvider } from './context/PostHarvestContext';
 // Self-hosted fonts: Schibsted Grotesk, DM Serif Display, Instrument Serif italic, JetBrains Mono,
 // Hind Siliguri, Noto Serif Bengali, Inter, and Noto Sans Bengali (offline-ready; only used alphabets download).
 import '@fontsource-variable/inter/opsz.css';
@@ -30,7 +31,9 @@ const render = () => createRoot(document.getElementById('root')).render(
       <HashRouter>
         <AppAuthProvider>
           <StoreProvider>
-            <App />
+            <PostHarvestProvider>
+              <App />
+            </PostHarvestProvider>
           </StoreProvider>
         </AppAuthProvider>
       </HashRouter>

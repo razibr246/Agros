@@ -11,6 +11,7 @@ import { Card, Button } from '../ui';
 import { ProvenanceBadges } from '../compliance/AiDisclosure';
 import { num } from '../../engine/dates';
 import { STORAGE_PREFIX } from '../../config/brand';
+import JudgeSmsQrDemo from './JudgeSmsQrDemo';
 
 const CHAPTERS = [
   {
@@ -80,10 +81,10 @@ const CHAPTERS = [
     startSec: 150,
     endSec: 180,
     route: '/officer/institutional',
-    title: { bn: '৬. প্রাতিষ্ঠানিক কনসোল, Verra dMRV ও PDPA Law 63', en: '6. Institutional Buyers, Verra dMRV & PDPA Law 63' },
+    title: { bn: '৬. উপজেলা এক্সচেঞ্জ → সরাসরি ক্রেতা এসক্রো → QR পাসপোর্ট', en: '6. Upazila Exchange → Direct Buyer Escrow → QR Passport' },
     desc: {
-      bn: '৬০/২৫/১৫ কার্বন bKash ভাগ, মডেল করা $০.২১৮ খরচ/কৃষক/বছর, RCT কারণ-সততা, Art. 14 অনুমোদন ও fiboa/STAC/ADAPT এক্সপোর্ট।',
-      en: '60/25/15 bKash split, modelled $0.218 tech cost per farmer a year, RCT causal honesty, Art. 14 gate, and fiboa/STAC/ADAPT downloads.',
+      bn: 'উদ্বৃত্ত-ঘাটতি মানচিত্র, ৩-স্তর পুলড ট্রাক, bKash/Nagad এসক্রো ও SHA-256 QR পাসপোর্ট।',
+      en: 'Surplus-deficit exchange, 3-tier pooled truck logistics, bKash/Nagad escrow & SHA-256 QR passport + Verra dMRV.',
     },
   },
 ];
@@ -276,6 +277,7 @@ function RunnerBody({ onClose }) {
           );
         })}
       </div>
+      <JudgeSmsQrDemo />
     </div>
   );
 }

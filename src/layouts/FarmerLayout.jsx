@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { PageOutlet, ScrollProgress, useScrollOnNavigate } from '../components/Motion';
 import { ScrollNavigator } from '../components/SectionNav';
 import { Bell, Compass, ChevronDown, ChevronLeft, ChevronRight, Home, ScanLine, Sprout, Droplets, LifeBuoy, HandCoins, Wheat, Telescope, MapPinned, Ellipsis, X, Mic, UserRound, LogOut, MessageSquareText, Satellite, Search, TrendingUp } from 'lucide-react';
-import { Leaf, ClipboardCheck, Box, FileSignature, ShieldCheck, Bot } from 'lucide-react';
+import { Leaf, ClipboardCheck, Box, FileSignature, ShieldCheck, Bot, Users } from 'lucide-react';
 import BrandMark from '../components/brand/BrandMark';
 import SavedCopyBadge from '../components/farmer/SavedCopyBadge';
 import { LangToggle, PlaceholderBanner, ResetDemo, BackButton, SkipToMain } from '../components/chrome';
@@ -30,6 +30,7 @@ export function useFarmerNav() {
       { to: '/farmer/doctor', icon: ScanLine, label: T('ফসলের ডাক্তার', 'Crop doctor'), mid: T('ডাক্তার', 'Doctor'), short: T('ডাক্তার', 'Doctor') },
       { to: '/farmer/voice', icon: Mic, label: T('কথা বলে জানুন', 'Ask by voice'), mid: T('ভয়েস সহকারী', 'Voice Agent'), short: T('ভয়েস', 'Voice') },
       { to: '/farmer/help', icon: LifeBuoy, label: T('সাহায্য ও বার্তা', 'Help & Messages'), mid: T('সাহায্য', 'Help'), short: T('সাহায্য', 'Help') },
+      { to: '/farmer/community', icon: Users, label: T('কৃষি চাতাল', 'Community'), mid: T('কৃষি চাতাল', 'Community'), short: T('চাতাল', 'Chatal') },
     ];
   }
   return [
@@ -44,6 +45,7 @@ export function useFarmerNav() {
     { to: '/farmer/help', icon: LifeBuoy, label: T('সাহায্য', 'Help') },
     { to: '/farmer/support', icon: HandCoins, label: T('সরকারি সহায়তা', 'Govt support'), short: T('সহায়তা', 'Support') },
     { to: '/farmer/harvest', icon: Wheat, label: T('ফসল তোলা ও বিক্রি', 'Harvest'), mid: T('ফসল তোলা', 'Harvest'), short: T('ফসল তোলা', 'Harvest') },
+    { to: '/farmer/community', icon: Users, label: T('কৃষি চাতাল (কমিউনিটি)', 'Community (Krishi Chatal)'), short: T('চাতাল', 'Community') },
     { to: '/farmer/signals', icon: Satellite, label: T('মাঠের সংকেত', 'Field signals'), short: T('সংকেত', 'Signals') },
     { to: '/farmer/field3d', icon: Box, label: T('মাঠ ত্রিমাত্রিক', 'Field in 3D'), short: T('৩ডি মাঠ', '3D field') },
     { to: '/farmer/yieldmax', icon: TrendingUp, label: T('ফলন সর্বোচ্চ (YieldMax)', 'YieldMax'), short: T('ফলন', 'Yield') },
@@ -91,7 +93,7 @@ function AccountMenu() {
         <ChevronDown size={15} className="text-muted" />
       </button>
       {open && (
-        <div className="menu-pop absolute right-0 top-12 z-50 w-[320px] max-w-[calc(100vw-24px)] rounded-2xl border border-border bg-white p-2 shadow-[var(--shadow-lift)]" role="menu">
+        <div className="menu-pop keep-solid absolute right-0 top-12 z-50 w-[320px] max-w-[calc(100vw-24px)] rounded-2xl border border-border bg-white p-2 shadow-2xl ring-1 ring-black/8" role="menu">
           <div className="flex items-start gap-3 rounded-xl bg-primary-50 p-3">
             <FarmerAvatar id={farmer.id} size={44} fallback={<span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary-100 text-[18px] font-bold text-primary-800">{L(farmer.name).slice(0, 1)}</span>} />
             <span className="min-w-0 flex-1">

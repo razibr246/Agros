@@ -91,7 +91,7 @@
   --font-sans: "Schibsted Grotesk Variable", "Schibsted Grotesk", "Schibsted Fallback", "Inter Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Noto Sans Bengali Variable", system-ui, sans-serif;
   --font-display: "DM Serif Display", "DM Serif Fallback", "Schibsted Grotesk Variable", "Inter Variable", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Noto Sans Bengali Variable", Georgia, serif;
   --font-serif-italic: "Instrument Serif", "Instrument Serif Fallback", "DM Serif Display", Georgia, serif;
-  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", "Noto Sans Bengali Variable", "Noto Sans Bengali", "Hind Siliguri", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
   --shadow-card: 0 2px 10px -2px rgba(19, 38, 27, .05), 0 10px 26px -12px rgba(19, 38, 27, .12);
   --shadow-lift: 0 20px 48px -16px rgba(13, 38, 20, .32), 0 8px 18px -6px rgba(13, 38, 20, .14);
@@ -1122,10 +1122,10 @@ img.fade-img.is-loaded { opacity: 1; transform: none; }
 /* ---- Motion ----
    Sections rise in as they scroll into view (only once JS has marked the page ready, so nothing is ever hidden
    without it), and every app page eases in when you move between pages. */
-.reveal-ready [data-reveal]:not(.is-in) { opacity: 0; transform: translate3d(0, 16px, 0) scale(.99); }
+.reveal-ready [data-reveal]:not(.is-in) { opacity: 1; transform: none; }
 .reveal-ready [data-reveal] {
-  transition: opacity .34s var(--ease-smooth), transform .38s var(--ease-spring);
-  transition-delay: var(--d, 0ms);
+  transition: opacity .15s var(--ease-smooth), transform .18s var(--ease-spring);
+  transition-delay: 0ms;
 }
 /* Page entry: hardware-accelerated opacity + translate3d route cross-fade that settles to transform: none
    so sticky SectionNav bars and fixed fullscreen overlays never inherit a stale containing block. */
@@ -3443,9 +3443,13 @@ html { scrollbar-color: #638344 #edf1e9; }
   text-transform: uppercase;
   line-height: 1.1;
 }
-:lang(bn) .font-mono-label {
-  letter-spacing: 0.04em;
+:lang(bn) .font-mono-label,
+:lang(bn) .font-mono,
+:lang(bn) code {
+  font-family: "Noto Sans Bengali Variable", "Noto Sans Bengali", "Hind Siliguri", var(--font-mono);
+  letter-spacing: 0.015em;
   text-transform: none;
+  font-variant-ligatures: normal;
 }
 
 .em-accent {

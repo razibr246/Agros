@@ -17,6 +17,8 @@ import RecommendationScene from '../../components/home/RecommendationScene';
 import DataLayersScene from '../../components/home/DataLayersScene';
 import FieldFirstStep from '../../components/home/FieldFirstStep';
 import OfficerLoopScene, { PHASES } from '../../components/home/OfficerLoopScene';
+import FarmerRoiSection from '../../components/home/FarmerRoiSection';
+import AiEvalsSection from '../../components/home/AiEvalsSection';
 import { startRiver, stopRiver, closeRiver, setRiverLevel, riverSoundSupported } from '../../components/home/riverSound';
 const LiveWeather = lazy(() => import('../../components/charts/LiveWeather'));
 const DecisionSandbox = lazy(() => import('../../components/home/DecisionSandbox'));
@@ -106,7 +108,7 @@ export default function Home() {
               <HeroTypedLine />
 
               {/* Description */}
-              <p className="mt-4 max-w-[34rem] text-[17px] leading-[1.68] tracking-[-0.005em] text-ink/80 sm:text-[19px]">
+              <p className="mt-4 max-w-[34rem] rounded-2xl bg-white/70 px-3.5 py-2.5 text-[17px] leading-[1.68] tracking-[-0.005em] text-ink/90 backdrop-blur-[2px] sm:bg-white/55 sm:text-[19px]">
                 {T(<>এগ্রোস আপনার জমিকে <span className="font-semibold text-ink">নাসার ২৫ বছরের আবহাওয়া</span>, এলাকার মাটি আর প্রতিবেশীরা কী লাগাচ্ছেন তার সঙ্গে মিলিয়ে দেখে। তারপর বলে দেয় <span className="font-semibold text-ink">কী বুনবেন, কবে বুনবেন, কত পানি দেবেন</span>, আর <span className="font-semibold text-primary-800">গরম, বন্যা বা দাম পড়ার আগেই</span> সতর্ক করে।</>,
                   <>{PROJECT_NAME} checks your field against <span className="font-semibold text-ink">25 years of NASA weather</span>, the local soil and what your neighbours plan to grow. Then it tells you <span className="font-semibold text-ink">what to sow, when, and how much to water</span>, and warns you <span className="font-semibold text-primary-800">before heat, floods or a price drop</span>.</>)}
               </p>
@@ -136,8 +138,7 @@ export default function Home() {
                 <Link to="/farmer/doctor" className="glass-pill rounded-full px-3.5 py-1.5 text-ink hover:text-coral-600 hover:border-coral-300 hover:shadow-xs transition-all flex items-center gap-1.5 active:scale-95"><ScanLine size={13.5} className="text-coral-500" />{T('ফসলের ডাক্তার', 'Crop Doctor')}</Link>
                 <Link to="/farmer/future" className="glass-pill rounded-full px-3.5 py-1.5 text-ink hover:text-quantum-600 hover:border-quantum-300 hover:shadow-xs transition-all flex items-center gap-1.5 active:scale-95"><Layers size={13.5} className="text-quantum-500" />{T('জমির ভবিষ্যৎ', 'Field Future')}</Link>
                 <Link to="/officer/radar" className="glass-pill rounded-full px-3.5 py-1.5 text-ink hover:text-sky-700 hover:border-sky-300 hover:shadow-xs transition-all flex items-center gap-1.5 active:scale-95"><RadarIcon size={13.5} className="text-azure-500" />{T('রোপণ রাডার', 'Radar')}</Link>
-                <Link to="/farm" className="glass-pill rounded-full px-3.5 py-1.5 text-ink hover:text-emerald-800 hover:border-emerald-300 hover:shadow-xs transition-all flex items-center gap-1.5 active:scale-95"><Glasses size={13.5} className="text-emerald-600" />{T('৩ডি ও ভিআর খামার', '3D & VR Farm')}</Link>
-                <Link to="/kids?section=dream3d" title={T('ছোটদের ৩ডি স্বপ্ন-গল্প, ভিআর/এআর হেডসেটেও খেলা যায়', "Children's 3D dream story, playable in a VR/AR headset too")} className="glass-pill rounded-full px-3.5 py-1.5 text-ink hover:text-paddy-700 hover:border-paddy-300 hover:shadow-xs transition-all flex items-center gap-1.5 active:scale-95"><Baby size={13.5} className="text-rose-500" />{T('ছোটদের ভিআর খেলা', 'Kids VR Game')}</Link>
+                <Link to="/buyer" className="glass-pill rounded-full px-3.5 py-1.5 text-ink hover:text-emerald-800 hover:border-emerald-300 hover:shadow-xs transition-all flex items-center gap-1.5 active:scale-95"><Wheat size={13.5} className="text-emerald-600" />{T('ক্রেতা বাজার', 'Buyer Market')}</Link>
               </div>
             </div>
 
@@ -371,7 +372,22 @@ export default function Home() {
       <LazyMount id="impact" height={760}><Suspense fallback={<section className="py-16"><div className="page-shell min-h-[700px]" /></section>}><ImpactReach /></Suspense></LazyMount>
       <Suspense fallback={<section className="py-16 sm:py-20"><div className="page-shell min-h-[760px]" /></section>}><CountryCrops /></Suspense>
 
+      <FarmerRoiSection />
+      <AiEvalsSection />
       <BentoEcosystemFaq />
+
+      <section id="education-extras" className="border-t border-border/60 bg-canvas py-8">
+        <div className="page-shell flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div className="font-mono-label text-primary-700">{T('শিক্ষা ও ৩ডি/ভিআর অভিজ্ঞতা', 'EDUCATION & INTERACTIVE EXTRAS')}</div>
+            <p className="mt-1 text-[14px] text-muted">{T('শিক্ষার্থী ও নতুন কৃষকদের জন্য ৩ডি ও ভিআর কৃষি-শিক্ষা গেম।', 'Interactive 3D & WebXR learning experiences for students and young farmers.')}</p>
+          </div>
+          <div className="flex flex-wrap gap-2.5">
+            <Link to="/farm" className="glass-pill rounded-full px-4 py-2 text-[13.5px] font-semibold text-ink hover:border-emerald-400 hover:text-emerald-800 transition flex items-center gap-1.5"><Glasses size={15} className="text-emerald-600" />{T('৩ডি ও ভিআর খামার', '3D & VR Farm')}</Link>
+            <Link to="/kids?section=dream3d" className="glass-pill rounded-full px-4 py-2 text-[13.5px] font-semibold text-ink hover:border-rose-300 hover:text-rose-700 transition flex items-center gap-1.5"><Baby size={15} className="text-rose-500" />{T('ছোটদের ভিআর খেলা', 'Kids VR Game')}</Link>
+          </div>
+        </div>
+      </section>
 
       <footer data-dark-band="true" className="dot-matrix-footer border-t border-white/10 pb-20 pt-14 text-primary-100">
         <div className="bg-grid-fade pointer-events-none absolute inset-0 opacity-45" aria-hidden="true" />
@@ -397,6 +413,8 @@ export default function Home() {
               <Link to="/farmer/doctor" className="ag-foot-link text-white/80 hover:text-white"><ScanLine size={14} className="mr-1.5 text-coral-400" />{T('ফসলের ডাক্তার', 'Crop Doctor')}</Link>
               <Link to="/farmer/future" className="ag-foot-link text-white/80 hover:text-white"><Layers size={14} className="mr-1.5 text-quantum-300" />{T('জমির ভবিষ্যৎ', 'Field Future')}</Link>
               <Link to="/farmer/harvest" className="ag-foot-link text-white/80 hover:text-white"><Wheat size={14} className="mr-1.5 text-paddy-300" />{T('ফসল তোলার হিসাব', 'Harvest timing')}</Link>
+              <Link to="/farmer/community" className="ag-foot-link text-white/80 hover:text-white"><Users size={14} className="mr-1.5 text-mint-400" />{T('কৃষি চাতাল (কমিউনিটি)', 'Krishi Chatal')}</Link>
+              <Link to="/buyer" className="ag-foot-link text-white/80 hover:text-white"><Sparkles size={14} className="mr-1.5 text-coral-400" />{T('সরাসরি ক্রেতা বাজার', 'Direct Buyer Market')}</Link>
             </div>
           </div>
 

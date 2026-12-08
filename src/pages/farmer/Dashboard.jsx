@@ -76,7 +76,7 @@ export default function Dashboard() {
               </div>
               <div className="rounded-xl border border-white/15 bg-white/10 p-2.5 backdrop-blur-md transition-all hover:bg-white/15">
                 <div className="text-[11px] font-medium text-white/70">{T('সেচ সংকেত', 'Water Status')}</div>
-                <div className="mt-0.5 text-[15px] font-bold text-emerald-200 truncate">{L(WATER_COLORS[water.color])}</div>
+                <div className="mt-0.5 text-[14.5px] leading-snug font-bold text-emerald-200 break-words">{L(WATER_COLORS[water.color])}</div>
                 <div className="text-[10px] text-white/60">{L(stage)}</div>
               </div>
               <div className="rounded-xl border border-white/15 bg-white/10 p-2.5 backdrop-blur-md transition-all hover:bg-white/15">

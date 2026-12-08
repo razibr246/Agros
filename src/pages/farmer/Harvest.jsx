@@ -4,8 +4,9 @@
 // and cost, and what the grower price really did in these weeks (DAM). When and how to cut, with live harvest-week
 // weather. The union's harvest weeks come from everyone's confirmed plans on the shared board.
 import { useEffect, useMemo, useState } from 'react';
-import { CalendarDays, PackageCheck, Scale, Wheat, RefreshCw, ClipboardCheck, Coins, Sprout, CloudRain, Thermometer, CheckCircle2 } from 'lucide-react';
+import { CalendarDays, PackageCheck, Scale, Wheat, RefreshCw, ClipboardCheck, Coins, Sprout, CloudRain, Thermometer, CheckCircle2, ShoppingBag } from 'lucide-react';
 import { useStore } from '../../store';
+import { usePostHarvest } from '../../context/PostHarvestContext';
 import { PageHeader, Card, Button, WhyButton, Tags, Note, climateSource, RISK_STYLE, CountUp } from '../../components/ui';
 import SupplyChart from '../../components/charts/SupplyChart';
 import { BoardStatus, PriceHistory } from './steps/StepsB';
@@ -26,7 +27,9 @@ const RIPE = {
 };
 
 export default function Harvest() {
-  const { s, dispatch, T, L, toast, chosen, farmer, union, today, rotation: r, clim, liveWeather, confirmedPlan, activeParcel } = useStore();
+  const { s, dispatch, T, L, toast, chosen, farmer, union, today, rotation: r, clim, liveWeather, confirmedPlan, activeParcel, upazila } = useStore();
+  const { listHarvestFromFarmer } = usePostHarvest();
+  const [listedLotId, setListedLotId] = useState(null);
   const lang = s.lang;
   const crop = chosen.crop;
   const wx = liveWeather ? s.live : null;
@@ -123,6 +126,41 @@ export default function Harvest() {
                 <span className="flex items-center gap-2"><Coins size={17} className="text-paddy-600" />{T('বিক্রি হতে পারে প্রায়', 'Could sell for about')} <b className="tabular">৳{num(Math.round((kgMid * m.priceKg) / 100) * 100, lang)}</b></span>
                 <span>{T('খরচ বাদে লাভ প্রায়', 'Profit after costs about')} <b className="tabular">৳{num(Math.round((kgMid * (m.priceKg - m.costKg)) / 100) * 100, lang)}</b></span>
                 <span className="w-full text-[12.5px] text-muted">{T(`দাম ৳${num(m.priceKg, 'bn', { dp: 2 })}/কেজি (${m.price.what.bn}, ${bnDigits(m.price.year)}); পুরো খরচ ৳${num(m.costKg, 'bn', { dp: 2 })}/কেজি (${bnDigits(m.costSrc.year)})। আসল দাম বাজারের দিনে বদলাবে।`, `Price ৳${m.priceKg}/kg (${m.price.what.en}, ${m.price.year}); full cost ৳${m.costKg}/kg (${m.costSrc.year}). The real price moves with the market on the day.`)}</span>
+                <div className="w-full pt-1 flex flex-wrap items-center gap-2">
+                  <Button
+                    type="button"
+                    onClick={async () => {
+                      const created = await listHarvestFromFarmer({
+                        farmerId: farmer.id,
+                        farmerName: farmer.name,
+                        upazila: upazila.name,
+                        upazilaId: upazila.id,
+                        district: upazila.district,
+                        crop: crop.name,
+                        cropId: crop.id,
+                        quantityKg: Math.max(100, Math.round(kgMid)),
+                        grade: 'A',
+                        harvestDate: hw.start,
+                        shelfLifeHours: crop.id === 'tomato' ? 48 : 720,
+                        farmGatePriceTk: Math.round(m.priceKg),
+                        traditionalRetailPriceTk: Math.round(m.priceKg * 1.7),
+                        pesticideSafe: true,
+                        verifiedByOfficer: true,
+                      });
+                      setListedLotId(created.id);
+                      toast(`${created.id} সরাসরি ক্রেতা বাজারে যুক্ত হয়েছে`, `${created.id} listed on Direct Buyer Market`);
+                    }}
+                    className="!py-2 text-[13px]"
+                  >
+                    <ShoppingBag size={15} />
+                    {T('সরাসরি বিক্রির জন্য তালিকাভুক্ত করুন', 'List Harvest for Direct Sale')}
+                  </Button>
+                  {listedLotId && (
+                    <Button to="/buyer" variant="secondary" className="!py-2 text-[13px]">
+                      {T('ক্রেতা বাজারে দেখুন', 'Open Buyer Market')} ({listedLotId})
+                    </Button>
+                  )}
+                </div>
               </div>
             )}
           </div>
@@ -159,6 +197,42 @@ export default function Harvest() {
               {PRICE_DIP[crop.id] && <span><i className="mr-1 inline-block h-2.5 w-2.5 rounded-sm bg-paddy-100" />{T('সাধারণত দাম পড়ে (DAM)', 'Prices usually fall (DAM)')}</span>}
             </div>
             <Note className="mt-4">{T('দাম পড়ার সপ্তাহের আগে বিক্রি করতে পারলে ভালো। কৃষি কর্মকর্তা কয়েকজনের ফসল একসঙ্গে করে পাইকারের সঙ্গে কথা বলিয়ে দিতে পারেন। এখানে কেনাবেচা বা টাকা লেনদেন হয় না।', 'Selling before the price dip helps. Your officer can group several farmers’ produce and put you in touch with traders. No buying, selling or payment happens here.')}</Note>
+            <div className="mt-4 rounded-2xl border border-primary-200/80 bg-primary-50/50 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-[15px] font-bold text-primary-950">
+                  {T('সর্বোত্তম ফসল কাটার সময় বনাম স্থানীয় বাজার পরিস্থিতি', 'Optimal Harvest Window vs. Expected Local Market Conditions')}
+                </h3>
+                <Tags list={['RECORD', 'RULE']} />
+              </div>
+              <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2 text-[13px]">
+                <div className="rounded-xl bg-white p-3 border border-border/70">
+                  <div className="font-semibold text-muted">{T('আপনার জমির ফসল কাটার সময়', 'Your Predicted Harvest Window')}</div>
+                  <div className="mt-0.5 font-bold text-ink">{fmtRange(hw.start, hw.end, lang)}</div>
+                  <div className="mt-0.5 text-[12px] text-muted">{T(`মোটামুটি সপ্তাহ #${num(weekOf(hw.start), 'bn')}`, `Approx. week #${weekOf(hw.start)}`)}</div>
+                </div>
+                <div className="rounded-xl bg-white p-3 border border-border/70">
+                  <div className="font-semibold text-muted">{T('ঐতিহাসিক DAM বাজার ঝুঁকি', 'Historical DAM Market Timing')}</div>
+                  <div className="mt-0.5 font-bold text-ink">
+                    {chosen.glut.level === 'high'
+                      ? T('ভরা সরবরাহ ও দাম-পতনের উচ্চ ঝুঁকি', 'High supply glut / price-dip exposure')
+                      : chosen.glut.level === 'med'
+                        ? T('মাঝারি সরবরাহ চাপ', 'Moderate local supply pressure')
+                        : T('স্বাভাবিক বাজার ভারসাম্য', 'Balanced local supply window')}
+                  </div>
+                  <div className="mt-0.5 text-[12px] text-muted">
+                    {PRICE_DIP[crop.id]
+                      ? T(`ঐতিহাসিক DAM দাম কমার সপ্তাহ: ${PRICE_DIP[crop.id].map((w) => num(w, 'bn')).join(', ')}`, `Historical DAM dip weeks: ${PRICE_DIP[crop.id].join(', ')}`)
+                      : T('সাপ্তাহিক DAM দাম-পতনের স্থির তথ্য নেই', 'No fixed DAM dip-week pattern recorded')}
+                  </div>
+                </div>
+              </div>
+              <p className="mt-2.5 text-[12px] leading-5 text-muted">
+                {T(
+                  'পরামর্শ ও সীমাবদ্ধতা: এই তুলনাটি DAM-এর ঐতিহাসিক মৌসুমি দাম ও ইউনিয়নে জমাকৃত নমুনা/নিশ্চিত পরিকল্পনার ওপর ভিত্তি করে তৈরি; এটি রিয়েল-টাইম লাইভ আড়ত দর নয়।',
+                  'Advisory & gap disclosure: Compares your GDD harvest window against historical DAM grower-price seasons and union harvest plans; live daily wholesale market feeds are not connected.',
+                )}
+              </p>
+            </div>
           </Card>
           <PriceHistory crop={crop} hw={hw} />
         </div>

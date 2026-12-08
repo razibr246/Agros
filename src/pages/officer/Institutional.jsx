@@ -55,6 +55,24 @@ import {
   toAdaptCropOperation,
 } from '../../engine/openExports';
 import { verifyThreeLedgers } from '../../engine/ledgers';
+import { buildParametricClaimPacket, buildUnionCarbonReport } from '../../engine/packets';
+
+function openPrintCertificate(title, entries, sealHash, disclaimer) {
+  const win = window.open('', '_blank', 'width=820,height=720');
+  if (!win) return;
+  const rowsHtml = entries
+    .map(([k, v]) => `<tr><th style="text-align:left;padding:8px;border-bottom:1px solid #e5e7eb;color:#374151">${k}</th><td style="padding:8px;border-bottom:1px solid #e5e7eb;font-family:monospace;font-weight:600">${v}</td></tr>`)
+    .join('');
+  win.document.write(`<!doctype html><html><head><title>${title}</title></head><body style="font-family:system-ui,sans-serif;padding:32px;max-width:720px;margin:auto;color:#111827">
+    <h1 style="font-size:20px;margin-bottom:4px">${title}</h1>
+    <p style="font-size:12px;color:#6b7280;margin-top:0">Agros Tamper-Evident Verification Packet</p>
+    <table style="width:100%;border-collapse:collapse;margin:18px 0;font-size:13px">${rowsHtml}</table>
+    <div style="background:#f3f4f6;padding:12px;border-radius:8px;font-family:monospace;font-size:11px;word-break:break-all"><strong>SHA-256 Seal:</strong> ${sealHash}</div>
+    <p style="font-size:11.5px;color:#b45309;margin-top:16px">${disclaimer}</p>
+    <script>setTimeout(() => window.print(), 250);</script>
+  </body></html>`);
+  win.document.close();
+}
 
 function downloadJson(filename, data) {
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -68,10 +86,12 @@ function downloadJson(filename, data) {
 
 export default function Institutional() {
   const {
-    s, dispatch, T, L, toast, parcels, activeParcel, farmer,
+    s, dispatch, T, L, toast, parcels, activeParcel, farmer, officerUpazila,
     myPaniPipeLogs, pdpaConsent, executionTraces, traceRetentionDays,
     ledgers, dmrvLedger, art14Approvals,
   } = useStore();
+  const [lastClaimPacket, setLastClaimPacket] = useState(null);
+  const [lastCarbonReport, setLastCarbonReport] = useState(null);
   const lang = s.lang === 'bn' ? 'bn' : 'en';
   const [tab, setTab] = useState('buyers');
 
@@ -410,6 +430,74 @@ export default function Institutional() {
                 </button>
                 <span className="text-[11.5px] text-muted">{T(`API ARR: $${num(Math.round(insCohort.apiArrUsd), 'bn')}`, `API ARR: $${insCohort.apiArrUsd}`)}</span>
               </div>
+              <div className="mt-2.5 flex flex-wrap items-center gap-2 border-t border-violet-200/70 pt-2.5">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const pkt = await buildParametricClaimPacket({
+                      upazila: officerUpazila,
+                      farmer,
+                      triggerKind: sarFloodFrac >= 0.5 ? 'SAR_FLOOD' : 'FAO56_DROUGHT',
+                      sarFloodFrac,
+                      fao56DeficitMm: 48,
+                      s2CloudPct,
+                      insuredFarmers: insFarmers,
+                      payoutBdt: payoutPreview.netDisbursementBdt,
+                      verificationSource: basisCheck.verificationSource,
+                      basisRiskType: basisCheck.basisRiskType,
+                      art14Approved: payoutGate.allowed,
+                    });
+                    setLastClaimPacket(pkt);
+                    downloadJson(`${pkt.certificateId}.json`, pkt);
+                    toast('SHA-256 সিলযুক্ত ক্লেম প্যাকেট ডাউনলোড হয়েছে', 'SHA-256 sealed claim packet downloaded');
+                  }}
+                  className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-violet-900 px-3 py-1 text-[12px] font-bold text-white hover:bg-violet-800 cursor-pointer"
+                >
+                  <FileJson size={13} />
+                  {T('SHA-256 ক্লেম প্যাকেট (JSON)', 'Sealed Claim Packet (JSON)')}
+                </button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const pkt = await buildParametricClaimPacket({
+                      upazila: officerUpazila,
+                      farmer,
+                      triggerKind: sarFloodFrac >= 0.5 ? 'SAR_FLOOD' : 'FAO56_DROUGHT',
+                      sarFloodFrac,
+                      fao56DeficitMm: 48,
+                      s2CloudPct,
+                      insuredFarmers: insFarmers,
+                      payoutBdt: payoutPreview.netDisbursementBdt,
+                      verificationSource: basisCheck.verificationSource,
+                      basisRiskType: basisCheck.basisRiskType,
+                      art14Approved: payoutGate.allowed,
+                    });
+                    setLastClaimPacket(pkt);
+                    openPrintCertificate(
+                      `Agros Parametric Risk Certificate (${pkt.certificateId})`,
+                      [
+                        ['Upazila', `${pkt.upazila.nameEn} (${pkt.upazila.districtEn})`],
+                        ['Trigger Type', pkt.triggerKind],
+                        ['S1 SAR Flood Frac / S2 Cloud', `${pkt.triggerMetrics.sarFloodFraction} / ${pkt.triggerMetrics.sentinel2CloudPct}%`],
+                        ['Basis Risk Verification', `${pkt.triggerMetrics.verificationSource} · ${pkt.triggerMetrics.basisRiskType}`],
+                        ['Insured Farmers / Payout Preview', `${pkt.financialSummary.insuredFarmersCohort} · ৳${pkt.financialSummary.simulatedDisbursementBdt}`],
+                        ['EU AI Act Art. 14 Oversight', pkt.financialSummary.art14HumanOversightApproved ? 'APPROVED' : 'PENDING HUMAN REVIEW'],
+                      ],
+                      pkt.sha256Seal,
+                      pkt.disclaimer,
+                    );
+                  }}
+                  className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-violet-300 bg-white px-3 py-1 text-[12px] font-bold text-violet-900 hover:bg-violet-50 cursor-pointer"
+                >
+                  <Download size={13} />
+                  {T('রিস্ক সার্টিফিকেট (PDF)', 'Print Risk Certificate (PDF)')}
+                </button>
+              </div>
+              {lastClaimPacket && (
+                <div className="mt-2 rounded-lg bg-white/90 px-2.5 py-1.5 font-mono text-[10.5px] text-violet-950 truncate">
+                  {lastClaimPacket.certificateId} · SHA-256: {lastClaimPacket.sha256Seal.slice(0, 24)}…
+                </div>
+              )}
             </div>
           </Card>
 
@@ -458,10 +546,63 @@ export default function Institutional() {
                 <Database size={15} />
                 {T('dMRV ও Tracking লেজারে লিখুন', 'Append to dMRV & Tracking Ledger')}
               </Button>
+              <button
+                type="button"
+                onClick={async () => {
+                  const rep = await buildUnionCarbonReport({
+                    upazila: officerUpazila,
+                    parcelsCount: parcels.length,
+                    dmrvHa,
+                    s1Cycles,
+                    socDelta,
+                    openBurning,
+                  });
+                  setLastCarbonReport(rep);
+                  downloadJson(`${rep.reportId}.json`, rep);
+                  toast('ইউনিয়ন কার্বন dMRV রিপোর্ট ডাউনলোড হয়েছে', 'Union Carbon dMRV Report downloaded');
+                }}
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-[12.5px] font-bold text-emerald-900 hover:bg-emerald-100 cursor-pointer"
+              >
+                <Leaf size={14} />
+                {T('ইউনিয়ন কার্বন রিপোর্ট তৈরি করুন', 'Generate Union Carbon Report')}
+              </button>
               <span className="text-[12px] text-muted">
                 {T(`লেজার: ${num(dmrvLedger.length, 'bn')} এন্ট্রি (${dmrvChainStatus.ok ? 'অক্ষত' : 'ত্রুটি'}) · VM0051 সম্মতি: ${vm0051Compliance.compliant ? 'হ্যাঁ' : 'PDPA সম্মতি দিন'}`, `Chain: ${dmrvLedger.length} entries (${dmrvChainStatus.ok ? 'valid' : 'broken'}) · PDPA+SOC: ${vm0051Compliance.compliant ? 'Ready' : vm0051Compliance.violations.join(', ')}`)}
               </span>
             </div>
+            {lastCarbonReport && (
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3 text-[12px] space-y-1">
+                <div className="flex flex-wrap items-center justify-between gap-2 font-bold text-emerald-950">
+                  <span>
+                    {T(
+                      `বার্ষিক ${num(lastCarbonReport.emissionsAndRevenue.annualTotalTco2e, 'bn')} tCO₂e · ১০-বছর ${num(lastCarbonReport.emissionsAndRevenue.tenYearTotalTco2e, 'bn')} tCO₂e ($${num(lastCarbonReport.emissionsAndRevenue.tenYearGrossUsd, 'bn')})`,
+                      `Annual ${lastCarbonReport.emissionsAndRevenue.annualTotalTco2e} tCO₂e · 10-yr ${lastCarbonReport.emissionsAndRevenue.tenYearTotalTco2e} tCO₂e ($${lastCarbonReport.emissionsAndRevenue.tenYearGrossUsd})`,
+                    )}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => openPrintCertificate(
+                      `Agros Union Carbon dMRV Audit (${lastCarbonReport.reportId})`,
+                      [
+                        ['Upazila', `${lastCarbonReport.upazila.nameEn} (${lastCarbonReport.upazila.districtEn})`],
+                        ['Modeled AWD Area', `${lastCarbonReport.scope.modeledAwdAreaHa} ha (${lastCarbonReport.scope.sentinel1DryCyclesDetected} S1 cycles)`],
+                        ['Annual Methane + SOC', `${lastCarbonReport.emissionsAndRevenue.annualMethaneReductionTco2e} + ${lastCarbonReport.emissionsAndRevenue.annualSoilCarbonTco2e} = ${lastCarbonReport.emissionsAndRevenue.annualTotalTco2e} tCO2e/yr`],
+                        ['10-Year Projection / Gross USD', `${lastCarbonReport.emissionsAndRevenue.tenYearTotalTco2e} tCO2e / $${lastCarbonReport.emissionsAndRevenue.tenYearGrossUsd}`],
+                        ['Certification Status', lastCarbonReport.certificationStatus],
+                      ],
+                      lastCarbonReport.sha256Seal,
+                      lastCarbonReport.certificationGapDisclosure,
+                    )}
+                    className="underline font-semibold text-emerald-800 cursor-pointer"
+                  >
+                    {T('PDF প্রিন্ট', 'Print PDF')}
+                  </button>
+                </div>
+                <div className="font-mono text-[10.5px] text-emerald-900 truncate">
+                  {lastCarbonReport.reportId} · {lastCarbonReport.certificationStatus} · SHA-256: {lastCarbonReport.sha256Seal.slice(0, 20)}…
+                </div>
+              </div>
+            )}
           </Card>
 
           {/* 4. DAE SAAO DPI */}
