@@ -360,6 +360,7 @@ export function GameStage({ who, mods: modsIn, whatIf = null, onWhatIf = null, r
   const [sat, setSat] = useState(false);
   const [layer, setLayer] = useState('health');
   const [why, setWhy] = useState(false); // the mission's problem and its NASA answer, opened on request
+  const [streak, setStreak] = useState(0);
   const [running, setRunning] = useState(false);
   const [failed, setFailed] = useState(false);
   const [modes, setModes] = useState([]); // AR and VR this device can play
@@ -417,6 +418,8 @@ export function GameStage({ who, mods: modsIn, whatIf = null, onWhatIf = null, r
         onEvent: (e) => {
           if (e.type === 'sound') play(e.s, e);
           else if (e.type === 'toast') setToast({ text: e.text, k: Math.random() });
+          else if (e.type === 'fx' && (e.kind === 'harvest' || e.kind === 'coin')) setStreak((n) => n + 1);
+          else if (e.type === 'hurt') setStreak(0);
           else if (e.type === 'alert') { const id = Math.random(); setAlerts((a) => [{ ...e, id }, ...a].slice(0, 4)); setTimeout(() => setAlerts((a) => a.filter((x) => x.id !== id)), 9000); }
           else if (e.type === 'open') { setPanel(e.panel); g.paused = true; }
           else if (e.type === 'introDone') { setIntro(false); if (kit.current?.length) setToast({ text: { bn: `সঙ্গে আছে: ${kit.current.map((u) => u.title.bn).join(' · ')}`, en: `Your kit: ${kit.current.map((u) => u.title.en).join(' · ')}` }, k: Math.random() }); }
@@ -635,7 +638,10 @@ export function GameStage({ who, mods: modsIn, whatIf = null, onWhatIf = null, r
         <div key={hud.quest} role="region" aria-label={T('বর্তমান মিশন', 'Current mission')} className="g3-hud g3-mission-card outcome-in absolute left-3 top-[76px] w-[min(calc(58vw-22px),290px)] rounded-2xl px-3.5 py-2.5">
           <div className="flex items-center justify-between gap-2">
             <p className="text-[10.5px] font-bold uppercase tracking-[.14em] text-amber-200">{T(`মিশন ${num(hud.quest + 1, 'bn')}/${num(QUESTS.length, 'bn')}`, `Mission ${hud.quest + 1}/${QUESTS.length}`)}</p>
-            <span className="shrink-0 text-[10.5px] font-semibold text-lime-200" title={L(levelInfo.title)}>{T('স্তর', 'LV')} {num(hud.level, lang)} · {num(hud.xp, lang)} XP</span>
+            <div className="flex items-center gap-1.5">
+              {streak >= 2 && <span className="rounded-full bg-amber-400/90 px-1.5 py-0.5 text-[10px] font-extrabold text-primary-950">🔥 ×{num(streak, lang)}</span>}
+              <span className="shrink-0 text-[10.5px] font-semibold text-lime-200" title={L(levelInfo.title)}>{T('স্তর', 'LV')} {num(hud.level, lang)} · {num(hud.xp, lang)} XP</span>
+            </div>
           </div>
           <div role="progressbar" aria-label={nextLevel ? T('পরের স্তরের অগ্রগতি', 'Progress to next level') : T('সর্বোচ্চ স্তর অর্জিত', 'Maximum level reached')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(levelProgress)} className="mt-1 h-1 overflow-hidden rounded-full bg-white/15">
             <span className="block h-full rounded-full bg-gradient-to-r from-lime-400 to-amber-300 transition-[width]" style={{ width: `${levelProgress}%` }} />
@@ -1363,6 +1369,16 @@ function EndScreen({ who, r, onReplay, onPick, onWhatIf }) {
           </div>)}
         </div>
       </section>
+      <div className="mt-5 rounded-[24px] border border-emerald-200 bg-emerald-50/70 p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="font-display text-[18px] font-bold text-emerald-950">{T('বাস্তব জমির ফসল সরাসরি বিক্রি করুন', 'Bridge to Real Seed-to-Sale OS')}</p>
+          <p className="text-[13px] text-emerald-900/80">{T('খেলার কৌশল এখন আসল উপজেলা পরিকল্পনা ও ক্রেতা বাজারে ব্যবহার করুন।', 'Take your harvest strategy into the live Agros Planner and Direct Buyer Market.')}</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Link to="/farmer/harvest" className="rounded-full bg-emerald-700 px-4 py-2 text-[13px] font-bold text-white hover:bg-emerald-800">{T('আসল ফসল পরিকল্পনা', 'Real Harvest Planner')}</Link>
+          <Link to="/buyer" className="rounded-full border border-emerald-400 bg-white px-4 py-2 text-[13px] font-bold text-emerald-900 hover:bg-emerald-50">{T('ক্রেতা বাজার', 'Direct Buyer Market')}</Link>
+        </div>
+      </div>
       {tries.length > 0 && (
         <div className="mt-5 rounded-[24px] border border-paddy-300/70 bg-paddy-50 p-5">
           <p className="font-display text-[19px] font-semibold text-primary-950">{T('পরের মৌসুমে চেষ্টা করুন', 'Next season, try this')}</p>
