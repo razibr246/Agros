@@ -16,7 +16,7 @@ const MAX_PLANS = 20000; // per season, so a runaway script cannot fill the stor
 const DAY = 864e5;
 
 async function redis(...cmd) {
-  const r = await fetch(URL_, { method: 'POST', headers: { Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json' }, body: JSON.stringify(cmd) });
+  const r = await fetch(URL_, { method: 'POST', headers: { Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json' }, body: JSON.stringify(cmd), signal: AbortSignal.timeout(8000) });
   const j = await r.json();
   if (!r.ok || j.error) throw new Error(j.error || `redis ${r.status}`);
   return j.result;

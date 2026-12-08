@@ -61,6 +61,14 @@ export function auditBackendFiles(apiDir) {
     if (!testSet.has(expectedTest) && !['messages.js', 'plans.js'].includes(file)) {
       findings.push({ file: rel, severity: 'low', rule: 'B5_MISSING_TEST', detail: `No dedicated unit test file api/${expectedTest} found.` });
     }
+
+    if (/(?:console\.log|res\.json)\s*\([^)]*(?:GEMINI_API_KEY|ANTHROPIC_API_KEY|UPSTASH_REDIS_REST_TOKEN|ZAPIER_WEBHOOK_URL|SENSOR_DEVICE_KEYS)/.test(src)) {
+      findings.push({ file: rel, severity: 'high', rule: 'B6_SECRET_LEAK', detail: 'Handler may log or serialize a server secret.' });
+    }
+  }
+
+  if (!handlers.includes('health.js')) {
+    findings.push({ file: 'api/health.js', severity: 'medium', rule: 'B7_HEALTH_ENDPOINT', detail: 'Missing read-only api/health.js capability endpoint.' });
   }
 
   const penalty = findings.reduce((sum, f) => sum + (f.severity === 'high' ? 15 : f.severity === 'medium' ? 8 : 3), 0);
@@ -163,20 +171,56 @@ async function proposeImprovementWithGemini({ audit, apiDir }) {
   throw new Error(lastErr);
 }
 
+/**
+ * Generate deterministic, safe, test-gated edits for mechanical findings (such as missing fetch timeouts)
+ * so Agros Bot can harden `api/*.js` even when no external LLM key is present.
+ */
+export function collectSafeAutoFixes(rootDir, audit) {
+  const edits = [];
+  const timeoutCandidates = (audit?.findings ?? []).filter((f) => f.rule === 'B3_FETCH_TIMEOUT');
+  for (const f of timeoutCandidates) {
+    const abs = resolve(rootDir, f.file);
+    if (!existsSync(abs)) continue;
+    const src = readFileSync(abs, 'utf8');
+    // Match single-line `fetch(url, { ... })` missing `signal`
+    const m = src.match(/fetch\(([^,\n]+),\s*\{([^\n}]+)\}\)/);
+    if (m && !/\bsignal\b/.test(m[2])) {
+      const search = m[0];
+      const inner = m[2].trimEnd();
+      const replace = `fetch(${m[1]}, {${inner}, signal: AbortSignal.timeout(8000) })`;
+      edits.push({ file: f.file, search, replace });
+    }
+  }
+  return edits;
+}
+
 function runVerification(rootDir) {
   const cleanEnv = { ...process.env };
   for (const k of ['GEMINI_API_KEY', 'GEMINI_API_KEYS', 'ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'GROQ_API_KEY', 'HF_TOKEN', 'META_API_KEYS']) {
     delete cleanEnv[k];
   }
-  execSync('npm test && npm run build', { cwd: rootDir, env: cleanEnv, stdio: 'inherit' });
+  execSync('npm test && npm run build', { cwd: rootDir, env: cleanEnv, stdio: 'inherit', timeout: 180_000 });
   return true;
 }
 
-export async function runBotOnce(rootDir, { dryRun = false, auditOnly = false } = {}) {
+export async function runBotOnce(rootDir, { dryRun = false, auditOnly = false, fixSafe = false } = {}) {
   const apiDir = join(rootDir, 'api');
   const audit = auditBackendFiles(apiDir);
   console.log(`[${BOT_IDENTITY.name}] Audit complete: ${audit.filesChecked} handlers checked, score ${audit.score}/100, ${audit.findings.length} finding(s).`);
   if (auditOnly) return { audit, applied: false, dryRun };
+
+  if (fixSafe) {
+    const safeEdits = collectSafeAutoFixes(rootDir, audit);
+    if (safeEdits.length) {
+      if (dryRun) {
+        console.log(`[${BOT_IDENTITY.name}] Dry-run safe fixes:`, JSON.stringify(safeEdits, null, 2));
+        return { audit, safeEdits, applied: false, dryRun: true };
+      }
+      const safeRes = applyBotEdits(rootDir, safeEdits, runVerification);
+      console.log(`[${BOT_IDENTITY.name}] Safe auto-fix result:`, JSON.stringify(safeRes));
+      if (safeRes.applied) return { audit, safeEdits, ...safeRes };
+    }
+  }
 
   if (!geminiKeys().length) {
     console.log(`[${BOT_IDENTITY.name}] GEMINI_API_KEY not set — skipping AI patch generation (audit-only).`);
@@ -189,7 +233,10 @@ export async function runBotOnce(rootDir, { dryRun = false, auditOnly = false } 
     return { audit, proposal, applied: false, dryRun: true };
   }
 
-  const res = applyBotEdits(rootDir, proposal?.edits ?? [], runVerification);
+  const validProposalEdits = Array.isArray(proposal?.edits)
+    ? proposal.edits.filter((e) => e && isAllowedBotPath(e.file) && typeof e.search === 'string' && typeof e.replace === 'string')
+    : [];
+  const res = applyBotEdits(rootDir, validProposalEdits, runVerification);
   console.log(`[${BOT_IDENTITY.name}] Apply result:`, JSON.stringify(res));
   return { audit, proposal, ...res };
 }
@@ -200,6 +247,8 @@ if (isMain) {
   const args = new Set(process.argv.slice(2));
   const dryRun = args.has('--dry-run');
   const auditOnly = args.has('--audit-only');
+  const fixSafe = args.has('--fix-safe');
+  const jsonOut = args.has('--json');
   const continuous = args.has('--continuous');
   const intervalArg = process.argv.find((a) => a.startsWith('--interval-ms='));
   const intervalMs = Math.max(60_000, Number(intervalArg?.split('=')[1]) || 30 * 60_000);
@@ -207,10 +256,11 @@ if (isMain) {
   if (continuous) {
     // 24/7 local/daemon loop (Ctrl+C to stop)
     for (;;) {
-      await runBotOnce(rootDir, { dryRun, auditOnly }).catch((e) => console.error(`[${BOT_IDENTITY.name}] Cycle error:`, e.message));
+      await runBotOnce(rootDir, { dryRun, auditOnly, fixSafe }).catch((e) => console.error(`[${BOT_IDENTITY.name}] Cycle error:`, e.message));
       await new Promise((r) => setTimeout(r, intervalMs));
     }
   } else {
-    await runBotOnce(rootDir, { dryRun, auditOnly });
+    const out = await runBotOnce(rootDir, { dryRun, auditOnly, fixSafe });
+    if (jsonOut) console.log(JSON.stringify(out, null, 2));
   }
 }

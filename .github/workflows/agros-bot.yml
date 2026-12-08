@@ -40,7 +40,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
-        run: node scripts/bot/agros_bot.mjs --once || true
+        run: node scripts/bot/agros_bot.mjs --once --fix-safe || true
 
       - name: Refresh live river/price data, database check & sync voice/evidence
         run: |
