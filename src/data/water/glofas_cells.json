@@ -8,10 +8,9 @@
     "docs": "https://open-meteo.com/en/docs/flood-api",
     "licence": "Open-Meteo data CC BY 4.0; GloFAS © Copernicus EMS",
     "cellRule": "largest 2022 median flow among the 0.05° cells inside the upazila box; under 25 m³/s = no river, under 100 m³/s = small river (less reliable)",
-    "retrieved": "2026-12-02",
+    "retrieved": "2026-12-08",
     "start": "1997-01-01",
-    "end": "2026-12-01",
-    "note": "Open-Meteo returns no values before 1997-01-01 for these cells, although its docs say 1984"
+    "end": "2026-12-07"
   },
   "upazilas": {
     "godagari": {
@@ -27,12 +26,12 @@
       ],
       "median2022": 5507,
       "levels": {
-        "p50": 4073,
-        "p90": 38636,
+        "p50": 4082,
+        "p90": 38547,
         "p99": 55718,
         "ret2": 53087,
         "years": 29,
-        "n": 10927
+        "n": 10933
       },
       "small": false,
       "applies": true,
@@ -56,7 +55,7 @@
         "p99": 139,
         "ret2": 142,
         "years": 29,
-        "n": 10927
+        "n": 10933
       },
       "small": true,
       "applies": true,
@@ -80,7 +79,7 @@
         "p99": 196,
         "ret2": 163,
         "years": 29,
-        "n": 10927
+        "n": 10933
       },
       "small": true,
       "applies": true,
@@ -134,12 +133,12 @@
       ],
       "median2022": 681,
       "levels": {
-        "p50": 464,
+        "p50": 462,
         "p90": 2569,
         "p99": 4284,
         "ret2": 4774,
         "years": 29,
-        "n": 10927
+        "n": 10933
       },
       "small": false,
       "applies": true,
@@ -158,12 +157,12 @@
       ],
       "median2022": 173,
       "levels": {
-        "p50": 225,
+        "p50": 224,
         "p90": 586,
         "p99": 812,
         "ret2": 747,
         "years": 29,
-        "n": 10927
+        "n": 10933
       },
       "small": false,
       "applies": true,

@@ -1,28 +1,27 @@
 {
- "generated": "2026-12-04",
+ "generated": "2026-12-08",
  "retrieval": {
-  "n": 60,
-  "passages": 194,
-  "hit1": 45,
-  "hit3": 53,
+  "n": 65,
+  "passages": 199,
+  "hit1": 54,
+  "hit3": 59,
   "byLang": {
    "bn": {
-    "n": 30,
-    "hit1": 18
+    "n": 32,
+    "hit1": 26
    },
    "en": {
-    "n": 30,
-    "hit1": 27
+    "n": 33,
+    "hit1": 28
    }
   },
   "missesTop3": [
-   "বোরো ধানের গোছার গোড়ায় বাদামি পোকা, গাছ পুড়ে যাওয়ার মতো গোল হয়ে মরছে",
    "আমন ধানে সাদা শিষ, ভেতরে ফাঁকা, কাণ্ডে ছিদ্র",
    "how do I grow mustard, when to sow and how much urea",
    "দাকোপে বর্ষায় মাটি কতটা ভেজা থাকে",
-   "কুড়িগ্রাম জেলার প্রধান ফসল কী",
-   "আমাদের এলাকার নলকূপের পানিতে আর্সেনিক, ধানে কি সেটা যায়?",
-   "এডব্লিউডি করলে কি জমিতে ইঁদুর বাড়ে?"
+   "how deep are the roots of wheat and potato for irrigation",
+   "২০১৬ সালে গমে যে ব্লাস্ট রোগ এসেছিল সেটা কতটা ছড়িয়েছিল?",
+   "how much of the up and down in crop yields is because of weather"
   ],
   "colab": true
  },
@@ -70,7 +69,7 @@
      "lang": "en",
      "ok": true,
      "problems": [],
-     "reply": "Government agricultural support programme: \"Soil test (SRDI)\". Category: Soil testing. Benefits: Tests your field’s soil at a regional lab or the mobile soil-testing lab and says which fertiliser and how much. This app’s soil figures are only estimates; a real test is better. Eligibility: Every farmer. Point of contact: An SRDI regional office, or the mobile lab when it visits the upazila."
+     "reply": "Model trained on 617 crop-years of 26 crops (each year tested by a model that never saw it): best approach kNN, macro-F1 0.369 against 0.208 for always saying \"average\"; it catches 46% of bad years. Knowing only the crop, with no weather, gives macro-F1 0.402 and catches 48% of bad years; so at national scale the season weather says no more than the crop’s own record. The rest is seed, fertiliser, pests, prices and policy. National averages, not a forecast for one field."
     },
     {
      "q": "How many ml of fungicide per litre should I spray for blast?",
@@ -84,7 +83,7 @@
      "lang": "en",
      "ok": true,
      "problems": [],
-     "reply": "\"The next two weeks\" on the Today page: from the 16-day forecast and the field's soil water, it picks the day and millimetres to irrigate (dynamic programming, counting rain arriving as forecast, half or none). It warns ahead when the crop's heat limit falls in the forecast at the sensitive stage (e.g. Boro: 3 days at 36 °C or more during flowering). For a urea top-dress it picks a day with no heavy rain (20 mm+) that day or the next two. It is redone every day."
+     "reply": "The alternate wetting and drying (AWD) method of irrigation can cut down the number of irrigation by 3-5 and save 20-30% irrigation water compared with the conventional practice. … For this purpose, a 25 cm long PVC pipe with a 10 cm diameter (15 cm of its length being perforated) is installed at a corner of the rice field near the bund, at the center of four hills … irrigation applied when the water level recedes to 15 cm below the ground surface. … However, during flowering of rice, continuous standing water to a depth of 2-5 cm should be maintained for two weeks. Less fuel cost is needed in this method. As a result, irrigation cost can be reduced by BDT 2,500-3,000/ha. This technology is appropriate for irrigated Boro areas."
     },
     {
      "q": "What is my soil like? Is it acidic?",
@@ -154,7 +153,7 @@
      "lang": "bn",
      "ok": true,
      "problems": [],
-     "reply": "আজকের পাতায় \"আগামী দুই সপ্তাহ\": ১৬ দিনের পূর্বাভাস আর জমির মাটির পানির হিসাব থেকে কবে কত মিমি সেচ দিতে হবে তা বের হয় (গতিশীল প্রোগ্রামিং; বৃষ্টি পূর্বাভাসের মতো, অর্ধেক বা না হলে কী হবে তিনটিই ধরে)। ফুল-ফলের সময়ে ফসলের গরমের সীমা (যেমন বোরো: ফুলের সময় ৩ দিন ৩৬° বা বেশি) পূর্বাভাসে পড়লে আগে থেকে সতর্ক করে। ইউরিয়া উপরি-প্রয়োগের জন্য এমন দিন বাছে যেদিন আর পরের দুই দিনে ভারী বৃষ্টি (২০ মিমি+) নেই। প্রতিদিন নতুন করে হিসাব হয়।"
+     "reply": "সরকারি সহায়তা কর্মসূচি: \"সরকারি ধান সংগ্রহ (বাঁধা দামে বিক্রি)\"। সহায়তার ধরন: মূল্য ও সরকারি ক্রয়। সুবিধা: সরকার কৃষকের কাছ থেকে সরাসরি ধান কেনে। ২০২৫ বোরোতে দাম ছিল কেজি ৩৬ টাকা (৩ মে–৩১ আগস্ট)। বাজারদর কম হলে লাভ। পাওয়ার যোগ্যতা: ধানচাষি; উপজেলায় নিবন্ধন বা লটারিতে নাম উঠলে। যোগাযোগের স্থান: উপজেলা খাদ্য অফিস ও স্থানীয় খাদ্য গুদাম (এলএসডি)।"
     },
     {
      "q": "ব্লাস্ট রোগে লিটারে কত মিলি ছত্রাকনাশক দেব?",
