@@ -15,7 +15,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import run_rice as rr
 
 ROOT = rr.ROOT; OUT = ROOT / 'src' / 'data' / 'models' / 'colab' / 'rice_ft_results.json'
-EPOCHS, BATCH, LR, SIZE, TARGET = 12, 24, 3e-4, 224, 0.95
+EPOCHS, BATCH, LR, SIZE = 12, 24, 3e-4, 224
+TARGET = float(__import__('os').environ.get('AGROS_TARGET') or 0.95)   # 0.97 for the stricter check (see run_rice.TARGET)
 t0 = time.time(); log = lambda *a: print(f'[{time.time() - t0:6.0f}s]', *a, flush=True)
 LAST_PROBS = {}   # the last train_eval's probabilities: 'held' (held-back tenth, best epoch) and 'test' (run_crops_ft.py uses them)
 
@@ -82,7 +83,7 @@ def train_eval(imgs, y, tr, te, roots, ncls, seed=0):
         if dev.type == 'mps': torch.mps.empty_cache()
     m.load_state_dict(best[2]); pv = best[3]
     conf, right = pv.max(1), pv.argmax(1) == y[va]; cut = None
-    for t in np.arange(0.30, 0.995, 0.005):
+    for t in [*np.arange(0.30, 0.995, 0.005), 0.995, 0.998, 0.999]:
         keep = conf >= t
         if keep.sum() >= 15 and right[keep].mean() >= TARGET: cut = round(float(t), 3); break
     p = predict(np.where(te)[0])
