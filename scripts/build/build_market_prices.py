@@ -24,23 +24,25 @@ REPO = Path(__file__).resolve().parents[2]
 LIST = 'https://dam.gov.bd/pages/monthly-reports/retail-market-prices-in-dhaka-city-ol414e-6a6ade32c202d618dd59d411'
 BN = str.maketrans('০১২৩৪৫৬৭৮৯', '0123456789')
 
-# serial in DAM's table -> (key, Bangla, English, unit, fragment that must appear in the extracted row)
+# serial in DAM's table -> (key, Bangla, English, unit, fragment that must appear in the extracted row). Each PDF
+# garbles the legacy font a little differently (মাঝারী came out as ভাঝারী from Oct 2026), so a fragment is a part of
+# the name that survives every garbling seen so far, not the whole word.
 ROWS = {
     1: ('rice_fine', 'চাল (সরু)', 'Rice, fine', 'kg', 'চা'),
-    2: ('rice_medium', 'চাল (মাঝারি)', 'Rice, medium', 'kg', 'মাঝারী'),
-    3: ('rice_coarse', 'চাল (মোটা)', 'Rice, coarse', 'kg', 'মাটা'),
+    2: ('rice_medium', 'চাল (মাঝারি)', 'Rice, medium', 'kg', 'ঝা'),
+    3: ('rice_coarse', 'চাল (মোটা)', 'Rice, coarse', 'kg', 'াটা'),
     5: ('atta_loose', 'আটা (খোলা)', 'Wheat flour, loose', 'kg', 'আটা'),
-    6: ('lentil_fine', 'মসুর ডাল (উন্নত)', 'Lentil, fine', 'kg', 'মসুর'),
-    7: ('lentil_coarse', 'মসুর ডাল (মোটা)', 'Lentil, coarse', 'kg', 'মসুর'),
+    6: ('lentil_fine', 'মসুর ডাল (উন্নত)', 'Lentil, fine', 'kg', 'ডা'),
+    7: ('lentil_coarse', 'মসুর ডাল (মোটা)', 'Lentil, coarse', 'kg', 'ডা'),
     9: ('mung', 'মুগ ডাল', 'Mung dal', 'kg', 'মুগ'),
     13: ('onion', 'পেঁয়াজ (দেশি)', 'Onion, local', 'kg', 'াজ'),
-    14: ('garlic', 'রসুন (দেশি)', 'Garlic, local', 'kg', 'রসুন'),
+    14: ('garlic', 'রসুন (দেশি)', 'Garlic, local', 'kg', 'সুন'),
     17: ('chilli_dry', 'শুকনা মরিচ (দেশি)', 'Dry chilli, local', 'kg', 'শুকনা'),
     18: ('chilli_green', 'কাঁচা মরিচ', 'Green chilli', 'kg', 'কাঁচা'),
     29: ('potato', 'আলু', 'Potato', 'kg', 'আলু'),
     30: ('brinjal', 'বেগুন', 'Brinjal', 'kg', 'গুন'),
     31: ('papaya', 'কাঁচা পেঁপে', 'Green papaya', 'kg', 'কাঁচা'),
-    32: ('pumpkin', 'মিষ্টি কুমড়া', 'Sweet pumpkin', 'kg', 'কুম'),
+    32: ('pumpkin', 'মিষ্টি কুমড়া', 'Sweet pumpkin', 'kg', 'কু'),
 }
 
 

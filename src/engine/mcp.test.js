@@ -50,10 +50,11 @@ test('DAE control comes back word for word with its page, or found:false; never 
 });
 
 test('market prices always carry their week and say when they are not current', () => {
-  const fresh = call('get_dhaka_market_prices', {}, { now: Date.parse('2026-10-10') }).data;
+  const week = Date.parse(call('get_dhaka_market_prices', {}).data.week);
+  const fresh = call('get_dhaka_market_prices', {}, { now: week + 5 * 864e5 }).data;
   assert.equal(fresh.current, true);
   assert.equal(fresh.warning, null);
-  const old = call('get_dhaka_market_prices', { item: 'potato' }, { now: Date.parse('2026-12-09') }).data;
+  const old = call('get_dhaka_market_prices', { item: 'potato' }, { now: week + 60 * 864e5 }).data;
   assert.equal(old.current, false);
   assert.match(old.warning, /days old/);
   assert.ok(old.items.length >= 1 && old.items.every((i) => /potato|আলু/i.test(i.en + i.bn)));

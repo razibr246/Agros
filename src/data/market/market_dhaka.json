@@ -2,14 +2,14 @@
  "provenance": {
   "status": "REAL",
   "dataset": "Department of Agricultural Marketing (DAM), weekly average retail prices in four Dhaka city markets",
-  "url": "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-dam/2026/9/5b0c40b5-42ac-44bc-aeef-f935f66ad05a.pdf",
+  "url": "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-dam/2026/10/294ca9a9-0ed8-4fa3-b406-2144278f7849.pdf",
   "list": "https://dam.gov.bd/pages/monthly-reports/retail-market-prices-in-dhaka-city-ol414e-6a6ade32c202d618dd59d411",
-  "retrieved": "2026-11-27"
+  "retrieved": "2026-12-09"
  },
- "week": "2026-10-06",
- "lastWeek": "2026-09-29",
- "lastMonth": "2026-09-01",
- "lastYear": "2025-10-07",
+ "week": "2026-11-24",
+ "lastWeek": "2026-11-17",
+ "lastMonth": "2026-10-27",
+ "lastYear": "2025-11-25",
  "items": [
   {
    "key": "rice_fine",
@@ -19,10 +19,10 @@
    "price": 80.0,
    "lastWeek": 80.0,
    "lastMonth": 80.0,
-   "lastYear": 74.0,
+   "lastYear": 77.5,
    "pctWeek": 0.0,
    "pctMonth": 0.0,
-   "pctYear": 8.11
+   "pctYear": 3.23
   },
   {
    "key": "rice_medium",
@@ -32,10 +32,10 @@
    "price": 57.5,
    "lastWeek": 57.5,
    "lastMonth": 57.5,
-   "lastYear": 60.5,
+   "lastYear": 57.5,
    "pctWeek": 0.0,
    "pctMonth": 0.0,
-   "pctYear": -4.96
+   "pctYear": 0.0
   },
   {
    "key": "rice_coarse",
@@ -45,23 +45,23 @@
    "price": 51.0,
    "lastWeek": 51.0,
    "lastMonth": 51.0,
-   "lastYear": 57.5,
+   "lastYear": 52.5,
    "pctWeek": 0.0,
    "pctMonth": 0.0,
-   "pctYear": -11.3
+   "pctYear": -2.86
   },
   {
    "key": "atta_loose",
    "bn": "আটা (খোলা)",
    "en": "Wheat flour, loose",
    "unit": "kg",
-   "price": 49.5,
-   "lastWeek": 50.0,
-   "lastMonth": 48.0,
-   "lastYear": 49.0,
-   "pctWeek": -1.0,
-   "pctMonth": 3.13,
-   "pctYear": 1.02
+   "price": 48.0,
+   "lastWeek": 47.5,
+   "lastMonth": 48.5,
+   "lastYear": 47.5,
+   "pctWeek": 1.05,
+   "pctMonth": -1.03,
+   "pctYear": 1.05
   },
   {
    "key": "lentil_fine",
@@ -84,36 +84,36 @@
    "price": 95.0,
    "lastWeek": 95.0,
    "lastMonth": 95.0,
-   "lastYear": 105.0,
+   "lastYear": 97.5,
    "pctWeek": 0.0,
    "pctMonth": 0.0,
-   "pctYear": -9.52
+   "pctYear": -2.56
   },
   {
    "key": "mung",
    "bn": "মুগ ডাল",
    "en": "Mung dal",
    "unit": "kg",
-   "price": 145.0,
-   "lastWeek": 145.0,
-   "lastMonth": 145.0,
-   "lastYear": 140.0,
+   "price": 157.5,
+   "lastWeek": 157.5,
+   "lastMonth": 155.0,
+   "lastYear": 135.0,
    "pctWeek": 0.0,
-   "pctMonth": 0.0,
-   "pctYear": 3.57
+   "pctMonth": 1.61,
+   "pctYear": 16.67
   },
   {
    "key": "onion",
    "bn": "পেঁয়াজ (দেশি)",
    "en": "Onion, local",
    "unit": "kg",
-   "price": 57.5,
+   "price": 47.5,
    "lastWeek": 50.0,
    "lastMonth": 52.5,
-   "lastYear": 80.0,
-   "pctWeek": 15.0,
-   "pctMonth": 9.52,
-   "pctYear": -28.13
+   "lastYear": 102.5,
+   "pctWeek": -5.0,
+   "pctMonth": -9.52,
+   "pctYear": -53.66
   },
   {
    "key": "garlic",
@@ -122,11 +122,11 @@
    "unit": "kg",
    "price": 105.0,
    "lastWeek": 105.0,
-   "lastMonth": 95.0,
-   "lastYear": 105.0,
+   "lastMonth": 105.0,
+   "lastYear": 90.0,
    "pctWeek": 0.0,
-   "pctMonth": 10.53,
-   "pctYear": 0.0
+   "pctMonth": 0.0,
+   "pctYear": 16.67
   },
   {
    "key": "chilli_dry",
@@ -136,74 +136,74 @@
    "price": 360.0,
    "lastWeek": 360.0,
    "lastMonth": 360.0,
-   "lastYear": 225.0,
+   "lastYear": 220.0,
    "pctWeek": 0.0,
    "pctMonth": 0.0,
-   "pctYear": 60.0
+   "pctYear": 63.64
   },
   {
    "key": "chilli_green",
    "bn": "কাঁচা মরিচ",
    "en": "Green chilli",
    "unit": "kg",
-   "price": 125.0,
-   "lastWeek": 125.0,
-   "lastMonth": 95.0,
-   "lastYear": 190.0,
-   "pctWeek": 0.0,
-   "pctMonth": 31.58,
-   "pctYear": -34.21
+   "price": 80.0,
+   "lastWeek": 70.0,
+   "lastMonth": 90.0,
+   "lastYear": 125.0,
+   "pctWeek": 14.29,
+   "pctMonth": -11.11,
+   "pctYear": -36.0
   },
   {
    "key": "potato",
    "bn": "আলু",
    "en": "Potato",
    "unit": "kg",
-   "price": 27.5,
-   "lastWeek": 27.5,
-   "lastMonth": 27.5,
-   "lastYear": 22.5,
-   "pctWeek": 0.0,
+   "price": 26.0,
+   "lastWeek": 25.0,
+   "lastMonth": 26.0,
+   "lastYear": 27.5,
+   "pctWeek": 4.0,
    "pctMonth": 0.0,
-   "pctYear": 22.22
+   "pctYear": -5.45
   },
   {
    "key": "brinjal",
    "bn": "বেগুন",
    "en": "Brinjal",
    "unit": "kg",
-   "price": 95.0,
-   "lastWeek": 105.0,
-   "lastMonth": 75.0,
-   "lastYear": 100.0,
-   "pctWeek": -9.52,
-   "pctMonth": 26.67,
-   "pctYear": -5.0
+   "price": 80.0,
+   "lastWeek": 60.0,
+   "lastMonth": 70.0,
+   "lastYear": 90.0,
+   "pctWeek": 33.33,
+   "pctMonth": 14.29,
+   "pctYear": -11.11
   },
   {
    "key": "papaya",
    "bn": "কাঁচা পেঁপে",
    "en": "Green papaya",
    "unit": "kg",
-   "price": 25.0,
-   "lastWeek": 22.5,
-   "lastMonth": 30.0,
-   "lastYear": 25.0,
-   "pctWeek": 11.11,
-   "pctMonth": -16.67,
-   "pctYear": 0.0
+   "price": 27.5,
+   "lastWeek": 25.0,
+   "lastMonth": 25.0,
+   "lastYear": 35.0,
+   "pctWeek": 10.0,
+   "pctMonth": 10.0,
+   "pctYear": -21.43
   },
   {
    "key": "pumpkin",
    "bn": "মিষ্টি কুমড়া",
    "en": "Sweet pumpkin",
    "unit": "kg",
-   "price": 50.0,
-   "lastWeek": 50.0,
-   "lastMonth": 50.0,
-   "lastYear": 50.0,
-   "pctWeek": 0.0,
-   "pctMonth": 0.0,
+   "price": 45.0,
+   "lastWeek": 40.0,
+   "lastMonth": 42.5,
+   "lastYear": 45.0,
+   "pctWeek": 12.5,
+   "pctMonth": 5.88,
    "pctYear": 0.0
   }
  ]

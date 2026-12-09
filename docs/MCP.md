@@ -65,6 +65,8 @@ Re-check a server before turning it on, and update `CHECKED` in the registry.
   Terra's last from the matching Aqua product (checked: ORNL MYD13Q1 to 9 Nov 2026; GIBS Aqua NDVI and LST layers to
   Oct/Nov 2026, same colour maps). Aqua's end of science is projected for 2027; ORNL's VIIRS VNP13A1 copy stopped in
   May 2024, so the next move will need another VIIRS source.
-- The committed Dhaka market prices are from the week of 6 Oct 2026; the market tool says so on every answer.
+- The Dhaka market prices had been stuck on the week of 6 Oct 2026: DAM's newer PDFs garble the legacy Bangla font
+  differently, and the parser rejected them. Fixed; they are now from the week of 24 Nov 2026. The market tool still
+  gives the week and its age on every answer.
 
 Tests: `src/engine/mcp.test.js`, `api/mcp.test.js`.
