@@ -61,7 +61,47 @@ CROPS = {
     'tea2': ('teaLeafBD_disease_classification', 'চা (২)', 'Tea (second set)', 'teaLeafBD, Bangladesh', '10.17632/744vznw5k2.4'),
     'groundnut2': ('groundnut_leaf_disease_classification_2', 'চিনাবাদাম (২)', 'Groundnut (second set)', '', '10.17632/22p2vcbxfk.3'),
     'turmeric2': ('turmeric_disease_classification', 'হলুদ (২)', 'Turmeric (second set)', 'leaves and rhizomes', '10.17632/g46dvrcvwn.2'),
+    'papaya_bd': ('papaya_leaf_disease_classification_bd', 'পেঁপে (বাংলাদেশ)', 'Papaya (Bangladesh)', 'Bangladesh, 8 classes, Apache-2.0', ''),
+    'betel_pribel': ('PriBel_betel_leaf_disease_classification', 'পান (প্রিবেল)', 'Betel (PriBel)', 'Bangladesh', '10.17632/btdym2t6mt.2'),
+    'betel2': ('betel_leaf_disease_classification', 'পান (২)', 'Betel (second set)', '', '10.17632/g7fpgj57wc.2'),
+    'maize_pest': ('corn_leaf_pest_classification', 'ভুট্টার পোকা', 'Maize pests', '8 pest classes', '10.17632/ymvghfcww7.1'),
+    'maize2': ('corn_leaf_disease_classification', 'ভুট্টা (২)', 'Maize (second set)', '', '10.6084/M9.FIGSHARE.30264037.V6'),
+    'maize_n': ('maize_nitrogen_deficiency_classification', 'ভুট্টা (নাইট্রোজেন ঘাটতি)', 'Maize nitrogen deficiency', 'nutrient deficiency', '10.17632/g7xnn2bm4g.1'),
+    'pests_ct': ('CT_PestNet_crop_pest_classification', 'ফসলের পোকা (১০২)', 'Crop pests (102 kinds)', 'CT-PestNet', '10.6084/M9.FIGSHARE.31768954.V1'),
+    'crop_pest': ('crop_pest_disease_classification', 'ফসলের রোগ ও পোকা', 'Crop pests and diseases (36)', 'cashew, cassava, maize, tomato', '10.17632/bwh3zbpkpv.1'),
+    'hogplum': ('hog_plum_leaf_disease_classification', 'আমড়া', 'Hog plum', 'Bangladesh', '10.17632/yvtn2gp8zg.1'),
+    'luffa': ('Luffa_disease_classification', 'ধুন্দুল', 'Sponge gourd', '', ''),
+    'pepper': ('pepper_disease_pest_classification', 'মরিচ (রোগ ও পোকা)', 'Chili (diseases and pests)', '', '10.17632/tg3z7xxkdb.1'),
+    'chili_virus': ('chili_pepper_virus_classification', 'মরিচ (ভাইরাস)', 'Chili (virus)', '', '10.5281/ZENODO.17901489'),
+    'tea_sick': ('tea_sickness_classification', 'চা (৩)', 'Tea (third set)', '', '10.17632/J32XDT2FF5.2'),
+    'tea_bd2': ('tea_leaf_disease_classification_bangladesh_2', 'চা (বাংলাদেশ ২)', 'Tea (Bangladesh, second)', 'Bangladesh', '10.17632/3X42RBJ8YV.1'),
+    'rice_india': ('rice_leaf_disease_classification_india', 'ধান (ভারত)', 'Rice (India)', '', '10.17632/fwcj7stb8r.2'),
+    'rice_2': ('rice_leaf_disease_classification_2', 'ধান (৩)', 'Rice (third set)', '', '10.5281/ZENODO.15817084'),
+    'rice_uci': ('uci_rice_leaf_diseases_classification', 'ধান (ইউসিআই)', 'Rice (UCI)', '', '10.3233/IDT-170301'),
+    'guava_bd': ('guava_disease_classification_bangladesh', 'পেয়ারা (বাংলাদেশ)', 'Guava (Bangladesh)', 'Bangladesh', '10.17632/x84p2g3k6z.1'),
+    'guava_damage': ('guava_damage_classification', 'পেয়ারা (ক্ষতি)', 'Guava damage', '', '10.17632/5kptnn7ycr.1'),
+    'bean_tz': ('bean_disease_classification_tanzania', 'শিম (তানজানিয়া)', 'Bean (Tanzania)', 'field photos', '10.5281/zenodo.8286126'),
+    'soybean_mh': ('MH_SoyaHealthVision_disease_classification_leaf', 'সয়াবিন (২)', 'Soybean (second set)', '', '10.17632/hkbgh5s3b7.1'),
+    'soybean_br': ('soybean_leaf_disease_classification_brazil', 'সয়াবিন (৩)', 'Soybean (third set)', 'Brazil', '10.17632/bycbh73438.1'),
+    'soybean_insect': ('soybean_insect_classification', 'সয়াবিনের পোকা', 'Soybean insects', 'Brazil', '10.17632/bycbh73438.1'),
+    'banana_tz': ('banana_disease_classification_tanzania', 'কলা (তানজানিয়া)', 'Banana (Tanzania)', 'field photos, CC0', '10.7910/DVN/LQUWXW'),
+    'banana_pfsd': ('PFSD_Musa_banana_disease_classification', 'কলা (৩)', 'Banana (third set)', '', '10.17632/4wyymrcpyz.1'),
+    'carambola': ('carambola_disease_classification', 'কামরাঙা', 'Carambola', '', '10.17632/f35jp46gms.1'),
+    'blackgram2': ('black_gram_disease_classification', 'মাষকলাই (২)', 'Black gram (second set)', '', '10.17632/z55yrbmn2d.3'),
+    'citrus': ('citrusuat_disease_classification', 'লেবুজাতীয়', 'Citrus', '', '10.5281/zenodo.8294078'),
+    'citrus_fruit': ('citrus_fruit_leaf_disease_classification', 'লেবু (ফল ও পাতা)', 'Citrus (fruit and leaf)', '', '10.17632/3f83gxmv57.2'),
+    'citrus_hlb': ('orange_leaf_HLB_classification', 'লেবুজাতীয় (গ্রিনিং)', 'Citrus greening (HLB)', '', ''),
+    'tomato_tuta': ('tuta_absoluta_tomato_damage_classification', 'টমেটো (টুটা পোকা)', 'Tomato (Tuta absoluta damage)', '', '10.5281/ZENODO.4305416'),
+    'tomato_leaf': ('tomato_leaf_disease', 'টমেটো (২)', 'Tomato (second set)', 'CC0', ''),
+    'cauliflower2': ('VegNet_cauliflower_disease_classification', 'ফুলকপি (২)', 'Cauliflower (second set)', 'VegNet, Bangladesh', '10.17632/t5sssfgn2v.3'),
+    'cotton2': ('cotton_disease_classification', 'তুলা (২)', 'Cotton (second set)', '', '10.17632/6HM6PC3Y43.2'),
+    'taro': ('taro_leaf_disease_classification', 'কচু', 'Taro', '', '10.17632/HMDR3DZ3V6.4'),
+    'potato3': ('potato_disease_classification', 'আলু (৩)', 'Potato (third set)', '', '10.17632/7VM7XSKFG4.2'),
+    'plantcity': ('plantcity_leaf_disease_classification', 'নানা ফসল (১০৪)', 'Many crops (104 classes)', 'PlantCity', '10.17632/W8KH2XKSPX.4'),
+    'plant_leaf22': ('plant_leaf_disease_classification', 'নানা ফসল (২২)', 'Many crops (22 classes)', '', '10.17632/n67gctmjyj.3'),
 }
+# 10 Dec 2026: 38 more open photo sets (about 110 GB, CC BY / CC0 / Apache), cloud only
+NEW_DEC10 = {'papaya_bd', 'betel_pribel', 'betel2', 'maize_pest', 'maize2', 'maize_n', 'pests_ct', 'crop_pest', 'hogplum', 'luffa', 'pepper', 'chili_virus', 'tea_sick', 'tea_bd2', 'rice_india', 'rice_2', 'rice_uci', 'guava_bd', 'guava_damage', 'bean_tz', 'soybean_mh', 'soybean_br', 'soybean_insect', 'banana_tz', 'banana_pfsd', 'carambola', 'blackgram2', 'citrus', 'citrus_fruit', 'citrus_hlb', 'tomato_tuta', 'tomato_leaf', 'cauliflower2', 'cotton2', 'taro', 'potato3', 'plantcity', 'plant_leaf22'}
 NEW_DEC9 = {'rice_bd', 'eggplant', 'brinjal_fruit', 'maize', 'sugarcane', 'okra', 'radish', 'spinach', 'watermelon', 'sunflower',
             'soybean', 'tomato', 'potato2', 'tea2', 'groundnut2', 'turmeric2'}
 
@@ -130,7 +170,7 @@ if __name__ == '__main__':
     # Big datasets (over 0.7 GB each, about 19 GB together) run only when named, to spare the laptop's disk and heat;
     # they are better run on a cloud GPU (Colab/Kaggle).
     BIG = {'cauliflower', 'papaya', 'turmeric', 'guava', 'ashgourd', 'bean', 'malabar'}
-    want = sys.argv[1:] or [k for k in CROPS if k not in BIG and k not in NEW_DEC9]   # the Dec 9 sets: name them (cloud only)
+    want = sys.argv[1:] or [k for k in CROPS if k not in BIG and k not in NEW_DEC9 and k not in NEW_DEC10]   # the Dec 9 sets: name them (cloud only)
     res = json.loads(OUT.read_text())['crops'] if OUT.exists() else {}
     EXTRA = {}
     for key in want:
