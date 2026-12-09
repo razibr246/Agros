@@ -1178,6 +1178,75 @@
    },
    "duplicatesGrouped": 696,
    "ranOn": "kaggle CPU"
+  },
+  "okra": {
+   "bn": "ঢেঁড়স",
+   "en": "Okra",
+   "dataset": "Project-AgML/OkraDiseaseNet_disease_classification",
+   "license": "CC BY 4.0",
+   "source": "OkraDiseaseNet",
+   "doi": "10.17632/nh7zk4hv8z.1",
+   "photos": 1495,
+   "classes": [
+    "Alternaria Leaf Spot",
+    "Cercospora Leaf Spot",
+    "Downy Mildew",
+    "Healthy",
+    "Leaf curly virus",
+    "Phyllosticta leaf spot"
+   ],
+   "n": 1495,
+   "correct": 956,
+   "accuracy": 0.639,
+   "ci": [
+    0.615,
+    0.663
+   ],
+   "balancedAccuracy": 0.65,
+   "whenSure": {
+    "answered": 1495,
+    "correct": 956,
+    "share": 1.0,
+    "accuracy": 0.639,
+    "ci": [
+     0.615,
+     0.663
+    ],
+    "cutoffs": [
+     0.3
+    ],
+    "noCutoffFolds": 0
+   },
+   "perClass": {
+    "Alternaria Leaf Spot": {
+     "n": 321,
+     "recall": 0.614
+    },
+    "Cercospora Leaf Spot": {
+     "n": 212,
+     "recall": 0.613
+    },
+    "Downy Mildew": {
+     "n": 214,
+     "recall": 0.864
+    },
+    "Healthy": {
+     "n": 313,
+     "recall": 0.53
+    },
+    "Leaf curly virus": {
+     "n": 213,
+     "recall": 0.638
+    },
+    "Phyllosticta leaf spot": {
+     "n": 222,
+     "recall": 0.64
+    }
+   },
+   "duplicatesGrouped": 1281,
+   "ranOn": "colab T4",
+   "generated": "2026-12-09T16:34:49+00:00",
+   "backbone": "facebook/dinov2-base"
   }
  }
 }
