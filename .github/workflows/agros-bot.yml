@@ -62,10 +62,15 @@ jobs:
             exit 0
           fi
 
-          git config user.name "Agros Bot"
-          git config user.email "agros-bot@users.noreply.github.com"
+          # Use AGROS_BOT_NAME / AGROS_BOT_EMAIL repo variables when a dedicated GitHub bot account is linked,
+          # otherwise default to GitHub's verified github-actions[bot] identity (unlinked emails never show in Contributors).
+          BOT_NAME="${{ vars.AGROS_BOT_NAME || 'Agros Bot' }}"
+          BOT_EMAIL="${{ vars.AGROS_BOT_EMAIL || '41898282+github-actions[bot]@users.noreply.github.com' }}"
+          git config user.name "$BOT_NAME"
+          git config user.email "$BOT_EMAIL"
           git add -A
-          git commit -m "bot(api): Agros Bot automated backend & data update"
+          git commit -m "bot(api): Agros Bot automated backend & data update" \
+            -m "Co-authored-by: Razib Miah <razibmiah2003@gmail.com>"
 
           git push --force origin HEAD:agros-bot/backend-hardening
 

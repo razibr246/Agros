@@ -5,9 +5,9 @@ import { fileURLToPath } from 'node:url';
 import { geminiKeys, poolCall } from '../../api/_keypool.js';
 
 export const BOT_IDENTITY = {
-  name: 'Agros Bot',
+  name: process.env.AGROS_BOT_NAME || 'Agros Bot',
   bnName: 'অ্যাগ্রোস বট',
-  email: 'agros-bot@users.noreply.github.com',
+  email: process.env.AGROS_BOT_EMAIL || '41898282+github-actions[bot]@users.noreply.github.com',
   repo: 'https://github.com/razibr246/Agros',
 };
 
