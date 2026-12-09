@@ -61,8 +61,10 @@ Re-check a server before turning it on, and update `CHECKED` in the registry.
 
 ## 3. Follow-ups found while checking
 
-- **Terra MODIS has ended.** `scripts/fetch/modis-fields.mjs` (MOD13Q1) and `scripts/fetch/gibs-land.mjs` (MOD13C2)
-  need moving to Aqua (MYD13Q1) or VIIRS (VNP13A1 / VJ113A1) before their series go stale.
+- **Terra MODIS has ended.** Done: `modis-fields.mjs`, `gibs-land.mjs` and `trend-fields.mjs` now take months after
+  Terra's last from the matching Aqua product (checked: ORNL MYD13Q1 to 9 Nov 2026; GIBS Aqua NDVI and LST layers to
+  Oct/Nov 2026, same colour maps). Aqua's end of science is projected for 2027; ORNL's VIIRS VNP13A1 copy stopped in
+  May 2024, so the next move will need another VIIRS source.
 - The committed Dhaka market prices are from the week of 6 Oct 2026; the market tool says so on every answer.
 
 Tests: `src/engine/mcp.test.js`, `api/mcp.test.js`.
