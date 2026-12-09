@@ -129,6 +129,7 @@ if __name__ == '__main__':
     BIG = {'cauliflower', 'papaya', 'turmeric', 'guava', 'ashgourd', 'bean', 'malabar'}
     want = sys.argv[1:] or [k for k in CROPS if k not in BIG and k not in NEW_DEC9]   # the Dec 9 sets: name them (cloud only)
     res = json.loads(OUT.read_text())['crops'] if OUT.exists() else {}
+    EXTRA = {}
     for key in want:
         repo, bn, en, note, doi = CROPS[key]
         try:
@@ -140,6 +141,14 @@ if __name__ == '__main__':
             if os.environ.get('DELETE_AFTER'):   # cloud disk: keep the features, drop the photos
                 import shutil; shutil.rmtree(d, ignore_errors=True)
             r = score(X, y, classes)
+            # the same features scored at stricter bars too (AGROS_EXTRA_TARGETS="0.97,0.99"), each into its own file
+            for t in [float(v) for v in os.environ.get('AGROS_EXTRA_TARGETS', '').split(',') if v.strip()]:
+                keep_t, rr.TARGET = rr.TARGET, t
+                try: EXTRA.setdefault(t, {})[key] = dict(bn=bn, en=en, dataset=f'Project-AgML/{repo}', license='CC BY 4.0', photos=int(len(y)), classes=classes, **score(X, y, classes))
+                finally: rr.TARGET = keep_t
+            if os.environ.get('AGROS_KEEP_FEATURES'):   # so a later re-score needs no GPU and no photos
+                kf = pathlib.Path(os.environ['AGROS_KEEP_FEATURES']); kf.mkdir(parents=True, exist_ok=True)
+                np.save(kf / f'{key}_X.npy', X.astype(np.float16)); np.save(kf / f'{key}_y.npy', y)
             res[key] = dict(bn=bn, en=en, dataset=f'Project-AgML/{repo}', license='CC BY 4.0', source=note, doi=doi,
                             photos=int(len(y)), classes=classes, **r)
             log(key, 'all photos', r['accuracy'], 'when sure', r['whenSure']['accuracy'], 'on', r['whenSure']['share'])
@@ -150,4 +159,11 @@ if __name__ == '__main__':
                        method='frozen DINOv2-base (CLS + mean patch), logistic regression, 5 grouped folds; cut-off for answering when sure chosen inside training folds (' + f'{rr.TARGET:.0%} target)', target=rr.TARGET,
                        caveat='one published dataset per crop: scores are within that collection and will be lower on photos from other fields, cameras and seasons',
                        crops=res), open(OUT, 'w'), indent=1, ensure_ascii=False)
+    for t, crops in EXTRA.items():
+        f = OUT.with_name(f'crop_disease_results_{round(t * 100)}.json')
+        json.dump(dict(status='MODEL', generated=datetime.datetime.now(datetime.UTC).isoformat(timespec='seconds'), target=t,
+                       ran_on=os.environ.get('AGROS_RAN_ON') or 'kaggle', backbone=rr.MODEL,
+                       method=f'same features and folds as crop_disease_results.json; cut-off chosen inside training folds ({t:.0%} target)',
+                       crops=crops), open(f, 'w'), indent=1, ensure_ascii=False)
+        log('wrote', f)
     log('wrote', OUT)
