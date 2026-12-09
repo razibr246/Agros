@@ -1,6 +1,7 @@
 // Text-only crop-problem lookup for offline use. It never inspects a photo or produces a diagnosis.
 
 import { CROP_PROBLEMS } from '../data/crop_problems.js';
+import { controlFor } from './diseaseControl.js';
 
 const CROP_NAMES = {
   tomato: { bn: 'টমেটো', en: 'Tomato' },
@@ -12,6 +13,16 @@ const CROP_NAMES = {
   mungbean: { bn: 'মুগ ডাল', en: 'Mung bean' },
   sesame: { bn: 'তিল', en: 'Sesame' },
 };
+
+// The doctor's crop keys name rice by season; the DAE pages are per crop (and per rice season).
+const DAE_CROP = { boro: ['rice', 'boro'], aman: ['rice', 'aman'], aus: ['rice', 'aus'] };
+
+/** What DAE's BAMIS page says to do about this problem on this crop: its own words with the URL, or null. */
+export function daeControl(crop, key) {
+  if (!key || key === 'healthy') return null;
+  const [c, season] = DAE_CROP[crop] ?? [crop];
+  return controlFor(c, key, { season });
+}
 
 export function localCropAssessment({ crop = 'tomato', symptomKey = null, context = {}, lang = 'en' }) {
   const cName = CROP_NAMES[crop] ?? { bn: crop, en: crop };
@@ -31,6 +42,8 @@ export function localCropAssessment({ crop = 'tomato', symptomKey = null, contex
   let evidence = lang === 'bn'
     ? 'এই নামটি আপনার বাছাই করা নমুনা বা লেখা লক্ষণের সঙ্গে মেলে; ছবিটি অফলাইনে দেখা হয়নি।'
     : 'This label matches the selected sample or written symptom; the photo was not inspected offline.';
+
+  const dae = match && !unresolved ? daeControl(crop, match.key) : null;
 
   const w = context.weather;
   if (match && !unresolved && w) {
@@ -69,7 +82,8 @@ export function localCropAssessment({ crop = 'tomato', symptomKey = null, contex
     actions_now: actions,
     treatment_note: '',
     call_officer_if: lang === 'bn' ? 'সমস্যা ছড়ালে বা বাড়লে কৃষি কর্মকর্তাকে ছবি পাঠিয়ে পরামর্শ নিন।' : 'Send a photo to your agriculture officer if the problem spreads or worsens.',
-    sources: [],
+    dae_control: dae,
+    sources: dae ? [{ title: lang === 'bn' ? 'কৃষি সম্প্রসারণ অধিদপ্তর, বামিস: রোগ তথ্য' : 'DAE BAMIS: disease information', url: dae.url }] : [],
     offline: true,
     image_analyzed: false,
   };

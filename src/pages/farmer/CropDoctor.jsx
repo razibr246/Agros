@@ -8,7 +8,7 @@ import { useStore } from '../../store';
 import { PageHeader, Card, Button, Tags, Note, Badge, Input } from '../../components/ui';
 import { CROP_PROBLEMS } from '../../data/crop_problems';
 import { CROP_SAMPLES } from '../../data/crop_samples';
-import { localCropAssessment } from '../../engine/cropDoctor';
+import { localCropAssessment, daeControl } from '../../engine/cropDoctor';
 import { extractLeafMetrics, classifyLeafPixels, generateFalseColorSpectralMap } from '../../engine/offlineVision';
 import { RABI_CROPS } from '../../engine/crops';
 import { requestSeason } from '../../data/demo';
@@ -757,6 +757,38 @@ export default function CropDoctor() {
                   </div>
                 )}
                 {rep.treatment_note && <div className="mt-3"><SprayCheck lat={farmer.lat} lon={farmer.lon} compact /></div>}
+
+                {(() => {
+                  // DAE's own page for this disease (BAMIS), quoted as written: never reworded, doses are DAE's
+                  const dae = rep.dae_control ?? daeControl(crop, rep.findings?.[0]?.key);
+                  if (!dae) return null;
+                  return (
+                    <div className="mt-4 rounded-xl border border-border bg-white p-3.5 text-[14px] leading-6">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="text-[15px] font-bold text-ink">{T('কৃষি সম্প্রসারণ অধিদপ্তরের পাতায় যা লেখা', 'What the DAE page says')}: {dae.name}</h3>
+                        <Tags list={['RECORD']} />
+                      </div>
+                      <p className="mt-1 text-[12.5px] text-muted">{T('বামিস (DAE)-এর পাতার কথা হুবহু, বাংলায়। ওষুধের নাম ও মাত্রা তাদের; বোতলের লেবেল মিলিয়ে নিন আর ছিটানোর আগে কৃষি কর্মকর্তাকে জিজ্ঞেস করুন।', 'The words of DAE’s BAMIS page, unchanged, in Bangla. Product names and doses are DAE’s; check the bottle’s label and ask your officer before spraying.')}</p>
+                      {dae.control.length > 0 && (
+                        <ul className="mt-2 space-y-1.5" lang="bn">
+                          {dae.control.map((x, i) => (
+                            <li key={i} className="rounded-lg bg-amber-50/70 p-2 text-ink/90">
+                              <span>{x.text}</span>
+                              {x.trade && <span className="block text-[12.5px] text-muted">{T('বাণিজ্যিক নাম', 'Trade name')}: {x.trade}</span>}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      {dae.weather && <p className="mt-2 text-[13px]" lang="bn"><b>{T('অনুকূল আবহাওয়া', 'Weather that favours it')}: </b>{dae.weather}</p>}
+                      {dae.stage && <p className="mt-1 text-[13px]" lang="bn"><b>{T('আক্রমণের ধাপ', 'Crop stages attacked')}: </b>{dae.stage}</p>}
+                      <a href={dae.url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-[12.5px] text-primary-700 hover:underline">
+                        <ExternalLink size={12} />{T('বামিস পাতাটি খুলুন', 'Open the BAMIS page')}
+                      </a>
+                      {!dae.reviewedBy && <p className="mt-1 text-[11.5px] text-muted">{T('এই লেখাটি এখনো কোনো মানুষ পাতার সঙ্গে মিলিয়ে দেখেননি।', 'No person has yet checked this text against the page.')}</p>}
+                      {!rep.treatment_note && <div className="mt-3"><SprayCheck lat={farmer.lat} lon={farmer.lon} compact /></div>}
+                    </div>
+                  );
+                })()}
 
                 {rep.call_officer_if && (
                   <p className="mt-3.5 flex items-center gap-2 text-[14px] leading-6 text-ink/80">
