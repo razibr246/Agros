@@ -68,3 +68,24 @@ test('the 97% re-score: a crop clears the stricter bar only on its exact counts'
   assert.equal(gateOf(potato, STRICT).mayAnswer, false, 'potato 96.72% is below 97%');
   assert.equal(gateOf(potato).mayAnswer, true, 'but above 95%');
 });
+
+test('fine-tuned models at 97%: each model clears the bar only on its own exact counts', () => {
+  const f = new URL('../data/models/colab/crop_ft_results_97.json', import.meta.url);
+  if (!existsSync(f)) return;
+  const r = json('crop_ft_results_97.json');
+  assert.equal(r.settings.target, STRICT);
+  const pass = { finetuned: [], ensemble: [] };
+  for (const [key, c] of Object.entries(r.crops)) {
+    if (c.error) continue;
+    for (const m of ['finetuned', 'ensemble']) {
+      const w = c[m].whenSure, g = gateOf(w, STRICT);
+      assert.ok(w.correct != null && w.answered > 0, `${key} ${m}: exact counts kept`);
+      assert.equal(g.mayAnswer, w.correct / w.answered >= STRICT, `${key} ${m}`);
+      if (g.mayAnswer) pass[m].push(key);
+    }
+  }
+  // as measured on Kaggle (9 Dec 2026); re-scoring may change these lists, never edit them to pass.
+  // lentil measured 96.7% when sure: below the bar, so it still goes to the officer.
+  assert.deepEqual(pass.finetuned.sort(), ['bean', 'guava']);
+  assert.deepEqual(pass.ensemble.sort(), ['bean']);
+});

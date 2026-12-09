@@ -10,7 +10,7 @@ def run(*args):
     r = subprocess.run([sys.executable, *args], cwd=CODE, env=env)
     print('exit', r.returncode, flush=True)
 subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'huggingface_hub', 'pyarrow'])
-run('run_crops.py', *['papaya_bd betel_pribel maize_pest betel2 pests_ct hogplum crop_pest luffa pepper tea_sick maize_n rice_india guava_bd chili_virus maize2'])
+run('run_crops.py', *'papaya_bd betel_pribel maize_pest betel2 pests_ct hogplum crop_pest luffa pepper tea_sick maize_n rice_india guava_bd chili_virus maize2'.split())
 # rice: download the two Bangladeshi sets, then the frozen-feature model, then the fine-tuned one
 from huggingface_hub import snapshot_download
 for r in ([] if True else ('Dhan-Shomadhan_rice_leaf_disease_classification', 'rice_leaf_disease_classification_bd')):

@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "mcp:stdio": "node scripts/mcp/agros-stdio.mjs",
+    "results:merge": "node scripts/build/merge_kaggle_results.mjs",
     "dev": "vite",
     "build": "vite build",
     "build:single": "vite build --mode single",

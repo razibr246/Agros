@@ -12,6 +12,10 @@ retrieval chunks, and the hand-written retrieval questions (`build/chakra_retrie
 `notebooks/agros_colab_training.ipynb` in Colab (T4 GPU) and run it top to bottom; it clones the repo or asks you to
 upload those three files.
 
+`npm run results:merge -- <target.json> <run.json> ...` (`build/merge_kaggle_results.mjs`) merges crop-doctor results
+from separate Kaggle or Colab runs into one results file, crop by crop as each run wrote it (newer run wins); it
+refuses runs scored at different bars.
+
 ## Evidence
 
 `npm run evidence` recomputes every measured number in `docs/EVIDENCE.md` (retrieval, the answer check on
