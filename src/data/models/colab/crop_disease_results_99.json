@@ -1,0 +1,343 @@
+{
+ "status": "MODEL",
+ "generated": "2026-12-09T18:29:54+00:00",
+ "target": 0.99,
+ "ran_on": "colab T4",
+ "backbone": "facebook/dinov2-base",
+ "method": "same features and folds as crop_disease_results.json; cut-off chosen inside training folds (99% target)",
+ "runs": [
+  {
+   "generated": "2026-12-09T18:29:54+00:00",
+   "ran_on": "colab T4",
+   "crops": [
+    "okra",
+    "maize",
+    "rice_bd",
+    "sunflower",
+    "radish"
+   ]
+  }
+ ],
+ "crops": {
+  "okra": {
+   "bn": "ঢেঁড়স",
+   "en": "Okra",
+   "dataset": "Project-AgML/OkraDiseaseNet_disease_classification",
+   "license": "CC BY 4.0",
+   "photos": 1495,
+   "classes": [
+    "Alternaria Leaf Spot",
+    "Cercospora Leaf Spot",
+    "Downy Mildew",
+    "Healthy",
+    "Leaf curly virus",
+    "Phyllosticta leaf spot"
+   ],
+   "n": 1495,
+   "correct": 942,
+   "accuracy": 0.63,
+   "ci": [
+    0.605,
+    0.654
+   ],
+   "balancedAccuracy": 0.641,
+   "whenSure": {
+    "answered": 78,
+    "correct": 78,
+    "share": 0.052,
+    "accuracy": 1,
+    "ci": [
+     0.953,
+     1
+    ],
+    "cutoffs": [
+     0.98,
+     0.99
+    ],
+    "noCutoffFolds": 577
+   },
+   "perClass": {
+    "Alternaria Leaf Spot": {
+     "n": 321,
+     "recall": 0.595
+    },
+    "Cercospora Leaf Spot": {
+     "n": 212,
+     "recall": 0.557
+    },
+    "Downy Mildew": {
+     "n": 214,
+     "recall": 0.864
+    },
+    "Healthy": {
+     "n": 313,
+     "recall": 0.527
+    },
+    "Leaf curly virus": {
+     "n": 213,
+     "recall": 0.638
+    },
+    "Phyllosticta leaf spot": {
+     "n": 222,
+     "recall": 0.662
+    }
+   },
+   "duplicatesGrouped": 1281,
+   "scoredIn": "2026-12-09T18:29:54+00:00"
+  },
+  "maize": {
+   "bn": "ভুট্টা",
+   "en": "Maize",
+   "dataset": "Project-AgML/maize_disease_classification",
+   "license": "CC BY 4.0",
+   "photos": 9356,
+   "classes": [
+    "Healthy",
+    "MLN",
+    "MSV"
+   ],
+   "n": 9356,
+   "correct": 9104,
+   "accuracy": 0.973,
+   "ci": [
+    0.97,
+    0.976
+   ],
+   "balancedAccuracy": 0.973,
+   "whenSure": {
+    "answered": 8119,
+    "correct": 8073,
+    "share": 0.868,
+    "accuracy": 0.994,
+    "ci": [
+     0.992,
+     0.996
+    ],
+    "cutoffs": [
+     0.9,
+     0.92,
+     0.96,
+     0.97
+    ],
+    "noCutoffFolds": 0
+   },
+   "perClass": {
+    "Healthy": {
+     "n": 3073,
+     "recall": 0.998
+    },
+    "MLN": {
+     "n": 3231,
+     "recall": 0.974
+    },
+    "MSV": {
+     "n": 3052,
+     "recall": 0.947
+    }
+   },
+   "duplicatesGrouped": 6038,
+   "scoredIn": "2026-12-09T18:29:54+00:00"
+  },
+  "rice_bd": {
+   "bn": "ধান (বাংলাদেশ)",
+   "en": "Rice (Bangladesh)",
+   "dataset": "Project-AgML/rice_disease_classification_bangladesh",
+   "license": "CC BY 4.0",
+   "photos": 2769,
+   "classes": [
+    "Healthy",
+    "Insect",
+    "Leaf scald",
+    "Rice",
+    "Rice Blast",
+    "Rice Leaffolder",
+    "Rice Stripes",
+    "Rice Tungro"
+   ],
+   "n": 2769,
+   "correct": 2025,
+   "accuracy": 0.731,
+   "ci": [
+    0.714,
+    0.747
+   ],
+   "balancedAccuracy": 0.745,
+   "whenSure": {
+    "answered": 107,
+    "correct": 107,
+    "share": 0.039,
+    "accuracy": 1,
+    "ci": [
+     0.965,
+     1
+    ],
+    "cutoffs": [
+     0.99,
+     0.995,
+     0.998,
+     0.999
+    ],
+    "noCutoffFolds": 0
+   },
+   "perClass": {
+    "Healthy": {
+     "n": 603,
+     "recall": 0.799
+    },
+    "Insect": {
+     "n": 281,
+     "recall": 0.801
+    },
+    "Leaf scald": {
+     "n": 421,
+     "recall": 0.67
+    },
+    "Rice": {
+     "n": 16,
+     "recall": 1
+    },
+    "Rice Blast": {
+     "n": 696,
+     "recall": 0.782
+    },
+    "Rice Leaffolder": {
+     "n": 247,
+     "recall": 0.696
+    },
+    "Rice Stripes": {
+     "n": 266,
+     "recall": 0.564
+    },
+    "Rice Tungro": {
+     "n": 239,
+     "recall": 0.644
+    }
+   },
+   "duplicatesGrouped": 216,
+   "scoredIn": "2026-12-09T18:29:54+00:00"
+  },
+  "sunflower": {
+   "bn": "সূর্যমুখী",
+   "en": "Sunflower",
+   "dataset": "Project-AgML/sunflower_disease_classification",
+   "license": "CC BY 4.0",
+   "photos": 2358,
+   "classes": [
+    "Downy_mildew",
+    "Fresh_leaf",
+    "Gray_mold",
+    "Leaf_scars"
+   ],
+   "n": 2358,
+   "correct": 2303,
+   "accuracy": 0.977,
+   "ci": [
+    0.97,
+    0.982
+   ],
+   "balancedAccuracy": 0.978,
+   "whenSure": {
+    "answered": 2185,
+    "correct": 2174,
+    "share": 0.927,
+    "accuracy": 0.995,
+    "ci": [
+     0.991,
+     0.997
+    ],
+    "cutoffs": [
+     0.82,
+     0.87,
+     0.9,
+     0.94,
+     0.97
+    ],
+    "noCutoffFolds": 0
+   },
+   "perClass": {
+    "Downy_mildew": {
+     "n": 590,
+     "recall": 0.964
+    },
+    "Fresh_leaf": {
+     "n": 649,
+     "recall": 1
+    },
+    "Gray_mold": {
+     "n": 470,
+     "recall": 1
+    },
+    "Leaf_scars": {
+     "n": 649,
+     "recall": 0.948
+    }
+   },
+   "duplicatesGrouped": 143,
+   "scoredIn": "2026-12-09T18:29:54+00:00"
+  },
+  "radish": {
+   "bn": "মুলা",
+   "en": "Radish",
+   "dataset": "Project-AgML/radish_leaf_disease_classification",
+   "license": "CC BY 4.0",
+   "photos": 2801,
+   "classes": [
+    "Black leaf spot",
+    "Downey mildew",
+    "Fresh leaf",
+    "Mosaic virus",
+    "flea beetle"
+   ],
+   "n": 2801,
+   "correct": 2773,
+   "accuracy": 0.99,
+   "ci": [
+    0.986,
+    0.993
+   ],
+   "balancedAccuracy": 0.991,
+   "whenSure": {
+    "answered": 2708,
+    "correct": 2699,
+    "share": 0.967,
+    "accuracy": 0.997,
+    "ci": [
+     0.994,
+     0.998
+    ],
+    "cutoffs": [
+     0.64,
+     0.67,
+     0.69,
+     0.73,
+     0.96
+    ],
+    "noCutoffFolds": 0
+   },
+   "perClass": {
+    "Black leaf spot": {
+     "n": 526,
+     "recall": 0.998
+    },
+    "Downey mildew": {
+     "n": 601,
+     "recall": 0.955
+    },
+    "Fresh leaf": {
+     "n": 613,
+     "recall": 1
+    },
+    "Mosaic virus": {
+     "n": 548,
+     "recall": 1
+    },
+    "flea beetle": {
+     "n": 513,
+     "recall": 1
+    }
+   },
+   "duplicatesGrouped": 2649,
+   "scoredIn": "2026-12-09T18:29:54+00:00"
+  }
+ }
+}

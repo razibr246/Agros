@@ -1,10 +1,51 @@
 {
  "status": "MODEL",
- "generated": "2026-12-04T19:36:49+00:00",
- "ran_on": "per crop: see ranOn",
+ "generated": "2026-12-09T18:29:54+00:00",
+ "ran_on": "colab T4",
  "backbone": "facebook/dinov2-base",
- "method": "frozen DINOv2-base (CLS + mean patch), logistic regression, 5 grouped folds; cut-off for answering when sure chosen inside training folds (95% target)",
+ "method": "frozen DINOv2-base (CLS + mean patch), logistic regression, 5 grouped folds; cut-off for answering when sure chosen inside training folds, inner folds grouped by near-duplicates too (95% target)",
+ "target": 0.95,
  "caveat": "one published dataset per crop: scores are within that collection and will be lower on photos from other fields, cameras and seasons",
+ "runs": [
+  {
+   "generated": "2026-12-04T19:36:49+00:00",
+   "ran_on": "per crop: see ranOn",
+   "crops": [
+    "banana",
+    "cauliflower",
+    "papaya",
+    "turmeric",
+    "guava",
+    "ashgourd",
+    "bean",
+    "malabar",
+    "jute",
+    "tea",
+    "potato",
+    "lentil",
+    "chili",
+    "onion",
+    "blackgram",
+    "cotton",
+    "groundnut",
+    "lemon",
+    "betel",
+    "okra"
+   ]
+  },
+  {
+   "generated": "2026-12-09T18:29:54+00:00",
+   "ran_on": "colab T4",
+   "crops": [
+    "okra",
+    "maize",
+    "potato2",
+    "rice_bd",
+    "sunflower",
+    "radish"
+   ]
+  }
+ ],
  "crops": {
   "banana": {
    "bn": "কলা",
@@ -56,7 +97,8 @@
     }
    },
    "duplicatesGrouped": 39,
-   "ranOn": "local arm64"
+   "ranOn": "local arm64",
+   "scoredIn": "2026-12-09T18:29:54+00:00"
   },
   "cauliflower": {
    "bn": "ফুলকপি",
@@ -109,7 +151,8 @@
     }
    },
    "duplicatesGrouped": 60,
-   "ranOn": "kaggle T4"
+   "ranOn": "kaggle T4",
+   "scoredIn": "2026-12-09T18:29:54+00:00"
   },
   "papaya": {
    "bn": "পেঁপে",
@@ -136,7 +179,7 @@
    "balancedAccuracy": 0.79,
    "whenSure": {
     "answered": 1400,
-    "share": 1.0,
+    "share": 1,
     "accuracy": 0.826,
     "ci": [
      0.806,
@@ -150,7 +193,7 @@
    "perClass": {
     "Healthy Leaf": {
      "n": 182,
-     "recall": 0.0
+     "recall": 0
     },
     "Leaf Curl": {
      "n": 284,
@@ -162,7 +205,7 @@
     },
     "Mite Disease": {
      "n": 243,
-     "recall": 1.0
+     "recall": 1
     },
     "Mosaic": {
      "n": 214,
@@ -170,11 +213,12 @@
     },
     "Ring Spot": {
      "n": 244,
-     "recall": 1.0
+     "recall": 1
     }
    },
    "duplicatesGrouped": 959,
-   "ranOn": "kaggle T4"
+   "ranOn": "kaggle T4",
+   "scoredIn": "2026-12-09T18:29:54+00:00"
   },
   "turmeric": {
    "bn": "হলুদ",
@@ -199,7 +243,7 @@
    "balancedAccuracy": 0.959,
    "whenSure": {
     "answered": 865,
-    "share": 1.0,
+    "share": 1,
     "accuracy": 0.96,
     "ci": [
      0.944,
@@ -225,11 +269,12 @@
     },
     "Leaf_Spot": {
      "n": 193,
-     "recall": 1.0
+     "recall": 1
     }
    },
    "duplicatesGrouped": 427,
-   "ranOn": "kaggle T4"
+   "ranOn": "kaggle T4",
+   "scoredIn": "2026-12-09T18:29:54+00:00"
   },
   "guava": {
    "bn": "পেয়ারা",
@@ -302,7 +347,8 @@
     }
    },
    "duplicatesGrouped": 1004,
-   "ranOn": "kaggle T4"
+   "ranOn": "kaggle T4",
+   "scoredIn": "2026-12-09T18:29:54+00:00"
   },
   "ashgourd": {
    "bn": "চালকুমড়া",
@@ -366,7 +412,8 @@
     }
    },
    "duplicatesGrouped": 2504,
-   "ranOn": "kaggle T4"
+   "ranOn": "kaggle T4",
+   "scoredIn": "2026-12-09T18:29:54+00:00"
   },
   "bean": {
    "bn": "শিম ও বরবটি",
@@ -393,7 +440,7 @@
    "balancedAccuracy": 0.99,
    "whenSure": {
     "answered": 4467,
-    "share": 1.0,
+    "share": 1,
     "accuracy": 0.991,
     "ci": [
      0.987,
@@ -407,11 +454,11 @@
    "perClass": {
     "Bacterial wilt": {
      "n": 581,
-     "recall": 1.0
+     "recall": 1
     },
     "Blight": {
      "n": 510,
-     "recall": 1.0
+     "recall": 1
     },
     "Fresh Leaf": {
      "n": 1090,
@@ -427,11 +474,12 @@
     },
     "Septoria leaf spot": {
      "n": 577,
-     "recall": 1.0
+     "recall": 1
     }
    },
    "duplicatesGrouped": 3924,
-   "ranOn": "kaggle T4"
+   "ranOn": "kaggle T4",
+   "scoredIn": "2026-12-09T18:29:54+00:00"
   },
   "malabar": {
    "bn": "পুঁইশাক",
@@ -483,7 +531,8 @@
     }
    },
    "duplicatesGrouped": 58,
-   "ranOn": "kaggle T4"
+   "ranOn": "kaggle T4",
+   "scoredIn": "2026-12-09T18:29:54+00:00"
   },
   "jute": {
    "bn": "পাট",
@@ -509,7 +558,7 @@
    "balancedAccuracy": 0.981,
    "whenSure": {
     "answered": 1390,
-    "share": 1.0,
+    "share": 1,
     "accuracy": 0.981,
     "ci": [
      0.973,
@@ -543,7 +592,8 @@
     }
    },
    "duplicatesGrouped": 50,
-   "ranOn": "kaggle CPU"
+   "ranOn": "kaggle CPU",
+   "scoredIn": "2026-12-09T18:29:54+00:00"
   },
   "tea": {
    "bn": "চা",
@@ -568,7 +618,7 @@
    "balancedAccuracy": 0.962,
    "whenSure": {
     "answered": 3960,
-    "share": 1.0,
+    "share": 1,
     "accuracy": 0.977,
     "ci": [
      0.971,
@@ -586,7 +636,7 @@
     },
     "Tea leaf blight": {
      "n": 509,
-     "recall": 1.0
+     "recall": 1
     },
     "Tea red leaf spot": {
      "n": 561,
@@ -598,7 +648,8 @@
     }
    },
    "duplicatesGrouped": 2958,
-   "ranOn": "kaggle CPU"
+   "ranOn": "kaggle CPU",
+   "scoredIn": "2026-12-09T18:29:54+00:00"
   },
   "potato": {
    "bn": "আলু",
@@ -671,7 +722,8 @@
     }
    },
    "duplicatesGrouped": 135,
-   "ranOn": "kaggle CPU"
+   "ranOn": "kaggle CPU",
+   "scoredIn": "2026-12-09T18:29:54+00:00"
   },
   "lentil": {
    "bn": "মসুর",
@@ -731,7 +783,8 @@
     }
    },
    "duplicatesGrouped": 119,
-   "ranOn": "kaggle CPU"
+   "ranOn": "kaggle CPU",
+   "scoredIn": "2026-12-09T18:29:54+00:00"
   },
   "chili": {
    "bn": "মরিচ",
@@ -791,11 +844,12 @@
     },
     "powdery mildew": {
      "n": 102,
-     "recall": 1.0
+     "recall": 1
     }
    },
    "duplicatesGrouped": 24,
-   "ranOn": "kaggle CPU"
+   "ranOn": "kaggle CPU",
+   "scoredIn": "2026-12-09T18:29:54+00:00"
   },
   "onion": {
    "bn": "পেঁয়াজ",
@@ -851,7 +905,8 @@
     }
    },
    "duplicatesGrouped": 26,
-   "ranOn": "kaggle CPU"
+   "ranOn": "kaggle CPU",
+   "scoredIn": "2026-12-09T18:29:54+00:00"
   },
   "blackgram": {
    "bn": "মাষকলাই",
@@ -877,7 +932,7 @@
    "balancedAccuracy": 0.991,
    "whenSure": {
     "answered": 1007,
-    "share": 1.0,
+    "share": 1,
     "accuracy": 0.991,
     "ci": [
      0.983,
@@ -891,7 +946,7 @@
    "perClass": {
     "anthracnose": {
      "n": 230,
-     "recall": 1.0
+     "recall": 1
     },
     "healthy": {
      "n": 221,
@@ -911,7 +966,8 @@
     }
    },
    "duplicatesGrouped": 44,
-   "ranOn": "kaggle CPU"
+   "ranOn": "kaggle CPU",
+   "scoredIn": "2026-12-09T18:29:54+00:00"
   },
   "cotton": {
    "bn": "তুলা",
@@ -939,7 +995,7 @@
    "balancedAccuracy": 0.975,
    "whenSure": {
     "answered": 2137,
-    "share": 1.0,
+    "share": 1,
     "accuracy": 0.971,
     "ci": [
      0.964,
@@ -965,7 +1021,7 @@
     },
     "Herbicide Growth Damage": {
      "n": 280,
-     "recall": 1.0
+     "recall": 1
     },
     "Leaf Hopper Jassids": {
      "n": 225,
@@ -981,7 +1037,8 @@
     }
    },
    "duplicatesGrouped": 286,
-   "ranOn": "kaggle CPU"
+   "ranOn": "kaggle CPU",
+   "scoredIn": "2026-12-09T18:29:54+00:00"
   },
   "groundnut": {
    "bn": "চিনাবাদাম",
@@ -1007,7 +1064,7 @@
    "balancedAccuracy": 0.961,
    "whenSure": {
     "answered": 1720,
-    "share": 1.0,
+    "share": 1,
     "accuracy": 0.955,
     "ci": [
      0.944,
@@ -1037,11 +1094,12 @@
     },
     "RUST": {
      "n": 120,
-     "recall": 1.0
+     "recall": 1
     }
    },
    "duplicatesGrouped": 1201,
-   "ranOn": "kaggle CPU"
+   "ranOn": "kaggle CPU",
+   "scoredIn": "2026-12-09T18:29:54+00:00"
   },
   "lemon": {
    "bn": "লেবু",
@@ -1071,7 +1129,7 @@
    "balancedAccuracy": 0.978,
    "whenSure": {
     "answered": 1354,
-    "share": 1.0,
+    "share": 1,
     "accuracy": 0.982,
     "ci": [
      0.974,
@@ -1101,7 +1159,7 @@
     },
     "Deficiency Leaf": {
      "n": 193,
-     "recall": 1.0
+     "recall": 1
     },
     "Dry Leaf": {
      "n": 186,
@@ -1109,7 +1167,7 @@
     },
     "Healthy Leaf": {
      "n": 210,
-     "recall": 1.0
+     "recall": 1
     },
     "Sooty Mould": {
      "n": 153,
@@ -1121,7 +1179,8 @@
     }
    },
    "duplicatesGrouped": 261,
-   "ranOn": "kaggle CPU"
+   "ranOn": "kaggle CPU",
+   "scoredIn": "2026-12-09T18:29:54+00:00"
   },
   "betel": {
    "bn": "পান",
@@ -1177,7 +1236,8 @@
     }
    },
    "duplicatesGrouped": 696,
-   "ranOn": "kaggle CPU"
+   "ranOn": "kaggle CPU",
+   "scoredIn": "2026-12-09T18:29:54+00:00"
   },
   "okra": {
    "bn": "ঢেঁড়স",
@@ -1196,35 +1256,37 @@
     "Phyllosticta leaf spot"
    ],
    "n": 1495,
-   "correct": 956,
-   "accuracy": 0.639,
+   "correct": 942,
+   "accuracy": 0.63,
    "ci": [
-    0.615,
-    0.663
+    0.605,
+    0.654
    ],
-   "balancedAccuracy": 0.65,
+   "balancedAccuracy": 0.641,
    "whenSure": {
-    "answered": 1495,
-    "correct": 956,
-    "share": 1.0,
-    "accuracy": 0.639,
+    "answered": 82,
+    "correct": 82,
+    "share": 0.055,
+    "accuracy": 1,
     "ci": [
-     0.615,
-     0.663
+     0.955,
+     1
     ],
     "cutoffs": [
-     0.3
+     0.97,
+     0.98,
+     0.99
     ],
-    "noCutoffFolds": 0
+    "noCutoffFolds": 577
    },
    "perClass": {
     "Alternaria Leaf Spot": {
      "n": 321,
-     "recall": 0.614
+     "recall": 0.595
     },
     "Cercospora Leaf Spot": {
      "n": 212,
-     "recall": 0.613
+     "recall": 0.557
     },
     "Downy Mildew": {
      "n": 214,
@@ -1232,7 +1294,7 @@
     },
     "Healthy": {
      "n": 313,
-     "recall": 0.53
+     "recall": 0.527
     },
     "Leaf curly virus": {
      "n": 213,
@@ -1240,13 +1302,268 @@
     },
     "Phyllosticta leaf spot": {
      "n": 222,
-     "recall": 0.64
+     "recall": 0.662
     }
    },
    "duplicatesGrouped": 1281,
-   "ranOn": "colab T4",
-   "generated": "2026-12-09T16:34:49+00:00",
-   "backbone": "facebook/dinov2-base"
+   "scoredIn": "2026-12-09T18:29:54+00:00"
+  },
+  "maize": {
+   "bn": "ভুট্টা",
+   "en": "Maize",
+   "dataset": "Project-AgML/maize_disease_classification",
+   "license": "CC BY 4.0",
+   "source": "Tanzania (MLN, MSV)",
+   "doi": "10.17632/fkw49mz3xs.1",
+   "photos": 9356,
+   "classes": [
+    "Healthy",
+    "MLN",
+    "MSV"
+   ],
+   "n": 9356,
+   "correct": 9104,
+   "accuracy": 0.973,
+   "ci": [
+    0.97,
+    0.976
+   ],
+   "balancedAccuracy": 0.973,
+   "whenSure": {
+    "answered": 9356,
+    "correct": 9104,
+    "share": 1,
+    "accuracy": 0.973,
+    "ci": [
+     0.97,
+     0.976
+    ],
+    "cutoffs": [
+     0.3
+    ],
+    "noCutoffFolds": 0
+   },
+   "perClass": {
+    "Healthy": {
+     "n": 3073,
+     "recall": 0.998
+    },
+    "MLN": {
+     "n": 3231,
+     "recall": 0.974
+    },
+    "MSV": {
+     "n": 3052,
+     "recall": 0.947
+    }
+   },
+   "duplicatesGrouped": 6038,
+   "scoredIn": "2026-12-09T18:29:54+00:00"
+  },
+  "potato2": {
+   "bn": "আলু (২)",
+   "en": "Potato (second set)",
+   "dataset": "Project-AgML/potato_leaf_blight_classification",
+   "error": "need at least one array to concatenate",
+   "scoredIn": "2026-12-09T18:29:54+00:00"
+  },
+  "rice_bd": {
+   "bn": "ধান (বাংলাদেশ)",
+   "en": "Rice (Bangladesh)",
+   "dataset": "Project-AgML/rice_disease_classification_bangladesh",
+   "license": "CC BY 4.0",
+   "source": "Bangladesh rice fields",
+   "doi": "10.17632/vwv3nry3wr.1",
+   "photos": 2769,
+   "classes": [
+    "Healthy",
+    "Insect",
+    "Leaf scald",
+    "Rice",
+    "Rice Blast",
+    "Rice Leaffolder",
+    "Rice Stripes",
+    "Rice Tungro"
+   ],
+   "n": 2769,
+   "correct": 2025,
+   "accuracy": 0.731,
+   "ci": [
+    0.714,
+    0.747
+   ],
+   "balancedAccuracy": 0.745,
+   "whenSure": {
+    "answered": 774,
+    "correct": 742,
+    "share": 0.28,
+    "accuracy": 0.959,
+    "ci": [
+     0.942,
+     0.971
+    ],
+    "cutoffs": [
+     0.92,
+     0.93
+    ],
+    "noCutoffFolds": 0
+   },
+   "perClass": {
+    "Healthy": {
+     "n": 603,
+     "recall": 0.799
+    },
+    "Insect": {
+     "n": 281,
+     "recall": 0.801
+    },
+    "Leaf scald": {
+     "n": 421,
+     "recall": 0.67
+    },
+    "Rice": {
+     "n": 16,
+     "recall": 1
+    },
+    "Rice Blast": {
+     "n": 696,
+     "recall": 0.782
+    },
+    "Rice Leaffolder": {
+     "n": 247,
+     "recall": 0.696
+    },
+    "Rice Stripes": {
+     "n": 266,
+     "recall": 0.564
+    },
+    "Rice Tungro": {
+     "n": 239,
+     "recall": 0.644
+    }
+   },
+   "duplicatesGrouped": 216,
+   "scoredIn": "2026-12-09T18:29:54+00:00"
+  },
+  "sunflower": {
+   "bn": "সূর্যমুখী",
+   "en": "Sunflower",
+   "dataset": "Project-AgML/sunflower_disease_classification",
+   "license": "CC BY 4.0",
+   "source": "",
+   "doi": "10.17632/b83hmrzth8.1",
+   "photos": 2358,
+   "classes": [
+    "Downy_mildew",
+    "Fresh_leaf",
+    "Gray_mold",
+    "Leaf_scars"
+   ],
+   "n": 2358,
+   "correct": 2303,
+   "accuracy": 0.977,
+   "ci": [
+    0.97,
+    0.982
+   ],
+   "balancedAccuracy": 0.978,
+   "whenSure": {
+    "answered": 2358,
+    "correct": 2303,
+    "share": 1,
+    "accuracy": 0.977,
+    "ci": [
+     0.97,
+     0.982
+    ],
+    "cutoffs": [
+     0.3
+    ],
+    "noCutoffFolds": 0
+   },
+   "perClass": {
+    "Downy_mildew": {
+     "n": 590,
+     "recall": 0.964
+    },
+    "Fresh_leaf": {
+     "n": 649,
+     "recall": 1
+    },
+    "Gray_mold": {
+     "n": 470,
+     "recall": 1
+    },
+    "Leaf_scars": {
+     "n": 649,
+     "recall": 0.948
+    }
+   },
+   "duplicatesGrouped": 143,
+   "scoredIn": "2026-12-09T18:29:54+00:00"
+  },
+  "radish": {
+   "bn": "মুলা",
+   "en": "Radish",
+   "dataset": "Project-AgML/radish_leaf_disease_classification",
+   "license": "CC BY 4.0",
+   "source": "Bangladesh",
+   "doi": "10.17632/s973cz2jcd.1",
+   "photos": 2801,
+   "classes": [
+    "Black leaf spot",
+    "Downey mildew",
+    "Fresh leaf",
+    "Mosaic virus",
+    "flea beetle"
+   ],
+   "n": 2801,
+   "correct": 2773,
+   "accuracy": 0.99,
+   "ci": [
+    0.986,
+    0.993
+   ],
+   "balancedAccuracy": 0.991,
+   "whenSure": {
+    "answered": 2788,
+    "correct": 2770,
+    "share": 0.995,
+    "accuracy": 0.994,
+    "ci": [
+     0.99,
+     0.996
+    ],
+    "cutoffs": [
+     0.3,
+     0.59
+    ],
+    "noCutoffFolds": 0
+   },
+   "perClass": {
+    "Black leaf spot": {
+     "n": 526,
+     "recall": 0.998
+    },
+    "Downey mildew": {
+     "n": 601,
+     "recall": 0.955
+    },
+    "Fresh leaf": {
+     "n": 613,
+     "recall": 1
+    },
+    "Mosaic virus": {
+     "n": 548,
+     "recall": 1
+    },
+    "flea beetle": {
+     "n": 513,
+     "recall": 1
+    }
+   },
+   "duplicatesGrouped": 2649,
+   "scoredIn": "2026-12-09T18:29:54+00:00"
   }
  }
 }
