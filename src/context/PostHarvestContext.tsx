@@ -3,6 +3,7 @@ import {
   BUYER_ACCOUNTS,
   SEED_BALANCES,
   SEED_COMMUNITY_POSTS,
+  SEED_FARMER_PROFILES,
   SEED_LOTS,
   SEED_ORDERS,
   SEED_TRANSFERS,
@@ -10,15 +11,28 @@ import {
 import type {
   BuyerAccount,
   CommunityPost,
+  CropWatchAlert,
   CustomerOrder,
   DeliveryTier,
   ExchangeTransfer,
+  FarmerMarketProfile,
   HarvestLot,
   UpazilaBalance,
 } from '../types/postHarvest';
 import { sha256Hex } from '../engine/packets';
+import { enqueueAction, flushQueue } from '../engine/offlineQueue';
 
-const STORAGE_KEY = 'agros_post_harvest_v1';
+const STORAGE_KEY = 'agros_post_harvest_v2';
+const QUEUE_KEY = 'agros_offline_queue_v1';
+
+function loadQueue() {
+  try {
+    const raw = localStorage.getItem(QUEUE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
 
 interface PostHarvestState {
   lots: HarvestLot[];
@@ -28,6 +42,9 @@ interface PostHarvestState {
   posts: CommunityPost[];
   buyers: BuyerAccount[];
   activeBuyerId: string;
+  farmerProfiles: FarmerMarketProfile[];
+  watchAlerts: CropWatchAlert[];
+  callLogs: { id: string; farmerId: string; farmerName: string; phone: string; at: string }[];
 }
 
 const DEFAULT_STATE: PostHarvestState = {
@@ -38,6 +55,9 @@ const DEFAULT_STATE: PostHarvestState = {
   posts: SEED_COMMUNITY_POSTS,
   buyers: BUYER_ACCOUNTS,
   activeBuyerId: BUYER_ACCOUNTS[0].id,
+  farmerProfiles: SEED_FARMER_PROFILES,
+  watchAlerts: [],
+  callLogs: [],
 };
 
 function loadState(): PostHarvestState {
@@ -53,6 +73,9 @@ function loadState(): PostHarvestState {
       posts: Array.isArray(parsed.posts) ? parsed.posts : DEFAULT_STATE.posts,
       buyers: Array.isArray(parsed.buyers) ? parsed.buyers : DEFAULT_STATE.buyers,
       activeBuyerId: parsed.activeBuyerId || DEFAULT_STATE.activeBuyerId,
+      farmerProfiles: Array.isArray(parsed.farmerProfiles) ? parsed.farmerProfiles : DEFAULT_STATE.farmerProfiles,
+      watchAlerts: Array.isArray(parsed.watchAlerts) ? parsed.watchAlerts : [],
+      callLogs: Array.isArray(parsed.callLogs) ? parsed.callLogs : [],
     };
   } catch {
     return DEFAULT_STATE;
@@ -63,6 +86,68 @@ const PostHarvestContext = createContext<any>(null);
 
 export function PostHarvestProvider({ children }: { children: any }) {
   const [state, setState] = useState<PostHarvestState>(loadState);
+  const [backendMode, setBackendMode] = useState<'demo' | 'live'>('demo');
+  const [backendMissing, setBackendMissing] = useState<string[]>([]);
+  const [offlineQueue, setOfflineQueue] = useState<any[]>(loadQueue);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(QUEUE_KEY, JSON.stringify(offlineQueue));
+    } catch {
+      // ignore quota errors
+    }
+  }, [offlineQueue]);
+
+  const queueMutation = (endpoint: string, op: string, payload: Record<string, any>) => {
+    setOfflineQueue((q) => enqueueAction(q, { endpoint, op, payload }));
+  };
+
+  const syncOfflineQueue = async () => {
+    if (offlineQueue.length === 0) return { flushed: 0, remaining: [] };
+    if (backendMode !== 'live') {
+      setOfflineQueue([]);
+      return { flushed: offlineQueue.length, remaining: [] };
+    }
+    const res = await flushQueue(offlineQueue, async (item) =>
+      fetch(item.endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': item.idempotencyKey },
+        body: JSON.stringify({ op: item.op, ...item.payload }),
+      }),
+    );
+    setOfflineQueue(res.remaining);
+    return res;
+  };
+
+  useEffect(() => {
+    const onOnline = () => {
+      syncOfflineQueue().catch(() => {});
+    };
+    window.addEventListener('online', onOnline);
+    return () => window.removeEventListener('online', onOnline);
+  });
+
+  useEffect(() => {
+    let alive = true;
+    fetch('/api/market?health=1')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (!alive || !j) return;
+        if (j.mode === 'live') {
+          setBackendMode('live');
+          setBackendMissing([]);
+        } else {
+          setBackendMode('demo');
+          setBackendMissing(Array.isArray(j.missing) ? j.missing : []);
+        }
+      })
+      .catch(() => {
+        // offline or static preview: stay in demo mode
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   useEffect(() => {
     try {
@@ -109,7 +194,19 @@ export function PostHarvestProvider({ children }: { children: any }) {
     return newLot;
   };
 
-  const sendLotMessage = (lotId: string, sender: string, text: string) => {
+  const sendLotMessage = (
+    lotId: string,
+    sender: string,
+    text: string,
+    extra?: {
+      senderRole?: 'buyer' | 'farmer';
+      offerPriceTk?: number;
+      offerQtyKg?: number;
+      acceptedPriceTk?: number;
+      counterPriceTk?: number;
+      agreedQtyKg?: number;
+    },
+  ) => {
     if (!text.trim()) return;
     setState((prev) => ({
       ...prev,
@@ -119,11 +216,74 @@ export function PostHarvestProvider({ children }: { children: any }) {
               ...l,
               messages: [
                 ...(l.messages || []),
-                { id: `lm-${Date.now()}`, sender, text: text.trim(), at: 'Just now' },
+                {
+                  id: `lm-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+                  sender,
+                  senderRole: extra?.senderRole || 'buyer',
+                  text: text.trim(),
+                  at: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                  ...(extra?.offerPriceTk ? { offerPriceTk: extra.offerPriceTk } : {}),
+                  ...(extra?.offerQtyKg ? { offerQtyKg: extra.offerQtyKg } : {}),
+                  ...(extra?.acceptedPriceTk ? { acceptedPriceTk: extra.acceptedPriceTk } : {}),
+                  ...(extra?.counterPriceTk ? { counterPriceTk: extra.counterPriceTk } : {}),
+                  ...(extra?.agreedQtyKg ? { agreedQtyKg: extra.agreedQtyKg } : {}),
+                },
               ],
             }
           : l,
       ),
+    }));
+  };
+
+  const toggleFarmerCallAvailability = (farmerId: string) => {
+    setState((prev) => ({
+      ...prev,
+      farmerProfiles: prev.farmerProfiles.map((p) =>
+        p.id === farmerId ? { ...p, callAvailable: !p.callAvailable, updatedAt: new Date().toISOString() } : p,
+      ),
+    }));
+  };
+
+  const updateFarmerLiveNote = (farmerId: string, noteText: string) => {
+    if (!noteText.trim()) return;
+    setState((prev) => ({
+      ...prev,
+      farmerProfiles: prev.farmerProfiles.map((p) =>
+        p.id === farmerId
+          ? {
+              ...p,
+              liveNote: { en: noteText.trim(), bn: noteText.trim() },
+              updatedAt: new Date().toISOString(),
+            }
+          : p,
+      ),
+    }));
+  };
+
+  const toggleCropWatch = (cropId: string, districtId: string, maxPriceTk = 100) => {
+    setState((prev) => {
+      const exists = prev.watchAlerts.find((w) => w.cropId === cropId && w.districtId === districtId);
+      if (exists) {
+        return { ...prev, watchAlerts: prev.watchAlerts.filter((w) => w.id !== exists.id) };
+      }
+      const alert: CropWatchAlert = {
+        id: `watch-${Date.now()}`,
+        cropId,
+        districtId,
+        maxPriceTk,
+        createdAt: new Date().toISOString(),
+      };
+      return { ...prev, watchAlerts: [alert, ...prev.watchAlerts] };
+    });
+  };
+
+  const logFarmerCall = (farmerId: string, farmerName: string, phone: string) => {
+    setState((prev) => ({
+      ...prev,
+      callLogs: [
+        { id: `call-${Date.now()}`, farmerId, farmerName, phone, at: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) },
+        ...prev.callLogs.slice(0, 19),
+      ],
     }));
   };
 
@@ -133,17 +293,20 @@ export function PostHarvestProvider({ children }: { children: any }) {
     deliveryTier,
     deliveryCostTk,
     escrowMethod,
+    overrideUnitPriceTk,
   }: {
     lotId: string;
     quantityKg: number;
     deliveryTier: DeliveryTier;
     deliveryCostTk: number;
     escrowMethod: 'held-bkash' | 'held-nagad';
+    overrideUnitPriceTk?: number;
   }) => {
     const lot = state.lots.find((l) => l.id === lotId);
     if (!lot) return null;
     const qty = Math.max(1, Math.min(lot.quantityKg, quantityKg));
-    const goodsTk = Math.round(qty * lot.farmGatePriceTk);
+    const unitPrice = overrideUnitPriceTk && overrideUnitPriceTk > 0 ? overrideUnitPriceTk : lot.farmGatePriceTk;
+    const goodsTk = Math.round(qty * unitPrice);
     const totalTk = goodsTk + Math.round(deliveryCostTk);
     const farmerSharePct = totalTk > 0 ? Math.round((goodsTk / totalTk) * 100) : 82;
     const order: CustomerOrder = {
@@ -161,6 +324,7 @@ export function PostHarvestProvider({ children }: { children: any }) {
       destinationQrScanned: false,
       otpCode: String(Math.floor(1000 + Math.random() * 9000)),
       createdAt: new Date().toISOString(),
+      pipelineStep: deliveryTier === 'pooled-truck' || deliveryTier === 'bulk-exchange' ? 2 : 1,
     };
     setState((prev) => ({
       ...prev,
@@ -314,6 +478,84 @@ export function PostHarvestProvider({ children }: { children: any }) {
     }));
   };
 
+  const addCommunityReply = (
+    postId: string,
+    authorName: string,
+    authorRole: 'farmer' | 'officer',
+    text: string,
+  ) => {
+    if (!text.trim()) return;
+    setState((prev) => ({
+      ...prev,
+      posts: prev.posts.map((p) =>
+        p.id === postId
+          ? {
+              ...p,
+              replies: [
+                ...(p.replies || []),
+                {
+                  id: `rep-${Date.now()}`,
+                  authorName,
+                  authorRole,
+                  text: text.trim(),
+                  at: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                },
+              ],
+            }
+          : p,
+      ),
+    }));
+  };
+
+  const advanceOrderPipeline = (orderId: string) => {
+    setState((prev) => ({
+      ...prev,
+      orders: prev.orders.map((o) => {
+        if (o.id !== orderId) return o;
+        const cur = typeof o.pipelineStep === 'number' ? o.pipelineStep : (o.deliveryTier === 'pooled-truck' ? 2 : 1);
+        const next = Math.min(4, cur + 1);
+        return {
+          ...o,
+          pipelineStep: next,
+          ...(next === 4 ? { destinationQrScanned: true, escrowStatus: 'released' as const } : {}),
+        };
+      }),
+    }));
+  };
+
+  const submitOrderFeedback = (orderId: string, rating: number, reviewText: string) => {
+    setState((prev) => {
+      const ord = prev.orders.find((o) => o.id === orderId);
+      const lot = ord ? prev.lots.find((l) => l.id === ord.lotId) : undefined;
+      return {
+        ...prev,
+        orders: prev.orders.map((o) =>
+          o.id === orderId ? { ...o, buyerRating: rating, buyerReview: reviewText.trim() } : o,
+        ),
+        farmerProfiles: lot
+          ? prev.farmerProfiles.map((p) =>
+              p.id === lot.farmerId
+                ? {
+                    ...p,
+                    rating: Number(((p.rating * 4 + rating) / 5).toFixed(1)),
+                    reviews: [
+                      {
+                        id: `rev-${Date.now()}`,
+                        buyerName: prev.buyers.find((b) => b.id === prev.activeBuyerId)?.name.en || 'Buyer',
+                        rating,
+                        comment: reviewText.trim(),
+                        at: 'Just now',
+                      },
+                      ...(p.reviews || []),
+                    ],
+                  }
+                : p,
+            )
+          : prev.farmerProfiles,
+      };
+    });
+  };
+
   const resetPostHarvestDemo = () => {
     setState(DEFAULT_STATE);
   };
@@ -322,17 +564,29 @@ export function PostHarvestProvider({ children }: { children: any }) {
     <PostHarvestContext.Provider
       value={{
         ...state,
+        backendMode,
+        backendMissing,
+        offlineQueueCount: offlineQueue.length,
+        queueMutation,
+        syncOfflineQueue,
         activeBuyer,
         selectBuyer,
         createBuyerAccount,
         listHarvestFromFarmer,
         sendLotMessage,
+        toggleFarmerCallAvailability,
+        updateFarmerLiveNote,
+        toggleCropWatch,
+        logFarmerCall,
         placeOrder,
         confirmOrderDelivery,
+        advanceOrderPipeline,
+        submitOrderFeedback,
         claimTransfer,
         sendTransferMessage,
         advanceTransferStatus,
         addCommunityPost,
+        addCommunityReply,
         joinTruckPool,
         likePost,
         resetPostHarvestDemo,

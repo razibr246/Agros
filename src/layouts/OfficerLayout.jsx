@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { PageOutlet, ScrollProgress, useScrollOnNavigate } from '../components/Motion';
 import { BackToTop } from '../components/SectionNav';
 import OfficerTour, { startOfficerTour } from '../components/tour/OfficerTour';
-import { Bell, Compass, Menu, Search, X, LayoutDashboard, LifeBuoy, UsersRound, Map as MapIcon, BellRing, CalendarRange, Building2, Truck, UserRound, Mic, PhoneCall, FileSignature, Radar as RadarIcon, ListOrdered, Landmark } from 'lucide-react';
+import { Bell, Compass, Menu, Search, X, LayoutDashboard, LifeBuoy, UsersRound, Map as MapIcon, BellRing, CalendarRange, Building2, Truck, UserRound, Mic, PhoneCall, FileSignature, Radar as RadarIcon, ListOrdered, Landmark, BarChart3 } from 'lucide-react';
 import BrandMark from '../components/brand/BrandMark';
 import OfficerAtmosphere from '../components/brand/OfficerAtmosphere';
 import { LangToggle, PlaceholderBanner, DataStatusChips, ResetDemo, BackButton, SkipToMain } from '../components/chrome';
@@ -50,6 +50,7 @@ function Sidebar({ onNavigate }) {
   const groups = [
     { title: T('আজকের কাজ', 'Today’s work'), items: [
       { to: '/officer', end: true, icon: LayoutDashboard, label: T('আজকের চিত্র', 'Overview') },
+      { to: '/officer/analytics', icon: BarChart3, label: T('লাইভ অ্যানালিটিক্স ও অ্যাক্টিভিটি', 'Live Analytics & Activity') },
       { to: '/officer/alerts', icon: BellRing, label: T('এলাকার সতর্কতা', 'Area alerts'), badge: alerts, hot: true },
       { to: '/officer/triage', icon: ListOrdered, label: T('কোন জমি আগে', 'Which farms first') },
       { to: '/officer/requests', icon: LifeBuoy, label: T('কৃষকের অনুরোধ', 'Farmer requests'), badge: open },

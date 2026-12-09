@@ -2,14 +2,47 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import QRCode from 'qrcode';
 import {
-  ShoppingBag, ShieldCheck, Clock, Truck, MessageSquare, QrCode,
-  CheckCircle2, Lock, X, Send, Sparkles, Filter, ArrowRight,
+  ShoppingBag, ShieldCheck, Clock, MessageSquare, QrCode,
+  CheckCircle2, Lock, X, Send, Filter, Phone, PhoneCall,
+  Share2, MapPin, Star, Warehouse, Bell, BellRing, Plus,
+  Copy, Sprout, Search, Sparkles,
 } from 'lucide-react';
 import { useStore } from '../../store';
 import { usePostHarvest } from '../../context/PostHarvestContext';
 import { num } from '../../engine/dates';
-import { Card, Badge, Button, Note } from '../../components/ui';
-import type { CustomerOrder, DeliveryTier, HarvestLot } from '../../types/postHarvest';
+import {
+  tierPrice,
+  buildLiveShareText,
+  filterFarmerProfiles,
+  summarizeDistrictStock,
+  orderPipelineStep,
+  generateFarmerChatReply,
+} from '../../engine/farmerMarket';
+import { Card, Badge, Button } from '../../components/ui';
+import type {
+  CustomerOrder,
+  DeliveryTier,
+  FarmerMarketProfile,
+  HarvestLot,
+} from '../../types/postHarvest';
+
+const CROP_CATALOG = [
+  { id: 'maize', bn: 'ভুট্টা (হাইব্রিড)', en: 'Hybrid Maize', defaultPrice: 31, shelfHours: 1800, moisture: 13 },
+  { id: 'wheat', bn: 'গম (বারি গম-৩৩)', en: 'Wheat (BARI Gom-33)', defaultPrice: 42, shelfHours: 2160, moisture: 12 },
+  { id: 'tomato', bn: 'শীতের টমেটো', en: 'Winter Tomato', defaultPrice: 38, shelfHours: 48, moisture: undefined },
+  { id: 'potato', bn: 'ডায়মন্ড আলু', en: 'Diamant Potato', defaultPrice: 24, shelfHours: 720, moisture: undefined },
+  { id: 'boro', bn: 'ব্রি ধান৬৭', en: 'BRRI Dhan67', defaultPrice: 34, shelfHours: 2160, moisture: 12.5 },
+  { id: 'mustard', bn: 'বারি সরিষা-১৪', en: 'BARI Mustard-14', defaultPrice: 82, shelfHours: 1440, moisture: 9 },
+  { id: 'lentil', bn: 'বারি মসুর-৮', en: 'BARI Masur-8', defaultPrice: 92, shelfHours: 1440, moisture: 11 },
+];
+
+const PIPELINE_STEPS = [
+  { bn: 'সংগ্রহ', en: 'Harvested' },
+  { bn: 'প্যাকিং', en: 'Packed' },
+  { bn: 'পুলড ট্রাক', en: 'Pooled Truck' },
+  { bn: 'পথে', en: 'In Transit' },
+  { bn: 'ডেলিভারি ও এসক্রো মুক্ত', en: 'Delivered' },
+];
 
 function QrPassportModal({ order, lot, onClose, T }: { order: CustomerOrder; lot?: HarvestLot; onClose: () => void; T: any }) {
   const [svg, setSvg] = useState('');
@@ -71,49 +104,162 @@ export default function BuyerMarket() {
     orders,
     activeBuyer,
     buyers,
+    farmerProfiles = [],
+    watchAlerts = [],
+    callLogs = [],
+    backendMode = 'demo',
+    offlineQueueCount = 0,
+    syncOfflineQueue,
     selectBuyer,
     placeOrder,
     confirmOrderDelivery,
+    advanceOrderPipeline,
+    submitOrderFeedback,
     sendLotMessage,
+    listHarvestFromFarmer,
+    toggleFarmerCallAvailability,
+    updateFarmerLiveNote,
+    toggleCropWatch,
+    logFarmerCall,
   } = usePostHarvest();
   const lang = s.lang;
 
-  const [cropFilter, setCropFilter] = useState('all');
+  const [activeTab, setActiveTab] = useState<'lots' | 'profiles'>('lots');
+  const [districtFilter, setDistrictFilter] = useState('all');
   const [upazilaFilter, setUpazilaFilter] = useState('all');
+  const [cropFilter, setCropFilter] = useState('all');
   const [freshOnly, setFreshOnly] = useState(false);
+  const [callOnly, setCallOnly] = useState(false);
   const [maxPrice, setMaxPrice] = useState(120);
+  const [searchQuery, setSearchQuery] = useState('');
 
   const [selectedLot, setSelectedLot] = useState<HarvestLot | null>(null);
   const [orderQty, setOrderQty] = useState(50);
+  const [negotiatedPriceTk, setNegotiatedPriceTk] = useState<number | null>(null);
   const [tier, setTier] = useState<DeliveryTier>('pooled-truck');
   const [escrowMethod, setEscrowMethod] = useState<'held-bkash' | 'held-nagad'>('held-bkash');
 
   const [chatLot, setChatLot] = useState<HarvestLot | null>(null);
   const [chatText, setChatText] = useState('');
+  const [farmerTyping, setFarmerTyping] = useState(false);
+  const [offerPrice, setOfferPrice] = useState<string>('');
+  const [offerQty, setOfferQty] = useState<string>('500');
+
+  const [activeProfile, setActiveProfile] = useState<FarmerMarketProfile | null>(null);
+  const [noteDraft, setNoteDraft] = useState('');
+  const [callProfile, setCallProfile] = useState<FarmerMarketProfile | null>(null);
+  const [callState, setCallState] = useState<'idle' | 'connected'>('idle');
+  const [callSeconds, setCallSeconds] = useState(0);
+  const [callMuted, setCallMuted] = useState(false);
+
+  const [showShareModal, setShowShareModal] = useState(false);
+  const [watchBanner, setWatchBanner] = useState<string | null>(null);
+  const [reviewDrafts, setReviewDrafts] = useState<Record<string, { rating: number; comment: string }>>({});
+
+  const [shareFarmerId, setShareFarmerId] = useState(farmerProfiles[0]?.id || 'rahim');
+  const [shareCropId, setShareCropId] = useState('maize');
+  const [shareQty, setShareQty] = useState(800);
+  const [sharePrice, setSharePrice] = useState(31);
+  const [shareStorage, setShareStorage] = useState<'farm-gate' | 'union-hub' | 'cold-storage'>('union-hub');
+
   const [passportOrder, setPassportOrder] = useState<CustomerOrder | null>(null);
   const [otpInputs, setOtpInputs] = useState<Record<string, string>>({});
 
+  const profileByFarmerId = useMemo(() => {
+    const map = new Map<string, FarmerMarketProfile>();
+    for (const p of farmerProfiles) map.set(p.id, p);
+    return map;
+  }, [farmerProfiles]);
+
+  const districtSummaries = useMemo(
+    () => summarizeDistrictStock(farmerProfiles, lots),
+    [farmerProfiles, lots],
+  );
+
   const crops = useMemo(() => [...new Set(lots.map((l: HarvestLot) => l.cropId))], [lots]);
-  const upazilas = useMemo(() => [...new Set(lots.map((l: HarvestLot) => l.upazilaId))], [lots]);
+  const upazilas = useMemo(() => {
+    const list = lots.filter((l: HarvestLot) =>
+      districtFilter === 'all' ? true : (l.districtId || l.district.en.toLowerCase()) === districtFilter,
+    );
+    return [...new Set(list.map((l: HarvestLot) => l.upazilaId))];
+  }, [lots, districtFilter]);
 
   const filteredLots = useMemo(
     () =>
       lots.filter((l: HarvestLot) => {
         if (l.quantityKg <= 0) return false;
+        const dId = l.districtId || l.district.en.toLowerCase();
+        if (districtFilter !== 'all' && dId !== districtFilter) return false;
         if (cropFilter !== 'all' && l.cropId !== cropFilter) return false;
         if (upazilaFilter !== 'all' && l.upazilaId !== upazilaFilter) return false;
         if (freshOnly && l.shelfLifeHours > 72) return false;
         if (l.farmGatePriceTk > maxPrice) return false;
+        if (callOnly) {
+          const prof = profileByFarmerId.get(l.farmerId);
+          if (!prof?.callAvailable) return false;
+        }
+        if (searchQuery.trim()) {
+          const q = searchQuery.trim().toLowerCase();
+          const hay = `${l.crop.en} ${l.crop.bn} ${l.farmerName.en} ${l.farmerName.bn} ${l.upazila.en} ${l.district.en}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
         return true;
       }),
-    [lots, cropFilter, upazilaFilter, freshOnly, maxPrice],
+    [lots, districtFilter, cropFilter, upazilaFilter, freshOnly, maxPrice, callOnly, searchQuery, profileByFarmerId],
+  );
+
+  const filteredProfiles = useMemo(
+    () =>
+      filterFarmerProfiles(farmerProfiles, {
+        districtId: districtFilter,
+        upazilaId: upazilaFilter,
+        cropId: cropFilter,
+        callOnly,
+        query: searchQuery,
+      }),
+    [farmerProfiles, districtFilter, upazilaFilter, cropFilter, callOnly, searchQuery],
   );
 
   const tierCostPerKg = (t: DeliveryTier) => (t === 'local-hub' ? 2.5 : t === 'pooled-truck' ? 4.5 : 3.2);
+  const baseUnitPrice = negotiatedPriceTk ?? (selectedLot?.farmGatePriceTk || 0);
+  const activePricing = selectedLot
+    ? negotiatedPriceTk
+      ? { unitPriceTk: negotiatedPriceTk, discountPct: 0, tier: 'negotiated' }
+      : tierPrice(selectedLot.farmGatePriceTk, orderQty, selectedLot.bulkDiscountPct ?? 5)
+    : { unitPriceTk: 0, discountPct: 0, tier: 'standard' };
   const deliveryCostTk = selectedLot ? Math.round(orderQty * tierCostPerKg(tier)) : 0;
-  const goodsTk = selectedLot ? Math.round(orderQty * selectedLot.farmGatePriceTk) : 0;
+  const goodsTk = selectedLot ? Math.round(orderQty * (activePricing.unitPriceTk || baseUnitPrice)) : 0;
   const totalTk = goodsTk + deliveryCostTk;
   const farmerSharePct = totalTk > 0 ? Math.round((goodsTk / totalTk) * 100) : 82;
+
+  useEffect(() => {
+    if (callState !== 'connected') return;
+    const id = setInterval(() => setCallSeconds((s) => s + 1), 1000);
+    return () => clearInterval(id);
+  }, [callState]);
+
+  const sendWithAutoReply = (
+    lot: HarvestLot,
+    text: string,
+    opts?: { offerPriceTk?: number; offerQtyKg?: number },
+  ) => {
+    sendLotMessage(lot.id, L(activeBuyer.name), text, {
+      senderRole: 'buyer',
+      ...(opts?.offerPriceTk ? { offerPriceTk: opts.offerPriceTk } : {}),
+      ...(opts?.offerQtyKg ? { offerQtyKg: opts.offerQtyKg } : {}),
+    });
+    setFarmerTyping(true);
+    setTimeout(() => {
+      const reply = generateFarmerChatReply(lot, text, { ...opts, lang });
+      sendLotMessage(lot.id, L(lot.farmerName), reply.text, {
+        senderRole: 'farmer',
+        ...(reply.acceptedPriceTk ? { acceptedPriceTk: reply.acceptedPriceTk } : {}),
+        ...(reply.counterPriceTk ? { counterPriceTk: reply.counterPriceTk } : {}),
+        ...(reply.agreedQtyKg ? { agreedQtyKg: reply.agreedQtyKg } : {}),
+      });
+      setFarmerTyping(false);
+    }, 650);
+  };
 
   const submitCheckout = () => {
     if (!selectedLot) return;
@@ -123,6 +269,7 @@ export default function BuyerMarket() {
       deliveryTier: tier,
       deliveryCostTk,
       escrowMethod,
+      ...(negotiatedPriceTk ? { overrideUnitPriceTk: negotiatedPriceTk } : {}),
     });
     if (ord) {
       toast(
@@ -130,9 +277,86 @@ export default function BuyerMarket() {
         `Order ${ord.id} locked in ${escrowMethod === 'held-bkash' ? 'bKash' : 'Nagad'} escrow`,
       );
       setSelectedLot(null);
+      setNegotiatedPriceTk(null);
       setPassportOrder(ord);
     }
   };
+
+  const shareProfileLiveStock = async (profile: FarmerMarketProfile) => {
+    const farmerLots = lots.filter((l: HarvestLot) => l.farmerId === profile.id && l.quantityKg > 0);
+    const text = buildLiveShareText(profile, farmerLots, lang);
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: L(profile.name), text });
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(text);
+      }
+      toast('লাইভ মজুদের তথ্য কপি/শেয়ার হয়েছে', 'Live farm stock summary copied & ready to share');
+    } catch {
+      toast('লাইভ মজুদের তথ্য প্রস্তুত হয়েছে', 'Live stock summary prepared');
+    }
+  };
+
+  const handlePublishLiveStock = async (e: any) => {
+    e.preventDefault();
+    const prof = profileByFarmerId.get(shareFarmerId) || farmerProfiles[0];
+    const cropMeta = CROP_CATALOG.find((c) => c.id === shareCropId) || CROP_CATALOG[0];
+    if (!prof) return;
+    const created = await listHarvestFromFarmer({
+      farmerId: prof.id,
+      farmerName: prof.name,
+      upazila: prof.upazila,
+      upazilaId: prof.upazilaId,
+      district: prof.district,
+      districtId: prof.districtId,
+      crop: { bn: cropMeta.bn, en: cropMeta.en },
+      cropId: cropMeta.id,
+      quantityKg: Math.max(50, Number(shareQty) || 100),
+      grade: 'A',
+      harvestDate: new Date().toISOString().slice(0, 10),
+      shelfLifeHours: cropMeta.shelfHours,
+      farmGatePriceTk: Math.max(10, Number(sharePrice) || cropMeta.defaultPrice),
+      traditionalRetailPriceTk: Math.round((Number(sharePrice) || cropMeta.defaultPrice) * 1.65),
+      pesticideSafe: true,
+      verifiedByOfficer: prof.verifiedOfficer,
+      storageType: shareStorage,
+      storageTempC: shareStorage === 'cold-storage' ? 4 : undefined,
+      moisturePct: cropMeta.moisture,
+      harvestStatus: 'harvesting-now',
+      bulkDiscountPct: 5,
+    });
+    setShowShareModal(false);
+    setActiveTab('lots');
+    const matchedWatch = watchAlerts.find(
+      (w: any) => w.cropId === cropMeta.id && w.districtId === prof.districtId,
+    );
+    if (matchedWatch) {
+      setWatchBanner(
+        T(
+          `ওয়াচলিস্ট অ্যালার্ট: ${prof.district.bn} জেলায় নতুন ${cropMeta.bn} (${created.quantityKg} কেজি, ৳${created.farmGatePriceTk}/কেজি) লাইভ হয়েছে!`,
+          `Watchlist Alert: New ${cropMeta.en} (${created.quantityKg} kg at ৳${created.farmGatePriceTk}/kg) just went live in ${prof.district.en}!`,
+        ),
+      );
+    }
+    toast(`${created.id} লাইভ বাজারে প্রকাশিত হয়েছে`, `${created.id} published live to Buyer Market`);
+  };
+
+  const openFarmerChat = (farmerId: string) => {
+    const lot = lots.find((l: HarvestLot) => l.farmerId === farmerId && l.quantityKg > 0) || lots[0];
+    if (lot) {
+      setChatLot(lot);
+      setOfferPrice(String(Math.max(10, lot.farmGatePriceTk - 2)));
+    }
+  };
+
+  const quickReplies = [
+    { bn: 'আর্দ্রতা ও গ্রেড কেমন?', en: 'What is the moisture & grade?' },
+    { bn: '৫০০+ কেজিতে বাল্ক দাম কত?', en: 'Bulk price for 500+ kg?' },
+    { bn: 'আজ পিকআপ বা ট্রাক পুল করা যাবে?', en: 'Available for pickup/pooled truck today?' },
+  ];
+
+  const liveChatLot = chatLot ? lots.find((l: HarvestLot) => l.id === chatLot.id) || chatLot : null;
+  const chatFarmerProfile = liveChatLot ? profileByFarmerId.get(liveChatLot.farmerId) : undefined;
 
   return (
     <div className="page-shell py-10 sm:py-14 space-y-8">
@@ -142,8 +366,23 @@ export default function BuyerMarket() {
           <div className="flex flex-wrap items-center gap-2">
             <span className="glass-pill font-mono-label inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-primary-800">
               <ShoppingBag size={14} className="text-primary-600" />
-              {T('সরাসরি ক্রেতা বাজার · বীজ থেকে বিক্রি', 'DIRECT BUYER MARKET · SEED TO SALE')}
+              {T('সরাসরি ক্রেতা বাজার · জেলা ও উপজেলা নেটওয়ার্ক', 'DIRECT BUYER MARKET · DISTRICT & UPAZILA NETWORK')}
             </span>
+            <Badge tone={backendMode === 'live' ? 'green' : 'slate'}>
+              {backendMode === 'live' ? T('লাইভ ডাটাবেস', 'LIVE DB') : T('ডেমো মোড', 'DEMO')}
+            </Badge>
+            {offlineQueueCount > 0 && (
+              <button
+                type="button"
+                onClick={async () => {
+                  const res = await syncOfflineQueue?.();
+                  toast(`${res?.flushed || 0}টি অফলাইন কাজ সিঙ্ক হয়েছে`, `Synced ${res?.flushed || 0} queued action(s)`);
+                }}
+                className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-950 cursor-pointer"
+              >
+                {T(`সিঙ্ক বাকি (${num(offlineQueueCount, 'bn')})`, `Sync Queued (${offlineQueueCount})`)}
+              </button>
+            )}
           </div>
           <h1 className="mt-3 text-[28px] font-bold leading-tight sm:text-[38px] text-ink">
             {T('কৃষকের যাচাইকৃত ফসল ', 'Verified Farm-Gate Lots — ')}
@@ -151,28 +390,114 @@ export default function BuyerMarket() {
           </h1>
           <p className="mt-2 text-[15px] leading-6 text-muted">
             {T(
-              'কৃষি অফিসার ও ফসলের ডাক্তারের যাচাইকৃত লট, SHA-256 QR পাসপোর্ট, পুলড ট্রাক ডেলিভারি এবং bKash/Nagad ডিজিটাল এসক্রো।',
-              'Officer-verified lots with Crop Doctor grades, 3-tier pooled truck logistics, bKash/Nagad digital escrow, and SHA-256 QR passports.',
+              'জেলা ও উপজেলা ভিত্তিক ফার্ম প্রোফাইল, লাইভ ফসল মজুদ শেয়ার (ভুট্টা, গম, টমেটো, আলু), সরাসরি চ্যাট, ফোন কল ও bKash/Nagad এসক্রো।',
+              'District & upazila farm profiles, live crop stock sharing (maize, wheat, tomato, potato), direct chat, instant phone call & bKash/Nagad escrow.',
             )}
           </p>
         </div>
 
-        <Card className="p-3.5 bg-white min-w-[260px]">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-muted">{T('সক্রিয় ক্রেতা', 'Active Buyer')}</div>
-          <select
-            value={activeBuyer.id}
-            onChange={(e) => selectBuyer(e.target.value)}
-            className="mt-1 h-9 w-full rounded-xl border border-border bg-canvas px-2.5 text-[13px] font-bold text-ink outline-none"
+        <div className="flex flex-wrap items-stretch gap-3">
+          <Card className="p-3.5 bg-white min-w-[260px]">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-muted">{T('সক্রিয় ক্রেতা', 'Active Buyer')}</div>
+            <select
+              value={activeBuyer.id}
+              onChange={(e) => selectBuyer(e.target.value)}
+              className="mt-1 h-9 w-full rounded-xl border border-border bg-canvas px-2.5 text-[13px] font-bold text-ink outline-none"
+            >
+              {buyers.map((b: any) => (
+                <option key={b.id} value={b.id}>{L(b.name)}</option>
+              ))}
+            </select>
+            <div className="mt-1.5 flex items-center justify-between text-[11.5px] text-muted">
+              <span>{L(activeBuyer.city)}</span>
+              <Link to="/login" className="font-semibold text-primary-700 hover:underline">{T('ভূমিকা বদলান', 'Switch role')}</Link>
+            </div>
+          </Card>
+        </div>
+      </div>
+
+      {/* Mode Tabs + Live Stock Share CTA */}
+      {watchBanner && (
+        <div className="flex items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-[13.5px] font-bold text-amber-950">
+          <span className="flex items-center gap-2"><BellRing size={16} className="text-amber-700" /> {watchBanner}</span>
+          <button type="button" onClick={() => setWatchBanner(null)} className="grid h-7 w-7 place-items-center rounded-full hover:bg-amber-200/60 cursor-pointer"><X size={14} /></button>
+        </div>
+      )}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex rounded-2xl border border-border bg-white p-1 shadow-2xs">
+          <button
+            type="button"
+            onClick={() => setActiveTab('lots')}
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-[13.5px] font-bold transition cursor-pointer ${
+              activeTab === 'lots' ? 'bg-primary-700 text-white shadow-xs' : 'text-muted hover:text-ink'
+            }`}
           >
-            {buyers.map((b: any) => (
-              <option key={b.id} value={b.id}>{L(b.name)}</option>
-            ))}
-          </select>
-          <div className="mt-1.5 flex items-center justify-between text-[11.5px] text-muted">
-            <span>{L(activeBuyer.city)}</span>
-            <Link to="/login" className="font-semibold text-primary-700 hover:underline">{T('ভূমিকা বদলান', 'Switch role')}</Link>
-          </div>
-        </Card>
+            <ShoppingBag size={15} />
+            {T('লাইভ ফসলের লট', 'Live Crop Lots')}
+            <span className={`rounded-full px-2 py-0.5 text-[11px] ${activeTab === 'lots' ? 'bg-white/20 text-white' : 'bg-canvas text-ink'}`}>
+              {num(filteredLots.length, lang)}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('profiles')}
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-[13.5px] font-bold transition cursor-pointer ${
+              activeTab === 'profiles' ? 'bg-primary-700 text-white shadow-xs' : 'text-muted hover:text-ink'
+            }`}
+          >
+            <MapPin size={15} />
+            {T('জেলা ও উপজেলা ফার্ম প্রোফাইল', 'District & Upazila Farm Profiles')}
+            <span className={`rounded-full px-2 py-0.5 text-[11px] ${activeTab === 'profiles' ? 'bg-white/20 text-white' : 'bg-canvas text-ink'}`}>
+              {num(filteredProfiles.length, lang)}
+            </span>
+          </button>
+        </div>
+
+        <Button
+          type="button"
+          onClick={() => setShowShareModal(true)}
+          className="!py-2.5 text-[13.5px]"
+        >
+          <Plus size={16} />
+          {T('ফসল লাইভ শেয়ার করুন (ভুট্টা / গম / সবজি)', 'Share Live Stock (Maize / Wheat / Produce)')}
+        </Button>
+      </div>
+
+      {/* District Stock Summary Strip */}
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => { setDistrictFilter('all'); setUpazilaFilter('all'); }}
+          className={`rounded-full border px-3.5 py-1.5 text-[12.5px] font-bold transition cursor-pointer ${
+            districtFilter === 'all' ? 'border-primary-700 bg-primary-700 text-white' : 'border-border bg-white text-ink hover:border-primary-300'
+          }`}
+        >
+          {T('সব জেলা', 'All Districts')} ({num(farmerProfiles.length, lang)})
+        </button>
+        {districtSummaries.map((d) => {
+          const active = districtFilter === d.districtId;
+          return (
+            <button
+              key={d.districtId}
+              type="button"
+              onClick={() => {
+                setDistrictFilter(active ? 'all' : d.districtId);
+                setUpazilaFilter('all');
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[12.5px] font-semibold transition cursor-pointer ${
+                active ? 'border-primary-700 bg-primary-700 text-white' : 'border-border bg-white text-ink hover:border-primary-300'
+              }`}
+            >
+              <span>{L(d.district)}</span>
+              <span className={`text-[11px] font-mono ${active ? 'text-white/85' : 'text-muted'}`}>
+                {num(d.totalKg, lang)} kg
+              </span>
+              {d.callReadyCount > 0 && (
+                <span className={`h-2 w-2 rounded-full ${active ? 'bg-emerald-300' : 'bg-emerald-500'}`} title="Call Available" />
+              )}
+            </button>
+          );
+        })}
       </div>
 
       {/* Filters */}
@@ -182,6 +507,16 @@ export default function BuyerMarket() {
             <Filter size={15} className="text-primary-600" />
             {T('ফিল্টার', 'Filters')}
           </span>
+          <div className="relative">
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={T('ভুট্টা, গম, কৃষক বা উপজেলা খুঁজুন…', 'Search maize, wheat, farmer…')}
+              className="h-9 w-48 rounded-xl border border-border bg-canvas pl-8 pr-3 text-[13px] outline-none focus:border-primary-400"
+            />
+          </div>
           <select
             value={cropFilter}
             onChange={(e) => setCropFilter(e.target.value)}
@@ -199,84 +534,273 @@ export default function BuyerMarket() {
             {upazilas.map((u: any) => <option key={u} value={u}>{u}</option>)}
           </select>
           <label className="inline-flex items-center gap-2 text-[13px] font-semibold cursor-pointer">
-            <input type="checkbox" checked={freshOnly} onChange={(e) => setFreshOnly(e.target.checked)} className="accent-primary-700" />
-            {T('দ্রুত পচনশীল / ৭২ ঘণ্টা (Express)', 'Express <= 72h shelf life')}
+            <input type="checkbox" checked={callOnly} onChange={(e) => setCallOnly(e.target.checked)} className="accent-emerald-700" />
+            <Phone size={13} className="text-emerald-700" />
+            {T('সরাসরি কল সচল', 'Call Ready')}
           </label>
-          <label className="ml-auto flex items-center gap-2 text-[13px] font-semibold">
-            <span>{T('সর্বোচ্চ দাম', 'Max Tk/kg')}: ৳{num(maxPrice, lang)}</span>
-            <input type="range" min={25} max={150} step={5} value={maxPrice} onChange={(e) => setMaxPrice(Number(e.target.value))} className="accent-primary-700" />
-          </label>
+          {activeTab === 'lots' && (
+            <>
+              <label className="inline-flex items-center gap-2 text-[13px] font-semibold cursor-pointer">
+                <input type="checkbox" checked={freshOnly} onChange={(e) => setFreshOnly(e.target.checked)} className="accent-primary-700" />
+                {T('৭২ ঘণ্টা (Express)', 'Express <= 72h')}
+              </label>
+              <label className="ml-auto flex items-center gap-2 text-[13px] font-semibold">
+                <span>{T('সর্বোচ্চ দাম', 'Max Tk/kg')}: ৳{num(maxPrice, lang)}</span>
+                <input type="range" min={25} max={150} step={5} value={maxPrice} onChange={(e) => setMaxPrice(Number(e.target.value))} className="accent-primary-700" />
+              </label>
+            </>
+          )}
         </div>
       </Card>
 
-      {/* Lot Grid */}
-      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {filteredLots.map((lot: HarvestLot) => {
-          const express = lot.shelfLifeHours <= 72;
-          return (
-            <Card key={lot.id} className="p-5 flex flex-col justify-between bg-white hover:border-primary-300 transition">
-              <div className="space-y-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <span className="font-mono text-[11px] font-bold text-primary-700">{lot.id}</span>
-                    <h2 className="text-[18px] font-bold text-ink">{L(lot.crop)}</h2>
-                    <p className="text-[13px] text-muted">{L(lot.farmerName)} · {L(lot.upazila)}, {L(lot.district)}</p>
+      {/* TAB 1: LIVE CROP LOTS */}
+      {activeTab === 'lots' && (
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {filteredLots.map((lot: HarvestLot) => {
+            const express = lot.shelfLifeHours <= 72;
+            const prof = profileByFarmerId.get(lot.farmerId);
+            const isWatched = watchAlerts.some(
+              (w: any) => w.cropId === lot.cropId && w.districtId === (lot.districtId || lot.district.en.toLowerCase()),
+            );
+            return (
+              <Card key={lot.id} className="p-5 flex flex-col justify-between bg-white hover:border-primary-300 transition">
+                <div className="space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <span className="font-mono text-[11px] font-bold text-primary-700">{lot.id}</span>
+                      <h2 className="text-[18px] font-bold text-ink">{L(lot.crop)}</h2>
+                      <button
+                        type="button"
+                        onClick={() => prof && setActiveProfile(prof)}
+                        className="text-left text-[13px] text-primary-800 hover:underline font-medium cursor-pointer flex items-center gap-1.5"
+                      >
+                        <span>{L(lot.farmerName)} · {L(lot.upazila)}, {L(lot.district)}</span>
+                        {prof?.callAvailable && (
+                          <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" title={T('কল সচল', 'Call Available')} />
+                        )}
+                      </button>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          toggleCropWatch(lot.cropId, lot.districtId || lot.district.en.toLowerCase(), lot.farmGatePriceTk);
+                          toast(
+                            isWatched ? 'অ্যালার্ট বন্ধ হয়েছে' : `${L(lot.crop)} অ্যালার্ট চালু হয়েছে`,
+                            isWatched ? 'Watch alert removed' : `Watching ${lot.crop.en} in ${lot.district.en}`,
+                          );
+                        }}
+                        className={`grid h-7 w-7 place-items-center rounded-full border cursor-pointer ${
+                          isWatched ? 'border-amber-400 bg-amber-50 text-amber-700' : 'border-border bg-canvas text-muted hover:text-ink'
+                        }`}
+                        title={T('দাম ও মজুদ অ্যালার্ট', 'Watch Crop Alert')}
+                      >
+                        {isWatched ? <BellRing size={13} /> : <Bell size={13} />}
+                      </button>
+                      <Badge tone="green">{T(`গ্রেড ${lot.grade}`, `Grade ${lot.grade}`)}</Badge>
+                    </div>
                   </div>
-                  <Badge tone="green">{T(`গ্রেড ${lot.grade}`, `Grade ${lot.grade}`)}</Badge>
+
+                  {/* Perishability + Cold Storage + Moisture Badges */}
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <div className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${express ? 'bg-amber-100 text-amber-950' : 'bg-emerald-50 text-emerald-900'}`}>
+                      <Clock size={12} />
+                      {express
+                        ? T(`${num(lot.shelfLifeHours, 'bn')} ঘণ্টা বাকি · Express`, `${lot.shelfLifeHours}h left · Express`)
+                        : T(`${num(Math.round(lot.shelfLifeHours / 24), 'bn')}+ দিন`, `${Math.round(lot.shelfLifeHours / 24)}+ days`)}
+                    </div>
+                    {lot.storageType === 'cold-storage' && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-1 text-[11px] font-bold text-sky-900">
+                        <Warehouse size={11} />
+                        {T(`কোল্ড স্টোরেজ ${num(lot.storageTempC ?? 4, 'bn')}°সে`, `Cold ${lot.storageTempC ?? 4}°C`)}
+                      </span>
+                    )}
+                    {lot.moisturePct !== undefined && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-canvas border border-border px-2.5 py-1 text-[11px] font-semibold text-ink">
+                        {T(`আর্দ্রতা ${num(lot.moisturePct, 'bn')}%`, `${lot.moisturePct}% moisture`)}
+                      </span>
+                    )}
+                  </div>
+
+                  <dl className="grid grid-cols-2 gap-2 rounded-xl bg-canvas p-3 text-[13px]">
+                    <div>
+                      <dt className="text-muted">{T('খামার দর', 'Farm-Gate')}</dt>
+                      <dd className="font-bold text-primary-900 text-[16px]">৳{num(lot.farmGatePriceTk, lang)}/kg</dd>
+                    </div>
+                    <div>
+                      <dt className="text-muted">{T('প্রচলিত বাজার', 'Traditional Retail')}</dt>
+                      <dd className="line-through text-muted">৳{num(lot.traditionalRetailPriceTk, lang)}/kg</dd>
+                    </div>
+                    <div>
+                      <dt className="text-muted">{T('মজুদ পরিমাণ', 'Available')}</dt>
+                      <dd className="font-bold">{num(lot.quantityKg, lang)} kg ({num(Math.round(lot.quantityKg / 40), lang)} {T('মণ', 'md')})</dd>
+                    </div>
+                    <div>
+                      <dt className="text-muted">{T('নিরাপত্তা', 'Verified')}</dt>
+                      <dd className="font-semibold text-emerald-700 flex items-center gap-1">
+                        <ShieldCheck size={13} />{lot.pesticideSafe ? T('নিরাপদ', 'Safe') : 'Check'}
+                      </dd>
+                    </div>
+                  </dl>
                 </div>
 
-                {/* Perishability Countdown */}
-                <div className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11.5px] font-bold ${express ? 'bg-amber-100 text-amber-950' : 'bg-emerald-50 text-emerald-900'}`}>
-                  <Clock size={13} />
-                  {express
-                    ? T(`${num(lot.shelfLifeHours, 'bn')} ঘণ্টা বাকি · লোকাল/এক্সপ্রেস অগ্রাধিকার`, `${lot.shelfLifeHours}h left · Express/Local Priority`)
-                    : T(`${num(Math.round(lot.shelfLifeHours / 24), 'bn')}+ দিন · জাতীয় পরিবহন যোগ্য`, `${Math.round(lot.shelfLifeHours / 24)}+ days · National Eligible`)}
+                <div className="mt-4 flex flex-wrap gap-2 pt-3 border-t border-border/60">
+                  <Button
+                    onClick={() => {
+                      setSelectedLot(lot);
+                      setOrderQty(Math.min(50, lot.quantityKg));
+                    }}
+                    className="flex-1 !py-2 text-[13px]"
+                  >
+                    {T('অর্ডার ও এসক্রো', 'Order & Escrow')}
+                  </Button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setChatLot(lot);
+                      setOfferPrice(String(Math.max(10, lot.farmGatePriceTk - 2)));
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-canvas px-3 py-2 text-[12.5px] font-bold text-ink hover:bg-primary-50 cursor-pointer"
+                  >
+                    <MessageSquare size={14} />{T('চ্যাট', 'Chat')}
+                  </button>
+                  {prof && (
+                    <button
+                      type="button"
+                      onClick={() => setCallProfile(prof)}
+                      className={`inline-flex items-center gap-1 rounded-xl border px-3 py-2 text-[12.5px] font-bold cursor-pointer ${
+                        prof.callAvailable
+                          ? 'border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100'
+                          : 'border-border bg-canvas text-muted'
+                      }`}
+                      title={prof.callAvailable ? T('সরাসরি ফোন কল করুন', 'Direct Phone Call') : T('কল ব্যাক শিডিউল', 'Call Hours')}
+                    >
+                      <Phone size={14} />{prof.callAvailable ? T('কল', 'Call') : ''}
+                    </button>
+                  )}
+                </div>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+
+      {/* TAB 2: DISTRICT & UPAZILA FARMER PROFILES */}
+      {activeTab === 'profiles' && (
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {filteredProfiles.map((prof: FarmerMarketProfile) => {
+            const farmerLots = lots.filter((l: HarvestLot) => l.farmerId === prof.id && l.quantityKg > 0);
+            const totalLiveKg = farmerLots.reduce((sum: number, l: HarvestLot) => sum + l.quantityKg, 0);
+            return (
+              <Card key={prof.id} className="p-5 flex flex-col justify-between bg-white hover:border-primary-300 transition space-y-4">
+                <div className="space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="flex items-center gap-1.5 text-[11.5px] font-bold text-primary-700">
+                        <MapPin size={12} />
+                        {L(prof.district)} → {L(prof.upazila)} ({L(prof.union)})
+                      </div>
+                      <h2 className="mt-0.5 text-[19px] font-bold text-ink">{L(prof.name)}</h2>
+                      <p className="text-[12px] text-muted">
+                        {num(prof.farmSizeDec, lang)} {T('শতক', 'dec')} · {L(prof.soilType)}
+                      </p>
+                    </div>
+                    <div className="flex flex-col items-end gap-1">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-[12px] font-bold text-amber-900">
+                        <Star size={12} className="fill-amber-500 text-amber-500" /> {num(prof.rating, lang)}
+                      </span>
+                      <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                        prof.callAvailable ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-100 text-slate-600'
+                      }`}>
+                        <span className={`h-1.5 w-1.5 rounded-full ${prof.callAvailable ? 'bg-emerald-600' : 'bg-slate-400'}`} />
+                        {prof.callAvailable ? T('কল এভেলেবল', 'Call Available') : T('মাঠে ব্যস্ত', 'In Field')}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Trust & B2B Metrics */}
+                  <div className="grid grid-cols-3 gap-2 rounded-xl bg-canvas p-2.5 text-center text-[11.5px]">
+                    <div>
+                      <div className="text-muted">{T('ডেলিভারি', 'Fulfillment')}</div>
+                      <div className="font-bold text-ink">{num(prof.fulfillmentPct, lang)}%</div>
+                    </div>
+                    <div>
+                      <div className="text-muted">{T('উত্তর সময়', 'Response')}</div>
+                      <div className="font-bold text-ink">{num(prof.responseMinutes, lang)}m</div>
+                    </div>
+                    <div>
+                      <div className="text-muted">{T('লাইভ মজুদ', 'Live Stock')}</div>
+                      <div className="font-bold text-primary-800">{num(totalLiveKg, lang)} kg</div>
+                    </div>
+                  </div>
+
+                  {/* Crops Grown & Live Lots */}
+                  <div className="space-y-1.5">
+                    <div className="text-[11.5px] font-bold uppercase tracking-wider text-muted flex items-center gap-1">
+                      <Sprout size={12} className="text-primary-600" />
+                      {T('উৎপাদিত ফসল ও লাইভ মজুদ', 'Crops Grown & Live Stock')}
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {prof.cropsGrown.map((c) => {
+                        const liveLot = farmerLots.find((l: HarvestLot) => l.cropId === c.cropId);
+                        return (
+                          <span
+                            key={c.cropId}
+                            className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11.5px] font-semibold ${
+                              liveLot ? 'border-emerald-300 bg-emerald-50/70 text-emerald-950' : 'border-border bg-canvas text-ink'
+                            }`}
+                          >
+                            {L(c.crop)}
+                            {liveLot && <b className="text-primary-800">· {num(liveLot.quantityKg, lang)}kg</b>}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <p className="rounded-xl bg-primary-50/50 p-2.5 text-[12.5px] leading-5 text-primary-950">
+                    “{L(prof.liveNote)}”
+                  </p>
                 </div>
 
-                <dl className="grid grid-cols-2 gap-2 rounded-xl bg-canvas p-3 text-[13px]">
-                  <div>
-                    <dt className="text-muted">{T('খামার দর', 'Farm-Gate')}</dt>
-                    <dd className="font-bold text-primary-900 text-[16px]">৳{num(lot.farmGatePriceTk, lang)}/kg</dd>
-                  </div>
-                  <div>
-                    <dt className="text-muted">{T('প্রচলিত বাজার', 'Traditional Retail')}</dt>
-                    <dd className="line-through text-muted">৳{num(lot.traditionalRetailPriceTk, lang)}/kg</dd>
-                  </div>
-                  <div>
-                    <dt className="text-muted">{T('মজুদ পরিমাণ', 'Available')}</dt>
-                    <dd className="font-bold">{num(lot.quantityKg, lang)} kg</dd>
-                  </div>
-                  <div>
-                    <dt className="text-muted">{T('নিরাপত্তা', 'Verified')}</dt>
-                    <dd className="font-semibold text-emerald-700 flex items-center gap-1">
-                      <ShieldCheck size={13} />{lot.pesticideSafe ? T('নিরাপদ', 'Safe') : 'Check'}
-                    </dd>
-                  </div>
-                </dl>
-              </div>
-
-              <div className="mt-4 flex flex-wrap gap-2 pt-3 border-t border-border/60">
-                <Button
-                  onClick={() => {
-                    setSelectedLot(lot);
-                    setOrderQty(Math.min(50, lot.quantityKg));
-                  }}
-                  className="flex-1 !py-2 text-[13px]"
-                >
-                  {T('অর্ডার ও এসক্রো', 'Order & Escrow')}
-                </Button>
-                <button
-                  type="button"
-                  onClick={() => setChatLot(lot)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-canvas px-3 py-2 text-[12.5px] font-bold text-ink hover:bg-primary-50 cursor-pointer"
-                >
-                  <MessageSquare size={14} />{T('কথা বলুন', 'Connect')}
-                </button>
-              </div>
-            </Card>
-          );
-        })}
-      </div>
+                <div className="flex flex-wrap gap-2 pt-3 border-t border-border/60">
+                  <Button
+                    type="button"
+                    onClick={() => setActiveProfile(prof)}
+                    className="flex-1 !py-2 text-[12.5px]"
+                  >
+                    {T('প্রোফাইল ও মজুদ', 'Profile & Stock')}
+                  </Button>
+                  <button
+                    type="button"
+                    onClick={() => openFarmerChat(prof.id)}
+                    className="inline-flex items-center gap-1 rounded-xl border border-border bg-canvas px-2.5 py-2 text-[12.5px] font-bold text-ink hover:bg-primary-50 cursor-pointer"
+                  >
+                    <MessageSquare size={14} />{T('চ্যাট', 'Chat')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCallProfile(prof)}
+                    className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-2 text-[12.5px] font-bold cursor-pointer ${
+                      prof.callAvailable ? 'border-emerald-300 bg-emerald-50 text-emerald-900' : 'border-border bg-canvas text-muted'
+                    }`}
+                  >
+                    <PhoneCall size={14} />{T('কল', 'Call')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => shareProfileLiveStock(prof)}
+                    className="inline-flex items-center gap-1 rounded-xl border border-border bg-canvas px-2.5 py-2 text-[12.5px] font-bold text-ink hover:bg-primary-50 cursor-pointer"
+                    title={T('লাইভ মজুদ শেয়ার করুন', 'Share Live Stock')}
+                  >
+                    <Share2 size={14} />
+                  </button>
+                </div>
+              </Card>
+            );
+          })}
+        </div>
+      )}
 
       {/* Checkout & 3-Tier Delivery Panel */}
       {selectedLot && (
@@ -293,6 +817,11 @@ export default function BuyerMarket() {
             <div className="space-y-4">
               <label className="block text-[13.5px] font-semibold">
                 {T('পরিমাণ (কেজি)', 'Quantity (kg)')}: <b>{num(orderQty, lang)} kg</b>
+                {activePricing.discountPct > 0 && (
+                  <span className="ml-2 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-900">
+                    -{num(activePricing.discountPct, lang)}% {T('বাল্ক ছাড়', 'Bulk Tier')} (৳{num(activePricing.unitPriceTk, lang)}/kg)
+                  </span>
+                )}
                 <input type="range" min={10} max={Math.max(10, selectedLot.quantityKg)} step={10} value={orderQty} onChange={(e) => setOrderQty(Number(e.target.value))} className="mt-1.5 w-full accent-primary-700" />
               </label>
 
@@ -325,8 +854,8 @@ export default function BuyerMarket() {
               <h3 className="text-[16px] font-bold text-ink">{T('মূল্য স্বচ্ছতা ও ডিজিটাল এসক্রো', 'Price Transparency & Digital Escrow')}</h3>
               <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-[13px] font-bold text-emerald-950">
                 {T(
-                  `কৃষক পাচ্ছেন ${num(farmerSharePct, 'bn')}% (৳${num(selectedLot.farmGatePriceTk, 'bn')}/কেজি) — প্রচলিত ফড়িয়া ব্যবস্থায় পান মাত্র ৪৬%`,
-                  `Farmer receives ${farmerSharePct}% (Tk ${selectedLot.farmGatePriceTk}/kg) vs. traditional middlemen 46%`,
+                  `কৃষক পাচ্ছেন ${num(farmerSharePct, 'bn')}% (৳${num(activePricing.unitPriceTk, 'bn')}/কেজি) — প্রচলিত ফড়িয়া ব্যবস্থায় পান মাত্র ৪৬%`,
+                  `Farmer receives ${farmerSharePct}% (Tk ${activePricing.unitPriceTk}/kg) vs. traditional middlemen 46%`,
                 )}
               </div>
               <dl className="space-y-1.5 text-[13.5px]">
@@ -349,13 +878,14 @@ export default function BuyerMarket() {
         </Card>
       )}
 
-      {/* Active Orders & Escrow Release */}
+      {/* Active Orders & 5-Step Fulfillment Pipeline */}
       <div className="space-y-4">
         <h2 className="text-[20px] font-bold text-ink">{T('আমার অর্ডার ও ডিজিটাল এসক্রো', 'My Orders & Escrow Verification')}</h2>
         <div className="grid gap-4 md:grid-cols-2">
           {orders.map((ord: CustomerOrder) => {
             const lot = lots.find((l: HarvestLot) => l.id === ord.lotId);
             const released = ord.escrowStatus === 'released';
+            const stepIdx = orderPipelineStep(ord);
             return (
               <Card key={ord.id} className="p-5 bg-white space-y-3">
                 <div className="flex items-center justify-between gap-2">
@@ -367,6 +897,19 @@ export default function BuyerMarket() {
                     {released ? T('এসক্রো মুক্ত (কৃষক পেয়েছেন)', 'Escrow Released') : T(`এসক্রো লকড (${ord.escrowStatus === 'held-bkash' ? 'bKash' : 'Nagad'})`, `Locked (${ord.escrowStatus})`)}
                   </Badge>
                 </div>
+
+                {/* 5-step Logistics Milestone Pipeline */}
+                <div className="grid grid-cols-5 gap-1 pt-1">
+                  {PIPELINE_STEPS.map((st, idx) => (
+                    <div key={st.en} className="text-center">
+                      <div className={`h-1.5 rounded-full ${idx <= stepIdx ? 'bg-emerald-600' : 'bg-border'}`} />
+                      <div className={`mt-1 text-[10px] font-semibold ${idx <= stepIdx ? 'text-emerald-900' : 'text-muted'}`}>
+                        {lang === 'bn' ? st.bn : st.en}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
                 <div className="text-[13px] text-muted">
                   {T(`মোট: ৳${num(ord.totalTk, 'bn')} · কৃষকের অংশ ${num(ord.farmerSharePct, 'bn')}% · ডেলিভারি OTP: ${ord.otpCode}`, `Total: ৳${ord.totalTk} · Farmer share ${ord.farmerSharePct}% · Delivery OTP: ${ord.otpCode}`)}
                 </div>
@@ -379,7 +922,17 @@ export default function BuyerMarket() {
                     <QrCode size={14} />{T('QR পাসপোর্ট দেখুন', 'View QR Passport')}
                   </button>
                   {!released && (
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          advanceOrderPipeline(ord.id);
+                          toast('ডেলিভারি ধাপ হালনাগাদ হয়েছে', 'Logistics milestone advanced');
+                        }}
+                        className="inline-flex items-center gap-1 rounded-xl border border-primary-300 bg-white px-2.5 py-1.5 text-[12px] font-bold text-primary-900 hover:bg-primary-50 cursor-pointer"
+                      >
+                        {T('পরবর্তী ধাপ', 'Next Step')} →
+                      </button>
                       <input
                         type="text"
                         value={otpInputs[ord.id] ?? ord.otpCode}
@@ -400,38 +953,305 @@ export default function BuyerMarket() {
                     </div>
                   )}
                 </div>
+
+                {/* Buyer Post-Delivery Rating & Feedback */}
+                {released && (
+                  <div className="rounded-xl border border-border bg-canvas p-3 space-y-2 text-[12.5px]">
+                    {ord.buyerRating ? (
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-bold text-emerald-900">
+                          ★ {num(ord.buyerRating, lang)}/5 · {ord.buyerReview || T('ধন্যবাদ!', 'Thank you!')}
+                        </span>
+                        <Badge tone="green">{T('রিভিউ জমা হয়েছে', 'Reviewed')}</Badge>
+                      </div>
+                    ) : (
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          const draft = reviewDrafts[ord.id] || { rating: 5, comment: '' };
+                          submitOrderFeedback(ord.id, draft.rating, draft.comment || T('চমৎকার মান ও সময়মতো ডেলিভারি', 'Great quality & on-time delivery'));
+                          toast('আপনার রেটিং ও রিভিউ কৃষকের প্রোফাইলে যুক্ত হয়েছে', 'Rating & review added to farmer profile');
+                        }}
+                        className="flex flex-wrap items-center gap-2"
+                      >
+                        <span className="font-bold text-ink">{T('রেটিং দিন:', 'Rate farmer:')}</span>
+                        <div className="flex gap-1">
+                          {[1, 2, 3, 4, 5].map((r) => {
+                            const cur = reviewDrafts[ord.id]?.rating ?? 5;
+                            return (
+                              <button
+                                key={r}
+                                type="button"
+                                onClick={() => setReviewDrafts((p) => ({ ...p, [ord.id]: { rating: r, comment: p[ord.id]?.comment || '' } }))}
+                                className={`cursor-pointer text-[14px] ${r <= cur ? 'text-amber-500' : 'text-slate-300'}`}
+                              >
+                                ★
+                              </button>
+                            );
+                          })}
+                        </div>
+                        <input
+                          type="text"
+                          value={reviewDrafts[ord.id]?.comment || ''}
+                          onChange={(e) => setReviewDrafts((p) => ({ ...p, [ord.id]: { rating: p[ord.id]?.rating ?? 5, comment: e.target.value } }))}
+                          placeholder={T('মতামত লিখুন…', 'Short review…')}
+                          className="h-8 flex-1 min-w-[140px] rounded-lg border border-border bg-white px-2.5 text-[12px]"
+                        />
+                        <button type="submit" className="rounded-lg bg-primary-700 px-3 py-1.5 text-[11.5px] font-bold text-white cursor-pointer">
+                          {T('জমা দিন', 'Submit')}
+                        </button>
+                      </form>
+                    )}
+                  </div>
+                )}
               </Card>
             );
           })}
         </div>
       </div>
 
-      {/* Direct Connect Drawer Modal */}
-      {chatLot && (
+      {/* FARMER PROFILE & LIVE STOCK MODAL */}
+      {activeProfile && (
         <div className="fixed inset-0 z-[1850] flex items-center justify-center p-4" role="dialog" aria-modal="true">
+          <div className="absolute inset-0 bg-primary-950/60 backdrop-blur-xs" onClick={() => setActiveProfile(null)} />
+          <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl border border-border bg-white p-6 shadow-2xl space-y-4">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <div className="text-[11.5px] font-bold text-primary-700 flex items-center gap-1">
+                  <MapPin size={13} /> {L(activeProfile.district)} → {L(activeProfile.upazila)} ({L(activeProfile.union)})
+                </div>
+                <h3 className="text-[22px] font-bold text-ink">{L(activeProfile.name)}</h3>
+                <p className="text-[13px] text-muted">{L(activeProfile.bio)}</p>
+              </div>
+              <button type="button" onClick={() => setActiveProfile(null)} className="grid h-8 w-8 place-items-center rounded-full bg-black/5 cursor-pointer"><X size={16} /></button>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {activeProfile.verifiedOfficer && <Badge tone="green"><ShieldCheck size={12} /> {T('অফিসার যাচাইকৃত', 'Officer Verified')}</Badge>}
+              {activeProfile.soilTested && <Badge tone="amber">{T('মাটি পরীক্ষিত', 'Soil Tested')}</Badge>}
+              <button
+                type="button"
+                onClick={() => {
+                  toggleFarmerCallAvailability(activeProfile.id);
+                  setActiveProfile((prev) => prev ? { ...prev, callAvailable: !prev.callAvailable } : null);
+                }}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11.5px] font-bold cursor-pointer ${
+                  activeProfile.callAvailable ? 'bg-emerald-100 text-emerald-900' : 'bg-slate-100 text-slate-700'
+                }`}
+              >
+                <Phone size={12} />
+                {activeProfile.callAvailable ? T('কল এভেলেবল (টগল)', 'Call Available (Toggle)') : T('কল বন্ধ (চালু করুন)', 'Call Off (Enable)')}
+              </button>
+            </div>
+
+            <div className="space-y-2">
+              <div className="text-[13px] font-bold text-ink">{T('বর্তমান লাইভ ফসল ও মজুদ', 'Current Live Crops & Stock')}</div>
+              {lots.filter((l: HarvestLot) => l.farmerId === activeProfile.id && l.quantityKg > 0).map((l: HarvestLot) => (
+                <div key={l.id} className="flex items-center justify-between rounded-xl border border-border bg-canvas p-3 text-[13px]">
+                  <div>
+                    <div className="font-bold text-ink">{L(l.crop)}</div>
+                    <div className="text-[11.5px] text-muted">{l.id} · {T(`গ্রেড ${l.grade}`, `Grade ${l.grade}`)}</div>
+                  </div>
+                  <div className="text-right">
+                    <div className="font-bold text-primary-900">{num(l.quantityKg, lang)} kg ({num(Math.round(l.quantityKg / 40), lang)} {T('মণ', 'md')})</div>
+                    <div className="text-[12px] font-semibold text-emerald-700">৳{num(l.farmGatePriceTk, lang)}/kg</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="space-y-2">
+              <div className="text-[13px] font-bold text-ink">{T('লাইভ নোট হালনাগাদ করুন', 'Update Live Farm Note')}</div>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!noteDraft.trim()) return;
+                  updateFarmerLiveNote(activeProfile.id, noteDraft);
+                  setActiveProfile((prev) => prev ? { ...prev, liveNote: { en: noteDraft.trim(), bn: noteDraft.trim() } } : null);
+                  setNoteDraft('');
+                  toast('লাইভ নোট আপডেট হয়েছে', 'Live farm note updated');
+                }}
+                className="flex gap-2"
+              >
+                <input
+                  value={noteDraft}
+                  onChange={(e) => setNoteDraft(e.target.value)}
+                  placeholder={L(activeProfile.liveNote)}
+                  className="h-9 flex-1 rounded-xl border border-border bg-canvas px-3 text-[12.5px]"
+                />
+                <button type="submit" className="rounded-xl bg-primary-700 px-3 text-[12px] font-bold text-white cursor-pointer">
+                  {T('সেভ', 'Save')}
+                </button>
+              </form>
+            </div>
+
+            {activeProfile.reviews && activeProfile.reviews.length > 0 && (
+              <div className="space-y-1.5">
+                <div className="text-[13px] font-bold text-ink">{T('ক্রেতাদের রিভিউ', 'Buyer Reviews')}</div>
+                {activeProfile.reviews.slice(0, 3).map((rv) => (
+                  <div key={rv.id} className="rounded-xl bg-canvas p-2.5 text-[12px]">
+                    <div className="font-bold text-ink">★ {num(rv.rating, lang)} · {rv.buyerName}</div>
+                    <div className="text-muted">{rv.comment}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="flex flex-wrap gap-2 pt-2 border-t border-border">
+              <Button type="button" onClick={() => shareProfileLiveStock(activeProfile)} className="flex-1 !py-2.5 text-[13px]">
+                <Share2 size={15} /> {T('লাইভ মজুদ শেয়ার করুন', 'Share Live Stock')}
+              </Button>
+              <button
+                type="button"
+                onClick={() => {
+                  const p = activeProfile;
+                  setActiveProfile(null);
+                  openFarmerChat(p.id);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-canvas px-4 py-2 text-[13px] font-bold text-ink cursor-pointer"
+              >
+                <MessageSquare size={15} /> {T('চ্যাট', 'Chat')}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const p = activeProfile;
+                  setActiveProfile(null);
+                  setCallProfile(p);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2 text-[13px] font-bold text-emerald-900 cursor-pointer"
+              >
+                <PhoneCall size={15} /> {T('ফোন কল', 'Call')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* DIRECT CHAT & COUNTER-OFFER MODAL */}
+      {liveChatLot && (
+        <div className="fixed inset-0 z-[1860] flex items-center justify-center p-4" role="dialog" aria-modal="true">
           <div className="absolute inset-0 bg-primary-950/50" onClick={() => setChatLot(null)} />
           <div className="relative w-full max-w-md rounded-3xl border border-border bg-white p-5 shadow-2xl space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="font-bold text-ink">{T('সরাসরি কৃষকের সাথে কথা বলুন', 'Direct Connect with Farmer')} · {L(chatLot.farmerName)}</h3>
-              <button type="button" onClick={() => setChatLot(null)} className="grid h-8 w-8 place-items-center rounded-full bg-black/5 cursor-pointer"><X size={15} /></button>
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h3 className="font-bold text-ink">{T('সরাসরি চ্যাট ও দরদাম', 'Direct Chat & Negotiation')} · {L(liveChatLot.farmerName)}</h3>
+                <div className="text-[11.5px] text-muted">{L(liveChatLot.crop)} · ৳{num(liveChatLot.farmGatePriceTk, lang)}/kg</div>
+              </div>
+              <div className="flex items-center gap-1.5">
+                {chatFarmerProfile && (
+                  <button
+                    type="button"
+                    onClick={() => setCallProfile(chatFarmerProfile)}
+                    className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-[11.5px] font-bold text-emerald-900 cursor-pointer"
+                  >
+                    <Phone size={12} /> {T('কল', 'Call')}
+                  </button>
+                )}
+                <button type="button" onClick={() => setChatLot(null)} className="grid h-8 w-8 place-items-center rounded-full bg-black/5 cursor-pointer"><X size={15} /></button>
+              </div>
             </div>
-            <div className="max-h-48 overflow-y-auto space-y-2 rounded-xl bg-canvas p-3 text-[13px]">
-              {(chatLot.messages || []).length === 0 ? (
-                <p className="text-muted">{T('কোনো বার্তা নেই। সংগ্রহের সময় বা প্যাকেজিং নিয়ে জিজ্ঞাসা করুন।', 'No messages yet. Ask about harvest pickup or crate packing.')}</p>
+
+            <div className="max-h-52 overflow-y-auto space-y-2 rounded-xl bg-canvas p-3 text-[13px]">
+              {(liveChatLot.messages || []).length === 0 ? (
+                <p className="text-muted">{T('কোনো বার্তা নেই। ফসলের মান, আর্দ্রতা বা পিকআপ নিয়ে কথা বলুন।', 'No messages yet. Ask about moisture, packing, or truck pickup.')}</p>
               ) : (
-                chatLot.messages?.map((m) => (
-                  <div key={m.id} className="rounded-lg bg-white p-2 border border-border/60">
+                liveChatLot.messages?.map((m) => (
+                  <div key={m.id} className={`rounded-xl p-2.5 border ${m.senderRole === 'farmer' ? 'bg-emerald-50/70 border-emerald-200' : 'bg-white border-border/60'}`}>
                     <div className="text-[11px] font-bold text-primary-800">{m.sender} · {m.at}</div>
-                    <div>{m.text}</div>
+                    {m.offerPriceTk && (
+                      <div className="mt-1 inline-block rounded-md bg-amber-100 px-2 py-0.5 text-[11.5px] font-bold text-amber-950">
+                        {T('দর প্রস্তাব:', 'Offer:')} ৳{num(m.offerPriceTk, lang)}/kg × {num(m.offerQtyKg ?? 500, lang)} kg
+                      </div>
+                    )}
+                    <div className="mt-0.5">{m.text}</div>
+                    {(m.acceptedPriceTk || m.counterPriceTk) && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const price = m.acceptedPriceTk || m.counterPriceTk || liveChatLot.farmGatePriceTk;
+                          const qty = Math.min(liveChatLot.quantityKg, m.agreedQtyKg || 500);
+                          setNegotiatedPriceTk(price);
+                          setOrderQty(qty);
+                          setSelectedLot(liveChatLot);
+                          setChatLot(null);
+                          toast(`৳${price}/কেজি দরে অর্ডার ফর্ম খোলা হয়েছে`, `Checkout opened at negotiated ৳${price}/kg`);
+                        }}
+                        className="mt-2 inline-flex items-center gap-1 rounded-lg bg-emerald-700 px-2.5 py-1 text-[11.5px] font-bold text-white hover:bg-emerald-800 cursor-pointer"
+                      >
+                        <CheckCircle2 size={12} />
+                        {T(
+                          `অর্ডার লক করুন (৳${num(m.acceptedPriceTk || m.counterPriceTk || 0, 'bn')}/কেজি × ${num(m.agreedQtyKg || 500, 'bn')} কেজি)`,
+                          `Accept & Order (৳${m.acceptedPriceTk || m.counterPriceTk}/kg × ${m.agreedQtyKg || 500} kg)`,
+                        )}
+                      </button>
+                    )}
                   </div>
                 ))
               )}
+              {farmerTyping && (
+                <div className="text-[12px] italic text-primary-700 px-1">
+                  {T(`${L(liveChatLot.farmerName)} টাইপ করছেন…`, `${L(liveChatLot.farmerName)} is typing…`)}
+                </div>
+              )}
             </div>
+
+            {/* Quick Reply Chips */}
+            <div className="flex flex-wrap gap-1.5">
+              {quickReplies.map((qr) => (
+                <button
+                  key={qr.en}
+                  type="button"
+                  onClick={() => {
+                    sendWithAutoReply(liveChatLot, lang === 'bn' ? qr.bn : qr.en);
+                  }}
+                  className="rounded-full border border-border bg-canvas px-2.5 py-1 text-[11px] font-semibold text-ink hover:border-primary-400 cursor-pointer"
+                >
+                  {lang === 'bn' ? qr.bn : qr.en}
+                </button>
+              ))}
+            </div>
+
+            {/* Counter-Offer Bar */}
+            <div className="flex items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50/60 p-2 text-[12px]">
+              <span className="font-bold text-amber-950 shrink-0">{T('দর প্রস্তাব:', 'Offer:')}</span>
+              <input
+                type="number"
+                value={offerPrice}
+                onChange={(e) => setOfferPrice(e.target.value)}
+                className="h-7 w-16 rounded-lg border border-border bg-white px-2 font-mono font-bold"
+                placeholder="৳/kg"
+              />
+              <span className="text-muted">×</span>
+              <input
+                type="number"
+                value={offerQty}
+                onChange={(e) => setOfferQty(e.target.value)}
+                className="h-7 w-20 rounded-lg border border-border bg-white px-2 font-mono font-bold"
+                placeholder="kg"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  const p = Number(offerPrice) || liveChatLot.farmGatePriceTk;
+                  const q = Number(offerQty) || 500;
+                  sendWithAutoReply(
+                    liveChatLot,
+                    T(`আমি ${q} কেজির জন্য ৳${p}/কেজি প্রস্তাব করছি।`, `Proposing ৳${p}/kg for ${q} kg.`),
+                    { offerPriceTk: p, offerQtyKg: q },
+                  );
+                }}
+                className="ml-auto rounded-lg bg-amber-600 px-2.5 py-1 font-bold text-white cursor-pointer"
+              >
+                {T('প্রস্তাব দিন', 'Send Offer')}
+              </button>
+            </div>
+
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                sendLotMessage(chatLot.id, activeBuyer.name.en, chatText);
-                setChatLot((prev) => prev ? { ...prev, messages: [...(prev.messages || []), { id: String(Date.now()), sender: activeBuyer.name.en, text: chatText, at: 'Just now' }] } : null);
+                if (!chatText.trim()) return;
+                sendWithAutoReply(liveChatLot, chatText);
                 setChatText('');
               }}
               className="flex gap-2"
@@ -440,6 +1260,188 @@ export default function BuyerMarket() {
               <Button type="submit" className="!px-3"><Send size={14} /></Button>
             </form>
           </div>
+        </div>
+      )}
+
+      {/* DIRECT PHONE CALL SHEET */}
+      {callProfile && (
+        <div className="fixed inset-0 z-[1880] flex items-center justify-center p-4" role="dialog" aria-modal="true">
+          <div className="absolute inset-0 bg-primary-950/60 backdrop-blur-xs" onClick={() => { setCallState('idle'); setCallSeconds(0); setCallProfile(null); }} />
+          <div className="relative w-full max-w-sm rounded-3xl border border-border bg-white p-6 shadow-2xl space-y-4 text-center">
+            <button type="button" onClick={() => { setCallState('idle'); setCallSeconds(0); setCallProfile(null); }} className="absolute right-4 top-4 grid h-8 w-8 place-items-center rounded-full bg-black/5 cursor-pointer"><X size={15} /></button>
+            <div className={`mx-auto grid h-14 w-14 place-items-center rounded-full ${callState === 'connected' ? 'bg-emerald-600 text-white animate-pulse' : callProfile.callAvailable ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}`}>
+              <PhoneCall size={26} />
+            </div>
+            <div>
+              <div className="text-[12px] font-bold text-primary-700">{L(callProfile.district)} · {L(callProfile.upazila)}</div>
+              <h3 className="text-[20px] font-bold text-ink">{L(callProfile.name)}</h3>
+              <div className="mt-1 font-mono text-[18px] font-bold text-primary-900">{callProfile.phone}</div>
+              {callState === 'connected' ? (
+                <div className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-0.5 font-mono text-[12.5px] font-bold text-emerald-900">
+                  ● {T('সংযুক্ত', 'Connected')} · {String(Math.floor(callSeconds / 60)).padStart(2, '0')}:{String(callSeconds % 60).padStart(2, '0')}
+                </div>
+              ) : (
+                <div className="mt-1 text-[12px] text-muted">
+                  {callProfile.callAvailable
+                    ? T(`এখন কলের জন্য প্রস্তুত · ${callProfile.callHours.bn}`, `Available Now · ${callProfile.callHours.en}`)
+                    : T(`এই মুহূর্তে মাঠে ব্যস্ত · কল সময়: ${callProfile.callHours.bn}`, `Busy in field · Call hours: ${callProfile.callHours.en}`)}
+                </div>
+              )}
+            </div>
+
+            {callState === 'connected' ? (
+              <div className="space-y-3">
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setCallMuted((m) => !m)}
+                    className={`rounded-xl border py-2 text-[12.5px] font-bold cursor-pointer ${callMuted ? 'border-amber-400 bg-amber-50 text-amber-900' : 'border-border bg-canvas text-ink'}`}
+                  >
+                    {callMuted ? T('মিউট চালু', 'Muted') : T('মিউট করুন', 'Mute')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCallState('idle');
+                      setCallSeconds(0);
+                      toast('কল সম্পন্ন হয়েছে ও লগে সংরক্ষিত হয়েছে', 'Call ended & saved to call log');
+                    }}
+                    className="rounded-xl bg-rose-600 py-2 text-[12.5px] font-bold text-white cursor-pointer"
+                  >
+                    {T('কল শেষ করুন', 'End Call')}
+                  </button>
+                </div>
+                <div className="space-y-1.5 text-left">
+                  <div className="text-[11px] font-bold uppercase text-muted">{T('কলের ফলাফল চ্যাটে পাঠান', 'Log Call Outcome to Chat')}</div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[
+                      { bn: 'পিকআপ সময় নিশ্চিত হয়েছে', en: 'Pickup time confirmed' },
+                      { bn: 'ফোনে দাম চূড়ান্ত হয়েছে', en: 'Price agreed on call' },
+                      { bn: 'নমুনা ও আর্দ্রতা যাচাই হয়েছে', en: 'Sample & moisture verified' },
+                    ].map((out) => (
+                      <button
+                        key={out.en}
+                        type="button"
+                        onClick={() => {
+                          const targetLot = lots.find((l: HarvestLot) => l.farmerId === callProfile.id);
+                          if (targetLot) {
+                            sendLotMessage(targetLot.id, L(activeBuyer.name), `📞 ${lang === 'bn' ? out.bn : out.en}`, { senderRole: 'buyer' });
+                          }
+                          toast(lang === 'bn' ? out.bn : out.en, out.en);
+                        }}
+                        className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-900 cursor-pointer"
+                      >
+                        + {lang === 'bn' ? out.bn : out.en}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-2">
+                <a
+                  href={`tel:${callProfile.phone.replace(/[^\d+]/g, '')}`}
+                  onClick={() => {
+                    logFarmerCall(callProfile.id, callProfile.name.en, callProfile.phone);
+                    setCallSeconds(0);
+                    setCallState('connected');
+                    toast('কল সংযুক্ত হচ্ছে…', 'Connecting direct call…');
+                  }}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2.5 text-[13px] font-bold text-white hover:bg-emerald-800"
+                >
+                  <Phone size={15} /> {T('সরাসরি কল করুন', 'Call Now')}
+                </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(callProfile.phone);
+                    toast('নম্বর কপি হয়েছে', 'Phone number copied');
+                  }}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-border bg-canvas px-4 py-2.5 text-[13px] font-bold text-ink cursor-pointer"
+                >
+                  <Copy size={15} /> {T('নম্বর কপি', 'Copy')}
+                </button>
+              </div>
+            )}
+
+            {callLogs.length > 0 && (
+              <div className="rounded-xl bg-canvas p-2.5 text-left text-[11.5px] text-muted">
+                <div className="font-bold text-ink mb-1">{T('সাম্প্রতিক কল লগ', 'Recent Call Log')}</div>
+                {callLogs.slice(0, 2).map((c: any) => (
+                  <div key={c.id} className="flex justify-between"><span>{c.farmerName}</span><span className="font-mono">{c.at}</span></div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* LIVE STOCK PUBLISHER MODAL */}
+      {showShareModal && (
+        <div className="fixed inset-0 z-[1870] flex items-center justify-center p-4" role="dialog" aria-modal="true">
+          <div className="absolute inset-0 bg-primary-950/60 backdrop-blur-xs" onClick={() => setShowShareModal(false)} />
+          <form onSubmit={handlePublishLiveStock} className="relative w-full max-w-md rounded-3xl border border-border bg-white p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 font-bold text-ink text-[17px]">
+                <Sparkles size={18} className="text-primary-600" />
+                {T('লাইভ ফসল মজুদ শেয়ার করুন', 'Share Live Crop Stock')}
+              </div>
+              <button type="button" onClick={() => setShowShareModal(false)} className="grid h-8 w-8 place-items-center rounded-full bg-black/5 cursor-pointer"><X size={15} /></button>
+            </div>
+
+            <div className="space-y-3 text-[13px]">
+              <label className="block font-semibold">
+                {T('কৃষক ও উপজেলা নির্বাচন করুন', 'Select Farmer & Upazila')}
+                <select value={shareFarmerId} onChange={(e) => setShareFarmerId(e.target.value)} className="mt-1 h-10 w-full rounded-xl border border-border bg-canvas px-3 font-semibold">
+                  {farmerProfiles.map((p: FarmerMarketProfile) => (
+                    <option key={p.id} value={p.id}>{L(p.name)} — {L(p.upazila)}, {L(p.district)}</option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="block font-semibold">
+                {T('ফসলের নাম (ভুট্টা, গম, ইত্যাদি)', 'Crop (Maize, Wheat, etc.)')}
+                <select
+                  value={shareCropId}
+                  onChange={(e) => {
+                    const id = e.target.value;
+                    setShareCropId(id);
+                    const c = CROP_CATALOG.find((x) => x.id === id);
+                    if (c) setSharePrice(c.defaultPrice);
+                  }}
+                  className="mt-1 h-10 w-full rounded-xl border border-border bg-canvas px-3 font-semibold"
+                >
+                  {CROP_CATALOG.map((c) => (
+                    <option key={c.id} value={c.id}>{lang === 'bn' ? c.bn : c.en}</option>
+                  ))}
+                </select>
+              </label>
+
+              <div className="grid grid-cols-2 gap-3">
+                <label className="block font-semibold">
+                  {T('পরিমাণ (কেজি)', 'Quantity (kg)')}
+                  <input type="number" min={50} step={50} value={shareQty} onChange={(e) => setShareQty(Number(e.target.value))} className="mt-1 h-10 w-full rounded-xl border border-border bg-canvas px-3 font-bold" />
+                </label>
+                <label className="block font-semibold">
+                  {T('খামার দর (৳/কেজি)', 'Price (Tk/kg)')}
+                  <input type="number" min={10} value={sharePrice} onChange={(e) => setSharePrice(Number(e.target.value))} className="mt-1 h-10 w-full rounded-xl border border-border bg-canvas px-3 font-bold" />
+                </label>
+              </div>
+
+              <label className="block font-semibold">
+                {T('সংরক্ষণ অবস্থা', 'Storage Status')}
+                <select value={shareStorage} onChange={(e) => setShareStorage(e.target.value as any)} className="mt-1 h-10 w-full rounded-xl border border-border bg-canvas px-3 font-semibold">
+                  <option value="farm-gate">{T('খামার প্রাঙ্গণ (Farm-Gate)', 'Farm-Gate')}</option>
+                  <option value="union-hub">{T('ইউনিয়ন হাব (Union Hub)', 'Union Hub')}</option>
+                  <option value="cold-storage">{T('কোল্ড স্টোরেজ (৪°সে)', 'Cold Storage (4°C)')}</option>
+                </select>
+              </label>
+            </div>
+
+            <Button type="submit" className="w-full">
+              <Share2 size={15} /> {T('লাইভ বাজারে প্রকাশ করুন', 'Publish Live to Market')}
+            </Button>
+          </form>
         </div>
       )}
 

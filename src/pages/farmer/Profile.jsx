@@ -2,8 +2,10 @@
 // have sent so far. The personal part is editable and saved with the rest of the demo state (this browser only);
 // address and field details come from "My field", so they are changed there, not here.
 import { useState } from 'react';
-import { UserRound, MapPin, Sprout, Building2, LifeBuoy, Save, CheckCircle2, Pencil, Phone, ShieldCheck, FileEdit, Trash2, Lock, AlertTriangle } from 'lucide-react';
+import { UserRound, MapPin, Sprout, Building2, LifeBuoy, Save, CheckCircle2, Pencil, Phone, ShieldCheck, FileEdit, Trash2, Lock, AlertTriangle, Share2, ShoppingBag } from 'lucide-react';
 import { useStore, demo } from '../../store';
+import { usePostHarvest } from '../../context/PostHarvestContext';
+import { buildLiveShareText } from '../../engine/farmerMarket';
 import { PageHeader, Card, Button, Badge, Note, Tags } from '../../components/ui';
 import { IRRIGATION, cropName } from '../../engine/crops';
 import { num, bnDigits } from '../../engine/dates';
@@ -102,6 +104,9 @@ function Profile() {
   const mine = s.requests.filter((r) => r.farmerId === farmer.id);
   const openReq = mine.filter((r) => r.status === 'open' || r.status === 'need_info').length;
   const bigha = farmer.area_dec / 33;
+  const { lots = [], farmerProfiles = [], toggleFarmerCallAvailability } = usePostHarvest() || {};
+  const marketProfile = farmerProfiles.find((p) => p.upazilaId === upazila.id) || farmerProfiles[0];
+  const marketLots = lots.filter((l) => l.upazilaId === upazila.id && l.quantityKg > 0);
 
   return (
     <div>
@@ -151,6 +156,48 @@ function Profile() {
         </Card>
 
         <div className="space-y-6">
+          {marketProfile && (
+            <Card className="p-5 sm:p-6 border-primary-200 bg-primary-50/40 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="flex items-center gap-2 text-[18px] font-bold text-ink">
+                  <ShoppingBag size={18} className="text-primary-700" />
+                  {T('লাইভ ফসল শেয়ার ও কল প্রাপ্যতা', 'Live Stock Share & Call Status')}
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => toggleFarmerCallAvailability?.(marketProfile.id)}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-bold cursor-pointer ${
+                    marketProfile.callAvailable ? 'bg-emerald-700 text-white' : 'bg-white border border-border text-ink'
+                  }`}
+                >
+                  <Phone size={12} />
+                  {marketProfile.callAvailable ? T('কল চালু আছে', 'Call Ready: ON') : T('কল বন্ধ আছে', 'Call Ready: OFF')}
+                </button>
+              </div>
+              <p className="text-[13px] text-muted">
+                {T(
+                  `${upazila.district.bn} জেলা · ${upazila.name.bn} উপজেলায় আপনার ${num(marketLots.length, 'bn')}টি লাইভ লট আছে।`,
+                  `You have ${marketLots.length} live lot(s) in ${upazila.name.en}, ${upazila.district.en}.`,
+                )}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  onClick={() => {
+                    const text = buildLiveShareText(marketProfile, marketLots, lang);
+                    navigator.clipboard?.writeText(text);
+                    toast('লাইভ মজুদের তথ্য কপি হয়েছে', 'Live farm stock copied for sharing');
+                  }}
+                  className="!py-2 text-[12.5px]"
+                >
+                  <Share2 size={14} />{T('লাইভ মজুদ শেয়ার করুন', 'Share Live Stock')}
+                </Button>
+                <Button to="/buyer" variant="secondary" className="!py-2 text-[12.5px]">
+                  {T('ক্রেতা বাজার দেখুন', 'Open Buyer Market')}
+                </Button>
+              </div>
+            </Card>
+          )}
           <Card className="p-5 sm:p-6">
             <div className="flex items-center justify-between gap-2">
               <h2 className="flex items-center gap-2 text-[20px] font-bold"><MapPin size={19} className="text-primary-600" />{T('ঠিকানা', 'Address')}</h2>

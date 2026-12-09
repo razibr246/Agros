@@ -12,6 +12,7 @@ export function buildHealthReport(env = process.env) {
   const postgres = Boolean(env.POSTGRES_URL || env.DATABASE_URL);
   const auth0 = Boolean(env.AUTH0_DOMAIN && (env.AUTH0_AUDIENCE || env.VITE_AUTH0_CLIENT_ID));
   const zapier = isValidWebhookUrl(env.ZAPIER_WEBHOOK_URL);
+  const escrow = Boolean(env.ESCROW_WEBHOOK_SECRET && postgres);
 
   const aiReady = geminiCount > 0 || anthropic;
   const rateLimitReady = !hosted || upstash;
@@ -30,6 +31,8 @@ export function buildHealthReport(env = process.env) {
       postgres,
       auth0,
       zapier,
+      escrow,
+      platformLive: postgres && upstash && auth0,
     },
     at: new Date().toISOString(),
   };

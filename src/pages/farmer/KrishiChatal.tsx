@@ -10,11 +10,12 @@ import type { CommunityPost } from '../../types/postHarvest';
 
 export default function KrishiChatal() {
   const { s, T, L, toast, farmer, upazila } = useStore();
-  const { posts, addCommunityPost, joinTruckPool, likePost } = usePostHarvest();
+  const { posts, addCommunityPost, addCommunityReply, joinTruckPool, likePost } = usePostHarvest();
   const lang = s.lang;
 
   const [scope, setScope] = useState<'all' | 'mine'>('all');
   const [catFilter, setCatFilter] = useState<'all' | CommunityPost['category']>('all');
+  const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
 
   const [category, setCategory] = useState<CommunityPost['category']>('truck-pool');
   const [title, setTitle] = useState('');
@@ -227,12 +228,51 @@ export default function KrishiChatal() {
               <div className="flex items-center gap-3 pt-1 text-[12.5px] text-muted">
                 <button
                   type="button"
-                  onClick={() => likePost(post.id)}
+                  onClick={() => {
+                    likePost(post.id);
+                    toast('পোস্টে সমর্থন জানানো হয়েছে', 'Liked post');
+                  }}
                   className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1 font-semibold hover:bg-primary-50 cursor-pointer"
                 >
                   <ThumbsUp size={13} />{num(post.likes, lang)}
                 </button>
+                <span>{num((post.replies || []).length, lang)} {T('টি উত্তর', 'replies')}</span>
               </div>
+
+              {(post.replies || []).length > 0 && (
+                <div className="space-y-2 rounded-xl bg-canvas p-3 text-[12.5px]">
+                  {post.replies.map((r) => (
+                    <div key={r.id} className="rounded-lg border border-border/60 bg-white p-2.5">
+                      <div className="text-[11px] font-bold text-primary-800">
+                        {r.authorName} · {r.authorRole === 'officer' ? T('কৃষি কর্মকর্তা', 'Officer') : T('কৃষক', 'Farmer')} · {r.at}
+                      </div>
+                      <div className="mt-0.5 text-ink">{r.text}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const txt = (replyDrafts[post.id] || '').trim();
+                  if (!txt) return;
+                  addCommunityReply(post.id, L(farmer.name), 'farmer', txt);
+                  setReplyDrafts((p) => ({ ...p, [post.id]: '' }));
+                  toast('আপনার উত্তর প্রকাশিত হয়েছে', 'Reply posted');
+                }}
+                className="flex gap-2 pt-1"
+              >
+                <input
+                  value={replyDrafts[post.id] || ''}
+                  onChange={(e) => setReplyDrafts((p) => ({ ...p, [post.id]: e.target.value }))}
+                  placeholder={T('উত্তর বা মন্তব্য লিখুন…', 'Write a reply…')}
+                  className="h-9 flex-1 rounded-xl border border-border bg-canvas px-3 text-[12.5px]"
+                />
+                <button type="submit" className="inline-flex items-center gap-1 rounded-xl bg-primary-700 px-3 text-[12px] font-bold text-white cursor-pointer">
+                  <Send size={13} /> {T('পাঠান', 'Reply')}
+                </button>
+              </form>
             </Card>
           );
         })}

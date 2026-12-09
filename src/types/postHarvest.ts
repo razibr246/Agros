@@ -3,6 +3,19 @@ export type LocalizedText = {
   bn: string;
 };
 
+export interface LotMessage {
+  id: string;
+  sender: string;
+  senderRole?: 'buyer' | 'farmer';
+  text: string;
+  at: string;
+  offerPriceTk?: number;
+  offerQtyKg?: number;
+  acceptedPriceTk?: number;
+  counterPriceTk?: number;
+  agreedQtyKg?: number;
+}
+
 export interface HarvestLot {
   id: string;
   farmerId: string;
@@ -10,6 +23,7 @@ export interface HarvestLot {
   upazila: LocalizedText;
   upazilaId: string;
   district: LocalizedText;
+  districtId?: string;
   crop: LocalizedText;
   cropId: string;
   quantityKg: number;
@@ -22,7 +36,53 @@ export interface HarvestLot {
   verifiedByOfficer: boolean;
   provenanceHash: string;
   status: 'available' | 'pooled' | 'in-transit' | 'delivered';
-  messages?: { id: string; sender: string; text: string; at: string }[];
+  storageType?: 'farm-gate' | 'union-hub' | 'cold-storage';
+  storageTempC?: number;
+  moisturePct?: number;
+  harvestStatus?: 'available' | 'harvesting-now' | 'pre-book';
+  bulkDiscountPct?: number;
+  messages?: LotMessage[];
+}
+
+export interface FarmerCropSummary {
+  cropId: string;
+  crop: LocalizedText;
+  areaDec: number;
+}
+
+export interface FarmerMarketProfile {
+  id: string;
+  name: LocalizedText;
+  district: LocalizedText;
+  districtId: string;
+  upazila: LocalizedText;
+  upazilaId: string;
+  union: LocalizedText;
+  phone: string;
+  callAvailable: boolean;
+  callHours: LocalizedText;
+  whatsappAvailable: boolean;
+  farmSizeDec: number;
+  soilType: LocalizedText;
+  cropsGrown: FarmerCropSummary[];
+  rating: number;
+  fulfillmentPct: number;
+  responseMinutes: number;
+  totalTradedTons: number;
+  verifiedOfficer: boolean;
+  soilTested: boolean;
+  bio: LocalizedText;
+  liveNote: LocalizedText;
+  updatedAt: string;
+  reviews?: { id: string; buyerName: string; rating: number; comment: string; at: string }[];
+}
+
+export interface CropWatchAlert {
+  id: string;
+  cropId: string;
+  districtId: string;
+  maxPriceTk: number;
+  createdAt: string;
 }
 
 export interface UpazilaBalance {
@@ -82,6 +142,9 @@ export interface CustomerOrder {
   destinationQrScanned: boolean;
   otpCode: string;
   createdAt: string;
+  pipelineStep?: number;
+  buyerRating?: number;
+  buyerReview?: string;
 }
 
 export interface CommunityReply {

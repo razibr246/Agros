@@ -62,6 +62,7 @@ const Upazila = load(() => import('./pages/officer/UpazilaSupply'), 'Upazila');
 const Supply = load(() => import('./pages/officer/UpazilaSupply'), 'Supply');
 const Institutional = load(() => import('./pages/officer/Institutional'));
 const NationalExchange = load(() => import('./pages/officer/NationalExchange'));
+const OfficerAnalytics = load(() => import('./pages/officer/Analytics'));
 const KrishiChatal = load(() => import('./pages/farmer/KrishiChatal'));
 
 // A quiet placeholder while a page's code arrives (usually a fraction of a second).
@@ -168,6 +169,7 @@ export default function App() {
           <Route path="supply" element={page(<Supply />)} />
           <Route path="upazila" element={page(<Upazila />)} />
           <Route path="exchange" element={page(<NationalExchange />)} />
+          <Route path="analytics" element={page(<OfficerAnalytics />)} />
           <Route path="institutional" element={page(<Institutional />)} />
           <Route path="voice" element={page(<OfficerVoice />)} />
           <Route path="calls" element={page(<CallNotes />)} />
