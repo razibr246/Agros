@@ -7,9 +7,12 @@
 //   gateOf(whenSure)          -> { mayAnswer, cutoff, accuracy, ciLow, share, reason }
 //   decide(gate, confidence)  -> { answer: bool, route: 'model' | 'officer', why: { bn, en } }
 export const TARGET = 0.95;
+// The stricter tier: crops re-scored with AGROS_TARGET=0.97 (crop_disease_results_97.json) answer on their own at 97%.
+export const STRICT = 0.97;
 
 /** whenSure: { accuracy, cutoff | cutoffs[], ci | ci95, share | answeredShare } as the results files write it. */
-export function gateOf(whenSure) {
+export function gateOf(whenSure, target = TARGET) {
+  const pct = `${Math.round(target * 100)}%`;
   if (!whenSure || whenSure.accuracy == null) return { mayAnswer: false, cutoff: null, accuracy: null, ciLow: null, share: 0, reason: 'not measured' };
   const cuts = whenSure.cutoffs ?? (whenSure.cutoff != null ? [whenSure.cutoff] : whenSure.thresholds ?? []);
   // the strictest cut-off any fold needed, so no fold's bar is lowered
@@ -18,13 +21,13 @@ export function gateOf(whenSure) {
   // exact when the results file keeps the counts; a share rounded to exactly 95.0% without them is not proof of 95%
   const exact = whenSure.correct != null && whenSure.answered > 0;
   const accuracy = exact ? whenSure.correct / whenSure.answered : whenSure.accuracy;
-  const roundedAtBar = !exact && Math.abs(accuracy - TARGET) < 0.0005;
-  const ok = cutoff != null && accuracy >= TARGET && !roundedAtBar;
+  const roundedAtBar = !exact && Math.abs(accuracy - target) < 0.0005;
+  const ok = cutoff != null && accuracy >= target && !roundedAtBar;
   return {
     mayAnswer: ok, cutoff, accuracy, exact, ciLow: ci[0], share: whenSure.share ?? whenSure.answeredShare ?? null,
-    reason: ok ? 'meets 95%' : cutoff == null ? 'no cut-off reached 95% in training'
-      : roundedAtBar ? 'rounded to 95.0% without exact counts; re-score to decide'
-      : `measured ${Math.floor(accuracy * 1000) / 10}% when sure, below 95%`,
+    reason: ok ? `meets ${pct}` : cutoff == null ? `no cut-off reached ${pct} in training`
+      : roundedAtBar ? `rounded to ${pct} without exact counts; re-score to decide`
+      : `measured ${Math.floor(accuracy * 1000) / 10}% when sure, below ${pct}`,
   };
 }
 

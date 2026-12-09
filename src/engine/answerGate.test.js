@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { gateOf, decide, TARGET } from './answerGate.js';
+import { gateOf, decide, TARGET, STRICT } from './answerGate.js';
 
 const json = (f) => JSON.parse(readFileSync(new URL(`../data/models/colab/${f}`, import.meta.url)));
 
@@ -47,4 +47,24 @@ test('every scored crop answers on its own only if it measured 95% or more when 
     assert.equal(g.mayAnswer, exact != null ? exact >= TARGET : c.whenSure.accuracy >= TARGET + 0.0005, key);
     if (!g.mayAnswer) assert.equal(decide(g, 0.999).route, 'officer', `${key}: below 95% goes to the officer`);
   }
+});
+
+test('the 97% re-score: a crop clears the stricter bar only on its exact counts', () => {
+  const f = new URL('../data/models/colab/crop_disease_results_97.json', import.meta.url);
+  if (!existsSync(f)) return;
+  const r = json('crop_disease_results_97.json');
+  assert.equal(r.target, STRICT);
+  const pass = [];
+  for (const [key, c] of Object.entries(r.crops)) {
+    if (c.error) continue;
+    const w = c.whenSure, g = gateOf(w, STRICT);
+    assert.ok(w.correct != null && w.answered > 0, `${key}: exact counts kept`);
+    assert.equal(g.mayAnswer, w.correct / w.answered >= STRICT, key);
+    if (g.mayAnswer) pass.push(key);
+  }
+  // as measured on Kaggle (5 Dec 2026); re-scoring may change this list, never edit it to pass
+  assert.deepEqual(pass.sort(), ['betel', 'blackgram', 'chili', 'cotton', 'jute', 'lemon', 'tea']);
+  const potato = { accuracy: 0.967, answered: 2012, correct: 1946, cutoffs: [0.86] };
+  assert.equal(gateOf(potato, STRICT).mayAnswer, false, 'potato 96.72% is below 97%');
+  assert.equal(gateOf(potato).mayAnswer, true, 'but above 95%');
 });
