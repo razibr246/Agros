@@ -3,16 +3,19 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { controlFor, entriesFor, imageOnly } from './diseaseControl.js';
 
-const BAMIS = JSON.parse(readFileSync(new URL('../data/knowledge/bamis_diseases.json', import.meta.url)));
+const read = (f) => JSON.parse(readFileSync(new URL(`../data/knowledge/${f}`, import.meta.url)));
+const D = read('bamis_diseases.json'), P = read('bamis_pests.json');
+const BAMIS = { entries: [...D.entries, ...P.entries], imageOnly: [...D.imageOnly, ...P.imageOnly] };
 const src = readFileSync(new URL('./diseaseControl.js', import.meta.url), 'utf8');
 
 test('every entry is the DAE page\'s text with its URL, unreviewed until a person checks it', () => {
-  assert.ok(BAMIS.entries.length >= 50);
+  assert.ok(D.entries.length >= 50 && P.entries.length >= 40);
+  assert.equal(new Set(BAMIS.entries.map((e) => e.id)).size, BAMIS.entries.length);
   for (const e of BAMIS.entries) {
-    assert.match(e.url, /^https:\/\/www\.bamis\.gov\.bd\/diseases\/1\/all\/\d+$/);
+    assert.match(e.url, /^https:\/\/www\.bamis\.gov\.bd\/(diseases|pests)\/1\/all\/\d+$/);
     assert.equal(e.reviewedBy, null);
     assert.ok(e.name && (e.weather || e.control.length || e.stage), e.id);
-    for (const c of e.control) assert.doesNotMatch(c.text, /সাধার[ণন] নাম|\(ট্রেড\)/, `${e.id}: a table header leaked in`);
+    for (const c of e.control) assert.ok(/[০-৯0-9]/.test(c.text) || !/নাম/.test(c.text), `${e.id}: a table header leaked in: ${c.text}`);
   }
 });
 
@@ -50,4 +53,14 @@ test('every alias points at a disease DAE lists for that crop', () => {
       if (/[ঀ-৿]/.test(bn)) assert.ok(names.has(`${m[1]}|${bn}`), `${m[1]}: ${bn}`);
     }
   }
+});
+
+test('pests come from the pest pages; rice falls back to the general page for pests only it lists', () => {
+  const b = controlFor('rice', 'bph', { season: 'aman' });
+  assert.equal(b.kind, 'pest');
+  assert.equal(b.name, 'বাদামী গাছফড়িং');
+  assert.match(b.url, /\/pests\/1\/all\/74$/);
+  const rat = controlFor('rice', 'rodent', { season: 'boro' });
+  assert.equal(rat.crop, 'rice');
+  assert.equal(controlFor('rice', 'sheath_blight', { season: 'aman' }).kind, 'disease');
 });
