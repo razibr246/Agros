@@ -80,13 +80,13 @@ def names(d):
         out.append(line.split(':', 1)[1].strip())
     return out
 
-def rows(d):
-    files = sorted(p for p in d.rglob('*.parquet') if 'augment' not in str(p).lower())
-    out = []
-    for f in files:
-        df = pd.read_parquet(f, columns=['image', 'label'])
-        out += [(r['image']['bytes'], int(r['label'])) for r in df.to_dict('records')]
-    return out
+def rows(d, batch=256):
+    """(image bytes, labels) a batch at a time, so a 4 GB set never sits in memory whole."""
+    import pyarrow.parquet as pq
+    for f in sorted(p for p in d.rglob('*.parquet') if 'augment' not in str(p).lower()):
+        for b in pq.ParquetFile(f).iter_batches(batch_size=batch, columns=['image', 'label']):
+            t = b.to_pydict()
+            yield [im['bytes'] for im in t['image']], [int(l) for l in t['label']]
 
 def features(images):
     import torch
@@ -106,18 +106,21 @@ def features(images):
     return np.concatenate(out)
 
 def score(X, y, classes):
-    Z = X / np.linalg.norm(X, axis=1, keepdims=True); S = Z @ Z.T; par = np.arange(len(Z))
+    Z = (X / np.linalg.norm(X, axis=1, keepdims=True)).astype(np.float32); par = np.arange(len(Z))
     def find(i):
         while par[i] != i: par[i] = par[par[i]]; i = par[i]
         return i
-    for i, j in zip(*np.where(np.triu(S, 1) > 0.95)): par[find(i)] = find(j)
+    for a in range(0, len(Z), 2048):   # near-duplicates (cosine > 0.95), a block of rows at a time
+        S = Z[a:a + 2048] @ Z.T
+        for i, j in zip(*np.where(S > 0.95)):
+            if a + i < j: par[find(a + i)] = find(j)
     roots = np.array([find(i) for i in range(len(Z))]); groups = np.unique(roots)
     perm = {r: k for k, r in enumerate(np.random.default_rng(5).permutation(groups))}
-    fold = np.array([perm[r] % 5 for r in roots])
+    gid = np.array([perm[r] for r in roots]); fold = gid % 5
     pred, conf, cuts = np.zeros(len(y), int), np.zeros(len(y)), [None] * len(y)
     for k in range(5):
         tr, te = fold != k, fold == k
-        sc, lr, C, cut = rr.fit(X[tr], y[tr])
+        sc, lr, C, cut = rr.fit(X[tr], y[tr], groups=gid[tr])
         p = lr.predict_proba(sc.transform(X[te])); pred[te] = lr.classes_[p.argmax(1)]; conf[te] = p.max(1)
         for i in np.where(te)[0]: cuts[i] = cut
     r = rr.report(y, pred, conf, cuts, classes); r['duplicatesGrouped'] = int(len(Z) - len(groups))
@@ -133,11 +136,14 @@ if __name__ == '__main__':
     for key in want:
         repo, bn, en, note, doi = CROPS[key]
         try:
-            d = fetch(repo); cls = names(d); data = rows(d)
-            y = np.array([l for _, l in data]); classes = [cls[i] for i in range(len(cls))]
+            d = fetch(repo); cls = names(d)
+            import pyarrow.parquet as pq
+            y = np.array([l for f in sorted(p for p in d.rglob('*.parquet') if 'augment' not in str(p).lower())
+                          for l in pq.read_table(f, columns=['label'])['label'].to_pylist()])
+            classes = [cls[i] for i in range(len(cls))]
             log(key, len(y), 'photos', {classes[c]: int((y == c).sum()) for c in np.unique(y)})
             cache = CACHE / f'{key}_{len(y)}.npy'
-            X = np.load(cache) if cache.exists() else features([b for b, _ in data]); np.save(cache, X)
+            X = np.load(cache) if cache.exists() else np.concatenate([features(b) for b, _ in rows(d)]); np.save(cache, X)
             if os.environ.get('DELETE_AFTER'):   # cloud disk: keep the features, drop the photos
                 import shutil; shutil.rmtree(d, ignore_errors=True)
             r = score(X, y, classes)
@@ -156,7 +162,7 @@ if __name__ == '__main__':
             res[key] = dict(bn=bn, en=en, dataset=f'Project-AgML/{repo}', error=str(e)[:300]); log(key, 'FAILED', e)
         json.dump(dict(status='MODEL', generated=datetime.datetime.now(datetime.UTC).isoformat(timespec='seconds'),
                        ran_on=__import__('os').environ.get('AGROS_RAN_ON') or (('kaggle T4' if __import__('torch').cuda.is_available() else 'kaggle CPU') if os.environ.get('KAGGLE_KERNEL_RUN_TYPE') else f'local {platform.machine()}'), backbone=rr.MODEL,
-                       method='frozen DINOv2-base (CLS + mean patch), logistic regression, 5 grouped folds; cut-off for answering when sure chosen inside training folds (' + f'{rr.TARGET:.0%} target)', target=rr.TARGET,
+                       method='frozen DINOv2-base (CLS + mean patch), logistic regression, 5 grouped folds; cut-off for answering when sure chosen inside training folds, inner folds grouped by near-duplicates too (' + f'{rr.TARGET:.0%} target)', target=rr.TARGET,
                        caveat='one published dataset per crop: scores are within that collection and will be lower on photos from other fields, cameras and seasons',
                        crops=res), open(OUT, 'w'), indent=1, ensure_ascii=False)
     for t, crops in EXTRA.items():

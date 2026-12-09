@@ -80,13 +80,15 @@ TARGET = float(__import__('os').environ.get('AGROS_TARGET') or 0.95)
 # cut-offs tried, lowest first; the steps above 0.98 only matter when no lower cut-off reaches the target
 CUT_GRID = [round(float(t), 2) for t in __import__('numpy').arange(0.30, 0.99, 0.01)] + [0.99, 0.995, 0.998, 0.999]
 
-def fit(Xtr, ytr, Cs=(0.01, 0.03, 0.1, 0.3, 1.0), target=None):
+def fit(Xtr, ytr, Cs=(0.01, 0.03, 0.1, 0.3, 1.0), target=None, groups=None):
+    """C by 3-fold inner CV (balanced accuracy); the confidence cut-off from the same inner predictions.
+    `groups` (near-duplicate group ids) keeps copies of one photo in the same inner fold; without it, a set full of
+    near-duplicates looks almost perfect inside and the cut-off comes out far too low."""
     target = TARGET if target is None else target
-    """C by 3-fold inner CV (balanced accuracy); the confidence cut-off from the same inner predictions."""
     from sklearn.linear_model import LogisticRegression
     from sklearn.preprocessing import StandardScaler
     from sklearn.metrics import balanced_accuracy_score
-    inner = np.arange(len(ytr)) % 3; best = None
+    inner = (np.asarray(groups) // 5) % 3 if groups is not None else np.arange(len(ytr)) % 3; best = None
     for C in Cs:
         prob = np.zeros((len(ytr), len(np.unique(ytr)))); classes = np.unique(ytr)
         for k in range(3):
