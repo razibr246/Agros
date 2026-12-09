@@ -39,6 +39,7 @@ import { bnDigits } from '../../src/engine/dates.js';
 import { CROP_PROBLEMS } from '../../src/data/crop_problems.js';
 import { BD_SUPPORT } from '../../src/data/support/bd_support.js';
 import { PASSAGES, citeLabel } from '../../src/data/knowledge/passages.js';
+import { allEntries, englishNames } from '../../src/engine/diseaseControl.js';
 import { UPAZILA_FACTS } from '../../src/data/upazila_facts.js';
 import { UPAZILAS } from '../../src/data/upazilas.js';
 import { UNIONS, buildDemo } from '../../src/data/demo.js';
@@ -536,6 +537,23 @@ for (const p of PASSAGES) {
     p.quote,
     [...p.crops, ...p.hazards, p.org],
     { cite: { id: p.id, org: p.org, year: p.year, page: p.page, section: p.section, title: p.title, url: p.url, label: citeLabel(p), reviewed: !!p.reviewedBy } }
+  );
+}
+
+// Chunks: DAE's own disease and pest pages (BAMIS, src/data/knowledge/bamis_*.json), copied word for word with URLs.
+// They are citable like the passages above; the reply check still drops any dose the model writes itself, so the dose
+// reaches the farmer only inside the quoted page (the citation chip) and with the officer.
+for (const e of allEntries()) {
+  const ctl = e.control.map((c) => c.text + (c.trade ? ` (বাণিজ্যিক নাম: ${c.trade})` : '')).join(' ');
+  const bn = [`${e.cropBn}: ${e.name}।`, e.weather && `অনুকূল আবহাওয়া: ${e.weather}`, ctl && `দমন ব্যবস্থা: ${ctl}`, e.stage && `আক্রমণের ধাপ: ${e.stage}`].filter(Boolean).join(' ');
+  const en = englishNames(e.crop, e.name);
+  addChunk(
+    'cited',
+    `${e.name} — ${e.cropBn} (DAE BAMIS)`,
+    bn,
+    `DAE BAMIS ${e.kind} page for ${e.crop.replace(/_/g, ' ')}${en.length ? `: ${en.map((x) => x.replace(/_/g, ' ')).join(', ')}` : ''}. The page is in Bangla; its words are quoted, with the link.`,
+    [e.crop, e.crop.replace(/_(aus|aman|boro|kharif1)$/, ''), e.kind, ...en, 'DAE', 'BAMIS'],
+    { cite: { id: e.id, org: 'DAE', year: 2026, page: null, section: e.kind === 'pest' ? 'বালাই তথ্য' : 'রোগ তথ্য', title: `BAMIS ${e.kind === 'pest' ? 'বালাই তথ্য' : 'রোগ তথ্য'} - ${e.cropBn}`, url: e.url, label: `DAE BAMIS: ${e.name}`, reviewed: false } }
   );
 }
 

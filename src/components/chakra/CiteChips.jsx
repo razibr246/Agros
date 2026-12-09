@@ -5,8 +5,15 @@ import { BookOpen, ExternalLink } from 'lucide-react';
 import { useStore } from '../../store';
 import { Tags } from '../ui';
 import { PASSAGES } from '../../data/knowledge/passages';
+import { allEntries } from '../../engine/diseaseControl';
 
-const BY_ID = Object.fromEntries(PASSAGES.map((p) => [p.id, p]));
+// DAE's BAMIS pages are cited the same way: the page's own Bangla text, its link, and not yet checked by a person
+const bamisQuote = (e) => [e.weather && `অনুকূল আবহাওয়া: ${e.weather}`, e.control.length && `দমন ব্যবস্থা: ${e.control.map((c) => c.text + (c.trade ? ` (বাণিজ্যিক নাম: ${c.trade})` : '')).join(' ')}`, e.stage && `আক্রমণের ধাপ: ${e.stage}`].filter(Boolean).join(' ');
+const BY_ID = Object.fromEntries([
+  ...PASSAGES.map((p) => [p.id, p]),
+  ...allEntries().map((e) => [e.id, { id: e.id, quote: bamisQuote(e), quote_bn: bamisQuote(e), authors: 'Department of Agricultural Extension (DAE)', year: 2026,
+    title: `BAMIS ${e.kind === 'pest' ? 'বালাই তথ্য' : 'রোগ তথ্য'}: ${e.cropBn}, ${e.name}`, page: null, section: e.url, url: e.url, reviewedBy: e.reviewedBy }]),
+]);
 
 export default function CiteChips({ cites }) {
   const { T, s } = useStore();

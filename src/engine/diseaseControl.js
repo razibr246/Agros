@@ -75,6 +75,15 @@ export function controlFor(crop, label, { season } = {}) {
   };
 }
 
+/** The English names the app's models and symptom list use for a DAE entry (for search), e.g. ['bph', 'brown_planthopper']. */
+export function englishNames(crop, bn) {
+  const c = String(crop).replace(/_(aus|aman|boro|kharif1)$/, '');
+  return Object.entries(ALIASES[c] ?? {}).filter(([, v]) => v === bn).map(([k]) => k);
+}
+
+/** Every DAE entry with text, diseases then pests. */
+export const allEntries = () => ALL.map((e) => ({ ...e }));
+
 /** Diseases whose page gives only a picture (the advice is in the image), so no text can be quoted. */
 export const imageOnly = (crop) => IMAGE_ONLY.filter((x) => x.crop === crop).map((x) => ({ ...x }));
 
