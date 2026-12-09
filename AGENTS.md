@@ -76,6 +76,9 @@ added there.
   The AI endpoints (`doctor`, `agent`, `tts`, `transcribe`) share `api/body.js`, `api/rateLimit.js` (Upstash,
   fail-closed in production) and `api/_keypool.js` (multiple Gemini keys; agent/doctor add provider fallbacks);
   reuse them, and add a test, for any new endpoint.
+  MCP (`docs/MCP.md`): `api/mcp.js` and `scripts/mcp/agros-stdio.mjs` serve the read-only tools in `src/engine/agrosTools.js`;
+  `api/mcp-gateway.js` calls outside MCP servers only as `src/engine/mcpRegistry.js` allows (regional and paid servers
+  stay off, photo tools need a person's approval and are refused when hosted). Add a tool only with its source and a test.
 - চক্র এজেন্ট (Chakra Agent), in the farmer and officer headers: rules, permission policy and hash-chained audit log in
   `src/engine/chakra.js` (pure, tested), UI and agent loop in `src/components/chakra/`, conversation through `api/agent.js`
   (the model may only propose actions), and `src/voice/brain.js` + `src/engine/chakraLLM.js` as the offline fallback and
