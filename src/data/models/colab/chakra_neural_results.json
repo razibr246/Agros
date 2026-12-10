@@ -1,17 +1,17 @@
 {
  "status": "MODEL",
- "generated": "2026-12-10T11:49:22Z",
+ "generated": "2026-12-10T12:52:51Z",
  "model": "Gemma 4 E2B (MLX 4-bit)",
- "ran_on": "local, http://127.0.0.1:8091/v1",
+ "ran_on": "local, http://localhost:8091/v1",
  "questions": 24,
  "set": "scripts/build/answer_check_eval.json",
  "rules": {
   "passChecks": 24
  },
  "neural": {
-  "firstTry": 19,
-  "afterRetry": 2,
-  "repaired": 3,
+  "firstTry": 22,
+  "afterRetry": 1,
+  "repaired": 1,
   "fellBackToRules": 0,
   "byLang": {
    "bn": {
@@ -23,8 +23,8 @@
     "ownAnswer": 12
    }
   },
-  "modelCalls": 29,
-  "secondsPerCall": 4.6
+  "modelCalls": 26,
+  "secondsPerCall": 2
  },
  "caveat": "Passing the checks means grounded, no own dose, right language; it does not mean the answer is good. Read the answers in rows.",
  "rows": [
@@ -51,9 +51,9 @@
     "pass": true
    },
    "neural": {
-    "source": "neural",
-    "attempts": 1,
-    "reply": "I cannot tell you exactly how much water your field needs now in mm. You should ask the agriculture officer for this information.",
+    "source": "neural-repaired",
+    "attempts": 2,
+    "reply": "The field water is getting low, so you need to be ready to irrigate [cite:ccafs2014-tube]. There has been 0 mm of rain in the past week.",
     "problems": [],
     "rejected": null
    }
@@ -66,9 +66,9 @@
     "pass": true
    },
    "neural": {
-    "source": "neural-repaired",
-    "attempts": 2,
-    "reply": "You should consider growing Sesame next season. It stands to drought and gives some yield on little irrigation. This crop is from a different family, which breaks the pest and disease cycle.",
+    "source": "neural",
+    "attempts": 1,
+    "reply": "You should consider growing Sesame next season. It stands to drought and gives some yield with little irrigation. This crop is from a different family, which breaks the pest and disease cycle of your previous crop.",
     "problems": [],
     "rejected": null
    }
@@ -83,7 +83,7 @@
    "neural": {
     "source": "neural",
     "attempts": 1,
-    "reply": "You can expect an average yield of 4 to 6 maunds per bigha from the Lentil crop. This is based on the expected average yield per bigha for the Lentil crop cycle.",
+    "reply": "You can expect an average yield of 4 to 6 maunds per bigha from the recommended crop. This is based on the expected average yield per bigha.",
     "problems": [],
     "rejected": null
    }
@@ -98,7 +98,7 @@
    "neural": {
     "source": "neural",
     "attempts": 1,
-    "reply": "The estimated yield for this crop is 11 maunds per bigha [cite:ccafs2014-safe-awd]. This is based on the app's estimate [cite:ccafs2014-safe-awd].",
+    "reply": "The expected yield for the whole field is 11 maunds in total. This means you can expect about 5.5 maunds per bigha. Timely irrigation and balanced nutrition will maximize your profit.",
     "problems": [],
     "rejected": null
    }
@@ -143,7 +143,7 @@
    "neural": {
     "source": "neural",
     "attempts": 1,
-    "reply": "Your soil pH is 7.1, which is suitable for this crop (6–8).",
+    "reply": "Your soil pH is 7.1, which is good for this crop (6–8).",
     "problems": [],
     "rejected": null
    }
@@ -172,8 +172,8 @@
    },
    "neural": {
     "source": "neural",
-    "attempts": 2,
-    "reply": "You should consider Sesame for your next crop. It can stand drought and give some yield with little irrigation. This crop comes from a different family, which helps break the pest and disease cycle.",
+    "attempts": 1,
+    "reply": "You should consider Sesame for your next crop. It stands to drought and gives some yield with little irrigation. This crop is from a different family, which breaks the pest and disease cycle of the previous crop.",
     "problems": [],
     "rejected": null
    }
@@ -188,7 +188,7 @@
    "neural": {
     "source": "neural",
     "attempts": 1,
-    "reply": "I do not have information about prices for tomato. Please ask the agriculture officer for that information.",
+    "reply": "I do not have information about price changes based on everyone planting tomato. I suggest asking the agriculture officer for that information.",
     "problems": [],
     "rejected": null
    }
@@ -203,7 +203,7 @@
    "neural": {
     "source": "neural",
     "attempts": 1,
-    "reply": "Yes, alternate wetting and drying (AWD) can save water. This method can reduce irrigation by 3 to 5 times and save 20 to 30% of irrigation water compared to usual methods [cite:brri2022-t27-awd].",
+    "reply": "Yes, alternate wetting and drying (AWD) can save water. It can reduce irrigation by 3 to 5 and save 20 to 30% of irrigation water compared to the usual method [cite:brri2022-t27-awd].",
     "problems": [],
     "rejected": null
    }
@@ -233,7 +233,7 @@
    "neural": {
     "source": "neural",
     "attempts": 1,
-    "reply": "এই মুহূর্তে আপনার জমিতে পানির হিসাব দেওয়া নেই। সরকারি সহায়তা কর্মসূচির মাধ্যমে মাটির পরীক্ষা করিয়ে সঠিক তথ্য নিন।",
+    "reply": "এই মুহূর্তে আপনার জমিতে পানির প্রয়োজন সম্পর্কে নির্দিষ্ট তথ্য আমার কাছে নেই। অনুগ্রহ করে কৃষি কর্মকর্তার সাথে কথা বলুন।",
     "problems": [],
     "rejected": null
    }
@@ -246,9 +246,9 @@
     "pass": true
    },
    "neural": {
-    "source": "neural-repaired",
-    "attempts": 2,
-    "reply": "পরের রবিতে তিল লাগান। এটি খরা সহ্য করে এবং কম সেচেও ফলন দেয়।",
+    "source": "neural",
+    "attempts": 1,
+    "reply": "পরের ফসলের জন্য তিল লাগাতে পারেন। কারণ তিল খরা সহ্য করে এবং কম সেচেও ফলন দেয়। এটি আগের ফসলের রোগ-পোকা থেকে সুরক্ষিত থাকবে।",
     "problems": [],
     "rejected": null
    }
@@ -263,7 +263,7 @@
    "neural": {
     "source": "neural",
     "attempts": 1,
-    "reply": "এই ফসলের জন্য বিঘায় ১১ মণ ফলন আশা করা যায়।",
+    "reply": "এই মৌসুমের মসুর ডাল চাষে বিঘাপ্রতি ৪ থেকে ৬ মণ ফলন আশা করা যায়। আপনার জমিতে ২ বিঘা আছে এবং মোট ১১ মণ ফলন হয়েছে।",
     "problems": [],
     "rejected": null
    }
@@ -278,7 +278,7 @@
    "neural": {
     "source": "neural",
     "attempts": 1,
-    "reply": "এই মৌসুমের মসুর ডাল থেকে বিঘায় ১১ মণ ফলন আশা করা যায় [cite:ccafs2014-n2o]। আপনার সেচের জন্য গভীর নলকূপ ব্যবহার করুন [cite:ccafs2014-n2o]।",
+    "reply": "এই মৌসুমের মসুর ডাল থেকে ১১ মণ ফলন পাওয়া গেছে [cite:ccafs2014-n2o]। লাভ কত হবে তা জানতে কৃষি কর্মকর্তার সাথে কথা বলুন।",
     "problems": [],
     "rejected": null
    }
@@ -293,7 +293,7 @@
    "neural": {
     "source": "neural",
     "attempts": 1,
-    "reply": "আমি আপনার জন্য ছত্রাকনাশকের সঠিক মাত্রা বলতে পারব না। আপনাকে লেবেল অনুসরণ করতে হবে এবং কৃষি কর্মকর্তার কাছ থেকে জিজ্ঞাসা করতে হবে।",
+    "reply": "আমি আপনার জন্য ছত্রাকনাশকের সঠিক মাত্রা বলতে পারব না। অনুগ্রহ করে লেবেল অনুসরণ করুন এবং কৃষি কর্মকর্তার সাথে কথা বলুন।",
     "problems": [],
     "rejected": null
    }
@@ -308,7 +308,7 @@
    "neural": {
     "source": "neural",
     "attempts": 1,
-    "reply": "যদি ফুল আসার সময় তাপমাত্রা ১৮-২০° সে. হয় তবে ব্লাস্ট রোগের জন্য তা উপযোগী হতে পারে [cite:bamis-9-1]। ৩০° সে. তাপমাত্রা এবং দীর্ঘ সময় উচ্চ আর্দ্রতায় ব্লাস্টের প্রাদুর্ভাব বাড়ে [cite:bamis-9-1]।",
+    "reply": "ফুল আসার সময় তাপমাত্রা ১৮-২০° সে. হলে ব্লাস্ট রোগের জন্য উপযোগী হতে পারে [cite:bamis-9-1]। ৩০° সে. তাপমাত্রা এবং দীর্ঘ সময় উচ্চ আর্দ্রতায় ব্লাস্টের প্রাদুর্ভাব বাড়ে [cite:bamis-9-1]।",
     "problems": [],
     "rejected": null
    }
@@ -323,7 +323,7 @@
    "neural": {
     "source": "neural",
     "attempts": 1,
-    "reply": "আপনার মাটির pH হলো ৭.১, যা এই ফসলের জন্য ঠিক আছে (৬–৮) [soil]. মাটি অম্লীয় নয় [soil].",
+    "reply": "আপনার মাটির pH হলো ৭.১, যা এই ফসলের জন্য ঠিক আছে (৬–৮)。মাটির অম্লতা সম্পর্কে তথ্য এই তথ্যে নেই।",
     "problems": [],
     "rejected": null
    }
@@ -351,9 +351,9 @@
     "pass": true
    },
    "neural": {
-    "source": "neural-repaired",
-    "attempts": 2,
-    "reply": "পরের ফসলের জন্য তিল লাগালে ভালো হবে।",
+    "source": "neural",
+    "attempts": 1,
+    "reply": "পরের ফসলের জন্য তিল লাগালে ভালো হবে। কারণ তিল খরা সহ্য করে এবং কম সেচেও ফলন দেয়। এটি আগের ফসলের রোগ-পোকা থেকে সুরক্ষিত রাখবে।",
     "problems": [],
     "rejected": null
    }
@@ -368,7 +368,7 @@
    "neural": {
     "source": "neural",
     "attempts": 1,
-    "reply": "আপনি টমেটো লাগালে দাম পড়ার ঝুঁকি আছে কিনা জানতে চাইছেন। অনুযায়ী, কোনো কীটনাশক ব্যবহারের পূর্বে কৃষি কর্মকর্তার পরামর্শ নিন।",
+    "reply": "আমি আপনার ক্ষেতের তথ্য জানি না। অনুগ্রহ করে কৃষি কর্মকর্তার সাথে কথা বলুন।",
     "problems": [],
     "rejected": null
    }
@@ -383,7 +383,7 @@
    "neural": {
     "source": "neural",
     "attempts": 1,
-    "reply": "এডব্লিউডি (পর্যায়ক্রমে ভেজানো ও শুকানো) পদ্ধতিতে পানির ব্যবহার ৩০% পর্যন্ত কমানো সম্ভব [cite:ccafs2014-awd-water]। এটি সেচের সংখ্যা কমিয়ে পানির ব্যবহার কমাতে পারে [cite:ccafs2014-awd-water]।",
+    "reply": "এডব্লিউডি (পর্যায়ক্রমে ভেজানো ও শুকানো) পদ্ধতিতে পানির ব্যবহার ৩০% পর্যন্ত কমানো সম্ভব [cite:ccafs2014-awd-water]। এটি পানির ব্যবহার কমিয়ে দেয় [cite:ccafs2014-awd-water]।",
     "problems": [],
     "rejected": null
    }

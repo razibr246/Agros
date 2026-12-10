@@ -44,3 +44,27 @@ test('internal markers are removed, citation markers kept', async () => {
   const r = await answerNeural({ question: 'soil?', data: { soil: { ph: 7.1 } }, lang: 'en', llm });
   assert.equal(r.reply, 'Your soil pH is 7.1. It is fine.');
 });
+
+test('passages are offered only when they share a topic with the question, crop guides only for this crop', async () => {
+  const { relevantPassages } = await import('./chakraNeural.js');
+  const data = { plan: { crop: { en: 'Lentil', bn: 'মসুর ডাল' } }, rotation: { best: { crop: { en: 'Mustard', bn: 'সরিষা' } } } };
+  const P = [
+    { id: 'a', title: 'Safe AWD, step by step', en: 'Irrigate again when the water falls 15 cm below the soil.' },
+    { id: 'b', title: 'Heat watch', en: 'Above 35 °C at flowering the pollen fails.' },
+    { id: 'c', title: 'Crop Guide: Winter tomato', en: 'Yield 10 tonnes per hectare.' },
+    { id: 'd', title: 'Crop Guide: মসুর ডাল (Lentil)', en: 'Yield 1.5 tonnes per hectare.' },
+  ];
+  assert.deepEqual(relevantPassages('Is it too hot at flowering?', P, data).map((p) => p.id), ['b']);
+  assert.deepEqual(relevantPassages('What yield can I expect?', P, data).map((p) => p.id), ['d']);
+  assert.deepEqual(relevantPassages('Should I irrigate this week?', P, data).map((p) => p.id), ['a']);
+  // A question with no known topic keeps every passage except another crop's guide.
+  assert.deepEqual(relevantPassages('Tell me something', P, data).map((p) => p.id), ['a', 'b', 'd']);
+});
+
+test('the yield fact says it is for the whole field, with its size, never per bigha', () => {
+  const data = { plan: { crop: { en: 'Lentil', bn: 'মসুর ডাল' }, yield: { maundLow: 11, maundHigh: 11 } }, farmer: { areaBigha: 2 } };
+  const en = factsFor(data, 2500, 'en'), bn = factsFor(data, 2500, 'bn');
+  assert.match(en, /whole field \(2 bigha\): 11 maunds in total/);
+  assert.doesNotMatch(en, /per bigha/);
+  assert.match(bn, /পুরো জমিতে \(২ বিঘা\) মোট ফলন: ১১ মণ/);
+});
