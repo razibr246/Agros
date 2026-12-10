@@ -99,7 +99,7 @@ const devDoctorApi = (env) => ({
     for (const k of ['GEMINI_API_KEY', 'GEMINI_API_KEYS', 'GEMINI_MODEL', 'GEMINI_AGENT_MODEL', 'GEMINI_DEEP_MODEL', 'GEMINI_TTS_MODEL', 'GEMINI_TTS_VOICE', 'GEMINI_TTS_VOICES_BN', 'GEMINI_TTS_VOICE_BN', 'GEMINI_TTS_VOICE_EN', 'ANTHROPIC_API_KEY', 'ANTHROPIC_DEEP_MODEL', 'GROQ_API_KEY', 'HF_TOKEN', 'HF_AGENT_MODEL', 'META_API_KEYS', 'META_AGENT_MODEL', 'AGENT_PROVIDER_HEDGE_MS']) if (env[k] && !process.env[k]) process.env[k] = env[k];
     // api/agent.js (Chakra Agent), api/tts.js (its natural voice) and api/transcribe.js (call notes, also GROQ_API_KEY)
     // are served the same way, with the same keys.
-    for (const name of ['doctor', 'agent', 'tts', 'transcribe', 'mcp', 'mcp-gateway']) server.middlewares.use(`/api/${name}`, async (req, res) => {
+    for (const name of ['doctor', 'agent', 'tts', 'transcribe', 'mcp', 'mcp-gateway', 'brief']) server.middlewares.use(`/api/${name}`, async (req, res) => {
       const { default: handler } = await import(`./api/${name}.js`);
       let raw = '';
       for await (const c of req) raw += c;

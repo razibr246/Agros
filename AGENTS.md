@@ -87,7 +87,14 @@ added there.
   `R3_OWN_DOSE`), asked for once more if it fails, then repaired; new rules go there with a test. That answer -> check -> one retry -> check order is a LangGraph state graph, `api/_answerGraph.js`
   (`@langchain/langgraph`, tested in `api/_answerGraph.test.js`), shared by every provider; change it there, not in
   `api/agent.js`. LangChain packages need Node 20+ and stay in `api/` and `scripts/`: nothing in `src/` may import them
-  (a test fails if it does), so the browser bundle and its Node 18 floor are unchanged. Anything sent in the office's
+  (a test fails if it does), so the browser bundle and its Node 18 floor are unchanged.
+- Weekly upazila brief (`POST /api/brief`, `api/_briefAgent.js`, Deep Agents on Gemini via `@langchain/google`): the
+  agent's only data tools are five read-only Agros tools, and it sees their results only as numbered facts
+  (`src/engine/weeklyBrief.js` `factsFor`) that it must cite as `[f:<id>]` on the line where it uses them; `checkBrief`
+  rejects any number not in a fact cited on its line (`WB1_`–`WB5_`), with one retry through `api/_answerGraph.js`.
+  The answer is a draft (`needsApproval: true`): nothing is sent or stored. Do not give the agent raw tool results,
+  web search or file tools that touch disk (it uses `StateBackend`). `@langchain/google-genai` and Google's
+  OpenAI-compatible endpoint both failed with Deep Agents (tested); keep `@langchain/google`. Anything sent in the office's
   name needs an officer's approval in every mode; keep it that way.
   Cited passages (`src/data/knowledge/passages.js`) are a source's own words with page and URL: copy them exactly,
   never from memory, leave out a document that cannot be opened, and set `reviewedBy` only after a person checks the
