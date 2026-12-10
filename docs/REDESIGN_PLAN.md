@@ -160,6 +160,9 @@ Dates are targets. MVP freeze 10 Dec; feature freeze 18 Dec; after that only evi
       the submission, video and demo scripts. **Open:** the "one field, in numbers" table was read from the removed
       Field Future page and no script reproduces it (marked in `docs/SUBMISSION.md`); the dataset, census and
       validation figures are records or earlier checks with their own scripts, not yet in the generated section.
+      10 Dec: the generated section now reads the retrieval comparisons (Colab/local and Gemini embeddings, on the
+      60-question, 194-passage set of 4 Dec) and the crop doctor's 95/97/99% gate counts from their result files; the
+      submission's test count (979/979, build passing) is from that run. Still open: the "one field" table.
 
 ### Step 7 — Deploy and rehearse (22–26 Dec)
 - [ ] Production deploy on Vercel with the keys set there; health check of each AI endpoint.
