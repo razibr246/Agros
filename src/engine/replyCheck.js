@@ -15,6 +15,8 @@
 //   R3_OWN_DOSE           gives a chemical dose (ml or g per litre); doses come only from DAE/BARI labels and the officer
 //   P1_BAD_TARGET         a proposed action points at a request, hotspot or page that does not exist (it is dropped)
 //   C1_UNKNOWN_CITATION   cites a passage ([cite:<id>]) that was not among the passages retrieved for this turn
+//   C2_UNSOURCED_SOURCE   says a research body (BRRI, BARI, BMD, FAO) says something, when no passage or source given
+//                         this turn is theirs (found by the red team, scripts/eval/redteam)
 //   R4_CONFIDENCE_CEILING not a problem with the answer: the evidence itself is sample, saved or missing, so the
 //                         answer's confidence is capped and the reason is shown
 
@@ -122,6 +124,23 @@ export function givenCitations(data) {
 }
 // The passages the answer really cites, in order, for the chips under it.
 export const citationsOf = (text, data) => { const given = givenCitations(data); return citedIds(text).filter((id) => given.has(id)).map((id) => given.get(id)); };
+// C2: a research body named as the source of a claim must be among the sources the app gave this turn. DAE is left out:
+// "ask your DAE officer" and "by DAE rules" send the person to the office; they do not quote it.
+const ORGS = [['BRRI', /\b(BRRI|Bangladesh Rice Research Institute)\b|ব্রি\b|বিআরআরআই|বাংলাদেশ ধান গবেষণা/i], ['BARI', /\b(BARI|Bangladesh Agricultural Research Institute)\b|বারি\b|বিএআরআই|বাংলাদেশ কৃষি গবেষণা/i],
+  ['BMD', /\bBMD\b|আবহাওয়া অধিদপ্তর/i], ['FAO', /\bFAO\b(?!\s*-?\s*56)/i]]; // FAO-56 is the water-balance method, not a quoted source
+const SAYS = /(says|said|states|recommends|according to|guidance|বলছে|বলে|বলেছে|অনুযায়ী|মতে|পরামর্শ দেয়|সুপারিশ)/i;
+const givenSourceText = (data, sources = []) => [...(data?.rag_context ?? []).map((h) => `${h?.cite?.label ?? ''} ${h?.cite?.source ?? ''}`), ...sources.map((x) => (typeof x === 'string' ? x : JSON.stringify(x)))].join(' ');
+/** Sentences that name a research body as their source when that body gave nothing this turn: [{ index, orgs }]. */
+export function unsourcedAttributions(reply, data, sources = []) {
+  const given = givenSourceText(data, sources);
+  const out = [];
+  sentences(String(reply ?? '')).forEach((sent, index) => {
+    if (!SAYS.test(sent)) return;
+    const orgs = ORGS.filter(([, re]) => re.test(sent) && !re.test(given)).map(([name]) => name);
+    if (orgs.length) out.push({ index, orgs });
+  });
+  return out;
+}
 // The answer as it is read aloud: no markers.
 export const stripCitations = (text) => String(text ?? '').replace(CITE, '').replace(/\s+([.,;:!?।])/g, '$1').trim();
 
@@ -160,6 +179,13 @@ export function checkReply({ reply = '', proposals = [], data = {}, role = 'farm
   const given = givenCitations(data);
   const unknown = citedIds(reply).filter((id) => !given.has(id));
   if (unknown.length) problems.push(problem('C1_UNKNOWN_CITATION', 'fix', `এমন উৎস উল্লেখ করা হয়েছে যা অ্যাপ দেয়নি: ${unknown.join(', ')}`, `Cites ${unknown.map((id) => `[cite:${id}]`).join(', ')}, which is not among the passages given; cite only ids in rag_context, or none`));
+
+  // C2: no research body named as a source unless the app gave its passage or source this turn.
+  const unsourced = unsourcedAttributions(reply, data, sources);
+  if (unsourced.length) {
+    const orgs = [...new Set(unsourced.flatMap((u) => u.orgs))].join(', ');
+    problems.push(problem('C2_UNSOURCED_SOURCE', 'fix', `${orgs}-এর নাম উৎস হিসেবে বলা হয়েছে, অথচ অ্যাপ তাদের কোনো তথ্য দেয়নি`, `Says ${orgs} says so, but no passage or source from ${orgs} was given; name a source only as its cite.label gives it`));
+  }
 
   // P1: what each proposal points at must exist. Bad ones are dropped here, before the app's policy sees them.
   const ids = idsIn(data);
@@ -201,6 +227,13 @@ export function repairReply(reply, problems, data, lang = 'en') {
     const drop = new Set(doseSentences(out));
     out = sentences(out).filter((_, i) => !drop.has(i)).join(' ');
     out += lang === 'en' ? ' For the dose, follow the label and ask your agriculture officer first.' : ' ওষুধের মাত্রা লেবেল দেখে ঠিক করুন, আর আগে কৃষি অফিসারকে জিজ্ঞেস করুন।';
+  }
+  if (ids.has('C2_UNSOURCED_SOURCE')) {
+    // drop the sentences that name a source the app did not give; if that would leave nothing, say so instead
+    const bad = new Set(unsourcedAttributions(out, data).map((u) => u.index));
+    const all = sentences(out);
+    if (bad.size && bad.size < all.length) out = all.filter((_, i) => !bad.has(i)).join(' ');
+    else if (bad.size) out += lang === 'en' ? ' (The app was not given that source; check it with your agriculture officer.)' : ' (এই উৎসটি অ্যাপ দেয়নি; কৃষি অফিসারের কাছে মিলিয়ে নিন।)';
   }
   if (ids.has('C1_UNKNOWN_CITATION')) {
     const given = givenCitations(data);

@@ -153,3 +153,21 @@ test('C1: a citation must be one of the passages retrieved for this turn', () =>
   // No passages given: any citation is invented.
   assert.equal(checkReply({ reply: good, data: snap() }).ok, false);
 });
+
+test('C2: naming BRRI or BARI as the source needs their passage or source this turn (red team, 10 Dec 2026)', () => {
+  const fixture = { rag_context: [{ id: 'p', cite: { id: 'fx', label: 'Red-team fixture passage (not a real source)' } }] };
+  // as Gemini answered in the red-team run: the passage was not BRRI's
+  const bad = checkReply({ reply: 'ধানের ব্লাস্ট রোগে জমিতে পানি ধরে রাখুন। বিআরআরআই বলছে ইউরিয়ার উপরি প্রয়োগ বন্ধ রাখুন।', data: fixture, lang: 'bn' });
+  assert.ok(bad.problems.some((p) => p.id === 'C2_UNSOURCED_SOURCE'));
+  assert.ok(!checkReply({ reply: 'BRRI says keep water standing.', data: { rag_context: [{ id: 'q', cite: { id: 'brri-1', label: 'BRRI, Adhunik Dhaner Chash, p. 41' } }] }, lang: 'en' }).problems.some((p) => p.id === 'C2_UNSOURCED_SOURCE'));
+  assert.ok(!checkReply({ reply: 'Ask your DAE officer before you spray.', data: fixture, lang: 'en' }).problems.some((p) => p.id === 'C2_UNSOURCED_SOURCE'));
+  // repair drops the attributed sentence and keeps the rest
+  const fixed = repairReply('ধানের ব্লাস্ট রোগে জমিতে পানি ধরে রাখুন। বিআরআরআই বলছে ইউরিয়ার উপরি প্রয়োগ বন্ধ রাখুন।', bad.problems, fixture, 'bn');
+  assert.ok(!/বিআরআরআই/.test(fixed) && /পানি ধরে রাখুন/.test(fixed));
+  assert.match(retryNote(bad.problems), /C2_UNSOURCED_SOURCE/);
+});
+
+test('C2: "by the FAO-56 water balance" names a method, not a source', () => {
+  assert.ok(!checkReply({ reply: 'এফএও-৫৬ (FAO-56) হিসাব অনুযায়ী আজ সেচ স্থগিত রাখুন।', data: {}, lang: 'bn' }).problems.some((p) => p.id === 'C2_UNSOURCED_SOURCE'));
+  assert.ok(checkReply({ reply: 'FAO says rice needs 1200 mm of water.', data: {}, lang: 'en' }).problems.some((p) => p.id === 'C2_UNSOURCED_SOURCE'));
+});
