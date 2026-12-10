@@ -58,7 +58,8 @@ test('the 97% re-score: a crop clears the stricter bar only on its exact counts'
   for (const [key, c] of Object.entries(r.crops)) {
     if (c.error) continue;
     const w = c.whenSure, g = gateOf(w, STRICT);
-    assert.ok(w.correct != null && w.answered > 0, `${key}: exact counts kept`);
+    assert.ok(w.correct != null, `${key}: exact counts kept`);
+    if (w.answered === 0) { assert.equal(g.mayAnswer, false, `${key}: answers no photo, so never answers`); continue; }
     assert.equal(g.mayAnswer, w.correct / w.answered >= STRICT, key);
     if (g.mayAnswer) pass.push(key);
   }
@@ -71,9 +72,13 @@ test('the 97% re-score: a crop clears the stricter bar only on its exact counts'
   // tea_bd2 (1876/1923) clear it; cauliflower2 (497/519, 95.8%) and tomato_tuta (89/92, 96.7%) do not.
   // Batch c4: soybean_mh (828/851) clears it; citrus_hlb (305/318) and cotton2 (21/22) do not.
   // Jobs f1, f2 (fixed samples, see `sample`): potato2 (5941/5998 of a 6000-photo sample) clears it; pests_ct (920/951) does not.
-  assert.deepEqual(pass.sort(), ['banana_pfsd', 'betel', 'blackgram', 'blackgram2', 'brinjal_fruit', 'carambola', 'chili', 'citrus', 'citrus_fruit', 'cotton', 'groundnut2', 'jute', 'lemon', 'maize', 'okra',
-    'plantcity', 'potato2', 'potato3', 'radish', 'rice_2', 'rice_bd', 'rice_uci', 'soybean_br', 'soybean_insect', 'soybean_mh', 'spinach', 'sunflower', 'taro',
-    'tea', 'tea_bd2', 'tomato', 'tomato_leaf', 'turmeric2']);
+  // Jobs d, e (Kaggle CPU, 10-11 Dec 2026, every photo): betel2, betel_pribel, chili_virus, crop_pest, hogplum, luffa,
+  // maize2, pepper, rice_india, tea_sick clear it; papaya_bd, guava_bd and maize_pest do not; maize_n answers no photo.
+  assert.deepEqual(pass.sort(), ['banana_pfsd', 'betel', 'betel2', 'betel_pribel', 'blackgram', 'blackgram2',
+    'brinjal_fruit', 'carambola', 'chili', 'chili_virus', 'citrus', 'citrus_fruit', 'cotton', 'crop_pest',
+    'groundnut2', 'hogplum', 'jute', 'lemon', 'luffa', 'maize', 'maize2', 'okra', 'pepper', 'plantcity', 'potato2',
+    'potato3', 'radish', 'rice_2', 'rice_bd', 'rice_india', 'rice_uci', 'soybean_br', 'soybean_insect', 'soybean_mh',
+    'spinach', 'sunflower', 'taro', 'tea', 'tea_bd2', 'tea_sick', 'tomato', 'tomato_leaf', 'turmeric2']);
   const potato = { accuracy: 0.967, answered: 2012, correct: 1946, cutoffs: [0.86] };
   assert.equal(gateOf(potato, STRICT).mayAnswer, false, 'potato 96.72% is below 97%');
   assert.equal(gateOf(potato).mayAnswer, true, 'but above 95%');
@@ -101,8 +106,12 @@ test('the 99% re-score: a crop clears 99% only on its exact counts', () => {
   // because each bar picks its own cut-off on training folds) and tomato_tuta on only 13 of its 4341 photos.
   // Batch c4: soybean_mh (554/559); citrus_hlb (270/275, 98.2%) and cotton2 (21/22) do not.
   // Jobs f1, f2: potato2 (5940/5993, a 6000-photo sample); pests_ct (245/248, 98.8%) does not.
-  assert.deepEqual(pass.sort(), ['blackgram2', 'brinjal_fruit', 'carambola', 'cauliflower2', 'citrus', 'maize', 'okra', 'potato2', 'radish', 'rice_2', 'rice_bd', 'rice_uci', 'soybean_br',
-    'soybean_insect', 'soybean_mh', 'sunflower', 'taro', 'tea_bd2', 'tomato_leaf', 'tomato_tuta', 'turmeric2']);
+  // Jobs d, e: betel2 (3408/3426), crop_pest (11268/11360), guava_bd (485/486), hogplum (3237/3267), luffa (332/335,
+  // 27% of photos), maize2 (575/579), maize_pest (321/321, 25% of photos), pepper (13404/13502), rice_india (5881/5898).
+  assert.deepEqual(pass.sort(), ['betel2', 'blackgram2', 'brinjal_fruit', 'carambola', 'cauliflower2', 'citrus',
+    'crop_pest', 'guava_bd', 'hogplum', 'luffa', 'maize', 'maize2', 'maize_pest', 'okra', 'pepper', 'potato2',
+    'radish', 'rice_2', 'rice_bd', 'rice_india', 'rice_uci', 'soybean_br', 'soybean_insect', 'soybean_mh',
+    'sunflower', 'taro', 'tea_bd2', 'tomato_leaf', 'tomato_tuta', 'turmeric2']);
 });
 
 test('fine-tuned models at 97%: each model clears the bar only on its own exact counts', () => {
