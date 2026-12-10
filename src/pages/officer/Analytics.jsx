@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Users, ShoppingBag, ShieldCheck, Activity, Database, PhoneCall, MapPin, Lock } from 'lucide-react';
+import { Users, ShoppingBag, ShieldCheck, Activity, Database, PhoneCall, MapPin, Lock, Sliders, Power, FlaskConical, CheckCircle2, XCircle, Play } from 'lucide-react';
 import { useStore } from '../../store';
 import { usePostHarvest } from '../../context/PostHarvestContext';
 import { UPAZILAS } from '../../data/upazilas';
 import { num } from '../../engine/dates';
+import { AUTONOMY_LEVELS, OPS_SCENARIOS, evaluateEightGuards, injectOpsScenario } from '../../engine/opsCommand';
 import { PageHeader, Card, Badge } from '../../components/ui';
 
 export default function OfficerAnalytics() {
-  const { s, T, L } = useStore();
+  const { s, T, L, toast } = useStore();
   const {
     lots = [],
     orders = [],
@@ -20,6 +21,9 @@ export default function OfficerAnalytics() {
   const lang = s.lang;
 
   const [liveData, setLiveData] = useState(null);
+  const [autonomy, setAutonomy] = useState('L2');
+  const [killSwitch, setKillSwitch] = useState(false);
+  const [incidents, setIncidents] = useState(() => [injectOpsScenario('SCN-D', { autonomy: 'L2', killSwitch: false })]);
 
   useEffect(() => {
     if (backendMode !== 'live') return;
@@ -180,6 +184,110 @@ export default function OfficerAnalytics() {
           </div>
         </Card>
       </div>
+
+      {/* Agent Autonomy (L0-L3), Global Kill Switch & 8 Safety Guards (Cha-Bagan Ops AI Pattern) */}
+      <Card className="p-5 bg-white space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
+          <div className="flex items-center gap-2 font-bold text-ink text-[16px]">
+            <Sliders size={17} className="text-primary-700" />
+            {T('ইনসিডেন্ট কমান্ড · স্বায়ত্তশাসন (L0–L3) ও কিল সুইচ', 'Incident Command · Agent Autonomy (L0–L3) & Kill Switch')}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              value={autonomy}
+              onChange={(e) => {
+                setAutonomy(e.target.value);
+                toast(`অটোনমি লেভেল ${e.target.value} সেট হয়েছে`, `Agent autonomy set to ${e.target.value}`);
+              }}
+              className="h-9 rounded-xl border border-border bg-canvas px-3 text-[12.5px] font-bold text-ink"
+            >
+              {AUTONOMY_LEVELS.map((lvl) => (
+                <option key={lvl.id} value={lvl.id}>{L(lvl.label)}</option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={() => {
+                const next = !killSwitch;
+                setKillSwitch(next);
+                toast(next ? 'কিল সুইচ চালু: সব স্বয়ংক্রিয় কাজ বন্ধ' : 'কিল সুইচ বন্ধ: এজেন্ট সচল', next ? 'Kill switch ON: autonomous actions halted' : 'Kill switch OFF: agent active');
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-[12.5px] font-bold cursor-pointer ${
+                killSwitch ? 'bg-rose-600 text-white' : 'border border-border bg-canvas text-ink hover:bg-rose-50'
+              }`}
+            >
+              <Power size={14} />
+              {killSwitch ? T('কিল সুইচ: চালু (বন্ধ)', 'Kill Switch: ON') : T('কিল সুইচ', 'Kill Switch')}
+            </button>
+          </div>
+        </div>
+
+        {/* 8 Safety Guards Live Status */}
+        {(() => {
+          const g = evaluateEightGuards({ autonomy, killSwitch });
+          return (
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              {g.guards.map((item) => (
+                <div key={item.id} className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-[12px] font-semibold ${item.pass ? 'border-emerald-200 bg-emerald-50/60 text-emerald-950' : 'border-rose-200 bg-rose-50 text-rose-900'}`}>
+                  {item.pass ? <CheckCircle2 size={14} className="text-emerald-700 shrink-0" /> : <XCircle size={14} className="text-rose-600 shrink-0" />}
+                  <span className="truncate">{item.label}</span>
+                </div>
+              ))}
+            </div>
+          );
+        })()}
+
+        {/* Scenario Lab & Incident Queue (Observe -> Attribute -> Decide -> Verify) */}
+        <div className="grid gap-4 lg:grid-cols-[1fr_1.2fr] pt-2">
+          <div className="space-y-2">
+            <div className="flex items-center gap-1.5 text-[13px] font-bold text-ink">
+              <FlaskConical size={15} className="text-primary-700" />
+              {T('সিনারিও ল্যাব (টেস্ট ইনজেক্ট করুন)', 'Scenario Lab (Inject Live Scenario)')}
+            </div>
+            <div className="space-y-1.5">
+              {OPS_SCENARIOS.map((scn) => (
+                <div key={scn.id} className="flex items-center justify-between gap-2 rounded-xl border border-border bg-canvas px-3 py-2 text-[12.5px]">
+                  <div className="min-w-0">
+                    <span className="font-mono font-bold text-primary-800 mr-1.5">{scn.code}</span>
+                    <span className="font-semibold text-ink">{L(scn.title)}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const inc = injectOpsScenario(scn.id, { autonomy, killSwitch });
+                      setIncidents((prev) => [inc, ...prev].slice(0, 6));
+                      toast(`${inc.id} ইনজেক্ট হয়েছে (${inc.status})`, `Injected ${inc.id} (${inc.status})`);
+                    }}
+                    className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-primary-700 px-2.5 py-1 text-[11.5px] font-bold text-white hover:bg-primary-800 cursor-pointer"
+                  >
+                    <Play size={11} /> {T('ইনজেক্ট', 'Inject')}
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <div className="text-[13px] font-bold text-ink">{T('ইনসিডেন্ট কিউ (Observe → Attribute → Decide)', 'Incident Queue (Observe → Attribute → Decide)')}</div>
+            <div className="space-y-2 max-h-72 overflow-y-auto">
+              {incidents.map((inc) => (
+                <div key={inc.id} className="rounded-xl border border-border bg-canvas p-3 text-[12px] space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono font-bold text-primary-800">{inc.id} · {inc.severity} · {L(inc.upazila)}</span>
+                    <Badge tone={inc.status === 'mitigated' ? 'green' : inc.status === 'halted' ? 'red' : 'amber'}>
+                      {inc.status === 'mitigated' ? T('স্বয়ংক্রিয় সমাধান', 'Mitigated (L3)') : inc.status === 'halted' ? T('কিল-সুইচে থামানো', 'Halted') : T('মানুষের অনুমোদন চাই', 'Needs Human')}
+                    </Badge>
+                  </div>
+                  <div className="font-bold text-ink">{L(inc.title)}</div>
+                  <div className="text-muted"><b>Observe:</b> {L(inc.observe)}</div>
+                  <div className="text-muted"><b>Attribute:</b> {L(inc.attribute)}</div>
+                  <div className="text-primary-900"><b>Decide:</b> {L(inc.action)} ({num(inc.guardResult.passedCount, lang)}/{num(inc.guardResult.totalCount, lang)} guards)</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </Card>
 
       {/* Direct SQL Queries Reference for Neon / psql */}
       <Card className="p-5 bg-white space-y-2">

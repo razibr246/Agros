@@ -43,7 +43,27 @@ CROPS = {
     'bean': ('bean_cowpea_leaf_disease_classification', 'শিম ও বরবটি', 'Bean and cowpea', 'Hasan et al. 2024, Bangladesh vegetable fields', None),
     'malabar': ('malabar_spinach_disease_classification', 'পুঁইশাক', 'Malabar spinach', 'Rahman et al. 2025', None),
     'cauliflower': ('cauliflower_leaf_disease_classification', 'ফুলকপি', 'Cauliflower', 'Durjoy et al. 2025, Bangladesh', '10.17632/x995snz7p3.1'),
+    # added 9 Dec 2026 (about 64 GB of photos, every card cc-by-4.0); a '2' key is a second, separate collection of a
+    # crop above, scored on its own (collections are not mixed, so a model cannot learn which collection a photo is from)
+    'rice_bd': ('rice_disease_classification_bangladesh', 'ধান (বাংলাদেশ)', 'Rice (Bangladesh)', 'Bangladesh rice fields', '10.17632/vwv3nry3wr.1'),
+    'eggplant': ('eggplant_disease_classification', 'বেগুন (পাতা)', 'Brinjal leaf', '', '10.17632/d3ypkphghb.2'),
+    'brinjal_fruit': ('BrinjalFruitX_disease_classification', 'বেগুন (ফল)', 'Brinjal fruit', 'BrinjalFruitX', '10.17632/ngc58fsxgd.1'),
+    'maize': ('maize_disease_classification', 'ভুট্টা', 'Maize', 'Tanzania (MLN, MSV)', '10.17632/fkw49mz3xs.1'),
+    'sugarcane': ('sugarcane_leaf_disease_classification', 'আখ', 'Sugarcane', '', '10.17632/9twjtv92vk.1'),
+    'okra': ('OkraDiseaseNet_disease_classification', 'ঢেঁড়স', 'Okra', 'OkraDiseaseNet', '10.17632/nh7zk4hv8z.1'),
+    'radish': ('radish_leaf_disease_classification', 'মুলা', 'Radish', 'Bangladesh', '10.17632/s973cz2jcd.1'),
+    'spinach': ('IDDMSLD_spinach_leaf_disease_classification', 'পালংশাক', 'Spinach', 'IDDMSLD', '10.17632/sy69db2nz5.2'),
+    'watermelon': ('watermelon_disease_classification', 'তরমুজ', 'Watermelon', '', '10.17632/ntzym554jp.1'),
+    'sunflower': ('sunflower_disease_classification', 'সূর্যমুখী', 'Sunflower', '', '10.17632/b83hmrzth8.1'),
+    'soybean': ('soybean_leaf_disease_classification', 'সয়াবিন', 'Soybean', 'India', '10.17632/bshkvgbzpt.1'),
+    'tomato': ('TOM2024_disease_classification', 'টমেটো', 'Tomato', 'TOM2024: 24 diseases, pests and disorders', '10.17632/3d4yg89rtr.1'),
+    'potato2': ('potato_leaf_blight_classification', 'আলু (২)', 'Potato (second set)', 'early and late blight', '10.5281/zenodo.8286529'),
+    'tea2': ('teaLeafBD_disease_classification', 'চা (২)', 'Tea (second set)', 'teaLeafBD, Bangladesh', '10.17632/744vznw5k2.4'),
+    'groundnut2': ('groundnut_leaf_disease_classification_2', 'চিনাবাদাম (২)', 'Groundnut (second set)', '', '10.17632/22p2vcbxfk.3'),
+    'turmeric2': ('turmeric_disease_classification', 'হলুদ (২)', 'Turmeric (second set)', 'leaves and rhizomes', '10.17632/g46dvrcvwn.2'),
 }
+NEW_DEC9 = {'rice_bd', 'eggplant', 'brinjal_fruit', 'maize', 'sugarcane', 'okra', 'radish', 'spinach', 'watermelon', 'sunflower',
+            'soybean', 'tomato', 'potato2', 'tea2', 'groundnut2', 'turmeric2'}
 
 def fetch(repo):
     from huggingface_hub import snapshot_download
@@ -107,8 +127,9 @@ if __name__ == '__main__':
     # Big datasets (over 0.7 GB each, about 19 GB together) run only when named, to spare the laptop's disk and heat;
     # they are better run on a cloud GPU (Colab/Kaggle).
     BIG = {'cauliflower', 'papaya', 'turmeric', 'guava', 'ashgourd', 'bean', 'malabar'}
-    want = sys.argv[1:] or [k for k in CROPS if k not in BIG]
+    want = sys.argv[1:] or [k for k in CROPS if k not in BIG and k not in NEW_DEC9]   # the Dec 9 sets: name them (cloud only)
     res = json.loads(OUT.read_text())['crops'] if OUT.exists() else {}
+    EXTRA = {}
     for key in want:
         repo, bn, en, note, doi = CROPS[key]
         try:
@@ -120,6 +141,14 @@ if __name__ == '__main__':
             if os.environ.get('DELETE_AFTER'):   # cloud disk: keep the features, drop the photos
                 import shutil; shutil.rmtree(d, ignore_errors=True)
             r = score(X, y, classes)
+            # the same features scored at stricter bars too (AGROS_EXTRA_TARGETS="0.97,0.99"), each into its own file
+            for t in [float(v) for v in os.environ.get('AGROS_EXTRA_TARGETS', '').split(',') if v.strip()]:
+                keep_t, rr.TARGET = rr.TARGET, t
+                try: EXTRA.setdefault(t, {})[key] = dict(bn=bn, en=en, dataset=f'Project-AgML/{repo}', license='CC BY 4.0', photos=int(len(y)), classes=classes, **score(X, y, classes))
+                finally: rr.TARGET = keep_t
+            if os.environ.get('AGROS_KEEP_FEATURES'):   # so a later re-score needs no GPU and no photos
+                kf = pathlib.Path(os.environ['AGROS_KEEP_FEATURES']); kf.mkdir(parents=True, exist_ok=True)
+                np.save(kf / f'{key}_X.npy', X.astype(np.float16)); np.save(kf / f'{key}_y.npy', y)
             res[key] = dict(bn=bn, en=en, dataset=f'Project-AgML/{repo}', license='CC BY 4.0', source=note, doi=doi,
                             photos=int(len(y)), classes=classes, **r)
             log(key, 'all photos', r['accuracy'], 'when sure', r['whenSure']['accuracy'], 'on', r['whenSure']['share'])
@@ -130,4 +159,11 @@ if __name__ == '__main__':
                        method='frozen DINOv2-base (CLS + mean patch), logistic regression, 5 grouped folds; cut-off for answering when sure chosen inside training folds (' + f'{rr.TARGET:.0%} target)', target=rr.TARGET,
                        caveat='one published dataset per crop: scores are within that collection and will be lower on photos from other fields, cameras and seasons',
                        crops=res), open(OUT, 'w'), indent=1, ensure_ascii=False)
+    for t, crops in EXTRA.items():
+        f = OUT.with_name(f'crop_disease_results_{round(t * 100)}.json')
+        json.dump(dict(status='MODEL', generated=datetime.datetime.now(datetime.UTC).isoformat(timespec='seconds'), target=t,
+                       ran_on=os.environ.get('AGROS_RAN_ON') or 'kaggle', backbone=rr.MODEL,
+                       method=f'same features and folds as crop_disease_results.json; cut-off chosen inside training folds ({t:.0%} target)',
+                       crops=crops), open(f, 'w'), indent=1, ensure_ascii=False)
+        log('wrote', f)
     log('wrote', OUT)

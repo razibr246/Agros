@@ -13,7 +13,8 @@ import run_rice as rr
 import run_crops as rc
 import run_rice_ft as ft
 
-OUT = rr.ROOT / 'src' / 'data' / 'models' / 'colab' / 'crop_ft_results.json'
+# a stricter run (AGROS_TARGET=0.97) writes its own file, so the 95% results stay as measured
+OUT = rr.ROOT / 'src' / 'data' / 'models' / 'colab' / ('crop_ft_results.json' if ft.TARGET == 0.95 else f'crop_ft_results_{round(ft.TARGET * 100)}.json')
 
 
 def groups_folds(X):
@@ -27,9 +28,10 @@ def groups_folds(X):
     return roots, np.array([perm[r] % 5 for r in roots])
 
 
-def cut_on(p, y, target=0.95):
+def cut_on(p, y, target=None):
+    target = ft.TARGET if target is None else target
     conf, right = p.max(1), p.argmax(1) == y
-    for t in np.arange(0.30, 0.995, 0.005):
+    for t in [*np.arange(0.30, 0.995, 0.005), 0.995, 0.998, 0.999]:
         keep = conf >= t
         if keep.sum() >= 15 and right[keep].mean() >= target: return round(float(t), 3)
     return None

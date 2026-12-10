@@ -1,0 +1,329 @@
+{
+ "provenance": {
+  "status": "MODEL",
+  "label": "BBS Yearbook of Agricultural Statistics 2023, district rice area 2022-23 (main season by area)",
+  "climate": "NASA POWER climatology point API (AG), at district centres from the geoBoundaries ADM2 outlines",
+  "trained": "2026-12-09",
+  "features": [
+   "winter_PRECTOTCORR",
+   "winter_T2M_MAX",
+   "winter_T2M_MIN",
+   "winter_RH2M",
+   "winter_ALLSKY_SFC_SW_DWN",
+   "winter_GWETROOT",
+   "spring_PRECTOTCORR",
+   "spring_T2M_MAX",
+   "spring_T2M_MIN",
+   "spring_RH2M",
+   "spring_ALLSKY_SFC_SW_DWN",
+   "spring_GWETROOT",
+   "monsoon_PRECTOTCORR",
+   "monsoon_T2M_MAX",
+   "monsoon_T2M_MIN",
+   "monsoon_RH2M",
+   "monsoon_ALLSKY_SFC_SW_DWN",
+   "monsoon_GWETROOT"
+  ],
+  "chosenOn": "leaveRegionOut",
+  "chosen": "forest",
+  "caveat": "what is grown also depends on irrigation, flood depth and markets; one year of areas; climate normals, not a season forecast"
+ },
+ "counts": {
+  "aus": 2,
+  "aman": 38,
+  "boro": 24
+ },
+ "results": {
+  "leaveOneDistrictOut": {
+   "majority": {
+    "correct": 38,
+    "n": 64
+   },
+   "logistic": {
+    "correct": 54,
+    "n": 64,
+    "accuracy": 0.844,
+    "confusion": [
+     [
+      0,
+      2,
+      0
+     ],
+     [
+      0,
+      34,
+      4
+     ],
+     [
+      0,
+      4,
+      20
+     ]
+    ],
+    "wrong": [
+     "Bandarban",
+     "Bogura",
+     "Chuadanga",
+     "Faridpur",
+     "Joypurhat",
+     "Moulvibazar",
+     "Pabna",
+     "Sirajganj",
+     "Sunamganj",
+     "Sylhet"
+    ]
+   },
+   "kNN": {
+    "correct": 42,
+    "n": 64,
+    "accuracy": 0.656,
+    "confusion": [
+     [
+      0,
+      2,
+      0
+     ],
+     [
+      0,
+      26,
+      12
+     ],
+     [
+      0,
+      8,
+      16
+     ]
+    ],
+    "wrong": [
+     "Bandarban",
+     "Bogura",
+     "Chandpur",
+     "Chattogram",
+     "Chuadanga",
+     "Faridpur",
+     "Feni",
+     "Gaibandha",
+     "Jashore",
+     "Joypurhat",
+     "Khagrachari",
+     "Khulna",
+     "Manikganj",
+     "Moulvibazar",
+     "Narail",
+     "Natore",
+     "Rangamati",
+     "Rangpur",
+     "Shariatpur",
+     "Sherpur",
+     "Sirajganj",
+     "Sylhet"
+    ]
+   },
+   "forest": {
+    "correct": 56,
+    "n": 64,
+    "accuracy": 0.875,
+    "confusion": [
+     [
+      0,
+      2,
+      0
+     ],
+     [
+      0,
+      34,
+      4
+     ],
+     [
+      0,
+      2,
+      22
+     ]
+    ],
+    "wrong": [
+     "Bandarban",
+     "Chuadanga",
+     "Faridpur",
+     "Moulvibazar",
+     "Natore",
+     "Sherpur",
+     "Sirajganj",
+     "Sunamganj"
+    ]
+   }
+  },
+  "leaveRegionOut": {
+   "majority": {
+    "correct": 38,
+    "n": 64
+   },
+   "logistic": {
+    "correct": 48,
+    "n": 64,
+    "accuracy": 0.75,
+    "confusion": [
+     [
+      0,
+      2,
+      0
+     ],
+     [
+      0,
+      28,
+      10
+     ],
+     [
+      0,
+      4,
+      20
+     ]
+    ],
+    "wrong": [
+     "Bandarban",
+     "Barguna",
+     "Bogura",
+     "Chuadanga",
+     "Faridpur",
+     "Jhallokati",
+     "Joypurhat",
+     "Khulna",
+     "Lalmonirhat",
+     "Manikganj",
+     "Moulvibazar",
+     "Pabna",
+     "Panchagar",
+     "Pirojpur",
+     "Sirajganj",
+     "Sylhet"
+    ]
+   },
+   "kNN": {
+    "correct": 37,
+    "n": 64,
+    "accuracy": 0.578,
+    "confusion": [
+     [
+      0,
+      2,
+      0
+     ],
+     [
+      0,
+      21,
+      17
+     ],
+     [
+      0,
+      8,
+      16
+     ]
+    ],
+    "wrong": [
+     "Bandarban",
+     "Barguna",
+     "Barishal",
+     "Bhola",
+     "Bogura",
+     "Chuadanga",
+     "Dhaka",
+     "Gopalganj",
+     "Jhallokati",
+     "Joypurhat",
+     "Khagrachari",
+     "Khulna",
+     "Kurigram",
+     "Madaripur",
+     "Magura",
+     "Manikganj",
+     "Moulvibazar",
+     "Pabna",
+     "Pirojpur",
+     "Rajbari",
+     "Rangamati",
+     "Rangpur",
+     "Satkhira",
+     "Shariatpur",
+     "Sherpur",
+     "Sirajganj",
+     "Sylhet"
+    ]
+   },
+   "forest": {
+    "correct": 49,
+    "n": 64,
+    "accuracy": 0.766,
+    "confusion": [
+     [
+      0,
+      2,
+      0
+     ],
+     [
+      0,
+      32,
+      6
+     ],
+     [
+      0,
+      7,
+      17
+     ]
+    ],
+    "wrong": [
+     "Bandarban",
+     "Barishal",
+     "Bogura",
+     "Chuadanga",
+     "Jashore",
+     "Jhallokati",
+     "Joypurhat",
+     "Khulna",
+     "Manikganj",
+     "Moulvibazar",
+     "Narail",
+     "Pirojpur",
+     "Sherpur",
+     "Sirajganj",
+     "Sunamganj"
+    ]
+   }
+  }
+ },
+ "upazilas": {
+  "godagari": {
+   "aus": 0.08,
+   "aman": 0.894,
+   "boro": 0.025
+  },
+  "dhamrai": {
+   "aus": 0.006,
+   "aman": 0.102,
+   "boro": 0.892
+  },
+  "sitakunda": {
+   "aus": 0.037,
+   "aman": 0.84,
+   "boro": 0.123
+  },
+  "dacope": {
+   "aus": 0.024,
+   "aman": 0.74,
+   "boro": 0.236
+  },
+  "bakerganj": {
+   "aus": 0.022,
+   "aman": 0.942,
+   "boro": 0.036
+  },
+  "gangachara": {
+   "aus": 0.009,
+   "aman": 0.941,
+   "boro": 0.05
+  },
+  "gowainghat": {
+   "aus": 0.023,
+   "aman": 0.788,
+   "boro": 0.189
+  }
+ }
+}

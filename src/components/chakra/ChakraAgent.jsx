@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
-import { Volume2, VolumeX, Keyboard, SendHorizontal, ShieldCheck, ShieldAlert, ListChecks, MessageCircle, CheckCircle2, ChevronLeft, ChevronRight, ChevronDown, Smartphone, Gavel, UsersRound, Route, Target, Brain, Layers, Activity, Lock, Search } from 'lucide-react';
+import { Volume2, VolumeX, Keyboard, SendHorizontal, ShieldCheck, ShieldAlert, ListChecks, MessageCircle, CheckCircle2, ChevronLeft, ChevronRight, ChevronDown, Smartphone, Gavel, UsersRound, Route, Target, Brain, Layers, Activity, Lock, Search, Copy, Check, RotateCcw, ThumbsUp, ThumbsDown, SquarePen, Square, Sparkles } from 'lucide-react';
+import { parseChatBlocks, parseInlineSegments } from '../../engine/chatFormat';
 import { useStore } from '../../store';
 import { Tags } from '../ui';
 import { num, bnDigits } from '../../engine/dates';
@@ -302,12 +303,53 @@ function TraceViewer({ c }) {
   );
 }
 
+function InlineText({ text }) {
+  return (
+    <>
+      {parseInlineSegments(text).map((seg, idx) =>
+        seg.type === 'bold' ? (
+          <strong key={idx} className="font-bold text-white">{seg.value}</strong>
+        ) : seg.type === 'code' ? (
+          <code key={idx} className="rounded bg-white/15 px-1.5 py-0.5 font-mono text-[13px] text-paddy-200">{seg.value}</code>
+        ) : (
+          <span key={idx}>{seg.value}</span>
+        ),
+      )}
+    </>
+  );
+}
+
+function FormattedMessage({ text }) {
+  const blocks = parseChatBlocks(text);
+  if (!blocks.length) return <p className="text-[16px] leading-7 text-white/95">{text}</p>;
+  return (
+    <div className="space-y-2 text-[15.5px] leading-7 text-white/95">
+      {blocks.map((b, i) => {
+        if (b.type === 'heading') return <div key={i} className="text-[16.5px] font-bold text-paddy-200 pt-1"><InlineText text={b.text} /></div>;
+        if (b.type === 'ul') return (
+          <ul key={i} className="list-disc pl-5 space-y-1 text-white/90">
+            {b.items.map((it, j) => <li key={j}><InlineText text={it} /></li>)}
+          </ul>
+        );
+        if (b.type === 'ol') return (
+          <ol key={i} className="list-decimal pl-5 space-y-1 text-white/90">
+            {b.items.map((it, j) => <li key={j}><InlineText text={it} /></li>)}
+          </ol>
+        );
+        return <p key={i}><InlineText text={b.text} /></p>;
+      })}
+    </div>
+  );
+}
+
 function Panel({ c, onClose, onMinimize }) {
-  const { s, dispatch, T, L, today } = useStore();
+  const { s, dispatch, T, L, today, toast } = useStore();
   const [tab, setTab] = useState('talk');
   const [big, setBig] = useState(false);
-  const [typing, setTyping] = useState(false);
+  const [typing, setTyping] = useState(true);
   const [text, setText] = useState('');
+  const [copiedId, setCopiedId] = useState(null);
+  const [feedback, setFeedback] = useState({});
   const end = useRef(null);
   const box = useRef(null);
   const tracedIds = useRef(new Set());
@@ -359,9 +401,25 @@ function Panel({ c, onClose, onMinimize }) {
               <div className="truncate text-[11px] text-white/60">{c.role === 'farmer' ? T('আপনার জমির সহকারী', 'Your field assistant') : T('অফিসের সহকারী', 'Office assistant')}{c.ai === 'on' ? ' · AI' : ''}</div>
             </div>
           </div>
-          <span className="hidden sm:inline-flex items-center rounded-full border border-white/15 bg-white/[.07] px-2 py-0.5 text-[10.5px] font-semibold text-white/75">
-            {c.mode === 'agent' ? T('এজেন্ট', 'Agent') : T('ম্যানুয়াল', 'Manual')}
-          </span>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                c.stopAll();
+                c.clearHistory?.();
+                setTimeout(() => c.start(), 40);
+                toast('নতুন কথোপকথন শুরু হয়েছে', 'Started new chat');
+              }}
+              title={T('নতুন কথা', 'New chat')}
+              aria-label={T('নতুন কথা', 'New chat')}
+              className="grid h-8 w-8 place-items-center rounded-full border border-white/15 bg-white/[.08] text-white/85 hover:bg-white/20 cursor-pointer"
+            >
+              <SquarePen size={14} />
+            </button>
+            <span className="hidden sm:inline-flex items-center rounded-full border border-white/15 bg-white/[.07] px-2 py-0.5 text-[10.5px] font-semibold text-white/75">
+              {c.mode === 'agent' ? T('এজেন্ট', 'Agent') : T('ম্যানুয়াল', 'Manual')}
+            </span>
+          </div>
         </div>
 
         {/* Manual or agent: who acts. */}
@@ -406,7 +464,40 @@ function Panel({ c, onClose, onMinimize }) {
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4" aria-live="polite">
           {tab === 'talk' && (
             <div className="space-y-4">
-              {c.messages.map((m) => (m.who === 'user' ? (
+              {c.messages.length <= 1 && (
+                <div className="rounded-2xl border border-white/12 bg-white/[.05] p-3.5 space-y-2.5">
+                  <div className="flex items-center gap-1.5 text-[12px] font-bold text-paddy-200">
+                    <Sparkles size={13} />
+                    {T('আজ কী জানতে চান? এক ক্লিকে জিজ্ঞাসা করুন:', 'What can I help with? Tap a prompt:')}
+                  </div>
+                  <div className="grid gap-1.5 sm:grid-cols-2">
+                    {(c.role === 'farmer'
+                      ? [
+                          { bn: 'এবার জমিতে কোন ফসল ভালো হবে?', en: 'Which crop fits my field this season?' },
+                          { bn: 'আজ কি জমিতে সেচ দিতে হবে?', en: 'Should I irrigate my field today?' },
+                          { bn: 'ধানের পাতায় দাগ—কী করব?', en: 'Spots on rice leaves—what should I do?' },
+                          { bn: 'হাটে টমেটো ও ভুট্টার দাম কত?', en: 'Current market price for tomato & maize?' },
+                        ]
+                      : [
+                          { bn: 'আজকের উপজেলার সারাংশ দিন', en: 'Give today’s upazila briefing' },
+                          { bn: 'কোন ইউনিয়নগুলোতে বেশি ঝুঁকি?', en: 'Which unions have the highest risk?' },
+                          { bn: 'আমন রোপণের তারিখ কবে?', en: 'When is the Aman transplanting window?' },
+                          { bn: 'নতুন অনুমোদনের খসড়া দেখান', en: 'Show pending approval drafts' },
+                        ]
+                    ).map((st) => (
+                      <button
+                        key={st.en}
+                        type="button"
+                        onClick={() => c.send(s.lang === 'bn' ? st.bn : st.en)}
+                        className="rounded-xl border border-white/12 bg-white/[.06] px-3 py-2 text-left text-[12.5px] font-medium text-white/90 hover:bg-white/15 cursor-pointer transition"
+                      >
+                        {s.lang === 'bn' ? st.bn : st.en}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {c.messages.map((m, idx) => (m.who === 'user' ? (
                 <div key={m.id} className="chakra-msg-in flex justify-end"><span className="chakra-bubble-user max-w-[85%] rounded-[20px] rounded-br-md px-4 py-2.5 text-[15px]">{m.text}</span></div>
               ) : m.who === 'task' ? (
                 <div key={m.id} className="chakra-msg-in"><TaskCard c={c} task={m.task} compact /></div>
@@ -415,8 +506,8 @@ function Panel({ c, onClose, onMinimize }) {
               ) : m.who === 'crew' ? (
                 <div key={m.id} className="chakra-msg-in"><CrewRun run={m.crew} compact /></div>
               ) : (
-                <div key={m.id} className="chakra-msg-in">
-                  <p className="text-[17px] leading-8 text-white/95">{m.text}</p>
+                <div key={m.id} className="chakra-msg-in group">
+                  <FormattedMessage text={m.text} />
                   {m.tags && (
                     <span className="mt-1 inline-flex flex-wrap items-center gap-1.5 [&_*]:!text-[11px]">
                       <Tags list={m.tags} />
@@ -427,6 +518,50 @@ function Panel({ c, onClose, onMinimize }) {
                   )}
                   <CiteChips cites={m.cites} />
                   {!!m.sources?.length && <div className="mt-1.5 flex flex-wrap gap-1.5">{m.sources.map((x) => <a key={x.url} href={x.url} target="_blank" rel="noreferrer" className="chakra-chip max-w-[220px] truncate rounded-full px-2.5 py-1 text-[11.5px] text-white/70">{x.title}</a>)}</div>}
+                  <div className="mt-2 flex items-center gap-1 text-white/50">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard?.writeText(m.text);
+                        setCopiedId(m.id);
+                        setTimeout(() => setCopiedId(null), 1500);
+                      }}
+                      className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] hover:bg-white/10 hover:text-white cursor-pointer"
+                      title={T('কপি করুন', 'Copy')}
+                    >
+                      {copiedId === m.id ? <Check size={12} className="text-emerald-300" /> : <Copy size={12} />}
+                      {copiedId === m.id ? T('কপি হয়েছে', 'Copied') : ''}
+                    </button>
+                    {idx > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const prevUser = [...c.messages.slice(0, idx)].reverse().find((x) => x.who === 'user');
+                          if (prevUser?.text) c.send(prevUser.text);
+                        }}
+                        className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] hover:bg-white/10 hover:text-white cursor-pointer"
+                        title={T('আবার উত্তর দিন', 'Regenerate')}
+                      >
+                        <RotateCcw size={12} />
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => { setFeedback((f) => ({ ...f, [m.id]: 'up' })); toast('মতামতের জন্য ধন্যবাদ', 'Thanks for your feedback'); }}
+                      className={`inline-flex items-center rounded-lg px-2 py-1 hover:bg-white/10 cursor-pointer ${feedback[m.id] === 'up' ? 'text-emerald-300' : 'hover:text-white'}`}
+                      title={T('ভালো উত্তর', 'Good response')}
+                    >
+                      <ThumbsUp size={12} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { setFeedback((f) => ({ ...f, [m.id]: 'down' })); toast('মতামত সংরক্ষণ হয়েছে', 'Feedback recorded'); }}
+                      className={`inline-flex items-center rounded-lg px-2 py-1 hover:bg-white/10 cursor-pointer ${feedback[m.id] === 'down' ? 'text-amber-300' : 'hover:text-white'}`}
+                      title={T('আরও ভালো হতে পারত', 'Needs improvement')}
+                    >
+                      <ThumbsDown size={12} />
+                    </button>
+                  </div>
                   {(m.chips?.length || m.nav) && (
                     <div className="mt-2 flex flex-wrap gap-2">
                       {m.nav && <Link to={m.nav} onClick={onClose} className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-[13px] font-bold text-primary-950">{T('পাতাটি খুলুন', 'Open the page')}<ChevronRight size={14} /></Link>}
@@ -481,10 +616,16 @@ function Panel({ c, onClose, onMinimize }) {
         {tab === 'talk' && <ChakraWatches c={c} />}
         {tab === 'talk' && <ChakraMemory c={c} />}
         {typing && tab === 'talk' && (
-          <form onSubmit={submit} className="relative mx-4 mb-2 flex items-center gap-2 rounded-full bg-white/10 pl-1.5 pr-1.5">
+          <form onSubmit={submit} className="relative mx-4 mb-2 flex items-center gap-2 rounded-full border border-white/15 bg-white/10 pl-1.5 pr-1.5">
             <ChakraPhoto c={c} />
-            <input autoFocus value={text} onChange={(e) => setText(e.target.value)} maxLength={CHAKRA_LIMITS.messageChars} className="h-11 min-w-0 flex-1 bg-transparent text-[15px] text-white outline-none placeholder:text-white/40" placeholder={c.role === 'farmer' ? T('যেমন: ধানে পোকা লেগেছে', 'e.g. insects on my rice') : T('যেমন: আজকের অবস্থা', 'e.g. today’s briefing')} aria-label={T('লিখে বলুন', 'Type to the agent')} />
-            <button type="submit" className="grid h-9 w-9 place-items-center rounded-full bg-white text-primary-950" aria-label={T('পাঠান', 'Send')}><SendHorizontal size={17} /></button>
+            <input value={text} onChange={(e) => setText(e.target.value)} maxLength={CHAKRA_LIMITS.messageChars} className="h-11 min-w-0 flex-1 bg-transparent text-[15px] text-white outline-none placeholder:text-white/40" placeholder={c.role === 'farmer' ? T('যেকোনো প্রশ্ন লিখুন (যেমন: ধানে পোকা)…', 'Ask anything (e.g. insects on rice)…') : T('যেকোনো প্রশ্ন লিখুন (যেমন: আজকের অবস্থা)…', 'Ask anything (e.g. today’s briefing)…')} aria-label={T('লিখে বলুন', 'Type to the agent')} />
+            {c.phase === 'thinking' || c.phase === 'speaking' ? (
+              <button type="button" onClick={() => c.stopAll()} className="grid h-9 w-9 place-items-center rounded-full bg-rose-500 text-white cursor-pointer" aria-label={T('থামান', 'Stop')}>
+                <Square size={14} className="fill-current" />
+              </button>
+            ) : (
+              <button type="submit" className="grid h-9 w-9 place-items-center rounded-full bg-white text-primary-950 cursor-pointer" aria-label={T('পাঠান', 'Send')}><SendHorizontal size={17} /></button>
+            )}
           </form>
         )}
         <div className="relative z-10 flex items-center justify-between px-6 pb-5 pt-1">
