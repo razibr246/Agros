@@ -57,9 +57,14 @@ export default function Brief() {
     toast(approved ? 'খসড়া অনুমোদিত হয়েছে' : 'খসড়া বাদ দেওয়া হয়েছে', approved ? 'Draft approved' : 'Draft discarded');
   };
 
-  // one entry per rule, with the lines (or values) it found, so the officer knows where to look
+  // a failing line as the draft shows it: [f:id] markers become the [n] of the sources list, no leading "- "
+  const noteN = new Map((draft?.display?.notes ?? []).map((n) => [n.id, n.n]));
+  const shown = (line) => String(line ?? '').replace(/\[(?:f|ফ)\s*:\s*([^\]\n]+)\]/g, (_m, ids) => ids.split(/[,\s]+/).filter(Boolean).map((id) => (noteN.has(id) ? `[${noteN.get(id)}]` : '')).join('')).replace(/^\s*-\s*/, '').trim();
+  // one entry per rule, with the lines it found (each once), so the officer knows where to look
   const problems = Object.values((draft?.check?.problems ?? []).filter((p) => p.level !== 'note').reduce((acc, p) => {
-    (acc[p.id] ??= { id: p.id, where: [] }).where.push(p.line ?? p.value ?? '');
+    const w = acc[p.id] ??= { id: p.id, where: [] };
+    const line = shown(p.line); // only a line is quoted; an internal fact id (WB4's value) is never shown
+    if (line && !w.where.includes(line)) w.where.push(line);
     return acc;
   }, {}));
   const lines = String(draft?.display?.text ?? '').split('\n');
@@ -108,7 +113,7 @@ export default function Brief() {
                     {T('খসড়াটি যাচাইয়ে পুরো পাস করেনি; হাতে দেখে নিন:', 'The draft did not fully pass the checks; check these by hand:')} <Tags list={['RULE']} />
                     <ul className="mt-1 space-y-1 text-[13px]">
                       {problems.map((p) => (
-                        <li key={p.id}><b>{T(RULE[p.id]?.[0] ?? p.id, RULE[p.id]?.[1] ?? p.id)}</b>{p.where.filter(Boolean).length > 0 && <>: {p.where.filter(Boolean).slice(0, 3).map((w) => `“${say(w)}”`).join(', ')}{p.where.length > 3 ? ' …' : ''}</>}</li>
+                        <li key={p.id}><b>{T(RULE[p.id]?.[0] ?? p.id, RULE[p.id]?.[1] ?? p.id)}</b>{p.where.length > 0 && <>: {p.where.slice(0, 3).map((w) => `“${say(w)}”`).join(', ')}{p.where.length > 3 ? ' …' : ''}</>}</li>
                       ))}
                     </ul>
                   </Note>
