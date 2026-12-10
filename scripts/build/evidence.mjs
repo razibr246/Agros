@@ -158,7 +158,16 @@ if (TESTS) {
     failed: [...out.matchAll(/^✖ (.+?) \(\d/gm)].map((m) => m[1]).filter((t, i, a) => t !== 'failing tests:' && a.indexOf(t) === i) }, null, 1) + '\n');
 }
 const T = existsSync(rel('docs/evidence/tests.json')) ? readJson('docs/evidence/tests.json') : null;
-const F = fao56(), H = harvest(), M = mobile(), RC = retrievalRuns(), CD = cropDoctor();
+const F = fao56(), H = harvest(), M = mobile(), RC = retrievalRuns(), CD = cropDoctor(), DT = detector();
+
+// The leaf detector (notebooks/local/run_detector.py): mAP on PlantDoc's own test split, read from its results file
+function detector() {
+  const p = 'src/data/models/colab/detector_results.json';
+  if (!existsSync(rel(p))) return null;
+  const d = readJson(p);
+  return d.smoke_test ? null : { file: p, generated: d.generated?.slice(0, 10), model: d.model?.id, licence: d.model?.licence, ranOn: d.ran_on,
+    train: d.data?.train_photos, leftOut: d.data?.left_out_size_zero?.length ?? 0, results: d.results };
+}
 
 // Retrieval comparisons run outside the app (Colab / local notebook, Gemini API): read from their result files, never typed
 function retrievalRuns() {
@@ -188,7 +197,7 @@ function cropDoctor() {
   return out;
 }
 const offS = summarise(off), liveS = live ? summarise(live.rows) : null;
-const measured = { generated: today, retrieval: R, answers: { offline: { ...offS, rows: off }, live: live ? { run: live.run, ...liveS } : null }, fao56: F, harvest: H, mobile: M, retrievalRuns: RC, cropDoctor: CD };
+const measured = { generated: today, retrieval: R, answers: { offline: { ...offS, rows: off }, live: live ? { run: live.run, ...liveS } : null }, fao56: F, harvest: H, mobile: M, retrievalRuns: RC, cropDoctor: CD, detector: DT };
 writeFileSync(rel('docs/evidence/measured.json'), JSON.stringify(measured, null, 1) + '\n');
 
 const fmt = (x) => (x == null ? '–' : String(x));
@@ -210,6 +219,10 @@ lines.push(liveS
 for (const c of F) lines.push(`| FAO-56: ${c.what} | expected ${fmt(c.expected)}, engine ${fmt(c.got)}: ${c.ok ? 'pass' : '**fail**'} | \`npm run evidence\` |`);
 const hb = H.rows.map((r) => `${r.name} ${r.macroF1}`).join(', ');
 lines.push(`| Harvest models, FAOSTAT Bangladesh, ${H.n.rows} crop-years (${H.n.crops} crops, ${H.n.years} years), one year left out, trained ${H.trained} | macro-F1: ${hb}. Best: ${H.best}; ${H.beatsBase ? 'beats' : 'does not beat'} the base rate, ${H.beatsCropOnly ? 'beats' : '**does not beat**'} the crop-only floor | \`npm run train:harvest\` |`);
+if (DT) {
+  const r = DT.results, f = (x) => `mAP@50 ${x.map50}, mAP@50:95 ${x.map50_95} (${x.photos} photos)`;
+  lines.push(`| Leaf detector ${DT.model} (${DT.licence}), PlantDoc test split, trained ${DT.generated} on ${DT.train} photos (${DT.leftOut} with size 0 left out) | all test ${f(r.all_test)}; without test photos that look like a training photo ${f(r.test_without_lookalikes)}; Bangladesh crops only ${f(r.bangladesh_crops)}. Boxes are whole leaves labelled with the disease; no page uses this model yet | \`${DT.file}\` (\`notebooks/local/run_detector.py\`) |`);
+} else lines.push('| Leaf detector | **not measured yet** | `notebooks/local/run_detector.py` |');
 if (M) {
   const bad = M.pages.filter((p) => p.errors.length || p.overflow);
   lines.push(`| Mobile run, ${M.viewport}, ${M.pages.length} pages, ${M.run.slice(0, 10)} | ${M.pages.length - bad.length}/${M.pages.length} with no console error and no sideways scroll${bad.length ? `; not clean: ${bad.map((p) => p.path).join(', ')}` : ''} | \`npm run check:mobile\` |`);
