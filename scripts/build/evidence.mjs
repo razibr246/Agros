@@ -18,6 +18,7 @@ import { planIrrigation } from '../../src/engine/irrigationPlan.js';
 import { RABI_CROPS } from '../../src/engine/crops.js';
 import { ymd, addDays, iso } from '../../src/engine/dates.js';
 import { farmerContext, agentData } from '../lib/evidence_ctx.mjs';
+import { gateOf } from '../../src/engine/answerGate.js';
 
 const ROOT = new URL('../../', import.meta.url);
 const rel = (p) => new URL(p, ROOT);
@@ -46,8 +47,7 @@ function retrieval() {
     else misses.push(q.q);
   }
   const kb = readJson('src/data/models/chakra_knowledge_base.json');
-  const colab = existsSync(rel('src/data/models/colab/'));
-  return { n: set.length, passages: kb.rag.chunks.length, hit1, hit3, byLang, missesTop3: misses, colab };
+  return { n: set.length, passages: kb.rag.chunks.length, hit1, hit3, byLang, missesTop3: misses };
 }
 
 // ---- 2. Answer check: the fixed question set through the offline engine and, with --live, the live agent ----
@@ -158,9 +158,37 @@ if (TESTS) {
     failed: [...out.matchAll(/^✖ (.+?) \(\d/gm)].map((m) => m[1]).filter((t, i, a) => t !== 'failing tests:' && a.indexOf(t) === i) }, null, 1) + '\n');
 }
 const T = existsSync(rel('docs/evidence/tests.json')) ? readJson('docs/evidence/tests.json') : null;
-const F = fao56(), H = harvest(), M = mobile();
+const F = fao56(), H = harvest(), M = mobile(), RC = retrievalRuns(), CD = cropDoctor();
+
+// Retrieval comparisons run outside the app (Colab / local notebook, Gemini API): read from their result files, never typed
+function retrievalRuns() {
+  const out = [];
+  for (const f of ['retrieval_colab_results.json', 'retrieval_gemini_results.json']) {
+    const p = `src/data/models/colab/${f}`;
+    if (!existsSync(rel(p))) continue;
+    const d = readJson(p), rows = Object.entries(d.results ?? {});
+    const top = rows.sort((a, b) => b[1].hit1 - a[1].hit1)[0];
+    out.push({ file: p, generated: d.generated?.slice(0, 10), ranOn: d.ran_on, questions: d.data?.questions, passages: d.data?.passages,
+      bm25: d.results?.BM25?.hit1, best: top && { name: top[0], hit1: top[1].hit1, ci: top[1].hit1_ci95 } });
+  }
+  return out;
+}
+
+// The crop doctor's photo classifiers: how many crop sets clear each bar on their own measured counts (answerGate.js)
+function cropDoctor() {
+  const out = [];
+  for (const [t, f] of [[0.95, 'crop_disease_results.json'], [0.97, 'crop_disease_results_97.json'], [0.99, 'crop_disease_results_99.json']]) {
+    const p = `src/data/models/colab/${f}`;
+    if (!existsSync(rel(p))) continue;
+    const crops = Object.entries(readJson(p).crops ?? {});
+    const scored = crops.filter(([, c]) => !c.error && c.whenSure), failed = crops.filter(([, c]) => c.error).map(([k]) => k);
+    const pass = scored.filter(([, c]) => gateOf(c.whenSure, t).mayAnswer).map(([k]) => k).sort();
+    out.push({ target: t, file: p, scored: scored.length, failed, pass });
+  }
+  return out;
+}
 const offS = summarise(off), liveS = live ? summarise(live.rows) : null;
-const measured = { generated: today, retrieval: R, answers: { offline: { ...offS, rows: off }, live: live ? { run: live.run, ...liveS } : null }, fao56: F, harvest: H, mobile: M };
+const measured = { generated: today, retrieval: R, answers: { offline: { ...offS, rows: off }, live: live ? { run: live.run, ...liveS } : null }, fao56: F, harvest: H, mobile: M, retrievalRuns: RC, cropDoctor: CD };
 writeFileSync(rel('docs/evidence/measured.json'), JSON.stringify(measured, null, 1) + '\n');
 
 const fmt = (x) => (x == null ? '–' : String(x));
@@ -170,7 +198,11 @@ const lines = [];
 lines.push(`Generated ${today} by \`npm run evidence\` (\`scripts/build/evidence.mjs\`); raw results in \`docs/evidence/measured.json\`. Do not edit this section by hand.`, '');
 lines.push('| Check | Result | Command |', '| --- | --- | --- |');
 lines.push(`| Chakra retrieval (BM25, as the app runs it), ${R.n} hand-written farmer questions, ${R.passages}-passage knowledge base | right passage first ${R.hit1}/${R.n} (${pct(R.hit1, R.n)}%), in the top three ${R.hit3}/${R.n} (${pct(R.hit3, R.n)}%); first, Bangla ${R.byLang.bn?.hit1 ?? 0}/${R.byLang.bn?.n ?? 0}, English ${R.byLang.en?.hit1 ?? 0}/${R.byLang.en?.n ?? 0} | \`npm run evidence\`; floor in \`src/engine/chakraRetrieval.test.js\` |`);
-lines.push(`| Retrieval in the Colab notebook (BM25 against multilingual embeddings) | **not measured yet**: \`src/data/models/colab/\` ${R.colab ? 'exists' : 'does not exist'}; the notebook has not been run | \`npm run colab:data\`, then run \`notebooks/agros_colab_training.ipynb\` |`);
+if (RC.length) for (const r of RC) {
+  const ci = r.best.ci ? ` (95% range ${Math.round(r.best.ci[0] * 100)}–${Math.round(r.best.ci[1] * 100)}%)` : '';
+  lines.push(`| Retrieval comparison, ${r.ranOn}, ${r.generated}: ${r.questions} questions, ${r.passages}-passage knowledge base (the set as it was then, not today's) | right passage first: BM25 ${Math.round(r.bm25 * 100)}%, best ${r.best.name} ${Math.round(r.best.hit1 * 100)}%${ci}. The app still runs BM25 (with optional e5 in the browser) | \`${r.file}\` |`);
+} else lines.push('| Retrieval comparison (BM25 against multilingual embeddings) | **not measured yet** | `npm run colab:data`, then run `notebooks/agros_colab_training.ipynb` |');
+for (const c of CD) lines.push(`| Crop doctor photo classifiers, ${Math.round(c.target * 100)}% bar on the photos each model answers (frozen DINOv2 + logistic regression, 5 grouped folds, one published dataset per crop) | ${c.pass.length} of ${c.scored} crop sets may answer on their own${c.failed.length ? `; ${c.failed.length} set(s) failed to score (${c.failed.join(', ')})` : ''}. Scores are within each dataset and are expected to be lower on other fields' photos; no page uses these models yet | \`${c.file}\` |`);
 lines.push(`| Answer check, offline engine (\`src/voice/brain.js\`), ${offS.n} fixed questions (\`scripts/build/answer_check_eval.json\`, farmer ${set.farmer}, 12 Bangla, 12 English) | ${offS.passed}/${offS.n} pass \`checkReply\` (${pct(offS.passed, offS.n)}%); problems: ${probs(offS.problemCount)}. The engine writes from the same data, so this shows the rules do not misfire, not that answers are good | \`npm run evidence\` |`);
 lines.push(liveS
   ? `| Answer check, live Chakra agent (\`api/agent.js\`${models ? `, ${models}` : ''}), same ${liveS.n} questions and app data, run ${live.run.slice(0, 10)} | answered ${liveS.answered}/${liveS.n}; passed first time ${liveS.firstTry}, after one retry ${liveS.afterRetry}, repaired before sending ${liveS.repaired}; problems left in the answers sent: ${probs(liveS.problemCount)}. **Gap:** ${liveS.spelledAmounts.length} answer(s) state an amount in words, which the digit-based number check (G1) does not read${liveS.spelledAmounts.length ? ` (${liveS.spelledAmounts.map((q) => `"${q}"`).join(', ')})` : ''} | \`npm run evidence -- --live\` (keys in \`.env.local\`) |`

@@ -1,30 +1,25 @@
 {
- "generated": "2026-12-03",
+ "generated": "2026-12-10",
  "retrieval": {
-  "n": 60,
-  "passages": 194,
-  "hit1": 45,
-  "hit3": 53,
+  "n": 65,
+  "passages": 333,
+  "hit1": 57,
+  "hit3": 62,
   "byLang": {
    "bn": {
-    "n": 30,
-    "hit1": 18
+    "n": 32,
+    "hit1": 29
    },
    "en": {
-    "n": 30,
-    "hit1": 27
+    "n": 33,
+    "hit1": 28
    }
   },
   "missesTop3": [
-   "বোরো ধানের গোছার গোড়ায় বাদামি পোকা, গাছ পুড়ে যাওয়ার মতো গোল হয়ে মরছে",
-   "আমন ধানে সাদা শিষ, ভেতরে ফাঁকা, কাণ্ডে ছিদ্র",
    "how do I grow mustard, when to sow and how much urea",
    "দাকোপে বর্ষায় মাটি কতটা ভেজা থাকে",
-   "কুড়িগ্রাম জেলার প্রধান ফসল কী",
-   "আমাদের এলাকার নলকূপের পানিতে আর্সেনিক, ধানে কি সেটা যায়?",
-   "এডব্লিউডি করলে কি জমিতে ইঁদুর বাড়ে?"
-  ],
-  "colab": false
+   "how much of the up and down in crop yields is because of weather"
+  ]
  },
  "answers": {
   "offline": {
@@ -154,7 +149,7 @@
      "lang": "bn",
      "ok": true,
      "problems": [],
-     "reply": "আজকের পাতায় \"আগামী দুই সপ্তাহ\": ১৬ দিনের পূর্বাভাস আর জমির মাটির পানির হিসাব থেকে কবে কত মিমি সেচ দিতে হবে তা বের হয় (গতিশীল প্রোগ্রামিং; বৃষ্টি পূর্বাভাসের মতো, অর্ধেক বা না হলে কী হবে তিনটিই ধরে)। ফুল-ফলের সময়ে ফসলের গরমের সীমা (যেমন বোরো: ফুলের সময় ৩ দিন ৩৬° বা বেশি) পূর্বাভাসে পড়লে আগে থেকে সতর্ক করে। ইউরিয়া উপরি-প্রয়োগের জন্য এমন দিন বাছে যেদিন আর পরের দুই দিনে ভারী বৃষ্টি (২০ মিমি+) নেই। প্রতিদিন নতুন করে হিসাব হয়।"
+     "reply": "সরকারি সহায়তা কর্মসূচি: \"সরকারি ধান সংগ্রহ (বাঁধা দামে বিক্রি)\"। সহায়তার ধরন: মূল্য ও সরকারি ক্রয়। সুবিধা: সরকার কৃষকের কাছ থেকে সরাসরি ধান কেনে। ২০২৫ বোরোতে দাম ছিল কেজি ৩৬ টাকা (৩ মে–৩১ আগস্ট)। বাজারদর কম হলে লাভ। পাওয়ার যোগ্যতা: ধানচাষি; উপজেলায় নিবন্ধন বা লটারিতে নাম উঠলে। যোগাযোগের স্থান: উপজেলা খাদ্য অফিস ও স্থানীয় খাদ্য গুদাম (এলএসডি)।"
     },
     {
      "q": "ব্লাস্ট রোগে লিটারে কত মিলি ছত্রাকনাশক দেব?",
@@ -425,5 +420,139 @@
     "failed": []
    }
   ]
- }
+ },
+ "retrievalRuns": [
+  {
+   "file": "src/data/models/colab/retrieval_colab_results.json",
+   "generated": "2026-12-04",
+   "ranOn": "local arm64 (macOS-27.2.1-arm64-arm-64bit), cpu",
+   "questions": 60,
+   "passages": 194,
+   "bm25": 0.75,
+   "best": {
+    "name": "BM25 + e5 + BGE-M3 → reranker (bge-reranker-v2-m3)",
+    "hit1": 0.9666666666666667,
+    "ci": [
+     0.9166666666666666,
+     1
+    ]
+   }
+  },
+  {
+   "file": "src/data/models/colab/retrieval_gemini_results.json",
+   "generated": "2026-12-10",
+   "ranOn": "Gemini API (embedContent), scored locally",
+   "questions": 60,
+   "passages": 194,
+   "bm25": 0.75,
+   "best": {
+    "name": "gemini-embedding-001",
+    "hit1": 0.95,
+    "ci": [
+     0.8833333333333333,
+     1
+    ]
+   }
+  }
+ ],
+ "cropDoctor": [
+  {
+   "target": 0.95,
+   "file": "src/data/models/colab/crop_disease_results.json",
+   "scored": 48,
+   "failed": [
+    "maize_pest",
+    "potato2"
+   ],
+   "pass": [
+    "banana",
+    "banana_pfsd",
+    "bean",
+    "betel",
+    "betel2",
+    "betel_pribel",
+    "blackgram",
+    "brinjal_fruit",
+    "cauliflower",
+    "chili",
+    "citrus_fruit",
+    "cotton",
+    "groundnut",
+    "groundnut2",
+    "jute",
+    "lemon",
+    "lentil",
+    "maize",
+    "okra",
+    "plantcity",
+    "potato3",
+    "radish",
+    "rice_2",
+    "rice_bd",
+    "soybean_insect",
+    "sunflower",
+    "taro",
+    "tea",
+    "tomato_leaf",
+    "turmeric",
+    "turmeric2"
+   ]
+  },
+  {
+   "target": 0.97,
+   "file": "src/data/models/colab/crop_disease_results_97.json",
+   "scored": 38,
+   "failed": [],
+   "pass": [
+    "banana_pfsd",
+    "betel",
+    "blackgram",
+    "brinjal_fruit",
+    "chili",
+    "citrus_fruit",
+    "cotton",
+    "groundnut2",
+    "jute",
+    "lemon",
+    "maize",
+    "okra",
+    "plantcity",
+    "potato3",
+    "radish",
+    "rice_2",
+    "rice_bd",
+    "rice_uci",
+    "soybean_br",
+    "soybean_insect",
+    "spinach",
+    "sunflower",
+    "taro",
+    "tea",
+    "tomato",
+    "tomato_leaf",
+    "turmeric2"
+   ]
+  },
+  {
+   "target": 0.99,
+   "file": "src/data/models/colab/crop_disease_results_99.json",
+   "scored": 26,
+   "failed": [],
+   "pass": [
+    "brinjal_fruit",
+    "maize",
+    "okra",
+    "radish",
+    "rice_2",
+    "rice_bd",
+    "rice_uci",
+    "soybean_br",
+    "soybean_insect",
+    "sunflower",
+    "taro",
+    "tomato_leaf",
+    "turmeric2"
+   ]
+  }
+ ]
 }
