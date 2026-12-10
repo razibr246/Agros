@@ -70,3 +70,11 @@ Re-check a server before turning it on, and update `CHECKED` in the registry.
   gives the week and its age on every answer.
 
 Tests: `src/engine/mcp.test.js`, `api/mcp.test.js`.
+
+## Using the Agros tools from LangChain or LangGraph
+
+`scripts/mcp/langchain-tools.mjs` loads the same read-only tools through `@langchain/mcp-adapters` (MIT): it starts
+`agros-stdio.mjs` as a child process and returns LangChain tools named `agros_<tool>`, ready for `createAgent` or a
+LangGraph `ToolNode`. `npm run mcp:langchain` lists them and runs one post-harvest calculation;
+`scripts/mcp/langchain-tools.test.js` checks that every tool arrives and that a call gives the engine's own answer.
+No key and no network: the tools answer from the app's committed data. Needs Node 20+ (server and scripts only).
