@@ -120,8 +120,45 @@ def names(d):
         out.append(line.split(':', 1)[1].strip())
     return out
 
-def rows(d, batch=256):
+IMG = ('.jpg', '.jpeg', '.png', '.bmp', '.webp')
+
+def label_of_path(path, cls):
+    """The class a photo in a zip belongs to, from its folders: the deepest folder that names exactly one class
+    ("earlyblt" also matches "Early_Blight": a name ending in "blt" matches its first part). None if no folder does."""
+    keys = [(i, c.lower().strip("'\"")) for i, c in enumerate(cls)]
+    for part in reversed([q.lower() for q in path.split('/')[:-1]]):
+        hit = {i for i, c in keys if c and (c in part or (c.endswith('blt') and c[:-3] in part))}
+        if len(hit) == 1: return hit.pop()
+    return None
+
+def zip_index(d, cls):
+    """Photos in the set's zip files (some AgML sets ship one zip, no parquet): (zip, member, label) in a fixed order,
+    and the folders whose photos could not be given a class, with counts. Nothing is unpacked to disk."""
+    import zipfile, collections
+    idx, skipped = [], collections.Counter()
+    for zf in sorted(d.rglob('*.zip')):
+        with zipfile.ZipFile(zf) as z:
+            for m in sorted(z.namelist()):
+                if not m.lower().endswith(IMG) or '__macosx' in m.lower() or 'augment' in m.lower(): continue
+                lab = label_of_path(m, cls)
+                if lab is None: skipped[m.rsplit('/', 1)[0]] += 1
+                else: idx.append((zf, m, lab))
+    return idx, skipped
+
+def rows(d, batch=256, idx=None):
     """(image bytes, labels) a batch at a time, so a 4 GB set never sits in memory whole."""
+    if idx is not None:   # photos read straight out of the zip
+        import zipfile
+        open_z = {}
+        for a in range(0, len(idx), batch):
+            part = idx[a:a + batch]
+            out = []
+            for zf, m, _ in part:
+                z = open_z.get(zf) or open_z.setdefault(zf, zipfile.ZipFile(zf))
+                out.append(z.read(m))
+            yield out, [l for *_, l in part]
+        for z in open_z.values(): z.close()
+        return
     import pyarrow.parquet as pq
     for f in sorted(p for p in d.rglob('*.parquet') if 'augment' not in str(p).lower()):
         for b in pq.ParquetFile(f).iter_batches(batch_size=batch, columns=['image', 'label']):
@@ -185,13 +222,32 @@ if __name__ == '__main__':
     want = sys.argv[1:] or [k for k in CROPS if k not in BIG and k not in NEW_DEC9 and k not in NEW_DEC10]   # the Dec 9 sets: name them (cloud only)
     res = json.loads(OUT.read_text())['crops'] if OUT.exists() else {}
     EXTRA = {}
+    EXTRA_NOTES = {}
     for key in want:
         repo, bn, en, note, doi = CROPS[key]
         try:
             d = fetch(repo); cls = names(d)
             import pyarrow.parquet as pq
-            y = np.array([l for f in sorted(p for p in d.rglob('*.parquet') if 'augment' not in str(p).lower())
-                          for l in pq.read_table(f, columns=['label'])['label'].to_pylist()])
+            pqs = sorted(p for p in d.rglob('*.parquet') if 'augment' not in str(p).lower())
+            idx = None
+            if pqs:
+                y = np.array([l for f in pqs for l in pq.read_table(f, columns=['label'])['label'].to_pylist()])
+            else:   # a set shipped as a zip of class folders (potato2)
+                idx, skipped = zip_index(d, cls)
+                y = np.array([l for *_, l in idx])
+                log(key, 'read from zip;', 'folders with no class left out:', dict(skipped.most_common(10)) or 'none')
+                if skipped: EXTRA_NOTES.setdefault(key, {})['zipPhotosWithNoClass'] = int(sum(skipped.values()))
+            # AGROS_MAX_PER_CLASS: a fixed random sample of at most that many photos per class (seed 5), for sets too big
+            # for one 12-hour CPU session (potato2 58,709 photos, pests_ct 75,222); recorded in the result as a sample
+            cap = int(os.environ.get('AGROS_MAX_PER_CLASS', '0') or 0)
+            pick = None
+            if cap:
+                g = np.random.default_rng(5)
+                sel = np.sort(np.concatenate([np.sort(g.permutation(np.where(y == c)[0])[:cap]) for c in np.unique(y)]))
+                if len(sel) < len(y):
+                    EXTRA_NOTES.setdefault(key, {})['sample'] = {'photosUsed': int(len(sel)), 'photosInSet': int(len(y)), 'maxPerClass': cap, 'seed': 5}
+                    pick = sel; y = y[sel]
+                    if idx is not None: idx = [idx[i] for i in sel]; pick = None   # zip: read only the chosen photos
             classes = [cls[i] for i in range(len(cls))]
             log(key, len(y), 'photos', {classes[c]: int((y == c).sum()) for c in np.unique(y)})
             cache = CACHE / f'{key}_{len(y)}.npy'
@@ -200,7 +256,11 @@ if __name__ == '__main__':
                 X = np.load(cache); bad = np.load(bad_f).tolist() if bad_f.exists() else []
             else:
                 parts, bad, off = [], [], 0
-                for b, _ in rows(d):
+                want_i = set(pick.tolist()) if pick is not None else None; seen = 0
+                for b, _ in rows(d, idx=idx):
+                    if want_i is not None:   # parquet sample: keep only the chosen rows of this batch, in order
+                        b2 = [x for j, x in enumerate(b) if seen + j in want_i]; seen += len(b); b = b2
+                        if not b: continue
                     parts.append(features(b)); bad += [off + i for i in features.bad]; off += len(b)
                 X = np.concatenate(parts); np.save(cache, X); np.save(bad_f, np.array(bad, int))
             if bad:   # unreadable photos leave both the features and the labels
@@ -217,7 +277,7 @@ if __name__ == '__main__':
                 kf = pathlib.Path(os.environ['AGROS_KEEP_FEATURES']); kf.mkdir(parents=True, exist_ok=True)
                 np.save(kf / f'{key}_X.npy', X.astype(np.float16)); np.save(kf / f'{key}_y.npy', y)
             res[key] = dict(bn=bn, en=en, dataset=f'Project-AgML/{repo}', license='CC BY 4.0', source=note, doi=doi,
-                            photos=int(len(y)), classes=classes, **r, **({'unreadableLeftOut': len(bad)} if bad else {}))
+                            photos=int(len(y)), classes=classes, **r, **({'unreadableLeftOut': len(bad)} if bad else {}), **EXTRA_NOTES.get(key, {}))
             log(key, 'all photos', r['accuracy'], 'when sure', r['whenSure']['accuracy'], 'on', r['whenSure']['share'])
         except Exception as e:   # one bad dataset does not stop the others; it is reported, not hidden
             res[key] = dict(bn=bn, en=en, dataset=f'Project-AgML/{repo}', error=str(e)[:300]); log(key, 'FAILED', e)
