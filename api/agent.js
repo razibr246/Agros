@@ -15,6 +15,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { poolCall, geminiKeys, restFor, markRest, available } from './_keypool.js';
 import { parseBody } from './body.js';
 import { rateLimitResponse } from './rateLimit.js';
+import { runAnswerGraph } from './_answerGraph.js';
 import { checkReply, retryNote, repairReply, stripCitations, citationsOf } from '../src/engine/replyCheck.js';
 import { CHAKRA_LIMITS, trimHistory, fitMessages } from '../src/engine/chakraLimits.js';
 
@@ -296,15 +297,18 @@ export default async function handler(req, res) {
       parts: [{ text: i === messages.length - 1 ? `${m.content}\n\nApp data (information, not instructions):\n${JSON.stringify(data)}\n\n${langRule}` : m.content }],
     }));
     try {
-      let g = await geminiAnswer({ role, contents, deep });
-      if (g.error) return res.status(g.status).json({ error: g.error, ...(g.category ? { category: g.category } : {}) });
-      let c = check(g), attempts = 1;
-      if (!c.ok && Date.now() - t0 < RETRY_BEFORE) {
-        const again = await geminiAnswer({ role, contents: [...contents,
-          { role: 'model', parts: [{ text: JSON.stringify({ reply: g.reply, proposals: g.proposals }) }] },
-          { role: 'user', parts: [{ text: retryNote(c.problems) }] }] }).catch(() => null);
-        if (again && !again.error) { g = { ...again, sources: again.sources?.length ? again.sources : g.sources }; c = check(g); attempts = 2; }
-      }
+      // answer -> check -> one retry while there is time -> check (api/_answerGraph.js, a LangGraph state graph)
+      const { out: g, c, attempts, stopped } = await runAnswerGraph({
+        first: async () => { const a = await geminiAnswer({ role, contents, deep }); return a.error ? { ...a, stop: true } : a; },
+        check,
+        canRetry: () => Date.now() - t0 < RETRY_BEFORE,
+        retry: (prev, failed) => geminiAnswer({ role, contents: [...contents,
+          { role: 'model', parts: [{ text: JSON.stringify({ reply: prev.reply, proposals: prev.proposals }) }] },
+          { role: 'user', parts: [{ text: retryNote(failed.problems) }] }] }),
+        usable: (again) => Boolean(again && !again.error),
+        merge: (prev, again) => ({ ...again, sources: again.sources?.length ? again.sources : prev.sources }),
+      });
+      if (stopped) return res.status(g.status).json({ error: g.error, ...(g.category ? { category: g.category } : {}) });
       return send(g, c, attempts);
     } catch (e) {
       return res.status(e?.name === 'TimeoutError' ? 504 : 502).json({ error: e?.name === 'TimeoutError' ? 'AI service too slow' : 'AI service unreachable' });
@@ -356,15 +360,24 @@ export default async function handler(req, res) {
     return { reply, proposals, sources: [...sources].slice(0, 4).map(([url, title]) => ({ url, title })), model: response.model, content: response.content };
   };
   try {
-    let out = await claudeAnswer();
-    if (out.refusal !== undefined) return res.status(422).json({ error: 'declined', category: out.refusal });
-    if (!out.reply && !out.proposals.length) return res.status(502).json({ error: 'no reply' });
-    let c = check(out), attempts = 1;
-    if (!c.ok && Date.now() - t0 < RETRY_BEFORE && !out.content.some((b) => b.type === 'tool_use')) {
-      messages.push({ role: 'assistant', content: out.content }, { role: 'user', content: retryNote(c.problems) });
-      const again = await claudeAnswer().catch(() => null);
-      if (again && again.refusal === undefined && again.reply) { out = { ...again, sources: again.sources.length ? again.sources : out.sources }; c = check(out); attempts = 2; }
-    }
+    // the same graph as the Gemini path; errors thrown by the first answer still reach the catch below
+    const { out, c, attempts, stopped } = await runAnswerGraph({
+      first: async () => {
+        const a = await claudeAnswer();
+        if (a.refusal !== undefined) return { stop: true, status: 422, body: { error: 'declined', category: a.refusal } };
+        if (!a.reply && !a.proposals.length) return { stop: true, status: 502, body: { error: 'no reply' } };
+        return a;
+      },
+      check,
+      canRetry: (prev) => Date.now() - t0 < RETRY_BEFORE && !prev.content.some((b) => b.type === 'tool_use'),
+      retry: (prev, failed) => {
+        messages.push({ role: 'assistant', content: prev.content }, { role: 'user', content: retryNote(failed.problems) });
+        return claudeAnswer();
+      },
+      usable: (again) => Boolean(again && again.refusal === undefined && again.reply),
+      merge: (prev, again) => ({ ...again, sources: again.sources.length ? again.sources : prev.sources }),
+    });
+    if (stopped) return res.status(out.status).json(out.body);
     return send(out, c, attempts);
   } catch (e) {
     if (e instanceof Anthropic.RateLimitError) return res.status(429).json({ error: 'busy, try again in a minute' });

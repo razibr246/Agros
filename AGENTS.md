@@ -84,7 +84,10 @@ added there.
   (the model may only propose actions), and `src/voice/brain.js` + `src/engine/chakraLLM.js` as the offline fallback and
   RAG over `src/data/models/chakra_knowledge_base.json` (`npm run train:chakra`; regenerate when app data changes). Every
   AI answer is checked against the app data it was sent by `src/engine/replyCheck.js` (rule ids such as `R1_RAIN_OFFSET`,
-  `R3_OWN_DOSE`), asked for once more if it fails, then repaired; new rules go there with a test. Anything sent in the office's
+  `R3_OWN_DOSE`), asked for once more if it fails, then repaired; new rules go there with a test. That answer -> check -> one retry -> check order is a LangGraph state graph, `api/_answerGraph.js`
+  (`@langchain/langgraph`, tested in `api/_answerGraph.test.js`), shared by every provider; change it there, not in
+  `api/agent.js`. LangChain packages need Node 20+ and stay in `api/` and `scripts/`: nothing in `src/` may import them
+  (a test fails if it does), so the browser bundle and its Node 18 floor are unchanged. Anything sent in the office's
   name needs an officer's approval in every mode; keep it that way.
   Cited passages (`src/data/knowledge/passages.js`) are a source's own words with page and URL: copy them exactly,
   never from memory, leave out a document that cannot be opened, and set `reviewedBy` only after a person checks the
