@@ -13,6 +13,8 @@ export const STRICT = 0.97;
 /** whenSure: { accuracy, cutoff | cutoffs[], ci | ci95, share | answeredShare } as the results files write it. */
 export function gateOf(whenSure, target = TARGET) {
   const pct = `${Math.round(target * 100)}%`;
+  // measured, but no fold found a confidence that reached the bar: it answers no photo (e.g. brinjal leaf at 99%)
+  if (whenSure && whenSure.answered === 0 && whenSure.correct === 0) return { mayAnswer: false, cutoff: null, accuracy: null, ciLow: null, share: 0, reason: `no cut-off reached ${pct} in training` };
   if (!whenSure || whenSure.accuracy == null) return { mayAnswer: false, cutoff: null, accuracy: null, ciLow: null, share: 0, reason: 'not measured' };
   const cuts = whenSure.cutoffs ?? (whenSure.cutoff != null ? [whenSure.cutoff] : whenSure.thresholds ?? []);
   // the strictest cut-off any fold needed, so no fold's bar is lowered

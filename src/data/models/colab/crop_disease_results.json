@@ -1,9 +1,9 @@
 {
  "status": "MODEL",
- "generated": "2026-12-09T18:29:54+00:00",
- "ran_on": "colab T4",
+ "generated": "2026-12-10T05:26:02+00:00",
+ "ran_on": "kaggle T4",
  "backbone": "facebook/dinov2-base",
- "method": "frozen DINOv2-base (CLS + mean patch), logistic regression, 5 grouped folds; cut-off for answering when sure chosen inside training folds, inner folds grouped by near-duplicates too (95% target)",
+ "method": "frozen DINOv2-base (CLS + mean patch), logistic regression, 5 grouped folds; cut-off for answering when sure chosen inside training folds (95% target)",
  "target": 0.95,
  "caveat": "one published dataset per crop: scores are within that collection and will be lower on photos from other fields, cameras and seasons",
  "runs": [
@@ -43,6 +43,22 @@
     "rice_bd",
     "sunflower",
     "radish"
+   ]
+  },
+  {
+   "generated": "2026-12-10T05:26:02+00:00",
+   "ran_on": "kaggle T4",
+   "crops": [
+    "watermelon",
+    "turmeric2",
+    "eggplant",
+    "brinjal_fruit",
+    "soybean",
+    "tea2",
+    "tomato",
+    "groundnut2",
+    "sugarcane",
+    "spinach"
    ]
   }
  ],
@@ -1564,6 +1580,788 @@
    },
    "duplicatesGrouped": 2649,
    "scoredIn": "2026-12-09T18:29:54+00:00"
+  },
+  "watermelon": {
+   "bn": "তরমুজ",
+   "en": "Watermelon",
+   "dataset": "Project-AgML/watermelon_disease_classification",
+   "license": "CC BY 4.0",
+   "source": "",
+   "doi": "10.17632/ntzym554jp.1",
+   "photos": 1155,
+   "classes": [
+    "Anthracnose",
+    "Downy_Mildew",
+    "Healthy",
+    "Mosaic_Virus"
+   ],
+   "n": 1155,
+   "correct": 1084,
+   "accuracy": 0.939,
+   "ci": [
+    0.923,
+    0.951
+   ],
+   "balancedAccuracy": 0.957,
+   "whenSure": {
+    "answered": 1155,
+    "correct": 1084,
+    "share": 1,
+    "accuracy": 0.939,
+    "ci": [
+     0.923,
+     0.951
+    ],
+    "cutoffs": [
+     0.3
+    ],
+    "noCutoffFolds": 0
+   },
+   "perClass": {
+    "Anthracnose": {
+     "n": 155,
+     "recall": 1
+    },
+    "Downy_Mildew": {
+     "n": 380,
+     "recall": 1
+    },
+    "Healthy": {
+     "n": 205,
+     "recall": 1
+    },
+    "Mosaic_Virus": {
+     "n": 415,
+     "recall": 0.829
+    }
+   },
+   "duplicatesGrouped": 721,
+   "scoredIn": "2026-12-10T05:26:02+00:00"
+  },
+  "turmeric2": {
+   "bn": "হলুদ (২)",
+   "en": "Turmeric (second set)",
+   "dataset": "Project-AgML/turmeric_disease_classification",
+   "license": "CC BY 4.0",
+   "source": "leaves and rhizomes",
+   "doi": "10.17632/g46dvrcvwn.2",
+   "photos": 1063,
+   "classes": [
+    "Dry Leaf",
+    "Healthy Leaf",
+    "Leaf Blotch",
+    "Rhizome Disease Root",
+    "Rhizome Healthy Root"
+   ],
+   "n": 1063,
+   "correct": 1062,
+   "accuracy": 0.999,
+   "ci": [
+    0.995,
+    1
+   ],
+   "balancedAccuracy": 0.999,
+   "whenSure": {
+    "answered": 1063,
+    "correct": 1062,
+    "share": 1,
+    "accuracy": 0.999,
+    "ci": [
+     0.995,
+     1
+    ],
+    "cutoffs": [
+     0.3
+    ],
+    "noCutoffFolds": 0
+   },
+   "perClass": {
+    "Dry Leaf": {
+     "n": 203,
+     "recall": 1
+    },
+    "Healthy Leaf": {
+     "n": 197,
+     "recall": 0.995
+    },
+    "Leaf Blotch": {
+     "n": 199,
+     "recall": 1
+    },
+    "Rhizome Disease Root": {
+     "n": 182,
+     "recall": 1
+    },
+    "Rhizome Healthy Root": {
+     "n": 282,
+     "recall": 1
+    }
+   },
+   "duplicatesGrouped": 295,
+   "scoredIn": "2026-12-10T05:26:02+00:00"
+  },
+  "eggplant": {
+   "bn": "বেগুন (পাতা)",
+   "en": "Brinjal leaf",
+   "dataset": "Project-AgML/eggplant_disease_classification",
+   "license": "CC BY 4.0",
+   "source": "",
+   "doi": "10.17632/d3ypkphghb.2",
+   "photos": 4089,
+   "classes": [
+    "Healthy Leaf",
+    "Insect Pest Disease",
+    "Leaf Spot Disease",
+    "Mosaic Virus Disease",
+    "White Mold Disease",
+    "Wilt Disease"
+   ],
+   "n": 4089,
+   "correct": 2799,
+   "accuracy": 0.685,
+   "ci": [
+    0.67,
+    0.699
+   ],
+   "balancedAccuracy": 0.63,
+   "whenSure": {
+    "answered": 437,
+    "correct": 410,
+    "share": 0.107,
+    "accuracy": 0.938,
+    "ci": [
+     0.912,
+     0.957
+    ],
+    "cutoffs": [
+     0.94,
+     0.96,
+     0.97,
+     0.995
+    ],
+    "noCutoffFolds": 0
+   },
+   "perClass": {
+    "Healthy Leaf": {
+     "n": 1451,
+     "recall": 0.7
+    },
+    "Insect Pest Disease": {
+     "n": 546,
+     "recall": 0.72
+    },
+    "Leaf Spot Disease": {
+     "n": 602,
+     "recall": 0.575
+    },
+    "Mosaic Virus Disease": {
+     "n": 1362,
+     "recall": 0.716
+    },
+    "White Mold Disease": {
+     "n": 63,
+     "recall": 0.333
+    },
+    "Wilt Disease": {
+     "n": 65,
+     "recall": 0.738
+    }
+   },
+   "duplicatesGrouped": 249,
+   "scoredIn": "2026-12-10T05:26:02+00:00"
+  },
+  "brinjal_fruit": {
+   "bn": "বেগুন (ফল)",
+   "en": "Brinjal fruit",
+   "dataset": "Project-AgML/BrinjalFruitX_disease_classification",
+   "license": "CC BY 4.0",
+   "source": "BrinjalFruitX",
+   "doi": "10.17632/ngc58fsxgd.1",
+   "photos": 1823,
+   "classes": [
+    "Brinjal Fruit Creaking",
+    "Healty Brinjal",
+    "Phomopsis Bright",
+    "Shoot and Fruit Borer",
+    "Wet Rot"
+   ],
+   "n": 1823,
+   "correct": 1657,
+   "accuracy": 0.909,
+   "ci": [
+    0.895,
+    0.921
+   ],
+   "balancedAccuracy": 0.872,
+   "whenSure": {
+    "answered": 1550,
+    "correct": 1484,
+    "share": 0.85,
+    "accuracy": 0.957,
+    "ci": [
+     0.946,
+     0.966
+    ],
+    "cutoffs": [
+     0.68,
+     0.77,
+     0.91,
+     0.95
+    ],
+    "noCutoffFolds": 0
+   },
+   "perClass": {
+    "Brinjal Fruit Creaking": {
+     "n": 200,
+     "recall": 0.815
+    },
+    "Healty Brinjal": {
+     "n": 514,
+     "recall": 0.969
+    },
+    "Phomopsis Bright": {
+     "n": 161,
+     "recall": 0.733
+    },
+    "Shoot and Fruit Borer": {
+     "n": 725,
+     "recall": 0.931
+    },
+    "Wet Rot": {
+     "n": 223,
+     "recall": 0.91
+    }
+   },
+   "duplicatesGrouped": 272,
+   "scoredIn": "2026-12-10T05:26:02+00:00"
+  },
+  "soybean": {
+   "bn": "সয়াবিন",
+   "en": "Soybean",
+   "dataset": "Project-AgML/soybean_leaf_disease_classification",
+   "license": "CC BY 4.0",
+   "source": "India",
+   "doi": "10.17632/bshkvgbzpt.1",
+   "photos": 1176,
+   "classes": [
+    "Bacterial leaf Blight",
+    "Dry_leaf",
+    "Healthy",
+    "Root_images",
+    "Septoria_Brown_Spot",
+    "Vein Necrosis"
+   ],
+   "n": 1176,
+   "correct": 1061,
+   "accuracy": 0.902,
+   "ci": [
+    0.884,
+    0.918
+   ],
+   "balancedAccuracy": 0.92,
+   "whenSure": {
+    "answered": 1176,
+    "correct": 1061,
+    "share": 1,
+    "accuracy": 0.902,
+    "ci": [
+     0.884,
+     0.918
+    ],
+    "cutoffs": [
+     0.3
+    ],
+    "noCutoffFolds": 0
+   },
+   "perClass": {
+    "Bacterial leaf Blight": {
+     "n": 226,
+     "recall": 0.907
+    },
+    "Dry_leaf": {
+     "n": 230,
+     "recall": 0.957
+    },
+    "Healthy": {
+     "n": 288,
+     "recall": 0.969
+    },
+    "Root_images": {
+     "n": 10,
+     "recall": 1
+    },
+    "Septoria_Brown_Spot": {
+     "n": 284,
+     "recall": 0.782
+    },
+    "Vein Necrosis": {
+     "n": 138,
+     "recall": 0.906
+    }
+   },
+   "duplicatesGrouped": 965,
+   "scoredIn": "2026-12-10T05:26:02+00:00"
+  },
+  "tea2": {
+   "bn": "চা (২)",
+   "en": "Tea (second set)",
+   "dataset": "Project-AgML/teaLeafBD_disease_classification",
+   "license": "CC BY 4.0",
+   "source": "teaLeafBD, Bangladesh",
+   "doi": "10.17632/744vznw5k2.4",
+   "photos": 5278,
+   "classes": [
+    "Brown Blight",
+    "Gray Blight",
+    "Green mirid bug",
+    "Healthy leaf",
+    "Helopeltis",
+    "Red spider",
+    "Tea algal leaf spot"
+   ],
+   "n": 5278,
+   "correct": 4792,
+   "accuracy": 0.908,
+   "ci": [
+    0.9,
+    0.915
+   ],
+   "balancedAccuracy": 0.892,
+   "whenSure": {
+    "answered": 4720,
+    "correct": 4483,
+    "share": 0.894,
+    "accuracy": 0.95,
+    "ci": [
+     0.943,
+     0.956
+    ],
+    "cutoffs": [
+     0.65,
+     0.66,
+     0.72,
+     0.74,
+     0.76
+    ],
+    "noCutoffFolds": 0
+   },
+   "perClass": {
+    "Brown Blight": {
+     "n": 508,
+     "recall": 0.772
+    },
+    "Gray Blight": {
+     "n": 1013,
+     "recall": 0.889
+    },
+    "Green mirid bug": {
+     "n": 1282,
+     "recall": 0.938
+    },
+    "Healthy leaf": {
+     "n": 935,
+     "recall": 0.986
+    },
+    "Helopeltis": {
+     "n": 607,
+     "recall": 0.946
+    },
+    "Red spider": {
+     "n": 515,
+     "recall": 0.882
+    },
+    "Tea algal leaf spot": {
+     "n": 418,
+     "recall": 0.83
+    }
+   },
+   "duplicatesGrouped": 455,
+   "scoredIn": "2026-12-10T05:26:02+00:00"
+  },
+  "tomato": {
+   "bn": "টমেটো",
+   "en": "Tomato",
+   "dataset": "Project-AgML/TOM2024_disease_classification",
+   "license": "CC BY 4.0",
+   "source": "TOM2024: 24 diseases, pests and disorders",
+   "doi": "10.17632/3d4yg89rtr.1",
+   "photos": 12082,
+   "classes": [
+    "abiotics-disease-d",
+    "alternaria-d",
+    "alternaria-mite-d",
+    "aphids-p",
+    "bacterial-floundering-d",
+    "blossom-end-rot-d",
+    "bulb-blight-d",
+    "caterpillars-p",
+    "curvulariosis-d",
+    "excess-nitrogen-d",
+    "fusarium-d",
+    "healthy-fruit",
+    "healthy-leaf",
+    "helicoverpa-armigera-p",
+    "helminthosporiosis-d",
+    "mite-d",
+    "rust-d",
+    "spodoptera-frugiperda-a",
+    "spodoptera-frugiperda-p",
+    "stripe-d",
+    "sunburn-d",
+    "tomato-late-blight-d",
+    "tuta-absoluta-p",
+    "virosis-d"
+   ],
+   "n": 12082,
+   "correct": 11199,
+   "accuracy": 0.927,
+   "ci": [
+    0.922,
+    0.931
+   ],
+   "balancedAccuracy": 0.863,
+   "whenSure": {
+    "answered": 11336,
+    "correct": 10769,
+    "share": 0.938,
+    "accuracy": 0.95,
+    "ci": [
+     0.946,
+     0.954
+    ],
+    "cutoffs": [
+     0.55,
+     0.56,
+     0.59,
+     0.6
+    ],
+    "noCutoffFolds": 0
+   },
+   "perClass": {
+    "abiotics-disease-d": {
+     "n": 77,
+     "recall": 0.948
+    },
+    "alternaria-d": {
+     "n": 837,
+     "recall": 0.822
+    },
+    "alternaria-mite-d": {
+     "n": 8,
+     "recall": 0.5
+    },
+    "aphids-p": {
+     "n": 4,
+     "recall": 0.75
+    },
+    "bacterial-floundering-d": {
+     "n": 252,
+     "recall": 0.952
+    },
+    "blossom-end-rot-d": {
+     "n": 118,
+     "recall": 0.907
+    },
+    "bulb-blight-d": {
+     "n": 30,
+     "recall": 0.967
+    },
+    "caterpillars-p": {
+     "n": 879,
+     "recall": 0.985
+    },
+    "curvulariosis-d": {
+     "n": 259,
+     "recall": 0.907
+    },
+    "excess-nitrogen-d": {
+     "n": 43,
+     "recall": 0.977
+    },
+    "fusarium-d": {
+     "n": 756,
+     "recall": 0.915
+    },
+    "healthy-fruit": {
+     "n": 552,
+     "recall": 0.989
+    },
+    "healthy-leaf": {
+     "n": 2046,
+     "recall": 0.945
+    },
+    "helicoverpa-armigera-p": {
+     "n": 278,
+     "recall": 0.917
+    },
+    "helminthosporiosis-d": {
+     "n": 159,
+     "recall": 0.836
+    },
+    "mite-d": {
+     "n": 390,
+     "recall": 0.849
+    },
+    "rust-d": {
+     "n": 99,
+     "recall": 0.899
+    },
+    "spodoptera-frugiperda-a": {
+     "n": 616,
+     "recall": 0.93
+    },
+    "spodoptera-frugiperda-p": {
+     "n": 600,
+     "recall": 0.977
+    },
+    "stripe-d": {
+     "n": 2190,
+     "recall": 0.967
+    },
+    "sunburn-d": {
+     "n": 51,
+     "recall": 0.804
+    },
+    "tomato-late-blight-d": {
+     "n": 74,
+     "recall": 0.865
+    },
+    "tuta-absoluta-p": {
+     "n": 19,
+     "recall": 0.211
+    },
+    "virosis-d": {
+     "n": 1745,
+     "recall": 0.887
+    }
+   },
+   "duplicatesGrouped": 1225,
+   "scoredIn": "2026-12-10T05:26:02+00:00"
+  },
+  "groundnut2": {
+   "bn": "চিনাবাদাম (২)",
+   "en": "Groundnut (second set)",
+   "dataset": "Project-AgML/groundnut_leaf_disease_classification_2",
+   "license": "CC BY 4.0",
+   "source": "",
+   "doi": "10.17632/22p2vcbxfk.3",
+   "photos": 3058,
+   "classes": [
+    "early_leaf_spot",
+    "healthy leaf",
+    "late leaf spot",
+    "nutrition deficiency",
+    "rust"
+   ],
+   "n": 3058,
+   "correct": 2661,
+   "accuracy": 0.87,
+   "ci": [
+    0.858,
+    0.882
+   ],
+   "balancedAccuracy": 0.891,
+   "whenSure": {
+    "answered": 2151,
+    "correct": 2065,
+    "share": 0.703,
+    "accuracy": 0.96,
+    "ci": [
+     0.951,
+     0.968
+    ],
+    "cutoffs": [
+     0.79,
+     0.92,
+     0.96,
+     0.98
+    ],
+    "noCutoffFolds": 0
+   },
+   "perClass": {
+    "early_leaf_spot": {
+     "n": 885,
+     "recall": 0.783
+    },
+    "healthy leaf": {
+     "n": 929,
+     "recall": 0.835
+    },
+    "late leaf spot": {
+     "n": 689,
+     "recall": 0.983
+    },
+    "nutrition deficiency": {
+     "n": 329,
+     "recall": 0.93
+    },
+    "rust": {
+     "n": 226,
+     "recall": 0.925
+    }
+   },
+   "duplicatesGrouped": 196,
+   "scoredIn": "2026-12-10T05:26:02+00:00"
+  },
+  "sugarcane": {
+   "bn": "আখ",
+   "en": "Sugarcane",
+   "dataset": "Project-AgML/sugarcane_leaf_disease_classification",
+   "license": "CC BY 4.0",
+   "source": "",
+   "doi": "10.17632/9twjtv92vk.1",
+   "photos": 6748,
+   "classes": [
+    "Banded Chlorosis",
+    "Brown Spot",
+    "BrownRust",
+    "Dried",
+    "Grassy shoot",
+    "Healthy",
+    "Pokkah Boeng",
+    "Sett Rot",
+    "Smut",
+    "Viral Disease",
+    "Yellow Leaf"
+   ],
+   "n": 6748,
+   "correct": 5126,
+   "accuracy": 0.76,
+   "ci": [
+    0.749,
+    0.77
+   ],
+   "balancedAccuracy": 0.72,
+   "whenSure": {
+    "answered": 4831,
+    "correct": 4214,
+    "share": 0.716,
+    "accuracy": 0.872,
+    "ci": [
+     0.863,
+     0.881
+    ],
+    "cutoffs": [
+     0.56,
+     0.7,
+     0.71
+    ],
+    "noCutoffFolds": 0
+   },
+   "perClass": {
+    "Banded Chlorosis": {
+     "n": 471,
+     "recall": 0.628
+    },
+    "Brown Spot": {
+     "n": 1722,
+     "recall": 0.792
+    },
+    "BrownRust": {
+     "n": 314,
+     "recall": 0.433
+    },
+    "Dried": {
+     "n": 343,
+     "recall": 0.851
+    },
+    "Grassy shoot": {
+     "n": 346,
+     "recall": 0.928
+    },
+    "Healthy": {
+     "n": 430,
+     "recall": 0.816
+    },
+    "Pokkah Boeng": {
+     "n": 297,
+     "recall": 0.36
+    },
+    "Sett Rot": {
+     "n": 652,
+     "recall": 0.991
+    },
+    "Smut": {
+     "n": 316,
+     "recall": 0.509
+    },
+    "Viral Disease": {
+     "n": 663,
+     "recall": 0.878
+    },
+    "Yellow Leaf": {
+     "n": 1194,
+     "recall": 0.729
+    }
+   },
+   "duplicatesGrouped": 5888,
+   "scoredIn": "2026-12-10T05:26:02+00:00"
+  },
+  "spinach": {
+   "bn": "পালংশাক",
+   "en": "Spinach",
+   "dataset": "Project-AgML/IDDMSLD_spinach_leaf_disease_classification",
+   "license": "CC BY 4.0",
+   "source": "IDDMSLD",
+   "doi": "10.17632/sy69db2nz5.2",
+   "photos": 3006,
+   "classes": [
+    "Anthracnose",
+    "Bacterial-Spot",
+    "Downy-Mildew",
+    "Healthy-Leaf",
+    "Pest-Damage"
+   ],
+   "n": 3006,
+   "correct": 2306,
+   "accuracy": 0.767,
+   "ci": [
+    0.752,
+    0.782
+   ],
+   "balancedAccuracy": 0.761,
+   "whenSure": {
+    "answered": 1038,
+    "correct": 982,
+    "share": 0.345,
+    "accuracy": 0.946,
+    "ci": [
+     0.931,
+     0.958
+    ],
+    "cutoffs": [
+     0.89,
+     0.9,
+     0.92,
+     0.94,
+     0.95
+    ],
+    "noCutoffFolds": 0
+   },
+   "perClass": {
+    "Anthracnose": {
+     "n": 102,
+     "recall": 0.853
+    },
+    "Bacterial-Spot": {
+     "n": 752,
+     "recall": 0.709
+    },
+    "Downy-Mildew": {
+     "n": 240,
+     "recall": 0.738
+    },
+    "Healthy-Leaf": {
+     "n": 1399,
+     "recall": 0.83
+    },
+    "Pest-Damage": {
+     "n": 513,
+     "recall": 0.678
+    }
+   },
+   "duplicatesGrouped": 373,
+   "scoredIn": "2026-12-10T05:26:02+00:00"
   }
  }
 }

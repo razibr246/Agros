@@ -62,9 +62,10 @@ test('the 97% re-score: a crop clears the stricter bar only on its exact counts'
     assert.equal(g.mayAnswer, w.correct / w.answered >= STRICT, key);
     if (g.mayAnswer) pass.push(key);
   }
-  // as measured on Kaggle (5 Dec 2026) and Colab (9 Dec 2026: maize, okra, radish, rice_bd, sunflower); re-scoring
+  // as measured on Kaggle (5 Dec 2026; 10 Dec 2026: brinjal_fruit, groundnut2, spinach, tomato, turmeric2) and Colab
+  // (9 Dec 2026: maize, okra, radish, rice_bd, sunflower); re-scoring
   // may change this list, never edit it to pass. okra and rice_bd clear it only on the few photos they answer (5%, 9%).
-  assert.deepEqual(pass.sort(), ['betel', 'blackgram', 'chili', 'cotton', 'jute', 'lemon', 'maize', 'okra', 'radish', 'rice_bd', 'sunflower', 'tea']);
+  assert.deepEqual(pass.sort(), ['betel', 'blackgram', 'brinjal_fruit', 'chili', 'cotton', 'groundnut2', 'jute', 'lemon', 'maize', 'okra', 'radish', 'rice_bd', 'spinach', 'sunflower', 'tea', 'tomato', 'turmeric2']);
   const potato = { accuracy: 0.967, answered: 2012, correct: 1946, cutoffs: [0.86] };
   assert.equal(gateOf(potato, STRICT).mayAnswer, false, 'potato 96.72% is below 97%');
   assert.equal(gateOf(potato).mayAnswer, true, 'but above 95%');
@@ -79,12 +80,14 @@ test('the 99% re-score: a crop clears 99% only on its exact counts', () => {
   for (const [key, c] of Object.entries(r.crops)) {
     if (c.error) continue;
     const w = c.whenSure, g = gateOf(w, 0.99);
-    assert.ok(w.correct != null && w.answered > 0, `${key}: exact counts kept`);
+    assert.ok(w.correct != null, `${key}: exact counts kept`);
+    if (w.answered === 0) { assert.equal(g.mayAnswer, false, `${key}: answers no photo, so never answers`); continue; }
     assert.equal(g.mayAnswer, w.correct / w.answered >= 0.99, key);
     if (g.mayAnswer) pass.push(key);
   }
-  // as measured on Colab (9 Dec 2026); maize answers 87% of its photos at this bar, rice_bd only 4%
-  assert.deepEqual(pass.sort(), ['maize', 'okra', 'radish', 'rice_bd', 'sunflower']);
+  // as measured on Colab (9 Dec 2026) and Kaggle (10 Dec 2026: brinjal_fruit, turmeric2); maize answers 87% of its
+  // photos at this bar, rice_bd only 4%, brinjal_fruit 36%; brinjal leaf (eggplant) reached 99% in no fold
+  assert.deepEqual(pass.sort(), ['brinjal_fruit', 'maize', 'okra', 'radish', 'rice_bd', 'sunflower', 'turmeric2']);
 });
 
 test('fine-tuned models at 97%: each model clears the bar only on its own exact counts', () => {
