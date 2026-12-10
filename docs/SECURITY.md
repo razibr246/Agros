@@ -25,3 +25,12 @@ Do not remove this production guard until the app has real sign-in, server-side 
 5. Complete a privacy review for photo retention and provider terms, agronomist review for crop guidance, and consented farmer/officer usability tests.
 
 No user account system, per-user server authorization, production API penetration test, or external security audit has been completed in this repository.
+
+## LangSmith tracing (Chakra answer graph)
+
+`api/_answerGraph.js` runs on LangGraph, which LangChain traces to api.smith.langchain.com as soon as
+`LANGSMITH_TRACING` is set. Agros does not allow that by accident: the module removes the tracing switches from the
+server process unless `AGROS_LANGSMITH=1`, and when tracing is on it sets `LANGSMITH_HIDE_INPUTS` and
+`LANGSMITH_HIDE_OUTPUTS`, so a trace holds the graph's steps and timings but no farmer's words or field data. Sending
+content needs `AGROS_LANGSMITH_CONTENT=1` too, a decision for whoever answers for the farmers' data. Tested in
+`api/_answerGraph.test.js` by intercepting the upload and reading its body.

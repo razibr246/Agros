@@ -80,3 +80,35 @@ test('LangChain stays on the server: nothing in src/ imports it', () => {
     .filter((f) => /from ['"](@langchain\/|langchain|deepagents|langsmith)|_answerGraph/.test(readFileSync(f, 'utf8')));
   assert.deepEqual(hits, []);
 });
+
+// LangSmith: off unless AGROS_LANGSMITH=1; when on, farmers' words are hidden unless AGROS_LANGSMITH_CONTENT=1.
+// Each case runs in its own process with fetch intercepted, reading the upload body (a stream, maybe gzipped).
+test('tracing policy: nothing leaves unless opted in, and no farmer text unless content is opted in too', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const { tracingPolicy } = await import('./_answerGraph.js');
+  const env = { LANGSMITH_TRACING: 'true', LANGCHAIN_TRACING_V2: 'true' };
+  assert.equal(tracingPolicy(env), 'off');
+  assert.equal(env.LANGSMITH_TRACING, undefined);
+  const probe = `
+    const sent = []; let leaked = false;
+    globalThis.fetch = async (u, o) => {
+      sent.push(String(u)); const b = o?.body;
+      if (b && typeof b.getReader === 'function') { let t = Buffer.from(await new Response(b).arrayBuffer());
+        if (t[0] === 0x1f && t[1] === 0x8b) t = (await import('node:zlib')).gunzipSync(t);
+        if (t.toString('utf8').includes('SECRET-FARMER')) leaked = true; }
+      else if (b && String(b).includes('SECRET-FARMER')) leaked = true;
+      return new Response('{}', { status: 200 });
+    };
+    const { runAnswerGraph } = await import(${JSON.stringify(new URL('./_answerGraph.js', import.meta.url).href)});
+    await runAnswerGraph({ first: async () => ({ reply: 'SECRET-FARMER rice is yellow' }), check: () => ({ ok: true }), retry: () => null });
+    await new Promise((r) => setTimeout(r, 2500));
+    console.log(JSON.stringify({ calls: sent.filter((u) => u.includes('smith')).length, leaked }));`;
+  const run = (extra) => JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', probe], {
+    env: { PATH: process.env.PATH, LANGSMITH_TRACING: 'true', LANGSMITH_API_KEY: 'fake', ...extra }, encoding: 'utf8',
+  }).trim().split('\n').pop());
+  assert.deepEqual(run({}), { calls: 0, leaked: false }, 'LANGSMITH_TRACING alone sends nothing');
+  const steps = run({ AGROS_LANGSMITH: '1' });
+  assert.ok(steps.calls > 0, 'opted in: steps are traced');
+  assert.equal(steps.leaked, false, 'opted in: no farmer text');
+  assert.equal(run({ AGROS_LANGSMITH: '1', AGROS_LANGSMITH_CONTENT: '1' }).leaked, true, 'the probe does see content when it is sent');
+});

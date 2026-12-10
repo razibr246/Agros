@@ -15,6 +15,21 @@
 import { StateGraph, StateSchema, START, END } from '@langchain/langgraph';
 import * as z from 'zod';
 
+// LangSmith tracing is opt-in. LangChain turns it on from LANGSMITH_TRACING alone, which would send farmers' questions
+// and field data to api.smith.langchain.com the day someone sets that variable (tested: it does). So this process
+// traces only when AGROS_LANGSMITH=1 is also set, and even then inputs and outputs are hidden unless
+// AGROS_LANGSMITH_CONTENT=1: a trace then shows the graph's steps and timings, not what anyone said.
+export const TRACING_SWITCHES = ['LANGSMITH_TRACING', 'LANGSMITH_TRACING_V2', 'LANGCHAIN_TRACING_V2', 'LANGCHAIN_TRACING'];
+export function tracingPolicy(env = process.env) {
+  if (env.AGROS_LANGSMITH !== '1') {
+    for (const k of TRACING_SWITCHES) delete env[k];
+    return 'off';
+  }
+  if (env.AGROS_LANGSMITH_CONTENT !== '1') { env.LANGSMITH_HIDE_INPUTS = 'true'; env.LANGSMITH_HIDE_OUTPUTS = 'true'; return 'steps only'; }
+  return 'with content';
+}
+tracingPolicy();
+
 const State = new StateSchema({
   out: z.any(),
   c: z.any(),
