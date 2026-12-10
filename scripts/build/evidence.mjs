@@ -213,7 +213,11 @@ function cropDoctor() {
     const crops = Object.entries(readJson(p).crops ?? {});
     const scored = crops.filter(([, c]) => !c.error && c.whenSure), failed = crops.filter(([, c]) => c.error).map(([k]) => k);
     const pass = scored.filter(([, c]) => gateOf(c.whenSure, t).mayAnswer).map(([k]) => k).sort();
-    out.push({ target: t, file: p, scored: scored.length, failed, pass });
+    // runs before 10 Dec 2026 wrote the sample note only into the 95% file: take it from there, same crop, same photo count
+    const base = existsSync(rel('src/data/models/colab/crop_disease_results.json')) ? readJson('src/data/models/colab/crop_disease_results.json').crops ?? {} : {};
+    const sampleOf = (k, c) => c.sample ?? (base[k]?.sample && base[k].photos === c.photos ? base[k].sample : null);
+    const sampled = scored.filter(([k, c]) => sampleOf(k, c)).map(([k, c]) => `${k} ${sampleOf(k, c).photosUsed} of ${sampleOf(k, c).photosInSet}`);
+    out.push({ target: t, file: p, scored: scored.length, failed, pass, sampled });
   }
   return out;
 }
@@ -232,7 +236,7 @@ if (RC.length) for (const r of RC) {
   const ci = r.best.ci ? ` (95% range ${Math.round(r.best.ci[0] * 100)}–${Math.round(r.best.ci[1] * 100)}%)` : '';
   lines.push(`| Retrieval comparison, ${r.ranOn}, ${r.generated}: ${r.questions} questions, ${r.passages}-passage knowledge base (the set as it was then, not today's) | right passage first: BM25 ${Math.round(r.bm25 * 100)}%, best ${r.best.name} ${Math.round(r.best.hit1 * 100)}%${ci}. The app still runs BM25 (with optional e5 in the browser) | \`${r.file}\` |`);
 } else lines.push('| Retrieval comparison (BM25 against multilingual embeddings) | **not measured yet** | `npm run colab:data`, then run `notebooks/agros_colab_training.ipynb` |');
-for (const c of CD) lines.push(`| Crop doctor photo classifiers, ${Math.round(c.target * 100)}% bar on the photos each model answers (frozen DINOv2 + logistic regression, 5 grouped folds, one published dataset per crop) | ${c.pass.length} of ${c.scored} crop sets may answer on their own${c.failed.length ? `; ${c.failed.length} set(s) failed to score (${c.failed.join(', ')})` : ''}. Scores are within each dataset and are expected to be lower on other fields' photos; no page uses these models yet | \`${c.file}\` |`);
+for (const c of CD) lines.push(`| Crop doctor photo classifiers, ${Math.round(c.target * 100)}% bar on the photos each model answers (frozen DINOv2 + logistic regression, 5 grouped folds, one published dataset per crop) | ${c.pass.length} of ${c.scored} crop sets may answer on their own${c.failed.length ? `; ${c.failed.length} set(s) failed to score (${c.failed.join(', ')})` : ''}${c.sampled?.length ? `; scored on a fixed per-class sample: ${c.sampled.join(', ')} photos` : ''}. Scores are within each dataset and are expected to be lower on other fields' photos; no page uses these models yet | \`${c.file}\` |`);
 lines.push(`| Answer check, offline engine (\`src/voice/brain.js\`), ${offS.n} fixed questions (\`scripts/build/answer_check_eval.json\`, farmer ${set.farmer}, 12 Bangla, 12 English) | ${offS.passed}/${offS.n} pass \`checkReply\` (${pct(offS.passed, offS.n)}%); problems: ${probs(offS.problemCount)}. The engine writes from the same data, so this shows the rules do not misfire, not that answers are good | \`npm run evidence\` |`);
 lines.push(liveS
   ? `| Answer check, live Chakra agent (\`api/agent.js\`${models ? `, ${models}` : ''}), same ${liveS.n} questions and app data, run ${live.run.slice(0, 10)} | answered ${liveS.answered}/${liveS.n}; passed first time ${liveS.firstTry}, after one retry ${liveS.afterRetry}, repaired before sending ${liveS.repaired}; problems left in the answers sent: ${probs(liveS.problemCount)}. ${liveS.spelledAmounts.length} answer(s) state an amount in words; G1 reads words as well as digits${live.run >= '2026-12-10' ? '' : ' only since 10 Dec, after this run'}${liveS.spelledAmounts.length ? ` (${liveS.spelledAmounts.map((q) => `"${q}"`).join(', ')})` : ''} | \`npm run evidence -- --live\` (keys in \`.env.local\`) |`

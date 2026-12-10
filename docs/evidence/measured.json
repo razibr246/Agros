@@ -458,10 +458,9 @@
   {
    "target": 0.95,
    "file": "src/data/models/colab/crop_disease_results.json",
-   "scored": 57,
+   "scored": 59,
    "failed": [
-    "maize_pest",
-    "potato2"
+    "maize_pest"
    ],
    "pass": [
     "banana",
@@ -489,6 +488,7 @@
     "maize",
     "okra",
     "plantcity",
+    "potato2",
     "potato3",
     "radish",
     "rice_2",
@@ -502,12 +502,16 @@
     "tomato_leaf",
     "turmeric",
     "turmeric2"
+   ],
+   "sampled": [
+    "potato2 6000 of 58709",
+    "pests_ct 10100 of 75222"
    ]
   },
   {
    "target": 0.97,
    "file": "src/data/models/colab/crop_disease_results_97.json",
-   "scored": 47,
+   "scored": 49,
    "failed": [],
    "pass": [
     "banana_pfsd",
@@ -526,6 +530,7 @@
     "maize",
     "okra",
     "plantcity",
+    "potato2",
     "potato3",
     "radish",
     "rice_2",
@@ -542,12 +547,16 @@
     "tomato",
     "tomato_leaf",
     "turmeric2"
+   ],
+   "sampled": [
+    "potato2 6000 of 58709",
+    "pests_ct 10100 of 75222"
    ]
   },
   {
    "target": 0.99,
    "file": "src/data/models/colab/crop_disease_results_99.json",
-   "scored": 35,
+   "scored": 37,
    "failed": [],
    "pass": [
     "blackgram2",
@@ -557,6 +566,7 @@
     "citrus",
     "maize",
     "okra",
+    "potato2",
     "radish",
     "rice_2",
     "rice_bd",
@@ -570,6 +580,10 @@
     "tomato_leaf",
     "tomato_tuta",
     "turmeric2"
+   ],
+   "sampled": [
+    "potato2 6000 of 58709",
+    "pests_ct 10100 of 75222"
    ]
   }
  ],

@@ -271,7 +271,7 @@ if __name__ == '__main__':
             # the same features scored at stricter bars too (AGROS_EXTRA_TARGETS="0.97,0.99"), each into its own file
             for t in [float(v) for v in os.environ.get('AGROS_EXTRA_TARGETS', '').split(',') if v.strip()]:
                 keep_t, rr.TARGET = rr.TARGET, t
-                try: EXTRA.setdefault(t, {})[key] = dict(bn=bn, en=en, dataset=f'Project-AgML/{repo}', license='CC BY 4.0', photos=int(len(y)), classes=classes, **score(X, y, classes))
+                try: EXTRA.setdefault(t, {})[key] = dict(bn=bn, en=en, dataset=f'Project-AgML/{repo}', license='CC BY 4.0', photos=int(len(y)), classes=classes, **score(X, y, classes), **EXTRA_NOTES.get(key, {}))
                 finally: rr.TARGET = keep_t
             if os.environ.get('AGROS_KEEP_FEATURES'):   # so a later re-score needs no GPU and no photos
                 kf = pathlib.Path(os.environ['AGROS_KEEP_FEATURES']); kf.mkdir(parents=True, exist_ok=True)
@@ -287,4 +287,9 @@ if __name__ == '__main__':
                        caveat='one published dataset per crop: scores are within that collection and will be lower on photos from other fields, cameras and seasons',
                        crops=res), open(OUT, 'w'), indent=1, ensure_ascii=False)
         write_extra(EXTRA)
+        # AGROS_COPY_TO (Kaggle: /kaggle/working): copy the results there after every crop, so a job stopped at the
+        # 12-hour limit keeps the crops it finished (the copy at the end of the job alone lost them)
+        if os.environ.get('AGROS_COPY_TO'):
+            import shutil
+            for f in OUT.parent.glob('crop_disease_results*.json'): shutil.copy(f, os.environ['AGROS_COPY_TO'])
     log('wrote', OUT)
