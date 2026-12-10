@@ -67,9 +67,11 @@ test('the 97% re-score: a crop clears the stricter bar only on its exact counts'
   // may change this list, never edit it to pass. okra and rice_bd clear it only on the few photos they answer (5%, 9%).
   // Kaggle 10 Dec 2026 (second run): banana_pfsd, citrus_fruit, plantcity, potato3, rice_2, rice_uci, soybean_br,
   // soybean_insect, taro, tomato_leaf. rice_uci clears it on only 76 photos (75 right; 95% range from 92.9%).
-  assert.deepEqual(pass.sort(), ['banana_pfsd', 'betel', 'blackgram', 'brinjal_fruit', 'chili', 'citrus_fruit', 'cotton', 'groundnut2', 'jute', 'lemon', 'maize', 'okra',
+  // Kaggle CPU 10 Dec 2026 (batches c2, c3): blackgram2 (4007/4038), carambola (2571/2618), citrus (922/948),
+  // tea_bd2 (1876/1923) clear it; cauliflower2 (497/519, 95.8%) and tomato_tuta (89/92, 96.7%) do not.
+  assert.deepEqual(pass.sort(), ['banana_pfsd', 'betel', 'blackgram', 'blackgram2', 'brinjal_fruit', 'carambola', 'chili', 'citrus', 'citrus_fruit', 'cotton', 'groundnut2', 'jute', 'lemon', 'maize', 'okra',
     'plantcity', 'potato3', 'radish', 'rice_2', 'rice_bd', 'rice_uci', 'soybean_br', 'soybean_insect', 'spinach', 'sunflower', 'taro',
-    'tea', 'tomato', 'tomato_leaf', 'turmeric2']);
+    'tea', 'tea_bd2', 'tomato', 'tomato_leaf', 'turmeric2']);
   const potato = { accuracy: 0.967, answered: 2012, correct: 1946, cutoffs: [0.86] };
   assert.equal(gateOf(potato, STRICT).mayAnswer, false, 'potato 96.72% is below 97%');
   assert.equal(gateOf(potato).mayAnswer, true, 'but above 95%');
@@ -93,8 +95,10 @@ test('the 99% re-score: a crop clears 99% only on its exact counts', () => {
   // photos at this bar, rice_bd only 4%, brinjal_fruit 36%; brinjal leaf (eggplant) reached 99% in no fold
   // second Kaggle run, 10 Dec 2026: rice_2, rice_uci (50 of 50 photos only; 95% range from 92.9%), soybean_br,
   // soybean_insect, taro, tomato_leaf
-  assert.deepEqual(pass.sort(), ['brinjal_fruit', 'maize', 'okra', 'radish', 'rice_2', 'rice_bd', 'rice_uci', 'soybean_br',
-    'soybean_insect', 'sunflower', 'taro', 'tomato_leaf', 'turmeric2']);
+  // Kaggle CPU 10 Dec 2026 (c2, c3): blackgram2, carambola, citrus, tea_bd2, and cauliflower2 (382/384; it misses 97%
+  // because each bar picks its own cut-off on training folds) and tomato_tuta on only 13 of its 4341 photos.
+  assert.deepEqual(pass.sort(), ['blackgram2', 'brinjal_fruit', 'carambola', 'cauliflower2', 'citrus', 'maize', 'okra', 'radish', 'rice_2', 'rice_bd', 'rice_uci', 'soybean_br',
+    'soybean_insect', 'sunflower', 'taro', 'tea_bd2', 'tomato_leaf', 'tomato_tuta', 'turmeric2']);
 });
 
 test('fine-tuned models at 97%: each model clears the bar only on its own exact counts', () => {

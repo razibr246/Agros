@@ -458,7 +458,7 @@
   {
    "target": 0.95,
    "file": "src/data/models/colab/crop_disease_results.json",
-   "scored": 48,
+   "scored": 54,
    "failed": [
     "maize_pest",
     "potato2"
@@ -471,9 +471,12 @@
     "betel2",
     "betel_pribel",
     "blackgram",
+    "blackgram2",
     "brinjal_fruit",
+    "carambola",
     "cauliflower",
     "chili",
+    "citrus",
     "citrus_fruit",
     "cotton",
     "groundnut",
@@ -492,6 +495,7 @@
     "sunflower",
     "taro",
     "tea",
+    "tea_bd2",
     "tomato_leaf",
     "turmeric",
     "turmeric2"
@@ -500,14 +504,17 @@
   {
    "target": 0.97,
    "file": "src/data/models/colab/crop_disease_results_97.json",
-   "scored": 38,
+   "scored": 44,
    "failed": [],
    "pass": [
     "banana_pfsd",
     "betel",
     "blackgram",
+    "blackgram2",
     "brinjal_fruit",
+    "carambola",
     "chili",
+    "citrus",
     "citrus_fruit",
     "cotton",
     "groundnut2",
@@ -527,6 +534,7 @@
     "sunflower",
     "taro",
     "tea",
+    "tea_bd2",
     "tomato",
     "tomato_leaf",
     "turmeric2"
@@ -535,10 +543,14 @@
   {
    "target": 0.99,
    "file": "src/data/models/colab/crop_disease_results_99.json",
-   "scored": 26,
+   "scored": 32,
    "failed": [],
    "pass": [
+    "blackgram2",
     "brinjal_fruit",
+    "carambola",
+    "cauliflower2",
+    "citrus",
     "maize",
     "okra",
     "radish",
@@ -549,7 +561,9 @@
     "soybean_insect",
     "sunflower",
     "taro",
+    "tea_bd2",
     "tomato_leaf",
+    "tomato_tuta",
     "turmeric2"
    ]
   }
