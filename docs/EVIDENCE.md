@@ -78,11 +78,12 @@ Generated 2026-12-10 by `npm run evidence` (`scripts/build/evidence.mjs`); raw r
 | FAO-56: Two-week plan, m³ per mm over 1 ha (irrigationPlan.js) | expected 10, engine 10: pass | `npm run evidence` |
 | FAO-56: Gross = net ÷ 0.6 field efficiency | expected 74.163, engine 74.163: pass | `npm run evidence` |
 | Harvest models, FAOSTAT Bangladesh, 617 crop-years (26 crops, 24 years), one year left out, trained 2026-11-27 | macro-F1: base rate 0.208, logistic 0.32, kNN 0.369, tree 0.297, forest 0.319, boosting 0.324, crop only 0.402. Best: kNN; beats the base rate, **does not beat** the crop-only floor | `npm run train:harvest` |
+| Tomato leaf model MobileNetV3-Large · run B (crop doctor), trained 2026-12-10 on 18160 PlantVillage + 662 PlantDoc photos | PlantDoc field test 58.0% (95% CI 46.2%–68.9%, 69 photos); at the app's cut-off 0.7 it answers 25 of 69, 84.0% of those right; lab test 99.0% (1816 photos, only shows it learned the lab photos). Tomato leaves only, ten classes | `src/data/models/colab/doctor_colab_results.json` (`notebooks/local/run_doctor.py`) |
 | Leaf detector PekingU/rtdetr_v2_r18vd (Apache-2.0), PlantDoc test split, trained 2026-12-10 on 2338 photos (4 with size 0 left out) | all test mAP@50 0.5145, mAP@50:95 0.4132 (236 photos); without test photos that look like a training photo mAP@50 0.5347, mAP@50:95 0.4263 (178 photos); Bangladesh crops only mAP@50 0.425, mAP@50:95 0.3367 (142 photos). Boxes are whole leaves labelled with the disease; no page uses this model yet | `src/data/models/colab/detector_results.json` (`notebooks/local/run_detector.py`) |
 | Mobile run, 390×844, 10 pages, 2026-12-03 | 10/10 with no console error and no sideways scroll | `npm run check:mobile` |
 | Offline run, same date: server stopped, pages reloaded from the service worker | 3/3 pages opened offline | `npm run check:mobile` |
 | All recorded mobile and offline runs (2) | 2 fully clean; no failures | `docs/evidence/mobile.json` |
-| Automated tests (`npm test`, the file list in package.json), 2026-12-10, commit 42b8e85 with uncommitted changes in the folder | 979/979 passed, 0 failed. They check the engines' logic, not agronomic validity or user acceptance | `npm run evidence -- --tests` |
+| Automated tests (`npm test`, the file list in package.json), 2026-12-10, commit affd07c with uncommitted changes in the folder | 986/986 passed, 0 failed. They check the engines' logic, not agronomic validity or user acceptance | `npm run evidence -- --tests` |
 
 Not measured here: field outcomes (no harvest of a field that followed the app has been recorded), and any user numbers beyond the sessions written in `docs/USER_TESTING.md`.
 <!-- evidence:end -->

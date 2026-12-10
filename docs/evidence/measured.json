@@ -665,5 +665,34 @@
     }
    }
   }
+ },
+ "tomatoDoctor": {
+  "file": "src/data/models/colab/doctor_colab_results.json",
+  "generated": "2026-12-10",
+  "ranOn": "local arm64 (macOS-27.2.1-arm64-arm-64bit), mps",
+  "run": "MobileNetV3-Large · run B",
+  "data": {
+   "plantvillage": 18160,
+   "plantdoc_train": 662,
+   "plantdoc_test": 69,
+   "split": "PlantVillage 80/10/10 stratified (several photos of one leaf can leak across it); PlantDoc test untouched"
+  },
+  "lab": {
+   "acc": 0.9900881057268722,
+   "n": 1816
+  },
+  "field": {
+   "acc": 0.5797101449275363,
+   "ci": [
+    0.46207193076612163,
+    0.6889406774138196
+   ],
+   "n": 69
+  },
+  "atCut": {
+   "cut": 0.7,
+   "answered": 25,
+   "acc": 0.84
+  }
  }
 }

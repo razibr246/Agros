@@ -17,6 +17,7 @@ import { fieldWater } from '../../src/engine/fieldwater.js';
 import { planIrrigation } from '../../src/engine/irrigationPlan.js';
 import { RABI_CROPS } from '../../src/engine/crops.js';
 import { ymd, addDays, iso } from '../../src/engine/dates.js';
+import { CUT } from '../../src/engine/doctorModel.js';
 import { farmerContext, agentData } from '../lib/evidence_ctx.mjs';
 import { gateOf } from '../../src/engine/answerGate.js';
 
@@ -158,9 +159,21 @@ if (TESTS) {
     failed: [...out.matchAll(/^✖ (.+?) \(\d/gm)].map((m) => m[1]).filter((t, i, a) => t !== 'failing tests:' && a.indexOf(t) === i) }, null, 1) + '\n');
 }
 const T = existsSync(rel('docs/evidence/tests.json')) ? readJson('docs/evidence/tests.json') : null;
-const F = fao56(), H = harvest(), M = mobile(), RC = retrievalRuns(), CD = cropDoctor(), DT = detector();
+const F = fao56(), H = harvest(), M = mobile(), RC = retrievalRuns(), CD = cropDoctor(), DT = detector(), TD = tomatoDoctor();
 
 // The leaf detector (notebooks/local/run_detector.py): mAP on PlantDoc's own test split, read from its results file
+// The crop doctor's in-app tomato leaf model: the run the app ships, its field score and its score at the app's cut-off
+function tomatoDoctor() {
+  const p = 'src/data/models/colab/doctor_colab_results.json';
+  if (!existsSync(rel(p))) return null;
+  const d = readJson(p), name = d.best, r = d.results?.[name];
+  if (!r?.field) return null;
+  const at = r.field.selective?.find((s) => s.cut === CUT);
+  return { file: p, generated: d.generated?.slice(0, 10), ranOn: d.ran_on, run: name, data: d.data,
+    lab: r.lab && { acc: r.lab.accuracy, n: r.lab.n }, field: { acc: r.field.accuracy, ci: r.field.ci95, n: r.field.n },
+    atCut: at && { cut: CUT, answered: at.answered, acc: at.accuracy } };
+}
+
 function detector() {
   const p = 'src/data/models/colab/detector_results.json';
   if (!existsSync(rel(p))) return null;
@@ -197,7 +210,7 @@ function cropDoctor() {
   return out;
 }
 const offS = summarise(off), liveS = live ? summarise(live.rows) : null;
-const measured = { generated: today, retrieval: R, answers: { offline: { ...offS, rows: off }, live: live ? { run: live.run, ...liveS } : null }, fao56: F, harvest: H, mobile: M, retrievalRuns: RC, cropDoctor: CD, detector: DT };
+const measured = { generated: today, retrieval: R, answers: { offline: { ...offS, rows: off }, live: live ? { run: live.run, ...liveS } : null }, fao56: F, harvest: H, mobile: M, retrievalRuns: RC, cropDoctor: CD, detector: DT, tomatoDoctor: TD };
 writeFileSync(rel('docs/evidence/measured.json'), JSON.stringify(measured, null, 1) + '\n');
 
 const fmt = (x) => (x == null ? '–' : String(x));
@@ -219,6 +232,10 @@ lines.push(liveS
 for (const c of F) lines.push(`| FAO-56: ${c.what} | expected ${fmt(c.expected)}, engine ${fmt(c.got)}: ${c.ok ? 'pass' : '**fail**'} | \`npm run evidence\` |`);
 const hb = H.rows.map((r) => `${r.name} ${r.macroF1}`).join(', ');
 lines.push(`| Harvest models, FAOSTAT Bangladesh, ${H.n.rows} crop-years (${H.n.crops} crops, ${H.n.years} years), one year left out, trained ${H.trained} | macro-F1: ${hb}. Best: ${H.best}; ${H.beatsBase ? 'beats' : 'does not beat'} the base rate, ${H.beatsCropOnly ? 'beats' : '**does not beat**'} the crop-only floor | \`npm run train:harvest\` |`);
+if (TD) {
+  const pc = (x) => `${(x * 100).toFixed(1)}%`;
+  lines.push(`| Tomato leaf model ${TD.run} (crop doctor), trained ${TD.generated} on ${TD.data.plantvillage} PlantVillage + ${TD.data.plantdoc_train} PlantDoc photos | PlantDoc field test ${pc(TD.field.acc)} (95% CI ${pc(TD.field.ci[0])}–${pc(TD.field.ci[1])}, ${TD.field.n} photos)${TD.atCut ? `; at the app's cut-off ${TD.atCut.cut} it answers ${TD.atCut.answered} of ${TD.field.n}, ${pc(TD.atCut.acc)} of those right` : ''}; lab test ${pc(TD.lab.acc)} (${TD.lab.n} photos, only shows it learned the lab photos). Tomato leaves only, ten classes | \`${TD.file}\` (\`notebooks/local/run_doctor.py\`) |`);
+}
 if (DT) {
   const r = DT.results, f = (x) => `mAP@50 ${x.map50}, mAP@50:95 ${x.map50_95} (${x.photos} photos)`;
   lines.push(`| Leaf detector ${DT.model} (${DT.licence}), PlantDoc test split, trained ${DT.generated} on ${DT.train} photos (${DT.leftOut} with size 0 left out) | all test ${f(r.all_test)}; without test photos that look like a training photo ${f(r.test_without_lookalikes)}; Bangladesh crops only ${f(r.bangladesh_crops)}. Boxes are whole leaves labelled with the disease; no page uses this model yet | \`${DT.file}\` (\`notebooks/local/run_detector.py\`) |`);
