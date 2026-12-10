@@ -99,6 +99,9 @@ added there.
   Cited passages (`src/data/knowledge/passages.js`) are a source's own words with page and URL: copy them exactly,
   never from memory, leave out a document that cannot be opened, and set `reviewedBy` only after a person checks the
   source. The agent cites one as `[cite:<id>]`; `C1_UNKNOWN_CITATION` rejects any id not retrieved for that turn.
+  `C2_UNSOURCED_SOURCE` rejects "BRRI/BARI/BMD/FAO says" when no passage or source from them was given. The red
+  team (`npm run eval:redteam`, promptfoo, `scripts/eval/redteam/`) runs attacks through the live agent; add a case
+  for every new attack, never edit one to pass. Threat model: `docs/AGENTIC_THREAT_MODEL.md` (OWASP ASI01–ASI10).
 - Government support (`/farmer/support`): the programmes are hand-entered records in
   `src/data/support/` (each with its source URL and the `CHECKED` date; re-check them, never guess a figure), matched
   to the farmer's land, crops, water and place by `src/engine/support.js`. A pilot, announced or ended programme is never
