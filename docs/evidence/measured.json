@@ -458,7 +458,7 @@
   {
    "target": 0.95,
    "file": "src/data/models/colab/crop_disease_results.json",
-   "scored": 54,
+   "scored": 57,
    "failed": [
     "maize_pest",
     "potato2"
@@ -478,7 +478,9 @@
     "chili",
     "citrus",
     "citrus_fruit",
+    "citrus_hlb",
     "cotton",
+    "cotton2",
     "groundnut",
     "groundnut2",
     "jute",
@@ -492,6 +494,7 @@
     "rice_2",
     "rice_bd",
     "soybean_insect",
+    "soybean_mh",
     "sunflower",
     "taro",
     "tea",
@@ -504,7 +507,7 @@
   {
    "target": 0.97,
    "file": "src/data/models/colab/crop_disease_results_97.json",
-   "scored": 44,
+   "scored": 47,
    "failed": [],
    "pass": [
     "banana_pfsd",
@@ -530,6 +533,7 @@
     "rice_uci",
     "soybean_br",
     "soybean_insect",
+    "soybean_mh",
     "spinach",
     "sunflower",
     "taro",
@@ -543,7 +547,7 @@
   {
    "target": 0.99,
    "file": "src/data/models/colab/crop_disease_results_99.json",
-   "scored": 32,
+   "scored": 35,
    "failed": [],
    "pass": [
     "blackgram2",
@@ -559,6 +563,7 @@
     "rice_uci",
     "soybean_br",
     "soybean_insect",
+    "soybean_mh",
     "sunflower",
     "taro",
     "tea_bd2",

@@ -1,6 +1,6 @@
 {
  "status": "MODEL",
- "generated": "2026-12-10T12:10:39+00:00",
+ "generated": "2026-12-10T13:00:44+00:00",
  "ran_on": "kaggle CPU",
  "backbone": "facebook/dinov2-base",
  "method": "frozen DINOv2-base (CLS + mean patch), logistic regression, 5 grouped folds; cut-off for answering when sure chosen inside training folds, inner folds grouped by near-duplicates too (95% target)",
@@ -105,6 +105,15 @@
     "carambola",
     "blackgram2"
    ]
+  },
+  {
+   "generated": "2026-12-10T13:00:44+00:00",
+   "ran_on": "kaggle CPU",
+   "crops": [
+    "cotton2",
+    "citrus_hlb",
+    "soybean_mh"
+   ]
   }
  ],
  "crops": {
@@ -187,7 +196,7 @@
     }
    },
    "duplicatesGrouped": 6103,
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "betel_pribel": {
    "bn": "পান (প্রিবেল)",
@@ -239,14 +248,14 @@
     }
    },
    "duplicatesGrouped": 385,
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "maize_pest": {
    "bn": "ভুট্টার পোকা",
    "en": "Maize pests",
    "dataset": "Project-AgML/corn_leaf_pest_classification",
    "error": "image file is truncated (11 bytes not processed)",
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "betel2": {
    "bn": "পান (২)",
@@ -303,7 +312,7 @@
     }
    },
    "duplicatesGrouped": 1528,
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "banana": {
    "bn": "কলা",
@@ -356,7 +365,7 @@
    },
    "duplicatesGrouped": 39,
    "ranOn": "local arm64",
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "cauliflower": {
    "bn": "ফুলকপি",
@@ -410,7 +419,7 @@
    },
    "duplicatesGrouped": 60,
    "ranOn": "kaggle T4",
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "papaya": {
    "bn": "পেঁপে",
@@ -476,7 +485,7 @@
    },
    "duplicatesGrouped": 959,
    "ranOn": "kaggle T4",
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "turmeric": {
    "bn": "হলুদ",
@@ -532,7 +541,7 @@
    },
    "duplicatesGrouped": 427,
    "ranOn": "kaggle T4",
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "guava": {
    "bn": "পেয়ারা",
@@ -606,7 +615,7 @@
    },
    "duplicatesGrouped": 1004,
    "ranOn": "kaggle T4",
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "ashgourd": {
    "bn": "চালকুমড়া",
@@ -671,7 +680,7 @@
    },
    "duplicatesGrouped": 2504,
    "ranOn": "kaggle T4",
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "bean": {
    "bn": "শিম ও বরবটি",
@@ -737,7 +746,7 @@
    },
    "duplicatesGrouped": 3924,
    "ranOn": "kaggle T4",
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "malabar": {
    "bn": "পুঁইশাক",
@@ -790,7 +799,7 @@
    },
    "duplicatesGrouped": 58,
    "ranOn": "kaggle T4",
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "jute": {
    "bn": "পাট",
@@ -851,7 +860,7 @@
    },
    "duplicatesGrouped": 50,
    "ranOn": "kaggle CPU",
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "tea": {
    "bn": "চা",
@@ -907,7 +916,7 @@
    },
    "duplicatesGrouped": 2958,
    "ranOn": "kaggle CPU",
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "potato": {
    "bn": "আলু",
@@ -981,7 +990,7 @@
    },
    "duplicatesGrouped": 135,
    "ranOn": "kaggle CPU",
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "lentil": {
    "bn": "মসুর",
@@ -1042,7 +1051,7 @@
    },
    "duplicatesGrouped": 119,
    "ranOn": "kaggle CPU",
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "chili": {
    "bn": "মরিচ",
@@ -1107,7 +1116,7 @@
    },
    "duplicatesGrouped": 24,
    "ranOn": "kaggle CPU",
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "onion": {
    "bn": "পেঁয়াজ",
@@ -1164,7 +1173,7 @@
    },
    "duplicatesGrouped": 26,
    "ranOn": "kaggle CPU",
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "blackgram": {
    "bn": "মাষকলাই",
@@ -1225,7 +1234,7 @@
    },
    "duplicatesGrouped": 44,
    "ranOn": "kaggle CPU",
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "cotton": {
    "bn": "তুলা",
@@ -1296,7 +1305,7 @@
    },
    "duplicatesGrouped": 286,
    "ranOn": "kaggle CPU",
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "groundnut": {
    "bn": "চিনাবাদাম",
@@ -1357,7 +1366,7 @@
    },
    "duplicatesGrouped": 1201,
    "ranOn": "kaggle CPU",
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "lemon": {
    "bn": "লেবু",
@@ -1438,7 +1447,7 @@
    },
    "duplicatesGrouped": 261,
    "ranOn": "kaggle CPU",
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "betel": {
    "bn": "পান",
@@ -1495,7 +1504,7 @@
    },
    "duplicatesGrouped": 696,
    "ranOn": "kaggle CPU",
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "okra": {
    "bn": "ঢেঁড়স",
@@ -1564,7 +1573,7 @@
     }
    },
    "duplicatesGrouped": 1281,
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "maize": {
    "bn": "ভুট্টা",
@@ -1616,14 +1625,14 @@
     }
    },
    "duplicatesGrouped": 6038,
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "potato2": {
    "bn": "আলু (২)",
    "en": "Potato (second set)",
    "dataset": "Project-AgML/potato_leaf_blight_classification",
    "error": "need at least one array to concatenate",
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "rice_bd": {
    "bn": "ধান (বাংলাদেশ)",
@@ -1701,7 +1710,7 @@
     }
    },
    "duplicatesGrouped": 216,
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "sunflower": {
    "bn": "সূর্যমুখী",
@@ -1758,7 +1767,7 @@
     }
    },
    "duplicatesGrouped": 143,
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "radish": {
    "bn": "মুলা",
@@ -1821,7 +1830,7 @@
     }
    },
    "duplicatesGrouped": 2649,
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "watermelon": {
    "bn": "তরমুজ",
@@ -1878,7 +1887,7 @@
     }
    },
    "duplicatesGrouped": 721,
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "turmeric2": {
    "bn": "হলুদ (২)",
@@ -1940,7 +1949,7 @@
     }
    },
    "duplicatesGrouped": 295,
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "eggplant": {
    "bn": "বেগুন (পাতা)",
@@ -2010,7 +2019,7 @@
     }
    },
    "duplicatesGrouped": 249,
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "brinjal_fruit": {
    "bn": "বেগুন (ফল)",
@@ -2075,7 +2084,7 @@
     }
    },
    "duplicatesGrouped": 272,
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "soybean": {
    "bn": "সয়াবিন",
@@ -2142,7 +2151,7 @@
     }
    },
    "duplicatesGrouped": 965,
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "tea2": {
    "bn": "চা (২)",
@@ -2218,7 +2227,7 @@
     }
    },
    "duplicatesGrouped": 455,
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "tomato": {
    "bn": "টমেটো",
@@ -2378,7 +2387,7 @@
     }
    },
    "duplicatesGrouped": 1225,
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "groundnut2": {
    "bn": "চিনাবাদাম (২)",
@@ -2443,7 +2452,7 @@
     }
    },
    "duplicatesGrouped": 196,
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "sugarcane": {
    "bn": "আখ",
@@ -2537,7 +2546,7 @@
     }
    },
    "duplicatesGrouped": 5888,
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "spinach": {
    "bn": "পালংশাক",
@@ -2603,7 +2612,7 @@
     }
    },
    "duplicatesGrouped": 373,
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "plantcity": {
    "bn": "নানা ফসল (১০৪)",
@@ -2902,7 +2911,7 @@
     }
    },
    "duplicatesGrouped": 3328,
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "plant_leaf22": {
    "bn": "নানা ফসল (২২)",
@@ -3023,7 +3032,7 @@
     }
    },
    "duplicatesGrouped": 11435,
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "soybean_br": {
    "bn": "সয়াবিন (৩)",
@@ -3077,7 +3086,7 @@
     }
    },
    "duplicatesGrouped": 2485,
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "soybean_insect": {
    "bn": "সয়াবিনের পোকা",
@@ -3133,7 +3142,7 @@
     }
    },
    "duplicatesGrouped": 2485,
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "taro": {
    "bn": "কচু",
@@ -3190,7 +3199,7 @@
     }
    },
    "duplicatesGrouped": 4051,
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "rice_2": {
    "bn": "ধান (৩)",
@@ -3242,7 +3251,7 @@
     }
    },
    "duplicatesGrouped": 774,
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "tomato_leaf": {
    "bn": "টমেটো (২)",
@@ -3329,7 +3338,7 @@
     }
    },
    "duplicatesGrouped": 780,
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "rice_uci": {
    "bn": "ধান (ইউসিআই)",
@@ -3385,7 +3394,7 @@
     }
    },
    "duplicatesGrouped": 19,
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "banana_pfsd": {
    "bn": "কলা (৩)",
@@ -3466,7 +3475,7 @@
     }
    },
    "duplicatesGrouped": 5347,
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "potato3": {
    "bn": "আলু (৩)",
@@ -3556,7 +3565,7 @@
     }
    },
    "duplicatesGrouped": 953,
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "citrus_fruit": {
    "bn": "লেবু (ফল ও পাতা)",
@@ -3626,7 +3635,7 @@
     }
    },
    "duplicatesGrouped": 118,
-   "scoredIn": "2026-12-10T09:08:16+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "citrus": {
    "bn": "লেবুজাতীয়",
@@ -3724,7 +3733,7 @@
     }
    },
    "duplicatesGrouped": 297,
-   "scoredIn": "2026-12-10T11:56:24+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "tomato_tuta": {
    "bn": "টমেটো (টুটা পোকা)",
@@ -3773,7 +3782,7 @@
     }
    },
    "duplicatesGrouped": 1430,
-   "scoredIn": "2026-12-10T11:56:24+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "cauliflower2": {
    "bn": "ফুলকপি (২)",
@@ -3833,7 +3842,7 @@
     }
    },
    "duplicatesGrouped": 421,
-   "scoredIn": "2026-12-10T11:56:24+00:00"
+   "scoredIn": "2026-12-10T12:10:39+00:00"
   },
   "tea_bd2": {
    "bn": "চা (বাংলাদেশ ২)",
@@ -4019,6 +4028,187 @@
    },
    "duplicatesGrouped": 209,
    "scoredIn": "2026-12-10T12:10:39+00:00"
+  },
+  "cotton2": {
+   "bn": "তুলা (২)",
+   "en": "Cotton (second set)",
+   "dataset": "Project-AgML/cotton_disease_classification",
+   "license": "CC BY 4.0",
+   "source": "",
+   "doi": "10.17632/6HM6PC3Y43.2",
+   "photos": 132,
+   "classes": [
+    "Alternaria",
+    "Bacterial Blight",
+    "Cercospora",
+    "Grey Mildew",
+    "Healthy"
+   ],
+   "n": 132,
+   "correct": 86,
+   "accuracy": 0.652,
+   "ci": [
+    0.567,
+    0.727
+   ],
+   "balancedAccuracy": 0.654,
+   "whenSure": {
+    "answered": 25,
+    "correct": 24,
+    "share": 0.189,
+    "accuracy": 0.96,
+    "ci": [
+     0.805,
+     0.993
+    ],
+    "cutoffs": [
+     0.94,
+     0.97,
+     0.99
+    ],
+    "noCutoffFolds": 55
+   },
+   "perClass": {
+    "Alternaria": {
+     "n": 25,
+     "recall": 0.36
+    },
+    "Bacterial Blight": {
+     "n": 23,
+     "recall": 0.304
+    },
+    "Cercospora": {
+     "n": 40,
+     "recall": 0.725
+    },
+    "Grey Mildew": {
+     "n": 25,
+     "recall": 0.88
+    },
+    "Healthy": {
+     "n": 19,
+     "recall": 1
+    }
+   },
+   "duplicatesGrouped": 9,
+   "scoredIn": "2026-12-10T13:00:44+00:00"
+  },
+  "citrus_hlb": {
+   "bn": "লেবুজাতীয় (গ্রিনিং)",
+   "en": "Citrus greening (HLB)",
+   "dataset": "Project-AgML/orange_leaf_HLB_classification",
+   "license": "CC BY 4.0",
+   "source": "",
+   "doi": "",
+   "photos": 324,
+   "classes": [
+    "HLB",
+    "healthy"
+   ],
+   "n": 324,
+   "correct": 308,
+   "accuracy": 0.951,
+   "ci": [
+    0.921,
+    0.969
+   ],
+   "balancedAccuracy": 0.951,
+   "whenSure": {
+    "answered": 324,
+    "correct": 308,
+    "share": 1,
+    "accuracy": 0.951,
+    "ci": [
+     0.921,
+     0.969
+    ],
+    "cutoffs": [
+     0.3,
+     0.55
+    ],
+    "noCutoffFolds": 0
+   },
+   "perClass": {
+    "HLB": {
+     "n": 195,
+     "recall": 0.949
+    },
+    "healthy": {
+     "n": 129,
+     "recall": 0.953
+    }
+   },
+   "duplicatesGrouped": 4,
+   "scoredIn": "2026-12-10T13:00:44+00:00"
+  },
+  "soybean_mh": {
+   "bn": "সয়াবিন (২)",
+   "en": "Soybean (second set)",
+   "dataset": "Project-AgML/MH_SoyaHealthVision_disease_classification_leaf",
+   "license": "CC BY 4.0",
+   "source": "",
+   "doi": "10.17632/hkbgh5s3b7.1",
+   "photos": 2782,
+   "classes": [
+    "Caterpillar_Semilooper_Pest",
+    "Frog_Leaf_Eye",
+    "Healthy",
+    "Mosaic",
+    "Rust",
+    "Spectoria_Brown_Spot"
+   ],
+   "n": 2782,
+   "correct": 2058,
+   "accuracy": 0.74,
+   "ci": [
+    0.723,
+    0.756
+   ],
+   "balancedAccuracy": 0.748,
+   "whenSure": {
+    "answered": 1055,
+    "correct": 1008,
+    "share": 0.379,
+    "accuracy": 0.955,
+    "ci": [
+     0.941,
+     0.966
+    ],
+    "cutoffs": [
+     0.9,
+     0.91,
+     0.93
+    ],
+    "noCutoffFolds": 0
+   },
+   "perClass": {
+    "Caterpillar_Semilooper_Pest": {
+     "n": 582,
+     "recall": 0.722
+    },
+    "Frog_Leaf_Eye": {
+     "n": 169,
+     "recall": 0.615
+    },
+    "Healthy": {
+     "n": 204,
+     "recall": 1
+    },
+    "Mosaic": {
+     "n": 707,
+     "recall": 0.801
+    },
+    "Rust": {
+     "n": 852,
+     "recall": 0.689
+    },
+    "Spectoria_Brown_Spot": {
+     "n": 268,
+     "recall": 0.66
+    }
+   },
+   "duplicatesGrouped": 13,
+   "scoredIn": "2026-12-10T13:00:44+00:00"
   }
  }
 }
