@@ -111,7 +111,9 @@ def report(y, pred, conf, cuts, names):
     right = pred == y; out = dict(n=int(len(y)), correct=int(right.sum()), accuracy=round(float(right.mean()), 3), ci=wilson(int(right.sum()), len(y)),
                                   balancedAccuracy=round(float(balanced_accuracy_score(y, pred)), 3))
     keep = np.array([c >= (k if k is not None else 2) for c, k in zip(conf, cuts)])
-    # exact counts kept beside the rounded share, so the 95% rule (src/engine/answerGate.js) never decides on rounding
+    # exact counts kept beside the rounded share, so the 95% rule (src/engine/answerGate.js) never decides on rounding.
+    # noCutoffFolds counts entries of `cuts` with no cut-off: folds here, but PHOTOS when the caller passes one cut-off
+    # per photo (run_crops.py does), e.g. okra's 577 = photos in folds where no cut-off reached the bar.
     out['whenSure'] = dict(answered=int(keep.sum()), correct=int(right[keep].sum()), share=round(float(keep.mean()), 3),
                            accuracy=round(float(right[keep].mean()), 3) if keep.any() else None,
                            ci=wilson(int(right[keep].sum()), int(keep.sum())), cutoffs=sorted({c for c in cuts if c is not None}),
