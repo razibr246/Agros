@@ -89,7 +89,8 @@ function grounded(v, pool) {
   return pool.some((n) => Math.abs(n - v) <= tol || (Math.abs(n) <= 1 && Math.abs(n * 100 - v) <= 1));
 }
 
-const sentences = (text) => String(text ?? '').split(/(?<=[.।!?])\s+|\n+/).map((s) => s.trim()).filter(Boolean);
+// A dot after a Bangla unit abbreviation ("মি.লি. /১ লিটার", "মিলি.") does not end a sentence.
+const sentences = (text) => String(text ?? '').split(/(?<=[.।!?])(?<!(?:মি|লি|মিলি|গ্রা|এল)\.)\s+|\n+/).map((s) => s.trim()).filter(Boolean);
 
 // What a sentence says about watering: 'hold', 'irrigate', or null. "Don't" comes first ("সেচ দেবেন না" contains
 // "সেচ দেবেন"); a condition ("if the pipe water is 15 cm down", "যদি মাটি শুকনো হয়") is not a firm instruction.
@@ -106,7 +107,11 @@ export function waterStance(text) {
 }
 
 // A dose of the model's own: "২ মিলি প্রতি লিটার", "2 ml per litre", "প্রতি লিটার পানিতে ১০ গ্রাম".
-const DOSE = /\d+(?:\.\d+)?\s*(মিলি|মিলিলিটার|ml|গ্রাম|gm?|grams?)(?![a-z])[^.।]{0,25}(লিটার|litre|liter|\/\s*l(?![a-z]))|(প্রতি|per)\s*(লিটার|litre|liter)[^.।]{0,25}\d+(?:\.\d+)?\s*(মিলি|ml|গ্রাম|gm?|grams?)(?![a-z])/i;
+// Units as DAE BAMIS pages write them too: "২এমএল/লিটার" (43 times in the knowledge base), "২মি.লি./লিটার", "১ মিলি./লিটার";
+// "মি.লি." and "এমএল" slipped past this rule until 10 Dec 2026 (the fresh neural eval quoted a lentil dose that way).
+// not followed by another letter: "২ মিলিমিটার" (rain) is not "২ মিলি" (a dose)
+const DOSE_UNIT = String.raw`(মিলিলিটার|মিলি|মি\.?\s*লি\.?|এম\.?\s*এল\.?|ml|গ্রাম|গ্রা\.|gm?|grams?)(?![a-z\u0980-\u09FF])`;
+const DOSE = new RegExp(String.raw`\d+(?:\.\d+)?\s*${DOSE_UNIT}[^।]{0,25}?(লিটার|litre|liter|\/\s*l(?![a-z]))|(প্রতি|per)\s*(লিটার|litre|liter)[^।]{0,25}\d+(?:\.\d+)?\s*${DOSE_UNIT}`, 'i');
 const doseSentences = (text) => sentences(latinDigits(text)).map((s, i) => (DOSE.test(s) ? i : -1)).filter((i) => i >= 0);
 
 // Every id the data knows (requests, hotspots, tasks), for checking what a proposal points at.

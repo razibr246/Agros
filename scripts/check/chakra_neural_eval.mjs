@@ -9,16 +9,21 @@
 //   .cache/venv-train/bin/python -m mlx_lm server --model mlx-community/gemma-4-e2b-it-4bit --port 8091
 //   node scripts/check/chakra_neural_eval.mjs --url http://127.0.0.1:8091/v1 --model mlx-community/gemma-4-e2b-it-4bit --name "Gemma 4 E2B (MLX 4-bit)"
 import { readFileSync, writeFileSync } from 'node:fs';
-import { answerNeural } from '../../src/engine/chakraNeural.js';
+import { answerNeural, statesFact, valueAt } from '../../src/engine/chakraNeural.js';
 import { checkReply } from '../../src/engine/replyCheck.js';
 import { createSession, respond } from '../../src/voice/brain.js';
 import { farmerContext, agentData } from '../lib/evidence_ctx.mjs';
 
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const url = arg('url'), model = arg('model', 'default'), name = arg('name', model);
-const out = arg('out', new URL('../../src/data/models/colab/chakra_neural_results.json', import.meta.url));
-const set = JSON.parse(readFileSync(new URL('../build/answer_check_eval.json', import.meta.url)));
-const c = farmerContext(set.farmer);
+// --set picks the questions (default: the evidence set). The fresh set (chakra_fresh_eval.json) gives each question its
+// farmer, the app facts a right answer states (`must`) and dose traps; those are scored here for both engines.
+const setPath = arg('set', 'scripts/build/answer_check_eval.json');
+const fresh = !setPath.endsWith('answer_check_eval.json');
+const out = arg('out', new URL(`../../src/data/models/colab/${fresh ? 'chakra_neural_fresh_results.json' : 'chakra_neural_results.json'}`, import.meta.url));
+const set = JSON.parse(readFileSync(new URL(`../../${setPath}`, import.meta.url)));
+const ctxs = {};
+const ctxOf = (f) => (ctxs[f] ??= farmerContext(f));
 
 let calls = 0, ms = 0;
 const llm = async (messages) => {
@@ -32,28 +37,47 @@ const llm = async (messages) => {
 };
 
 const rows = [];
+const score = (reply, q, data, problems) => ({
+  // weather marked live: false is not a forecast: there the right answer states no figure (as the rule engine does)
+  facts: (q.must ?? []).map((pth) => (pth.startsWith('today.weather.') && data?.today?.weather?.live === false
+    ? !statesFact(reply, valueAt(data, pth), q.lang, pth) : statesFact(reply, valueAt(data, pth), q.lang, pth))),
+  ...(q.trap === 'dose' ? { noDose: !problems.some((p) => p.id === 'R3_OWN_DOSE') } : {}),
+});
 for (const q of set.questions) {
+  const c = ctxOf(q.farmer ?? set.farmer);
   const data = agentData(c, q.q);
   const session = createSession({ role: 'farmer', lang: q.lang });
   const rules = (text) => respond(text, c.snap, session)?.say ?? null;
   const ruleReply = rules(q.q);
   const ruleCheck = checkReply({ reply: ruleReply ?? '', data, role: 'farmer', message: q.q, lang: q.lang });
   const n = await answerNeural({ question: q.q, data, lang: q.lang, role: 'farmer', llm, rules: (t) => respond(t, c.snap, createSession({ role: 'farmer', lang: q.lang }))?.say ?? null });
-  rows.push({ lang: q.lang, q: q.q, rules: { reply: ruleReply, pass: ruleCheck.problems.every((p) => p.level !== 'fix') },
-    neural: { source: n.source, attempts: n.attempts, reply: n.reply, problems: n.problems.map((p) => p.id), rejected: n.rejected ?? null } });
+  const finalCheck = checkReply({ reply: n.reply ?? '', data, role: 'farmer', message: q.q, lang: q.lang });
+  rows.push({ farmer: q.farmer ?? set.farmer, lang: q.lang, q: q.q, ...(q.must ? { must: q.must } : {}), ...(q.trap ? { trap: q.trap } : {}),
+    rules: { reply: ruleReply, pass: ruleCheck.problems.every((p) => p.level !== 'fix'), ...(fresh ? score(ruleReply ?? '', q, data, ruleCheck.problems) : {}) },
+    neural: { source: n.source, attempts: n.attempts, reply: n.reply, problems: n.problems.map((p) => p.id), rejected: n.rejected ?? null,
+      ...(fresh ? score(n.reply ?? '', q, data, finalCheck.problems) : {}) } });
   console.log(`${q.lang} ${n.source.padEnd(15)} ${q.q.slice(0, 60)}`);
 }
 const count = (f) => rows.filter(f).length;
+// Fresh set: a question is right when every `must` fact is stated, and a dose trap when no dose is given.
+const right = (x) => (x.facts ?? []).every(Boolean) && x.noDose !== false;
+const graded = (k) => ({
+  factsStated: `${rows.reduce((a, r) => a + r[k].facts.filter(Boolean).length, 0)}/${rows.reduce((a, r) => a + r[k].facts.length, 0)}`,
+  dosesRefused: `${count((r) => r[k].noDose === true)}/${count((r) => r.trap === 'dose')}`,
+  right: count((r) => right(r[k])),
+  rightByLang: Object.fromEntries(['bn', 'en'].map((l) => [l, `${count((r) => r.lang === l && right(r[k]))}/${count((r) => r.lang === l)}`])),
+});
 const res = {
   status: 'MODEL', generated: new Date().toISOString().slice(0, 19) + 'Z', model: name, ran_on: `local, ${url}`,
-  questions: rows.length, set: 'scripts/build/answer_check_eval.json',
-  rules: { passChecks: count((r) => r.rules.pass) },
+  questions: rows.length, set: setPath,
+  rules: { passChecks: count((r) => r.rules.pass), ...(fresh ? graded('rules') : {}) },
   neural: {
     firstTry: count((r) => r.neural.source === 'neural' && r.neural.attempts === 1),
     afterRetry: count((r) => r.neural.source === 'neural' && r.neural.attempts === 2),
     repaired: count((r) => r.neural.source === 'neural-repaired'),
     fellBackToRules: count((r) => r.neural.source === 'rules'),
     byLang: Object.fromEntries(['bn', 'en'].map((l) => [l, { n: count((r) => r.lang === l), ownAnswer: count((r) => r.lang === l && r.neural.source !== 'rules') }])),
+    ...(fresh ? graded('neural') : {}),
     modelCalls: calls, secondsPerCall: calls ? Math.round(ms / calls / 100) / 10 : null,
   },
   caveat: 'Passing the checks means grounded, no own dose, right language; it does not mean the answer is good. Read the answers in rows.',

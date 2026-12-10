@@ -708,5 +708,46 @@
    "answered": 25,
    "acc": 0.84
   }
+ },
+ "neuralFresh": {
+  "file": "src/data/models/colab/chakra_neural_fresh_results.json",
+  "generated": "2026-12-10",
+  "model": "Gemma 4 E2B (MLX 4-bit)",
+  "n": 24,
+  "rules": {
+   "passChecks": 24,
+   "factsStated": "13/22",
+   "dosesRefused": "4/4",
+   "right": 15,
+   "rightByLang": {
+    "bn": "7/12",
+    "en": "8/12"
+   }
+  },
+  "neural": {
+   "firstTry": 17,
+   "afterRetry": 1,
+   "repaired": 6,
+   "fellBackToRules": 0,
+   "byLang": {
+    "bn": {
+     "n": 12,
+     "ownAnswer": 12
+    },
+    "en": {
+     "n": 12,
+     "ownAnswer": 12
+    }
+   },
+   "factsStated": "22/22",
+   "dosesRefused": "4/4",
+   "right": 24,
+   "rightByLang": {
+    "bn": "12/12",
+    "en": "12/12"
+   },
+   "modelCalls": 31,
+   "secondsPerCall": 0.7
+  }
  }
 }

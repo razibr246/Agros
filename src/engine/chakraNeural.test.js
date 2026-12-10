@@ -68,3 +68,44 @@ test('the yield fact says it is for the whole field, with its size, never per bi
   assert.doesNotMatch(en, /per bigha/);
   assert.match(bn, /পুরো জমিতে \(২ বিঘা\) মোট ফলন: ১১ মণ/);
 });
+
+test('statesFact: numbers, names and dates are found only when the reply states them', async () => {
+  const { statesFact, valueAt } = await import('./chakraNeural.js');
+  assert.equal(statesFact('Your soil pH is 5.7, a little sour.', 5.7), true);
+  assert.equal(statesFact('আপনার মাটির pH ৫.৭।', 5.7, 'bn'), true);
+  assert.equal(statesFact('pH 15.7', 5.7), false);
+  assert.equal(statesFact('pH 5.75', 5.7), false);
+  assert.equal(statesFact('No rain is expected in the next three days.', 0, 'en', 'today.weather.rainNext3'), true);
+  assert.equal(statesFact('Sow mung bean next.', { en: 'Mungbean', bn: 'মুগ ডাল' }), true);
+  assert.equal(statesFact('পরে মুগ ডাল লাগান।', { en: 'Mungbean', bn: 'মুগ ডাল' }, 'bn'), true);
+  assert.equal(statesFact('Harvest from February 1.', { en: '1 Feb', bn: '১ ফেব্রুয়ারি' }), true);
+  assert.equal(statesFact('Harvest in February.', { en: '1 Feb', bn: '১ ফেব্রুয়ারি' }), false);
+  assert.equal(statesFact('কাটা শুরু ১ ফেব্রুয়ারি থেকে।', { en: '1 Feb', bn: '১ ফেব্রুয়ারি' }, 'bn'), true);
+  assert.equal(valueAt({ a: { b: { c: 3 } } }, 'a.b.c'), 3);
+});
+
+test('weather that is not live is never handed to the model as figures', () => {
+  const data = { today: { weather: { rain7: 0, rainNext3: 0, tmax: 27, live: false } } };
+  const f = factsFor(data, 2500, 'en');
+  assert.doesNotMatch(f, /27|rainNext3"?:\s*0/);
+  assert.match(f, /could not be fetched now/);
+  const live = factsFor({ today: { weather: { rain7: 4, rainNext3: 12, tmax: 31, live: true } } }, 2500, 'en');
+  assert.match(live, /next 3 days 12 mm, top temperature 31°C/);
+});
+
+test('a pest or disease page is offered only for the crop in the field now', async () => {
+  const { relevantPassages, pestPageCrop } = await import('./chakraNeural.js');
+  const data = { plan: { crop: { en: 'Mustard', bn: 'সরিষা' } }, rotation: { best: { crop: { en: 'Mungbean', bn: 'মুগ ডাল' } } } };
+  const P = [
+    { id: 'chunk_47', title: 'জাব পোকা (Aphids) on Lentil', en: 'aphid pest' },
+    { id: 'chunk_31', title: 'জাব পোকা (Aphids) on Mustard', en: 'aphid pest' },
+    { id: 'chunk_303', title: 'মশুরের জাব পোকা — মসুর (DAE BAMIS)', bn: 'মেলাথিয়ন ২মি.লি./লিটার', cite: { id: 'bamis-pest-58-2', title: 'BAMIS বালাই তথ্য - মসুর' } },
+    { id: 'chunk_297', title: 'জাব পোকা — মুগ (DAE BAMIS)', bn: 'পোকা', cite: { id: 'bamis-pest-57-1', title: 'BAMIS বালাই তথ্য - মুগ' } },
+    { id: 'chunk_293', title: 'জাব পোকা — সরিষা (DAE BAMIS)', bn: 'পোকা', cite: { id: 'bamis-pest-44-2', title: 'BAMIS বালাই তথ্য - সরিষা' } },
+  ];
+  assert.equal(pestPageCrop(P[0]), 'lentil');
+  assert.equal(pestPageCrop(P[2]), 'মসুর');
+  assert.deepEqual(relevantPassages('জাব পোকা মারতে কী করব?', P, data).map((p) => p.id), ['chunk_31', 'chunk_293']);
+  const rice = { plan: { crop: { en: 'Boro rice', bn: 'বোরো ধান' } } };
+  assert.deepEqual(relevantPassages('blast disease', [{ id: 'b', title: 'ব্লাস্ট — ধান আমন (DAE BAMIS)', bn: 'রোগ' }], rice).map((p) => p.id), ['b']);
+});

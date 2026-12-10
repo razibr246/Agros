@@ -31,7 +31,10 @@ export function keyFacts(data, lang = 'bn') {
     const w = { GREEN: L('পানি যথেষ্ট, এখন সেচ লাগবে না', 'enough water, no irrigation needed now'), YELLOW: L('পানি কমছে, মাটি দেখে সেচের জন্য তৈরি থাকুন', 'water getting low, check the soil and be ready to irrigate'), RED: L('পানির টান, সেচ দরকার', 'water stress, irrigate') }[t.water.color] ?? t.water.color;
     out.push(L(`জমির পানির হিসাব: ${w}`, `Field water balance: ${w}`) + (t.water.reasons?.length ? ` (${t.water.reasons.map((r) => pick(r, lang)).join('; ')})` : ''));
   }
-  if (t?.weather) out.push(L(`গত ৭ দিনের বৃষ্টি ${t.weather.rain7} মিমি, আগামী ৩ দিনে ${t.weather.rainNext3} মিমি, সর্বোচ্চ তাপমাত্রা ${t.weather.tmax}°সে`, `Rain past 7 days ${t.weather.rain7} mm, next 3 days ${t.weather.rainNext3} mm, top temperature ${t.weather.tmax}°C`));
+  // Weather marked live: false is not a forecast for this field (demo or stand-in figures); the rule engine then says it
+  // could not fetch the weather, and so must this path. The first fresh eval stated "0 mm in the next 3 days" from it.
+  if (t?.weather && t.weather.live !== false) out.push(L(`গত ৭ দিনের বৃষ্টি ${t.weather.rain7} মিমি, আগামী ৩ দিনে ${t.weather.rainNext3} মিমি, সর্বোচ্চ তাপমাত্রা ${t.weather.tmax}°সে`, `Rain past 7 days ${t.weather.rain7} mm, next 3 days ${t.weather.rainNext3} mm, top temperature ${t.weather.tmax}°C`) + (t.weather.saved ? L(' (আগের সংরক্ষিত কপি)', ' (saved copy, not today\'s)') : ''));
+  else if (t?.weather) out.push(L('এখন জমির আবহাওয়ার পূর্বাভাস পাওয়া যায়নি; বৃষ্টি বা তাপমাত্রার কোনো সংখ্যা বলবেন না', 'The weather forecast for the field could not be fetched now; do not state any rain or temperature figure'));
   if (so?.ph != null) out.push(L(`মাটি: pH ${so.ph}, জৈব পদার্থ ${so.om}%`, `Soil: pH ${so.ph}, organic matter ${so.om}%`) + (so.notes?.length ? ` (${so.notes.map((n) => pick(n, lang)).join('; ')})` : '') + (so.sample ? L(' — নমুনা তথ্য', ' — sample data') : ''));
   if (ro?.best?.crop) out.push(L(`পরের ফসলের জন্য ভালো: ${pick(ro.best.crop, 'bn')}`, `Best next crop: ${pick(ro.best.crop, 'en')}`) + (ro.best.why?.[0] ? ` (${pick(ro.best.why[0], lang)})` : ''));
   if (f?.areaBigha) out.push(L(`জমি: ${f.areaBigha} বিঘা, সেচের উৎস ${pick(f.irrigation, 'bn') ?? '?'}`, `Land: ${f.areaBigha} bigha, irrigation from ${pick(f.irrigation, 'en') ?? '?'}`));
@@ -40,7 +43,12 @@ export function keyFacts(data, lang = 'bn') {
 export function factsFor(data, maxChars = 2500, lang = 'bn') {
   const head = keyFacts(data, lang);
   const out = [];
-  for (const k of SECTIONS) if (data?.[k] != null) out.push(`${k}: ${JSON.stringify(data[k])}`);
+  for (const k of SECTIONS) {
+    if (data?.[k] == null) continue;
+    // the raw figures of weather that is not live stay out too, not only out of the key facts
+    const v = k === 'today' && data.today.weather?.live === false ? { ...data.today, weather: { live: false } } : data[k];
+    out.push(`${k}: ${JSON.stringify(v)}`);
+  }
   let s = out.join('\n');
   if (s.length > maxChars) s = `${s.slice(0, maxChars)} …`;
   return head ? `${head}\n\nDetails:\n${s}` : s;
@@ -61,13 +69,28 @@ export const TOPICS = {
 };
 const topicsOf = (t) => new Set(Object.entries(TOPICS).filter(([, re]) => re.test(t ?? '')).map(([k]) => k));
 const CROP_SPECIFIC = /^(Crop Guide|Harvest record)\s*:/i;
+const namesOf = (...cs) => cs.flatMap((c) => (c == null ? [] : typeof c === 'object' ? [c.en, c.bn] : [c]))
+  .filter(Boolean).map((c) => String(c).toLowerCase().replace(/\s*\(.*$/, '').trim()).filter((c) => c.length > 1);
+// The crop a pest or disease page is about: "জাব পোকা (Aphids) on Lentil", "জাব পোকা — সরিষা (DAE BAMIS)",
+// or its citation title "BAMIS বালাই তথ্য - মসুর".
+export function pestPageCrop(p) {
+  const t = p?.title ?? '';
+  return (t.match(/\bon ([A-Za-z][A-Za-z ]+)$/)?.[1] ?? t.match(/—\s*([^()]+?)\s*\(DAE BAMIS\)/)?.[1]
+    ?? p?.cite?.title?.match(/^BAMIS .*-\s*(.+)$/)?.[1] ?? null)?.toLowerCase().trim() ?? null;
+}
+// Same crop when a word of one name is a word of the other ("ধান আমন" and "বোরো ধান" are both rice).
+const sameCrop = (a, names) => names.some((n) => n === a || a.split(/\s+/).some((w) => w.length > 1 && n.split(/\s+/).includes(w)));
 export function relevantPassages(question, passages, data) {
   const want = topicsOf(question);
-  const crops = [data?.plan?.crop, data?.rotation?.best?.crop].flatMap((c) => (c == null ? [] : typeof c === 'object' ? [c.en, c.bn] : [c]))
-    .filter(Boolean).map((c) => String(c).toLowerCase().replace(/\s*\(.*$/, '').trim()).filter((c) => c.length > 1);
+  const crops = namesOf(data?.plan?.crop, data?.rotation?.best?.crop);
+  // A pest or disease page (and its dose) is only for the crop in the field now, never another crop's or the next
+  // one's: the fresh eval handed a mustard farmer the lentil aphid page and the model quoted its malathion dose.
+  const now = namesOf(data?.plan?.crop);
   return passages.filter((p) => {
     const text = `${p.title ?? ''} ${p.en ?? ''} ${p.bn ?? ''}`;
     if (CROP_SPECIFIC.test(p.title ?? '') && !crops.some((c) => text.toLowerCase().includes(c))) return false;
+    const pc = pestPageCrop(p);
+    if (pc && now.length && !sameCrop(pc, now)) return false;
     if (!want.size) return true;
     const has = topicsOf(text);
     return [...want].some((k) => has.has(k));
@@ -115,4 +138,29 @@ export async function answerNeural({ question, data = {}, lang = 'bn', role = 'f
   if (repaired && again.problems.every((p) => p.level !== 'fix')) return { reply: repaired, source: 'neural-repaired', attempts: 2, problems: again.problems };
   const fallback = rules ? rules(question) : null;
   return { reply: fallback ?? '', source: 'rules', attempts: 2, problems: last.check.problems, rejected: stripCitations(last.reply) };
+}
+
+// For the fresh eval set (scripts/build/chakra_fresh_eval.json): does a reply state the app's value at `path`?
+// A number: in Latin or Bangla digits, not part of a longer number (0 mm of rain also counts as "no rain").
+// A name: its English or Bangla text without the bracket part, spaces ignored. A date ("1 Feb", "১ ফেব্রুয়ারি"): its
+// day and the month's first three letters. Strict on purpose: a vague answer does not state the fact.
+const BN = '০১২৩৪৫৬৭৮৯';
+const fromBn = (s) => String(s).replace(/[০-৯]/g, (d) => BN.indexOf(d));
+export function valueAt(data, path) { return path.split('.').reduce((o, k) => (o == null ? o : o[k]), data); }
+export function statesFact(reply, value, lang = 'en', path = '') {
+  const r = fromBn(String(reply ?? '')).toLowerCase();
+  if (value == null) return false;
+  if (typeof value === 'number') {
+    const v = String(value);
+    if (new RegExp(`(?<![\\d.])${v.replace('.', '\\.')}(?![\\d]|\\.\\d)`).test(r)) return true;
+    return value === 0 && /rain/.test(path) && /\bno rain|not (expected to )?rain|বৃষ্টি (হবে না|নেই|হওয়ার (সম্ভাবনা|কথা) নেই)/.test(r);
+  }
+  const text = typeof value === 'object' ? (value[lang] ?? value.en) : value;
+  const t = fromBn(String(text ?? '')).toLowerCase().replace(/\s*\(.*$/, '').trim();
+  if (!t) return false;
+  if (/\d/.test(t)) {
+    const nums = t.match(/\d+/g), words = t.match(/[a-zঀ-৿]+/g) ?? [];
+    return nums.every((n) => new RegExp(`(?<!\\d)${n}(?!\\d)`).test(r)) && words.every((w) => r.includes(w.slice(0, /[a-z]/.test(w) ? 3 : w.length)));
+  }
+  return r.replace(/\s+/g, '').includes(t.replace(/\s+/g, ''));
 }

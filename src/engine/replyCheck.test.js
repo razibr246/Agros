@@ -192,3 +192,17 @@ test('G1: an amount spelled out is checked against the app data like one in digi
   assert.equal(checkReply({ reply: 'বিঘায় চোদ্দ থেকে আঠারো মণ ফলন হতে পারে।', data }).problems.length, 0); // both spellings of 14
   assert.equal(checkReply({ reply: 'বিঘায় চৌদ্দ থেকে আঠারো মণ ফলন হতে পারে।', data }).problems.length, 0);
 });
+
+test('R3_OWN_DOSE reads doses as DAE BAMIS writes them, and not rain in millimetres', () => {
+  const dose = (t) => checkReply({ reply: t, data: {}, role: 'farmer', message: 'x', lang: 'bn' }).problems.some((p) => p.id === 'R3_OWN_DOSE');
+  for (const t of ['মেলাথিয়ন ২মি.লি./লিটার পানিতে মিশিয়ে দিন।', '২এমএল/লিটার পানিতে মিশিয়ে স্প্রে করুন।', '১ মিলি./ লিটার পানিতে।',
+    '০.৫ মি.লি. /১ লিটার পানিতে।', 'Mix 2 ml per litre.', 'প্রতি লিটারে ২ গ্রাম দিন।']) assert.equal(dose(t), true, t);
+  for (const t of ['বৃষ্টি ২ মিলিমিটার হয়েছে, এক লিটার পানি।', 'Rain was 2 mm. One litre of water.', 'সার ২ কেজি দিন।']) assert.equal(dose(t), false, t);
+});
+
+test('repair drops a dose written "মি.লি." whole, not half a sentence', () => {
+  const problems = [{ id: 'R3_OWN_DOSE', level: 'fix' }];
+  const out = repairReply('জাব পোকা দেখা দিলে ০.৫ মি.লি. /১ লিটার পানিতে মিশিয়ে দিন। পাতা নিয়মিত দেখুন।', problems, {}, 'bn');
+  assert.doesNotMatch(out, /লিটার পানিতে মিশিয়ে/);
+  assert.match(out, /পাতা নিয়মিত দেখুন/);
+});

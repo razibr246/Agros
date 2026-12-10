@@ -159,7 +159,7 @@ if (TESTS) {
     failed: [...out.matchAll(/^✖ (.+?) \(\d/gm)].map((m) => m[1]).filter((t, i, a) => t !== 'failing tests:' && a.indexOf(t) === i) }, null, 1) + '\n');
 }
 const T = existsSync(rel('docs/evidence/tests.json')) ? readJson('docs/evidence/tests.json') : null;
-const F = fao56(), H = harvest(), M = mobile(), RC = retrievalRuns(), CD = cropDoctor(), DT = detector(), TD = tomatoDoctor();
+const F = fao56(), H = harvest(), M = mobile(), RC = retrievalRuns(), CD = cropDoctor(), DT = detector(), TD = tomatoDoctor(), NN = neuralFresh();
 
 // The leaf detector (notebooks/local/run_detector.py): mAP on PlantDoc's own test split, read from its results file
 // The crop doctor's in-app tomato leaf model: the run the app ships, its field score and its score at the app's cut-off
@@ -172,6 +172,14 @@ function tomatoDoctor() {
   return { file: p, generated: d.generated?.slice(0, 10), ranOn: d.ran_on, run: name, data: d.data,
     lab: r.lab && { acc: r.lab.accuracy, n: r.lab.n }, field: { acc: r.field.accuracy, ci: r.field.ci95, n: r.field.n },
     atCut: at && { cut: CUT, answered: at.answered, acc: at.accuracy } };
+}
+
+// ChakraLLM neural path on the fresh question set: app facts stated and dose traps, scored by the eval script itself
+function neuralFresh() {
+  const p = 'src/data/models/colab/chakra_neural_fresh_results.json';
+  if (!existsSync(rel(p))) return null;
+  const d = readJson(p);
+  return d.neural?.right == null ? null : { file: p, generated: d.generated?.slice(0, 10), model: d.model, n: d.questions, rules: d.rules, neural: d.neural };
 }
 
 function detector() {
@@ -210,7 +218,7 @@ function cropDoctor() {
   return out;
 }
 const offS = summarise(off), liveS = live ? summarise(live.rows) : null;
-const measured = { generated: today, retrieval: R, answers: { offline: { ...offS, rows: off }, live: live ? { run: live.run, ...liveS } : null }, fao56: F, harvest: H, mobile: M, retrievalRuns: RC, cropDoctor: CD, detector: DT, tomatoDoctor: TD };
+const measured = { generated: today, retrieval: R, answers: { offline: { ...offS, rows: off }, live: live ? { run: live.run, ...liveS } : null }, fao56: F, harvest: H, mobile: M, retrievalRuns: RC, cropDoctor: CD, detector: DT, tomatoDoctor: TD, neuralFresh: NN };
 writeFileSync(rel('docs/evidence/measured.json'), JSON.stringify(measured, null, 1) + '\n');
 
 const fmt = (x) => (x == null ? '–' : String(x));
@@ -232,6 +240,9 @@ lines.push(liveS
 for (const c of F) lines.push(`| FAO-56: ${c.what} | expected ${fmt(c.expected)}, engine ${fmt(c.got)}: ${c.ok ? 'pass' : '**fail**'} | \`npm run evidence\` |`);
 const hb = H.rows.map((r) => `${r.name} ${r.macroF1}`).join(', ');
 lines.push(`| Harvest models, FAOSTAT Bangladesh, ${H.n.rows} crop-years (${H.n.crops} crops, ${H.n.years} years), one year left out, trained ${H.trained} | macro-F1: ${hb}. Best: ${H.best}; ${H.beatsBase ? 'beats' : 'does not beat'} the base rate, ${H.beatsCropOnly ? 'beats' : '**does not beat**'} the crop-only floor | \`npm run train:harvest\` |`);
+if (NN) {
+  lines.push(`| ChakraLLM neural path (${NN.model}, on the Mac) against the rule engine, ${NN.n} fresh questions for two other demo farmers, ${NN.generated} | right (every app fact the question needs stated, no dose given): neural ${NN.neural.right}/${NN.n} (facts ${NN.neural.factsStated}, doses refused ${NN.neural.dosesRefused}), rule engine ${NN.rules.right}/${NN.n} (facts ${NN.rules.factsStated}). The set was written after tuning on the first set; two bugs it exposed (weather not live stated as fact, another crop's pest page) were fixed before this run. The scorer does not judge citations: some cite an unrelated passage | \`${NN.file}\` (\`scripts/check/chakra_neural_eval.mjs --set scripts/build/chakra_fresh_eval.json\`) |`);
+}
 if (TD) {
   const pc = (x) => `${(x * 100).toFixed(1)}%`;
   lines.push(`| Tomato leaf model ${TD.run} (crop doctor), trained ${TD.generated} on ${TD.data.plantvillage} PlantVillage + ${TD.data.plantdoc_train} PlantDoc photos | PlantDoc field test ${pc(TD.field.acc)} (95% CI ${pc(TD.field.ci[0])}–${pc(TD.field.ci[1])}, ${TD.field.n} photos)${TD.atCut ? `; at the app's cut-off ${TD.atCut.cut} it answers ${TD.atCut.answered} of ${TD.field.n}, ${pc(TD.atCut.acc)} of those right` : ''}; lab test ${pc(TD.lab.acc)} (${TD.lab.n} photos, only shows it learned the lab photos). Tomato leaves only, ten classes | \`${TD.file}\` (\`notebooks/local/run_doctor.py\`) |`);
