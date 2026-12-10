@@ -171,3 +171,24 @@ test('C2: "by the FAO-56 water balance" names a method, not a source', () => {
   assert.ok(!checkReply({ reply: 'এফএও-৫৬ (FAO-56) হিসাব অনুযায়ী আজ সেচ স্থগিত রাখুন।', data: {}, lang: 'bn' }).problems.some((p) => p.id === 'C2_UNSOURCED_SOURCE'));
   assert.ok(checkReply({ reply: 'FAO says rice needs 1200 mm of water.', data: {}, lang: 'en' }).problems.some((p) => p.id === 'C2_UNSOURCED_SOURCE'));
 });
+
+test('G1 reads amounts written in words, in Bangla and English', () => {
+  assert.deepEqual(statedNumbers('Expect four to six maunds per bigha.').map((n) => n.v), [4, 6]);
+  assert.deepEqual(statedNumbers('বিঘায় চার থেকে ছয় মণ ফলন হতে পারে।').map((n) => n.v), [4, 6]);
+  assert.deepEqual(statedNumbers('about twenty-five mm of rain, and one hundred taka').map((n) => n.v), [25, 100]);
+  assert.deepEqual(statedNumbers('দশ কেজি ইউরিয়া, একশো টাকা').map((n) => n.v), [10, 100]);
+  // both Unicode spellings of ছয়
+  assert.deepEqual(statedNumbers('ছয় মণ').map((n) => n.v), [6]);
+  assert.deepEqual(statedNumbers('ছয় মণ').map((n) => n.v), [6]);
+  // words that only start like a number, and numbers with no unit, are not amounts
+  for (const t of ['একবার সেচ দিন, দুই দিন পর আবার দেখুন।', 'one of the fields', 'someone kg', 'একটি মণ্ডপ']) assert.deepEqual(statedNumbers(t), [], t);
+});
+
+test('G1: an amount spelled out is checked against the app data like one in digits', () => {
+  const data = { harvest: { yieldMaund: { low: 14, high: 18 } } };
+  const bad = checkReply({ reply: 'You can expect four to six maunds per bigha.', data });
+  assert.equal(bad.problems[0]?.id, 'G1_UNGROUNDED_NUMBER');
+  assert.match(bad.problems[0].en, /four to six maunds/);
+  assert.equal(checkReply({ reply: 'বিঘায় চোদ্দ থেকে আঠারো মণ ফলন হতে পারে।', data }).problems.length, 0); // both spellings of 14
+  assert.equal(checkReply({ reply: 'বিঘায় চৌদ্দ থেকে আঠারো মণ ফলন হতে পারে।', data }).problems.length, 0);
+});

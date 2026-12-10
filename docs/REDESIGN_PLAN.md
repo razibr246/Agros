@@ -151,7 +151,8 @@ Dates are targets. MVP freeze 10 Dec; feature freeze 18 Dec; after that only evi
       Done 3 Dec: `npm run evidence` (`scripts/build/evidence.mjs`), `-- --live`, `-- --tests`, and
       `npm run check:mobile`. Retrieval is measured with BM25 as the app runs it; the Colab notebook has **not** been
       run, so its comparison is listed as missing. The live answer check found that amounts written in words are not
-      read by the G1 number check (4 of 24 answers); it is reported, not fixed. The first offline run failed on
+      read by the G1 number check (4 of 24 answers); it is reported, not fixed. Fixed 10 Dec: G1 reads Bangla and English
+      number words before a unit (tested); the live re-run that day passed 24/24 with 3 answers stating amounts in words. The first offline run failed on
       `/farmer` and the next three passed (later runs kept in `docs/evidence/mobile.json`).
 - [x] Write them into `docs/EVIDENCE.md` with the command that produced each number. Real users or reviewers only in
       `docs/USER_TESTING.md` / `docs/REVIEW_LOG.md`.

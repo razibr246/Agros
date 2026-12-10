@@ -46,12 +46,39 @@ export function dataNumbers(data) {
   return out;
 }
 
+// Amounts written in words ("four to six maunds", "চার থেকে ছয় মণ") are read too, so a number cannot slip past the
+// check by being spelled out. Whole numbers up to a hundred; a Bangla word must not be the start of a longer word.
+const EN_ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen',
+  'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const EN_TENS = { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
+const BN_WORDS = { এক: 1, দুই: 2, তিন: 3, চার: 4, পাঁচ: 5, 'ছয়': 6, 'ছয়': 6, সাত: 7, আট: 8,
+  'নয়': 9, 'নয়': 9, দশ: 10, এগারো: 11, বারো: 12, তেরো: 13, চৌদ্দ: 14, চোদ্দ: 14, পনেরো: 15, ষোলো: 16, সতেরো: 17, আঠারো: 18,
+  উনিশ: 19, বিশ: 20, কুড়ি: 20, 'কুড়ি': 20, পঁচিশ: 25, ত্রিশ: 30, চল্লিশ: 40, পঞ্চাশ: 50, ষাট: 60, সত্তর: 70, আশি: 80,
+  নব্বই: 90, একশ: 100, একশো: 100 }; // ছয়, নয়, কুড়ি in both Unicode spellings of য়/ড়
+const EN_WORD = String.raw`\b(?:(?:${Object.keys(EN_TENS).join('|')})(?:[-\s](?:${EN_ONES.slice(1, 10).join('|')}))?|${EN_ONES.join('|')}|(?:a|one) hundred)`;
+const BN_WORD = String.raw`(?<![\u0980-\u09FF])(?:${Object.keys(BN_WORDS).sort((a, b) => b.length - a.length).join('|')})`;
+const WORD_UNIT = String.raw`(মিমি|মিলিমিটার|mm|millimet(?:er|re)s?|hectares?|acres?|শতাংশ|percent|ডিগ্রি|degrees?|টাকা|taka|মণ|maunds?|কেজি|kg|kilos?)(?![\w\u0980-\u09FF])`;
+const WORD_AMOUNT = new RegExp(String.raw`(${EN_WORD}|${BN_WORD})(?:\s+(?:to|or|থেকে|বা)\s+(${EN_WORD}|${BN_WORD}))?\s+` + WORD_UNIT, 'giu');
+export function wordValue(w) {
+  const k = String(w).toLowerCase().trim().replace(/\s+/g, ' ');
+  if (k in BN_WORDS) return BN_WORDS[k];
+  if (/hundred$/.test(k)) return 100;
+  const i = EN_ONES.indexOf(k);
+  if (i >= 0) return i;
+  const [t, o] = k.split(/[-\s]/);
+  return t in EN_TENS ? EN_TENS[t] + (o ? EN_ONES.indexOf(o) : 0) : null;
+}
+
 // The numbers with units an answer states.
 export function statedNumbers(text) {
   const t = latinDigits(text).replace(/(\d),(?=\d{3})/g, '$1');
   const out = [];
   for (const m of t.matchAll(NUM_UNIT)) out.push({ v: Number(m[1]), said: m[0].trim() });
   for (const m of t.matchAll(TAKA_FIRST)) out.push({ v: Number(m[1]), said: m[0].trim() });
+  for (const m of t.matchAll(WORD_AMOUNT)) for (const w of [m[1], m[2]]) {
+    const v = w == null ? null : wordValue(w);
+    if (v != null) out.push({ v, said: m[0].trim(), words: true });
+  }
   return out;
 }
 

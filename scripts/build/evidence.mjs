@@ -85,8 +85,8 @@ async function liveAnswers(set) {
   return out;
 }
 
-// An amount written in words ("four to six maunds", "চার থেকে ছয় মণ") is not read by the G1 number check, which
-// looks at digits; it is counted here so the gap is measured rather than hidden.
+// An amount written in words ("four to six maunds", "চার থেকে ছয় মণ"): G1 reads these since 10 Dec 2026
+// (statedNumbers in replyCheck.js); they are still counted here, so it is visible how many answers rely on that.
 const WORD_NUM = String.raw`(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|hundred|এক|দুই|তিন|চার|পাঁচ|ছয়|সাত|আট|নয়|দশ|বিশ|ত্রিশ|পঞ্চাশ|একশ)`;
 const UNIT_WORD = String.raw`(?:maunds?|kg|kilos?|mm|millimet\w*|taka|percent|degrees?|মণ|কেজি|মিমি|মিলিমিটার|টাকা|শতাংশ|ডিগ্রি)`;
 const SPELLED = new RegExp(String.raw`${WORD_NUM}(?:\s+(?:to|or|থেকে|বা)\s+${WORD_NUM})?\s+${UNIT_WORD}`, 'i');
@@ -214,7 +214,7 @@ if (RC.length) for (const r of RC) {
 for (const c of CD) lines.push(`| Crop doctor photo classifiers, ${Math.round(c.target * 100)}% bar on the photos each model answers (frozen DINOv2 + logistic regression, 5 grouped folds, one published dataset per crop) | ${c.pass.length} of ${c.scored} crop sets may answer on their own${c.failed.length ? `; ${c.failed.length} set(s) failed to score (${c.failed.join(', ')})` : ''}. Scores are within each dataset and are expected to be lower on other fields' photos; no page uses these models yet | \`${c.file}\` |`);
 lines.push(`| Answer check, offline engine (\`src/voice/brain.js\`), ${offS.n} fixed questions (\`scripts/build/answer_check_eval.json\`, farmer ${set.farmer}, 12 Bangla, 12 English) | ${offS.passed}/${offS.n} pass \`checkReply\` (${pct(offS.passed, offS.n)}%); problems: ${probs(offS.problemCount)}. The engine writes from the same data, so this shows the rules do not misfire, not that answers are good | \`npm run evidence\` |`);
 lines.push(liveS
-  ? `| Answer check, live Chakra agent (\`api/agent.js\`${models ? `, ${models}` : ''}), same ${liveS.n} questions and app data, run ${live.run.slice(0, 10)} | answered ${liveS.answered}/${liveS.n}; passed first time ${liveS.firstTry}, after one retry ${liveS.afterRetry}, repaired before sending ${liveS.repaired}; problems left in the answers sent: ${probs(liveS.problemCount)}. **Gap:** ${liveS.spelledAmounts.length} answer(s) state an amount in words, which the digit-based number check (G1) does not read${liveS.spelledAmounts.length ? ` (${liveS.spelledAmounts.map((q) => `"${q}"`).join(', ')})` : ''} | \`npm run evidence -- --live\` (keys in \`.env.local\`) |`
+  ? `| Answer check, live Chakra agent (\`api/agent.js\`${models ? `, ${models}` : ''}), same ${liveS.n} questions and app data, run ${live.run.slice(0, 10)} | answered ${liveS.answered}/${liveS.n}; passed first time ${liveS.firstTry}, after one retry ${liveS.afterRetry}, repaired before sending ${liveS.repaired}; problems left in the answers sent: ${probs(liveS.problemCount)}. ${liveS.spelledAmounts.length} answer(s) state an amount in words; G1 reads words as well as digits${live.run >= '2026-12-10' ? '' : ' only since 10 Dec, after this run'}${liveS.spelledAmounts.length ? ` (${liveS.spelledAmounts.map((q) => `"${q}"`).join(', ')})` : ''} | \`npm run evidence -- --live\` (keys in \`.env.local\`) |`
   : `| Answer check, live Chakra agent | **not measured yet** | \`npm run evidence -- --live\` (keys in \`.env.local\`) |`);
 for (const c of F) lines.push(`| FAO-56: ${c.what} | expected ${fmt(c.expected)}, engine ${fmt(c.got)}: ${c.ok ? 'pass' : '**fail**'} | \`npm run evidence\` |`);
 const hb = H.rows.map((r) => `${r.name} ${r.macroF1}`).join(', ');

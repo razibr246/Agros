@@ -203,16 +203,15 @@
    ]
   },
   "live": {
-   "run": "2026-12-03T08:17:39.146Z",
+   "run": "2026-12-10T11:21:06.858Z",
    "n": 24,
    "answered": 24,
-   "firstTry": 22,
-   "afterRetry": 2,
+   "firstTry": 23,
+   "afterRetry": 1,
    "repaired": 0,
    "passed": 24,
    "spelledAmounts": [
     "What yield can I expect per bigha from the recommended crop?",
-    "Is it too hot for my crop at flowering this year?",
     "Can I save water with alternate wetting and drying?",
     "বিঘায় কত মণ ফলন আশা করতে পারি?"
    ],
