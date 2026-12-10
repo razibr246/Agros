@@ -1,6 +1,6 @@
 {
  "status": "MODEL",
- "generated": "2026-12-09T21:56:04+00:00",
+ "generated": "2026-12-10T02:12:44+00:00",
  "ran_on": "kaggle T4",
  "model": "ConvNeXt-Tiny (ImageNet) fine-tuned end to end; ensemble = mean of its probabilities and the frozen DINOv2-base logistic model",
  "settings": {
@@ -29,6 +29,17 @@
     "lentil",
     "potato",
     "onion"
+   ]
+  },
+  {
+   "generated": "2026-12-10T02:12:44+00:00",
+   "ran_on": "kaggle T4",
+   "crops": [
+    "cauliflower",
+    "ashgourd",
+    "groundnut",
+    "papaya",
+    "turmeric"
    ]
   }
  ],
@@ -154,7 +165,7 @@
      }
     }
    },
-   "scoredIn": "2026-12-09T20:42:20+00:00"
+   "scoredIn": "2026-12-09T21:56:04+00:00"
   },
   "guava": {
    "bn": "পেয়ারা",
@@ -293,7 +304,7 @@
      }
     }
    },
-   "scoredIn": "2026-12-09T20:42:20+00:00"
+   "scoredIn": "2026-12-09T21:56:04+00:00"
   },
   "malabar": {
    "bn": "পুঁইশাক",
@@ -395,7 +406,7 @@
      }
     }
    },
-   "scoredIn": "2026-12-09T20:42:20+00:00"
+   "scoredIn": "2026-12-09T21:56:04+00:00"
   },
   "banana": {
    "bn": "কলা",
@@ -495,7 +506,7 @@
      }
     }
    },
-   "scoredIn": "2026-12-09T20:42:20+00:00"
+   "scoredIn": "2026-12-09T21:56:04+00:00"
   },
   "lentil": {
    "bn": "মসুর",
@@ -855,6 +866,572 @@
     }
    },
    "scoredIn": "2026-12-09T21:56:04+00:00"
+  },
+  "cauliflower": {
+   "bn": "ফুলকপি",
+   "en": "Cauliflower",
+   "dataset": "Project-AgML/cauliflower_leaf_disease_classification",
+   "license": "CC BY 4.0",
+   "photos": 2661,
+   "classes": [
+    "Black Rot",
+    "Healthy",
+    "Insect Hole"
+   ],
+   "bestEpochs": [
+    10,
+    8,
+    12,
+    10,
+    8
+   ],
+   "finetuned": {
+    "n": 2661,
+    "correct": 2393,
+    "accuracy": 0.899,
+    "ci": [
+     0.887,
+     0.91
+    ],
+    "balancedAccuracy": 0.897,
+    "whenSure": {
+     "answered": 2120,
+     "correct": 2037,
+     "share": 0.797,
+     "accuracy": 0.961,
+     "ci": [
+      0.952,
+      0.968
+     ],
+     "cutoffs": [
+      0.72,
+      0.77,
+      0.84,
+      0.875
+     ],
+     "noCutoffFolds": 0
+    },
+    "perClass": {
+     "Black Rot": {
+      "n": 1088,
+      "recall": 0.905
+     },
+     "Healthy": {
+      "n": 934,
+      "recall": 0.908
+     },
+     "Insect Hole": {
+      "n": 639,
+      "recall": 0.876
+     }
+    }
+   },
+   "ensemble": {
+    "n": 2661,
+    "correct": 2403,
+    "accuracy": 0.903,
+    "ci": [
+     0.891,
+     0.914
+    ],
+    "balancedAccuracy": 0.898,
+    "whenSure": {
+     "answered": 2012,
+     "correct": 1957,
+     "share": 0.756,
+     "accuracy": 0.973,
+     "ci": [
+      0.965,
+      0.979
+     ],
+     "cutoffs": [
+      0.685,
+      0.715,
+      0.77,
+      0.86,
+      0.92
+     ],
+     "noCutoffFolds": 0
+    },
+    "perClass": {
+     "Black Rot": {
+      "n": 1088,
+      "recall": 0.908
+     },
+     "Healthy": {
+      "n": 934,
+      "recall": 0.925
+     },
+     "Insect Hole": {
+      "n": 639,
+      "recall": 0.862
+     }
+    }
+   },
+   "scoredIn": "2026-12-10T02:12:44+00:00"
+  },
+  "ashgourd": {
+   "bn": "চালকুমড়া",
+   "en": "Ash gourd",
+   "dataset": "Project-AgML/ash_gourd_disease_classification",
+   "license": "CC BY 4.0",
+   "photos": 2676,
+   "classes": [
+    "Aphid",
+    "Downy mildew",
+    "Healthy",
+    "Leaf curl",
+    "Leaf miner"
+   ],
+   "bestEpochs": [
+    7,
+    5,
+    2,
+    7,
+    8
+   ],
+   "finetuned": {
+    "n": 2676,
+    "correct": 2003,
+    "accuracy": 0.749,
+    "ci": [
+     0.732,
+     0.765
+    ],
+    "balancedAccuracy": 0.645,
+    "whenSure": {
+     "answered": 978,
+     "correct": 724,
+     "share": 0.365,
+     "accuracy": 0.74,
+     "ci": [
+      0.712,
+      0.767
+     ],
+     "cutoffs": [
+      0.355,
+      0.68
+     ],
+     "noCutoffFolds": 1497
+    },
+    "perClass": {
+     "Aphid": {
+      "n": 140,
+      "recall": 0.464
+     },
+     "Downy mildew": {
+      "n": 1066,
+      "recall": 0.752
+     },
+     "Healthy": {
+      "n": 803,
+      "recall": 0.955
+     },
+     "Leaf curl": {
+      "n": 528,
+      "recall": 0.572
+     },
+     "Leaf miner": {
+      "n": 139,
+      "recall": 0.482
+     }
+    }
+   },
+   "ensemble": {
+    "n": 2676,
+    "correct": 2123,
+    "accuracy": 0.793,
+    "ci": [
+     0.778,
+     0.808
+    ],
+    "balancedAccuracy": 0.686,
+    "whenSure": {
+     "answered": 1647,
+     "correct": 1455,
+     "share": 0.615,
+     "accuracy": 0.883,
+     "ci": [
+      0.867,
+      0.898
+     ],
+     "cutoffs": [
+      0.5,
+      0.55,
+      0.58,
+      0.75
+     ],
+     "noCutoffFolds": 445
+    },
+    "perClass": {
+     "Aphid": {
+      "n": 140,
+      "recall": 0.493
+     },
+     "Downy mildew": {
+      "n": 1066,
+      "recall": 0.809
+     },
+     "Healthy": {
+      "n": 803,
+      "recall": 0.976
+     },
+     "Leaf curl": {
+      "n": 528,
+      "recall": 0.636
+     },
+     "Leaf miner": {
+      "n": 139,
+      "recall": 0.518
+     }
+    }
+   },
+   "scoredIn": "2026-12-10T02:12:44+00:00"
+  },
+  "groundnut": {
+   "bn": "চিনাবাদাম",
+   "en": "Groundnut",
+   "dataset": "Project-AgML/groundnut_leaf_disease_classification",
+   "license": "CC BY 4.0",
+   "photos": 1720,
+   "classes": [
+    "ALTERNARIA LEAF SPOT",
+    "HEALTHY",
+    "LEAF SPOT",
+    "ROSETTE",
+    "RUST"
+   ],
+   "bestEpochs": [
+    9,
+    12,
+    12,
+    10,
+    12
+   ],
+   "finetuned": {
+    "n": 1720,
+    "correct": 1697,
+    "accuracy": 0.987,
+    "ci": [
+     0.98,
+     0.991
+    ],
+    "balancedAccuracy": 0.988,
+    "whenSure": {
+     "answered": 1719,
+     "correct": 1697,
+     "share": 0.999,
+     "accuracy": 0.987,
+     "ci": [
+      0.981,
+      0.992
+     ],
+     "cutoffs": [
+      0.3
+     ],
+     "noCutoffFolds": 0
+    },
+    "perClass": {
+     "ALTERNARIA LEAF SPOT": {
+      "n": 450,
+      "recall": 0.967
+     },
+     "HEALTHY": {
+      "n": 600,
+      "recall": 0.997
+     },
+     "LEAF SPOT": {
+      "n": 450,
+      "recall": 0.989
+     },
+     "ROSETTE": {
+      "n": 100,
+      "recall": 0.99
+     },
+     "RUST": {
+      "n": 120,
+      "recall": 1
+     }
+    }
+   },
+   "ensemble": {
+    "n": 1720,
+    "correct": 1693,
+    "accuracy": 0.984,
+    "ci": [
+     0.977,
+     0.989
+    ],
+    "balancedAccuracy": 0.983,
+    "whenSure": {
+     "answered": 1712,
+     "correct": 1686,
+     "share": 0.995,
+     "accuracy": 0.985,
+     "ci": [
+      0.978,
+      0.99
+     ],
+     "cutoffs": [
+      0.3,
+      0.48,
+      0.485
+     ],
+     "noCutoffFolds": 0
+    },
+    "perClass": {
+     "ALTERNARIA LEAF SPOT": {
+      "n": 450,
+      "recall": 0.976
+     },
+     "HEALTHY": {
+      "n": 600,
+      "recall": 0.998
+     },
+     "LEAF SPOT": {
+      "n": 450,
+      "recall": 0.973
+     },
+     "ROSETTE": {
+      "n": 100,
+      "recall": 0.97
+     },
+     "RUST": {
+      "n": 120,
+      "recall": 1
+     }
+    }
+   },
+   "scoredIn": "2026-12-10T02:12:44+00:00"
+  },
+  "papaya": {
+   "bn": "পেঁপে",
+   "en": "Papaya",
+   "dataset": "Project-AgML/papaya_leaf_disease_classification_bangladesh",
+   "license": "CC BY 4.0",
+   "photos": 1400,
+   "classes": [
+    "Healthy Leaf",
+    "Leaf Curl",
+    "Mealybug",
+    "Mite Disease",
+    "Mosaic",
+    "Ring Spot"
+   ],
+   "bestEpochs": [
+    12,
+    12,
+    12,
+    2,
+    12
+   ],
+   "finetuned": {
+    "n": 1400,
+    "correct": 969,
+    "accuracy": 0.692,
+    "ci": [
+     0.667,
+     0.716
+    ],
+    "balancedAccuracy": 0.701,
+    "whenSure": {
+     "answered": 796,
+     "correct": 768,
+     "share": 0.569,
+     "accuracy": 0.965,
+     "ci": [
+      0.95,
+      0.976
+     ],
+     "cutoffs": [
+      0.3
+     ],
+     "noCutoffFolds": 604
+    },
+    "perClass": {
+     "Healthy Leaf": {
+      "n": 182,
+      "recall": 1
+     },
+     "Leaf Curl": {
+      "n": 284,
+      "recall": 0.75
+     },
+     "Mealybug": {
+      "n": 233,
+      "recall": 0.502
+     },
+     "Mite Disease": {
+      "n": 243,
+      "recall": 0.885
+     },
+     "Mosaic": {
+      "n": 214,
+      "recall": 0.645
+     },
+     "Ring Spot": {
+      "n": 244,
+      "recall": 0.426
+     }
+    }
+   },
+   "ensemble": {
+    "n": 1400,
+    "correct": 1273,
+    "accuracy": 0.909,
+    "ci": [
+     0.893,
+     0.923
+    ],
+    "balancedAccuracy": 0.898,
+    "whenSure": {
+     "answered": 1139,
+     "correct": 1099,
+     "share": 0.814,
+     "accuracy": 0.965,
+     "ci": [
+      0.953,
+      0.974
+     ],
+     "cutoffs": [
+      0.3,
+      0.54
+     ],
+     "noCutoffFolds": 0
+    },
+    "perClass": {
+     "Healthy Leaf": {
+      "n": 182,
+      "recall": 0.665
+     },
+     "Leaf Curl": {
+      "n": 284,
+      "recall": 0.93
+     },
+     "Mealybug": {
+      "n": 233,
+      "recall": 0.88
+     },
+     "Mite Disease": {
+      "n": 243,
+      "recall": 1
+     },
+     "Mosaic": {
+      "n": 214,
+      "recall": 0.921
+     },
+     "Ring Spot": {
+      "n": 244,
+      "recall": 0.996
+     }
+    }
+   },
+   "scoredIn": "2026-12-10T02:12:44+00:00"
+  },
+  "turmeric": {
+   "bn": "হলুদ",
+   "en": "Turmeric",
+   "dataset": "Project-AgML/turmeric_leaf_disease_classification",
+   "license": "CC BY 4.0",
+   "photos": 865,
+   "classes": [
+    "Aphids_Disease",
+    "Blotch",
+    "Healthy_Leaf",
+    "Leaf_Spot"
+   ],
+   "bestEpochs": [
+    12,
+    5,
+    12,
+    12,
+    7
+   ],
+   "finetuned": {
+    "n": 865,
+    "correct": 843,
+    "accuracy": 0.975,
+    "ci": [
+     0.962,
+     0.983
+    ],
+    "balancedAccuracy": 0.975,
+    "whenSure": {
+     "answered": 865,
+     "correct": 843,
+     "share": 1,
+     "accuracy": 0.975,
+     "ci": [
+      0.962,
+      0.983
+     ],
+     "cutoffs": [
+      0.3
+     ],
+     "noCutoffFolds": 0
+    },
+    "perClass": {
+     "Aphids_Disease": {
+      "n": 221,
+      "recall": 0.937
+     },
+     "Blotch": {
+      "n": 238,
+      "recall": 0.983
+     },
+     "Healthy_Leaf": {
+      "n": 213,
+      "recall": 0.991
+     },
+     "Leaf_Spot": {
+      "n": 193,
+      "recall": 0.99
+     }
+    }
+   },
+   "ensemble": {
+    "n": 865,
+    "correct": 843,
+    "accuracy": 0.975,
+    "ci": [
+     0.962,
+     0.983
+    ],
+    "balancedAccuracy": 0.975,
+    "whenSure": {
+     "answered": 865,
+     "correct": 843,
+     "share": 1,
+     "accuracy": 0.975,
+     "ci": [
+      0.962,
+      0.983
+     ],
+     "cutoffs": [
+      0.3
+     ],
+     "noCutoffFolds": 0
+    },
+    "perClass": {
+     "Aphids_Disease": {
+      "n": 221,
+      "recall": 0.986
+     },
+     "Blotch": {
+      "n": 238,
+      "recall": 0.987
+     },
+     "Healthy_Leaf": {
+      "n": 213,
+      "recall": 0.925
+     },
+     "Leaf_Spot": {
+      "n": 193,
+      "recall": 1
+     }
+    }
+   },
+   "scoredIn": "2026-12-10T02:12:44+00:00"
   }
  }
 }

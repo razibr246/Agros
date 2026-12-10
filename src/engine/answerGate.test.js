@@ -102,8 +102,8 @@ test('fine-tuned models at 97%: each model clears the bar only on its own exact 
       if (g.mayAnswer) pass[m].push(key);
     }
   }
-  // as measured on Kaggle (9 Dec 2026); re-scoring may change these lists, never edit them to pass.
-  // lentil measured 96.7% when sure: below the bar, so it still goes to the officer.
-  assert.deepEqual(pass.finetuned.sort(), ['bean', 'guava']);
-  assert.deepEqual(pass.ensemble.sort(), ['bean']);
+  // as measured on Kaggle (9-10 Dec 2026); re-scoring may change these lists, never edit them to pass.
+  // lentil 96.7%, papaya 96.5% and fine-tuned cauliflower 96.1% when sure: below the bar, so they go to the officer.
+  assert.deepEqual(pass.finetuned.sort(), ['bean', 'groundnut', 'guava', 'turmeric']);
+  assert.deepEqual(pass.ensemble.sort(), ['bean', 'cauliflower', 'groundnut', 'turmeric']);
 });
