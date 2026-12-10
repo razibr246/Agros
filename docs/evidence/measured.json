@@ -458,12 +458,14 @@
   {
    "target": 0.95,
    "file": "src/data/models/colab/crop_disease_results.json",
-   "scored": 70,
+   "scored": 73,
    "failed": [],
    "pass": [
     "banana",
     "banana_pfsd",
+    "banana_tz",
     "bean",
+    "bean_tz",
     "betel",
     "betel2",
     "betel_pribel",
@@ -483,6 +485,7 @@
     "groundnut",
     "groundnut2",
     "guava_bd",
+    "guava_damage",
     "hogplum",
     "jute",
     "lemon",
@@ -519,10 +522,12 @@
   {
    "target": 0.97,
    "file": "src/data/models/colab/crop_disease_results_97.json",
-   "scored": 63,
+   "scored": 66,
    "failed": [],
    "pass": [
     "banana_pfsd",
+    "banana_tz",
+    "bean_tz",
     "betel",
     "betel2",
     "betel_pribel",
@@ -537,6 +542,7 @@
     "cotton",
     "crop_pest",
     "groundnut2",
+    "guava_damage",
     "hogplum",
     "jute",
     "lemon",
@@ -574,9 +580,11 @@
   {
    "target": 0.99,
    "file": "src/data/models/colab/crop_disease_results_99.json",
-   "scored": 51,
+   "scored": 54,
    "failed": [],
    "pass": [
+    "banana_tz",
+    "bean_tz",
     "betel2",
     "blackgram2",
     "brinjal_fruit",
