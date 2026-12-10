@@ -65,7 +65,11 @@ test('the 97% re-score: a crop clears the stricter bar only on its exact counts'
   // as measured on Kaggle (5 Dec 2026; 10 Dec 2026: brinjal_fruit, groundnut2, spinach, tomato, turmeric2) and Colab
   // (9 Dec 2026: maize, okra, radish, rice_bd, sunflower); re-scoring
   // may change this list, never edit it to pass. okra and rice_bd clear it only on the few photos they answer (5%, 9%).
-  assert.deepEqual(pass.sort(), ['betel', 'blackgram', 'brinjal_fruit', 'chili', 'cotton', 'groundnut2', 'jute', 'lemon', 'maize', 'okra', 'radish', 'rice_bd', 'spinach', 'sunflower', 'tea', 'tomato', 'turmeric2']);
+  // Kaggle 10 Dec 2026 (second run): banana_pfsd, citrus_fruit, plantcity, potato3, rice_2, rice_uci, soybean_br,
+  // soybean_insect, taro, tomato_leaf. rice_uci clears it on only 76 photos (75 right; 95% range from 92.9%).
+  assert.deepEqual(pass.sort(), ['banana_pfsd', 'betel', 'blackgram', 'brinjal_fruit', 'chili', 'citrus_fruit', 'cotton', 'groundnut2', 'jute', 'lemon', 'maize', 'okra',
+    'plantcity', 'potato3', 'radish', 'rice_2', 'rice_bd', 'rice_uci', 'soybean_br', 'soybean_insect', 'spinach', 'sunflower', 'taro',
+    'tea', 'tomato', 'tomato_leaf', 'turmeric2']);
   const potato = { accuracy: 0.967, answered: 2012, correct: 1946, cutoffs: [0.86] };
   assert.equal(gateOf(potato, STRICT).mayAnswer, false, 'potato 96.72% is below 97%');
   assert.equal(gateOf(potato).mayAnswer, true, 'but above 95%');
@@ -87,7 +91,10 @@ test('the 99% re-score: a crop clears 99% only on its exact counts', () => {
   }
   // as measured on Colab (9 Dec 2026) and Kaggle (10 Dec 2026: brinjal_fruit, turmeric2); maize answers 87% of its
   // photos at this bar, rice_bd only 4%, brinjal_fruit 36%; brinjal leaf (eggplant) reached 99% in no fold
-  assert.deepEqual(pass.sort(), ['brinjal_fruit', 'maize', 'okra', 'radish', 'rice_bd', 'sunflower', 'turmeric2']);
+  // second Kaggle run, 10 Dec 2026: rice_2, rice_uci (50 of 50 photos only; 95% range from 92.9%), soybean_br,
+  // soybean_insect, taro, tomato_leaf
+  assert.deepEqual(pass.sort(), ['brinjal_fruit', 'maize', 'okra', 'radish', 'rice_2', 'rice_bd', 'rice_uci', 'soybean_br',
+    'soybean_insect', 'sunflower', 'taro', 'tomato_leaf', 'turmeric2']);
 });
 
 test('fine-tuned models at 97%: each model clears the bar only on its own exact counts', () => {

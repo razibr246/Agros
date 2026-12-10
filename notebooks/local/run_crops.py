@@ -135,12 +135,15 @@ def features(images):
     dev = torch.device('cuda' if torch.cuda.is_available() else 'cpu' if os.environ.get('RICE_CPU') or not torch.backends.mps.is_available() else 'mps')   # cloud GPU, else the Mac's (CPU when it is busy)
     tf = T.Compose([T.Resize(256), T.CenterCrop(224), T.ToTensor(), T.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])])
     m = features.m = getattr(features, 'm', None) or AutoModel.from_pretrained(rr.MODEL).eval().to(dev)
-    out = []
+    out = []; features.bad = []   # photos that cannot be decoded (e.g. a truncated file): left out and counted
     with torch.no_grad():
         for i in range(0, len(images), 16):
             ims = []
-            for b in images[i:i + 16]:
-                im = Image.open(io.BytesIO(b)); im.draft('RGB', (512, 512)); ims.append(im.convert('RGB'))
+            for j, b in enumerate(images[i:i + 16]):
+                try:
+                    im = Image.open(io.BytesIO(b)); im.draft('RGB', (512, 512)); ims.append(im.convert('RGB'))
+                except Exception:
+                    features.bad.append(i + j); ims.append(Image.new('RGB', (224, 224)))   # placeholder row, dropped below
             h = m(pixel_values=torch.stack([tf(x) for x in ims]).to(dev)).last_hidden_state
             out.append(torch.cat([h[:, 0], h[:, 1:].mean(1)], 1).float().cpu().numpy())
     return np.concatenate(out)
@@ -166,6 +169,15 @@ def score(X, y, classes):
     r = rr.report(y, pred, conf, cuts, classes); r['duplicatesGrouped'] = int(len(Z) - len(groups))
     return r
 
+def write_extra(EXTRA):
+    for t, crops in EXTRA.items():
+        f = OUT.with_name(f'crop_disease_results_{round(t * 100)}.json')
+        json.dump(dict(status='MODEL', generated=datetime.datetime.now(datetime.UTC).isoformat(timespec='seconds'), target=t,
+                       ran_on=os.environ.get('AGROS_RAN_ON') or 'kaggle', backbone=rr.MODEL,
+                       method=f'same features and folds as crop_disease_results.json; cut-off chosen inside training folds ({t:.0%} target)',
+                       crops=crops), open(f, 'w'), indent=1, ensure_ascii=False)
+        log('wrote', f)
+
 if __name__ == '__main__':
     # Big datasets (over 0.7 GB each, about 19 GB together) run only when named, to spare the laptop's disk and heat;
     # they are better run on a cloud GPU (Colab/Kaggle).
@@ -183,7 +195,16 @@ if __name__ == '__main__':
             classes = [cls[i] for i in range(len(cls))]
             log(key, len(y), 'photos', {classes[c]: int((y == c).sum()) for c in np.unique(y)})
             cache = CACHE / f'{key}_{len(y)}.npy'
-            X = np.load(cache) if cache.exists() else np.concatenate([features(b) for b, _ in rows(d)]); np.save(cache, X)
+            bad_f = cache.with_suffix('.bad.npy')
+            if cache.exists():
+                X = np.load(cache); bad = np.load(bad_f).tolist() if bad_f.exists() else []
+            else:
+                parts, bad, off = [], [], 0
+                for b, _ in rows(d):
+                    parts.append(features(b)); bad += [off + i for i in features.bad]; off += len(b)
+                X = np.concatenate(parts); np.save(cache, X); np.save(bad_f, np.array(bad, int))
+            if bad:   # unreadable photos leave both the features and the labels
+                keep = np.ones(len(y), bool); keep[bad] = False; X, y = X[keep], y[keep]; log(key, len(bad), 'unreadable photos left out')
             if os.environ.get('DELETE_AFTER'):   # cloud disk: keep the features, drop the photos
                 import shutil; shutil.rmtree(d, ignore_errors=True)
             r = score(X, y, classes)
@@ -196,7 +217,7 @@ if __name__ == '__main__':
                 kf = pathlib.Path(os.environ['AGROS_KEEP_FEATURES']); kf.mkdir(parents=True, exist_ok=True)
                 np.save(kf / f'{key}_X.npy', X.astype(np.float16)); np.save(kf / f'{key}_y.npy', y)
             res[key] = dict(bn=bn, en=en, dataset=f'Project-AgML/{repo}', license='CC BY 4.0', source=note, doi=doi,
-                            photos=int(len(y)), classes=classes, **r)
+                            photos=int(len(y)), classes=classes, **r, **({'unreadableLeftOut': len(bad)} if bad else {}))
             log(key, 'all photos', r['accuracy'], 'when sure', r['whenSure']['accuracy'], 'on', r['whenSure']['share'])
         except Exception as e:   # one bad dataset does not stop the others; it is reported, not hidden
             res[key] = dict(bn=bn, en=en, dataset=f'Project-AgML/{repo}', error=str(e)[:300]); log(key, 'FAILED', e)
@@ -205,11 +226,5 @@ if __name__ == '__main__':
                        method='frozen DINOv2-base (CLS + mean patch), logistic regression, 5 grouped folds; cut-off for answering when sure chosen inside training folds, inner folds grouped by near-duplicates too (' + f'{rr.TARGET:.0%} target)', target=rr.TARGET,
                        caveat='one published dataset per crop: scores are within that collection and will be lower on photos from other fields, cameras and seasons',
                        crops=res), open(OUT, 'w'), indent=1, ensure_ascii=False)
-    for t, crops in EXTRA.items():
-        f = OUT.with_name(f'crop_disease_results_{round(t * 100)}.json')
-        json.dump(dict(status='MODEL', generated=datetime.datetime.now(datetime.UTC).isoformat(timespec='seconds'), target=t,
-                       ran_on=os.environ.get('AGROS_RAN_ON') or 'kaggle', backbone=rr.MODEL,
-                       method=f'same features and folds as crop_disease_results.json; cut-off chosen inside training folds ({t:.0%} target)',
-                       crops=crops), open(f, 'w'), indent=1, ensure_ascii=False)
-        log('wrote', f)
+        write_extra(EXTRA)
     log('wrote', OUT)
