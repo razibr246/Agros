@@ -37,6 +37,8 @@ if not DS.exists():
     DS.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(['git', 'clone', '-q', '--depth', '1', 'https://github.com/pratikkayal/PlantDoc-Object-Detection-Dataset', str(DS)], check=True)
 
+skipped = []
+
 def load(split):
     rows = {}
     for r in csv.DictReader(open(DS / f'{split.lower()}_labels.csv')):
@@ -45,6 +47,8 @@ def load(split):
     for fn, rs in sorted(rows.items()):
         p = DS / split / fn
         if not p.exists(): continue
+        if int(rs[0]['width']) <= 0 or int(rs[0]['height']) <= 0:   # 4 train rows (none in test) give size 0, so their
+            skipped.append(fn); continue                             # boxes cannot be placed: left out and counted
         items.append(dict(path=p, w=int(rs[0]['width']), h=int(rs[0]['height']),
                           boxes=[[float(r['xmin']), float(r['ymin']), float(r['xmax']), float(r['ymax'])] for r in rs],
                           labels=[r['class'].strip() for r in rs]))
@@ -53,6 +57,7 @@ def load(split):
 train, test = load('TRAIN'), load('TEST')
 CLASSES = sorted({l for it in train + test for l in it['labels']})
 C2I = {c: i for i, c in enumerate(CLASSES)}
+print(f'{len(skipped)} photos left out (size 0 in the CSV)', flush=True)
 print(f'{len(train)} train photos, {len(test)} test photos, {len(CLASSES)} classes, device {DEV}', flush=True)
 
 def ahash(p):
@@ -143,7 +148,7 @@ json.dump(dict(status='MODEL', smoke_test=bool(LIMIT), generated=datetime.dateti
                ran_on=f'{platform.platform()} {DEV}' + (f' ({torch.cuda.get_device_name(0)})' if DEV == 'cuda' else ''), seconds=round(time.time() - t0),
                model=dict(id=MODEL, licence='Apache-2.0', why='Apache-2.0 instead of Ultralytics YOLO (AGPL-3.0); Agros is MIT'),
                data=dict(name='PlantDoc object detection', licence='CC BY 4.0', doi='10.1145/3371158.3371196',
-                         train_photos=len(train), test_photos=len(test), test_lookalikes=int(sum(dup)), classes=CLASSES),
+                         train_photos=len(train), test_photos=len(test), test_lookalikes=int(sum(dup)), left_out_size_zero=skipped, classes=CLASSES),
                settings=dict(epochs=EPOCHS, batch=BATCH, lr=LR, lr_backbone=LR_BACKBONE, size=SIZE, flip=True, seed=SEED),
                note='Boxes are whole leaves labelled with the disease, as PlantDoc draws them, not single lesions. Fixed before scoring; not tuned on TEST.',
                results=res), open(OUT, 'w'), indent=1)
