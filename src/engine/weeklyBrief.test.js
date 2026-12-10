@@ -1,7 +1,7 @@
 // The weekly brief's facts and source rules (src/engine/weeklyBrief.js), on the Agros tools' real results.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { briefCrops, numbersIn, factsFor, checkBrief, briefRetryNote, footnotes, toAscii } from './weeklyBrief.js';
+import { briefCrops, briefCropName, numbersIn, factsFor, checkBrief, briefRetryNote, footnotes, toAscii } from './weeklyBrief.js';
 import { TOOLS } from './agrosTools.js';
 
 const T = Object.fromEntries(TOOLS.map((t) => [t.name, t]));
@@ -106,4 +106,9 @@ test('WB7: a Bangla brief with an English line fails; acronyms and Bangla names 
   const bad = checkBrief({ lang: 'bn', facts, brief: '- ধান: কৃষি সম্প্রসারণ অধিদপ্তর (BAMIS) ২২টি রোগ [f:dae-rice]।\n- Godagari upazila local market prices and dealer fertilizer stock position need physical verification.' });
   assert.deepEqual(bad.problems.map((p) => p.id), ['WB7_LANGUAGE']);
   assert.equal(checkBrief({ lang: 'en', facts: [{ id: 'd', text: 'rice 22' }], brief: '- Rice: DAE (BAMIS) advice for 22 problems; pictures only for বাকানি, উফরা [f:d].' }).ok, true);
+});
+
+test('briefCropName: a name for every crop the brief offers, Bangla first; unknown keys fall back to the key', () => {
+  for (const { crop } of briefCrops()) { assert.match(briefCropName(crop, 'bn'), /[ঀ-৿]/, crop); assert.match(briefCropName(crop, 'en'), /^[A-Z]/, crop); }
+  assert.equal(briefCropName('okra', 'bn'), 'okra');
 });

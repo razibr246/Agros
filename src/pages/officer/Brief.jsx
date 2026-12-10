@@ -12,6 +12,7 @@ const MAX = 4;
 const FAIL = {
   'brief not configured': ['সারসংক্ষেপ চালু নেই (সার্ভারে GEMINI_API_KEYS দরকার)।', 'The brief is not switched on (the server needs GEMINI_API_KEYS).'],
   'too many requests': ['এই ঘণ্টায় অনেকবার চাওয়া হয়েছে। পরে আবার চেষ্টা করুন।', 'Too many briefs this hour. Try again later.'],
+  'timeout': ['খসড়া লিখতে বেশি সময় লেগেছে। কম ফসল বেছে আবার চেষ্টা করুন।', 'The draft took too long. Try again with fewer crops.'],
 };
 const RULE = {
   WB1_UNSOURCED_NUMBER: ['কোনো সংখ্যার পাশে উৎস নেই', 'A number has no source beside it'],
@@ -34,7 +35,7 @@ export default function Brief() {
   const [decision, setDecision] = useState(null); // { approved: bool, at }
 
   const label = (k) => briefCropName(k, lang);
-  const say = (t) => (lang === 'bn' ? bnDigits(t) : t); // the draft's numbers in the reader's digits; the check ran on the original
+  const say = (t) => (draft?.lang === 'bn' ? bnDigits(t) : t); // a Bangla draft in Bangla digits; the check ran on the original
   const toggle = (k) => setPick((p) => (p.includes(k) ? p.filter((x) => x !== k) : p.length < MAX ? [...p, k] : p));
 
   const ask = async () => {
@@ -43,8 +44,9 @@ export default function Brief() {
     try {
       const r = await fetch('/api/brief', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ upazila: upz.id, crops: pick, lang }) });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) { const m = FAIL[j.error] ?? (r.status === 429 ? FAIL['too many requests'] : null); setError(m ? T(m[0], m[1]) : T('সারসংক্ষেপ তৈরি হয়নি। আবার চেষ্টা করুন।', 'The brief could not be drafted. Try again.')); return; }
-      setDraft(j);
+      if (r.ok && typeof j.display?.text !== 'string') { setError(T('সার্ভারের উত্তর পড়া যায়নি। আবার চেষ্টা করুন।', 'The server’s answer could not be read. Try again.')); return; }
+      if (!r.ok) { const m = FAIL[j.error] ?? (r.status === 429 ? FAIL['too many requests'] : r.status === 504 ? FAIL.timeout : null); setError(m ? T(m[0], m[1]) : T('সারসংক্ষেপ তৈরি হয়নি। আবার চেষ্টা করুন।', 'The brief could not be drafted. Try again.')); return; }
+      setDraft({ ...j, lang });
     } catch {
       setError(T('সার্ভারে পৌঁছানো যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।', 'Could not reach the server. Check the connection and try again.'));
     } finally { setBusy(false); }
@@ -55,7 +57,11 @@ export default function Brief() {
     toast(approved ? 'খসড়া অনুমোদিত হয়েছে' : 'খসড়া বাদ দেওয়া হয়েছে', approved ? 'Draft approved' : 'Draft discarded');
   };
 
-  const problems = (draft?.check?.problems ?? []).filter((p) => p.level !== 'note');
+  // one entry per rule, with the lines (or values) it found, so the officer knows where to look
+  const problems = Object.values((draft?.check?.problems ?? []).filter((p) => p.level !== 'note').reduce((acc, p) => {
+    (acc[p.id] ??= { id: p.id, where: [] }).where.push(p.line ?? p.value ?? '');
+    return acc;
+  }, {}));
   const lines = String(draft?.display?.text ?? '').split('\n');
 
   return (
@@ -74,7 +80,7 @@ export default function Brief() {
                 const on = pick.includes(crop);
                 return (
                   <button key={crop} type="button" onClick={() => toggle(crop)} aria-pressed={on} disabled={!on && pick.length >= MAX}
-                    className={`min-h-9 rounded-full border px-3.5 py-1.5 text-[13.5px] font-semibold transition disabled:opacity-40 ${on ? 'border-primary-600 bg-primary-600 text-white' : 'border-border bg-white text-ink/70 hover:border-primary-300'}`}>{label(crop)}</button>
+                    className={`min-h-9 rounded-full border px-3.5 py-1.5 text-[13.5px] font-semibold transition disabled:opacity-45 ${on ? 'border-primary-600 bg-primary-600 text-white' : 'border-border bg-white text-ink/70 hover:border-primary-300'}`}>{label(crop)}</button>
                 );
               })}
             </div>
@@ -97,14 +103,23 @@ export default function Brief() {
               </div>
               {draft.check?.ok
                 ? <p className="mt-2 flex items-center gap-2 text-[13px] font-semibold text-primary-700"><CheckCircle2 size={16} />{T('প্রতিটি সংখ্যা উৎসের সাথে মিলেছে', 'Every number matches its source')} <Tags list={['RULE']} /></p>
-                : <Note tone="warn" className="mt-3">{T('খসড়াটি যাচাইয়ে পুরো পাস করেনি; হাতে দেখে নিন:', 'The draft did not fully pass the checks; check these by hand:')} {problems.map((p) => T(RULE[p.id]?.[0] ?? p.id, RULE[p.id]?.[1] ?? p.id)).join('; ')}</Note>}
+                : (
+                  <Note tone="warn" className="mt-3">
+                    {T('খসড়াটি যাচাইয়ে পুরো পাস করেনি; হাতে দেখে নিন:', 'The draft did not fully pass the checks; check these by hand:')} <Tags list={['RULE']} />
+                    <ul className="mt-1 space-y-1 text-[13px]">
+                      {problems.map((p) => (
+                        <li key={p.id}><b>{T(RULE[p.id]?.[0] ?? p.id, RULE[p.id]?.[1] ?? p.id)}</b>{p.where.filter(Boolean).length > 0 && <>: {p.where.filter(Boolean).slice(0, 3).map((w) => `“${say(w)}”`).join(', ')}{p.where.length > 3 ? ' …' : ''}</>}</li>
+                      ))}
+                    </ul>
+                  </Note>
+                )}
               <div className="mt-3 space-y-1 text-[15px] leading-relaxed">
                 {lines.map((l, i) => (l.trim().startsWith('- ')
                   ? <p key={i} className="pl-4 -indent-3">• {say(l.trim().slice(2))}</p>
                   : l.trim() ? <h3 key={i} className="pt-3 text-[15px] font-bold">{say(l.trim())}</h3> : null))}
               </div>
               {decision
-                ? <Note tone={decision.approved ? 'info' : 'gold'} className="mt-4">{decision.approved ? T('আপনি খসড়াটি অনুমোদন করেছেন। এখান থেকে কিছু পাঠানো হয় না; প্রয়োজনে কপি করে ব্যবহার করুন।', 'You approved the draft. Nothing is sent from this page; copy it where you need it.') : T('খসড়াটি বাদ দেওয়া হয়েছে।', 'The draft was discarded.')}</Note>
+                ? <Note tone={decision.approved ? 'ok' : 'gold'} className="mt-4">{decision.approved ? T('আপনি খসড়াটি অনুমোদন করেছেন। এখান থেকে কিছু পাঠানো হয় না; প্রয়োজনে কপি করে ব্যবহার করুন।', 'You approved the draft. Nothing is sent from this page; copy it where you need it.') : T('খসড়াটি বাদ দেওয়া হয়েছে।', 'The draft was discarded.')}</Note>
                 : (
                   <div className="mt-4 flex flex-wrap gap-2">
                     <Button onClick={() => decide(true)}><CheckCircle2 size={16} />{T('অনুমোদন করুন', 'Approve')}</Button>
