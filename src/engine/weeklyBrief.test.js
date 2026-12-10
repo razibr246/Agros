@@ -1,7 +1,7 @@
 // The weekly brief's facts and source rules (src/engine/weeklyBrief.js), on the Agros tools' real results.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { numbersIn, factsFor, checkBrief, briefRetryNote, footnotes, toAscii } from './weeklyBrief.js';
+import { briefCrops, numbersIn, factsFor, checkBrief, briefRetryNote, footnotes, toAscii } from './weeklyBrief.js';
 import { TOOLS } from './agrosTools.js';
 
 const T = Object.fromEntries(TOOLS.map((t) => [t.name, t]));
@@ -72,4 +72,38 @@ test('citations as a model writes them in Bangla: [ফ:id] and grouped ids still
   assert.deepEqual(c.problems, []);
   assert.deepEqual(checkBrief({ brief: 'দেখুন [ফ:dae-rice, f:made-up]।', facts }).problems.map((x) => x.id), ['WB4_UNKNOWN_FACT']);
   assert.equal(footnotes('ক [ফ:dae-rice, f:price-potato]।', facts).text, 'ক [1][2]।');
+});
+
+test('briefCrops: only crops the DAE pages list problems for, rice seasons folded in, most first', () => {
+  const c = briefCrops();
+  assert.equal(c[0].crop, 'rice');
+  assert.ok(c.every((x) => x.problems > 0 && /^[a-z_]+$/.test(x.crop)));
+  assert.ok(!c.some((x) => /_(aus|aman|boro)$/.test(x.crop)));
+  assert.ok(['wheat', 'potato', 'jute', 'lentil'].every((k) => c.some((x) => x.crop === k)));
+});
+
+test('WB6: an announced programme must be called announced on its line (live draft, 10 Dec 2026)', () => {
+  const facts = [{ id: 'support-waiver', status: 'announced', text: 'Small farmers’ loan and interest waiver (2026–27 budget) (Ministry of Finance; status: announced): The budget sets aside 1,567.96 crore taka.' },
+    { id: 'support-fert', status: 'running', text: 'Fertiliser subsidy (status: running): urea 27 taka a kg.' }];
+  const bad = checkBrief({ brief: '- The 2026–27 budget sets aside 1,567.96 crore taka to waive small farmers’ loans [f:support-waiver].\n- Urea is 27 taka a kg [f:support-fert].', facts });
+  assert.deepEqual(bad.problems.map((p) => p.id), ['WB6_PROGRAMME_STATUS']);
+  assert.match(briefRetryNote(bad.problems), /announced/);
+  const good = checkBrief({ brief: '- Announced, not yet running: the 2026–27 budget sets aside 1,567.96 crore taka to waive small farmers’ loans [f:support-waiver].', facts });
+  assert.equal(good.ok, true);
+  assert.equal(checkBrief({ brief: '- ঘোষিত, এখনো চালু হয়নি: ক্ষুদ্র কৃষকের ঋণ মওকুফে ১,৫৬৭.৯৬ কোটি টাকা [f:support-waiver]।', facts }).ok, true);
+});
+
+test('Bangla facts name the crop and the programme status in Bangla, not the key', () => {
+  const [dae] = factsFor('list_dae_problems', { crop: 'rice' }, { withText: [{ url: 'u' }], pictureOnly: [], fetched: '2026-12-09' }, { lang: 'bn' });
+  assert.match(dae.text, /^ধান: /);
+  const [sup] = factsFor('find_support_programmes', {}, { checked: '2026-11-04', matches: [{ id: 'x', status: 'announced', name: { bn: 'ঋণ মওকুফ', en: 'Loan waiver' }, by: { bn: 'অর্থ মন্ত্রণালয়', en: 'Ministry of Finance' }, benefit: { bn: 'টাকা', en: 'money' } }] }, { lang: 'bn' });
+  assert.match(sup.text, /অবস্থা: ঘোষিত/);
+  assert.equal(sup.status, 'announced');
+});
+
+test('WB7: a Bangla brief with an English line fails; acronyms and Bangla names are fine (live draft, 10 Dec 2026)', () => {
+  const facts = [{ id: 'dae-rice', text: 'ধান: কৃষি সম্প্রসারণ অধিদপ্তর (BAMIS) 22টি রোগ' }];
+  const bad = checkBrief({ lang: 'bn', facts, brief: '- ধান: কৃষি সম্প্রসারণ অধিদপ্তর (BAMIS) ২২টি রোগ [f:dae-rice]।\n- Godagari upazila local market prices and dealer fertilizer stock position need physical verification.' });
+  assert.deepEqual(bad.problems.map((p) => p.id), ['WB7_LANGUAGE']);
+  assert.equal(checkBrief({ lang: 'en', facts: [{ id: 'd', text: 'rice 22' }], brief: '- Rice: DAE (BAMIS) advice for 22 problems; pictures only for বাকানি, উফরা [f:d].' }).ok, true);
 });

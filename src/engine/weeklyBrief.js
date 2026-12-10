@@ -10,8 +10,12 @@
 //   WB3_EMPTY             no text
 //   WB4_UNKNOWN_FACT      a cited id that this run did not issue
 //   WB5_PRICE_AGE         prices are cited but the warning that they are old is not
+//   WB7_LANGUAGE          a line written mostly in the other language (a live Bangla draft ended on an English line)
+//   WB6_PROGRAMME_STATUS  a line cites a support programme that is announced, a pilot or to be checked, but does not
+//                         say so (a live draft said the 2026-27 loan waiver "sets aside" money as if it were running)
 // Rounding: to a whole number only for figures of 10 or more, to one decimal only when the source has more decimals,
 // so 1.5 ml never becomes 2 ml. Bangla digits count as digits: ৪৭.৫ is 47.5.
+import { allEntries } from './diseaseControl.js';
 
 const BN = '০১২৩৪৫৬৭৮৯';
 export const toAscii = (s) => String(s).replace(/[০-৯]/g, (d) => String(BN.indexOf(d)));
@@ -35,6 +39,15 @@ const L = (o, lang) => (o && typeof o === 'object' ? (o[lang] ?? o.en ?? o.bn) :
 const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'x';
 const sign = (x) => (x > 0 ? `+${x}` : `${x}`);
 
+/** Crop names for the brief, Bangla first; also used by the officer page. Unknown keys fall back to the key. */
+export const BRIEF_CROP_NAMES = {
+  rice: { bn: 'ধান', en: 'Rice' }, wheat: { bn: 'গম', en: 'Wheat' }, jute: { bn: 'পাট', en: 'Jute' }, groundnut: { bn: 'চিনাবাদাম', en: 'Groundnut' },
+  mungbean: { bn: 'মুগ ডাল', en: 'Mungbean' }, maize: { bn: 'ভুট্টা', en: 'Maize' }, potato: { bn: 'আলু', en: 'Potato' }, lentil: { bn: 'মসুর ডাল', en: 'Lentil' },
+  sugarcane: { bn: 'আখ', en: 'Sugarcane' }, mustard: { bn: 'সরিষা', en: 'Mustard' },
+};
+export const briefCropName = (k, lang = 'en') => BRIEF_CROP_NAMES[k]?.[lang === 'bn' ? 'bn' : 'en'] ?? String(k ?? '');
+const STATUS_BN = { running: 'চালু', announced: 'ঘোষিত, এখনো চালু হয়নি', pilot: 'পাইলট, কিছু এলাকায়', check: 'যাচাই দরকার', ended: 'শেষ' };
+
 /** The facts one tool result gives. `n` keeps ids unique when a tool is called more than once. */
 export function factsFor(tool, args = {}, result = {}, { lang = 'en', n = 0 } = {}) {
   const en = lang !== 'bn';
@@ -45,8 +58,8 @@ export function factsFor(tool, args = {}, result = {}, { lang = 'en', n = 0 } = 
     if (!t.length && !p.length) return none(args.crop);
     const pics = p.map((x) => x.name).join(', ');
     return [{ id: `dae-${slug(args.crop)}${args.season ? `-${args.season}` : ''}`, url: (t[0] ?? p[0]).url,
-      text: en ? `${args.crop}: DAE (BAMIS) gives text advice for ${t.length} diseases and pests${p.length ? `, and shows ${p.length} only as pictures (${pics}), with no advice for those` : ''}. Page read ${result.fetched}.`
-        : `${args.crop}: কৃষি সম্প্রসারণ অধিদপ্তর (BAMIS) ${t.length}টি রোগ ও পোকার লিখিত পরামর্শ দেয়${p.length ? `; ${p.length}টি শুধু ছবিতে (${pics}), সেগুলোর পরামর্শ নেই` : ''}। পাতা পড়া হয়েছে ${result.fetched}।` }];
+      text: en ? `${briefCropName(args.crop, 'en')}: DAE (BAMIS) gives text advice for ${t.length} diseases and pests${p.length ? `, and shows ${p.length} only as pictures (${pics}), with no advice for those` : ''}. Page read ${result.fetched}.`
+        : `${briefCropName(args.crop, 'bn')}: কৃষি সম্প্রসারণ অধিদপ্তর (BAMIS) ${t.length}টি রোগ ও পোকার লিখিত পরামর্শ দেয়${p.length ? `; ${p.length}টি শুধু ছবিতে (${pics}), সেগুলোর পরামর্শ নেই` : ''}। পাতা পড়া হয়েছে ${result.fetched}।` }];
   }
   if (tool === 'get_dae_control') {
     if (!result.found) return none(`${args.crop} ${args.name ?? ''}`.trim());
@@ -71,19 +84,27 @@ export function factsFor(tool, args = {}, result = {}, { lang = 'en', n = 0 } = 
     const worst = (result.worst ?? []).map((w) => `${w.year} (${w.pct}%)`).join(', ');
     return [{ id: `harvest-${slug(args.crop)}`, url: null,
       text: en ? `${result.crop}, ${result.scope} (FAOSTAT): latest yield ${result.latest?.yieldTHa} t/ha in ${result.latest?.year}; of ${result.years} years since ${result.since}, ${result.good} good and ${result.bad} bad against the trend; weakest years ${worst}.`
-        : `${result.crop}, সারা দেশের হিসাব (FAOSTAT): সর্বশেষ ফলন ${result.latest?.yieldTHa} টন/হেক্টর (${result.latest?.year}); ${result.since} থেকে ${result.years} বছরে ধারার তুলনায় ${result.good}টি ভালো ও ${result.bad}টি খারাপ বছর; দুর্বলতম বছর ${worst}।` }];
+        : `${briefCropName(args.crop, 'bn')}, সারা দেশের হিসাব (FAOSTAT): সর্বশেষ ফলন ${result.latest?.yieldTHa} টন/হেক্টর (${result.latest?.year}); ${result.since} থেকে ${result.years} বছরে ধারার তুলনায় ${result.good}টি ভালো ও ${result.bad}টি খারাপ বছর; দুর্বলতম বছর ${worst}।` }];
   }
   if (tool === 'find_support_programmes') {
     const m = result.matches ?? [];
     if (!m.length) return none(args.query);
-    return m.slice(0, 6).map((p) => ({ id: `support-${slug(p.id)}`, url: p.src ?? null,
-      text: `${L(p.name, lang)} (${L(p.by, lang)}; ${en ? 'status' : 'অবস্থা'}: ${p.status}): ${L(p.benefit, lang)} ${en ? 'Checked by hand' : 'হাতে যাচাই'} ${result.checked}.` }));
+    return m.slice(0, 6).map((p) => ({ id: `support-${slug(p.id)}`, url: p.src ?? null, status: p.status,
+      text: `${L(p.name, lang)} (${L(p.by, lang)}; ${en ? 'status' : 'অবস্থা'}: ${en ? p.status : STATUS_BN[p.status] ?? p.status}): ${L(p.benefit, lang)} ${en ? 'Checked by hand' : 'হাতে যাচাই'} ${result.checked}.` }));
   }
   return [{ id: `${slug(tool)}-${n}`, url: null, text: JSON.stringify(result).slice(0, 600) }];
 }
 
+// How a line may say that a programme is not running yet (or must be checked), in English or Bangla.
+const STATUS_WORDS = {
+  announced: /announc|not (yet )?(running|started|in force)|planned|proposed|ঘোষ|এখনো চালু হয়নি|চালু হয়নি|প্রস্তাবিত/i,
+  pilot: /pilot|trial|some (areas|districts|upazilas)|পাইলট|পরীক্ষামূলক|কিছু (এলাকা|জেলা|উপজেলা)/i,
+  check: /check|confirm|verify|যাচাই|নিশ্চিত/i,
+  ended: /ended|closed|no longer|শেষ|বন্ধ/i,
+};
+
 /** brief: the draft; facts: every fact issued in this run; toolCalls: how many tool calls were made. */
-export function checkBrief({ brief, facts = [], toolCalls = facts.length }) {
+export function checkBrief({ brief, facts = [], toolCalls = facts.length, lang = null }) {
   const problems = [];
   const text = String(brief ?? '').trim();
   if (!text) problems.push({ id: 'WB3_EMPTY', level: 'fix', note: 'The brief has no text.' });
@@ -104,6 +125,20 @@ export function checkBrief({ brief, facts = [], toolCalls = facts.length }) {
         note: ids.length ? `"${n.raw}" is in none of the facts cited on its line.` : `"${n.raw}" has no fact cited on its line.` });
     }
   }
+  // WB7: every line in the brief's language. Citation markers and links do not count; a few Latin acronyms
+  // (BAMIS, FAOSTAT, DAE) in a Bangla line, or Bangla names in an English line, are fine.
+  if (lang === 'bn' || lang === 'en') for (const line of text.split('\n')) {
+    const t = line.replace(CITE, '').replace(/https?:\/\/\S+/g, '');
+    const bn = (t.match(/[\u0980-\u09FF]/g) ?? []).length, lat = (t.match(/[A-Za-z]/g) ?? []).length;
+    const wrong = lang === 'bn' ? lat >= 20 && lat > bn : bn >= 20 && bn > lat;
+    if (wrong) problems.push({ id: 'WB7_LANGUAGE', level: 'fix', line: line.trim().slice(0, 160), note: `This line is not in ${lang === 'bn' ? 'Bangla' : 'English'}.` });
+  }
+  // WB6: a programme that is not running must not read as a plain yes on the line that cites it.
+  for (const line of text.split('\n')) {
+    const notRunning = [...line.matchAll(CITE)].flatMap((m) => idsIn(m[1])).map((id) => byId.get(id)).filter((f) => f?.status && f.status !== 'running');
+    for (const f of notRunning) if (!STATUS_WORDS[f.status]?.test(line))
+      problems.push({ id: 'WB6_PROGRAMME_STATUS', level: 'fix', value: f.id, status: f.status, line: line.trim().slice(0, 160), note: `[f:${f.id}] is ${f.status}, not running, and the line does not say so.` });
+  }
   if (byId.has('price-age') && [...cited].some((id) => id.startsWith('price-') && id !== 'price-age') && !cited.has('price-age'))
     problems.push({ id: 'WB5_PRICE_AGE', level: 'fix', note: 'Prices are cited, but not [f:price-age], which says how old they are.' });
   return { ok: problems.length === 0, problems, toolCalls, cited: [...cited] };
@@ -116,6 +151,8 @@ export function briefRetryNote(problems) {
     if (p.id === 'WB1_UNSOURCED_NUMBER') lines.push(`- "${p.value}" in "${p.line}": cite the fact it comes from on that line, use that fact's figure exactly, or remove it.`);
     else if (p.id === 'WB4_UNKNOWN_FACT') lines.push(`- [f:${p.value}] does not exist: cite only ids the tools gave you.`);
     else if (p.id === 'WB5_PRICE_AGE') lines.push('- Prices are old: cite [f:price-age] beside them.');
+    else if (p.id === 'WB6_PROGRAMME_STATUS') lines.push(`- [f:${p.value}] is ${p.status === 'check' ? 'to be checked' : p.status}, not running: say so on that line ("announced", "pilot", ...), never as if farmers can use it now.`);
+    else if (p.id === 'WB7_LANGUAGE') lines.push(`- "${p.line}": write this line in the brief's language.`);
     else if (p.id === 'WB2_NO_TOOLS') lines.push('- You used no tool. Every fact must come from an Agros tool call.');
     else lines.push(`- ${p.note}`);
   }
@@ -131,4 +168,12 @@ export function footnotes(brief, facts) {
     return `[${order.indexOf(id) + 1}]`;
   }).join(''));
   return { text, notes: order.map((id, i) => ({ n: i + 1, id, text: byId.get(id).text, url: byId.get(id).url })) };
+}
+
+/** The crops the weekly brief can cover: those the DAE BAMIS pages list problems for (rice seasons folded into rice),
+ *  most entries first. The officer page offers only these, so every crop it sends has something behind it. */
+export function briefCrops() {
+  const n = new Map();
+  for (const e of allEntries()) { const k = String(e.crop).replace(/_(aus|aman|boro)$/, ''); n.set(k, (n.get(k) ?? 0) + 1); }
+  return [...n.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([crop, problems]) => ({ crop, problems }));
 }

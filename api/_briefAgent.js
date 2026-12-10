@@ -44,6 +44,7 @@ export function briefPrompt({ upazila, crops, lang }) {
     '- Doses and control measures only as the DAE text gives them, with its page URL. If DAE gives a problem only as a picture, say so and give no advice for it.',
     `- Say what each figure covers: Dhaka market prices are four Dhaka city markets, not ${upazila.name.en}; harvest records are national (FAOSTAT), not this upazila. Give the week or date each tool reports.`,
     '- If a tool has nothing for a crop, say that plainly. Do not fill gaps from memory. No weather forecast: the tools have none.',
+    '- A support programme whose status is not running (announced, pilot, check) must be called that on its line, never written as if farmers can use it now.',
     `- Five sections, in this order, each with its heading alone on its own line and no number before it: ${en ? 'Crop protection; Market prices; Harvest record; Support programmes; What the office should check by hand' : 'ফসল সুরক্ষা; বাজারদর; ফলনের রেকর্ড; সরকারি সহায়তা; অফিসে হাতে যা যাচাই করতে হবে'}. Under each, one fact per bullet line starting with "- ". Keep the citation marker exactly as [f:<id>], in Latin letters, one per fact.`,
     `- Write in ${en ? 'English' : 'Bangla (বাংলা); crop and programme names may stay as the tools give them'}. Plain words for a field officer. Under 450 words.`,
     'Reply with the brief text only, as your final message.',
@@ -76,7 +77,7 @@ export async function writeBrief({ upazila, crops, lang = 'bn', apiKey, model, n
   };
   const { out, c, attempts } = await runAnswerGraph({
     first: run,
-    check: (o) => checkBrief({ brief: o.brief, facts: log.flatMap((l) => l.facts), toolCalls: log.length }),
+    check: (o) => checkBrief({ brief: o.brief, facts: log.flatMap((l) => l.facts), toolCalls: log.length, lang }),
     retry: (_o, failed) => { messages = [...messages, { role: 'user', content: briefRetryNote(failed.problems) }]; return run(); },
     usable: (a) => Boolean(a?.brief),
   });
