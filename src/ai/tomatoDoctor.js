@@ -2,7 +2,8 @@
 // trained by notebooks/local/run_doctor.py on PlantVillage lab photos plus PlantDoc field photos; scores in
 // src/data/models/colab/doctor_colab_results.json). ONNX Runtime Web on the CPU (WebAssembly), fetched on first use and then
 // kept by public/sw.js, so it also works in airplane mode. The photo never leaves the device.
-// The answer is read by src/engine/doctorModel.js (pure, tested): it names a class only at CUT or above.
+// The answer is read by src/engine/doctorModel.js (pure, tested): it names a class only at the cut-off the page passes
+// (the one measured to be right 95% of the time on field photos, or none).
 import { readOut, centreCrop, toTensor } from '../engine/doctorModel.js';
 
 const ORT_VERSION = '1.29.0';
@@ -36,7 +37,7 @@ const loadImage = (src) => new Promise((resolve, reject) => {
 });
 
 /** Run the model on a photo (data URL). Returns readOut()'s answer plus the run name from labels.json. */
-export async function checkTomatoLeaf(dataUrl) {
+export async function checkTomatoLeaf(dataUrl, { cut } = {}) {
   const { ort, labels, s } = await session();
   const im = await loadImage(dataUrl);
   const size = labels.size ?? 224;
@@ -49,5 +50,5 @@ export async function checkTomatoLeaf(dataUrl) {
   const input = new ort.Tensor('float32', data, [1, 3, size, size]);
   const out = await s.run({ [s.inputNames[0]]: input });
   const logits = out[s.outputNames[0]].data;
-  return { ...readOut(logits, labels.classes), model: labels.model };
+  return { ...readOut(logits, labels.classes, cut === undefined ? {} : { cut }), model: labels.model };
 }

@@ -64,6 +64,23 @@ export function toTensor(rgba, size, mean, std) {
   return out;
 }
 
+export const FIELD_TARGET = 0.95; // a named answer must have been right this often on real field photos
+
+/**
+ * The lowest confidence cut-off at which the shipped run was right on at least `target` of the field photos it
+ * answered, counted exactly (right / answered, never a rounded share). Returns { cut, answered, right } or null when
+ * no measured cut-off reached it; then the model must name nothing and only show its closest guesses.
+ * `best` is the strictest cut-off measured, so the page can say how close it came.
+ */
+export function fieldGate(results, run, target = FIELD_TARGET) {
+  const sel = results?.results?.[run]?.field?.selective;
+  if (!sel?.length) return { pass: null, best: null };
+  const rows = sel.map((x) => ({ cut: x.cut, answered: x.answered, right: Math.round(x.accuracy * x.answered) }))
+    .sort((a, b) => a.cut - b.cut);
+  const pass = rows.find((x) => x.answered > 0 && x.right / x.answered >= target) ?? null;
+  return { pass, best: rows[rows.length - 1] };
+}
+
 /**
  * The shipped run's measured record on field photos, from doctor_colab_results.json, so the page states what was
  * measured and never a round claim: { run, n, accuracy, answered, right, share, cut, lab }.

@@ -8,7 +8,7 @@ import { useStore } from '../../store';
 import { PageHeader, Card, Button, Tags, Note, Badge, Input } from '../../components/ui';
 import { CROP_PROBLEMS } from '../../data/crop_problems';
 import { CROP_SAMPLES } from '../../data/crop_samples';
-import { localCropAssessment, daeControl } from '../../engine/cropDoctor';
+import { localCropAssessment, daeControl, namedFinding } from '../../engine/cropDoctor';
 import { extractLeafMetrics, classifyLeafPixels, generateFalseColorSpectralMap } from '../../engine/offlineVision';
 import { RABI_CROPS } from '../../engine/crops';
 import { requestSeason } from '../../data/demo';
@@ -20,12 +20,11 @@ import { clockText } from '../../engine/forecast';
 import SprayCheck from '../../components/fields/SprayCheck';
 import harvestModel from '../../data/models/harvest_model.json';
 import { harvestBrief } from '../../engine/harvestRecords';
-import { fieldRecord } from '../../engine/doctorModel';
+import { fieldRecord, fieldGate } from '../../engine/doctorModel';
 import doctorResults from '../../data/models/colab/doctor_colab_results.json';
 import { photoCoverage } from '../../engine/photoCoverage';
 import cropSets95 from '../../data/models/colab/crop_disease_results.json';
 
-const THRESHOLD = 0.7;
 const MAX_SIDE = 1568; // cap upload size before the server-side image review
 const URGENCY = { low: { tone: 'green', bn: 'তাড়া নেই', en: 'Not urgent' }, medium: { tone: 'amber', bn: 'কয়েক দিনের মধ্যে দেখুন', en: 'Act within days' }, high: { tone: 'red', bn: 'জরুরি', en: 'Urgent' } };
 
@@ -43,6 +42,8 @@ async function shrink(dataUrl) {
 const AMAN = { id: 'aman', name: { bn: 'আমন ধান', en: 'Aman rice' } };
 // The tomato leaf model's measured record on field photos (PlantDoc test), stated beside every answer it gives.
 const TOMATO_FIELD = fieldRecord(doctorResults, doctorResults.best);
+// It may name a disease only at a cut-off measured to be right 95% of the time on field photos; none reached it yet.
+const TOMATO_GATE = fieldGate(doctorResults, doctorResults.best);
 const COVERAGE = photoCoverage({ 95: cropSets95 }); // measured, not shipped: see engine/photoCoverage.js
 
 export default function CropDoctor() {
@@ -280,7 +281,7 @@ export default function CropDoctor() {
     setTm({ img: forImg, phase: 'running' });
     try {
       const { checkTomatoLeaf } = await import('../../ai/tomatoDoctor');
-      const res = await checkTomatoLeaf(forImg);
+      const res = await checkTomatoLeaf(forImg, { cut: TOMATO_GATE.pass?.cut ?? Infinity });
       setTm((cur) => (cur?.img === forImg ? { img: forImg, phase: 'done', res } : cur));
     } catch {
       setTm((cur) => (cur?.img === forImg ? { img: forImg, phase: 'error' } : cur));
@@ -323,7 +324,8 @@ export default function CropDoctor() {
 
   const rep = st.phase === 'done' ? st.report : null;
   const top = rep?.findings?.[0];
-  const low = rep && (!top || top.likelihood < THRESHOLD);
+  // the heading names a problem only when it is one of this crop's known problems (engine/cropDoctor.js namedFinding)
+  const named = rep && !st.offlineFallback ? namedFinding(rep, crop) : null;
   const send = () => {
     const id = `CD-${farmer.id}-${Date.now().toString(36)}`;
     const noteTrim = note.trim();
@@ -572,7 +574,7 @@ export default function CropDoctor() {
                   <p className="text-[14px] font-bold text-ink">
                     {tmNow.res.sure
                       ? T(`সম্ভবত: ${tmNow.res.top.bn} (${num(Math.round(tmNow.res.top.prob * 100), 'bn')}%)`, `Likely: ${tmNow.res.top.en} (${Math.round(tmNow.res.top.prob * 100)}%)`)
-                      : T('মডেল নিশ্চিত নয়', 'The model is not sure')}
+                      : TOMATO_GATE.pass ? T('মডেল নিশ্চিত নয়', 'The model is not sure') : T('মডেল নাম বলবে না, শুধু অনুমান', 'No name from this model, only guesses')}
                   </p>
                   <p className="mt-0.5 text-muted">
                     {T('কাছাকাছি: ', 'Closest: ')}{tmNow.res.ranked.map((x) => `${L(x)} ${lang === 'bn' ? num(Math.round(x.prob * 100), 'bn') : Math.round(x.prob * 100)}%`).join(' · ')}
@@ -580,7 +582,9 @@ export default function CropDoctor() {
                   <p className="mt-1 text-[12px] text-primary-900/80">
                     {tmNow.res.sure
                       ? T('এটি মডেলের অনুমান, রোগ নির্ণয় নয়। ওষুধ দেওয়ার আগে কৃষি কর্মকর্তাকে দেখান।', 'This is the model’s estimate, not a diagnosis. Show your agriculture officer before any spray.')
-                      : T(`${num(Math.round(tmNow.res.cut * 100), lang)}% নিশ্চিত না হলে মডেল কোনো নাম বলে না। ছবিটি কর্মকর্তাকে দেখান।`, `Below ${Math.round(tmNow.res.cut * 100)}% sure the model names nothing. Show the photo to your officer.`)}
+                      : TOMATO_GATE.pass
+                        ? T(`${num(Math.round(tmNow.res.cut * 100), lang)}% নিশ্চিত না হলে মডেল কোনো নাম বলে না। ছবিটি কর্মকর্তাকে দেখান।`, `Below ${Math.round(tmNow.res.cut * 100)}% sure the model names nothing. Show the photo to your officer.`)
+                        : T(`মাঠের ছবিতে কোনো স্তরেই এই মডেল ৯৫% ঠিক হয়নি (সবচেয়ে কড়া স্তরে ${bnDigits(TOMATO_GATE.best?.answered ?? 0)}টির ${bnDigits(TOMATO_GATE.best?.right ?? 0)}টি), তাই এটি কোনো রোগের নাম বলে না, শুধু কাছাকাছি অনুমান দেখায়। অনলাইন ডাক্তার বা কর্মকর্তাকে দেখান।`, `On field photos this model was never right 95% of the time at any confidence (strictest: ${TOMATO_GATE.best?.right ?? 0} of ${TOMATO_GATE.best?.answered ?? 0}), so it names no disease and only shows its closest guesses. Use the online doctor or show your officer.`)}
                   </p>
                 </div>
               )}
@@ -693,7 +697,7 @@ export default function CropDoctor() {
                           : top ? T(`লেখা লক্ষণের মিল: ${top.name_bn}`, `Text symptom match: ${top.name_en}`) : T('অফলাইনে ছবি বিশ্লেষণ করা যায়নি', 'Photo not analysed offline')
                         : !rep.is_crop_photo
                           ? T('ফসলের ছবি মনে হচ্ছে না', 'This does not look like a crop photo')
-                          : top ? (lang === 'bn' ? top.name_bn : top.name_en) : T('স্পষ্ট কিছু পাওয়া যায়নি', 'Nothing clear found')}
+                          : named ? (lang === 'bn' ? named.name_bn : named.name_en) : T('নিশ্চিত নয়: কর্মকর্তাকে দেখান', 'Not sure: show your officer')}
                     </h2>
                     <p className="mt-0.5 text-[13px] text-muted">{st.offlineFallback && !rep.on_device_pixel_check
                       ? T('আপনি যে ফসল বেছেছেন: ', 'Crop selected: ')

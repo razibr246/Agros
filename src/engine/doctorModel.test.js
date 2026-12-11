@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { softmax, readOut, centreCrop, toTensor, fieldRecord, CLASSES, CUT } from './doctorModel.js';
+import { softmax, readOut, centreCrop, toTensor, fieldRecord, fieldGate, CLASSES, CUT } from './doctorModel.js';
 
 const classes = Object.keys(CLASSES);
 
@@ -46,4 +46,26 @@ test('fieldRecord: the shipped run field numbers at the cut, as measured', () =>
   assert.ok(Math.abs(f.accuracy - labels.field_accuracy) < 1e-9, 'same field accuracy as labels.json');
   assert.equal(fieldRecord(results, 'no such run'), null);
   assert.equal(fieldRecord(results, labels.model, 0.65), null, 'a cut that was not measured gives nothing');
+});
+
+test('fieldGate: the shipped tomato model reaches 95% on field photos at no cut-off, so it names nothing', () => {
+  const results = JSON.parse(readFileSync(new URL('../data/models/colab/doctor_colab_results.json', import.meta.url)));
+  const g = fieldGate(results, results.best);
+  // strictest measured: 0.9, answered 11, right 10 (91%) - below 95%
+  assert.equal(g.pass, null);
+  assert.deepEqual([g.best.cut, g.best.answered, g.best.right], [0.9, 11, 10]);
+  // a readOut that may never be sure: the page passes Infinity when there is no passing cut-off
+  const r = readOut(classes.map((_, i) => (i === 1 ? 20 : 0)), classes, { cut: Infinity });
+  assert.equal(r.sure, false);
+  assert.equal(r.top, null);
+  assert.equal(r.ranked[0].id, classes[1], 'the closest guesses are still shown');
+});
+
+test('fieldGate: picks the lowest cut-off whose exact count reaches the target', () => {
+  const fake = { results: { R: { field: { selective: [
+    { cut: 0.8, answered: 20, accuracy: 0.95 }, { cut: 0.6, answered: 40, accuracy: 0.9 }, { cut: 0.9, answered: 10, accuracy: 1 },
+  ] } } } };
+  assert.equal(fieldGate(fake, 'R').pass.cut, 0.8);
+  assert.equal(fieldGate(fake, 'R', 0.99).pass.cut, 0.9);
+  assert.deepEqual(fieldGate(fake, 'nope'), { pass: null, best: null });
 });

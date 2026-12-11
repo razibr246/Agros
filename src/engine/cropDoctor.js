@@ -17,6 +17,20 @@ const CROP_NAMES = {
 // The doctor's crop keys name rice by season; the DAE pages are per crop (and per rice season).
 const DAE_CROP = { boro: ['rice', 'boro'], aman: ['rice', 'aman'], aus: ['rice', 'aus'] };
 
+/**
+ * The one problem the online doctor may name in its heading, or null ("not sure, show the officer").
+ * Named only when the photo is a crop photo and the top finding is one of this crop's known problems
+ * (src/data/crop_problems.js): on 41 internet field photos every miss was "other", never a wrong known problem
+ * (scripts/check/doctor_web_eval.mjs, results in src/data/models/doctor_web_eval.json). "other" and "healthy" are
+ * never named here: no healthy or out-of-list photo has been measured.
+ */
+export function namedFinding(report, crop) {
+  const top = report?.findings?.[0];
+  if (!top || report.is_crop_photo === false) return null;
+  const known = new Set((CROP_PROBLEMS[crop] ?? []).map((p) => p.key));
+  return known.has(top.key) ? top : null;
+}
+
 /** What DAE's BAMIS page says to do about this problem on this crop: its own words with the URL, or null. */
 export function daeControl(crop, key) {
   if (!key || key === 'healthy') return null;
