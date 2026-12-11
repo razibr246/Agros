@@ -1,11 +1,11 @@
 // Photo button for the Chakra chat: pick or take a crop photo, see it, agree to send it, and the crop doctor's first
-// look (api/doctor.js) goes into the conversation as the person's next message, with the findings as doctorContext.
+// look (api/doctor.js) comes back as a card in the conversation (useChakra sendPhoto), with the findings as doctorContext.
 // Helpers and wording rules: src/engine/chakraPhoto.js. The photo is shrunk and re-encoded in the browser (drops
 // EXIF/GPS) and never stored; only the doctor's short findings reach Chakra.
 import { useRef, useState } from 'react';
-import { ImagePlus, Loader2, X, Send } from 'lucide-react';
+import { ImagePlus, X, Send } from 'lucide-react';
 import { useStore } from '../../store';
-import { PHOTO_CROPS, defaultPhotoCrop, photoProblem, photoTurn } from '../../engine/chakraPhoto';
+import { PHOTO_CROPS, defaultPhotoCrop, photoProblem } from '../../engine/chakraPhoto';
 
 const MAX_SIDE = 1568;
 async function shrink(dataUrl) {
@@ -22,8 +22,7 @@ export default function ChakraPhoto({ c }) {
   const lang = s?.lang === 'en' ? 'en' : 'bn';
   const fileRef = useRef(null);
   const [img, setImg] = useState(null);
-  const [crop, setCrop] = useState(() => defaultPhotoCrop(plan?.crop ?? s?.crop));
-  const [busy, setBusy] = useState(false);
+  const [crop, setCrop] = useState(() => defaultPhotoCrop(plan?.crop?.id ?? plan?.crop ?? s?.crop));
   const [err, setErr] = useState(null);
 
   const pick = (e) => {
@@ -36,30 +35,12 @@ export default function ChakraPhoto({ c }) {
     r.readAsDataURL(f);
   };
 
-  const send = async () => {
-    setBusy(true); setErr(null);
-    try {
-      const r = await fetch(`${import.meta.env.BASE_URL || './'}api/doctor`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ image: img.split(',')[1], crop, lang, context: {} }),
-      });
-      const j = (r.headers.get('content-type') || '').includes('json') ? await r.json() : {};
-      if (!r.ok) {
-        setErr(r.status === 503 ? { bn: 'ছবি দেখার এআই এখানে চালু নেই।', en: 'Photo AI is not set up here.' }
-          : r.status === 429 ? { bn: 'এই ঘণ্টায় অনেক ছবি পাঠানো হয়েছে; পরে চেষ্টা করুন।', en: 'Too many photos this hour; try later.' }
-          : { bn: 'ছবিটি দেখা যায়নি; আবার চেষ্টা করুন।', en: 'Could not check the photo; try again.' });
-        return;
-      }
-      const turn = photoTurn(j.report, { crop, lang });
-      c.send(turn.question, false, { doctorContext: turn.doctorContext });
-      setImg(null);
-    } catch { setErr({ bn: 'নেটওয়ার্ক নেই; পরে চেষ্টা করুন।', en: 'No network; try later.' }); }
-    finally { setBusy(false); }
-  };
+  // the chat shows the photo at once and the doctor's card when it answers (useChakra sendPhoto)
+  const send = () => { const dataUrl = img; setImg(null); setErr(null); c.sendPhoto({ dataUrl, crop }); };
 
   return (
     <>
-      <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={pick} />
+      <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={pick} />
       <button type="button" onClick={() => fileRef.current?.click()} className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20" aria-label={T('ফসলের ছবি পাঠান', 'Send a crop photo')} title={T('ফসলের ছবি পাঠান', 'Send a crop photo')}>
         <ImagePlus size={17} />
       </button>
@@ -75,8 +56,8 @@ export default function ChakraPhoto({ c }) {
                 </select>
                 <p className="text-[11.5px] leading-4 text-white/70">{T('ছবিটি এআই (Gemini) দিয়ে দেখা হবে, রাখা হবে না। এটি প্রথম ধারণা, নিশ্চিত রোগ নির্ণয় নয়।', 'The photo is checked by AI (Gemini) and not kept. It is a first look, not a confirmed diagnosis.')}</p>
                 <div className="flex gap-2">
-                  <button type="button" disabled={busy} onClick={send} className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[13px] font-semibold text-primary-950 disabled:opacity-60">
-                    {busy ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}{T('পাঠান', 'Send')}
+                  <button type="button" disabled={c.phase === 'thinking'} onClick={send} className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[13px] font-semibold text-primary-950 disabled:opacity-60">
+                    <Send size={14} />{T('পাঠান', 'Send')}
                   </button>
                   <button type="button" onClick={() => { setImg(null); setErr(null); }} className="inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1.5 text-[13px]"><X size={14} />{T('বাতিল', 'Cancel')}</button>
                 </div>

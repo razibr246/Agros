@@ -4,25 +4,41 @@
 // the reply checks (engine/replyCheck.js); the per-hour rate limit in api/agent.js is unchanged.
 export const CHAKRA_LIMITS = Object.freeze({
   messageChars: 12000,       // one message typed or pasted (was 4000; a long notice or soil report fits)
-  historyTurns: 80,          // earlier turns sent with each message (was 30)
+  contextTokens: 300000,     // the whole request Chakra may send (history + app data + prompt), estimated tokens
+  historyTokens: 240000,     // of that, the earlier turns of this chat; the oldest drop first (was ~60k by characters).
+                             // Gemini reads about 1M tokens; the rest of the budget is the app data (<= 160 KB) and
+                             // the system prompt. Estimated with estTokens below, not a model tokenizer.
+  historyTurns: 2000,        // earlier turns sent with each message (was 80): in practice the token budget binds first
   historyTurnChars: 8000,    // each earlier turn, clipped (was 4000)
-  historyTotalChars: 200000, // all earlier turns together; the oldest drop first (was 60000). Gemini and Claude take
-                             // far more; Bangla is token-heavy, so this stays well inside their windows.
+  historyTotalChars: 1000000, // hard cap in characters (<= ~3 MB of UTF-8 Bangla, under Vercel's 4.5 MB body limit)
+  claudeTokens: 150000,      // the Claude fallback gets a trimmed copy that fits its window (fitTokens)
   smallModelChars: 48000,    // what the small fallback model (Qwen2.5-72B on Hugging Face, ~32k tokens) is sent in
                              // all, system prompt included; older turns drop first (fitMessages)
   replyChars: 8000,          // one answer (was 1500)
   outputTokens: 8192,        // model output budget for one answer (was 700 on the fallback models)
 });
 
-/** Keeps the newest turns that fit: at most `historyTurns`, each clipped, all within `historyTotalChars`. */
+/**
+ * Rough token count of a text, no tokenizer: Bangla (and other Indic script) about 1 token per 2.5 characters,
+ * everything else about 1 per 4. Errs high for Bangla, which keeps the budget safe.
+ */
+export function estTokens(text) {
+  const s = String(text ?? '');
+  const indic = (s.match(/[\u0980-\u09FF\u0900-\u097F]/g) ?? []).length;
+  return Math.ceil(indic / 2.5 + (s.length - indic) / 4);
+}
+
+/** Keeps the newest turns that fit: at most `historyTurns`, each clipped, within `historyTotalChars` and `historyTokens`. */
 export function trimHistory(history, L = CHAKRA_LIMITS) {
   const out = [];
-  let total = 0;
+  let total = 0, tokens = 0;
+  const maxTokens = L.historyTokens ?? Infinity;
   for (const m of (Array.isArray(history) ? history : []).slice(-L.historyTurns).reverse()) {
     const text = String(m?.text ?? '').slice(0, L.historyTurnChars);
     if (!text) continue;
-    if (total + text.length > L.historyTotalChars) break;
-    total += text.length;
+    const t = estTokens(text);
+    if (total + text.length > L.historyTotalChars || tokens + t > maxTokens) break;
+    total += text.length; tokens += t;
     out.unshift({ ...m, text });
   }
   return out;
@@ -34,10 +50,9 @@ export function trimHistory(history, L = CHAKRA_LIMITS) {
  * If the last message alone is too long it is clipped from the front of its text, keeping the end, where the app
  * data and language rule sit. Pure; does not change its input.
  */
-export function fitMessages(messages, maxChars) {
+export function fitMessages(messages, maxChars, len = (m) => String(m?.content ?? '').length) {
   const list = Array.isArray(messages) ? messages : [];
   if (!list.length || !(maxChars > 0)) return list.slice();
-  const len = (m) => String(m?.content ?? '').length;
   const head = list[0]?.role === 'system' ? [list[0]] : [];
   const middle = list.slice(head.length, -1);
   const last = list[list.length - 1];
@@ -58,4 +73,10 @@ export function fitMessages(messages, maxChars) {
   // the turn after the system prompt must be the user's (some chat templates require it)
   while (kept.length && kept[0].role === 'assistant') kept.shift();
   return [...head, ...kept, tail];
+}
+
+/** fitMessages by estimated tokens (estTokens): the Claude fallback's copy of a long conversation. */
+export function fitTokens(messages, maxTokens) {
+  const tok = (m) => (typeof m?.content === 'string' ? estTokens(m.content) : estTokens(JSON.stringify(m?.content ?? '')));
+  return fitMessages(messages, maxTokens, tok);
 }

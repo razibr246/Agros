@@ -39,3 +39,23 @@ test('fitMessages keeps the system prompt and the current question, and drops th
   assert.equal(m[5].content.length, 15, 'input unchanged');
   assert.deepEqual(fitMessages(null, 10), []);
 });
+
+test('Chakra keeps up to a 300K-token context: history by estimated tokens, Claude fallback trimmed to its window', async () => {
+  const { estTokens, fitTokens } = await import('./chakraLimits.js');
+  assert.equal(CHAKRA_LIMITS.contextTokens, 300000);
+  assert.ok(CHAKRA_LIMITS.historyTokens <= CHAKRA_LIMITS.contextTokens && CHAKRA_LIMITS.historyTokens >= 200000);
+  assert.ok(CHAKRA_LIMITS.claudeTokens < CHAKRA_LIMITS.historyTokens);
+  assert.equal(estTokens('abcdefgh'), 2);            // English: ~4 characters a token
+  assert.equal(estTokens('ধানধানধান'), 4);            // Bangla: ~2.5 characters a token (9 chars -> 3.6 -> 4)
+  // a long chat: 3000 Bangla turns of 400 characters (~160 tokens each) keeps the newest that fit the token budget
+  const long = Array.from({ length: 3000 }, (_, i) => ({ who: i % 2 ? 'bot' : 'user', text: `${i} ` + 'ধ'.repeat(400) }));
+  const kept = trimHistory(long);
+  const used = kept.reduce((s, m) => s + estTokens(m.text), 0);
+  assert.ok(used <= CHAKRA_LIMITS.historyTokens && used > CHAKRA_LIMITS.historyTokens - 200, `${used}`);
+  assert.equal(kept[kept.length - 1].text, long[long.length - 1].text, 'the newest turn is kept');
+  assert.ok(kept.length > 1000, 'far more than the old 80 turns');
+  const msgs = [{ role: 'system', content: 'S' }, ...kept.map((m) => ({ role: m.who === 'user' ? 'user' : 'assistant', content: m.text })), { role: 'user', content: 'Q' }];
+  const forClaude = fitTokens(msgs, CHAKRA_LIMITS.claudeTokens);
+  assert.ok(forClaude.reduce((s, m) => s + estTokens(m.content), 0) <= CHAKRA_LIMITS.claudeTokens);
+  assert.equal(forClaude[forClaude.length - 1].content, 'Q');
+});

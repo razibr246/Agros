@@ -62,3 +62,43 @@ export function photoTurn(report, { crop, lang = 'bn' }) {
     },
   };
 }
+
+/** Likelihood a cloud finding needs before Chakra names it (set from the web-photo check, doctor_web_eval.json). */
+export const CLOUD_NAME_LIKELIHOOD = 0.7;
+
+/**
+ * The card Chakra shows for a photo: the doctor's guesses (top three), and a named problem only when it is one of
+ * this crop's known problems, the photo is a crop photo, the safety layer did not abstain and its likelihood reaches
+ * `gate`. Otherwise the heading says "not sure: show your officer". `text` is the plain version kept in history.
+ */
+export function photoCard(report, { crop, lang = 'bn', known = [], gate = CLOUD_NAME_LIKELIHOOD } = {}) {
+  const c = PHOTO_CROPS.find((x) => x.key === crop) ?? { bn: crop, en: crop };
+  const en = lang === 'en';
+  const unreadable = !report || report.is_crop_photo === false || report.image_quality === 'unusable';
+  const findings = [...(report?.findings ?? [])].filter((f) => f && f.key).sort((a, b) => (b.likelihood ?? 0) - (a.likelihood ?? 0)).slice(0, 3)
+    .map((f) => ({ key: f.key, bn: f.name_bn || f.key, en: f.name_en || f.key, likelihood: Number.isFinite(f.likelihood) ? f.likelihood : null }));
+  const knownKeys = new Set(known.map((k) => k.key));
+  const top = findings[0];
+  const abstained = !!(report?.abstained || report?.abstain);
+  const named = !unreadable && !abstained && top && top.key !== 'other' && knownKeys.has(top.key) && (top.likelihood ?? 0) >= gate ? top : null;
+  const healthy = !unreadable && top?.key === 'healthy' && (top.likelihood ?? 0) >= gate;
+  const pct = (f) => (f.likelihood == null ? '' : ` (${Math.round(f.likelihood * 100)}%)`);
+  const heading = unreadable ? (en ? 'Could not read this as a crop photo' : 'ছবিটি ফসলের ছবি হিসেবে পড়া যায়নি')
+    : healthy ? (en ? 'Looks healthy' : 'সুস্থ মনে হচ্ছে')
+    : named ? (en ? named.en : named.bn)
+    : (en ? 'Not sure: show your officer' : 'নিশ্চিত নয়: কৃষি কর্মকর্তাকে দেখান');
+  const lines = [
+    `${en ? 'Photo' : 'ছবি'} · ${en ? c.en : c.bn}: ${heading}${named ? pct(named) : ''}.`,
+    !unreadable && findings.length ? `${en ? 'Possible' : 'সম্ভাব্য'}: ${findings.map((f) => `${en ? f.en : f.bn}${pct(f)}`).join(', ')}.` : null,
+    report?.summary ? String(report.summary).slice(0, 400) : null,
+    unreadable && report?.retake_tip ? String(report.retake_tip).slice(0, 200) : null,
+  ].filter(Boolean);
+  return {
+    crop, heading, named, healthy, unreadable, abstained, findings, gate,
+    urgency: report?.urgency ?? null,
+    summary: report?.summary ? String(report.summary).slice(0, 400) : null,
+    retakeTip: report?.retake_tip ? String(report.retake_tip).slice(0, 200) : null,
+    callOfficerIf: report?.call_officer_if ? String(report.call_officer_if).slice(0, 200) : null,
+    text: lines.join(' '),
+  };
+}

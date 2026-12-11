@@ -19,7 +19,7 @@ import { checkReply, retryNote, repairReply, stripCitations, citationsOf, buildG
 import { sandboxUntrustedText, validateToolCall, appendExecutionTrace } from '../src/engine/chakra.js';
 import { DIALECTS, detectDialect, normalizeDialect } from '../src/voice/bn.js';
 import { runAnswerGraph } from './_answerGraph.js';
-import { CHAKRA_LIMITS, trimHistory, fitMessages } from '../src/engine/chakraLimits.js';
+import { CHAKRA_LIMITS, trimHistory, fitMessages, fitTokens } from '../src/engine/chakraLimits.js';
 
 const RETRY_BEFORE = 12_000; // ms: a second try only if the first answer came quickly (the browser gives up at 32 s)
 
@@ -291,6 +291,7 @@ export default async function handler(req, res) {
   const turn = `Language: ${lang === 'en' ? 'English' : 'Bangla (বাংলা)'}.${dialect ? ` Dialect: ${dialect}.` : ''}\n${role === 'farmer' ? 'The farmer' : 'The officer'} says: ${msgSandbox.wrapped}${normalizedMessage !== message ? `\n[Normalized Bangla query]: "${normalizedMessage}"` : ''}`;
   if (messages.length && messages[messages.length - 1].role === 'user') messages[messages.length - 1].content += `\n${turn}`;
   else messages.push({ role: 'user', content: turn });
+  const baseMessages = messages; // Claude works on its own trimmed copy (claudeAnswer); Gemini gets them all
 
   const blocked = await rateLimitResponse(req, res, { scope: 'agent', limit: 60, windowSeconds: 3600 });
   if (blocked) return blocked;
@@ -413,6 +414,8 @@ export default async function handler(req, res) {
   };
   // One answer: the tool loop until the model stops calling tools. Returns the answer, or { refusal }.
   const claudeAnswer = async () => {
+    // a long chat (Gemini takes ~1M tokens) is trimmed to the Claude fallback's window, oldest turns first
+    const messages = fitTokens(baseMessages, CHAKRA_LIMITS.claudeTokens);
     const proposals = [];
     const sources = new Map();
     let response = null;

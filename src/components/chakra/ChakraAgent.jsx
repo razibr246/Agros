@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
-import { Volume2, VolumeX, Keyboard, SendHorizontal, ShieldCheck, ShieldAlert, ListChecks, MessageCircle, CheckCircle2, ChevronLeft, ChevronRight, ChevronDown, Smartphone, Gavel, UsersRound, Route, Target, Brain, Layers, Search, Cpu, Activity, Lock, Copy, Check, RotateCcw, ThumbsUp, ThumbsDown, SquarePen, Square, Sparkles } from 'lucide-react';
+import { Volume2, VolumeX, Keyboard, SendHorizontal, ShieldCheck, ShieldAlert, ListChecks, MessageCircle, CheckCircle2, ChevronLeft, ChevronRight, ChevronDown, Smartphone, Gavel, UsersRound, Route, Target, Brain, Layers, Search, Cpu, Activity, Lock, Copy, Check, RotateCcw, ThumbsUp, ThumbsDown, SquarePen, Square, Sparkles, PanelLeft, Settings, Camera, Stethoscope } from 'lucide-react';
 import { parseChatBlocks, parseInlineSegments } from '../../engine/chatFormat';
 import { useStore } from '../../store';
 import { Tags } from '../ui';
@@ -21,6 +21,9 @@ import CiteChips from './CiteChips';
 import ChakraPhoto from './ChakraPhoto';
 import ChakraMemory from './ChakraMemory';
 import ChakraWatches from './ChakraWatches';
+import ChakraHistory from './ChakraHistory';
+import ChakraSettings from './ChakraSettings';
+import { STORAGE_PREFIX } from '../../config/brand.js';
 import { CHAKRA_LIMITS } from '../../engine/chakraLimits';
 import { MacTrafficLights, MinimizedWindowPill, publishChakraDockState } from '../MacOSPortalChrome';
 import './chakra.css';
@@ -319,13 +322,17 @@ function InlineText({ text }) {
   );
 }
 
-function FormattedMessage({ text }) {
+// message text size, the person's choice in Settings (older eyes, bright sun): medium, large, extra large
+const SIZE = { m: 'text-[16px] leading-7', l: 'text-[18px] leading-8', xl: 'text-[20.5px] leading-9' };
+const TEXT_KEY = `${STORAGE_PREFIX}.chakra-text-size`;
+
+function FormattedMessage({ text, size = 'm' }) {
   const blocks = parseChatBlocks(text);
-  if (!blocks.length) return <p className="text-[16px] leading-7 text-white/95">{text}</p>;
+  if (!blocks.length) return <p className={`${SIZE[size]} whitespace-pre-wrap text-white/95`}>{text}</p>;
   return (
-    <div className="space-y-2 text-[15.5px] leading-7 text-white/95">
+    <div className={`space-y-2 ${SIZE[size]} text-white/95`}>
       {blocks.map((b, i) => {
-        if (b.type === 'heading') return <div key={i} className="text-[16.5px] font-bold text-paddy-200 pt-1"><InlineText text={b.text} /></div>;
+        if (b.type === 'heading') return <div key={i} className="pt-1 text-[1.06em] font-bold text-paddy-200"><InlineText text={b.text} /></div>;
         if (b.type === 'ul') return (
           <ul key={i} className="list-disc pl-5 space-y-1 text-white/90">
             {b.items.map((it, j) => <li key={j}><InlineText text={it} /></li>)}
@@ -342,6 +349,33 @@ function FormattedMessage({ text }) {
   );
 }
 
+// The crop doctor's answer to a photo in the chat: a named problem only past the measured gate, else "not sure",
+// with the guesses and their likelihoods kept visible (engine/chakraPhoto.js photoCard).
+function DoctorCard({ d, size }) {
+  const { T, L } = useStore();
+  const tone = d.unreadable ? 'border-amber-300/40 bg-amber-300/10' : d.named ? 'border-paddy-300/50 bg-paddy-300/10' : d.healthy ? 'border-emerald-300/40 bg-emerald-300/10' : 'border-white/20 bg-white/[.06]';
+  return (
+    <div className={`rounded-2xl border p-3.5 ${tone}`}>
+      <div className="flex items-center gap-1.5 text-[12.5px] font-bold text-white/70"><Stethoscope size={14} />{T('ফসলের ডাক্তারের প্রথম ধারণা', 'Crop doctor’s first look')}</div>
+      <div className={`mt-1 font-bold text-white ${size === 'xl' ? 'text-[22px]' : size === 'l' ? 'text-[19.5px]' : 'text-[17.5px]'}`}>{d.heading}{d.named?.likelihood != null ? ` · ${Math.round(d.named.likelihood * 100)}%` : ''}</div>
+      {!d.unreadable && d.findings?.length > 0 && (
+        <ul className="mt-2 space-y-1.5">
+          {d.findings.map((f) => (
+            <li key={f.key} className="text-[14px] text-white/85">
+              <div className="flex justify-between gap-2"><span>{L(f)}</span><span className="tabular text-white/60">{f.likelihood == null ? '' : `${Math.round(f.likelihood * 100)}%`}</span></div>
+              {f.likelihood != null && <div className="mt-0.5 h-1.5 rounded-full bg-white/10"><div className="h-1.5 rounded-full bg-paddy-300/80" style={{ width: `${Math.round(f.likelihood * 100)}%` }} /></div>}
+            </li>
+          ))}
+        </ul>
+      )}
+      {d.summary && <p className="mt-2 text-[14px] leading-6 text-white/80">{d.summary}</p>}
+      {d.unreadable && d.retakeTip && <p className="mt-2 text-[14px] text-amber-100">{d.retakeTip}</p>}
+      {!d.named && !d.healthy && !d.unreadable && <p className="mt-2 text-[13px] leading-5 text-white/60">{T(`সম্ভাবনা ${Math.round((d.gate ?? 0.7) * 100)}%-এর কম বা জানা রোগের তালিকায় নেই, তাই নাম বলা হলো না। ইউনিয়নের উপ-সহকারী কৃষি কর্মকর্তাকে ছবিটি দেখান।`, `Below ${Math.round((d.gate ?? 0.7) * 100)}% or not a known problem of this crop, so no name is given. Show the photo to your union's sub-assistant agriculture officer.`)}</p>}
+      <p className="mt-2 text-[12px] text-white/45">{T('এআই-এর প্রথম ধারণা, নিশ্চিত রোগ নির্ণয় নয়। ছবিটি রাখা হয়নি।', 'An AI first look, not a confirmed diagnosis. The photo was not kept.')}</p>
+    </div>
+  );
+}
+
 function Panel({ c, onClose, onMinimize }) {
   const { s, dispatch, T, L, today, toast } = useStore();
   const [tab, setTab] = useState('talk');
@@ -350,6 +384,11 @@ function Panel({ c, onClose, onMinimize }) {
   const [text, setText] = useState('');
   const [copiedId, setCopiedId] = useState(null);
   const [feedback, setFeedback] = useState({});
+  const [textSize, setTextSizeState] = useState(() => { try { return SIZE[localStorage.getItem(TEXT_KEY)] ? localStorage.getItem(TEXT_KEY) : 'm'; } catch { return 'm'; } });
+  const setTextSize = (k) => { setTextSizeState(k); try { localStorage.setItem(TEXT_KEY, k); } catch { /* blocked */ } };
+  const wide = () => typeof window !== 'undefined' && window.innerWidth >= 900;
+  const [side, setSide] = useState(wide); // the chat list: a column on wide screens, a drawer on phones
+  const [drawer, setDrawer] = useState(false);
   const end = useRef(null);
   const box = useRef(null);
   const tracedIds = useRef(new Set());
@@ -383,7 +422,10 @@ function Panel({ c, onClose, onMinimize }) {
   return (
     <div className="fixed inset-0 z-[1700]" role="dialog" aria-modal="true" aria-label={L(AGENT_NAME)} onKeyDown={(e) => e.key === 'Escape' && onClose()}>
       <div className="sheet-fade absolute inset-0 bg-black/30 backdrop-blur-[2px]" onClick={onMinimize || onClose} />
-      <div ref={box} tabIndex={-1} className={`chakra-panel chakra-pop absolute inset-x-2 bottom-2 top-[6vh] flex flex-col overflow-hidden rounded-[28px] outline-none sm:inset-x-auto sm:right-5 sm:bottom-5 sm:top-auto sm:h-[min(760px,88vh)] ${big ? 'sm:w-[min(820px,94vw)]' : 'sm:w-[430px]'}`}>
+      <div ref={box} tabIndex={-1} className={`chakra-panel chakra-pop absolute inset-0 flex overflow-hidden outline-none sm:inset-auto sm:right-4 sm:top-4 sm:bottom-4 sm:rounded-[28px] ${big ? 'sm:left-4' : side ? 'sm:w-[min(1040px,96vw)]' : 'sm:w-[min(760px,96vw)]'}`}>
+        {side && wide() && <ChakraHistory c={c} />}
+        {drawer && <><div className="absolute inset-0 z-20 bg-black/40" onClick={() => setDrawer(false)} /><ChakraHistory c={c} drawer onPick={() => setDrawer(false)} onClose={() => setDrawer(false)} /></>}
+        <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-center gap-3 border-b border-white/10 bg-white/[.04] px-4 py-3.5">
           <MacTrafficLights
             onClose={onClose}
@@ -394,6 +436,8 @@ function Panel({ c, onClose, onMinimize }) {
             minimizeLabel={T('ডকে মিনিমাইজ করুন', 'Minimize to Dock')}
             expandLabel={big ? T('ছোট করুন', 'Smaller') : T('বড় করুন', 'Larger')}
           />
+          <button type="button" onClick={() => (wide() ? setSide((v) => !v) : setDrawer(true))} title={T('আগের কথা', 'Chat history')} aria-label={T('আগের কথা', 'Chat history')} aria-expanded={wide() ? side : drawer}
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/15 bg-white/[.08] text-white/85 hover:bg-white/20"><PanelLeft size={16} /></button>
           <div className="flex min-w-0 flex-1 items-center justify-center gap-2">
             <ChakraLogo size={28} spin={c.phase === 'thinking'} />
             <div className="min-w-0 leading-tight">
@@ -406,78 +450,36 @@ function Panel({ c, onClose, onMinimize }) {
               type="button"
               onClick={() => {
                 c.stopAll();
-                c.clearHistory?.();
+                c.newChat();
+                setTab('talk');
                 setTimeout(() => c.start(), 40);
                 toast('নতুন কথোপকথন শুরু হয়েছে', 'Started new chat');
               }}
               title={T('নতুন কথা', 'New chat')}
               aria-label={T('নতুন কথা', 'New chat')}
-              className="grid h-8 w-8 place-items-center rounded-full border border-white/15 bg-white/[.08] text-white/85 hover:bg-white/20 cursor-pointer"
+              className="grid h-9 w-9 place-items-center rounded-full border border-white/15 bg-white/[.08] text-white/85 hover:bg-white/20 cursor-pointer"
             >
-              <SquarePen size={14} />
+              <SquarePen size={16} />
             </button>
+            <button type="button" onClick={() => setTab(tab === 'settings' ? 'talk' : 'settings')} aria-pressed={tab === 'settings'} title={T('সেটিংস', 'Settings')} aria-label={T('সেটিংস', 'Settings')}
+              className={`grid h-9 w-9 place-items-center rounded-full border border-white/15 ${tab === 'settings' ? 'bg-white text-primary-950' : 'bg-white/[.08] text-white/85 hover:bg-white/20'}`}><Settings size={16} /></button>
             <span className="hidden sm:inline-flex items-center rounded-full border border-white/15 bg-white/[.07] px-2 py-0.5 text-[10.5px] font-semibold text-white/75">
               {c.mode === 'agent' ? T('এজেন্ট', 'Agent') : T('ম্যানুয়াল', 'Manual')}
             </span>
           </div>
         </div>
 
-        {/* Manual or agent: who acts. */}
-        <div className="mx-4 mt-3 grid grid-cols-2 rounded-full bg-white/8 p-1 text-[13.5px] font-bold" role="radiogroup" aria-label={T('কাজের ধরন', 'Mode')}>
-          {[['manual', T('ম্যানুয়াল', 'Manual')], ['agent', T('এজেন্ট', 'Agent')]].map(([m, label]) => (
-            <button key={m} type="button" role="radio" aria-checked={c.mode === m} onClick={() => c.setMode(m)} className={`rounded-full py-2 transition-colors ${c.mode === m ? 'bg-white text-primary-950 shadow' : 'text-white/70 hover:text-white'}`}>{label}</button>
-          ))}
-        </div>
-        <p className="mx-5 mt-1.5 text-center text-[11.5px] leading-5 text-white/55">
-          {c.mode === 'agent'
-            ? (c.role === 'farmer' ? T('এজেন্ট নিজে থেকে আপনার সমস্যা অফিসে পাঠাবে, উত্তর না এলে মনে করাবে আর পরামর্শ জানাবে।', 'The agent reports your problems to the office, chases late replies and tells you what to do, on its own.') : T('এজেন্ট উত্তর আর পরামর্শের খসড়া করবে; পাঠানোর আগে আপনার অনুমোদন চাইবে।', 'The agent drafts replies and advice, and asks your approval before anything goes out.'))
-            : T('এজেন্ট শুধু পরামর্শ দেবে; প্রতিটি কাজ আপনি নিজে করবেন।', 'The agent only suggests; you do every step yourself.')}
-        </p>
-        {/* গভীর ভাবনা: every AI question goes to the largest model and thinks hard (slower, and only when the AI is on). */}
-        <div className="mt-2 flex flex-wrap justify-center gap-2">
-        <button type="button" onClick={() => c.setDeepOn(!c.deepOn)} aria-pressed={c.deepOn}
-          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-semibold ${c.deepOn ? 'bg-paddy-300 text-primary-950' : 'chakra-chip text-white/75'}`}>
-          <Brain size={13} />{c.deepOn ? T('গভীর ভাবনা চালু: সবচেয়ে বড় মডেল', 'Deep thinking on: the largest model') : T('গভীর ভাবনা', 'Deep thinking')}
-        </button>
-        {/* ভালো খোঁজ: download the meaning-based search model once (about 118 MB) so Chakra finds passages by meaning, not only words. */}
-        <button type="button" onClick={() => c.setSmart(c.smart === 'off' || c.smart === 'failed')} aria-pressed={c.smart !== 'off'}
-          title={T('একবার প্রায় ১১৮ MB নামাবে; ওয়াই-ফাইতে চালু করুন। বন্ধ থাকলেও চক্র শব্দ মিলিয়ে খোঁজে।', 'Downloads about 118 MB once; turn on over Wi-Fi. When off, Chakra still searches by words.')}
-          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-semibold ${c.smart === 'on' ? 'bg-paddy-300 text-primary-950' : 'chakra-chip text-white/75'}`}>
-          <Search size={13} />
-          {c.smart === 'on' ? T('ভালো খোঁজ চালু', 'Better search on')
-            : c.smart === 'loading' ? T(`ভালো খোঁজ নামছে ${bnDigits(String(c.smartPct))}%`, `Better search downloading ${c.smartPct}%`)
-            : c.smart === 'failed' ? T('ভালো খোঁজ নামেনি, আবার চেষ্টা করুন', 'Better search failed, try again')
-            : T('ভালো খোঁজ (১১৮ MB)', 'Better search (118 MB)')}
-        </button>
-        {/* এই যন্ত্রে AI: load an open-weight model into the browser (WebGPU) so plain questions get an AI answer without the
-            cloud; every answer is checked against the app data, and the app's own engine answers when it cannot pass. */}
-        {c.role === 'farmer' && (
-          <button type="button" onClick={() => c.setOnDevice(c.onDevice !== 'on' && c.onDevice !== 'loading')} aria-pressed={c.onDevice === 'on'}
-            title={T('প্রথমবার প্রায় ১.৫ GB নামাবে (ওয়াই-ফাইতে চালু করুন), WebGPU লাগে। প্রতিটি উত্তর অ্যাপের তথ্যের সঙ্গে মেলানো হয়।', 'Downloads about 1.5 GB the first time (turn on over Wi-Fi) and needs WebGPU. Every answer is checked against the app data.')}
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-semibold ${c.onDevice === 'on' ? 'bg-paddy-300 text-primary-950' : 'chakra-chip text-white/75'}`}>
-            <Cpu size={13} />
-            {c.onDevice === 'on' ? T('এই যন্ত্রে AI চালু', 'On-device AI on')
-              : c.onDevice === 'loading' ? T(`AI নামছে ${bnDigits(String(c.onDevicePct))}%`, `AI downloading ${c.onDevicePct}%`)
-              : c.onDevice === 'nogpu' ? T('এই ব্রাউজারে WebGPU নেই', 'No WebGPU in this browser')
-              : c.onDevice === 'failed' ? T('AI চালু হয়নি, আবার চেষ্টা করুন', 'AI did not start, try again')
-              : T('এই যন্ত্রে AI (১.৫ GB)', 'On-device AI (1.5 GB)')}
-          </button>
-        )}
-        </div>
-
-        <div className="mx-4 mt-2 flex flex-wrap gap-1 border-b border-white/10 pb-1">
+        <div className="mx-4 mt-1 flex gap-1 overflow-x-auto border-b border-white/10 pb-1">
           {tabs.map(([id, Icon, label]) => (
             <button key={id} type="button" onClick={() => setTab(id)} className={`flex shrink-0 items-center justify-center gap-1 border-b-2 px-2.5 py-2 text-[12.5px] font-semibold ${tab === id ? 'border-paddy-300 text-white' : 'border-transparent text-white/55 hover:text-white/80'}`}><Icon size={14} />{label}</button>
           ))}
         </div>
 
-        <div className="mx-4 mt-2">
-          <AiDisclosure surface="chakra" purpose="advisory" compact dark showConsent={false} showProfileLink={false} />
-        </div>
-
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4" aria-live="polite">
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6" aria-live="polite">
+          {tab === 'settings' && <ChakraSettings c={c} textSize={textSize} setTextSize={setTextSize} onBack={() => setTab('talk')} />}
           {tab === 'talk' && (
-            <div className="space-y-4">
+            <div className="mx-auto max-w-3xl space-y-5">
+              <AiDisclosure surface="chakra" purpose="advisory" compact dark showConsent={false} showProfileLink={false} />
               {c.messages.length <= 1 && (
                 <div className="rounded-2xl border border-white/12 bg-white/[.05] p-3.5 space-y-2.5">
                   <div className="flex items-center gap-1.5 text-[12px] font-bold text-paddy-200">
@@ -512,7 +514,13 @@ function Panel({ c, onClose, onMinimize }) {
                 </div>
               )}
               {c.messages.map((m, idx) => (m.who === 'user' ? (
-                <div key={m.id} className="chakra-msg-in flex justify-end"><span className="chakra-bubble-user max-w-[85%] rounded-[20px] rounded-br-md px-4 py-2.5 text-[15px]">{m.text}</span></div>
+                <div key={m.id} className="chakra-msg-in flex justify-end">
+                  <div className={`chakra-bubble-user max-w-[85%] rounded-[20px] rounded-br-md px-4 py-2.5 whitespace-pre-wrap ${SIZE[textSize]}`}>
+                    {m.photo?.dataUrl && <img src={m.photo.dataUrl} alt={T('পাঠানো ফসলের ছবি', 'Crop photo sent')} className="mb-2 max-h-64 w-auto rounded-xl object-cover" />}
+                    {m.photo && !m.photo.dataUrl && <span className="mb-1 inline-flex items-center gap-1 rounded-full bg-black/15 px-2 py-0.5 text-[12px]"><Camera size={12} />{T('ছবি (রাখা হয়নি)', 'Photo (not kept)')}</span>}
+                    <div>{m.text}</div>
+                  </div>
+                </div>
               ) : m.who === 'task' ? (
                 <div key={m.id} className="chakra-msg-in"><TaskCard c={c} task={m.task} compact /></div>
               ) : m.who === 'goal' ? (
@@ -521,7 +529,7 @@ function Panel({ c, onClose, onMinimize }) {
                 <div key={m.id} className="chakra-msg-in"><CrewRun run={m.crew} compact /></div>
               ) : (
                 <div key={m.id} className="chakra-msg-in group">
-                  <FormattedMessage text={m.text} />
+                  {m.doctor ? <DoctorCard d={m.doctor} size={textSize} /> : <FormattedMessage text={m.text} size={textSize} />}
                   {m.tags && (
                     <span className="mt-1 inline-flex flex-wrap items-center gap-1.5 [&_*]:!text-[11px]">
                       <Tags list={m.tags} />
@@ -630,9 +638,9 @@ function Panel({ c, onClose, onMinimize }) {
         {tab === 'talk' && <ChakraWatches c={c} />}
         {tab === 'talk' && <ChakraMemory c={c} />}
         {typing && tab === 'talk' && (
-          <form onSubmit={submit} className="relative mx-4 mb-2 flex items-center gap-2 rounded-full border border-white/15 bg-white/10 pl-1.5 pr-1.5">
+          <form onSubmit={submit} className="relative mx-auto mb-2 flex w-[calc(100%-2rem)] max-w-3xl items-center gap-2 rounded-full border border-white/15 bg-white/10 pl-1.5 pr-1.5">
             <ChakraPhoto c={c} />
-            <input value={text} onChange={(e) => setText(e.target.value)} maxLength={CHAKRA_LIMITS.messageChars} className="h-11 min-w-0 flex-1 bg-transparent text-[15px] text-white outline-none placeholder:text-white/40" placeholder={c.role === 'farmer' ? T('যেকোনো প্রশ্ন লিখুন (যেমন: ধানে পোকা)…', 'Ask anything (e.g. insects on rice)…') : T('যেকোনো প্রশ্ন লিখুন (যেমন: আজকের অবস্থা)…', 'Ask anything (e.g. today’s briefing)…')} aria-label={T('লিখে বলুন', 'Type to the agent')} />
+            <input value={text} onChange={(e) => setText(e.target.value)} maxLength={CHAKRA_LIMITS.messageChars} className="h-12 min-w-0 flex-1 bg-transparent text-[16px] text-white outline-none placeholder:text-white/40" placeholder={c.role === 'farmer' ? T('যেকোনো প্রশ্ন লিখুন (যেমন: ধানে পোকা)…', 'Ask anything (e.g. insects on rice)…') : T('যেকোনো প্রশ্ন লিখুন (যেমন: আজকের অবস্থা)…', 'Ask anything (e.g. today’s briefing)…')} aria-label={T('লিখে বলুন', 'Type to the agent')} />
             {c.phase === 'thinking' || c.phase === 'speaking' ? (
               <button type="button" onClick={() => c.stopAll()} className="grid h-9 w-9 place-items-center rounded-full bg-rose-500 text-white cursor-pointer" aria-label={T('থামান', 'Stop')}>
                 <Square size={14} className="fill-current" />
@@ -642,14 +650,15 @@ function Panel({ c, onClose, onMinimize }) {
             )}
           </form>
         )}
-        <div className="relative z-10 flex items-center justify-between px-6 pb-5 pt-1">
+        <div className={`relative z-10 flex items-center justify-between px-6 pt-1 ${typing ? 'pb-3' : 'pb-5'}`}>
           <button type="button" onClick={() => { c.setVoiceOn(!c.voiceOn); if (c.voiceOn) c.stopAll(); }} className="grid h-12 w-12 place-items-center rounded-full bg-white/10 hover:bg-white/20" aria-pressed={c.voiceOn} aria-label={c.voiceOn ? T('কথা বলা বন্ধ', 'Mute voice') : T('কথা বলা চালু', 'Turn voice on')}>{c.voiceOn ? <Volume2 size={20} /> : <VolumeX size={20} />}</button>
           <div className="flex flex-col items-center gap-1">
-            <ChakraOrb phase={c.phase} size={76} onClick={talk} label={c.phase === 'listening' ? T('শোনা থামান', 'Stop listening') : T('কথা বলুন', 'Talk')} />
+            <ChakraOrb phase={c.phase} size={typing ? 52 : 76} onClick={talk} label={c.phase === 'listening' ? T('শোনা থামান', 'Stop listening') : T('কথা বলুন', 'Talk')} />
             <span className="text-[11.5px] text-white/50">{{ listening: T('শুনছি…', 'Listening…'), thinking: T('ভাবছি…', 'Thinking…'), speaking: T('বলছি… থামাতে ছুঁয়ে দিন', 'Speaking… tap to stop') }[c.phase] ?? T('ছুঁয়ে কথা বলুন', 'Tap and speak')}</span>
             {c.voiceNote && <span className="max-w-[200px] text-center text-[10.5px] leading-4 text-amber-200/80">{c.voiceNote === 'quota' ? T('আজকের স্বাভাবিক কণ্ঠের সীমা শেষ; কাল আবার ফিরবে। এখন ডিভাইসের কণ্ঠ।', 'Today’s natural-voice limit is used; it is back tomorrow. Device voice for now.') : T('স্বাভাবিক কণ্ঠ চালু নেই; ডিভাইসের কণ্ঠ বলছে।', 'Natural voice is off; the device voice speaks.')}</span>}
           </div>
           <button type="button" onClick={() => { setTyping(!typing); setTab('talk'); }} className={`grid h-12 w-12 place-items-center rounded-full ${typing ? 'bg-white text-primary-950' : 'bg-white/10 hover:bg-white/20'}`} aria-pressed={typing} aria-label={T('লিখে বলুন', 'Type instead')}><Keyboard size={20} /></button>
+        </div>
         </div>
       </div>
     </div>
