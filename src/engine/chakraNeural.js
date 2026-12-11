@@ -91,7 +91,9 @@ export function relevantPassages(question, passages, data) {
     if (CROP_SPECIFIC.test(p.title ?? '') && !crops.some((c) => text.toLowerCase().includes(c))) return false;
     const pc = pestPageCrop(p);
     if (pc && now.length && !sameCrop(pc, now)) return false;
-    if (!want.size) return true;
+    // A question with no known topic gets only this crop's own guide or record: the fresh eval asked a mustard farmer
+    // "what am I growing" and the model cited a rice water-saving (AWD) passage it had been handed.
+    if (!want.size) return CROP_SPECIFIC.test(p.title ?? '');
     const has = topicsOf(text);
     return [...want].some((k) => has.has(k));
   });

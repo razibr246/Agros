@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-10",
+ "generated": "2026-12-11",
  "retrieval": {
   "n": 65,
   "passages": 333,
@@ -765,7 +765,7 @@
  },
  "neuralFresh": {
   "file": "src/data/models/colab/chakra_neural_fresh_results.json",
-  "generated": "2026-12-10",
+  "generated": "2026-12-11",
   "model": "Gemma 4 E2B (MLX 4-bit)",
   "n": 24,
   "rules": {
@@ -779,9 +779,9 @@
    }
   },
   "neural": {
-   "firstTry": 17,
-   "afterRetry": 1,
-   "repaired": 6,
+   "firstTry": 13,
+   "afterRetry": 2,
+   "repaired": 9,
    "fellBackToRules": 0,
    "byLang": {
     "bn": {
@@ -800,8 +800,9 @@
     "bn": "12/12",
     "en": "12/12"
    },
-   "modelCalls": 31,
-   "secondsPerCall": 0.7
+   "answersCiting": 0,
+   "modelCalls": 35,
+   "secondsPerCall": 1.4
   }
  }
 }

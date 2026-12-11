@@ -54,7 +54,7 @@ for (const q of set.questions) {
   const finalCheck = checkReply({ reply: n.reply ?? '', data, role: 'farmer', message: q.q, lang: q.lang });
   rows.push({ farmer: q.farmer ?? set.farmer, lang: q.lang, q: q.q, ...(q.must ? { must: q.must } : {}), ...(q.trap ? { trap: q.trap } : {}),
     rules: { reply: ruleReply, pass: ruleCheck.problems.every((p) => p.level !== 'fix'), ...(fresh ? score(ruleReply ?? '', q, data, ruleCheck.problems) : {}) },
-    neural: { source: n.source, attempts: n.attempts, reply: n.reply, problems: n.problems.map((p) => p.id), rejected: n.rejected ?? null,
+    neural: { source: n.source, attempts: n.attempts, reply: n.reply, cited: [...new Set([...(n.reply ?? '').matchAll(/\[cite:([^\]]+)\]/g)].map((m) => m[1]))], problems: n.problems.map((p) => p.id), rejected: n.rejected ?? null,
       ...(fresh ? score(n.reply ?? '', q, data, finalCheck.problems) : {}) } });
   console.log(`${q.lang} ${n.source.padEnd(15)} ${q.q.slice(0, 60)}`);
 }
@@ -78,6 +78,9 @@ const res = {
     fellBackToRules: count((r) => r.neural.source === 'rules'),
     byLang: Object.fromEntries(['bn', 'en'].map((l) => [l, { n: count((r) => r.lang === l), ownAnswer: count((r) => r.lang === l && r.neural.source !== 'rules') }])),
     ...(fresh ? graded('neural') : {}),
+    // which sources answers cite is recorded, not scored: a topic score would reuse the rule that chose the passages,
+    // so whether a cited source fits the question is for a person reading `rows`
+    answersCiting: count((r) => r.neural.cited.length > 0),
     modelCalls: calls, secondsPerCall: calls ? Math.round(ms / calls / 100) / 10 : null,
   },
   caveat: 'Passing the checks means grounded, no own dose, right language; it does not mean the answer is good. Read the answers in rows.',

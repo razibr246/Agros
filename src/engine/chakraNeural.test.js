@@ -57,8 +57,9 @@ test('passages are offered only when they share a topic with the question, crop 
   assert.deepEqual(relevantPassages('Is it too hot at flowering?', P, data).map((p) => p.id), ['b']);
   assert.deepEqual(relevantPassages('What yield can I expect?', P, data).map((p) => p.id), ['d']);
   assert.deepEqual(relevantPassages('Should I irrigate this week?', P, data).map((p) => p.id), ['a']);
-  // A question with no known topic keeps every passage except another crop's guide.
-  assert.deepEqual(relevantPassages('Tell me something', P, data).map((p) => p.id), ['a', 'b', 'd']);
+  // A question with no known topic gets only this crop's own guide, not a water or heat page it did not ask about.
+  assert.deepEqual(relevantPassages('Tell me something', P, data).map((p) => p.id), ['d']);
+  assert.deepEqual(relevantPassages('What am I growing, and when is it ready?', P, data).map((p) => p.id), ['d']);
 });
 
 test('the yield fact says it is for the whole field, with its size, never per bigha', () => {

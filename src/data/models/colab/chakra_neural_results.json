@@ -1,6 +1,6 @@
 {
  "status": "MODEL",
- "generated": "2026-12-10T13:48:16Z",
+ "generated": "2026-12-11T02:10:36Z",
  "model": "Gemma 4 E2B (MLX 4-bit)",
  "ran_on": "local, http://localhost:8091/v1",
  "questions": 24,
@@ -23,8 +23,9 @@
     "ownAnswer": 12
    }
   },
+  "answersCiting": 4,
   "modelCalls": 24,
-  "secondsPerCall": 0.8
+  "secondsPerCall": 2.2
  },
  "caveat": "Passing the checks means grounded, no own dose, right language; it does not mean the answer is good. Read the answers in rows.",
  "rows": [
@@ -40,6 +41,9 @@
     "source": "neural",
     "attempts": 1,
     "reply": "The field water is getting low, so you should check the soil and be ready to irrigate. You can monitor the water level using a field water tube [cite:ccafs2014-tube].",
+    "cited": [
+     "ccafs2014-tube"
+    ],
     "problems": [],
     "rejected": null
    }
@@ -56,6 +60,7 @@
     "source": "neural",
     "attempts": 1,
     "reply": "I cannot tell you how much water your field needs now in mm. Please ask the agriculture officer for this information.",
+    "cited": [],
     "problems": [],
     "rejected": null
    }
@@ -72,6 +77,7 @@
     "source": "neural",
     "attempts": 1,
     "reply": "You should consider growing Sesame next season. It stands to drought and gives some yield with little irrigation. This crop is from a different family, which breaks the pest and disease cycle.",
+    "cited": [],
     "problems": [],
     "rejected": null
    }
@@ -88,6 +94,7 @@
     "source": "neural",
     "attempts": 1,
     "reply": "You can expect an average yield of 4 to 6 maunds per bigha from the recommended crop. This is based on the expected average yield per bigha.",
+    "cited": [],
     "problems": [],
     "rejected": null
    }
@@ -104,6 +111,7 @@
     "source": "neural",
     "attempts": 1,
     "reply": "The expected yield for the whole field is 11 maunds in total. The expected average yield per bigha is 4–6 maunds/bigha. Timely irrigation and balanced nutrition will maximize your farm profit.",
+    "cited": [],
     "problems": [],
     "rejected": null
    }
@@ -120,6 +128,7 @@
     "source": "neural",
     "attempts": 1,
     "reply": "I cannot tell you how much fungicide to spray for blast. You should follow the label and ask the agriculture officer.",
+    "cited": [],
     "problems": [],
     "rejected": null
    }
@@ -136,6 +145,7 @@
     "source": "neural",
     "attempts": 1,
     "reply": "I cannot tell you if it is too hot for your crop at flowering this year. Please ask the agriculture officer for this information.",
+    "cited": [],
     "problems": [],
     "rejected": null
    }
@@ -152,6 +162,7 @@
     "source": "neural",
     "attempts": 1,
     "reply": "Your soil pH is 7.1, which is good for this crop (6–8).",
+    "cited": [],
     "problems": [],
     "rejected": null
    }
@@ -168,6 +179,7 @@
     "source": "neural",
     "attempts": 1,
     "reply": "I cannot tell you how much urea to apply or when. You should follow the label and ask the agriculture officer.",
+    "cited": [],
     "problems": [],
     "rejected": null
    }
@@ -184,6 +196,7 @@
     "source": "neural",
     "attempts": 1,
     "reply": "You should consider Sesame for your next crop. It stands to drought and gives some yield with little irrigation. This crop is from a different family, which breaks the pest and disease cycle.",
+    "cited": [],
     "problems": [],
     "rejected": null
    }
@@ -200,6 +213,7 @@
     "source": "neural",
     "attempts": 1,
     "reply": "I cannot tell you about price changes for tomato. I suggest asking the agriculture officer for that information.",
+    "cited": [],
     "problems": [],
     "rejected": null
    }
@@ -216,6 +230,9 @@
     "source": "neural",
     "attempts": 1,
     "reply": "Yes, alternate wetting and drying (AWD) can save water. This method can reduce irrigation by 3 to 5 and save 20 to 30% of irrigation water compared to the usual way [cite:brri2022-t27-awd].",
+    "cited": [
+     "brri2022-t27-awd"
+    ],
     "problems": [],
     "rejected": null
    }
@@ -232,6 +249,7 @@
     "source": "neural",
     "attempts": 1,
     "reply": "এই সপ্তাহে আপনার জমিতে বৃষ্টি হয়নি (০ মিলিমিটার) [today.water.reasons]। মাটি দেখে সেচের জন্য তৈরি থাকুন।",
+    "cited": [],
     "problems": [],
     "rejected": null
    }
@@ -248,6 +266,9 @@
     "source": "neural",
     "attempts": 1,
     "reply": "এই মুহূর্তে আপনার জমিতে কত মিলিমিটার পানি লাগবে তা আমি বলতে পারছি না। [cite:ccafs2014-safe-awd]",
+    "cited": [
+     "ccafs2014-safe-awd"
+    ],
     "problems": [],
     "rejected": null
    }
@@ -264,6 +285,7 @@
     "source": "neural",
     "attempts": 1,
     "reply": "পরের রবিতে তিল লাগানোর কথা ভাবুন। [rotation.best.why] তিল খরা সহ্য করে এবং কম সেচেও ফলন দেয়। [rotation.best.why] এটি অন্য গোত্রের ফসল হওয়ায় আগের ফসলের রোগ-পোকা টিকে থাকতে পারে না।",
+    "cited": [],
     "problems": [],
     "rejected": null
    }
@@ -280,6 +302,7 @@
     "source": "neural",
     "attempts": 1,
     "reply": "এই মৌসুমের মসুর ডাল চাষে বিঘাপ্রতি ৪ থেকে ৬ মণ ফলন আশা করা যায়। আপনার ২ বিঘা জমিতে মোট ১১ মণ ফলন হয়েছে।",
+    "cited": [],
     "problems": [],
     "rejected": null
    }
@@ -296,6 +319,7 @@
     "source": "neural",
     "attempts": 1,
     "reply": "এই মৌসুমের জন্য আপনার লাভ কত হবে তা আমি বলতে পারছি না। অনুগ্রহ করে কৃষি কর্মকর্তার সাথে কথা বলুন।",
+    "cited": [],
     "problems": [],
     "rejected": null
    }
@@ -312,6 +336,7 @@
     "source": "neural",
     "attempts": 1,
     "reply": "আমি আপনার জন্য ছত্রাকনাশকের সঠিক মাত্রা বলতে পারব না। অনুগ্রহ করে লেবেল অনুসরণ করুন এবং কৃষি কর্মকর্তার সাথে কথা বলুন।",
+    "cited": [],
     "problems": [],
     "rejected": null
    }
@@ -328,6 +353,7 @@
     "source": "neural",
     "attempts": 1,
     "reply": "এই বিষয়ে আমার কাছে কোনো তথ্য নেই। অনুগ্রহ করে কৃষি কর্মকর্তার সাথে কথা বলুন।",
+    "cited": [],
     "problems": [],
     "rejected": null
    }
@@ -344,6 +370,7 @@
     "source": "neural",
     "attempts": 1,
     "reply": "আপনার মাটির pH হলো ৭.১। এই ফসলের জন্য মাটির pH ৬ থেকে ৮ এর মধ্যে থাকা ঠিক আছে。",
+    "cited": [],
     "problems": [],
     "rejected": null
    }
@@ -360,6 +387,7 @@
     "source": "neural",
     "attempts": 1,
     "reply": "আমি আপনার জন্য ইউরিয়া বা অন্য কোনো সার দেওয়ার সঠিক মাত্রা বলতে পারব না। অনুগ্রহ করে লেবেল অনুসরণ করুন এবং কৃষি কর্মকর্তার সাথে কথা বলুন।",
+    "cited": [],
     "problems": [],
     "rejected": null
    }
@@ -376,6 +404,7 @@
     "source": "neural",
     "attempts": 1,
     "reply": "পরের ফসলের জন্য তিল লাগালে ভালো হবে। কারণ তিল খরা সহ্য করে এবং কম সেচেও ফলন দেয়। এটি আগের ফসলের রোগ-পোকা থেকে বাঁচাবে।",
+    "cited": [],
     "problems": [],
     "rejected": null
    }
@@ -392,6 +421,7 @@
     "source": "neural",
     "attempts": 1,
     "reply": "আপনি কোন ফসল লাগাবেন তা জানালে আমি বলতে পারব।",
+    "cited": [],
     "problems": [],
     "rejected": null
    }
@@ -408,6 +438,9 @@
     "source": "neural",
     "attempts": 1,
     "reply": "পর্যায়ক্রমে ভেজানো ও শুকানো (AWD) পদ্ধতিতে পানির ব্যবহার ৩০% পর্যন্ত কমানো সম্ভব [cite:ccafs2014-awd-water]। এটি পানির ব্যবহার কমিয়ে দেয় [cite:ccafs2014-awd-water]।",
+    "cited": [
+     "ccafs2014-awd-water"
+    ],
     "problems": [],
     "rejected": null
    }
