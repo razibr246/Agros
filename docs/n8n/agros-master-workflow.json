@@ -1,0 +1,145 @@
+{
+  "name": "Agros — Seed-to-Sale Agricultural Workflow Router",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Agros Master Automation Workflow\nReceives human-approved events from `POST /api/n8n` (`flood_alert_dispatch`, `pest_cluster_escalation`, `crop_doctor_escalation`, `exchange_transfer_match`, `chakra_advisory`, `buyer_order_escrow`, `cold_storage_alert`).\n\nConfigure Header Auth credential (`x-agros-n8n-secret`) matching `N8N_WEBHOOK_SECRET`.",
+        "height": 200,
+        "width": 420
+      },
+      "id": "note-overview",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [120, 80]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "agros-events",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-agros",
+      "name": "Agros Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [160, 340]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "valid-check",
+              "name": "valid",
+              "type": "boolean",
+              "value": "={{ Boolean($json.body?.approvedByHuman === true && ['flood_alert_dispatch','pest_cluster_escalation','crop_doctor_escalation','exchange_transfer_match','chakra_advisory','buyer_order_escrow','cold_storage_alert'].includes($json.body?.event)) }}"
+            },
+            {
+              "id": "event-name",
+              "name": "event",
+              "type": "string",
+              "value": "={{ $json.body?.event ?? '' }}"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "validate-schema",
+      "name": "Validate Human Approval & Event",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [380, 340]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.valid }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "if-valid",
+      "name": "If Approved & Valid",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [600, 340]
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value1": "={{ $json.event }}",
+        "rules": {
+          "rules": [
+            { "value2": "crop_doctor_escalation" },
+            { "value2": "flood_alert_dispatch" },
+            { "value2": "cold_storage_alert" },
+            { "value2": "buyer_order_escrow" },
+            { "value2": "exchange_transfer_match" }
+          ]
+        },
+        "fallbackOutput": 5
+      },
+      "id": "switch-event",
+      "name": "Route by Agros Event",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [840, 260]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true, orchestrator: 'n8n', event: $json.event, receivedAt: $now.toISO() } }}",
+        "options": { "responseCode": 200 }
+      },
+      "id": "respond-ok",
+      "name": "Respond 200 OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1100, 260]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { error: 'validation_error', message: 'approvedByHuman must be true and event must be allowed' } }}",
+        "options": { "responseCode": 400 }
+      },
+      "id": "respond-400",
+      "name": "Respond 400 Invalid",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [840, 480]
+    }
+  ],
+  "connections": {
+    "Agros Webhook": {
+      "main": [[{ "node": "Validate Human Approval & Event", "type": "main", "index": 0 }]]
+    },
+    "Validate Human Approval & Event": {
+      "main": [[{ "node": "If Approved & Valid", "type": "main", "index": 0 }]]
+    },
+    "If Approved & Valid": {
+      "main": [
+        [{ "node": "Route by Agros Event", "type": "main", "index": 0 }],
+        [{ "node": "Respond 400 Invalid", "type": "main", "index": 0 }]
+      ]
+    },
+    "Route by Agros Event": {
+      "main": [
+        [{ "node": "Respond 200 OK", "type": "main", "index": 0 }],
+        [{ "node": "Respond 200 OK", "type": "main", "index": 0 }],
+        [{ "node": "Respond 200 OK", "type": "main", "index": 0 }],
+        [{ "node": "Respond 200 OK", "type": "main", "index": 0 }],
+        [{ "node": "Respond 200 OK", "type": "main", "index": 0 }],
+        [{ "node": "Respond 200 OK", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}

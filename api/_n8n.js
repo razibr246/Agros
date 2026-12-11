@@ -11,6 +11,8 @@ export const ALLOWED_N8N_EVENTS = new Set([
   'crop_doctor_escalation',
   'exchange_transfer_match',
   'chakra_advisory',
+  'buyer_order_escrow',
+  'cold_storage_alert',
 ]);
 
 export function isValidN8nWebhookUrl(raw) {

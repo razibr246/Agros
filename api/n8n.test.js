@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import handler, { isValidN8nWebhookUrl, ALLOWED_N8N_EVENTS } from './n8n.js';
+import handler, { isValidN8nWebhookUrl, ALLOWED_N8N_EVENTS } from './_n8n.js';
 
 function mockRes() {
   const headers = {};
@@ -57,6 +57,8 @@ test('api/n8n requires N8N_WEBHOOK_URL, human approval, and Red-Line safety clea
     }, res422);
     assert.equal(res422.statusCode, 422);
     assert.ok(ALLOWED_N8N_EVENTS.has('exchange_transfer_match'));
+    assert.ok(ALLOWED_N8N_EVENTS.has('buyer_order_escrow'));
+    assert.ok(ALLOWED_N8N_EVENTS.has('cold_storage_alert'));
   } finally {
     if (prevUrl === undefined) delete process.env.N8N_WEBHOOK_URL;
     else process.env.N8N_WEBHOOK_URL = prevUrl;

@@ -13,6 +13,7 @@ import {
 } from '../../engine/exchange';
 import { signColdStorageReceipt } from '../../engine/coldChain';
 import { dispatchZapierEvent } from '../../engine/zapierBridge';
+import { dispatchN8nEvent } from '../../engine/n8nBridge';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 
 const CROPS = { tomato: ['টমেটো', 'Tomato'], potato: ['আলু', 'Potato'], boro: ['বোরো ধান', 'Boro rice'], mustard: ['সরিষা', 'Mustard'] };
@@ -88,6 +89,7 @@ export default function NationalExchange() {
   const [slotFarmers, setSlotFarmers] = useState(8);
   const [bookedReceipt, setBookedReceipt] = useState(null);
   const [zapierReceiptSt, setZapierReceiptSt] = useState('idle');
+  const [n8nReceiptSt, setN8nReceiptSt] = useState('idle');
   const STORAGE_CYCLE = ['available', 'limited', 'full'];
   const getStorageFor = (u) => {
     if (!u) return { status: 'available', freeTons: 120, tempC: 4 };
@@ -432,33 +434,62 @@ export default function NationalExchange() {
                             <p className="mt-0.5 font-mono text-[10px] opacity-80">
                               HMAC: {bookedReceipt.hmacPreview} · {T('মেয়াদ:', 'Valid until:')} {bookedReceipt.validUntil}
                             </p>
-                            <button
-                              type="button"
-                              disabled={zapierReceiptSt === 'sending'}
-                              onClick={async () => {
-                                setZapierReceiptSt('sending');
-                                const r = await dispatchZapierEvent({
-                                  event: 'exchange_transfer_dispatch',
-                                  approvedByHuman: true,
-                                  lang: s.lang,
-                                  payload: {
-                                    receiptId: bookedReceipt.receiptId,
-                                    upazilaId: sel.id,
-                                    bags50Kg: bookedReceipt.bags50Kg,
-                                    totalChargeTk: bookedReceipt.totalChargeTk,
-                                    chamberPower,
-                                  },
-                                });
-                                setZapierReceiptSt(r.ok ? 'sent' : 'queued');
-                              }}
-                              className="mt-1.5 rounded bg-slate-900 px-2 py-0.5 text-[10.5px] font-bold text-white hover:bg-slate-800 cursor-pointer"
-                            >
-                              {zapierReceiptSt === 'sent'
-                                ? T('জ্যাপিয়ারে পাঠানো হয়েছে ✓', 'Dispatched to Zapier ✓')
-                                : zapierReceiptSt === 'queued'
-                                  ? T('জ্যাপিয়ার লগে সংরক্ষিত ✓', 'Logged in Zapier Queue ✓')
-                                  : T('জ্যাপিয়ারে রসিদ পাঠান (অনুমোদিত)', 'Dispatch Receipt to Zapier (Approved)')}
-                            </button>
+                            <div className="mt-1.5 flex flex-wrap gap-1.5">
+                              <button
+                                type="button"
+                                disabled={zapierReceiptSt === 'sending'}
+                                onClick={async () => {
+                                  setZapierReceiptSt('sending');
+                                  const r = await dispatchZapierEvent({
+                                    event: 'exchange_transfer_dispatch',
+                                    approvedByHuman: true,
+                                    lang: s.lang,
+                                    payload: {
+                                      receiptId: bookedReceipt.receiptId,
+                                      upazilaId: sel.id,
+                                      bags50Kg: bookedReceipt.bags50Kg,
+                                      totalChargeTk: bookedReceipt.totalChargeTk,
+                                      chamberPower,
+                                    },
+                                  });
+                                  setZapierReceiptSt(r.ok ? 'sent' : 'queued');
+                                }}
+                                className="rounded bg-slate-900 px-2 py-0.5 text-[10.5px] font-bold text-white hover:bg-slate-800 cursor-pointer"
+                              >
+                                {zapierReceiptSt === 'sent'
+                                  ? T('জ্যাপিয়ারে পাঠানো হয়েছে ✓', 'Dispatched to Zapier ✓')
+                                  : zapierReceiptSt === 'queued'
+                                    ? T('জ্যাপিয়ার লগে সংরক্ষিত ✓', 'Logged in Zapier Queue ✓')
+                                    : T('জ্যাপিয়ারে রসিদ পাঠান (অনুমোদিত)', 'Dispatch Receipt to Zapier (Approved)')}
+                              </button>
+                              <button
+                                type="button"
+                                disabled={n8nReceiptSt === 'sending'}
+                                onClick={async () => {
+                                  setN8nReceiptSt('sending');
+                                  const r = await dispatchN8nEvent({
+                                    event: 'cold_storage_alert',
+                                    approvedByHuman: true,
+                                    lang: s.lang,
+                                    upazila: sel.id,
+                                    payload: {
+                                      receiptId: bookedReceipt.receiptId,
+                                      bags50Kg: bookedReceipt.bags50Kg,
+                                      totalChargeTk: bookedReceipt.totalChargeTk,
+                                      chamberPower,
+                                    },
+                                  });
+                                  setN8nReceiptSt(r.ok ? 'sent' : 'queued');
+                                }}
+                                className="rounded bg-emerald-800 px-2 py-0.5 text-[10.5px] font-bold text-white hover:bg-emerald-900 cursor-pointer"
+                              >
+                                {n8nReceiptSt === 'sent'
+                                  ? T('n8n-এ পাঠানো হয়েছে ✓', 'Dispatched to n8n ✓')
+                                  : n8nReceiptSt === 'queued'
+                                    ? T('n8n লগে সংরক্ষিত ✓', 'Logged in n8n Queue ✓')
+                                    : T('n8n-এ পাঠান (সেলফ-হোস্টেড)', 'Dispatch to n8n (Self-Hosted)')}
+                              </button>
+                            </div>
                           </div>
                         )}
                       </div>

@@ -28,6 +28,7 @@ import doctorResults from '../../data/models/colab/doctor_colab_results.json';
 import { photoCoverage } from '../../engine/photoCoverage';
 import cropSets95 from '../../data/models/colab/crop_disease_results.json';
 import { dispatchZapierEvent } from '../../engine/zapierBridge';
+import { dispatchN8nEvent } from '../../engine/n8nBridge';
 
 const MAX_SIDE = 1568; // cap upload size before the server-side image review
 const THRESHOLD = 0.7;
@@ -94,6 +95,7 @@ export default function CropDoctor() {
   const [sentId, setSentId] = useState(null);
   const [tm, setTm] = useState(null); // on-phone tomato model: { img, phase: 'running'|'done'|'error', res }
   const [zapierSt, setZapierSt] = useState('idle'); // idle | sending | sent | unconfigured | error
+  const [n8nSt, setN8nSt] = useState('idle');
   const sent = sentId ? s.requests.find((r) => r.id === sentId) : null;
   const [liveFc, setLiveFc] = useState(null);
   const [lwMm, setLwMm] = useState('14');
@@ -462,6 +464,36 @@ export default function CropDoctor() {
       toast('জ্যাপিয়ার লগে সংরক্ষিত (অফলাইন/ওয়েবহুক কিউ)', 'Saved to Zapier workflow queue (offline/unconfigured)');
     } else {
       setZapierSt('error');
+    }
+  };
+
+  const sendToN8n = async () => {
+    if (!safeRep || n8nSt === 'sending' || n8nSt === 'sent') return;
+    setN8nSt('sending');
+    const res = await dispatchN8nEvent({
+      event: 'crop_doctor_escalation',
+      approvedByHuman: true,
+      lang,
+      upazila: upazila?.id,
+      baseUrl: import.meta.env.BASE_URL || './',
+      payload: {
+        crop,
+        topFinding: top ? { key: top.key, bn: top.name_bn, en: top.name_en, likelihood: top.likelihood } : null,
+        urgency: safeRep.urgency,
+        abstained: sprayHidden,
+        vpdKpa: liveVpdKpa,
+        preWiltLevel: preWilt.level,
+        summary: safeRep.summary,
+      },
+    });
+    if (res.ok) {
+      setN8nSt('sent');
+      toast('n8n ওয়ার্কফ্লোতে পাঠানো হয়েছে', 'Dispatched to self-hosted n8n workflow');
+    } else if (res.mode === 'queued-offline') {
+      setN8nSt('queued');
+      toast('n8n লগে সংরক্ষিত (অফলাইন/সার্ভার কিউ)', 'Saved to n8n workflow queue');
+    } else {
+      setN8nSt('error');
     }
   };
 
@@ -1134,6 +1166,22 @@ export default function CropDoctor() {
                         : zapierSt === 'sending'
                           ? T('জ্যাপিয়ারে পাঠানো হচ্ছে…', 'Sending to Zapier…')
                           : T('জ্যাপিয়ার ওয়ার্কফ্লোতে পাঠান (অনুমোদিত)', 'Dispatch to Zapier workflow (approved)')}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    disabled={n8nSt === 'sending' || n8nSt === 'sent'}
+                    onClick={sendToN8n}
+                    className="min-h-[42px] w-full border-emerald-300 bg-emerald-50/70 text-emerald-950 hover:bg-emerald-100"
+                  >
+                    <Layers size={15} />
+                    {n8nSt === 'sent'
+                      ? T('n8n ওয়ার্কফ্লোতে পাঠানো হয়েছে ✓', 'Sent to self-hosted n8n ✓')
+                      : n8nSt === 'queued'
+                        ? T('n8n ওয়ার্কফ্লো কিউতে সংরক্ষিত ✓', 'Logged in n8n workflow queue ✓')
+                        : n8nSt === 'sending'
+                          ? T('n8n-এ পাঠানো হচ্ছে…', 'Sending to n8n…')
+                          : T('n8n ওয়ার্কফ্লোতে পাঠান (সেলফ-হোস্টেড)', 'Dispatch to n8n workflow (self-hosted)')}
                   </Button>
                   {sent && (
                     <div className="mt-2.5 text-center">

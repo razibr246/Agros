@@ -17,6 +17,7 @@ import { PROBLEM_PATH } from '../../engine/path';
 import { cropName } from '../../engine/crops';
 import { fmtDate } from '../../engine/dates';
 import { dispatchZapierEvent } from '../../engine/zapierBridge';
+import { dispatchN8nEvent } from '../../engine/n8nBridge';
 import ChakraLogo from './ChakraLogo';
 import CiteChips from './CiteChips';
 import ChakraPhoto from './ChakraPhoto';
@@ -699,6 +700,7 @@ function Verdict({
   const [text, setText] = useState(adv?.text ?? '');
   const [queueMenu, setQueueMenu] = useState(false);
   const [zapierSync, setZapierSync] = useState(false);
+  const [n8nSync, setN8nSync] = useState(false);
   const activeRowRef = useRef(null);
   useEffect(() => { setText(adv?.text ?? ''); setQueueMenu(false); }, [task.id, adv?.text]);
   useEffect(() => {
@@ -896,6 +898,10 @@ function Verdict({
               <input type="checkbox" checked={zapierSync} onChange={(e) => setZapierSync(e.target.checked)} className="h-4 w-4 accent-primary-700" />
               <span>{T('অনুমোদনের সাথে জ্যাপিয়ার ওয়ার্কফ্লোতে পাঠান', 'Also dispatch to Zapier workflow on approval')}</span>
             </label>
+            <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-border/80 bg-white/75 px-3 py-2 text-[12.5px] font-medium text-ink">
+              <input type="checkbox" checked={n8nSync} onChange={(e) => setN8nSync(e.target.checked)} className="h-4 w-4 accent-emerald-700" />
+              <span>{T('অনুমোদনের সাথে n8n সেলফ-হোস্টেড ফ্লোতে পাঠান', 'Also dispatch to self-hosted n8n workflow on approval')}</span>
+            </label>
             <div className="flex flex-wrap gap-2 pt-1">
               <button
                 type="button"
@@ -904,6 +910,14 @@ function Verdict({
                   c.approve(task, finalBody);
                   if (zapierSync) {
                     dispatchZapierEvent({
+                      event: 'chakra_advisory',
+                      approvedByHuman: true,
+                      lang: s.lang,
+                      payload: { taskId: task.id, title: L(task.title), body: finalBody || L(task.body), recipients: adv?.to ?? [] },
+                    });
+                  }
+                  if (n8nSync) {
+                    dispatchN8nEvent({
                       event: 'chakra_advisory',
                       approvedByHuman: true,
                       lang: s.lang,

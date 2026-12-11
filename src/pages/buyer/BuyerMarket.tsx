@@ -13,6 +13,7 @@ import { num } from '../../engine/dates';
 import { getDivisions, getDistricts, getUpazilas, getUpazilaInfo, buildUpazilaFarmerProfile } from '../../engine/bdGeo';
 import { q10ShelfLife, spotVsStorageCircuitBreaker, rankBuyerHubBids, underwriteWarehouseCredit } from '../../engine/coldChain';
 import { dispatchZapierEvent, readZapierLog } from '../../engine/zapierBridge';
+import { dispatchN8nEvent } from '../../engine/n8nBridge';
 import { cropImageFor, farmerPortraitFor } from '../../data/cropMedia';
 import {
   tierPrice,
@@ -1376,6 +1377,30 @@ export default function BuyerMarket() {
                     className="inline-flex items-center gap-1 rounded-xl border border-orange-300 bg-orange-50 px-2.5 py-1.5 text-[12px] font-bold text-orange-950 hover:bg-orange-100 cursor-pointer"
                   >
                     <Sparkles size={13} />{T('জ্যাপিয়ারে পাঠান', 'Dispatch to Zapier')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const res = await dispatchN8nEvent({
+                        event: 'buyer_order_escrow',
+                        approvedByHuman: true,
+                        lang,
+                        payload: {
+                          orderId: ord.id,
+                          crop: lot ? L(lot.crop) : ord.lotId,
+                          quantityKg: ord.quantityKg,
+                          totalTk: ord.totalTk,
+                          escrowStatus: ord.escrowStatus,
+                        },
+                      });
+                      toast(
+                        res.ok ? `${ord.id} n8n-এ পাঠানো হয়েছে` : `${ord.id} n8n কিউতে সংরক্ষিত হয়েছে`,
+                        res.ok ? `${ord.id} dispatched to n8n` : `${ord.id} logged to n8n workflow queue`,
+                      );
+                    }}
+                    className="inline-flex items-center gap-1 rounded-xl border border-emerald-300 bg-emerald-50 px-2.5 py-1.5 text-[12px] font-bold text-emerald-950 hover:bg-emerald-100 cursor-pointer"
+                  >
+                    <Sparkles size={13} />{T('n8n সিঙ্ক', 'n8n Sync')}
                   </button>
                   {!released && (
                     <div className="flex flex-wrap items-center gap-1.5">
