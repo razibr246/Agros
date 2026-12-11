@@ -43,6 +43,9 @@ test('internal markers are removed, citation markers kept', async () => {
   const { llm } = stub('Your soil pH is 7.1 [soil]. It is fine [chunk_24].');
   const r = await answerNeural({ question: 'soil?', data: { soil: { ph: 7.1 } }, lang: 'en', llm });
   assert.equal(r.reply, 'Your soil pH is 7.1. It is fine.');
+  // a fact path the model copies from the facts ("[rotation.best.why]") is internal too
+  const d = stub('Your soil pH is 7.1 [soil.ph]. It is fine [rotation.best.why].');
+  assert.equal((await answerNeural({ question: 'soil?', data: { soil: { ph: 7.1 } }, lang: 'en', llm: d.llm })).reply, 'Your soil pH is 7.1. It is fine.');
 });
 
 test('passages are offered only when they share a topic with the question, crop guides only for this crop', async () => {

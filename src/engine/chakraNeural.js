@@ -119,8 +119,8 @@ export function neuralMessages({ question, data, lang = 'bn', role = 'farmer', n
   return [{ role: 'system', content: system }, { role: 'user', content: user }];
 }
 
-// Thinking text and internal markers ([chunk_24], [soil]) are never shown to the farmer; only [cite:<id>] stays.
-const clean = (t) => String(t ?? '').replace(/<think>[\s\S]*?<\/think>/g, '').replace(/\s*\[(?!cite:)[a-z_]+(?:_\d+)?\]/gi, '').trim();
+// Thinking text and internal markers ([chunk_24], [soil], [rotation.best.why]) are never shown to the farmer; only [cite:<id>] stays.
+const clean = (t) => String(t ?? '').replace(/<think>[\s\S]*?<\/think>/g, '').replace(/\s*\[(?!cite:)[a-z_][\w.]*\]/gi, '').trim();
 
 /**
  * One answer from the neural path. Returns { reply, source: 'neural'|'neural-repaired'|'rules', attempts, problems }.

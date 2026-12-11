@@ -1,6 +1,6 @@
 {
  "status": "MODEL",
- "generated": "2026-12-11T02:11:25Z",
+ "generated": "2026-12-11T02:14:54Z",
  "model": "Gemma 4 E2B (MLX 4-bit)",
  "ran_on": "local, http://localhost:8091/v1",
  "questions": 24,
@@ -39,7 +39,7 @@
   },
   "answersCiting": 0,
   "modelCalls": 35,
-  "secondsPerCall": 1.4
+  "secondsPerCall": 0.7
  },
  "caveat": "Passing the checks means grounded, no own dose, right language; it does not mean the answer is good. Read the answers in rows.",
  "rows": [
@@ -346,7 +346,7 @@
    "neural": {
     "source": "neural",
     "attempts": 2,
-    "reply": "এই মুহূর্তে আগামী তিন দিনে কত মিমি বৃষ্টি হবে তা বলা সম্ভব নয়। [C1_UNKNOWN_CITATION]",
+    "reply": "এই মুহূর্তে আগামী তিন দিনে কত মিমি বৃষ্টি হবে তা বলা সম্ভব নয়।",
     "cited": [],
     "problems": [],
     "rejected": null,

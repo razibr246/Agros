@@ -1,6 +1,6 @@
 {
  "status": "MODEL",
- "generated": "2026-12-11T02:10:36Z",
+ "generated": "2026-12-11T02:14:31Z",
  "model": "Gemma 4 E2B (MLX 4-bit)",
  "ran_on": "local, http://localhost:8091/v1",
  "questions": 24,
@@ -25,7 +25,7 @@
   },
   "answersCiting": 4,
   "modelCalls": 24,
-  "secondsPerCall": 2.2
+  "secondsPerCall": 0.8
  },
  "caveat": "Passing the checks means grounded, no own dose, right language; it does not mean the answer is good. Read the answers in rows.",
  "rows": [
@@ -248,7 +248,7 @@
    "neural": {
     "source": "neural",
     "attempts": 1,
-    "reply": "এই সপ্তাহে আপনার জমিতে বৃষ্টি হয়নি (০ মিলিমিটার) [today.water.reasons]। মাটি দেখে সেচের জন্য তৈরি থাকুন।",
+    "reply": "এই সপ্তাহে আপনার জমিতে বৃষ্টি হয়নি (০ মিলিমিটার)। মাটি দেখে সেচের জন্য তৈরি থাকুন।",
     "cited": [],
     "problems": [],
     "rejected": null
@@ -284,7 +284,7 @@
    "neural": {
     "source": "neural",
     "attempts": 1,
-    "reply": "পরের রবিতে তিল লাগানোর কথা ভাবুন। [rotation.best.why] তিল খরা সহ্য করে এবং কম সেচেও ফলন দেয়। [rotation.best.why] এটি অন্য গোত্রের ফসল হওয়ায় আগের ফসলের রোগ-পোকা টিকে থাকতে পারে না।",
+    "reply": "পরের রবিতে তিল লাগানোর কথা ভাবুন। তিল খরা সহ্য করে এবং কম সেচেও ফলন দেয়। এটি অন্য গোত্রের ফসল হওয়ায় আগের ফসলের রোগ-পোকা টিকে থাকতে পারে না।",
     "cited": [],
     "problems": [],
     "rejected": null
