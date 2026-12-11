@@ -33,6 +33,9 @@ npm run                              # list fetch:*, data:*, photos:* and train:
 bash scripts/refresh-data.sh         # daily data refresh + retrain (keys from .env.local)
 ```
 
+Run one `npm run dev` per folder: it holds port 5173 (`strictPort`), and a second one stops with "Port 5173 is already
+in use" instead of rebuilding the shared `node_modules/.vite` cache under every open tab (that showed "a new version of
+the app is here"). Reuse the running server; if you need your own, `npm run dev -- --port 5180` gets its own cache.
 Needs Node 18 or newer. There is no linter or formatter. `npm test` plus `npm run build` is the validation path; for UI
 changes also open the affected farmer, officer or public page. Tests import engine modules and JSON (via
 `readFileSync`) only: Node cannot import `.jsx`, so logic that needs a test belongs in `src/engine/` (e.g. `smsSplit`

@@ -159,9 +159,23 @@ const manualChunks = (id) => {
   return undefined;
 };
 
+// One dev server per project folder. A second `npm run dev` used to start on 5174 and rebuild the shared package
+// cache (node_modules/.vite/deps), which broke every tab open on 5173 ("a new version of the app is here").
+// strictPort makes it stop with "Port 5173 is already in use" instead; a server started on purpose on another port
+// (`npm run dev -- --port 5180`) keeps its own cache folder, so it cannot rewrite the first server's files.
+const DEV_PORT = 5173;
+const cliPort = (() => {
+  const a = process.argv;
+  const i = a.indexOf('--port');
+  const v = i >= 0 ? a[i + 1] : a.find((x) => x.startsWith('--port='))?.slice(7);
+  return v ? Number(v) : null;
+})();
+
 export default defineConfig(({ mode }) => ({
   plugins: [slimClimate(), react(), tailwindcss(), brandHtml(), preloadFirstPaint(), dropGitHistory(), devPlansApi(), devMessagesApi(), devDoctorApi(loadEnv(mode, process.cwd(), '')), ...(mode === 'single' ? [viteSingleFile()] : [])],
   base: './',
+  server: { port: DEV_PORT, strictPort: true },
+  cacheDir: cliPort && cliPort !== DEV_PORT ? `node_modules/.vite-${cliPort}` : 'node_modules/.vite',
   build: mode === 'single'
     ? { outDir: 'dist-single', chunkSizeWarningLimit: 6000 }
     : {
