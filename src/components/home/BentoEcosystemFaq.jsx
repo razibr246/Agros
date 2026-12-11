@@ -33,63 +33,6 @@ export default function BentoEcosystemFaq() {
 
   const realCount = DATASETS.filter((x) => x.kind !== 'DEMO' && x.id !== 'soiltest').length;
 
-  const stackGroups = [
-    {
-      num: '01',
-      title: T('উপগ্রহ ও জলবায়ু তথ্য', 'Earth Observation & Climate'),
-      span: 'md:col-span-6',
-      items: [
-        { name: 'NASA POWER', brand: '#f2694a' },
-        { name: 'GPM IMERG', brand: '#5fb3b0' },
-        { name: 'MODIS NDVI', brand: '#4ddb99' },
-        { name: 'SMAP & GRACE', brand: '#2dd4bf' },
-        { name: 'SRTM 30m', brand: '#edc067' },
-        { name: 'CMIP6', brand: '#4fa7a5' },
-        { name: 'HLS GIBS', brand: '#f6c445' },
-      ],
-    },
-    {
-      num: '02',
-      title: T('মাটি, নদী ও কৃষিবিজ্ঞান', 'Soil, Flood & Agronomy'),
-      span: 'md:col-span-6',
-      items: [
-        { name: 'Sentinel-1 SAR', brand: '#4ddb99' },
-        { name: 'Sentinel-2', brand: '#a3e635' },
-        { name: 'GloFAS Flood', brand: '#f2694a' },
-        { name: 'FAO-56 Balance', brand: '#38bdf8' },
-        { name: 'ICBM Carbon', brand: '#edc067' },
-        { name: 'SoilGrids 250m', brand: '#d99a73' },
-        { name: 'SRDI & BRRI', brand: '#3edb9f' },
-      ],
-    },
-    {
-      num: '03',
-      title: T('এআই, ভিশন ও বাংলা ভয়েস', 'AI, Vision & Bangla Voice'),
-      span: 'md:col-span-7',
-      items: [
-        { name: 'Chakra Agent', brand: '#4ddb99' },
-        { name: 'Gemini Models', brand: '#5fb3b0' },
-        { name: 'BM25 + RAG Citations', brand: '#4fa7a5' },
-        { name: 'Crop Doctor Vision', brand: '#f2694a' },
-        { name: 'Bangla Voice Brain', brand: '#edc067' },
-        { name: 'Bangla SMS Split (70/part)', brand: '#f6c445' },
-        { name: 'SHA-256 Call Seal', brand: '#2dd4bf' },
-      ],
-    },
-    {
-      num: '04',
-      title: T('অফলাইন ও মানচিত্র প্ল্যাটফর্ম', 'Platform, Maps & 3D'),
-      span: 'md:col-span-5',
-      items: [
-        { name: 'React 19 + Vite', brand: '#5fb3b0' },
-        { name: 'Leaflet & MapLibre', brand: '#4ddb99' },
-        { name: 'Three.js + WebXR', brand: '#4fa7a5' },
-        { name: 'Offline Service Worker', brand: '#edc067' },
-        { name: 'WGS84 Geodesic Parcels', brand: '#f2694a' },
-      ],
-    },
-  ];
-
   const faqs = [
     {
       q: T('Agros কীভাবে ফসল ও সেচের পরামর্শ দেয়?', 'How does Agros decide what to plant and when to water?'),
@@ -298,58 +241,6 @@ export default function BentoEcosystemFaq() {
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Technology & Data Ecosystem Bento (from kaizenext.com #stack) */}
-      <section id="ecosystem" className="section-ghost scroll-mt-20 py-20 sm:py-24">
-        <span className="ghost-word" aria-hidden="true">ECOSYSTEM</span>
-        <div className="page-shell relative z-10">
-          <div data-reveal className="mx-auto max-w-2xl text-center">
-            <p data-eyebrow className="font-mono-label inline-flex items-center gap-2 rounded-full border border-primary-300/60 bg-primary-50 px-3.5 py-1.5 text-primary-800">
-              <Cpu size={14} className="text-coral-500" />
-              {T('প্রযুক্তি ও তথ্যের স্তর', 'TECHNOLOGY & DATA STACK')}
-            </p>
-            <h2 className="mt-4 text-[32px] font-bold sm:text-[42px]">
-              {T('যে প্রযুক্তি ও তথ্য নিয়ে ', 'The stack behind ')}
-              <span className="em-accent ag-em-grad">{T('পুরো প্ল্যাটফর্ম।', 'every decision.')}</span>
-            </h2>
-          </div>
-
-          <div className="spotlight-grid mt-10 grid gap-4 md:grid-cols-12">
-            {stackGroups.map((grp, gi) => (
-              <div
-                key={grp.num}
-                data-reveal
-                style={{ '--d': `${gi * 80}ms` }}
-                className={`panel-void panel-tile spotlight-card group rounded-[26px] p-6 ${grp.span}`}
-              >
-                <div className="relative z-10">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-mint-400">
-                      {grp.num} · {grp.title}
-                    </span>
-                    <span className="font-mono text-[11px] text-white/45">{num(grp.items.length, lang)}</span>
-                  </div>
-                  <ul className="mt-4 flex flex-wrap gap-2">
-                    {grp.items.map((chip) => (
-                      <li
-                        key={chip.name}
-                        style={{ '--brand': chip.brand }}
-                        className="group/chip inline-flex h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/[.04] px-3 text-[13px] font-semibold text-white/85 transition-all duration-200 hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/[.09] hover:text-white"
-                      >
-                        <span
-                          className="h-2 w-2 rounded-full transition-all duration-200 group-hover/chip:scale-125"
-                          style={{ backgroundColor: chip.brand, boxShadow: `0 0 10px ${chip.brand}` }}
-                        />
-                        <span>{chip.name}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            ))}
           </div>
         </div>
       </section>

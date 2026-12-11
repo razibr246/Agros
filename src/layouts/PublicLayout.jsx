@@ -26,7 +26,7 @@ export const scrollToId = (id) => {
   }
 };
 
-const SECTIONS = ['how', 'land', 'data', 'officer', 'ecosystem', 'faq'].filter((id) => PUBLIC_SHOW_DATA || id !== 'data');
+const SECTIONS = ['how', 'land', 'data', 'officer', 'faq'].filter((id) => PUBLIC_SHOW_DATA || id !== 'data');
 const GAME_PATHS = ['/games', '/play', '/farm', '/kids'];
 const SPY_LINE = 150;
 
@@ -126,19 +126,20 @@ export default function PublicLayout() {
     ['land', T('জমি বাছাই', 'Your field')],
     ...(PUBLIC_SHOW_DATA ? [['data', T('তথ্যের উৎস', 'Data')]] : []),
     ['officer', T('কৃষি কর্মকর্তা', 'Officers')],
-    ['ecosystem', T('প্রযুক্তি ও তথ্য', 'Stack')],
+    ['desk', T('ট্রেড ও বাজার', 'Trade Hub')],
     ['faq', T('জিজ্ঞাসা', 'FAQ')],
     ['whitepaper', T('হোয়াইটপেপার', 'Whitepaper')],
   ];
   const onGames = GAME_PATHS.some((p) => loc.pathname === p || loc.pathname.startsWith(`${p}/`));
   const onScience = loc.pathname === '/science' || loc.pathname.startsWith('/science/');
   const onWhitepaper = loc.pathname === '/whitepaper';
-  const active = onGames ? 'games' : onWhitepaper ? 'whitepaper' : onScience ? 'science' : loc.pathname === '/' && !ctaActive ? spy : null;
+  const onDesk = loc.pathname.startsWith('/desk');
+  const active = onGames ? 'games' : onDesk ? 'desk' : onWhitepaper ? 'whitepaper' : onScience ? 'science' : loc.pathname === '/' && !ctaActive ? spy : null;
 
   const go = (id) => {
     setOpen(false);
-    if (id === 'whitepaper') {
-      navigate('/whitepaper');
+    if (id === 'whitepaper' || id === 'desk') {
+      navigate(id === 'desk' ? '/desk/coop' : '/whitepaper');
       return;
     }
     setSpy(id);
@@ -307,22 +308,22 @@ export default function PublicLayout() {
                     data-nav={id}
                     onClick={() => go(id)}
                     aria-current={active === id ? 'true' : undefined}
-                    className="relative rounded-full px-2 py-1.5 text-[13px] font-semibold text-ink/75 transition-colors duration-200 hover:text-primary-900 cursor-pointer 2xl:px-3 2xl:py-2 2xl:text-[14.5px]"
+                    className="relative rounded-full px-1.5 py-1.5 text-[12.5px] font-semibold text-ink/75 transition-colors duration-200 hover:text-primary-900 cursor-pointer 2xl:px-3 2xl:py-2 2xl:text-[14px]"
                   >
                     {label}
                   </button>
                 ))}
-                {playLink('relative ml-0.5 inline-flex min-h-9 items-center gap-1 rounded-full bg-primary-600/10 px-2.5 py-1.5 text-[13px] font-semibold text-primary-800 ring-1 ring-primary-600/20 transition-colors duration-200 hover:bg-primary-600/15 2xl:ml-1 2xl:min-h-10 2xl:gap-1.5 2xl:px-3.5 2xl:py-2 2xl:text-[14.5px]', true, false)}
+                {playLink('relative ml-0.5 inline-flex min-h-9 items-center gap-1 rounded-full bg-primary-600/10 px-2 py-1.5 text-[12.5px] font-semibold text-primary-800 ring-1 ring-primary-600/20 transition-colors duration-200 hover:bg-primary-600/15 2xl:ml-1 2xl:min-h-10 2xl:gap-1.5 2xl:px-3.5 2xl:py-2 2xl:text-[14px]', true, false)}
               </div>
 
               {/* Zero-fringe inverted white text layer clipped to exact pill bounds */}
               <div ref={litLayerRef} aria-hidden="true" className="nav-links-lit" style={{ clipPath: 'inset(0 100% 0 0)' }}>
                 {nav.map(([id, label]) => (
-                  <span key={id} className="rounded-full px-2 py-1.5 text-[13px] font-semibold text-white 2xl:px-3 2xl:py-2 2xl:text-[14.5px]">
+                  <span key={id} className="rounded-full px-1.5 py-1.5 text-[12.5px] font-semibold text-white 2xl:px-3 2xl:py-2 2xl:text-[14px]">
                     {label}
                   </span>
                 ))}
-                {playLink('relative ml-0.5 inline-flex min-h-9 items-center gap-1 rounded-full px-2.5 py-1.5 text-[13px] font-semibold text-white 2xl:ml-1 2xl:min-h-10 2xl:gap-1.5 2xl:px-3.5 2xl:py-2 2xl:text-[14.5px]', true, true)}
+                {playLink('relative ml-0.5 inline-flex min-h-9 items-center gap-1 rounded-full px-2 py-1.5 text-[12.5px] font-semibold text-white 2xl:ml-1 2xl:min-h-10 2xl:gap-1.5 2xl:px-3.5 2xl:py-2 2xl:text-[14px]', true, true)}
               </div>
             </nav>
 
