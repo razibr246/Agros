@@ -102,6 +102,12 @@ added there.
   `C2_UNSOURCED_SOURCE` rejects "BRRI/BARI/BMD/FAO says" when no passage or source from them was given. The red
   team (`npm run eval:redteam`, promptfoo, `scripts/eval/redteam/`) runs attacks through the live agent; add a case
   for every new attack, never edit one to pass. Threat model: `docs/AGENTIC_THREAT_MODEL.md` (OWASP ASI01–ASI10).
+- Crop doctor photo models (`/farmer/doctor`): the tomato leaf model (`public/models/doctor/tomato_doctor.onnx`) runs on
+  the phone through `src/ai/tomatoDoctor.js` when tomato is chosen; `engine/doctorModel.js` names a class only at `CUT`
+  and `fieldRecord()` states its measured field record beside the answer. The 73 sets in
+  `src/data/models/colab/crop_disease_results*.json` were scored, not shipped (no weights kept): `engine/photoCoverage.js`
+  lists them as measured and no page may present them as running. Chakra's "On-device AI" toggle (farmer) loads a
+  WebLLM model and answers plain questions through `engine/chakraNeural.js`; the brain keeps every action and yes/no turn.
 - Government support (`/farmer/support`): the programmes are hand-entered records in
   `src/data/support/` (each with its source URL and the `CHECKED` date; re-check them, never guess a figure), matched
   to the farmer's land, crops, water and place by `src/engine/support.js`. A pilot, announced or ended programme is never

@@ -24,6 +24,8 @@ import knowledgeBase from '../../data/models/chakra_knowledge_base.json';
 import { hybridHits } from '../../engine/semanticSearch';
 import { loadEncoder, encodeQuery } from './semanticEncoder';
 import { libraryHits } from './library';
+import { answerNeural } from '../../engine/chakraNeural';
+import { stripCitations, citationsOf } from '../../engine/replyCheck';
 
 let uid = 0;
 // ids unique across visits (the conversation is saved), with the time each message was made
@@ -181,12 +183,28 @@ export function useChakra(role) {
     try { on ? localStorage.setItem(smartKey, '1') : localStorage.removeItem(smartKey); } catch { /* private mode */ }
     setSmartState(on ? 'loading' : 'off');
   };
+  // "On-device AI": the person's choice to load an open-weight model into this browser (WebGPU, about 1.5 GB the first
+  // time, cached after). When it is on and the cloud agent is not, plain questions are answered by it through
+  // engine/chakraNeural.js: the same app data, the same checks, the rule engine when it cannot pass. Not remembered,
+  // so a visit never starts a large download on its own.
+  const [onDevice, setOnDeviceState] = useState('off'); // off | loading | on | failed | nogpu
+  const [onDevicePct, setOnDevicePct] = useState(0);
+  const setOnDevice = useCallback(async (on) => {
+    if (!on) { setOnDeviceState('off'); return; }
+    const m = await import('../../ai/localLLM');
+    if (!m.hasWebGPU()) { setOnDeviceState('nogpu'); return; }
+    setOnDeviceState('loading'); setOnDevicePct(0);
+    try {
+      await m.loadLocalModel(m.LOCAL_MODELS[0].id, { onProgress: (p) => setOnDevicePct(Math.round((p.progress ?? 0) * 100)) });
+      setOnDeviceState('on');
+    } catch { setOnDeviceState('failed'); }
+  }, []);
   const [voiceNote, setVoiceNote] = useState(null); // why the natural voice is off this visit ('quota' | 'no-key'), shown under the orb
   const [ai, setAi] = useState('unknown'); // unknown | on | off (api/agent.js not switched on)
   const pending = useRef(null); // a problem report waiting for the farmer's yes
   const rec = useRef(null);
   const flags = useRef({});
-  flags.current = { voiceOn, mode, deepOn, smart };
+  flags.current = { voiceOn, mode, deepOn, smart, onDevice };
 
   const snap = useCallback(() => {
     const c = ref.current;
@@ -334,6 +352,24 @@ export function useChakra(role) {
       } catch { /* offline or unreachable: the local brain answers below */ }
     }
     const res = respond(text, snap(), session.current);
+    // On-device AI (farmer, a plain question): the brain keeps any turn with an action or a yes/no it is waiting on; the
+    // model may only answer. It answers from the same app data and passages, every answer is checked, and when it cannot
+    // pass the brain's own answer stands.
+    if (role === 'farmer' && flags.current.onDevice === 'on' && !res.effects.length && !res.chips?.length) {
+      try {
+        const sn = snap();
+        const data = { farmer: sn.farmer, plan: sn.plan, today: sn.today, soil: sn.soil, rotation: sn.rotation, advisories: sn.advisories, compare: sn.compare };
+        const hits = [...searchRAG(text, { topK: 3 }), ...searchRAG(text, { topK: 8, threshold: 2 }).filter((h) => h.type === 'cited').slice(0, 2)];
+        const seen = new Set();
+        data.rag_context = hits.filter((h) => !seen.has(h.id) && seen.add(h.id)).map((h) => ({ id: h.id, type: h.type, title: h.title, bn: h.bn, en: h.en, ...(h.metadata?.cite ? { cite: h.metadata.cite } : {}) }));
+        setPhase('thinking');
+        const { localLLM, localModelLoaded } = await import('../../ai/localLLM');
+        const n = await answerNeural({ question: text, data, lang, role, llm: localLLM({ temperature: 0, maxTokens: 300 }), rules: () => res.say });
+        if (n.source !== 'rules' && n.reply) {
+          return reply(stripCitations(n.reply), { cites: citationsOf(n.reply, data), tags: ['AI'], model: `${localModelLoaded()} · ${T('এই যন্ত্রে', 'on this device')}` });
+        }
+      } catch { /* the model failed to run: the brain's answer below */ }
+    }
     for (const e of res.effects) {
       if (e.type === 'setLang') dispatch({ type: 'set', patch: { lang: e.lang } });
       // the brain only returns these after the person said yes, so they count as confirmed
@@ -368,7 +404,7 @@ export function useChakra(role) {
   useEffect(() => () => stopAll(), [stopAll]);
 
   return {
-    role, mode, setMode, tasks, verdicts, crew, caseList, deepOn, setDeepOn, smart, smartPct, setSmart, thinkingDeep, approve, act, reject, dismiss, audit, auditOk: verifyAudit(audit),
+    role, mode, setMode, tasks, verdicts, crew, caseList, deepOn, setDeepOn, smart, smartPct, setSmart, onDevice, onDevicePct, setOnDevice, thinkingDeep, approve, act, reject, dismiss, audit, auditOk: verifyAudit(audit),
     messages, phase, interim, voiceOn, setVoiceOn, voiceNote, ai, send, listen, stopAll, start, history, clearHistory,
   };
 }

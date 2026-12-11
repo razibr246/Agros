@@ -1,0 +1,54 @@
+// The tomato leaf model running on the phone itself: public/models/doctor/tomato_doctor.onnx (MobileNetV3-Large,
+// trained by notebooks/local/run_doctor.py on PlantVillage lab photos plus PlantDoc field photos; scores in
+// src/data/models/colab/doctor_colab_results.json). ONNX Runtime Web, as src/ai/superres.js: WebGPU when the device
+// has it, WebAssembly otherwise, fetched only on first use. The photo never leaves the device.
+// The answer is read by src/engine/doctorModel.js (pure, tested): it names a class only at CUT or above.
+import { readOut, centreCrop, toTensor } from '../engine/doctorModel.js';
+
+const ORT_VERSION = '1.29.0';
+const BASE = `${import.meta.env.BASE_URL}models/doctor/`;
+let ready = null;
+
+async function session() {
+  if (!ready) {
+    ready = (async () => {
+      const cdn = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_VERSION}/dist/`;
+      const [ort, labels] = await Promise.all([
+        import(/* @vite-ignore */ `${cdn}ort.webgpu.min.mjs`),
+        fetch(`${BASE}labels.json`).then((r) => { if (!r.ok) throw new Error('labels'); return r.json(); }),
+      ]);
+      ort.env.wasm.wasmPaths = cdn;
+      const gpu = typeof navigator !== 'undefined' && 'gpu' in navigator && (await navigator.gpu.requestAdapter().catch(() => null));
+      for (const eps of gpu ? [['webgpu'], ['wasm']] : [['wasm']]) {
+        try { return { ort, labels, s: await ort.InferenceSession.create(`${BASE}tomato_doctor.onnx`, { executionProviders: eps }) }; } catch { /* next */ }
+      }
+      throw new Error('The tomato model could not start on this device');
+    })();
+    ready.catch(() => { ready = null; });
+  }
+  return ready;
+}
+
+const loadImage = (src) => new Promise((resolve, reject) => {
+  const im = new Image();
+  im.onload = () => resolve(im);
+  im.onerror = () => reject(new Error('image'));
+  im.src = src;
+});
+
+/** Run the model on a photo (data URL). Returns readOut()'s answer plus the run name from labels.json. */
+export async function checkTomatoLeaf(dataUrl) {
+  const { ort, labels, s } = await session();
+  const im = await loadImage(dataUrl);
+  const size = labels.size ?? 224;
+  const { sx, sy, sw, sh } = centreCrop(im.naturalWidth, im.naturalHeight);
+  const c = document.createElement('canvas');
+  c.width = size; c.height = size;
+  const ctx = c.getContext('2d');
+  ctx.drawImage(im, sx, sy, sw, sh, 0, 0, size, size);
+  const data = toTensor(ctx.getImageData(0, 0, size, size).data, size, labels.mean, labels.std);
+  const input = new ort.Tensor('float32', data, [1, 3, size, size]);
+  const out = await s.run({ [s.inputNames[0]]: input });
+  const logits = out[s.outputNames[0]].data;
+  return { ...readOut(logits, labels.classes), model: labels.model };
+}

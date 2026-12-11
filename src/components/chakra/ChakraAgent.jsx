@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
-import { Volume2, VolumeX, Keyboard, SendHorizontal, ShieldCheck, ShieldAlert, ListChecks, MessageCircle, CheckCircle2, ChevronLeft, ChevronRight, ChevronDown, Smartphone, Gavel, UsersRound, Route, Target, Brain, Layers, Search } from 'lucide-react';
+import { Volume2, VolumeX, Keyboard, SendHorizontal, ShieldCheck, ShieldAlert, ListChecks, MessageCircle, CheckCircle2, ChevronLeft, ChevronRight, ChevronDown, Smartphone, Gavel, UsersRound, Route, Target, Brain, Layers, Search, Cpu } from 'lucide-react';
 import { useStore } from '../../store';
 import { Tags } from '../ui';
 import { num, bnDigits } from '../../engine/dates';
@@ -207,6 +207,20 @@ function Panel({ c, onClose, onMinimize }) {
             : c.smart === 'failed' ? T('ভালো খোঁজ নামেনি, আবার চেষ্টা করুন', 'Better search failed, try again')
             : T('ভালো খোঁজ (১১৮ MB)', 'Better search (118 MB)')}
         </button>
+        {/* এই যন্ত্রে AI: load an open-weight model into the browser (WebGPU) so plain questions get an AI answer without the
+            cloud; every answer is checked against the app data, and the app's own engine answers when it cannot pass. */}
+        {c.role === 'farmer' && (
+          <button type="button" onClick={() => c.setOnDevice(c.onDevice !== 'on' && c.onDevice !== 'loading')} aria-pressed={c.onDevice === 'on'}
+            title={T('প্রথমবার প্রায় ১.৫ GB নামাবে (ওয়াই-ফাইতে চালু করুন), WebGPU লাগে। প্রতিটি উত্তর অ্যাপের তথ্যের সঙ্গে মেলানো হয়।', 'Downloads about 1.5 GB the first time (turn on over Wi-Fi) and needs WebGPU. Every answer is checked against the app data.')}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-semibold ${c.onDevice === 'on' ? 'bg-paddy-300 text-primary-950' : 'chakra-chip text-white/75'}`}>
+            <Cpu size={13} />
+            {c.onDevice === 'on' ? T('এই যন্ত্রে AI চালু', 'On-device AI on')
+              : c.onDevice === 'loading' ? T(`AI নামছে ${bnDigits(String(c.onDevicePct))}%`, `AI downloading ${c.onDevicePct}%`)
+              : c.onDevice === 'nogpu' ? T('এই ব্রাউজারে WebGPU নেই', 'No WebGPU in this browser')
+              : c.onDevice === 'failed' ? T('AI চালু হয়নি, আবার চেষ্টা করুন', 'AI did not start, try again')
+              : T('এই যন্ত্রে AI (১.৫ GB)', 'On-device AI (1.5 GB)')}
+          </button>
+        )}
         </div>
 
         <div className="mx-4 mt-2 flex gap-1 border-b border-white/10">

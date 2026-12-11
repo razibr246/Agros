@@ -63,3 +63,19 @@ export function toTensor(rgba, size, mean, std) {
   for (let i = 0; i < n; i++) for (let c = 0; c < 3; c++) out[c * n + i] = (rgba[i * 4 + c] / 255 - mean[c]) / std[c];
   return out;
 }
+
+/**
+ * The shipped run's measured record on field photos, from doctor_colab_results.json, so the page states what was
+ * measured and never a round claim: { run, n, accuracy, answered, right, share, cut, lab }.
+ * `run` is labels.json `model` (the run the app ships). Returns null when the run or the cut is missing.
+ */
+export function fieldRecord(results, run, cut = CUT) {
+  const r = results?.results?.[run];
+  const sel = r?.field?.selective?.find((x) => x.cut === cut);
+  if (!r || !sel) return null;
+  return {
+    run, cut, n: r.field.n, accuracy: r.field.accuracy,
+    answered: sel.answered, right: Math.round(sel.accuracy * sel.answered), share: sel.coverage,
+    lab: r.lab?.accuracy ?? null,
+  };
+}
