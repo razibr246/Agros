@@ -29,6 +29,8 @@ import { withSavedCopy, rebaseWeather } from './engine/savedCopy.js';
 import { noteHazards, logAction, undoAction } from './engine/farmerHome.js';
 import { addUpdate, correctUpdate, addInsightFeedback } from './engine/farmerUpdate.js';
 import { planIrrigation } from './engine/irrigationPlan.js';
+import { thermalProgress } from './engine/phenology.js';
+import { upsertFeedback, clearFeedback, computeTriangleState } from './engine/triangle.js';
 // each upazila's GloFAS river cell and its flow levels (small); the daily history stays out of the bundle
 import glofasCells from './data/water/glofas_cells.json';
 import { findHotspots } from './engine/cluster.js';
@@ -40,9 +42,20 @@ import amanNormals from './data/radar/aman_normals.json';
 import { loadSharedPlans, sendSharedPlan } from './engine/sharedPlans.js';
 import { loadMessages, postMessage } from './engine/sharedMessages.js';
 import { PLAN_SEASON } from './engine/climate.js';
-import { appendAudit } from './engine/chakra.js';
+import { appendAudit, appendExecutionTrace, TRACE_RETENTION_DAYS, sanitize } from './engine/chakra.js';
 import { applyTest } from './engine/soiltest.js';
 import { mergeExclude } from './engine/constraints.js';
+import { parsePaniPipeCm } from './engine/fieldwater.js';
+import {
+  createPdpaConsentState,
+  updatePdpaPurposeToggle,
+  revokePdpaConsent,
+  executeRightToErasure,
+  requestRectification,
+  resolveRectification,
+} from './engine/compliance.js';
+import { createThreeLedgers, appendThreeLedger } from './engine/ledgers.js';
+import { appendDmrvLedgerEntry } from './engine/verraDmrv.js';
 
 // One NASA POWER record per upazila (60–100 KB each over the wire), fetched only when a page needs it: Godagari before
 // the first screen (the default farmer and the public pages' `clim` / `tm`), any other upazila when a farmer or officer
@@ -74,7 +87,14 @@ const Ctx = createContext(null);
 // ---- saved demo state (per browser; safe to lose) ----
 const STATE_KEY = `${STORAGE_PREFIX}.demo.v5`; // v5: every farmer's fields from the upazila office registry
 const LANG_KEY = `${STORAGE_PREFIX}.lang`;
-const SAVED_KEYS = ['fieldUpdates', 'updateFeedback', 'seenMsgs', 'irrigated', 'farmerId', 'profiles', 'priorities', 'exclude', 'constraints', 'pick', 'confirmed', 'fields', 'requests', 'advisories', 'escalations', 'seenAdvisories', 'officerUpazila', 'officerUnion', 'step', 'fieldCheck', 'scenario', 'harvests', 'parcelEdits', 'activeParcel', 'savedCompares', 'sawStrategies', 'chakra', 'soilTests', 'callNotes', 'farmerMode', 'macosPortal', 'hazardLog', 'actionLog'];
+const SAVED_KEYS = [
+  'fieldUpdates', 'updateFeedback', 'seenMsgs', 'irrigated', 'farmerId', 'profiles', 'priorities', 'exclude', 'constraints', 'pick', 'confirmed',
+  'fields', 'requests', 'advisories', 'escalations', 'seenAdvisories', 'officerUpazila', 'officerUnion', 'step',
+  'fieldCheck', 'scenario', 'harvests', 'parcelEdits', 'activeParcel', 'savedCompares', 'sawStrategies', 'chakra',
+  'soilTests', 'callNotes', 'farmerMode', 'macosPortal', 'hazardLog', 'actionLog', 'farmerFeedback',
+  'paniPipeLogs', 'pdpaConsent', 'rectifications', 'erasureReceipts', 'executionTraces', 'traceRetentionDays',
+  'ledgers', 'dmrvLedger', 'offlineFailover', 'ffwcOfflineSim', 'dialect', 'lowBandwidth2g', 'art14Approvals',
+];
 const safeStorage = () => { try { return window.localStorage; } catch { return null; } };
 const readJSON = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
 const savedLang = () => {
@@ -106,6 +126,7 @@ const fresh = () => ({
   hazardLog: [], // the app's own warning log: each hazard and date, when first shown (engine/farmerHome.js noteHazards)
   actionLog: [], // "I did this" taps, as the farmer reported them (engine/farmerHome.js logAction)
   fieldUpdates: [], updateFeedback: [], // Farmer's Update: the farmer's own field reports and their answers to its insights (engine/farmerUpdate.js)
+  farmerFeedback: [], // farmer-reported advisory follow-through and resource blockers (engine/triangle.js)
   callNotes: [], // sealed officer call notes (engine/callnote.js), newest first; the audio itself is never kept
   soilTests: {}, // parcel id (or farmer id without a parcel) -> the farmer's own soil test (engine/soiltest.js)
   fieldCheck: null,
@@ -127,6 +148,30 @@ const fresh = () => ({
   toast: null,
   // Chakra Agent: manual or agent mode per role, task ids already handled (done or dismissed), the hash-chained audit log
   chakra: { mode: { farmer: 'manual', officer: 'manual' }, handled: [], audit: [] },
+  // Boro AWD pani-pipe logs (used by Virtual Soil-Water Estimator & Verra VM0051 dMRV triangulation)
+  paniPipeLogs: [],
+  // BD Personal Data Protection Act 2026 (Law 63) consent state, rectifications, and erasure receipts
+  pdpaConsent: createPdpaConsentState({
+    farmerId: 'RAHIM',
+    onboardingAccepted: true,
+    lang: savedLang(),
+    purposes: { advisory: true, insurer: false, carbon_dmrv: false, federated_radar: true },
+  }),
+  rectifications: [],
+  erasureReceipts: [],
+  // Langfuse-style execution traces with >= 180-day (6-month) retention policy
+  executionTraces: [],
+  traceRetentionDays: TRACE_RETENTION_DAYS,
+  // Immutable 3-ledger SHA-256 chain (GeoTrack, Product, Tracking) & Verra VM0051 dMRV ledger
+  ledgers: createThreeLedgers(),
+  dmrvLedger: [],
+  // Offline failover & FFWC telemetry fallback simulation toggles (Congress Day & resilient demo)
+  offlineFailover: false,
+  ffwcOfflineSim: false,
+  dialect: 'dhaka',
+  lowBandwidth2g: false,
+  // EU AI Act Art. 14 human-oversight approval gates
+  art14Approvals: {},
 });
 
 function initial() {
@@ -198,10 +243,106 @@ function reducer(s, a) {
     case 'addFieldUpdate': return { ...s, fieldUpdates: addUpdate(s.fieldUpdates ?? [], a.update) };
     case 'correctFieldUpdate': return { ...s, fieldUpdates: correctUpdate(s.fieldUpdates ?? [], a.key, a.patch, a.at) };
     case 'updateFeedback': return { ...s, updateFeedback: addInsightFeedback(s.updateFeedback ?? [], a.entry) };
+    case 'submitFeedback': return { ...s, farmerFeedback: upsertFeedback(s.farmerFeedback ?? [], a.entry) };
+    case 'removeFeedback': return { ...s, farmerFeedback: clearFeedback(s.farmerFeedback ?? [], a.id) };
     case 'recordHarvest': return { ...s, harvests: { ...s.harvests, [a.id]: a.value } };
     case 'chakraMode': return { ...s, chakra: { ...s.chakra, mode: { ...s.chakra.mode, [a.role]: a.mode } } };
     // One step the agent took or a person decided: the task is handled and the audit log gets an entry.
     case 'chakraLog': return { ...s, chakra: { ...s.chakra, handled: a.task ? [...new Set([...s.chakra.handled, a.task])].slice(-400) : s.chakra.handled, audit: appendAudit(s.chakra.audit, a.entry) } };
+    case 'addPaniPipeLog': {
+      const entry = a.entry ?? a;
+      const parsed = parsePaniPipeCm(entry?.depthBelowCm ?? entry?.cm ?? entry);
+      const rawLevel = typeof entry?.waterLevelCm === 'number' && Number.isFinite(entry.waterLevelCm)
+        ? entry.waterLevelCm
+        : parsed ? -parsed.depthBelowCm : null;
+      const depthBelowCm = parsed ? parsed.depthBelowCm : rawLevel != null ? -rawLevel : null;
+      if (depthBelowCm == null || !Number.isFinite(depthBelowCm)) return s;
+      const at = entry?.at ?? new Date().toISOString();
+      const d = entry?.d ?? entry?.date ?? String(at).slice(0, 10);
+      const record = {
+        id: entry?.id ?? `PP-${Date.now().toString(36)}`,
+        farmerId: entry?.farmerId ?? s.farmerId,
+        parcelId: entry?.parcelId ?? s.activeParcel?.[s.farmerId] ?? null,
+        depthBelowCm,
+        cm: depthBelowCm,
+        waterLevelCm: rawLevel ?? -depthBelowCm,
+        lat: typeof entry?.lat === 'number' ? entry.lat : null,
+        lon: typeof entry?.lon === 'number' ? entry.lon : null,
+        d,
+        at,
+        note: entry?.note ? sanitize(entry.note, 200) : '',
+      };
+      return { ...s, paniPipeLogs: [record, ...(s.paniPipeLogs ?? [])].slice(0, 200) };
+    }
+    case 'removePaniPipeLog': return { ...s, paniPipeLogs: (s.paniPipeLogs ?? []).filter((x) => x.id !== a.id) };
+    case 'pdpaAcceptOnboarding': return {
+      ...s,
+      pdpaConsent: createPdpaConsentState({
+        farmerId: a.farmerId ?? s.farmerId,
+        onboardingAccepted: true,
+        lang: s.lang,
+        method: a.method ?? 'tap',
+        purposes: { ...(s.pdpaConsent?.purposes ?? {}), ...(a.purposes ?? { advisory: true }) },
+      }),
+    };
+    case 'pdpaTogglePurpose': {
+      const res = updatePdpaPurposeToggle(s.pdpaConsent, a.purpose, a.enabled);
+      return res.ok ? { ...s, pdpaConsent: res.state } : s;
+    }
+    case 'pdpaRevoke': return { ...s, pdpaConsent: revokePdpaConsent(s.pdpaConsent, { reason: a.reason ?? 'user_revoked' }) };
+    case 'pdpaRequestRectification': return {
+      ...s,
+      rectifications: [requestRectification({ id: `RECT-${Date.now().toString(36)}`, ...a.request }), ...(s.rectifications ?? [])].slice(0, 50),
+    };
+    case 'pdpaResolveRectification': return {
+      ...s,
+      rectifications: (s.rectifications ?? []).map((r) => (r.id === a.id ? resolveRectification(r, a.resolution) : r)),
+    };
+    case 'pdpaErase': {
+      const fid = a.farmerId ?? s.farmerId;
+      const curProfile = s.profiles?.[fid] ?? {};
+      const res = executeRightToErasure({ id: fid, ...curProfile }, s.pdpaConsent, { reason: a.reason ?? 'self_service_erasure' });
+      const { [fid]: _pGone, ...restProfiles } = s.profiles ?? {};
+      const { [fid]: _fGone, ...restFields } = s.fields ?? {};
+      const { [fid]: _sGone, ...restSoil } = s.soilTests ?? {};
+      return {
+        ...s,
+        profiles: restProfiles,
+        fields: restFields,
+        soilTests: restSoil,
+        actionLog: (s.actionLog ?? []).filter((x) => x.farmerId !== fid),
+        farmerFeedback: (s.farmerFeedback ?? []).filter((x) => x.farmerId !== fid),
+        paniPipeLogs: (s.paniPipeLogs ?? []).filter((x) => x.farmerId !== fid),
+        callNotes: (s.callNotes ?? []).filter((n) => n.farmerId !== fid),
+        pdpaConsent: res.consentState,
+        erasureReceipts: [res.erasureReceipt, ...(s.erasureReceipts ?? [])].slice(0, 20),
+        toast: { bn: 'PDPA Law 63 অনুযায়ী আপনার ব্যক্তিগত তথ্য মুছে ফেলা হয়েছে', en: 'Personal data erased under BD PDPA 2026 (Law 63)', at: Date.now() },
+      };
+    }
+    case 'appendTrace': return { ...s, executionTraces: appendExecutionTrace(s.executionTraces, a.span) };
+    case 'appendLedger': return { ...s, ledgers: appendThreeLedger(s.ledgers, a.kind, a.entry) };
+    case 'appendDmrvEntry': return { ...s, dmrvLedger: appendDmrvLedgerEntry(s.dmrvLedger ?? [], a.entry) };
+    case 'toggleOfflineFailover': return { ...s, offlineFailover: a.value !== undefined ? Boolean(a.value) : !s.offlineFailover };
+    case 'toggleFfwcOffline': return { ...s, ffwcOfflineSim: a.value !== undefined ? Boolean(a.value) : !s.ffwcOfflineSim };
+    case 'setDialect': return { ...s, dialect: a.dialect || 'dhaka' };
+    case 'toggleLowBandwidth2g': return { ...s, lowBandwidth2g: a.value !== undefined ? Boolean(a.value) : !s.lowBandwidth2g };
+    case 'approveArt14': return {
+      ...s,
+      art14Approvals: {
+        ...(s.art14Approvals ?? {}),
+        [a.key]: {
+          actionType: a.actionType ?? 'officer_advisory_broadcast',
+          humanApproved: true,
+          reviewerRole: a.reviewerRole ?? 'officer',
+          reviewerId: a.reviewerId ?? `UAO-${s.officerUpazila}`,
+          reviewedAt: a.reviewedAt ?? new Date().toISOString(),
+        },
+      },
+    };
+    case 'revokeArt14': {
+      const { [a.key]: _gone, ...restArt14 } = s.art14Approvals ?? {};
+      return { ...s, art14Approvals: restArt14 };
+    }
     case 'toast': return { ...s, toast: a.toast ? { ...a.toast, at: Date.now() } : null };
     case 'reset': return { ...fresh(), lang: s.lang, live: s.live, toast: { bn: 'নমুনা তথ্য শুরুর অবস্থায় ফেরানো হয়েছে', en: 'Demo data reset to the start', at: Date.now() } };
     default: return s;
@@ -352,6 +493,8 @@ export function StoreProvider({ children }) {
           dispatch({ type: 'confirmPlan', plan: data.plan });
         } else if (data.type === 'peerAdvisory' && data.advisory) {
           dispatch({ type: 'addAdvisory', adv: data.advisory });
+        } else if (data.type === 'peerFeedback' && data.entry) {
+          dispatch({ type: 'submitFeedback', entry: data.entry });
         }
       };
     } catch { /* unsupported in restricted sandboxes */ }
@@ -389,11 +532,12 @@ export function StoreProvider({ children }) {
   useEffect(() => {
     let alive = true;
     dispatch({ type: 'set', patch: { live: null } });
-    // Offline, the last forecast saved on this phone is used, re-centred on today and marked with its date.
-    withSavedCopy(() => fetchLiveWeather(farmer.lat, farmer.lon), safeStorage(), `${STORAGE_PREFIX}.wx.${farmer.lat.toFixed(2)},${farmer.lon.toFixed(2)}`, { rebase: (w) => rebaseWeather(w, iso(todayDhaka())) })
+    // Offline (or offline failover simulation), the last forecast saved on this phone is used, re-centred on today and marked with its date.
+    const fetcher = s.offlineFailover ? () => Promise.resolve(null) : () => fetchLiveWeather(farmer.lat, farmer.lon);
+    withSavedCopy(fetcher, safeStorage(), `${STORAGE_PREFIX}.wx.${farmer.lat.toFixed(2)},${farmer.lon.toFixed(2)}`, { rebase: (w) => rebaseWeather(w, iso(todayDhaka())) })
       .then((w) => { if (alive) dispatch({ type: 'set', patch: { live: w || false } }); });
     return () => { alive = false; };
-  }, [farmer.lat, farmer.lon]);
+  }, [farmer.lat, farmer.lon, s.offlineFailover]);
 
   // Live 30-day GloFAS river forecast at this upazila's river cell, only where the check applies (not tidal places).
   const riverCell = glofasCells.upazilas[upazilaOfUnion(farmer.union).id] ?? null;
@@ -401,9 +545,10 @@ export function StoreProvider({ children }) {
   useEffect(() => {
     let alive = true;
     setRiver(null);
-    if (riverCell?.applies) withSavedCopy(() => fetchRiverForecast(riverCell.cell[0], riverCell.cell[1]), safeStorage(), `${STORAGE_PREFIX}.river.${riverCell.cell.join(',')}`).then((r) => { if (alive) setRiver(r); });
+    const rFetcher = s.offlineFailover ? () => Promise.resolve(null) : () => fetchRiverForecast(riverCell.cell[0], riverCell.cell[1]);
+    if (riverCell?.applies) withSavedCopy(rFetcher, safeStorage(), `${STORAGE_PREFIX}.river.${riverCell.cell.join(',')}`).then((r) => { if (alive) setRiver(r); });
     return () => { alive = false; };
-  }, [riverCell]);
+  }, [riverCell, s.offlineFailover]);
 
   // Today's work runs on the real date: days since this crop's planting day (negative before it goes in),
   // live weather at the field, and the FAO-56 water balance of this field's own soil.
@@ -412,14 +557,21 @@ export function StoreProvider({ children }) {
   const live = s.live || null;
   const weather = live ?? { rain7: null, rainNext3: null, tmax: null, unavailable: true, loading: s.live === null };
   const stage = cropStage(chosen.crop, daysAfter);
+  const myPaniPipeLogs = useMemo(() => {
+    const list = s.paniPipeLogs ?? [];
+    const pid = activeParcel?.id;
+    return list.filter((l) => (pid ? l.parcelId === pid || (!l.parcelId && l.farmerId === farmer.id) : l.farmerId === farmer.id));
+  }, [s.paniPipeLogs, activeParcel?.id, farmer.id]);
   // A saline (soil test EC) or haor field is never told to let its Boro dry (engine/hazards.js awdAllowed).
   const awd = useMemo(() => awdAllowed({ soil, field: activeParcel }), [soil, activeParcel]);
-  const fw = useMemo(() => fieldWater({ crop: chosen.crop, plantT: chosen.t0, soil, area_dec: farmer.area_dec, wx: live, today, reset: s.irrigated[farmer.id] ?? null, fieldCheck: s.fieldCheck, keepFlooded: awd.ok ? null : awd.reason }),
-    [chosen.crop, chosen.t0, soil, farmer.area_dec, live, today, s.irrigated, farmer.id, s.fieldCheck, awd]);
+  const fw = useMemo(() => fieldWater({ crop: chosen.crop, plantT: chosen.t0, soil, area_dec: farmer.area_dec, wx: live, today, reset: s.irrigated[farmer.id] ?? null, fieldCheck: s.fieldCheck, keepFlooded: awd.ok ? null : awd.reason, paniPipeLogs: myPaniPipeLogs }),
+    [chosen.crop, chosen.t0, soil, farmer.area_dec, live, today, s.irrigated, farmer.id, s.fieldCheck, awd, myPaniPipeLogs]);
   // One hazard list for the active field (read by the farmer home in redesign step 4).
   const hazards = useMemo(() => fieldHazards({ crop: chosen.crop, plantT: chosen.t0, today, wx: live, fw, soil, field: activeParcel, river, riverCell }), [chosen.crop, chosen.t0, today, live, fw, soil, activeParcel, river, riverCell]);
   // The two-week watering plan (engine/irrigationPlan.js), shared by Today and the farmer home.
   const plan = useMemo(() => planIrrigation(fw), [fw]);
+  // Growing Degree Days thermal stage vs 25-year climatology (engine/phenology.js).
+  const thermal = useMemo(() => thermalProgress({ crop: chosen.crop, plantT: chosen.t0, today, wx: live, clim: fclim }), [chosen.crop, chosen.t0, today, live, fclim]);
   // Each hazard shown goes into the app's own warning log once, so the impact page can count warnings given ahead.
   useEffect(() => { if (hazards?.hazards?.length) dispatch({ type: 'noteHazards', hz: hazards, who: { farmerId: farmer.id, todayISO: iso(today) } }); }, [hazards, farmer.id, today]);
   // Data from the offline saved copy: when it was saved (null when live).
@@ -460,21 +612,59 @@ export function StoreProvider({ children }) {
     dispatch({ type: 'set', patch: { macosPortal: !macosPortal } });
   }, [macosPortal]);
 
+  const submitFeedback = useCallback((entry) => {
+    const clean = { ...entry, farmerId: entry?.farmerId ?? farmer.id, union: entry?.union ?? farmer.union, at: Date.now() };
+    dispatch({ type: 'submitFeedback', entry: clean });
+    try {
+      if (typeof BroadcastChannel !== 'undefined') {
+        const bc = new BroadcastChannel('fs360_peer_sync');
+        bc.postMessage({ type: 'peerFeedback', entry: clean });
+        bc.close();
+      }
+    } catch { /* broadcast safe fallback */ }
+  }, [farmer.id, farmer.union]);
+
+  const triangle = useMemo(() => computeTriangleState({
+    farmer,
+    union: unionsAll[s.officerUnion] ?? union,
+    hazards,
+    thermal,
+    plan,
+    landConfirmed,
+    confirmedPlan,
+    myAdvisories,
+    unreadAdvisories: unreadMsgs.length,
+    actionLog: s.actionLog,
+    feedbackLog: s.farmerFeedback ?? [],
+    requests: s.requests,
+    advisories: s.advisories,
+    hotspots,
+    liveWeather: !!live,
+    savedFrom,
+    soil,
+  }), [farmer, unionsAll, s.officerUnion, union, hazards, thermal, plan, landConfirmed, confirmedPlan, myAdvisories, unreadMsgs.length, s.actionLog, s.farmerFeedback, s.requests, s.advisories, hotspots, live, savedFrom, soil]);
+
   const value = useMemo(() => ({
     s, dispatch, T, L, toast, farmer, farmers, farmerOf, soil, union, unions, unionsAll, decision, decisionBase, decisionArgs, chosen, rotation, hotspots, excludeAll,
     profile, upazila, clim: fclim, tm: tms[upazila.id], officerUpazila, officerClim, upazilaFarmers,
-    today, daysAfter, demoNow: today, weather, liveWeather: !!live, stage, water, hazards, plan, savedFrom, river,
+    today, daysAfter, demoNow: today, weather, liveWeather: !!live, stage, water, hazards, plan, thermal, savedFrom, river,
+    triangle, submitFeedback,
     myAdvisories, unreadMsgs, unreadAdvisories: unreadMsgs.length, markSeen, confirmedPlan, landConfirmed,
     parcels, myParcels, activeParcel, srdiUnion, econ, shared: s.shared, refreshShared, confirmPlan, confirmedAll,
     farmerMode: s.farmerMode ?? 'advanced', isSimpleMode: s.farmerMode === 'simple', toggleFarmerMode,
     macosPortal, toggleMacosPortal,
+    myPaniPipeLogs, paniPipeLogs: s.paniPipeLogs ?? [], pdpaConsent: s.pdpaConsent, rectifications: s.rectifications ?? [],
+    erasureReceipts: s.erasureReceipts ?? [], executionTraces: s.executionTraces ?? [], traceRetentionDays: s.traceRetentionDays ?? TRACE_RETENTION_DAYS,
+    ledgers: s.ledgers, dmrvLedger: s.dmrvLedger ?? [], offlineFailover: !!s.offlineFailover, ffwcOfflineSim: !!s.ffwcOfflineSim,
+    dialect: s.dialect ?? 'dhaka', lowBandwidth2g: !!s.lowBandwidth2g, art14Approvals: s.art14Approvals ?? {},
   }), [
     s, dispatch, T, L, toast, farmer, farmers, farmerOf, soil, union, unions, unionsAll, decision, decisionBase, decisionArgs, chosen, rotation, hotspots, excludeAll,
     profile, upazila, fclim, officerUpazila, officerClim, upazilaFarmers,
-    today, daysAfter, weather, live, stage, water, hazards, plan, savedFrom, river,
+    today, daysAfter, weather, live, stage, water, hazards, plan, thermal, savedFrom, river,
+    triangle, submitFeedback,
     myAdvisories, unreadMsgs, markSeen, confirmedPlan, landConfirmed,
     parcels, myParcels, activeParcel, srdiUnion, econ, refreshShared, confirmPlan, confirmedAll,
-    toggleFarmerMode, macosPortal, toggleMacosPortal,
+    toggleFarmerMode, macosPortal, toggleMacosPortal, myPaniPipeLogs,
   ]);
   return <Ctx.Provider value={value}>{climReady ? children : <div className="grid min-h-[60vh] place-items-center text-[15px] text-muted" role="status">{s.lang === 'bn' ? 'নাসার আবহাওয়ার তথ্য আসছে…' : 'Loading NASA weather data…'}</div>}</Ctx.Provider>;
 }

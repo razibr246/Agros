@@ -9,10 +9,283 @@ import { measuredBoundaryOf, cleanGeometry, measure } from './landgeom.js';
 const STAC = 'https://planetarycomputer.microsoft.com/api/stac/v1/search';
 const DATA = 'https://planetarycomputer.microsoft.com/api/data/v1/item';
 export const WATCH_START = '2025-06-01';
+export const BOA_ADD_OFFSET = -1000; // Sentinel-2 Processing Baseline >= 04.00 (since 2022-01-25) adds +1000 DN offset
+export const S2_PB04_DATE = '2022-01-25';
+
+const toIsoDate = (d) => {
+  if (!d) return null;
+  if (typeof d === 'string') return d.slice(0, 10);
+  if (d instanceof Date) return d.toISOString().slice(0, 10);
+  if (typeof d === 'number' && Number.isFinite(d)) return new Date(d).toISOString().slice(0, 10);
+  return null;
+};
+
+/**
+ * Harmonizes a Sentinel-2 L2A band DN value across Processing Baseline 04.00+ (>= 2022-01-25),
+ * applying BOA_ADD_OFFSET (-1000) when baseline >= 4 or date >= '2022-01-25', clamped >= 0.
+ */
+export function harmonizeS2Band(val, { baseline = null, date = null } = {}) {
+  if (val == null || !Number.isFinite(val)) return null;
+  const isoDate = toIsoDate(date);
+  const needsOffset = (baseline != null && Number(baseline) >= 4) || (isoDate != null && isoDate >= S2_PB04_DATE);
+  const adjusted = needsOffset ? val + BOA_ADD_OFFSET : val;
+  return Math.max(0, adjusted);
+}
+
+/**
+ * Companion diagnostic helper returning full BOA_ADD_OFFSET harmonization metadata alongside the clamped value.
+ */
+export function harmonizeS2BandDetailed(val, { baseline = null, date = null } = {}) {
+  const isoDate = toIsoDate(date);
+  const baseNum = baseline != null ? Number(baseline) : null;
+  const byBaseline = baseNum != null && Number.isFinite(baseNum) && baseNum >= 4;
+  const byDate = isoDate != null && isoDate >= S2_PB04_DATE;
+  const offsetApplied = byBaseline || byDate;
+  const reason = byBaseline && byDate
+    ? 'PB >= 04.00 & date >= 2022-01-25'
+    : byBaseline
+      ? 'Processing Baseline >= 04.00'
+      : byDate
+        ? 'Acquisition date >= 2022-01-25 (PB04+)'
+        : 'Pre-PB04 (< 2022-01-25): no offset';
+  if (val == null || !Number.isFinite(val)) {
+    return { value: null, offsetApplied, offset: offsetApplied ? BOA_ADD_OFFSET : 0, reason, baseline: baseline ?? null, date: isoDate };
+  }
+  const value = Math.max(0, offsetApplied ? val + BOA_ADD_OFFSET : val);
+  return { value, offsetApplied, offset: offsetApplied ? BOA_ADD_OFFSET : 0, reason, baseline: baseline ?? null, date: isoDate };
+}
+
+/**
+ * Normalized Difference Salinity Index: (SWIR1 - SWIR2) / (SWIR1 + SWIR2).
+ */
+export function ndsi({ swir1, swir2 } = {}) {
+  if (swir1 == null || swir2 == null || !Number.isFinite(swir1) || !Number.isFinite(swir2)) return null;
+  const denom = swir1 + swir2;
+  if (denom === 0) return null;
+  return (swir1 - swir2) / denom;
+}
+
+/**
+ * Vegetation Soil Salinity Index (Dehni & Lounis 2012): 2 * Green - 5 * (Red + NIR).
+ */
+export function vssi({ green, red, nir } = {}) {
+  if (green == null || red == null || nir == null || !Number.isFinite(green) || !Number.isFinite(red) || !Number.isFinite(nir)) return null;
+  return 2 * green - 5 * (red + nir);
+}
+
+/**
+ * Empirical soil salinity proxy (EC in dS/m) from Sentinel-2 NDSI and VSSI.
+ * Tagged ASSUMPTION/MODEL: a remote-sensing indicator only, never a substitute for an SRDI soil test.
+ */
+export function estimateSalinityEcDsm(input = {}, vssiDirect = null) {
+  let nVal = null;
+  let vVal = null;
+  if (typeof input === 'number') {
+    nVal = Number.isFinite(input) ? input : null;
+    vVal = typeof vssiDirect === 'number' && Number.isFinite(vssiDirect) ? vssiDirect : null;
+  } else if (input && typeof input === 'object') {
+    nVal = input.ndsi != null && Number.isFinite(input.ndsi) ? input.ndsi : ndsi(input);
+    vVal = input.vssi != null && Number.isFinite(input.vssi) ? input.vssi : vssi(input);
+  }
+  if (nVal == null && vVal == null) return null;
+  let ec;
+  if (nVal != null && vVal != null) {
+    ec = 0.5 + Math.max(0, nVal) * 24 + Math.max(0, vVal + 2.2) * 2.5;
+  } else if (nVal != null) {
+    ec = 0.5 + Math.max(0, nVal) * 28;
+  } else {
+    ec = 0.5 + Math.max(0, vVal + 2.2) * 5;
+  }
+  return Math.round(Math.max(0, Math.min(25, ec)) * 100) / 100;
+}
+
+export function assessSalinityS2(input = {}) {
+  const nVal = input.ndsi != null && Number.isFinite(input.ndsi) ? input.ndsi : ndsi(input);
+  const vVal = input.vssi != null && Number.isFinite(input.vssi) ? input.vssi : vssi(input);
+  const ecDsm = estimateSalinityEcDsm({ ndsi: nVal, vssi: vVal });
+  if (ecDsm == null) return null;
+  const severity = ecDsm >= 8 ? 'high' : ecDsm >= 4 ? 'medium' : 'none';
+  return { ecDsm, ndsi: nVal, vssi: vVal, severity, tags: ['SAT', 'MODEL', 'ASSUMPTION'] };
+}
+
+/**
+ * Cloud-proof Sentinel-1 C-band SAR fallback configuration & thresholds for monsoon / cloud-obscured passes.
+ */
+export const S1_SAR_FALLBACK = {
+  sensor: 'Sentinel-1 C-band SAR (IW GRDH, VV/VH)',
+  cloudProof: true,
+  polarizations: ['VH', 'VV'],
+  resolutionM: 10,
+  revisitDays: 12,
+  cloudBlockPct: 80,
+  waterVhDbMax: -18,
+  waterVvDbMax: -14,
+  saturationVhDbMax: -17,
+  ptrFloodDropDb: 3,
+  ptrCanopyRiseDb: 4,
+  dsrMaxDropDb: 2.5,
+  awdDryRiseDb: 2.0,
+  tags: ['SAT', 'RULE'],
+};
+
+const finiteDb = (x) => typeof x === 'number' && Number.isFinite(x);
+
+/**
+ * Evaluates whether optical Sentinel-2 is cloud-obscured and provides a cloud-proof S1 SAR fallback summary.
+ */
+export function s1SarFallback({ s2ClearCount = 0, s2CloudCoverPct = 0, s1Series = [] } = {}) {
+  const opticalBlocked = s2ClearCount <= 0 || s2CloudCoverPct >= S1_SAR_FALLBACK.cloudBlockPct;
+  const valid = (s1Series ?? []).filter((o) => finiteDb(o?.vhDb) || finiteDb(o?.vvDb));
+  const latest = valid[valid.length - 1] ?? null;
+  const flooded = latest
+    ? (finiteDb(latest.vhDb) && latest.vhDb <= S1_SAR_FALLBACK.waterVhDbMax) || (finiteDb(latest.vvDb) && latest.vvDb <= S1_SAR_FALLBACK.waterVvDbMax)
+    : false;
+  const saturatedCount = valid.filter((o) => finiteDb(o.vhDb) && o.vhDb <= S1_SAR_FALLBACK.saturationVhDbMax).length;
+  const sarSaturation = valid.length ? Math.round((saturatedCount / valid.length) * 1000) / 1000 : null;
+  return {
+    source: 'S1_SAR_FALLBACK',
+    active: opticalBlocked && valid.length > 0,
+    opticalBlocked,
+    cloudProof: true,
+    sensor: S1_SAR_FALLBACK.sensor,
+    observations: valid.length,
+    latest,
+    vvDb: latest && finiteDb(latest.vvDb) ? latest.vvDb : null,
+    vhDb: latest && finiteDb(latest.vhDb) ? latest.vhDb : null,
+    surfaceWaterFlag: flooded,
+    flooded,
+    sarSaturation,
+    tags: S1_SAR_FALLBACK.tags,
+  };
+}
+
+/**
+ * Classifies rice establishment practice from Sentinel-1 SAR backscatter:
+ *   PTR (Puddled Transplanted Rice): sharp flooding/puddling VH trough (drop >= 3 dB or min <= -18 dB) followed by canopy rise (>= 4 dB).
+ *   DSR (Direct-Seeded Rice): dry/moist seeding without deep puddling trough (drop < 2.5 dB, min > -17.5 dB) and gradual canopy rise.
+ */
+export function classifySarEstablishment(input) {
+  let vhMinDb = null;
+  let vhDropDb = null;
+  let vhRiseDb = null;
+  if (Array.isArray(input)) {
+    const vhs = input.map((o) => (typeof o === 'number' ? o : o?.vhDb)).filter(finiteDb);
+    if (vhs.length < 3) {
+      return { practice: 'unknown', confidence: 0, metrics: { vhMinDb: null, vhDropDb: null, vhRiseDb: null }, tags: ['SAT', 'RULE'] };
+    }
+    let minIdx = 0;
+    for (let i = 1; i < vhs.length; i++) if (vhs[i] < vhs[minIdx]) minIdx = i;
+    vhMinDb = vhs[minIdx];
+    const preMax = minIdx > 0 ? Math.max(...vhs.slice(0, minIdx)) : vhs[0];
+    const postMax = minIdx < vhs.length - 1 ? Math.max(...vhs.slice(minIdx + 1)) : vhs[vhs.length - 1];
+    vhDropDb = Math.round((preMax - vhMinDb) * 100) / 100;
+    vhRiseDb = Math.round((postMax - vhMinDb) * 100) / 100;
+  } else if (input && typeof input === 'object') {
+    vhMinDb = finiteDb(input.vhMinDb) ? input.vhMinDb : null;
+    vhDropDb = finiteDb(input.vhDropDb) ? input.vhDropDb : null;
+    vhRiseDb = finiteDb(input.vhRiseDb) ? input.vhRiseDb : null;
+  }
+  if (vhMinDb == null && vhDropDb == null) {
+    return { practice: 'unknown', confidence: 0, metrics: { vhMinDb, vhDropDb, vhRiseDb }, tags: ['SAT', 'RULE'] };
+  }
+  const hasPtrTrough = (vhDropDb != null && vhDropDb >= S1_SAR_FALLBACK.ptrFloodDropDb) || (vhMinDb != null && vhMinDb <= S1_SAR_FALLBACK.waterVhDbMax);
+  const hasCanopyRise = vhRiseDb == null || vhRiseDb >= S1_SAR_FALLBACK.ptrCanopyRiseDb;
+  const isPtr = hasPtrTrough && hasCanopyRise;
+  const isDsr = !hasPtrTrough && (vhDropDb == null || vhDropDb < S1_SAR_FALLBACK.dsrMaxDropDb) && (vhMinDb == null || vhMinDb > -17.5);
+  const practice = isPtr ? 'PTR' : isDsr ? 'DSR' : 'unknown';
+  const confidence = practice === 'PTR' ? (vhDropDb >= 3 && vhMinDb <= -18 ? 0.9 : 0.78) : practice === 'DSR' ? 0.76 : 0.4;
+  return {
+    practice,
+    confidence,
+    metrics: { vhMinDb, vhDropDb, vhRiseDb },
+    reason: practice === 'PTR'
+      ? { bn: 'রাডারে কাদা-পানির গভীর প্রতিফলন (≥ ৩ ডেসিবেল পতন) ও পরে চারা বাড়ার চিহ্ন: রোপা ধান (PTR)', en: 'Sharp puddling/flooding SAR dip (>= 3 dB drop or <= -18 dB) followed by canopy growth: Puddled Transplanted Rice (PTR)' }
+      : practice === 'DSR'
+        ? { bn: 'জলাবদ্ধ কাদা-পানির গভীর পতন ছাড়াই ধারাবাহিক অঙ্কুরোদগম: সরাসরি বপন (DSR)', en: 'Gradual canopy rise without a deep puddling specular dip: Direct-Seeded Rice (DSR)' }
+        : { bn: 'রোপণ পদ্ধতি নিশ্চিত করতে পর্যাপ্ত রাডার সংকেত নেই', en: 'Insufficient SAR contrast to separate PTR vs DSR' },
+    tags: ['SAT', 'RULE'],
+  };
+}
+
+/**
+ * Classifies Boro/rice irrigation water regime from Sentinel-1 SAR backscatter:
+ *   AWD (Alternate Wetting and Drying): cyclic dry-downs raising VV/VH (>= 2.0 dB amplitude) between flooded lows.
+ *   CF  (Continuous Flooding): persistently low backscatter (floodedShare >= 0.75, minimal dry-down cycling).
+ */
+export function classifySarIrrigation(series = []) {
+  const pts = (Array.isArray(series) ? series : [])
+    .map((o) => ({ vv: finiteDb(o?.vvDb) ? o.vvDb : null, vh: finiteDb(o?.vhDb) ? o.vhDb : null }))
+    .filter((o) => o.vv != null || o.vh != null);
+  if (pts.length < 3) {
+    return { regime: 'unknown', cycles: 0, floodedShare: null, metrics: { vvMeanDb: null, vvRangeDb: null, vhMeanDb: null }, tags: ['SAT', 'RULE'] };
+  }
+  const useVv = pts.every((p) => p.vv != null);
+  const vals = pts.map((p) => (useVv ? p.vv : p.vh));
+  const floodThr = useVv ? S1_SAR_FALLBACK.waterVvDbMax : S1_SAR_FALLBACK.waterVhDbMax;
+  const dryThr = useVv ? -12.5 : -16.5;
+
+  const states = vals.map((v) => (v <= floodThr ? 'wet' : v >= dryThr ? 'dry' : 'mid'));
+  const floodedCount = vals.filter((v) => v <= floodThr).length;
+  const floodedShare = Math.round((floodedCount / vals.length) * 1000) / 1000;
+  const minDb = Math.min(...vals);
+  const maxDb = Math.max(...vals);
+  const rangeDb = Math.round((maxDb - minDb) * 100) / 100;
+
+  let cycles = 0;
+  let lastExtreme = null;
+  for (const st of states) {
+    if (st === 'wet') {
+      if (lastExtreme === 'dry') cycles++;
+      lastExtreme = 'wet';
+    } else if (st === 'dry') {
+      if (lastExtreme === 'wet') cycles++;
+      lastExtreme = 'dry';
+    }
+  }
+  const wetDryCycles = Math.floor(cycles / 2) + (cycles >= 2 && cycles % 2 === 1 ? 1 : 0);
+
+  let regime = 'unknown';
+  if (wetDryCycles >= 1 && rangeDb >= S1_SAR_FALLBACK.awdDryRiseDb && floodedShare > 0 && floodedShare < 0.85) {
+    regime = 'AWD';
+  } else if (floodedShare >= 0.75 && rangeDb < 3.0) {
+    regime = 'CF';
+  } else if (floodedShare <= 0.25 && rangeDb >= S1_SAR_FALLBACK.awdDryRiseDb) {
+    regime = 'AWD';
+  }
+
+  const vvs = pts.map((p) => p.vv).filter(finiteDb);
+  const vhs = pts.map((p) => p.vh).filter(finiteDb);
+  const mean = (a) => (a.length ? Math.round((a.reduce((s, x) => s + x, 0) / a.length) * 100) / 100 : null);
+
+  return {
+    regime,
+    cycles: wetDryCycles,
+    floodedShare,
+    metrics: { vvMeanDb: mean(vvs), vvRangeDb: vvs.length ? Math.round((Math.max(...vvs) - Math.min(...vvs)) * 100) / 100 : null, vhMeanDb: mean(vhs), rangeDb },
+    reason: regime === 'AWD'
+      ? { bn: 'রাডারে পর্যায়ক্রমে শুকানো ও ভেজানোর (AWD) চক্র দেখা গেছে', en: 'Cyclic wet-dry SAR backscatter rises detected: Alternate Wetting and Drying (AWD)' }
+      : regime === 'CF'
+        ? { bn: 'রাডারে একটানা পানিতে ডোবা অবস্থা (Continuous Flooding) দেখা গেছে', en: 'Persistently low specular SAR backscatter: Continuous Flooding (CF)' }
+        : { bn: 'সেচ পদ্ধতি আলাদা করতে পর্যাপ্ত রাডার পর্যবেক্ষণ নেই', en: 'Insufficient SAR contrast to separate AWD vs Continuous Flooding' },
+    tags: ['SAT', 'RULE'],
+  };
+}
+
+export function classifySarBackscatter({ establishmentSeries = null, irrigationSeries = null } = {}) {
+  return {
+    sensor: S1_SAR_FALLBACK.sensor,
+    cloudProof: true,
+    establishment: establishmentSeries ? classifySarEstablishment(establishmentSeries) : null,
+    irrigation: irrigationSeries ? classifySarIrrigation(irrigationSeries) : null,
+    tags: ['SAT', 'RULE'],
+  };
+}
 const KEYS = ['clear', 'water', 'ndvi', 'ndmi', 'ndwi', 'blue', 'red'];
-const exprFor = (baseline) => {
+const exprFor = (baseline, date = null) => {
   const e = ['where((SCL==4)|(SCL==5)|(SCL==6),1,0)', 'where(SCL==6,1,0)', '(B08-B04)/(B08+B04-2000)', '(B08-B11)/(B08+B11-2000)', '(B03-B08)/(B03+B08-2000)', '(B02-1000)/10000', '(B04-1000)/10000'].join(';');
-  return Number(baseline) >= 4 ? e : e.replaceAll('-2000)', ')').replace('(B02-1000)', 'B02').replace('(B04-1000)', 'B04');
+  const isoDate = toIsoDate(date);
+  const pb04 = (baseline != null && Number(baseline) >= 4) || (isoDate != null && isoDate >= S2_PB04_DATE);
+  return pb04 ? e : e.replaceAll('-2000)', ')').replace('(B02-1000)', 'B02').replace('(B04-1000)', 'B04');
 };
 
 async function post(url, body, signal) {
@@ -56,7 +329,7 @@ const areaOf = (field) => {
 
 // One pass over the field -> an observation, or null when it is cloudy or hazy there.
 export async function passReading(item, field, signal) {
-  const q = new URLSearchParams({ collection: 'sentinel-2-l2a', item: item.id, expression: exprFor(item.baseline), asset_as_band: 'true' });
+  const q = new URLSearchParams({ collection: 'sentinel-2-l2a', item: item.id, expression: exprFor(item.baseline, item.date), asset_as_band: 'true' });
   const j = await post(`${DATA}/statistics?${q}`, { type: 'Feature', properties: {}, geometry: areaOf(field) }, signal);
   const st = Object.fromEntries(Object.values(j.properties.statistics).map((v, i) => [KEYS[i], v]));
   if (st.clear.count < 4 || st.clear.mean < 0.9) return null;
@@ -99,7 +372,8 @@ export function pictureUrls(obs, field) {
   const [[s, w], [n, e]] = pictureBox(field);
   const base = `${DATA}/bbox/${w},${s},${e},${n}/320x320`;
   const common = { collection: 'sentinel-2-l2a', item: obs.item, reproject: 'cubic' }; // smooth, not 10 m squares
-  const off = Number(obs.baseline ?? 5) >= 4 ? 2000 : 0;
+  const pb04 = (obs.baseline != null && Number(obs.baseline) >= 4) || (obs.d != null && String(obs.d).slice(0, 10) >= S2_PB04_DATE);
+  const off = pb04 ? 2000 : 0;
   return {
     tc: `${base}.jpg?${new URLSearchParams({ ...common, assets: 'visual', color_formula: 'sigmoidal RGB 4 0.35 saturation 1.15' })}`,
     ndvi: `${base}.png?${new URLSearchParams({ ...common, expression: `(B08-B04)/(B08+B04-${off})`, asset_as_band: 'true', rescale: '0,0.9', colormap_name: 'rdylgn' })}`,

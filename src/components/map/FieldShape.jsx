@@ -2,9 +2,10 @@
 // boundary, only its pin. Nothing here makes up a shape from the field's size.
 import L from 'leaflet';
 import { Marker, Polygon } from 'react-leaflet';
-import { MapPinned, ShieldCheck, Footprints, FileUp, PenLine, CircleDashed, Shapes } from 'lucide-react';
+import { MapPinned, ShieldCheck, Footprints, FileUp, PenLine, CircleDashed, Shapes, Layers } from 'lucide-react';
 import { useStore } from '../../store';
 import { boundaryOf, boundaryStatus, polygonsOf, latLngs, measure, toBoxPercent, SOURCES, STATUS_TEXT } from '../../engine/landgeom';
+import { FTW_SAFEGUARD } from '../../engine/harmonize';
 import { num } from '../../engine/dates';
 
 // Leaflet positions for a GeoJSON geometry: [[outer, ...holes], ...] in [lat, lon].
@@ -83,18 +84,38 @@ export function ShapeOverPhoto({ parcel, box }) {
   );
 }
 
-const SOURCE_ICON = { survey: ShieldCheck, gps: Footprints, file: FileUp, drawn: PenLine, sample: Shapes };
+const SOURCE_ICON = { survey: ShieldCheck, gps: Footprints, file: FileUp, drawn: PenLine, sample: Shapes, 'ftw-10m': Layers };
+
+// Exploratory FTW 10m non-cadastral badge: always separates visible crop-field masks from legal title/mouza records.
+export function FtwExploratoryBadge({ className = '' }) {
+  const { T, L } = useStore();
+  return (
+    <span
+      className={`chip bg-sky-50 text-sky-900 ring-1 ring-sky-200 ${className}`}
+      title={L(FTW_SAFEGUARD.caveat)}
+    >
+      <Layers size={13} />
+      {T('FTW ১০মি অনুসন্ধানমূলক মাস্ক · ক্যাডাস্ট্রাল নয়', 'FTW 10m Exploratory Mask · Non-cadastral')}
+    </span>
+  );
+}
 
 // Where the boundary came from and whether anyone has checked it, in one chip.
 export function BoundaryBadge({ parcel, className = '' }) {
-  const { L: tr } = useStore();
+  const { L: tr, T } = useStore();
   const b = boundaryOf(parcel);
   const st = boundaryStatus(b);
-  const Icon = b ? SOURCE_ICON[b.source] : MapPinned;
+  const isFtw = b?.source === 'ftw-10m' || b?.aid === 'ftw-10m';
+  const Icon = b ? (SOURCE_ICON[b.source] ?? Shapes) : MapPinned;
   const tone = st === 'verified' ? 'bg-primary-50 text-primary-800 ring-primary-200' : st === 'none' ? 'bg-black/5 text-ink/70 ring-black/10' : 'bg-amber-50 text-amber-800 ring-amber-200';
+  const label = isFtw
+    ? T('FTW ১০মি (অনুসন্ধানমূলক) · ক্যাডাস্ট্রাল নয়', 'FTW 10m (exploratory) · Non-cadastral')
+    : b && SOURCES[b.source]
+      ? `${tr(SOURCES[b.source])} · ${tr(STATUS_TEXT[st])}`
+      : tr(STATUS_TEXT.none);
   return (
-    <span className={`chip ring-1 ${tone} ${className}`} title={b ? tr(SOURCES[b.source].help) : undefined}>
-      <Icon size={13} />{b ? `${tr(SOURCES[b.source])} · ${tr(STATUS_TEXT[st])}` : tr(STATUS_TEXT.none)}
+    <span className={`chip ring-1 ${tone} ${className}`} title={isFtw ? tr(FTW_SAFEGUARD.caveat) : b && SOURCES[b.source] ? tr(SOURCES[b.source].help) : undefined}>
+      <Icon size={13} />{label}
     </span>
   );
 }

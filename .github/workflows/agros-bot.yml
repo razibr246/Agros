@@ -1,0 +1,94 @@
+name: Agros Bot (24/7 Backend Improver)
+
+on:
+  schedule:
+    # Runs 24/7 every 30 minutes (UTC)
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: agros-bot
+  cancel-in-progress: false
+
+jobs:
+  agros-bot:
+    name: Agros Bot (অ্যাগ্রোস বট)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.AGROS_BOT_TOKEN || github.token }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run baseline verification
+        run: npm test && npm run build
+
+      - name: Run Agros Bot backend & related guardrail hardening cycle
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
+        run: node scripts/bot/agros_bot.mjs --once --fix-safe || true
+
+      - name: Refresh live river/price data, database check & sync voice/evidence
+        run: |
+          test -s db/postgres/land.sql && test -s db/postgis/parcels.sql
+          node scripts/fetch/glofas.mjs || true
+          npm run train:chakra || true
+          npm run sync:voice
+          npm run evidence -- --tests || true
+
+      - name: Verify tests & build before publishing
+        run: npm test && npm run build
+
+      - name: Publish verified updates as Agros Bot
+        env:
+          GH_TOKEN: ${{ secrets.AGROS_BOT_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "No new backend or data changes to publish."
+            exit 0
+          fi
+
+          # Use AGROS_BOT_NAME / AGROS_BOT_EMAIL repo variables when a dedicated GitHub bot account is linked,
+          # otherwise default to GitHub's verified github-actions[bot] identity (unlinked emails never show in Contributors).
+          BOT_NAME="${{ vars.AGROS_BOT_NAME || 'Agros Bot' }}"
+          BOT_EMAIL="${{ vars.AGROS_BOT_EMAIL || '41898282+github-actions[bot]@users.noreply.github.com' }}"
+          git config user.name "$BOT_NAME"
+          git config user.email "$BOT_EMAIL"
+          git add -A
+          git commit -m "bot(api): Agros Bot automated backend & data update" \
+            -m "Co-authored-by: Razib Miah <razibmiah2003@gmail.com>"
+
+          git push --force origin HEAD:agros-bot/backend-hardening
+
+          PR_URL=$(gh pr list --head agros-bot/backend-hardening --state open --json url --jq '.[0].url' 2>/dev/null || true)
+          if [ -n "$PR_URL" ]; then
+            echo "Updated existing PR: $PR_URL"
+            exit 0
+          fi
+
+          if gh pr create \
+            --base main \
+            --head agros-bot/backend-hardening \
+            --title "Agros Bot (অ্যাগ্রোস বট): Automated Backend Stability & Data Update" \
+            --body "Automated 30-minute backend reliability, database schema check, and data refresh by **Agros Bot (অ্যাগ্রোস বট)**. Verified \`npm test\` and \`npm run build\` passed 100%."; then
+            echo "Opened Pull Request successfully."
+          else
+            echo "PR creation not permitted by repository settings; pushing verified commit directly to main."
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi

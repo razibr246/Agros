@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { isHostedRuntime } from './runtime.js';
-import { consumeRateLimit } from './rateLimit.js';
+import { isHostedRuntime } from './_runtime.js';
+import { consumeRateLimit } from './_rateLimit.js';
 import { parseMessage } from '../src/engine/sensors.js';
 
 // Field sensor nodes (firmware/agros-field-node) post here. Each message is the node's JSON (see src/engine/sensors.js),
@@ -46,7 +46,7 @@ const mem = new Map(); // development only: device → { last, list }
 export const _memory = mem;
 
 async function redis(cmd) {
-  const r = await fetch(URL_(), { method: 'POST', headers: { Authorization: `Bearer ${TOKEN()}`, 'Content-Type': 'application/json' }, body: JSON.stringify(cmd) });
+  const r = await fetch(URL_(), { method: 'POST', headers: { Authorization: `Bearer ${TOKEN()}`, 'Content-Type': 'application/json' }, body: JSON.stringify(cmd), signal: AbortSignal.timeout(8000) });
   const j = await r.json();
   if (!r.ok || j.error) throw new Error(j.error || `redis ${r.status}`);
   return j.result;

@@ -55,6 +55,7 @@ import { PRIORITIES } from '../../engine/decision';
 import deltas from '../../data/climate/cmip6_deltas.json';
 import RiskLights from './RiskLights';
 import ActionCards from './ActionCards';
+import TriangleLoopCard from '../triangle/TriangleLoopCard';
 
 const FERT_EN = {
   'ইউরিয়া': 'Urea', 'ইউরিয়া': 'Urea', 'টিএসপি': 'TSP', 'ডিএপি': 'DAP',
@@ -352,6 +353,7 @@ export default function SimpleFarmerDashboard() {
 
       <RiskLights />
       <ActionCards />
+      <TriangleLoopCard role="farmer" />
 
       {/* NASA Space Apps Feature 1: NASA Earth Observation Shield */}
       <section className="space-y-3">

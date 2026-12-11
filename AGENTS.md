@@ -240,3 +240,9 @@ added there.
 - Secrets live in `.env.local` (see `.env.example`), never in the repo.
 - Several agents edit this repo at the same time. Before editing a file, check `git status` / `git diff` for another
   agent's unfinished work, and change only the lines you need; never write a whole file back from an older copy.
+- **Added Tooling & Endpoints (Dec 2026):**
+  - `api/health.js` (`api/health.test.js`): read-only capability/readiness check (`GET`/`HEAD`, `Cache-Control: no-store`, never leaks secrets).
+  - `api/zapier.js` (`api/zapier.test.js`): Zapier Catch Hook bridge (`ZAPIER_WEBHOOK_URL`), strictly gated on `approvedByHuman === true` and `detectRedLines()`.
+  - `api/doctor.js`, `api/agent.js`, `api/transcribe.js`: default to Gemini 4 (`gemini-4-hydrogen`, deep mode `gemini-4-neon`/`gemini-4-argon`, fallback `gemini-3.5-flash-lite`); `api/rateLimit.js` enforces a 4s Upstash fetch timeout.
+  - `scripts/bot/agros_bot.mjs` (`scripts/bot/agros_bot.test.js`, `.github/workflows/agros-bot.yml`): test-gated Agros Bot restricted to `api/*.js` / `api/*.test.js` (`npm test && npm run build` with automatic rollback on failure; runs with clean hermetic test env).
+  - Android APK (`capacitor.config.json`, `android/`, `agros-android.apk`): wraps `dist/` via Capacitor (`base: './'`, `HashRouter`); Gradle builds require JDK 21 (`openjdk@21`) and Android SDK (`~/Library/Android/sdk`), plus `npx cap sync android` after `npm run build`.

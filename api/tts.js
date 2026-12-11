@@ -1,5 +1,5 @@
-import { parseBody } from './body.js';
-import { rateLimitResponse } from './rateLimit.js';
+import { parseBody } from './_body.js';
+import { rateLimitResponse } from './_rateLimit.js';
 import { poolCall, geminiKeys } from './_keypool.js';
 
 // The voice of চক্র এজেন্ট: natural speech from Google Gemini's text-to-speech model, a young Bangladeshi woman's Bangla
@@ -11,6 +11,47 @@ import { poolCall, geminiKeys } from './_keypool.js';
 // Bangladeshi voice, listed in GEMINI_TTS_VOICES_BN in the same order.
 const API = 'https://generativelanguage.googleapis.com/v1beta/models';
 const MAX_TEXT = 900;
+export const OPUS_2G_PROFILE = {
+  mode: '2g',
+  codec: 'opus',
+  mime: 'audio/ogg; codecs=opus',
+  bitrateKbps: 12,
+  sampleRateHz: 16000,
+  maxText: 360,
+};
+
+export function ttsBandwidthProfile(body = {}) {
+  const b = body && typeof body === 'object' ? body : {};
+  const is2G = b.lowBandwidth === true || b.bandwidth === '2g' || b.bandwidth === 'low' || b.mode === '2g' || b.codec === 'opus';
+  return is2G
+    ? { lowBandwidth: true, ...OPUS_2G_PROFILE, bitrateKbps: Number(b.maxBitrateKbps) > 0 ? Math.min(32, Number(b.maxBitrateKbps)) : OPUS_2G_PROFILE.bitrateKbps }
+    : { lowBandwidth: false, mode: 'standard', codec: 'wav', mime: 'audio/wav', bitrateKbps: 384, sampleRateHz: 24000, maxText: MAX_TEXT };
+}
+
+// Downsample 16-bit PCM WAV to 8 kHz mono for 2G payload reduction (~3x smaller than 24 kHz) while staying browser-playable.
+export function downsampleWav(buf, targetRate = 8000) {
+  if (!Buffer.isBuffer(buf) || buf.length < 46) return buf;
+  if (buf.toString('ascii', 0, 4) !== 'RIFF' || buf.toString('ascii', 8, 12) !== 'WAVE') return buf;
+  const audioFormat = buf.readUInt16LE(20);
+  const channels = buf.readUInt16LE(22);
+  const sampleRate = buf.readUInt32LE(24);
+  const bitsPerSample = buf.readUInt16LE(34);
+  if (audioFormat !== 1 || bitsPerSample !== 16 || sampleRate <= targetRate || channels < 1) return buf;
+  const dataOffset = 44;
+  if (buf.length <= dataOffset) return buf;
+  const bytesPerFrame = channels * 2;
+  const totalFrames = Math.floor((buf.length - dataOffset) / bytesPerFrame);
+  if (totalFrames < 2) return buf;
+  const ratio = sampleRate / targetRate;
+  const outFrames = Math.max(1, Math.floor(totalFrames / ratio));
+  const outPcm = Buffer.alloc(outFrames * 2);
+  for (let i = 0; i < outFrames; i++) {
+    const srcIdx = Math.min(totalFrames - 1, Math.floor(i * ratio));
+    const sample = buf.readInt16LE(dataOffset + srcIdx * bytesPerFrame);
+    outPcm.writeInt16LE(sample, i * 2);
+  }
+  return wav(outPcm, targetRate);
+}
 
 const STYLE = {
   bn: 'A naturally warm, expressive adult Bangladeshi woman speaking clear, everyday standard Bangla from Bangladesh. Use native Bangladeshi pronunciation, gentle local intonation, flowing speech, naturally varied pitch, soft sentence endings, realistic rhythm and short breaths. Sound like a kind, confident woman talking to one person, not a newsreader, announcer, advertisement, synthetic assistant, or West Bengali speaker. Keep the delivery relaxed, clear, and human; do not exaggerate the accent.',
@@ -213,8 +254,13 @@ async function synthesize({ key, signal, model, voice, designed, transcript, sty
   if (!part?.data) return { status: 502 };
   const audio = Buffer.from(part.data, 'base64');
   const mime = part.mime_type ?? part.mimeType ?? '';
-  const out = /wav/i.test(mime) || audio.toString('ascii', 0, 4) === 'RIFF' ? audio : wav(audio, Number(/rate=(\d+)/i.exec(mime)?.[1]) || 24000);
-  return { status: 200, audio: out, model: j.modelVersion || j.model || model };
+  const out = /ogg|opus/i.test(mime)
+    ? audio
+    : /wav/i.test(mime) || audio.toString('ascii', 0, 4) === 'RIFF'
+      ? audio
+      : wav(audio, Number(/rate=(\d+)/i.exec(mime)?.[1]) || 24000);
+  const outMime = /ogg|opus/i.test(mime) ? 'audio/ogg; codecs=opus' : 'audio/wav';
+  return { status: 200, audio: out, mime: outMime, model: j.modelVersion || j.model || model };
 }
 
 // The voice for this speaker, language and key: the Bangladeshi designed voice of that key's project for the agent and
@@ -241,7 +287,8 @@ export default async function handler(req, res) {
   const lang = body?.lang === 'en' ? 'en' : 'bn';
   const asked = body?.speaker === 'child' ? 'girl' : body?.speaker; // 'child' was the old name, before boys had their own voice
   const speaker = Object.hasOwn(SPEAKERS, asked ?? '') ? asked : 'agent';
-  const text = String(body?.text ?? '').replace(/\s+/g, ' ').trim().slice(0, MAX_TEXT);
+  const profile = ttsBandwidthProfile(body);
+  const text = String(body?.text ?? '').replace(/\s+/g, ' ').trim().slice(0, profile.maxText);
   if (!text) return res.status(400).json({ error: 'empty text' });
   const blocked = await rateLimitResponse(req, res, { scope: 'tts', limit: 240, windowSeconds: 3600 });
   if (blocked) return blocked;
@@ -260,7 +307,29 @@ export default async function handler(req, res) {
         }
         return out.status === 200 ? { status: 200, value: { ...out, voice: out.voice ?? v.name } } : { status: out.status, body: out.body };
       }, { hedgeMs: HEDGE_MS, timeoutMs: 25_000 });
-      if (r.ok) return res.status(200).json({ audio: r.value.audio.toString('base64'), mime: 'audio/wav', voice: r.value.voice, model: r.value.model, speaker, key: r.index + 1 });
+      if (r.ok) {
+        const originalBytes = r.value.audio.length;
+        const isOpus = /opus|ogg/i.test(r.value.mime ?? '');
+        const finalAudio = profile.lowBandwidth && !isOpus ? downsampleWav(r.value.audio, 8000) : r.value.audio;
+        const mime = isOpus ? 'audio/ogg; codecs=opus' : 'audio/wav';
+        const codec = isOpus ? 'opus' : profile.lowBandwidth ? 'pcm-8khz-2g-fallback' : 'pcm-wav';
+        return res.status(200).json({
+          audio: finalAudio.toString('base64'),
+          mime,
+          voice: r.value.voice,
+          model: r.value.model,
+          speaker,
+          key: r.index + 1,
+          bandwidth: profile.mode,
+          lowBandwidth: profile.lowBandwidth,
+          codec,
+          requestedCodec: profile.codec,
+          bitrateKbps: isOpus ? profile.bitrateKbps : profile.lowBandwidth ? 128 : 384,
+          targetBitrateKbps: profile.bitrateKbps,
+          originalBytes,
+          compressedBytes: finalAudio.length,
+        });
+      }
       last = r.status;
     }
     return res.status(last === 429 ? 429 : last === 503 ? 503 : 502).json({ error: last === 429 ? 'voice quota used for today' : `voice service error ${last}` });

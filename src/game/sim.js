@@ -12,7 +12,7 @@ import { initVillage, stepVillage, marketMult, fillOrder, wateredBeforeRain } fr
 const CELL = PLOT + GAP;
 export const plotCenter = (c, r) => [-FIELD_W / 2 + PLOT / 2 + c * CELL, -FIELD_D / 2 + PLOT / 2 + r * CELL];
 export const STATIONS = ['shed', 'water', 'market', 'kiosk', 'office']; // office: the agriculture office (office.js)
-const ACT_TIME = { plant: 0.7, water: 0.9, harvest: 0.8, spray: 1, clear: 0.6, pump: 1.1, sell: 0.9, wipe: 2.4, phone: 2.8, adjust: 2.2, wave: 1.8, greet: 1.8, soilcheck: 2.2 };
+const ACT_TIME = { plant: 0.7, water: 0.9, harvest: 2.15, spray: 1, clear: 0.6, pump: 1.1, sell: 0.9, wipe: 2.4, phone: 2.8, adjust: 2.2, wave: 1.8, greet: 1.8, soilcheck: 2.2 };
 const rand = (a, b) => a + Math.random() * (b - a);
 
 // Bangla genitive: পোকা → পোকার, শূকর → শূকরের.
@@ -237,7 +237,7 @@ export function emote(g, type) {
   return false;
 }
 
-function startAct(g, type) { g.me.act = { type, p: 0, dur: ACT_TIME[type] ?? 0.7 }; g.me.idle = 0; g.me.vx = g.me.vz = 0; g.me.speed = 0; }
+function startAct(g, type, detail = {}) { g.me.act = { type, p: 0, dur: ACT_TIME[type] ?? 0.7, ...detail }; g.me.idle = 0; g.me.vx = g.me.vz = 0; g.me.speed = 0; }
 
 function plotAction(g, p) {
   const C = g.R.crops;
@@ -276,8 +276,9 @@ function plotAction(g, p) {
     } else {
       gainXp(g, 10, { bn: 'ফসল তোলা', en: 'Harvest' });
     }
+    const harvest = { plot: p.i, crop: k, growth: p.g, x: p.x, z: p.z };
     Object.assign(p, { crop: null, g: 0, health: 1, wilt: 0, fed: null, feed: 1, wasRipe: false });
-    startAct(g, 'harvest'); fx(g, 'harvest', p.x, p.z); sound(g, 'harvest');
+    startAct(g, 'harvest', { harvest }); fx(g, 'harvest', p.x, p.z); sound(g, 'harvest');
     floater(g, { bn: `+১ ${C[k].bn}${C[k].soil ? ' · শিকড়ে নাইট্রোজেন সঞ্চয়' : ''}`, en: `+1 ${C[k].en}${C[k].soil ? ' · root nodules fixed N₂' : ''}` }, p.x, p.z, 'good');
     if (Math.random() < 0.35) say(g, 'harvest');
     return;

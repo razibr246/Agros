@@ -1,12 +1,25 @@
-// Live forecast from Open-Meteo (free, no API key): current conditions, hourly for 8 days and the daily summary.
+// Live forecast from Open-Meteo (free, no API key): current conditions, hourly for 16 days (incl. VPD) and daily summary.
 // Times come back as local Dhaka wall-clock strings ("2026-10-14T09:00"), so they are read as text, not as Date objects.
 
-const HOURLY = 'temperature_2m,precipitation_probability,relative_humidity_2m,wind_speed_10m,wind_direction_10m,weather_code,is_day';
+const HOURLY = 'temperature_2m,precipitation_probability,relative_humidity_2m,vapour_pressure_deficit,wind_speed_10m,wind_direction_10m,weather_code,is_day';
 const DAILY = 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max';
 const CURRENT = 'temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,wind_direction_10m,is_day';
 
-export const forecastUrl = (lat, lon, tz = 'Asia/Dhaka') =>
-  `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=${CURRENT}&hourly=${HOURLY}&daily=${DAILY}&forecast_days=8&timezone=${encodeURIComponent(tz)}`;
+export const FORECAST_DAYS = 16;
+
+export const forecastUrl = (lat, lon, tz = 'Asia/Dhaka', days = FORECAST_DAYS) =>
+  `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=${CURRENT}&hourly=${HOURLY}&daily=${DAILY}&forecast_days=${days}&timezone=${encodeURIComponent(tz)}`;
+
+/**
+ * Deterministic vapour pressure deficit (kPa) from air temperature (°C) and relative humidity (%)
+ * using FAO-56 / Tetens saturation vapour pressure: e_s(T) = 0.6108 * exp(17.27 * T / (T + 237.3)).
+ */
+export function computeVpdKpa(tempC, rhPct) {
+  if (tempC == null || rhPct == null || !Number.isFinite(tempC) || !Number.isFinite(rhPct)) return null;
+  const rh = Math.max(0, Math.min(100, rhPct));
+  const es = 0.6108 * Math.exp((17.27 * tempC) / (tempC + 237.3));
+  return Math.max(0, es * (1 - rh / 100));
+}
 
 // Open-Meteo now and then answers 502/503 for a moment or drops the connection; one retry after a short pause saves the
 // page from showing no weather until its next ten-minute refresh.
@@ -23,8 +36,8 @@ async function getOnce(url, signal, retry = 1) {
 }
 
 // Returns { current, hours[], days[], url } or throws. `tz` sets whose wall clock the times are in (Dhaka by default).
-export async function fetchForecast(lat, lon, { timeout = 15000, tz } = {}) {
-  const url = forecastUrl(lat, lon, tz);
+export async function fetchForecast(lat, lon, { timeout = 15000, tz, forecastDays = FORECAST_DAYS } = {}) {
+  const url = forecastUrl(lat, lon, tz, forecastDays);
   const ctl = new AbortController();
   const to = setTimeout(() => ctl.abort(), timeout);
   try {
@@ -32,17 +45,25 @@ export async function fetchForecast(lat, lon, { timeout = 15000, tz } = {}) {
     if (!r.ok) throw new Error(`Open-Meteo ${r.status}`);
     const j = await r.json();
     const h = j.hourly, d = j.daily, c = j.current;
-    const hours = h.time.map((t, i) => ({
-      time: t, date: t.slice(0, 10), hour: +t.slice(11, 13),
-      temp: h.temperature_2m[i], pop: h.precipitation_probability[i] ?? 0, rh: h.relative_humidity_2m[i],
-      wind: h.wind_speed_10m[i], dir: h.wind_direction_10m[i], code: h.weather_code[i], day: h.is_day[i] === 1,
-    }));
+    const hours = h.time.map((t, i) => {
+      const temp = h.temperature_2m[i], rh = h.relative_humidity_2m[i];
+      const vpdRaw = h.vapour_pressure_deficit?.[i];
+      const vpd = vpdRaw != null && Number.isFinite(vpdRaw) ? vpdRaw : computeVpdKpa(temp, rh);
+      return {
+        time: t, date: t.slice(0, 10), hour: +t.slice(11, 13),
+        temp, pop: h.precipitation_probability?.[i] ?? 0, rh, vpd,
+        wind: h.wind_speed_10m[i], dir: h.wind_direction_10m[i], code: h.weather_code[i], day: h.is_day[i] === 1,
+      };
+    });
     const days = d.time.map((t, i) => {
       const own = hours.filter((x) => x.date === t);
+      const vpds = own.map((x) => x.vpd).filter((x) => x != null && Number.isFinite(x));
       return {
         date: t, code: d.weather_code[i], max: d.temperature_2m_max[i], min: d.temperature_2m_min[i],
-        pop: d.precipitation_probability_max[i] ?? 0, wind: d.wind_speed_10m_max[i], rain: d.precipitation_sum?.[i] ?? null,
+        pop: d.precipitation_probability_max?.[i] ?? 0, wind: d.wind_speed_10m_max[i], rain: d.precipitation_sum?.[i] ?? null,
         rh: own.length ? own.reduce((a, x) => a + x.rh, 0) / own.length : null,
+        vpdMax: vpds.length ? Math.max(...vpds) : null,
+        vpdMean: vpds.length ? vpds.reduce((a, x) => a + x, 0) / vpds.length : null,
       };
     });
     const current = {
@@ -52,6 +73,7 @@ export async function fetchForecast(lat, lon, { timeout = 15000, tz } = {}) {
     // Chance of rain "now" is the forecast for the current hour.
     const nowIdx = hours.findIndex((x) => x.time === `${c.time.slice(0, 13)}:00`);
     current.pop = nowIdx >= 0 ? hours[nowIdx].pop : days[0]?.pop ?? 0;
+    current.vpd = (nowIdx >= 0 ? hours[nowIdx].vpd : null) ?? computeVpdKpa(c.temperature_2m, c.relative_humidity_2m);
     current.hourIdx = Math.max(0, nowIdx);
     return { current, hours, days, url };
   } finally {

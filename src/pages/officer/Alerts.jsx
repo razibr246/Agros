@@ -4,9 +4,10 @@
 // Nothing reaches farmers until the officer reads, edits and sends it.
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BellRing, TrendingDown, Droplets, ChevronRight, CloudRain, ThermometerSun, Snowflake, Bug, Satellite, Send, CheckCircle2, Loader2, RefreshCw, Users } from 'lucide-react';
+import { BellRing, TrendingDown, Droplets, ChevronRight, CloudRain, ThermometerSun, Snowflake, Bug, Satellite, Send, CheckCircle2, Loader2, RefreshCw, Users, ShieldCheck, Waves, Download, Lock, AlertTriangle } from 'lucide-react';
 import { useStore } from '../../store';
-import { PageHeader, Card, Button, Tags, EmptyState, Note, RISK_STYLE, SmsMeter } from '../../components/ui';
+import { PageHeader, Card, Button, Tags, EmptyState, Note, RISK_STYLE, SmsMeter, Badge } from '../../components/ui';
+import { ProvenanceBadges } from '../../components/compliance/AiDisclosure';
 import { RABI_CROPS, cropName } from '../../engine/crops';
 import { num, fmtDate, parseISO, todayDhaka, bnDigits, monthOf } from '../../engine/dates';
 import { bnOf } from '../../engine/text';
@@ -15,6 +16,12 @@ import { weatherWarnings } from '../../engine/weatherRisk';
 import { seriesNow } from '../../components/fields/useFieldWatch';
 import { readField } from '../../engine/fieldwatch';
 import { weekStart } from '../../engine/glut';
+import { haorFlashFloodAlert } from '../../engine/riverFlood';
+import { FTW_SAFEGUARD, agroPolygonScaleMismatch } from '../../engine/harmonize';
+import { DEFAULT_SURAKKHA_HUBS, hubMonitoringSummary, summarizeLoraDelta, validateVoiceConsent, revokeVoiceConsent } from '../../engine/surakkhaFL';
+import { daeDpiCapacity } from '../../engine/institutional';
+import { evaluateArt14OversightGate } from '../../engine/compliance';
+import { toFiboaFeatureCollection, toAdaptCropOperation, mapAgrovocUri } from '../../engine/openExports';
 import { useOfficerUnion, ClusterCard, unionGlut } from './shared';
 
 const KIND = {
@@ -83,13 +90,92 @@ function WeatherCard({ w, union, sign }) {
 }
 
 export default function Alerts() {
-  const { s, T, L, hotspots, farmerOf, parcels, officerUpazila } = useStore();
+  const { s, dispatch, T, L, toast, hotspots, farmerOf, parcels, officerUpazila, ffwcOfflineSim, art14Approvals } = useStore();
   const lang = s.lang;
   const union = useOfficerUnion();
   const hs = hotspots.filter((h) => h.members.some((m) => m.union === union.id));
   const gluts = Object.keys(RABI_CROPS).map((c) => ({ c, g: unionGlut(union, c) })).filter((x) => x.g.risk.level !== 'Low').sort((a, b) => (a.g.risk.level === 'High' ? -1 : 0) - (b.g.risk.level === 'High' ? -1 : 0));
   const waterAlerts = s.requests.filter((r) => r.union === union.id && r.type === 'water_alert' && r.status === 'open');
   const sign = T(`উপজেলা কৃষি অফিস, ${officerUpazila.name.bn}`, `Upazila agriculture office, ${officerUpazila.name.en}`);
+
+  // Surakkha-FL Privacy-Preserving Federated Pest Radar state (epsilon <= 0.5, LoRA weights, revocable voice consent)
+  const [hubs, setHubs] = useState(DEFAULT_SURAKKHA_HUBS);
+  const flSummary = useMemo(() => hubMonitoringSummary(hubs), [hubs]);
+  const activeHub = hubs.find((h) => h.upazila === officerUpazila.id) ?? hubs[0];
+  const loraPreview = useMemo(() => summarizeLoraDelta({
+    hubId: activeHub.id,
+    round: activeHub.lastRound,
+    rank: activeHub.loraRank,
+    numClasses: activeHub.headClasses,
+    sampleCount: activeHub.participants,
+    epsilon: Math.min(0.5, activeHub.epsilonSpent),
+  }), [activeHub]);
+  const toggleHubConsent = (hubId) => {
+    setHubs((prev) => prev.map((h) => {
+      if (h.id !== hubId) return h;
+      const check = validateVoiceConsent(h.consent);
+      return {
+        ...h,
+        consent: check.eligible
+          ? revokeVoiceConsent(h.consent, { reason: 'officer_demo_toggle' })
+          : { granted: true, revoked: false, lang, recordedAt: new Date().toISOString(), phraseMatched: true, method: 'voice' },
+      };
+    }));
+  };
+
+  // 72-hr Haor Flash-Flood & FFWC->SAR fallback status
+  const isHaorUpazila = officerUpazila.id === 'gowainghat';
+  const [haorMaturity, setHaorMaturity] = useState(84);
+  const haorAlert = useMemo(() => haorFlashFloodAlert({
+    sarSaturation: isHaorUpazila || ffwcOfflineSim ? 0.68 : 0.25,
+    barakRainMm36h: isHaorUpazila || ffwcOfflineSim ? 132 : 24,
+    ffwcGauge: ffwcOfflineSim ? null : { levelM: 10.2, dangerM: 10.75 },
+    ffwcOnline: !ffwcOfflineSim,
+    maturityPct: haorMaturity,
+  }), [isHaorUpazila, ffwcOfflineSim, haorMaturity]);
+
+  // DAE SAAO DPI capacity & Art. 14 Human-Oversight gate
+  const dpi = useMemo(() => daeDpiCapacity({ saaoCount: 28 }), []);
+  const art14Approved = Boolean(art14Approvals?.alerts_broadcast?.humanApproved);
+  const art14Gate = useMemo(() => evaluateArt14OversightGate({
+    actionType: 'officer_advisory_broadcast',
+    humanApproved: art14Approved,
+    reviewerRole: art14Approvals?.alerts_broadcast?.reviewerRole ?? null,
+    reviewerId: art14Approvals?.alerts_broadcast?.reviewerId ?? null,
+    reviewedAt: art14Approvals?.alerts_broadcast?.reviewedAt ?? null,
+  }), [art14Approved, art14Approvals?.alerts_broadcast]);
+  const scaleWarning = useMemo(() => agroPolygonScaleMismatch({ polygonHa: 120, fieldHa: 0.4 }), []);
+
+  const exportUnionFiboa = () => {
+    const unionParcels = parcels.filter((p) => p.union === union.id);
+    const fc = toFiboaFeatureCollection(unionParcels.length ? unionParcels : parcels.slice(0, 4), { crop: 'boro' });
+    const blob = new Blob([JSON.stringify(fc, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `agros-${union.id}-fields.fiboa.geojson`;
+    a.click();
+    toast('ইউনিয়নের fiboa GeoJSON ডাউনলোড হয়েছে', 'Union fiboa GeoJSON downloaded');
+  };
+  const exportAdaptAlert = () => {
+    const op = toAdaptCropOperation({
+      id: `ALERT-OP-${union.id}`,
+      fieldId: `${union.id}-cluster`,
+      operationType: 'spraying',
+      crop: 'boro',
+      productName: 'pesticide',
+      rateValue: 0,
+      rateUnit: 'review_only',
+      areaHa: 0.4,
+      notes: `AGROVOC ${mapAgrovocUri('rice').uri}`,
+      provenance: 'RULE',
+    });
+    const blob = new Blob([JSON.stringify(op, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `agros-${union.id}-adapt.json`;
+    a.click();
+    toast('ADAPT/AGROVOC JSON ডাউনলোড হয়েছে', 'ADAPT/AGROVOC JSON downloaded');
+  };
   // Live forecast at the union centre.
   const [fc, setFc] = useState({ status: 'loading', unionId: null });
   const [forecastAttempt, setForecastAttempt] = useState(0);
@@ -131,7 +217,7 @@ export default function Alerts() {
   ];
   const none = !wx.length && !sat.length && !hs.length && !gluts.length && !waterAlerts.length;
   return (
-    <div>
+    <div className="min-w-0">
       <PageHeader eyebrow={T(`আগাম সতর্কতা · ${L(union.meta)} ইউনিয়ন · ${fmtDate(todayDhaka(), lang)}`, `Early warnings · ${L(union.meta)} union · ${fmtDate(todayDhaka(), lang)}`)} title={T('এলাকার সতর্কতা', 'Area alerts')}
         subtitle={T('আগামী ৮ দিনের আবহাওয়া আর রোগের ঝুঁকি, উপগ্রহে দুর্বল দেখানো জমি, কাছাকাছি একই সমস্যা, খুব শুকনো জমি আর দাম পড়ার ঝুঁকি — সবচেয়ে জরুরিটা আগে।', 'Weather and disease risk for the next 8 days, fields that look weak from space, the same problem nearby, badly dry fields and price-drop risk — most urgent first.')} tags={['REAL', 'AI', 'RULE', 'DEMO']} />
       <div className="mb-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6" data-stagger>
@@ -194,6 +280,121 @@ export default function Alerts() {
         })}
       </div>
       <Note className="mt-6">{T('এখানে সতর্কবার্তা শুধু এই ব্রাউজারের ডেমোতে সংরক্ষিত হয়; কৃষকের ফোনে বা অন্য ডিভাইসে পৌঁছায় না। লাইভ বার্তা পাঠাতে অনুমোদিত কর্মকর্তা-লগইন ও সার্ভার সংযোগ দরকার।', 'Warnings here are saved only in this browser’s demo; they do not reach farmers’ phones or other devices. Live delivery requires authenticated officer access and a configured server.')} <Tags list={['AI']} /></Note>
+
+      {/* Surakkha-FL Privacy-Preserving Federated Pest Radar + 72h Haor SAR Fallback + DAE Art. 14 Oversight & Open Exports */}
+      <div className="mt-6 grid gap-5 lg:grid-cols-2">
+        <Card className="p-5 space-y-3">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h2 className="flex items-center gap-2 text-[17px] font-bold">
+                <Lock size={17} className="text-primary-700" />
+                {T('সুরক্ষা-এফএল গোপনীয়তা-সুরক্ষিত পেস্ট রাডার', 'Surakkha-FL Privacy-Preserving Pest Radar')}
+              </h2>
+              <p className="text-[12.5px] text-muted">
+                {T('কোনো ছবি বা কণ্ঠস্বর ডিভাইস ছাড়ে না; শুধু DP-নয়েজড LoRA ওজন (ε ≤ ০.৫) যুক্ত হয়।', 'No raw field photos or voice clips leave the hub; only DP-noised LoRA deltas (ε <= 0.5) aggregate.')}
+              </p>
+            </div>
+            <ProvenanceBadges list={['SIMULATED', 'ASSUMPTION']} />
+          </div>
+          <div className="grid grid-cols-3 gap-2 rounded-xl bg-canvas p-3 text-[12.5px]">
+            <div><dt className="text-muted">{T('সর্বোচ্চ ε', 'Max ε spent')}</dt><dd className="font-mono font-bold text-emerald-700">{flSummary.maxEpsilonObserved} / {flSummary.epsilonCap}</dd></div>
+            <div><dt className="text-muted">{T('সক্রিয় হাব', 'Active hubs')}</dt><dd className="font-mono font-bold">{num(flSummary.activeHubs, lang)}/{num(flSummary.totalHubs, lang)}</dd></div>
+            <div><dt className="text-muted">{T('সম্মত কৃষক', 'Consented')}</dt><dd className="font-mono font-bold">{num(flSummary.consentedFarmers, lang)}</dd></div>
+          </div>
+          <div className="rounded-xl border border-border bg-white p-3 text-[12px]">
+            <div className="font-semibold text-ink">{L(activeHub.name)} · LoRA r={loraPreview.loraRank} ({num(loraPreview.totalUpdateParams, lang)} params)</div>
+            <div className="mt-1 font-mono text-[11px] text-muted break-all">
+              weights[0..5]: [{loraPreview.previewWeights.join(', ')}] · rawUploaded: {String(loraPreview.rawDataUploaded)}
+            </div>
+          </div>
+          <div className="space-y-1.5">
+            {flSummary.rows.map((row) => (
+              <div key={row.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border/80 px-3 py-2 text-[12.5px]">
+                <div className="min-w-0">
+                  <span className="font-semibold">{L(row.name)}</span>
+                  <span className="ml-2 font-mono text-[11px] text-muted">ε={row.epsilonSpent} · {row.dominantSignal}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => toggleHubConsent(row.id)}
+                  className={`min-h-[32px] rounded-full px-2.5 py-0.5 text-[11px] font-bold cursor-pointer ${row.consentStatus === 'active' ? 'bg-emerald-100 text-emerald-900' : 'bg-red-100 text-red-800'}`}
+                >
+                  {row.consentStatus === 'active' ? T('কণ্ঠ সম্মতি চালু (প্রত্যাহার)', 'Voice consent ON (revoke)') : T('প্রত্যাহারকৃত (পুনরায় দিন)', 'Revoked (re-grant)')}
+                </button>
+              </div>
+            ))}
+          </div>
+        </Card>
+
+        <Card className="p-5 space-y-3">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h2 className="flex items-center gap-2 text-[17px] font-bold">
+                <Waves size={17} className="text-sky-700" />
+                {T('৭২-ঘণ্টা হাওর আগাম বন্যা ও FFWC→SAR ফলব্যাক', '72-hr Haor Flash-Flood & FFWC→SAR Fallback')}
+              </h2>
+              <p className="text-[12.5px] text-muted">{L(haorAlert.headline)}</p>
+            </div>
+            <ProvenanceBadges list={haorAlert.fallbackUsed ? ['SAT', 'MODEL', 'SIMULATED'] : ['STATION', 'RULE']} />
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => dispatch({ type: 'toggleFfwcOffline' })}
+              className={`min-h-[36px] rounded-full px-3 py-1 text-[12px] font-bold ring-1 cursor-pointer ${ffwcOfflineSim ? 'bg-red-600 text-white ring-red-700' : 'bg-white text-ink ring-border'}`}
+            >
+              {ffwcOfflineSim ? T('FFWC অফলাইন → S1 SAR + বরাক ৩৬ঘণ্টা সক্রিয়', 'FFWC Offline → S1 SAR + Barak 36h Active') : T('FFWC গেজ অনলাইন (ফলব্যাক টেস্ট করুন)', 'FFWC Online (simulate offline fallback)')}
+            </button>
+            <label className="text-[12px] font-semibold">
+              {T('পাকা (%)', 'Maturity (%)')}: {num(haorMaturity, lang)}%
+              <input type="range" min={50} max={95} step={5} value={haorMaturity} onChange={(e) => setHaorMaturity(Number(e.target.value))} className="ml-2 align-middle accent-primary-700" />
+            </label>
+          </div>
+          {haorAlert.advice.map((a, idx) => (
+            <Note key={idx} tone={haorAlert.earlyHarvestAlert ? 'warn' : 'info'}>{L(a)}</Note>
+          ))}
+          <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-[12px] text-amber-950 space-y-1">
+            <div className="flex items-center gap-1.5 font-bold"><AlertTriangle size={14} />{T('নন-ক্যাডাস্ট্রাল FTW ১০মি সতর্কতা ও স্কেল অমিল', 'Non-Cadastral FTW 10m & Scale Safeguard')}</div>
+            <p>{L(FTW_SAFEGUARD.caveat)}</p>
+            {scaleWarning?.warning && <p className="text-muted">{L(scaleWarning.warning)}</p>}
+          </div>
+        </Card>
+      </div>
+
+      <Card className="mt-5 p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="flex items-center gap-2 text-[17px] font-bold">
+              <ShieldCheck size={17} className="text-primary-700" />
+              {T('DAE SAAO DPI সক্ষমতা, Art. 14 গেট ও উন্মুক্ত এক্সপোর্ট', 'DAE SAAO DPI Capacity, Art. 14 Gate & Open Exports')}
+            </h2>
+            <p className="text-[12.5px] text-muted">
+              {T(`${num(dpi.saaoCount, 'bn')} জন SAAO · মাসে ${num(dpi.netHoursFreedForFieldVisits, 'bn')} ঘণ্টা মাঠের কাজের জন্য সাশ্রয় (${num(dpi.fteEquivalentSaved, 'bn')} FTE)`, `${dpi.saaoCount} SAAOs · ${dpi.netHoursFreedForFieldVisits} hrs/mo freed for field visits (${dpi.fteEquivalentSaved} FTE)`)}
+            </p>
+          </div>
+          <ProvenanceBadges list={['ASSUMPTION', 'RULE']} />
+        </div>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => dispatch(art14Approved ? { type: 'revokeArt14', key: 'alerts_broadcast' } : { type: 'approveArt14', key: 'alerts_broadcast', actionType: 'officer_advisory_broadcast', reviewerRole: 'officer' })}
+            className={`min-h-[40px] rounded-xl px-4 py-2 text-[13px] font-bold cursor-pointer ${art14Gate.allowed ? 'bg-emerald-700 text-white' : 'bg-amber-600 text-white'}`}
+          >
+            {art14Gate.allowed ? T('Art. 14 মানব-অনুমোদন সক্রিয় ✓', 'Art. 14 Human Oversight Approved ✓') : T('Art. 14 ব্রডকাস্ট অনুমোদন দিন', 'Approve Art. 14 Broadcast Gate')}
+          </button>
+          <Button variant="secondary" onClick={exportUnionFiboa} className="!py-2 text-[13px]">
+            <Download size={15} />
+            {T('fiboa GeoJSON', 'Export fiboa GeoJSON')}
+          </Button>
+          <Button variant="secondary" onClick={exportAdaptAlert} className="!py-2 text-[13px]">
+            <Download size={15} />
+            {T('ADAPT / AGROVOC', 'Export ADAPT / AGROVOC')}
+          </Button>
+          <Link to="/officer/institutional" className="ml-auto text-[13px] font-bold text-primary-700 underline">
+            {T('প্রাতিষ্ঠানিক কনসোল দেখুন →', 'Open Institutional Console →')}
+          </Link>
+        </div>
+      </Card>
     </div>
   );
 }

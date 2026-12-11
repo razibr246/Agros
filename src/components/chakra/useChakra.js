@@ -262,9 +262,11 @@ export function useChakra(role) {
     return T('পাঠাব? "হ্যাঁ" বা "না" বলুন।', 'Shall I send it? Say yes or no.');
   }, [T, role, run]);
 
-  const send = useCallback(async (raw, spoken = false) => {
+  const lastDoctorRef = useRef(null);
+  const send = useCallback(async (raw, spoken = false, opts = {}) => {
     const text = sanitize(raw);
     if (!text) return;
+    if (opts?.doctorContext) lastDoctorRef.current = opts.doctorContext;
     const c = ref.current;
     const lang = c.s.lang;
     session.current.lang = lang;
@@ -308,14 +310,15 @@ export function useChakra(role) {
         return reply(lang === 'bn' ? q.say.bn : q.say.en, { nav, tags: [...new Set(q.top.flatMap((n) => n.tags))] });
       }
     }
-    // Gemini (or Claude) when api/agent.js is on; the app's own brain otherwise (and whenever the network or the key fails).
-    if (ai !== 'off' && navigator.onLine !== false) {
+    // Gemini (or Claude) when api/agent.js is on; the app's own brain otherwise (and whenever the network, failover, or key fails).
+    if (ai !== 'off' && navigator.onLine !== false && !c.s.offlineFailover) {
       setPhase('thinking');
       try {
         const sn = snap();
         const data = role === 'farmer'
           ? { farmer: sn.farmer, plan: sn.plan, today: sn.today, soil: sn.soil, rotation: sn.rotation, requests: sn.requests, advisories: sn.advisories, compare: sn.compare, crew_findings: crew.top.map((n) => ({ by: n.member, text: n.text })), agent_tasks: tasks.map((t) => ({ id: t.id, kind: t.kind, title: t.title, body: t.body })) }
           : { area: sn.area, upazila: sn.upazila, crew_findings: crew.top.map((n) => ({ by: n.member, text: n.text })), agent_tasks: tasks.map((t) => ({ id: t.id, kind: t.kind, request: t.request, title: t.title, body: t.body })) };
+        if (lastDoctorRef.current) data.crop_doctor_last = lastDoctorRef.current;
         const memory = chatMemory(historyRef.current);
         if (memory) data.chat_memory = memory;
         // Gemini can be slow to start; after half a minute the app's own engine answers instead of keeping the farmer waiting.
@@ -338,16 +341,18 @@ export function useChakra(role) {
         if (lib.length) data.rag_context = [...(data.rag_context ?? []), ...lib];
         const deep = flags.current.deepOn || DEEP_Q.test(text);
         setThinkingDeep(deep);
+        const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
         const r = await fetch('/api/agent', { signal: AbortSignal.timeout(deep ? 70000 : 32000), method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ role, lang, deep, message: text, history: trimHistory(messages.filter((m) => m.who === 'user' || m.who === 'bot')), data }) });
         if (r.status === 503 || r.status === 404) setAi('off');
         else if (r.ok) {
           const j = await r.json();
+          const latencyMs = Math.max(1, Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0));
           setAi('on');
           const made = (j.proposals ?? []).map(fromProposal).filter(Boolean);
           const nav = made.find((x) => x.nav)?.nav;
           const extra = made.filter((x) => !x.nav).map(offer);
           for (const t of made.filter((x) => x.effects && gateFor(role, flags.current.mode, x) !== 'verdict')) setMessages((m) => [...m, mk('task', '', { task: { ...t, gate: gateFor(role, flags.current.mode, t) } })]);
-          return reply([j.reply, ...extra].filter(Boolean).join(' '), { nav, sources: j.sources, cites: j.cites, tags: ['AI'], model: j.model, deep: !!j.deep });
+          return reply([j.reply, ...extra].filter(Boolean).join(' '), { nav, chips: j.followUps ?? [], sources: j.sources, cites: j.cites, tags: ['AI'], model: j.model, deep: !!j.deep, checkOk: j.check?.ok, redLineBlocked: j.redLine?.blocked, latencyMs });
         }
       } catch { /* offline or unreachable: the local brain answers below */ }
     }

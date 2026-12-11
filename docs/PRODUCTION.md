@@ -37,9 +37,11 @@ In live mode:
    the audience). Turn on email verification; add passwordless SMS OTP if farmers will sign in by phone (SMS costs
    money per message). Set `VITE_AUTH0_DOMAIN`, `VITE_AUTH0_CLIENT_ID`, `VITE_AUTH0_AUDIENCE`, and on the
    server `AUTH0_DOMAIN` and `AUTH0_AUDIENCE`.
-2. **Database**: create a Postgres database on Neon (from the Vercel Marketplace) and set `DATABASE_URL`. Run
-   `psql "$DATABASE_URL" -f db/postgres/land.sql`. Use a pooled connection string, and enable autoscaling and
-   point-in-time restore.
+2. **Database**: create a Postgres database on Neon (from the Vercel Marketplace) and set `DATABASE_URL`. Run:
+   - `psql "$DATABASE_URL" -f db/postgres/land.sql`
+   - `psql "$DATABASE_URL" -f db/postgres/agros_platform.sql` (Farmers, Buyers, Officers, Harvest Lots, Direct Chat, Orders & Escrow, Krishi Chatal, Watchlist, Call Logs, and SHA-256 `agros_audit_log`)
+   Use a pooled connection string, enable autoscaling and point-in-time restore, and revoke `UPDATE, DELETE` on `land_audit` and `agros_audit_log` from the app role.
+   The platform APIs (`api/users.js`, `api/market.js`, `api/community.js`) use keyset cursor pagination, Upstash Redis read-through caching, and optimistic locking (`409 Conflict` on concurrent lot/order edits) for 1M–10M user scale.
 3. **Rate limiting**: connect Upstash Redis so that `KV_REST_API_URL` and `KV_REST_API_TOKEN` are set.
 4. **Officers**: insert each verified officer:
    `insert into land_officers (sub, upazila, added_by) values ('auth0|…', 'godagari', '<admin>');`

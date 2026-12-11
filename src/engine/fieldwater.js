@@ -10,8 +10,13 @@
 // farmer last irrigated or said the soil was wet. Boro is grown ponded, so it gets the BRRI alternate wetting and
 // drying (AWD) rule instead of a soil-water balance.
 import { FAO56, kcOn } from './cropwater.js';
-import { DAY, parseISO, daysBetween, bnDigits } from './dates.js';
+import { DAY, parseISO, daysBetween, bnDigits, iso, addDays } from './dates.js';
 import { bnIn } from './text.js';
+
+export const AWD_PIPE_THRESHOLD_CM = 15; // BRRI safe AWD: irrigate when pipe water drops 15 cm below soil surface
+export const AWD_REFILL_STANDING_CM = 5; // refill to 5 cm standing water above soil surface
+export const PADDY_SEEPAGE_MM_DAY = 3; // ponded floodplain seepage + percolation (mm/day)
+export const PADDY_DRAINABLE_POROSITY = 0.25; // drainable porosity of puddled rice topsoil (m³/m³)
 
 // FAO-56 Table 22: maximum effective rooting depth (m) for smallholder fields, and p.
 export const ROOTS = {
@@ -185,5 +190,325 @@ function awd({ crop, plantT, wx, today, dToday, reset, keepFlooded = null }) {
     { bn: bnDigits(`গত ৭ দিনে বৃষ্টি ${Math.round(rain7)} মিমি; আগামী ৩ দিনে ${Math.round(rainNext3)} মিমি পূর্বাভাস`), en: `Rain: ${Math.round(rain7)} mm in the last 7 days, ${Math.round(rainNext3)} mm forecast for the next 3` },
   ];
   return { mode: 'awd', color, dToday, stage: faoStage('boro', dToday, days), keepWet, awdOff: !!keepFlooded, daysPerFlood, loss, rain7, rainNext3, reasons };
+}
+
+/**
+ * Parse a numeric pani-pipe reading or log entry into consistent depth-below-surface (cm) and standing-water (cm).
+ * Positive `depthCm` / `depthBelowCm` / `paniPipeCm` means cm below the soil surface (e.g. 15 = 15 cm down);
+ * `levelCm` follows elevation convention (+5 = 5 cm standing above surface, -15 = 15 cm below surface).
+ */
+export function parsePaniPipeCm(input) {
+  if (input == null) return null;
+  if (typeof input === 'number' && Number.isFinite(input)) {
+    return { d: null, depthBelowCm: input, standingCm: -input };
+  }
+  if (typeof input === 'object') {
+    const d = input.d ?? input.date ?? null;
+    if (Number.isFinite(input.depthBelowCm)) {
+      return { d, depthBelowCm: input.depthBelowCm, standingCm: -input.depthBelowCm };
+    }
+    if (Number.isFinite(input.depthCm)) {
+      return { d, depthBelowCm: input.depthCm, standingCm: -input.depthCm };
+    }
+    if (Number.isFinite(input.cm)) {
+      return { d, depthBelowCm: input.cm, standingCm: -input.cm };
+    }
+    if (Number.isFinite(input.standingCm)) {
+      return { d, depthBelowCm: -input.standingCm, standingCm: input.standingCm };
+    }
+    if (Number.isFinite(input.levelCm)) {
+      return { d, depthBelowCm: -input.levelCm, standingCm: input.levelCm };
+    }
+  }
+  return null;
+}
+
+function latestPipeLog(paniPipeLogs, paniPipeCm, today) {
+  const entries = (Array.isArray(paniPipeLogs) ? paniPipeLogs : [])
+    .map(parsePaniPipeCm)
+    .filter((e) => e != null && (e.d == null || today == null || parseISO(e.d) <= today))
+    .sort((a, b) => (a.d && b.d ? parseISO(a.d) - parseISO(b.d) : 0));
+  if (entries.length) return entries[entries.length - 1];
+  return parsePaniPipeCm(paniPipeCm);
+}
+
+/**
+ * Virtual Soil-Water State Estimator: fuses FAO-56 ET, SWI / soil moisture, Sentinel water signals,
+ * 16-day Open-Meteo forecast, and numeric pani-pipe cm logs into a unified current state and 16-day trajectory.
+ * [MODEL + SAT + RECORD + RULE]
+ */
+export function estimateVirtualSoilWaterState({
+  crop,
+  plantT,
+  soil = null,
+  wx = null,
+  today,
+  reset = null,
+  fieldCheck = null,
+  keepFlooded = null,
+  swi = null,
+  soilMoisture = null,
+  sentinel = null,
+  paniPipeCm = null,
+  paniPipeLogs = null,
+  area_dec = 33,
+} = {}) {
+  if (!crop || today == null) return null;
+  const days = crop.days ?? 115;
+  const dToday = plantT != null ? daysBetween(plantT, today) : 30;
+  const isBoro = crop.id === 'boro';
+  const salineBlocked = soil?.ec_dsm != null && soil.ec_dsm >= 4;
+  const inEstablishment = dToday >= 0 && dToday <= 15;
+  const f = FAO56.boro;
+  const flowStart = Math.round((f.stages[0] + f.stages[1]) * days);
+  const inFlowering = isBoro && dToday >= Math.max(65, flowStart) && dToday <= Math.min(days, 98);
+  const awdDisabled = !!keepFlooded || salineBlocked || inEstablishment || inFlowering;
+
+  const sourcesFused = [];
+  const tags = new Set(['RULE']);
+
+  const wxDays = wx?.days ?? [];
+  if (wxDays.length) {
+    sourcesFused.push('et_forecast');
+    tags.add('MODEL');
+  }
+
+  const iToday = wx?.today != null
+    ? wx.today
+    : wxDays.findIndex((x) => parseISO(x.d) === today);
+  const pastWx = iToday >= 0 ? wxDays.slice(Math.max(0, iToday - 6), iToday + 1) : wxDays.slice(0, 7);
+  const futureWx = iToday >= 0 ? wxDays.slice(iToday + 1, iToday + 17) : wxDays.slice(0, 16);
+
+  // Normalize SWI (0..1) from either swi (0..1 or 0..100) or volumetric soilMoisture (m³/m³)
+  const lim = soilWaterLimits(soil);
+  let swiNorm = null;
+  if (Number.isFinite(swi)) {
+    swiNorm = swi > 1 ? Math.max(0, Math.min(1, swi / 100)) : Math.max(0, Math.min(1, swi));
+  } else if (Number.isFinite(soilMoisture) && lim) {
+    swiNorm = Math.max(0, Math.min(1, (soilMoisture - lim.wp) / lim.awc));
+  }
+  if (swiNorm != null) {
+    sourcesFused.push('swi_moisture');
+    tags.add('MODEL');
+  }
+
+  // Sentinel-1/2 water signal (supports optical NDWI/NDMI/water and sentinel.js S1 SAR fallback fields)
+  let satWetScore = null; // -1 (dry) .. +1 (ponded water)
+  if (sentinel && typeof sentinel === 'object') {
+    const sarFlooded = sentinel.sarWater === true
+      || sentinel.flooded === true
+      || (Number.isFinite(sentinel.sarDb) && sentinel.sarDb <= -16)
+      || (Number.isFinite(sentinel.vhDb) && sentinel.vhDb <= -18)
+      || (Number.isFinite(sentinel.vvDb) && sentinel.vvDb <= -14.5)
+      || (Number.isFinite(sentinel.latest?.vhDb) && sentinel.latest.vhDb <= -18)
+      || (Number.isFinite(sentinel.latest?.vvDb) && sentinel.latest.vvDb <= -14.5);
+    if (sarFlooded || (Number.isFinite(sentinel.water) && sentinel.water >= 0.4) || (Number.isFinite(sentinel.ndwi) && sentinel.ndwi >= 0.1)) {
+      satWetScore = 1;
+    } else if (sentinel.regime === 'CF' && Number.isFinite(sentinel.floodedShare)) {
+      satWetScore = Math.max(-1, Math.min(1, sentinel.floodedShare * 2 - 1));
+    } else if (Number.isFinite(sentinel.ndmi)) {
+      satWetScore = Math.max(-1, Math.min(1, sentinel.ndmi * 2));
+    }
+    if (satWetScore != null) {
+      sourcesFused.push('sentinel_water');
+      tags.add('SAT');
+    }
+  }
+
+  const pipeLog = latestPipeLog(paniPipeLogs, paniPipeCm, today);
+  if (pipeLog != null) {
+    sourcesFused.push('pani_pipe_log');
+    tags.add('RECORD');
+  }
+
+  const rainNext3 = futureWx.slice(0, 3).reduce((s, x) => s + (x.rain ?? 0), 0);
+  const rainNext16 = futureWx.reduce((s, x) => s + (x.rain ?? 0), 0);
+  const etNext16 = futureWx.reduce((s, x) => s + kcOn(crop.id, Math.max(0, dToday), days) * (x.et0 ?? 3.5), 0);
+
+  if (isBoro) {
+    // Estimate current pani-pipe water depth below soil surface (cm; negative = standing water cm)
+    let depthCm = -3; // default 3 cm standing when freshly wet
+    if (reset) {
+      const sinceReset = Math.max(0, daysBetween(parseISO(reset), today));
+      const meanEtc = pastWx.length
+        ? pastWx.reduce((s, x) => s + kcOn('boro', Math.max(0, dToday), days) * (x.et0 ?? 3.5), 0) / pastWx.length
+        : 4.2;
+      const rainSince = pastWx.slice(-Math.min(7, sinceReset)).reduce((s, x) => s + (x.rain ?? 0), 0);
+      const netLossMm = Math.max(0, sinceReset * (meanEtc + PADDY_SEEPAGE_MM_DAY) - rainSince);
+      // First 50 mm is 5 cm ponded water (10 mm = 1 cm); below soil surface 1 mm drops pipe by 1 / (10 * porosity) cm
+      if (netLossMm <= 50) {
+        depthCm = -5 + netLossMm / 10;
+      } else {
+        depthCm = (netLossMm - 50) / (10 * PADDY_DRAINABLE_POROSITY);
+      }
+    } else if (swiNorm != null) {
+      depthCm = (1 - swiNorm) * 18 - 3;
+    }
+
+    if (satWetScore != null && pipeLog == null) {
+      const satDepth = satWetScore > 0.5 ? -3 : satWetScore < -0.2 ? 10 : 2;
+      depthCm = 0.65 * depthCm + 0.35 * satDepth;
+    }
+    if (swiNorm != null && pipeLog == null) {
+      const swiDepth = (1 - swiNorm) * 18 - 3;
+      depthCm = 0.7 * depthCm + 0.3 * swiDepth;
+    }
+
+    // Ground-truth pani-pipe cm log propagates forward to `today`
+    if (pipeLog != null) {
+      depthCm = pipeLog.depthBelowCm;
+      if (pipeLog.d && parseISO(pipeLog.d) < today && wxDays.length) {
+        const logT = parseISO(pipeLog.d);
+        for (const x of wxDays) {
+          const t = parseISO(x.d);
+          if (t <= logT || t > today) continue;
+          const dAt = plantT != null ? Math.max(0, daysBetween(plantT, t)) : dToday;
+          const etc = kcOn('boro', dAt, days) * (x.et0 ?? 3.5);
+          const seep = depthCm < 0 ? PADDY_SEEPAGE_MM_DAY : 1.0;
+          const netMm = etc + seep - (x.rain ?? 0);
+          if (depthCm < 0 && netMm > 0) {
+            const standingMm = -depthCm * 10;
+            if (netMm <= standingMm) depthCm += netMm / 10;
+            else depthCm = (netMm - standingMm) / (10 * PADDY_DRAINABLE_POROSITY);
+          } else if (depthCm >= 0 && netMm > 0) {
+            depthCm += netMm / (10 * PADDY_DRAINABLE_POROSITY);
+          } else {
+            // Net rainfall gain refills pipe / standing water
+            const gainMm = -netMm;
+            if (depthCm > 0) {
+              const poreMm = depthCm * 10 * PADDY_DRAINABLE_POROSITY;
+              if (gainMm <= poreMm) depthCm -= gainMm / (10 * PADDY_DRAINABLE_POROSITY);
+              else depthCm = -(gainMm - poreMm) / 10;
+            } else {
+              depthCm = Math.max(-10, depthCm - gainMm / 10);
+            }
+          }
+        }
+      }
+    }
+
+    depthCm = Math.max(-12, Math.min(25, Math.round(depthCm * 10) / 10));
+    const standingWaterCm = Math.max(0, Math.round(-depthCm * 10) / 10);
+
+    // Project 16-day trajectory without additional irrigation
+    let projDepth = depthCm;
+    const horizon16 = futureWx.map((x, idx) => {
+      const dAt = dToday + idx + 1;
+      const etc = kcOn('boro', Math.max(0, dAt), days) * (x.et0 ?? 3.5);
+      const seep = projDepth < 0 ? PADDY_SEEPAGE_MM_DAY : 1.0;
+      const netMm = etc + seep - (x.rain ?? 0);
+      if (projDepth < 0 && netMm > 0) {
+        const stMm = -projDepth * 10;
+        projDepth = netMm <= stMm ? projDepth + netMm / 10 : (netMm - stMm) / (10 * PADDY_DRAINABLE_POROSITY);
+      } else if (projDepth >= 0 && netMm > 0) {
+        projDepth += netMm / (10 * PADDY_DRAINABLE_POROSITY);
+      } else {
+        const gainMm = -netMm;
+        const poreMm = Math.max(0, projDepth) * 10 * PADDY_DRAINABLE_POROSITY;
+        projDepth = gainMm <= poreMm
+          ? projDepth - gainMm / (10 * PADDY_DRAINABLE_POROSITY)
+          : Math.max(-10, -(gainMm - poreMm) / 10);
+      }
+      projDepth = Math.max(-12, Math.min(25, Math.round(projDepth * 10) / 10));
+      return {
+        d: x.d,
+        rain: x.rain ?? 0,
+        et0: x.et0 ?? 3.5,
+        pipeDepthCm: projDepth,
+        triggerAwd: !awdDisabled && projDepth >= AWD_PIPE_THRESHOLD_CM,
+      };
+    });
+
+    const triggerIrrigate = awdDisabled
+      ? depthCm > -2 // CF keeps >= 2 cm standing water
+      : depthCm >= AWD_PIPE_THRESHOLD_CM;
+
+    const state = triggerIrrigate
+      ? 'irrigate_now'
+      : depthCm <= 0
+        ? 'ponded'
+        : depthCm < AWD_PIPE_THRESHOLD_CM
+          ? 'awd_dry_safe'
+          : 'irrigate_now';
+
+    const confidence = Math.min(0.95, 0.55 + (pipeLog ? 0.25 : 0) + (wxDays.length ? 0.1 : 0) + (satWetScore != null ? 0.05 : 0) + (swiNorm != null ? 0.05 : 0));
+
+    return {
+      mode: 'boro_awd',
+      state,
+      virtualPipeDepthCm: depthCm,
+      standingWaterCm,
+      depletionMm: Math.max(0, Math.round(depthCm * 10 * PADDY_DRAINABLE_POROSITY)),
+      TAW: null,
+      RAW: null,
+      moisturePct: Math.max(0, Math.min(100, Math.round((1 - Math.max(0, depthCm) / 25) * 100))),
+      inFlowering,
+      inEstablishment,
+      salineBlocked,
+      haorBlocked: Boolean(keepFlooded && !salineBlocked),
+      awdActive: !awdDisabled,
+      triggerIrrigate,
+      rainNext3: Math.round(rainNext3 * 10) / 10,
+      rainNext16: Math.round(rainNext16 * 10) / 10,
+      etNext16: Math.round(etNext16 * 10) / 10,
+      horizon16,
+      sourcesFused,
+      confidence: Math.round(confidence * 100) / 100,
+      tags: [...tags],
+    };
+  }
+
+  // Upland crops: fuse FAO-56 fieldWater with SWI & Sentinel moisture signals
+  const baseFw = wx ? fieldWater({ crop, plantT, soil, area_dec, wx, today, reset, fieldCheck, keepFlooded }) : null;
+  let TAW = baseFw?.now?.TAW ?? (lim ? 1000 * lim.awc * (ROOTS[crop.id]?.zr ?? 0.7) : 90);
+  let RAW = baseFw?.now?.RAW ?? TAW * (ROOTS[crop.id]?.p ?? 0.5);
+  let Dr = baseFw?.now?.Dr ?? (swiNorm != null ? (1 - swiNorm) * TAW : TAW * 0.35);
+
+  if (fieldCheck == null) {
+    if (swiNorm != null && baseFw?.now) {
+      const swiDr = (1 - swiNorm) * TAW;
+      Dr = 0.65 * Dr + 0.35 * swiDr;
+    }
+    if (satWetScore != null) {
+      Dr = Math.max(0, Math.min(TAW, Dr - satWetScore * 0.15 * TAW));
+    }
+  }
+  Dr = Math.max(0, Math.min(TAW, Math.round(Dr * 10) / 10));
+
+  const horizon16 = (baseFw?.horizon ?? futureWx).map((x, idx) => ({
+    d: x.d ?? iso(addDays(today, idx + 1)),
+    rain: x.rain ?? 0,
+    et0: x.et0 ?? 3.5,
+    depletionMm: x.Dr ?? Dr,
+    RAW: x.RAW ?? RAW,
+    TAW: x.TAW ?? TAW,
+  }));
+
+  const state = Dr >= RAW ? 'stress' : Dr >= RAW * 0.75 ? 'moist' : 'ponded';
+  const confidence = Math.min(0.95, 0.55 + (baseFw?.now ? 0.2 : 0) + (swiNorm != null ? 0.1 : 0) + (satWetScore != null ? 0.1 : 0));
+
+  return {
+    mode: 'balance',
+    state: Dr >= RAW ? 'irrigate_now' : state,
+    virtualPipeDepthCm: null,
+    standingWaterCm: 0,
+    depletionMm: Dr,
+    TAW: Math.round(TAW * 10) / 10,
+    RAW: Math.round(RAW * 10) / 10,
+    moisturePct: Math.max(0, Math.min(100, Math.round((1 - Dr / TAW) * 100))),
+    inFlowering: false,
+    inEstablishment: false,
+    salineBlocked,
+    haorBlocked: false,
+    awdActive: false,
+    triggerIrrigate: Dr >= RAW,
+    rainNext3: Math.round(rainNext3 * 10) / 10,
+    rainNext16: Math.round(rainNext16 * 10) / 10,
+    etNext16: Math.round(etNext16 * 10) / 10,
+    horizon16,
+    sourcesFused,
+    confidence: Math.round(confidence * 100) / 100,
+    tags: [...tags],
+  };
 }
 

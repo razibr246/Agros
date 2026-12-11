@@ -1,8 +1,8 @@
 // Agros as an MCP server over Streamable HTTP (MCP 2025-06-18): POST one JSON-RPC message, get one JSON reply.
 // Stateless, read-only tools only (src/engine/agrosTools.js); no session, no server-sent stream, so GET is 405.
 // Rate-limited like the other endpoints (api/rateLimit.js). Connect a client to https://<host>/api/mcp.
-import { parseBody } from './body.js';
-import { rateLimitResponse } from './rateLimit.js';
+import { parseBody } from './_body.js';
+import { rateLimitResponse } from './_rateLimit.js';
 import { agrosMcp } from '../src/engine/agrosMcp.js';
 
 const MAX_BYTES = 32 * 1024;

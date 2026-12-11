@@ -135,9 +135,25 @@ export function createStage({ canvas, overlay, minimap, compass, g, lang, onEven
   pGeo.setDrawRange(0, 0);
   const pts = new THREE.Points(pGeo, new THREE.PointsMaterial({ size: 0.14, vertexColors: true, transparent: true, opacity: 0.95, depthWrite: false }));
   pts.frustumCulled = false; scene.add(pts);
+  const AMB_N = light ? 36 : 110;
+  const ambGeo = new THREE.BufferGeometry();
+  const ambPos = new Float32Array(AMB_N * 3);
+  const ambSeeds = Array.from({ length: AMB_N }, () => ({
+    ox: (Math.random() - 0.5) * 28,
+    oy: 0.5 + Math.random() * 2.4,
+    oz: (Math.random() - 0.5) * 28,
+    sp: 0.6 + Math.random() * 0.9,
+    ph: Math.random() * Math.PI * 2,
+  }));
+  ambGeo.setAttribute('position', new THREE.BufferAttribute(ambPos, 3));
+  const ambMat = new THREE.PointsMaterial({ size: 0.11, color: '#fef9c3', transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending });
+  const ambPts = new THREE.Points(ambGeo, ambMat);
+  ambPts.frustumCulled = false; scene.add(ambPts);
+  let shakeAmt = 0;
   const parts = [];
   const FXCOL = { water: '#8fd3f0', pump: '#8fd3f0', plant: '#6b4a2b', dust: '#a08060', harvest: '#ffe27a', spray: '#bfe8a0', coin: '#f2c94c', sparkle: '#fbbf24', ripe: '#f59e0b' };
   function burst(kind, x, z) {
+    if (kind === 'harvest' || kind === 'coin') shakeAmt = Math.min(0.22, shakeAmt + 0.11);
     const y = L.ground(x, z), n = kind === 'harvest' || kind === 'coin' ? 30 : 22, c = new THREE.Color(FXCOL[kind] ?? '#ffffff');
     for (let k = 0; k < n && parts.length < MAXP; k++) {
       const a = Math.random() * Math.PI * 2, s = Math.random();
@@ -633,7 +649,7 @@ export function createStage({ canvas, overlay, minimap, compass, g, lang, onEven
           else if (e.type === 'open' || e.type === 'broke') renderer.xr.getSession()?.end();
         }
         if (e.type === 'fx') burst(e.kind, e.x, e.z);
-        else if (e.type === 'flash') world.flash();
+        else if (e.type === 'flash') { world.flash(); shakeAmt = Math.min(0.28, shakeAmt + 0.16); }
         else if (e.type === 'say') { bubble.textContent = T(e.text); bubble.style.display = ''; bubble.classList.remove('g3-pop'); void bubble.offsetWidth; bubble.classList.add('g3-pop'); bubbleT = e.long ? 6.5 : 3.4; }
         else if (e.type === 'float') { const d = el(`g3-float g3-${e.tone}`); d.textContent = T(e.text); floats.push({ d, x: e.x, z: e.z, t: 0 }); }
         else if (e.type === 'hint') { const s = g.S[e.what]; if (s) { hint = [s.x, s.z]; hintT = 6; } onEvent(e); }
@@ -753,6 +769,11 @@ export function createStage({ canvas, overlay, minimap, compass, g, lang, onEven
           }
         }
         camera.position.copy(camSpring.pos);
+        if (shakeAmt > 0.002 && !lessMotion()) {
+          camera.position.x += (Math.random() - 0.5) * shakeAmt;
+          camera.position.y += (Math.random() - 0.5) * shakeAmt * 0.7;
+          shakeAmt *= Math.exp(-dt * 12);
+        } else shakeAmt = 0;
         camera.up.set(0, 1, 0);
         camera.lookAt(camSpring.look);
         const wantRoll = (cam.sat || camSpring.satT > 0.1 || lessMotion() || me.speed < 0.6)
@@ -777,6 +798,17 @@ export function createStage({ canvas, overlay, minimap, compass, g, lang, onEven
       updateRoute(dt, goalPos, xrOn); drawTrail(t);
       const eye = xrOn ? xr.eye : camera.position;
       const ph = dayPhase(g), sunUp = ph < 0.75 ? Math.sin((ph / 0.75) * Math.PI) : 0;
+      const duskFirefly = sunUp < 0.28;
+      ambMat.color.set(duskFirefly ? '#fde047' : '#fef9c3');
+      ambMat.opacity = duskFirefly ? 0.78 : 0.36;
+      ambMat.size = duskFirefly ? 0.14 : 0.09;
+      for (let k = 0; k < AMB_N; k++) {
+        const sd = ambSeeds[k];
+        ambPos[k * 3] = focus.x + sd.ox + Math.sin(t * sd.sp + sd.ph) * 0.9;
+        ambPos[k * 3 + 1] = gy + sd.oy + Math.sin(t * sd.sp * 1.4 + sd.ph) * 0.35;
+        ambPos[k * 3 + 2] = focus.z + sd.oz + Math.cos(t * sd.sp + sd.ph) * 0.9;
+      }
+      ambGeo.attributes.position.needsUpdate = true;
       personLight.value = 0.35 + 0.65 * Math.min(1, sunUp * 2.5);
       fill.intensity = 0.2 + 0.3 * Math.min(1, sunUp * 2.5);
       fill.position.copy(eye).add(tmpV.set(0, 2, 0)); fill.target.position.copy(focus);

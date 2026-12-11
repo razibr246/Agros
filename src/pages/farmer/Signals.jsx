@@ -6,21 +6,26 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip } from 'recharts';
-import { CloudRain, Droplets, Thermometer, Leaf, Waves, FlaskConical, ArrowRight, Star, SlidersHorizontal, Map as MapIcon, Sprout, Telescope } from 'lucide-react';
+import { CloudRain, Droplets, Thermometer, Leaf, Waves, FlaskConical, ArrowRight, Star, SlidersHorizontal, Map as MapIcon, Sprout, Telescope, TrendingUp, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { useStore } from '../../store';
-import { Card, PageHeader, Segmented, Note, Tags } from '../../components/ui';
+import { Card, PageHeader, Segmented, Note, Tags, Badge } from '../../components/ui';
+import { ProvenanceBadges } from '../../components/compliance/AiDisclosure';
 import { SectionNav, LazyMount } from '../../components/SectionNav';
 import FieldRiskMap from '../../components/fields/FieldRiskMap';
 import TrendMap from '../../components/map/TrendMap';
 import deltas from '../../data/climate/cmip6_deltas.json';
 import soilWetness from '../../data/water/soil_wetness.json';
 import waterSat from '../../data/water/water_sat.json';
+import harvestModel from '../../data/models/harvest_model.json';
 import { rabiWetness, graceRecord, smapNow } from '../../engine/soilwater';
 import { landSummary, fieldGreen } from '../../engine/landsat';
 import { climateChange, fieldContext, fieldFuture, cropOf } from '../../engine/soilfuture';
 import { runnerUp } from '../../engine/explain';
 import { fieldSignals, tradeoffs, bestOn, uncertainty, whatNext, LEVELS } from '../../engine/signals';
-import { num } from '../../engine/dates';
+import { conformalYieldInterval } from '../../engine/conformal';
+import { ndsi, vssi, assessSalinityS2 } from '../../engine/sentinel';
+import { salinityCultivarAdvice, haorFlashFloodAlert } from '../../engine/hazards';
+import { num, bnDigits } from '../../engine/dates';
 
 const TONE = ['#43863a', '#c99a3a', '#b42318'];
 const TONE_BG = ['bg-[#eef6ea]', 'bg-[#fbf3e3]', 'bg-[#fdecea]'];
@@ -69,6 +74,7 @@ export default function Signals() {
         tags={['SAT', 'MODEL', 'RULE']} />
       <SectionNav label={T('পাতার অংশ', 'Page sections')} sections={[
         { id: 'sg-next', label: T('এরপর কী', 'What next') },
+        { id: 'sg-regional', label: T('ফলন, লবণাক্ততা ও হাওর', 'Yield, salinity & Haor') },
         { id: 'sg-signals', label: T('ছয় সংকেত', 'Six signals') },
         { id: 'sg-compare', label: T('ফসলচক্র পাশাপাশি', 'Compare rotations') },
         { id: 'sg-risk', label: T('ঝুঁকি ও অনিশ্চয়তা', 'Risk and uncertainty') },
@@ -76,6 +82,7 @@ export default function Signals() {
       ]} />
 
       <WhatNext steps={steps} />
+      <RegionalRiskAdvisories crop={chosen.crop} soil={soil} upazila={upazila} activeParcel={activeParcel} ffwcOfflineSim={s.ffwcOfflineSim} />
       <SignalGrid signals={signals} />
       <Compare rows={trade} ctx={ctx} n={n} />
       <Uncertainty rows={unc} crop={chosen.crop} dT={dT} setDT={setDT} rainPct={rainPct} setRainPct={setRainPct} n={n} />
@@ -299,6 +306,184 @@ function MapSection({ highlight, upazilaId }) {
           {view === 'fields' ? <FieldRiskMap upazilaId={upazilaId} highlight={highlight} /> : <Card className="p-4 sm:p-5"><TrendMap /></Card>}
         </LazyMount>
       </div>
+    </section>
+  );
+}
+
+const HARVEST_CROP_KEY = { boro: 'rice', aman: 'rice', aus: 'rice' };
+
+// ── Conformal 90% yield interval, Coastal NDSI/VSSI salinity cultivar switch, and 72-hr Haor flash-flood card ──
+function RegionalRiskAdvisories({ crop, soil, upazila, activeParcel, ffwcOfflineSim }) {
+  const { s, T, L } = useStore();
+  const lang = s.lang;
+  const n = (v, dp = 1) => (v == null ? '–' : num(v, lang, { dp }));
+
+  // 1. Distribution-free split-conformal 90% yield interval from FAOSTAT national trend residuals
+  const conformal = useMemo(() => {
+    const key = HARVEST_CROP_KEY[crop.id] ?? crop.id;
+    const rec = harvestModel.crops?.[key] ?? harvestModel.crops?.rice;
+    const pairs = (rec?.years ?? [])
+      .filter((y) => typeof y.yieldTHa === 'number' && typeof y.trend === 'number')
+      .map((y) => ({ actual: y.yieldTHa, pred: y.trend }));
+    const point = crop.yieldTHa?.[0] ?? rec?.latest?.yieldTHa ?? null;
+    if (point == null || !pairs.length) return null;
+    return conformalYieldInterval({ prediction: point, calibrationPairs: pairs, alpha: 0.10, minYield: 0 });
+  }, [crop]);
+
+  // 2. Coastal salinity NDSI / VSSI cultivar switch advisory (BRRI dhan67/97/99 & BINA dhan8/10)
+  const isCoastalPlace = ['dacope', 'bakerganj', 'sitakunda'].includes(upazila?.id);
+  const [salinePreview, setSalinePreview] = useState(false);
+  const bands = useMemo(() => (
+    isCoastalPlace || salinePreview || (soil?.ec_dsm ?? 0) >= 4
+      ? { swir1: 0.34, swir2: 0.17, green: 0.12, red: 0.14, nir: 0.24 } // Coastal saline soil/canopy reflectance scenario
+      : { swir1: 0.20, swir2: 0.19, green: 0.09, red: 0.06, nir: 0.44 } // Non-saline healthy canopy reference
+  ), [isCoastalPlace, salinePreview, soil?.ec_dsm]);
+  const ndsiVal = useMemo(() => ndsi({ swir1: bands.swir1, swir2: bands.swir2 }), [bands]);
+  const vssiVal = useMemo(() => vssi({ green: bands.green, red: bands.red, nir: bands.nir }), [bands]);
+  const s2Salinity = useMemo(() => assessSalinityS2({ ndsi: ndsiVal, vssi: vssiVal }), [ndsiVal, vssiVal]);
+  const effectiveEc = soil?.ec_dsm != null && !salinePreview ? soil.ec_dsm : s2Salinity?.ecDsm ?? 0;
+  const cultivarAdvice = useMemo(() => salinityCultivarAdvice(effectiveEc), [effectiveEc]);
+
+  // 3. 72-hr Haor flash-flood early-harvest card (FFWC online or cloud-proof S1 SAR + Barak 36h rainfall fallback)
+  const isHaorPlace = activeParcel?.landform === 'haor' || soil?.landform === 'haor' || upazila?.id === 'gowainghat';
+  const [haorSimFallback, setHaorSimFallback] = useState(Boolean(ffwcOfflineSim));
+  const [maturityPct, setMaturityPct] = useState(84);
+  const effectiveFfwcOffline = Boolean(ffwcOfflineSim || haorSimFallback);
+  const haorAlert = useMemo(() => haorFlashFloodAlert({
+    sarSaturation: isHaorPlace || effectiveFfwcOffline ? 0.68 : 0.22,
+    barakRainMm36h: isHaorPlace || effectiveFfwcOffline ? 135 : 28,
+    ffwcGauge: effectiveFfwcOffline ? null : { levelM: 7.4, dangerM: 8.2 },
+    ffwcOnline: !effectiveFfwcOffline,
+    maturityPct,
+  }), [isHaorPlace, effectiveFfwcOffline, maturityPct]);
+
+  return (
+    <section id="sg-regional" className="mt-5 scroll-mt-40 grid gap-4 lg:grid-cols-3">
+      {/* Card 1: Conformal 90% Yield Fluctuation Interval */}
+      <Card className="p-4 sm:p-5 flex flex-col">
+        <div className="flex items-start justify-between gap-2">
+          <h3 className="flex items-center gap-2 text-[17px] font-bold text-ink">
+            <TrendingUp size={18} className="text-primary-700 shrink-0" />
+            {T('৯০% কনফর্মাল ফলন সীমা', '90% Conformal Yield Interval')}
+          </h3>
+          {conformal && <Tags list={conformal.tags} />}
+        </div>
+        {conformal ? (
+          <>
+            <div className="mt-3 rounded-2xl bg-canvas p-3.5">
+              <div className="text-[12.5px] font-semibold text-muted">{L(crop.name)} · {T('সম্ভাব্য ফলনের বিস্তার', 'LOW–HIGH t/ha band')}</div>
+              <div className="font-display mt-1 text-[26px] font-bold leading-tight tabular text-ink">
+                {n(conformal.lower, 2)}–{n(conformal.upper, 2)} <span className="text-[15px] font-semibold text-muted">{T('টন/হেক্টর', 't/ha')}</span>
+              </div>
+              <div className="mt-1 text-[13px] text-muted">
+                {T(`কেন্দ্রীয় মান ${n(conformal.prediction, 2)} ± ${n(conformal.halfWidth, 2)} টন/হেক্টর (${bnDigits(conformal.coveragePct)}% কভারেজ, n=${bnDigits(conformal.calibrationSize)} বছর)`, `Point ${n(conformal.prediction, 2)} ± ${n(conformal.halfWidth, 2)} t/ha (${conformal.coveragePct}% finite-sample coverage, n=${conformal.calibrationSize} yrs)`)}
+              </div>
+            </div>
+            <p className="mt-2.5 text-[13px] leading-5 text-muted">
+              {T('কোনো প্যারামেট্রিক গসিয়ান অনুমান ছাড়াই FAOSTAT-এর অতীত ট্রেন্ড ত্রুটি থেকে বণ্টন-মুক্ত (split-conformal) ফলন সীমা।', 'Distribution-free split-conformal yield fluctuation band calibrated on historical FAOSTAT residuals without Gaussian assumptions.')}
+            </p>
+          </>
+        ) : (
+          <p className="mt-3 text-[13.5px] text-muted">{T('এই ফসলের জন্য ক্যালিব্রেশন তথ্য পাওয়া যায়নি।', 'No calibration series found for this crop.')}</p>
+        )}
+      </Card>
+
+      {/* Card 2: Coastal Salinity NDSI/VSSI Cultivar Switch Advisory */}
+      <Card className="p-4 sm:p-5 flex flex-col">
+        <div className="flex items-start justify-between gap-2">
+          <h3 className="flex items-center gap-2 text-[17px] font-bold text-ink">
+            <FlaskConical size={18} className="text-sky-700 shrink-0" />
+            {T('উপকূলীয় লবণাক্ততা (NDSI/VSSI)', 'Coastal Salinity NDSI/VSSI')}
+          </h3>
+          <div className="flex flex-wrap gap-1">
+            {s2Salinity && <Tags list={['SAT', 'MODEL']} />}
+            {salinePreview && <ProvenanceBadges list={['SIMULATED']} />}
+          </div>
+        </div>
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-canvas px-3 py-2 text-[12.5px]">
+          <span className="tabular font-semibold">
+            NDSI {n(ndsiVal, 2)} · VSSI {n(vssiVal, 2)} · EC {n(effectiveEc, 1)} {T('ডিএস/মি', 'dS/m')}
+          </span>
+          <button
+            type="button"
+            onClick={() => setSalinePreview((v) => !v)}
+            className="min-h-[48px] rounded-xl border border-border bg-white px-3 py-1.5 text-[12px] font-bold text-primary-800 hover:bg-primary-50 cursor-pointer"
+          >
+            {salinePreview ? T('জমির অবস্থায় ফিরুন', 'Use field state') : T('উপকূলীয় লবণ (>৮ dS/m) দেখুন', 'Preview >8 dS/m saline')}
+          </button>
+        </div>
+        {cultivarAdvice && (
+          <div className="mt-2.5 space-y-2 text-[13px] leading-5">
+            <Note tone={cultivarAdvice.severity === 'high' ? 'warn' : cultivarAdvice.severity === 'medium' ? 'gold' : 'ok'}>
+              {L(cultivarAdvice.advice)}
+            </Note>
+            {cultivarAdvice.recommended.length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {cultivarAdvice.recommended.map((c) => (
+                  <Badge key={c.id} tone="blue">
+                    {L(c.name)} ({T(`চারা ≤${bnDigits(c.seedlingMaxEcDsm)}`, `≤${c.seedlingMaxEcDsm} dS/m`)})
+                  </Badge>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+        <p className="mt-auto pt-2 text-[11.5px] text-muted">
+          {T('NDSI/VSSI উপগ্রহ সূচক কেবল প্রাথমিক সংকেত; চূড়ান্ত মাত্রার জন্য SRDI মাটি পরীক্ষা করুন।', 'NDSI/VSSI are satellite proxies; verify soil EC with an SRDI lab test.')}
+        </p>
+      </Card>
+
+      {/* Card 3: 72-hr Haor Flash-Flood Early-Harvest Card */}
+      <Card className="p-4 sm:p-5 flex flex-col">
+        <div className="flex items-start justify-between gap-2">
+          <h3 className="flex items-center gap-2 text-[17px] font-bold text-ink">
+            <Waves size={18} className="text-amber-700 shrink-0" />
+            {T('৭২-ঘণ্টা হাওর আকস্মিক বন্যা', '72-hr Haor Flash-Flood')}
+          </h3>
+          <div className="flex flex-wrap gap-1">
+            <Tags list={['SAT', 'RULE']} />
+            {haorSimFallback && !isHaorPlace && <ProvenanceBadges list={['SIMULATED']} />}
+          </div>
+        </div>
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-canvas px-3 py-2 text-[12.5px]">
+          <span>
+            {haorAlert.fallbackUsed
+              ? T('মোড: S1 SAR + বরাক ৩৬ঘ. বৃষ্টি ফলব্যাক', 'Mode: S1 SAR + Barak 36h fallback')
+              : T('মোড: FFWC গেজ অনলাইন', 'Mode: FFWC gauge online')}
+          </span>
+          <button
+            type="button"
+            onClick={() => setHaorSimFallback((v) => !v)}
+            className="min-h-[48px] rounded-xl border border-border bg-white px-3 py-1.5 text-[12px] font-bold text-primary-800 hover:bg-primary-50 cursor-pointer"
+          >
+            {haorSimFallback ? T('FFWC অনলাইন দেখুন', 'Show FFWC online') : T('FFWC অফলাইন + SAR দেখুন', 'Simulate FFWC offline')}
+          </button>
+        </div>
+        <label className="mt-2.5 block text-[12.5px] font-semibold text-ink">
+          <span className="flex justify-between">
+            <span>{T('ধান পাকার হার', 'Crop maturity')}</span>
+            <span className="tabular">{n(maturityPct, 0)}% {maturityPct >= 80 ? T('(≥৮০% আগাম কাটা)', '(≥80% early-harvest)') : ''}</span>
+          </span>
+          <input
+            type="range"
+            min="50"
+            max="100"
+            step="2"
+            value={maturityPct}
+            onChange={(e) => setMaturityPct(Number(e.target.value))}
+            className="mt-1 w-full accent-amber-600"
+          />
+        </label>
+        <div className="mt-2.5 space-y-2">
+          <Note tone={haorAlert.earlyHarvestAlert ? 'warn' : haorAlert.alert ? 'gold' : 'ok'}>
+            <div className="font-bold flex items-center gap-1.5">
+              {haorAlert.earlyHarvestAlert ? <AlertTriangle size={15} /> : <CheckCircle2 size={15} />}
+              {L(haorAlert.headline)}
+            </div>
+            {haorAlert.advice?.[0] && <p className="mt-1 text-[13px]">{L(haorAlert.advice[0])}</p>}
+          </Note>
+        </div>
+      </Card>
     </section>
   );
 }

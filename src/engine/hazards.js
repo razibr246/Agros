@@ -17,7 +17,9 @@
 import { parseISO, daysBetween } from './dates.js';
 import { heatWatch } from './heatWatch.js';
 import { BMD, COLD_CROPS } from './weatherRisk.js';
-import { riverFloodCheck } from './riverFlood.js';
+import { riverFloodCheck, haorFlashFloodAlert } from './riverFlood.js';
+
+export { haorFlashFloodAlert };
 
 export const SALINE_EC = 4; // dS/m: a saline soil (USDA Handbook 60)
 export const STRONG_EC = 8; // dS/m: strongly saline
@@ -109,13 +111,95 @@ function water({ fw, today }) {
     source: 'fieldwater.js FAO-56', tags: ['MODEL', 'RULE'] };
 }
 
+export const SALINE_CULTIVARS = [
+  { id: 'BRRI_dhan67', label: 'BRRI dhan67', name: { bn: 'ব্রি ধান৬৭', en: 'BRRI dhan67' }, seedlingMaxEcDsm: 14, reproductiveMaxEcDsm: 8 },
+  { id: 'BRRI_dhan97', label: 'BRRI dhan97', name: { bn: 'ব্রি ধান৯৭', en: 'BRRI dhan97' }, seedlingMaxEcDsm: 14, reproductiveMaxEcDsm: 10 },
+  { id: 'BRRI_dhan99', label: 'BRRI dhan99', name: { bn: 'ব্রি ধান৯৯', en: 'BRRI dhan99' }, seedlingMaxEcDsm: 14, reproductiveMaxEcDsm: 10 },
+  { id: 'BINA_dhan8', label: 'BINA dhan8', name: { bn: 'বিনা ধান৮', en: 'BINA dhan8' }, seedlingMaxEcDsm: 12, reproductiveMaxEcDsm: 10 },
+  { id: 'BINA_dhan10', label: 'BINA dhan10', name: { bn: 'বিনা ধান১০', en: 'BINA dhan10' }, seedlingMaxEcDsm: 12, reproductiveMaxEcDsm: 10 },
+];
+
+/**
+ * Salinity cultivar recommendation by soil EC (dS/m).
+ * For >8–12 dS/m: recommends BRRI dhan67/97/99 (up to 14 dS/m at seedling) and BINA dhan8/10 (up to 12 dS/m).
+ */
+export function salinityCultivarAdvice(ecInput) {
+  const ec = typeof ecInput === 'number'
+    ? ecInput
+    : (ecInput && typeof ecInput === 'object' ? (ecInput.ecDsm ?? ecInput.ec_dsm) : null);
+  if (ec == null || !Number.isFinite(ec) || ec < 0) return null;
+
+  if (ec < SALINE_EC) {
+    return {
+      ecDsm: ec,
+      band: 'non_saline',
+      severity: 'none',
+      recommended: [],
+      cultivars: [],
+      advice: {
+        bn: `মাটির ইসি ${ec} ডিএস/মি (৪ ডিএস/মি-এর নিচে): লবণাক্ততা নেই; এলাকার স্বাভাবিক উচ্চফলনশীল জাত চাষ করা যায়।`,
+        en: `Soil EC is ${ec} dS/m (< 4 dS/m, non-saline): standard local HYV cultivars are suitable.`,
+      },
+      tags: ['RECORD', 'RULE'],
+    };
+  }
+
+  if (ec <= STRONG_EC) {
+    return {
+      ecDsm: ec,
+      band: 'moderate',
+      severity: 'medium',
+      recommended: SALINE_CULTIVARS,
+      cultivars: SALINE_CULTIVARS.map((c) => c.label),
+      advice: {
+        bn: `মাঝারি লবণাক্ততা (${ec} ডিএস/মি): ব্রি ধান৬৭, ব্রি ধান৯৭, ব্রি ধান৯৯ বা বিনা ধান৮/১০ চাষ করুন এবং জমিতে ২–৫ সেমি পানি রাখুন।`,
+        en: `Moderate salinity (${ec} dS/m): choose BRRI dhan67, BRRI dhan97, BRRI dhan99, or BINA dhan8/10 and keep 2–5 cm standing water.`,
+      },
+      tags: ['RECORD', 'RULE'],
+    };
+  }
+
+  if (ec <= 12) {
+    return {
+      ecDsm: ec,
+      band: 'strong',
+      severity: 'high',
+      recommended: SALINE_CULTIVARS,
+      cultivars: SALINE_CULTIVARS.map((c) => c.label),
+      advice: {
+        bn: `তীব্র লবণাক্ততা (${ec} ডিএস/মি, >৮–১২ ডিএস/মি): ব্রি ধান৬৭, ব্রি ধান৯৭ ও ব্রি ধান৯৯ (চারা অবস্থায় ১৪ ডিএস/মি পর্যন্ত সহনশীল) এবং বিনা ধান৮ ও বিনা ধান১০ (১২ ডিএস/মি পর্যন্ত সহনশীল) সুপারিশ করা হচ্ছে।`,
+        en: `Strong salinity (${ec} dS/m, >8–12 dS/m): recommend BRRI dhan67/97/99 (up to 14 dS/m at seedling stage) and BINA dhan8/10 (up to 12 dS/m). Keep 2–5 cm water all season.`,
+      },
+      tags: ['RECORD', 'RULE'],
+    };
+  }
+
+  const seedlingHardiest = SALINE_CULTIVARS.filter((c) => c.seedlingMaxEcDsm >= 14);
+  return {
+    ecDsm: ec,
+    band: 'extreme',
+    severity: 'high',
+    recommended: seedlingHardiest,
+    cultivars: seedlingHardiest.map((c) => c.label),
+    advice: {
+      bn: `অতি তীব্র লবণাক্ততা (${ec} ডিএস/মি, >১২ ডিএস/মি): বিনা ধান৮/১০-এর সীমা (১২ ডিএস/মি) ছাড়িয়েছে। মিষ্টি পানিতে জমি ধুয়ে নিলে ব্রি ধান৬৭/৯৭/৯৯ (চারা অবস্থায় ১৪ ডিএস/মি পর্যন্ত সহনশীল) লাগানো যায়; নতুবা উপসহকারী কৃষি কর্মকর্তার পরামর্শে অ-ধান লবণ-সহনশীল বিকল্প বিবেচনা করুন।`,
+      en: `Extreme salinity (${ec} dS/m, > 12 dS/m): exceeds BINA dhan8/10 limit (12 dS/m). Flush with fresh water before transplanting BRRI dhan67/97/99 (up to 14 dS/m seedling tolerance) or consult the SAAO for non-rice saline alternatives.`,
+    },
+    tags: ['RECORD', 'RULE'],
+  };
+}
+
 function salinity({ soil }) {
   const ec = soil?.ec_dsm;
   if (ec == null || ec < SALINE_EC) return null;
+  const cultivarAdvice = salinityCultivarAdvice(ec);
+  const advice = [{ bn: 'লবণ সহনশীল জাত নিয়ে উপসহকারী কৃষি কর্মকর্তার সঙ্গে কথা বলুন; জমি শুকাতে দেবেন না', en: 'Ask the SAAO about salt-tolerant varieties; do not let the field dry out' }];
+  if (ec > STRONG_EC && cultivarAdvice?.advice) advice.push(cultivarAdvice.advice);
   return { id: 'salinity', severity: ec >= STRONG_EC ? 'high' : 'medium', daysAhead: null, date: null,
     trigger: { ec, thr: SALINE_EC, strong: STRONG_EC, tested: soil.tested?.date ?? null },
     rule: { bn: 'ইসি ৪ ডিএস/মি বা বেশি হলে মাটি লবণাক্ত, ৮ বা বেশি হলে তীব্র লবণাক্ত', en: 'EC of 4 dS/m or more is a saline soil, 8 or more strongly saline' },
-    advice: [{ bn: 'লবণ সহনশীল জাত নিয়ে উপসহকারী কৃষি কর্মকর্তার সঙ্গে কথা বলুন; জমি শুকাতে দেবেন না', en: 'Ask the SAAO about salt-tolerant varieties; do not let the field dry out' }],
+    advice,
+    cultivarAdvice,
     source: 'soil test EC; USDA Handbook 60 classes', tags: ['RECORD', 'RULE'] };
 }
 
@@ -148,16 +232,41 @@ function flood({ today, field, river, riverCell }) {
   };
 }
 
-const CHECKS = [['heat', heat], ['cold', cold], ['rain', rain], ['flood', flood], ['water', water], ['salinity', salinity], ['late', late]];
+function haorFlash({ field, haorFlashFlood }) {
+  if (!haorFlashFlood || field?.landform !== 'haor') return null;
+  const res = haorFlashFloodAlert(haorFlashFlood);
+  if (!res.alert) return null;
+  return {
+    id: 'haor_flash_flood',
+    severity: res.severity,
+    daysAhead: res.earlyHarvestAlert ? 0 : 1,
+    date: null,
+    trigger: {
+      mode: res.mode,
+      fallbackUsed: res.fallbackUsed,
+      earlyHarvestAlert: res.earlyHarvestAlert,
+      maturityPct: res.maturityPct,
+      ...res.metrics,
+    },
+    rule: res.headline,
+    advice: res.advice,
+    earlyHarvestAlert: res.earlyHarvestAlert,
+    source: res.fallbackUsed ? 'S1 SAR saturation + Barak 36h rain fallback' : 'BWDB FFWC gauge',
+    tags: res.tags,
+  };
+}
 
-export function fieldHazards({ crop, plantT = null, today, wx = null, fw = null, soil = null, field = null, usualT = null, river = null, riverCell = null }) {
+const CHECKS = [['heat', heat], ['cold', cold], ['rain', rain], ['flood', flood], ['haor_flash_flood', haorFlash], ['water', water], ['salinity', salinity], ['late', late]];
+
+export function fieldHazards({ crop, plantT = null, today, wx = null, fw = null, soil = null, field = null, usualT = null, river = null, riverCell = null, haorFlashFlood = null }) {
   if (!crop || today == null) return null;
-  const ctx = { crop, plantT, today, wx, fw, soil, field, usualT, river, riverCell };
+  const ctx = { crop, plantT, today, wx, fw, soil, field, usualT, river, riverCell, haorFlashFlood };
   const hazards = [], clear = [];
   // A check without its input is not run, so it is neither found nor reported clear (no salinity test is not "not saline").
   const canCheck = {
     heat: !!wx?.days?.length && plantT != null, cold: !!wx?.days?.length, rain: !!wx?.days?.length,
     flood: !!river?.days?.length && !!riverCell?.applies && !!riverCell.levels,
+    haor_flash_flood: !!haorFlashFlood && field?.landform === 'haor',
     water: fw?.mode === 'balance' && !!fw.now, salinity: soil?.ec_dsm != null, late: plantT != null && usualT != null,
   };
   for (const [id, check] of CHECKS) {

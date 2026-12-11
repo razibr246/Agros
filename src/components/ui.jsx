@@ -18,13 +18,14 @@ export function CountUp({ value, duration, className = '' }) {
 // Focus: a 2 px ring in the button's own strong colour, 2 px off its edge, so keyboard focus is plain on any surface.
 const BTN_BASE = 'inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[15px] font-semibold transition-[transform,box-shadow,background-color,border-color,color,opacity,filter] duration-200 ease-[var(--ease-spring)] active:scale-[.96] motion-reduce:transition-none motion-reduce:active:scale-100 motion-reduce:hover:translate-y-0 disabled:pointer-events-none disabled:opacity-45 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 select-none cursor-pointer';
 const BTN = {
-  // Glossy green: the same lit gradient and light sweep as the header CTAs, so every primary action reads as one.
-  primary: 'btn-gloss text-white focus-visible:ring-primary-500 shadow-sm hover:shadow-md',
+  // Glossy green + Kaizenext skewed sheen sweep, so every primary action reads as one.
+  primary: 'btn-gloss kx-shine text-white focus-visible:ring-primary-500 shadow-sm hover:shadow-md',
+  coral: 'btn-coral kx-shine focus-visible:ring-coral-500 shadow-sm hover:shadow-md',
   secondary: 'border border-border/80 bg-white/95 text-ink hover:border-primary-300 hover:bg-primary-50/80 hover:shadow-sm hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 focus-visible:ring-primary-500 backdrop-blur-xs',
   outline: 'border-2 border-primary-600 bg-transparent text-primary-800 hover:bg-primary-50 active:bg-primary-100 focus-visible:ring-primary-500',
   ghost: 'text-ink hover:bg-primary-50/80 hover:text-primary-800 focus-visible:ring-primary-500 active:bg-primary-100',
   danger: 'bg-red-600 text-white hover:bg-red-700 hover:shadow-md hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 focus-visible:ring-red-500',
-  dark: 'bg-primary-950 text-white hover:bg-primary-900 hover:shadow-md hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 focus-visible:ring-primary-600',
+  dark: 'bg-void-900 text-white hover:bg-void-800 hover:shadow-md hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 focus-visible:ring-primary-600',
   light: 'bg-white text-primary-900 hover:bg-primary-50 hover:shadow-md hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 focus-visible:ring-white focus-visible:ring-offset-transparent',
 };
 export function Button({ to, variant = 'primary', loading = false, disabled = false, className = '', children, type = 'button', ...props }) {
@@ -43,10 +44,12 @@ const BADGE = {
   green: 'border-primary-200/90 bg-gradient-to-r from-primary-50/95 to-primary-100/70 text-primary-800 hover:border-primary-300 shadow-2xs',
   amber: 'border-amber-200/90 bg-gradient-to-r from-amber-50/95 to-amber-100/70 text-amber-800 hover:border-amber-300 shadow-2xs',
   red: 'border-red-200/90 bg-gradient-to-r from-red-50/95 to-red-100/70 text-red-700 hover:border-red-300 shadow-2xs',
+  coral: 'border-coral-300/60 bg-gradient-to-r from-coral-400/15 to-amber-50/80 text-coral-600 hover:border-coral-400 shadow-2xs',
+  mint: 'border-mint-400/45 bg-gradient-to-r from-emerald-50/95 to-mint-300/20 text-emerald-800 hover:border-mint-400 shadow-2xs',
   blue: 'border-sky-200/90 bg-gradient-to-r from-sky-50/95 to-sky-100/70 text-sky-800 hover:border-sky-300 shadow-2xs',
   violet: 'border-violet-200/90 bg-gradient-to-r from-violet-50/95 to-violet-100/70 text-violet-700 hover:border-violet-300 shadow-2xs',
   slate: 'border-slate-200/90 bg-gradient-to-r from-slate-50/95 to-slate-100/70 text-slate-700 hover:border-slate-300 shadow-2xs',
-  dark: 'border-primary-700 bg-primary-800 text-white shadow-2xs',
+  dark: 'border-primary-700 bg-void-900 text-mint-300 shadow-2xs',
 };
 export function Badge({ tone = 'green', dot = false, children, className = '' }) {
   return (
@@ -57,12 +60,12 @@ export function Badge({ tone = 'green', dot = false, children, className = '' })
   );
 }
 
-// Page title block. `eyebrow` is a short plain-case pointer to where the user is, not a shouted label.
+// Page title block. `eyebrow` uses JetBrains Mono kicker polish while keeping Bangla crisp.
 export function PageHeader({ eyebrow, title, subtitle, action, tags }) {
   return (
     <div className="page-header mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
       <div className="min-w-0">
-        {eyebrow && <p className="page-header-eyebrow mb-1.5 text-[13px] font-semibold text-primary-700">{eyebrow}</p>}
+        {eyebrow && <p className="page-header-eyebrow font-mono-label mb-1.5 text-primary-800">{eyebrow}</p>}
         <h1 className="page-header-title text-[28px] font-bold tracking-tight text-ink sm:text-[34px]">{title}</h1>
         {subtitle && <p className="mt-2 max-w-2xl text-[15px] leading-7 text-muted">{subtitle}</p>}
         {tags && <div className="mt-3"><Tags list={tags} /></div>}
@@ -118,7 +121,7 @@ export function StatCard({ icon: Icon, label, value, note, tone = 'green', tag, 
       {to && <ChevronRight aria-hidden="true" size={17} className="stat-card-arrow absolute bottom-3.5 right-3.5 text-muted/60 transition-[transform,color] duration-250 ease-[var(--ease-spring)] group-hover:translate-x-1 group-hover:text-primary-700 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0" />}
     </>
   );
-  const cls = `stat-card surface-card cv-auto group relative block overflow-hidden rounded-2xl p-4 transition-[transform,box-shadow,border-color] duration-300 ease-[var(--ease-spring)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${to ? 'pb-8' : ''} ${STAT_GLOW[tone] || ''}`;
+  const cls = `stat-card surface-card spotlight-card cv-auto group relative block overflow-hidden rounded-2xl p-4 transition-[transform,box-shadow,border-color] duration-300 ease-[var(--ease-spring)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${to ? 'pb-8' : ''} ${STAT_GLOW[tone] || ''}`;
   return to ? <Link to={to} className={`${cls} lift`}>{body}</Link> : <div className={cls}>{body}</div>;
 }
 
@@ -127,7 +130,7 @@ export function Card({ className = '', children, ...p }) {
 }
 
 // ---- data provenance tags ----
-const TAG_STYLE = {
+export const TAG_STYLE = {
   REAL: 'bg-sky-50 text-sky-800 ring-1 ring-sky-200',
   SAT: 'bg-indigo-50 text-indigo-800 ring-1 ring-indigo-200',
   STATION: 'bg-cyan-50 text-cyan-800 ring-1 ring-cyan-200',
@@ -136,22 +139,32 @@ const TAG_STYLE = {
   RULE: 'bg-slate-100 text-slate-700 ring-1 ring-slate-200',
   AI: 'bg-violet-50 text-violet-800 ring-1 ring-violet-200',
   DEMO: 'bg-amber-50 text-amber-800 ring-1 ring-amber-200',
+  PROJECTION: 'bg-amber-50 text-amber-900 ring-1 ring-amber-300',
+  ASSUMPTION: 'bg-orange-50 text-orange-900 ring-1 ring-orange-300',
+  SIMULATED: 'bg-purple-50 text-purple-900 ring-1 ring-purple-300',
   PLACEHOLDER: 'bg-red-50 text-red-700 ring-1 ring-red-200',
 };
-const TAG_LABEL = {
+export const TAG_LABEL = {
   REAL: { bn: 'আসল তথ্য', en: 'Real data' }, SAT: { bn: 'উপগ্রহে দেখা', en: 'Satellite' }, STATION: { bn: 'স্টেশনের মাপ', en: 'Station' },
-  MODEL: { bn: 'মডেলের হিসাব', en: 'Model estimate' }, RECORD: { bn: 'প্রকাশিত রেকর্ড', en: 'Published record' }, RULE: { bn: 'নিয়মে হিসাব', en: 'Rule-based' }, AI: { bn: 'AI', en: 'AI' },
-  DEMO: { bn: 'নমুনা তথ্য', en: 'Demo data' }, PLACEHOLDER: { bn: 'অস্থায়ী তথ্য', en: 'Placeholder' },
+  MODEL: { bn: 'মডেলের হিসাব', en: 'Model estimate' }, RECORD: { bn: 'প্রকাশিত রেকর্ড', en: 'Published record' }, RULE: { bn: 'নিয়মে হিসাব', en: 'Rule-based' }, AI: { bn: 'এআই অনুমান', en: 'AI' },
+  DEMO: { bn: 'নমুনা তথ্য', en: 'Demo data' },
+  PROJECTION: { bn: 'ভবিষ্যৎ প্রক্ষেপণ', en: 'Projection' },
+  ASSUMPTION: { bn: 'অনুমানভিত্তিক', en: 'Assumption' },
+  SIMULATED: { bn: 'সিমুলেটেড', en: 'Simulated' },
+  PLACEHOLDER: { bn: 'অস্থায়ী তথ্য', en: 'Placeholder' },
 };
-const TAG_HELP = {
+export const TAG_HELP = {
   REAL: { bn: 'আসল উৎস থেকে নেওয়া (নাসা বা আবহাওয়া সেবা)', en: 'From a real source (NASA or a weather service)' },
   SAT: { bn: 'উপগ্রহ সরাসরি মেপেছে (সেন্টিনেল, MODIS, GPM, GRACE, SRTM)', en: 'Measured from space by a satellite (Sentinel, MODIS, GPM, GRACE, SRTM)' },
   STATION: { bn: 'মাটিতে বসানো আবহাওয়া স্টেশনের মাপ (BMD)', en: 'Measured on the ground by a weather station (BMD)' },
   MODEL: { bn: 'মাপ থেকে মডেল দিয়ে আনুমানিক হিসাব (নাসা POWER, SoilGrids, CMIP6): সরাসরি মাপ নয়', en: 'Estimated by a model from measurements (NASA POWER, SoilGrids, CMIP6): not a direct measurement' },
   RECORD: { bn: 'সরকার বা FAO-র প্রকাশিত রেকর্ড (দাম, খরচ, ফলন, শুমারি)', en: 'Published by the government or FAO (prices, costs, yields, census)' },
   RULE: { bn: 'খোলা নিয়ম বা সূত্র দিয়ে হিসাব করা, যে কেউ যাচাই করতে পারে', en: 'Worked out with an open rule or formula anyone can check' },
-  AI: { bn: 'মেশিন লার্নিং দিয়ে বের করা', en: 'Produced by machine learning' },
+  AI: { bn: 'মেশিন লার্নিং বা এআই দিয়ে বের করা', en: 'Produced by machine learning / AI' },
   DEMO: { bn: 'দেখানোর জন্য বানানো নমুনা, আসল কৃষকের তথ্য নয়', en: 'Made-up sample for the demo, not real farmers' },
+  PROJECTION: { bn: 'ভবিষ্যৎ জলবায়ু, ফলন বা আর্থিক প্রক্ষেপণ — নিশ্চিত ফলাফল নয়', en: 'Future climate, yield, or financial projection — not a guaranteed outcome' },
+  ASSUMPTION: { bn: 'মাঠ-পর্যায়ে যাচাইয়ের অপেক্ষায় থাকা বিশেষজ্ঞ বা মডেলের অনুমান', en: 'Expert or design assumption awaiting field-level verification' },
+  SIMULATED: { bn: 'স্থানীয়ভাবে চালানো সিমুলেশন বা স্ট্রেস টেস্ট — সরাসরি বহিরাগত লাইভ সেবা নয়', en: 'Locally simulated scenario or stress test — not a live external gateway' },
   PLACEHOLDER: { bn: 'আসল নাসা তথ্য আসার আগ পর্যন্ত অস্থায়ী তথ্য', en: 'Temporary data until the real NASA data is loaded' },
 };
 // NASA POWER weather and SoilGrids soil are real data, but model estimates, not measurements: they wear the MODEL label.
@@ -159,7 +172,10 @@ export const climateTag = () => (clim.prov.status === 'REAL' ? 'MODEL' : 'PLACEH
 export const soilTag = () => (soilData.provenance.status === 'REAL' ? 'MODEL' : 'DEMO');
 export function Tag({ t }) {
   const { L } = useStore();
-  return <span className={`chip ${TAG_STYLE[t]}`} title={L(TAG_HELP[t])}>{L(TAG_LABEL[t])}</span>;
+  const style = TAG_STYLE[t] ?? TAG_STYLE.RULE;
+  const label = TAG_LABEL[t] ?? { bn: t, en: t };
+  const help = TAG_HELP[t] ? L(TAG_HELP[t]) : undefined;
+  return <span className={`chip ${style}`} title={help}>{L(label)}</span>;
 }
 // What each label means, spelled out (the label's own tooltip does not show on a phone).
 export function TagLegend({ kinds = ['SAT', 'STATION', 'MODEL', 'RECORD', 'RULE', 'AI', 'DEMO'], className = '' }) {

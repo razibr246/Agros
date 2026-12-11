@@ -3,3 +3,5 @@ Pillow>=10
 numpy
 # only for upscale_photos.py (without it they resize with Lanczos alone)
 torch
+# used by enhance_public_gallery.py with the Real-ESRGAN model shipped in public/models/
+onnxruntime

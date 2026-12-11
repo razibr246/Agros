@@ -1,30 +1,34 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Bell, Camera, Send, Eye, CalendarDays, ArrowRight, Users, ChevronLeft, ChevronRight, Pause, Play, MapPinned, Sprout, ShieldCheck, CloudSun, Layers, SlidersHorizontal, RefreshCw, TrendingDown, Droplets, Wheat, Satellite, Mic, Radar as RadarIcon, Swords, Glasses, Baby, ScanLine, LifeBuoy, Clapperboard, Sparkles, Activity, Volume2, VolumeX, Ruler, Compass } from 'lucide-react';
+import { Bell, Camera, Send, Eye, CalendarDays, ArrowRight, ArrowUp, Users, ChevronLeft, ChevronRight, Pause, Play, MapPinned, Sprout, ShieldCheck, CloudSun, Layers, SlidersHorizontal, RefreshCw, TrendingDown, Droplets, Wheat, Satellite, Mic, Radar as RadarIcon, Swords, Glasses, Baby, ScanLine, LifeBuoy, Clapperboard, Sparkles, Activity, Volume2, VolumeX, Ruler, Compass, Clock } from 'lucide-react';
 import { Button, Tags, LABEL_STYLE, ScoreRing, climateTag } from '../../components/ui';
 import BrandMark from '../../components/brand/BrandMark';
 import { IMAGES } from '../../assets/images';
 import Photo from '../../components/Photo';
-import { onScroll } from '../../components/Motion';
+import { onScroll, scrollToTop } from '../../components/Motion';
 import AgroAtmosphereCanvas from '../../components/home/AgroAtmosphereCanvas';
+import HeroOrbitalCore from '../../components/home/HeroOrbitalCore';
+import HeroTypedLine from '../../components/home/HeroTypedLine';
+import DatasetTicker from '../../components/home/DatasetTicker';
+import BentoEcosystemFaq from '../../components/home/BentoEcosystemFaq';
+import LiveStrip from '../../components/home/LiveStrip';
 import RiverWater, { hasWater } from '../../components/home/RiverWater';
 import RecommendationScene from '../../components/home/RecommendationScene';
 import DataLayersScene from '../../components/home/DataLayersScene';
-import HeroOrbitalCore from '../../components/home/HeroOrbitalCore';
 import FieldFirstStep from '../../components/home/FieldFirstStep';
 import OfficerLoopScene, { PHASES } from '../../components/home/OfficerLoopScene';
+import FarmerRoiSection from '../../components/home/FarmerRoiSection';
+import AiEvalsSection from '../../components/home/AiEvalsSection';
 import { startRiver, stopRiver, closeRiver, setRiverLevel, riverSoundSupported } from '../../components/home/riverSound';
-import LiveStrip from '../../components/home/LiveStrip';
 const LiveWeather = lazy(() => import('../../components/charts/LiveWeather'));
 const DecisionSandbox = lazy(() => import('../../components/home/DecisionSandbox'));
-const FieldReview = lazy(() => import('../../components/home/FieldReview'));
 const RainCheck = lazy(() => import('../../components/charts/RainCheck'));
 const ClimateShift = lazy(() => import('../../components/charts/ClimateShift'));
 // The whole-country section carries 250 KB of district data; it loads on its own, after the top of the page.
 const CountryCrops = lazy(() => import('../../components/charts/CountryCrops'));
 // The ten-year rotation teaser runs the Field Future engine; it loads on its own too.
+const RotationTeaser = lazy(() => import('../../components/charts/RotationTeaser'));
 const ImpactReach = lazy(() => import('../../components/charts/ImpactReach'));
-const NasaEyes = lazy(() => import('../../components/NasaEyes'));
 const RopanRadarPulse = lazy(() => import('../../components/home/RopanRadarPulse'));
 const VoiceAskDemo = lazy(() => import('../../components/home/VoiceAskDemo'));
 import { LazyMount } from '../../components/SectionNav';
@@ -44,6 +48,25 @@ export default function Home() {
   const lang = s.lang;
   const st = LABEL_STYLE[d.label];
   const gallery = useHeroGallery();
+  const [activeStep, setActiveStep] = useState(0);
+  const [dhakaTime, setDhakaTime] = useState(() =>
+    new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Dhaka', hour12: true }).format(new Date())
+  );
+  useEffect(() => {
+    const id = setInterval(() => {
+      setDhakaTime(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Dhaka', hour12: true }).format(new Date()));
+    }, 30000);
+    return () => clearInterval(id);
+  }, []);
+
+  const stepColors = [
+    { badge: 'from-primary-600 to-primary-800', icon: 'text-primary-600', ring: 'border-primary-400 shadow-[0_20px_44px_-18px_rgba(67,134,58,.32)]' },
+    { badge: 'from-azure-500 to-sky-700', icon: 'text-azure-500', ring: 'border-azure-400 shadow-[0_20px_44px_-18px_rgba(100,155,255,.32)]' },
+    { badge: 'from-coral-400 to-coral-600', icon: 'text-coral-500', ring: 'border-coral-400 shadow-[0_20px_44px_-18px_rgba(232,89,58,.32)]' },
+    { badge: 'from-paddy-500 to-paddy-700', icon: 'text-paddy-700', ring: 'border-paddy-300 shadow-[0_20px_44px_-18px_rgba(208,143,38,.32)]' },
+    { badge: 'from-mint-400 to-emerald-700', icon: 'text-emerald-600', ring: 'border-mint-400 shadow-[0_20px_44px_-18px_rgba(77,219,153,.32)]' },
+    { badge: 'from-quantum-500 to-quantum-600', icon: 'text-quantum-500', ring: 'border-quantum-400 shadow-[0_20px_44px_-18px_rgba(47,138,143,.32)]' },
+  ];
   const steps = [
     [MapPinned, T('জমি দেখান', 'Mark your field'), T('মানচিত্রে পিন বসিয়ে জমির জায়গা, মাপ আর সেচের উৎস দিন।', 'Drop a pin on the map and add the size and water source.')],
     [CloudSun, T('আবহাওয়ার আগে-পরে', 'See how the weather changed'), T('২০০১ থেকে ২০২৫ পর্যন্ত ২৫ মৌসুমের নাসার তথ্যে আপনার এলাকা।', 'Your area in 25 seasons of NASA weather, 2001 to 2025.')],
@@ -54,111 +77,179 @@ export default function Home() {
   ];
   return (
     <>
-      {/* Hero: the dawn aerial with its open haze on the left for the headline. */}
+      {/* Hero: 2-column stage with dawn aerial photography + orbital 3D telemetry core */}
       <section className="relative isolate overflow-hidden" {...swipe(gallery)}>
         <HeroBackdrop gallery={gallery} />
-        {/* Right, on wide screens: the field lens (HeroOrbitalCore), a see-through instrument over the photo that reads
-            out, chip by chip, what Agros reads in a field. Below 1360 px the headline needs the width, so it is left out. */}
-        <div className="pointer-events-none absolute inset-y-0 right-[max(1.5rem,calc((100vw-1320px)/2))] z-[2] hidden items-start pt-[128px] min-[1360px]:flex">
-          <div className="pointer-events-auto origin-right scale-[.84] 2xl:scale-95"><HeroOrbitalCore /></div>
-        </div>
+        <div className="bg-grid-fade-light pointer-events-none absolute inset-0 -z-10" aria-hidden="true" />
 
-        {/* Above-the-fold Hero Screen: Clean, grand, spacious Apple layout matching Image 2 */}
-        <div className="page-shell flex min-h-[calc(100svh-var(--app-header,76px))] flex-col justify-between pb-12 pt-[120px] sm:pt-[135px] lg:pt-[145px]">
-          <div className="hero-rise max-w-[780px]">
-            {/* Top badges */}
-            <div className="mb-3 flex flex-wrap items-center gap-2">
-              <p className="glass-pill inline-flex items-center gap-2 rounded-full px-3 py-1 text-[12px] font-semibold text-muted">
-                {T('রবি মৌসুম ২০২৬–২৭', 'Rabi season 2026–27')}
+        {/* Above-the-fold Hero Screen */}
+        <div className="page-shell flex min-h-[calc(100svh-var(--app-header,76px))] flex-col justify-center pb-10 pt-[calc(var(--ag-bar-h,0px)+112px)] sm:pt-[calc(var(--ag-bar-h,0px)+126px)] lg:pt-[calc(var(--ag-bar-h,0px)+132px)]">
+          <div className="grid items-center gap-8 lg:grid-cols-[1.08fr_.92fr]">
+            <div className="hero-rise max-w-[760px]">
+              {/* Top badges */}
+              <div className="mb-3 flex flex-wrap items-center gap-2">
+                <p className="glass-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1 font-mono text-[11.5px] font-semibold tracking-wider text-primary-900">
+                  <span className="relative flex h-2 w-2">
+                    <span className="ag-ping absolute inline-flex h-full w-full rounded-full bg-mint-400" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-mint-500" />
+                  </span>
+                  {T('রবি মৌসুম ২০২৬–২৭ · বাংলাদেশ', 'RABI SEASON 2026–27 · BANGLADESH')}
+                </p>
+                <RiverSoundToggle water={hasWater(SLIDES[gallery.i].name)} />
+              </div>
+
+              {/* Display headline: DM Serif / Schibsted Grotesk + Instrument Serif italic gradient accent */}
+              <h1 className="mt-4 text-[44px] font-bold leading-[1.06] tracking-[-0.032em] text-primary-950 sm:text-[60px] lg:text-[72px]">
+                <span className="block">{T('ঠিক ফসল।', 'The right crop.')}</span>
+                <span className="em-accent ag-em-grad block pb-1.5">{T('ঠিক সময়ে।', 'At the right time.')}</span>
+              </h1>
+
+              {/* What Agros tells you, typed one line at a time */}
+              <HeroTypedLine />
+
+              {/* Description */}
+              <p className="mt-4 max-w-[34rem] rounded-2xl bg-white/70 px-3.5 py-2.5 text-[17px] leading-[1.68] tracking-[-0.005em] text-ink/90 backdrop-blur-[2px] sm:bg-white/55 sm:text-[19px]">
+                {T(<>এগ্রোস আপনার জমিকে <span className="font-semibold text-ink">নাসার ২৫ বছরের আবহাওয়া</span>, এলাকার মাটি আর প্রতিবেশীরা কী লাগাচ্ছেন তার সঙ্গে মিলিয়ে দেখে। তারপর বলে দেয় <span className="font-semibold text-ink">কী বুনবেন, কবে বুনবেন, কত পানি দেবেন</span>, আর <span className="font-semibold text-primary-800">গরম, বন্যা বা দাম পড়ার আগেই</span> সতর্ক করে।</>,
+                  <>{PROJECT_NAME} checks your field against <span className="font-semibold text-ink">25 years of NASA weather</span>, the local soil and what your neighbours plan to grow. Then it tells you <span className="font-semibold text-ink">what to sow, when, and how much to water</span>, and warns you <span className="font-semibold text-primary-800">before heat, floods or a price drop</span>.</>)}
               </p>
-              <RiverSoundToggle water={hasWater(SLIDES[gallery.i].name)} />
+
+              {/* Primary Action Buttons with .kx-shine, .btn-rim-spin & rotating arrow */}
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <Button to="/farmer/plan" className="btn-gloss kx-shine btn-rim-spin group !rounded-full px-6 py-3.5 text-[15.5px]">
+                  <Sprout size={18} />
+                  <span>{T('আমার জমির হিসাব দেখুন', 'Work out my field')}</span>
+                  <ArrowRight size={16} className="-rotate-45 transition-transform duration-300 ease-[var(--ag-ease)] group-hover:rotate-0" />
+                </Button>
+                <Button to="/officer" variant="ghost" className="glass-pill group !rounded-full px-6 py-3.5 text-[15.5px]">
+                  <ShieldCheck size={18} className="text-coral-500" />
+                  <span>{T('কৃষি কর্মকর্তার পাতা', 'Officer view')}</span>
+                  <ArrowRight size={15} className="-rotate-45 text-muted transition-transform duration-300 group-hover:rotate-0 group-hover:text-ink" />
+                </Button>
+              </div>
+
+              {/* Quick-Jump Action Ribbon */}
+              <div className="mt-7 flex flex-wrap items-center gap-2 text-[12.5px] font-semibold">
+                <span className="inline-flex items-center gap-1 rounded-full bg-void-900 px-3 py-1 font-mono text-[11px] font-bold text-mint-300 shrink-0 shadow-xs">
+                  <Compass size={13} className="text-coral-400" />
+                  {T('দ্রুত নেভিগেশন', 'QUICK JUMP')}
+                </span>
+                <Link to="/farmer" state={{ chakra: true }} title={T('চক্র এজেন্ট: কৃষকের পাতায় খুলবে', 'Chakra Agent: opens on the farmer page')} className="glass-pill rounded-full px-3.5 py-1.5 text-ink hover:text-primary-800 hover:border-primary-300 hover:shadow-xs transition-all flex items-center gap-1.5 active:scale-95"><ChakraLogo size={15} />{T('চক্র এজেন্ট', 'Chakra Agent')}</Link>
+                <Link to="/farmer/plan" className="glass-pill rounded-full px-3.5 py-1.5 text-ink hover:text-primary-800 hover:border-primary-300 hover:shadow-xs transition-all flex items-center gap-1.5 active:scale-95"><Sprout size={13.5} className="text-primary-600" />{T('পরিকল্পনা', 'Plan')}</Link>
+                <Link to="/farmer/doctor" className="glass-pill rounded-full px-3.5 py-1.5 text-ink hover:text-coral-600 hover:border-coral-300 hover:shadow-xs transition-all flex items-center gap-1.5 active:scale-95"><ScanLine size={13.5} className="text-coral-500" />{T('ফসলের ডাক্তার', 'Crop Doctor')}</Link>
+                <Link to="/farmer/future" className="glass-pill rounded-full px-3.5 py-1.5 text-ink hover:text-quantum-600 hover:border-quantum-300 hover:shadow-xs transition-all flex items-center gap-1.5 active:scale-95"><Layers size={13.5} className="text-quantum-500" />{T('জমির ভবিষ্যৎ', 'Field Future')}</Link>
+                <Link to="/officer/radar" className="glass-pill rounded-full px-3.5 py-1.5 text-ink hover:text-sky-700 hover:border-sky-300 hover:shadow-xs transition-all flex items-center gap-1.5 active:scale-95"><RadarIcon size={13.5} className="text-azure-500" />{T('রোপণ রাডার', 'Radar')}</Link>
+                <Link to="/buyer" className="glass-pill rounded-full px-3.5 py-1.5 text-ink hover:text-emerald-800 hover:border-emerald-300 hover:shadow-xs transition-all flex items-center gap-1.5 active:scale-95"><Wheat size={13.5} className="text-emerald-600" />{T('ক্রেতা বাজার', 'Buyer Market')}</Link>
+              </div>
             </div>
 
-            {/* Apple-style headline: large, grand, majestic scale */}
-            <h1 className="mt-4 text-[46px] font-semibold leading-[1.12] tracking-[-0.03em] text-primary-950 sm:text-[62px] lg:text-[76px]">
-              <span className="block">{T('ঠিক ফসল।', 'The right crop.')}</span>
-              <span className="block bg-[linear-gradient(100deg,#245a28_0%,#43863a_45%,#237479_100%)] bg-clip-text pb-2 text-transparent">{T('ঠিক সময়ে।', 'At the right time.')}</span>
-            </h1>
-
-            {/* Expansive, readable description */}
-            <p className="mt-4 max-w-[34rem] text-[18px] leading-[1.65] tracking-[-0.005em] text-ink/75 sm:text-[20px]">
-              {T(<>{PROJECT_NAME} <span className="font-medium text-ink">২৫ বছরের নাসার আবহাওয়া</span>, এলাকার মাটির হিসাব আর আশপাশের ফসলের ধরন মিলিয়ে স্পষ্ট মৌসুমি পরামর্শ দেয় — যাতে প্রতি মৌসুমে <span className="font-medium text-ink">ফলন বাড়ে, ঝুঁকি কমে</span>।</>,
-                <>{PROJECT_NAME} turns <span className="font-medium text-ink">25 years of NASA weather</span>, area soil models and nearby planting into clear seasonal advice — for <span className="font-medium text-ink">better harvests and lower risk</span>.</>)}
-            </p>
-
-            {/* Primary Action Buttons: Generous, spread out, nicely organized */}
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <Button to="/farmer/plan" className="btn-gloss !rounded-full px-6 py-3 text-[16px]">
-                <Sprout size={19} />{T('আমার জমির হিসাব দেখুন', 'Work out my field')}
-              </Button>
-              <Button to="/officer" variant="ghost" className="glass-pill !rounded-full px-6 py-3 text-[16px]">
-                <ShieldCheck size={19} />{T('কৃষি কর্মকর্তার পাতা', 'Officer view')}
-              </Button>
-            </div>
-
-
-            {/* Quick-Jump Action Ribbon: Generous, spread out toward bottom */}
-            <div className="mt-8 sm:mt-10 flex flex-wrap items-center gap-2 text-[12.5px] font-semibold">
-              <span className="inline-flex items-center gap-1 rounded-full bg-primary-100/75 border border-primary-200 px-3 py-1 text-[11.5px] font-bold text-primary-900 shrink-0">
-                <Compass size={13} className="text-primary-700" />
-                {T('দ্রুত নেভিগেশন:', 'Quick jump:')}
-              </span>
-              <Link to="/farmer" state={{ chakra: true }} title={T('চক্র এজেন্ট: কৃষকের পাতায় খুলবে', 'Chakra Agent: opens on the farmer page')} className="glass-pill rounded-full px-3.5 py-1.5 text-ink hover:text-primary-800 hover:border-primary-300 hover:shadow-xs transition-all flex items-center gap-1.5 active:scale-95"><ChakraLogo size={15} />{T('চক্র এজেন্ট', 'Chakra Agent')}</Link>
-              <Link to="/farmer/plan" className="glass-pill rounded-full px-3.5 py-1.5 text-ink hover:text-primary-800 hover:border-primary-300 hover:shadow-xs transition-all flex items-center gap-1.5 active:scale-95"><Sprout size={13.5} className="text-primary-600" />{T('পরিকল্পনা', 'Plan')}</Link>
-              <Link to="/farmer/doctor" className="glass-pill rounded-full px-3.5 py-1.5 text-ink hover:text-primary-800 hover:border-primary-300 hover:shadow-xs transition-all flex items-center gap-1.5 active:scale-95"><ScanLine size={13.5} className="text-primary-600" />{T('ফসলের ডাক্তার', 'Crop Doctor')}</Link>
-              <Link to="/officer/radar" className="glass-pill rounded-full px-3.5 py-1.5 text-ink hover:text-primary-800 hover:border-primary-300 hover:shadow-xs transition-all flex items-center gap-1.5 active:scale-95"><RadarIcon size={13.5} className="text-primary-600" />{T('রোপণ রাডার', 'Radar')}</Link>
-              <Link to="/farm" className="glass-pill rounded-full px-3.5 py-1.5 text-ink hover:text-emerald-800 hover:border-emerald-300 hover:shadow-xs transition-all flex items-center gap-1.5 active:scale-95"><Glasses size={13.5} className="text-emerald-600" />{T('৩ডি ও ভিআর খামার', '3D & VR Farm')}</Link>
-              <Link to="/kids?section=dream3d" title={T('ছোটদের ৩ডি স্বপ্ন-গল্প, ভিআর/এআর হেডসেটেও খেলা যায়', "Children's 3D dream story, playable in a VR/AR headset too")} className="glass-pill rounded-full px-3.5 py-1.5 text-ink hover:text-pink-800 hover:border-pink-300 hover:shadow-xs transition-all flex items-center gap-1.5 active:scale-95"><Baby size={13.5} className="text-pink-600" />{T('ছোটদের ভিআর খেলা', 'Kids VR Game')}</Link>
-            </div>
+            {/* Right: the field lens (HeroOrbitalCore), a see-through glass circle over the hero photo (3 Dec 2026). */}
+            <HeroOrbitalCore />
           </div>
         </div>
 
-        {/* Scroll-revealed section: facts, gallery controls, and live telemetry */}
-        <div className="page-shell pb-14 pt-4">
-          {/* Four plain facts behind the app; each traces to a source (the census, the dataset register, the app's own range). */}
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 stagger-grid max-w-[820px]">
-            <div className="glass surface-card rounded-2xl px-3.5 py-3 text-center transition-all hover:bg-white/95 hover:-translate-y-1 hover:shadow-md" title={T('বিবিএস কৃষি শুমারি ২০১৯, চূড়ান্ত প্রতিবেদন', 'BBS Agriculture Census 2019, final report')}>
-              <span className="font-display block text-[22px] font-bold leading-tight text-primary-900 tabular">{T(`${num(census.bangladesh.farmHouseholds / 1e7, 'bn', { dp: 2 })} কোটি`, `${num(census.bangladesh.farmHouseholds / 1e6, 'en', { dp: 1 })} million`)}</span>
-              <span className="mt-1 block text-[12px] font-medium leading-snug text-muted">{T('কৃষক পরিবার (কৃষি শুমারি ২০১৯)', 'farm households (Census 2019)')}</span>
+        {/* Scroll-revealed section: 4 key-number cards (one palette: field green numbers, paddy-gold labels) + gallery pill + dual marquee ticker */}
+        <div className="page-shell pb-10 pt-2">
+          <div className="spotlight-grid grid grid-cols-2 gap-3 sm:grid-cols-4 stagger-grid max-w-[920px]">
+            <div className="glass surface-card spotlight-card rounded-2xl px-4 py-3.5 text-center transition-all hover:bg-white/95 hover:-translate-y-1 hover:shadow-md" title={T('বিবিএস কৃষি শুমারি ২০১৯, চূড়ান্ত প্রতিবেদন', 'BBS Agriculture Census 2019, final report')}>
+              <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-paddy-700">BBS · 2019</span>
+              <span className="font-display mt-0.5 block text-[24px] font-bold leading-tight text-primary-900 tabular">{T(`${num(census.bangladesh.farmHouseholds / 1e7, 'bn', { dp: 2 })} কোটি`, `${num(census.bangladesh.farmHouseholds / 1e6, 'en', { dp: 1 })} million`)}</span>
+              <span className="mt-1 block text-[12px] font-medium leading-snug text-muted">{T('কৃষক পরিবার (কৃষি শুমারি)', 'farm households (Census)')}</span>
             </div>
-            <div className="glass surface-card rounded-2xl px-3.5 py-3 text-center transition-all hover:bg-white/95 hover:-translate-y-1 hover:shadow-md">
-              <span className="font-display block text-[22px] font-bold leading-tight text-sky-800 tabular">{num(DATASETS.filter((x) => x.kind !== 'DEMO' && x.id !== 'soiltest').length, lang)}</span>
+            <div className="glass surface-card spotlight-card rounded-2xl px-4 py-3.5 text-center transition-all hover:bg-white/95 hover:-translate-y-1 hover:shadow-md">
+              <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-paddy-700">{T('উৎসের তালিকা', 'PROVENANCE')}</span>
+              <span className="font-display mt-0.5 block text-[24px] font-bold leading-tight text-primary-900 tabular">{num(DATASETS.filter((x) => x.kind !== 'DEMO' && x.id !== 'soiltest').length, lang)}</span>
               <span className="mt-1 block text-[12px] font-medium leading-snug text-muted">{T('আসল তথ্যের উৎস, নাসাসহ', 'real data sources, NASA included')}</span>
             </div>
-            <div className="glass surface-card rounded-2xl px-3.5 py-3 text-center transition-all hover:bg-white/95 hover:-translate-y-1 hover:shadow-md">
-              <span className="font-display block text-[22px] font-bold leading-tight text-emerald-800 tabular">{T('২৫ বছর', '25 years')}</span>
+            <div className="glass surface-card spotlight-card rounded-2xl px-4 py-3.5 text-center transition-all hover:bg-white/95 hover:-translate-y-1 hover:shadow-md">
+              <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-paddy-700">NASA POWER</span>
+              <span className="font-display mt-0.5 block text-[24px] font-bold leading-tight text-primary-900 tabular">{T('২৫ বছর', '25 years')}</span>
               <span className="mt-1 block text-[12px] font-medium leading-snug text-muted">{T('নাসার আবহাওয়া, ২০০১–২০২৫', 'of NASA weather, 2001–2025')}</span>
             </div>
-            <div className="glass surface-card rounded-2xl px-3.5 py-3 text-center transition-all hover:bg-white/95 hover:-translate-y-1 hover:shadow-md">
-              <span className="font-display block text-[22px] font-bold leading-tight text-amber-800 tabular">{T('১০ বছর', '10 years')}</span>
+            <div className="glass surface-card spotlight-card rounded-2xl px-4 py-3.5 text-center transition-all hover:bg-white/95 hover:-translate-y-1 hover:shadow-md">
+              <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-paddy-700">ICBM + CMIP6</span>
+              <span className="font-display mt-0.5 block text-[24px] font-bold leading-tight text-primary-900 tabular">{T('১০ বছর', '10 years')}</span>
               <span className="mt-1 block text-[12px] font-medium leading-snug text-muted">{T('ফসলচক্র আগে থেকে হিসাব', 'of crop rotation, worked out ahead')}</span>
             </div>
           </div>
 
           <HeroGalleryPill gallery={gallery} />
-
         </div>
+
+        {/* Dual-direction infinite dataset marquee */}
+        {PUBLIC_SHOW_DATA && <DatasetTicker />}
       </section>
+
+      <div className="glow-line" aria-hidden="true">
+        <span className="glow-line-badge"><Sparkles size={15} /></span>
+      </div>
 
       {/* At a glance: the challenge, what the app does about it, who uses it, and how every number is labelled. */}
       <AtAGlance />
       <LiveStrip />
 
-      {/* How it works: a real sequence, so it is numbered. */}
-      <section id="how" className="scroll-mt-20 py-16 sm:py-20">
-        <div className="page-shell">
-          <div data-reveal className="max-w-2xl">
-            <h2 className="text-[32px] font-bold sm:text-[40px]">{T('ছয় ধাপে পুরো মৌসুমের হিসাব', 'The whole season in six steps')}</h2>
-            <p className="mt-3 text-[16.5px] leading-8 text-muted">{T('প্রতিটি ধাপের উত্তর পরের ধাপে কাজে লাগে। আপনার কোনো পছন্দ বদলালে বাকি সব হিসাব সঙ্গে সঙ্গে নতুন করে হয়।', 'Each answer feeds the next step. Change any choice and everything after it is worked out again straight away.')}</p>
+      {/* How it works: interactive 01–06 ruler + spotlight cards (from razib-miah .sk-ruler) */}
+      <section id="how" className="section-ghost scroll-mt-20 py-16 sm:py-20">
+        <span className="ghost-word" aria-hidden="true">WORKFLOW</span>
+        <div className="page-shell relative z-10">
+          <div data-reveal className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+            <div className="max-w-2xl">
+              <p data-eyebrow className="font-mono-label inline-flex items-center gap-2 rounded-full border border-primary-300/60 bg-primary-50 px-3.5 py-1.5 text-primary-800">
+                {T('ধাপে ধাপে হিসাব', 'SIX-STEP ENGINE')}
+              </p>
+              <h2 className="mt-3 text-[32px] font-bold sm:text-[42px]">
+                {T('ছয় ধাপে ', 'The whole season in ')}
+                <span className="em-accent ag-em-grad">{T('পুরো মৌসুমের হিসাব', 'six steps')}</span>
+              </h2>
+              <p className="mt-3 text-[16.5px] leading-8 text-muted">{T('প্রতিটি ধাপের উত্তর পরের ধাপে কাজে লাগে। আপনার কোনো পছন্দ বদলালে বাকি সব হিসাব সঙ্গে সঙ্গে নতুন করে হয়।', 'Each answer feeds the next step. Change any choice and everything after it is worked out again straight away.')}</p>
+            </div>
+            {/* Interactive 01-06 Ruler */}
+            <div className="flex flex-wrap gap-1.5 rounded-2xl border border-primary-900/10 bg-white/80 p-1.5 shadow-2xs backdrop-blur-md" role="tablist" aria-label={T('ধাপ বাছাই', 'Select step')}>
+              {steps.map(([, title], i) => {
+                const isAct = activeStep === i;
+                return (
+                  <button
+                    key={title}
+                    type="button"
+                    role="tab"
+                    aria-selected={isAct}
+                    onClick={() => setActiveStep(i)}
+                    onMouseEnter={() => setActiveStep(i)}
+                    className={`rounded-xl px-2.5 py-1.5 font-mono text-[11px] font-bold transition-all cursor-pointer ${
+                      isAct
+                        ? 'bg-void-900 text-mint-300 shadow-sm'
+                        : 'text-muted hover:bg-primary-50 hover:text-ink'
+                    }`}
+                  >
+                    {String(i + 1).padStart(2, '0')}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-          <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {steps.map(([Icon, t, d2], i) => (
-              <li key={t} data-reveal style={{ '--d': `${(i % 3) * 110}ms` }} className="surface-card lift lift-green spotlight-card group relative rounded-[24px] border border-border/80 bg-white/85 p-6 pr-16 transition-all duration-300 hover:border-primary-400 hover:shadow-xl">
-                <span className="btn-gloss font-display absolute right-5 top-5 grid h-8 min-w-8 place-items-center rounded-full px-2 text-[14px] font-bold text-white shadow-md transition-transform duration-300 group-hover:scale-110">{num(i + 1, lang)}</span>
-                <div className="flex items-center gap-2"><Icon size={19} className="text-primary-600 transition-transform duration-300 group-hover:scale-110 group-hover:text-primary-700" /><h3 className="text-[19px] font-bold text-ink">{t}</h3></div>
-                <p className="mt-1.5 text-[15px] leading-7 text-muted">{d2}</p>
-              </li>
-            ))}
+
+          <ol className="spotlight-grid mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {steps.map(([Icon, t, d2], i) => {
+              const col = stepColors[i % stepColors.length];
+              const isSelected = activeStep === i;
+              return (
+                <li
+                  key={t}
+                  data-reveal
+                  style={{ '--d': `${(i % 3) * 90}ms` }}
+                  onMouseEnter={() => setActiveStep(i)}
+                  className={`surface-card lift spotlight-card group relative rounded-[24px] border bg-white/88 p-6 pr-16 transition-all duration-300 ${isSelected ? col.ring : 'border-border/80'}`}
+                >
+                  <span className={`font-mono absolute right-5 top-5 grid h-8 min-w-8 place-items-center rounded-full bg-gradient-to-br px-2 text-[12px] font-bold text-white shadow-md transition-transform duration-300 group-hover:scale-110 ${col.badge}`}>
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <div className="flex items-center gap-2.5">
+                    <Icon size={20} className={`transition-transform duration-300 group-hover:scale-110 ${col.icon}`} />
+                    <h3 className="text-[19px] font-bold text-ink">{t}</h3>
+                  </div>
+                  <p className="mt-2 text-[15px] leading-7 text-muted">{d2}</p>
+                </li>
+              );
+            })}
           </ol>
         </div>
       </section>
@@ -211,10 +302,12 @@ export default function Home() {
 
 
       {/* Climate risk: the drought/flood split photo beside 25 seasons of NASA data for Godagari or Dhamrai. */}
+      <LazyMount height={640}><Suspense fallback={<section className="py-14"><div className="page-shell min-h-[600px]" /></section>}><RotationTeaser /></Suspense></LazyMount>
+
       <div id="climate-shift" className="scroll-mt-20"><LazyMount height={720}><Suspense fallback={<div className="min-h-[680px]" />}><ClimateShift /></Suspense></LazyMount></div>
       {/* Data sources over the satellite patchwork. */}
       {PUBLIC_SHOW_DATA && (
-      <section id="data" className="relative isolate scroll-mt-20 overflow-hidden py-16 text-white sm:py-24">
+      <section id="data" data-dark-band="true" className="relative isolate scroll-mt-20 overflow-hidden py-16 text-white sm:py-24">
         <DataLayersScene />
         <div className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(100deg,rgba(8,28,19,.82)_0%,rgba(8,28,19,.56)_55%,rgba(8,28,19,.64)_100%)]" />
         <div className="page-shell grid gap-10 lg:grid-cols-[.9fr_1.1fr] lg:items-start">
@@ -254,14 +347,8 @@ export default function Home() {
       </section>
       )}
 
-      {/* Bangladesh in NASA's own photographs (NASA Image and Video Library). */}
-      <LazyMount id="nasa-eyes" height={620}><Suspense fallback={<section className="py-16"><div className="page-shell min-h-[560px]" /></section>}><NasaEyes /></Suspense></LazyMount>
-
       {/* People: the farmer photo with the officer support story, the live sample requests and what the officer sees. */}
       <OfficerSection />
-
-      {/* Tried in the field: the Dhamrai session of 4 November as the team reports it, and the team. */}
-      <LazyMount id="reviews" height={620}><Suspense fallback={<div className="min-h-[580px]" />}><FieldReview /></Suspense></LazyMount>
 
       {/* Voice + Aman radar: the two modules merged into the main app. */}
       <section id="voice-radar" className="scroll-mt-20 py-16 sm:py-20">
@@ -285,28 +372,89 @@ export default function Home() {
       <LazyMount id="impact" height={760}><Suspense fallback={<section className="py-16"><div className="page-shell min-h-[700px]" /></section>}><ImpactReach /></Suspense></LazyMount>
       <Suspense fallback={<section className="py-16 sm:py-20"><div className="page-shell min-h-[760px]" /></section>}><CountryCrops /></Suspense>
 
+      <FarmerRoiSection />
+      <AiEvalsSection />
+      <BentoEcosystemFaq />
 
-
-      <footer className="bg-primary-950 pb-16 pt-12 text-primary-100">
-        <div className="page-shell grid gap-8 sm:grid-cols-[1.2fr_1fr]">
+      <section id="education-extras" className="border-t border-border/60 bg-canvas py-8">
+        <div className="page-shell flex flex-wrap items-center justify-between gap-4">
           <div>
-            <BrandMark inverse />
-            <p className="mt-4 max-w-md text-[14.5px] leading-7 text-primary-200">{L(PROJECT_TAGLINE)}</p>
+            <div className="font-mono-label text-primary-700">{T('শিক্ষা ও ৩ডি/ভিআর অভিজ্ঞতা', 'EDUCATION & INTERACTIVE EXTRAS')}</div>
+            <p className="mt-1 text-[14px] text-muted">{T('শিক্ষার্থী ও নতুন কৃষকদের জন্য ৩ডি ও ভিআর কৃষি-শিক্ষা গেম।', 'Interactive 3D & WebXR learning experiences for students and young farmers.')}</p>
           </div>
-          <div className="space-y-2 text-[14px] leading-6 text-primary-200 sm:text-right">
-            <p>{L(PROJECT_EVENT)}</p>
-            <p>{T('এটি সিদ্ধান্ত নিতে সাহায্যের একটি নমুনা প্রকল্প, কোনো নিশ্চয়তা নয়। ফসলের হিসাবের সীমাগুলো কৃষিবিদ দিয়ে যাচাই করে নিতে হবে।', 'A decision-support prototype, not a guarantee. Crop thresholds still need checking by an agronomist.')}</p>
-            <p className="text-primary-300">© {lang === 'bn' ? bnDigits(new Date().getFullYear()) : new Date().getFullYear()} {PROJECT_NAME} {T('— নির্মাণে', 'by')} <a href="https://www.linkedin.com/in/razibr246" target="_blank" rel="noopener noreferrer" className="rounded-sm font-semibold text-primary-100 underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">{PROJECT_TEAM}</a></p>
+          <div className="flex flex-wrap gap-2.5">
+            <Link to="/farm" className="glass-pill rounded-full px-4 py-2 text-[13.5px] font-semibold text-ink hover:border-emerald-400 hover:text-emerald-800 transition flex items-center gap-1.5"><Glasses size={15} className="text-emerald-600" />{T('৩ডি ও ভিআর খামার', '3D & VR Farm')}</Link>
+            <Link to="/kids?section=dream3d" className="glass-pill rounded-full px-4 py-2 text-[13.5px] font-semibold text-ink hover:border-rose-300 hover:text-rose-700 transition flex items-center gap-1.5"><Baby size={15} className="text-rose-500" />{T('ছোটদের ভিআর খেলা', 'Kids VR Game')}</Link>
           </div>
         </div>
-        <div className="page-shell mt-8 flex flex-wrap gap-x-6 gap-y-2.5 text-[14px]">
-          <Link to="/farmer" className="hover:text-white transition-colors duration-150"><Droplets size={14} className="mr-1.5 inline text-primary-300" />{T('কৃষকের পাতা', 'Farmer view')}</Link>
-          <Link to="/farmer/doctor" className="hover:text-white transition-colors duration-150"><ScanLine size={14} className="mr-1.5 inline text-primary-300" />{T('ফসলের ডাক্তার', 'Crop Doctor')}</Link>
-          <Link to="/farmer/harvest" className="hover:text-white transition-colors duration-150"><Wheat size={14} className="mr-1.5 inline text-primary-300" />{T('ফসল তোলার হিসাব', 'Harvest timing')}</Link>
-          <Link to="/officer" className="hover:text-white transition-colors duration-150"><ShieldCheck size={14} className="mr-1.5 inline text-primary-300" />{T('কর্মকর্তার পাতা', 'Officer view')}</Link>
-          <Link to="/officer/radar" className="hover:text-white transition-colors duration-150"><RadarIcon size={14} className="mr-1.5 inline text-primary-300" />{T('রোপণ রাডার', 'Ropon Radar')}</Link>
-          <Link to="/farm" className="hover:text-white transition-colors duration-150"><Swords size={14} className="mr-1.5 inline text-primary-300" />{T('মাঠের মানুষ ৩ডি গেম', '3D Farm Game')}</Link>
-          <Link to="/kids" className="hover:text-white transition-colors duration-150"><Sparkles size={14} className="mr-1.5 inline text-primary-300" />{L(GAMES.kids.name)}</Link>
+      </section>
+
+      <footer data-dark-band="true" className="dot-matrix-footer border-t border-white/10 pb-20 pt-14 text-primary-100">
+        <div className="bg-grid-fade pointer-events-none absolute inset-0 opacity-45" aria-hidden="true" />
+        <div className="page-shell relative z-10 grid gap-10 md:grid-cols-[1.5fr_repeat(3,minmax(0,1fr))]">
+          <div>
+            <BrandMark inverse />
+            <p className="mt-4 max-w-md text-[14.5px] leading-7 text-[#9bafa6]">{L(PROJECT_TAGLINE)}</p>
+            <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[.05] px-3 py-1.5 font-mono text-[11.5px] text-mint-300">
+              <Clock size={13} className="text-coral-400" />
+              <span>DHAKA · {dhakaTime}</span>
+              <span className="text-white/30">·</span>
+              <span className="text-white/75">{T('লাইভ', 'ACTIVE')}</span>
+            </div>
+          </div>
+
+          <div className="space-y-2.5 text-[14px]">
+            <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-coral-400">
+              {T('কৃষক সেবা', 'FARMER SUITE')}
+            </div>
+            <div className="flex flex-col gap-2">
+              <Link to="/farmer" className="ag-foot-link text-white/80 hover:text-white"><Droplets size={14} className="mr-1.5 text-mint-400" />{T('কৃষকের পাতা', 'Farmer view')}</Link>
+              <Link to="/farmer/plan" className="ag-foot-link text-white/80 hover:text-white"><Sprout size={14} className="mr-1.5 text-mint-400" />{T('মৌসুমের পরিকল্পনা', 'Season plan')}</Link>
+              <Link to="/farmer/doctor" className="ag-foot-link text-white/80 hover:text-white"><ScanLine size={14} className="mr-1.5 text-coral-400" />{T('ফসলের ডাক্তার', 'Crop Doctor')}</Link>
+              <Link to="/farmer/future" className="ag-foot-link text-white/80 hover:text-white"><Layers size={14} className="mr-1.5 text-quantum-300" />{T('জমির ভবিষ্যৎ', 'Field Future')}</Link>
+              <Link to="/farmer/harvest" className="ag-foot-link text-white/80 hover:text-white"><Wheat size={14} className="mr-1.5 text-paddy-300" />{T('ফসল তোলার হিসাব', 'Harvest timing')}</Link>
+              <Link to="/farmer/community" className="ag-foot-link text-white/80 hover:text-white"><Users size={14} className="mr-1.5 text-mint-400" />{T('কৃষি চাতাল (কমিউনিটি)', 'Krishi Chatal')}</Link>
+              <Link to="/buyer" className="ag-foot-link text-white/80 hover:text-white"><Sparkles size={14} className="mr-1.5 text-coral-400" />{T('সরাসরি ক্রেতা বাজার', 'Direct Buyer Market')}</Link>
+            </div>
+          </div>
+
+          <div className="space-y-2.5 text-[14px]">
+            <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-mint-400">
+              {T('কর্মকর্তা ও রাডার', 'OFFICER & RADAR')}
+            </div>
+            <div className="flex flex-col gap-2">
+              <Link to="/officer" className="ag-foot-link text-white/80 hover:text-white"><ShieldCheck size={14} className="mr-1.5 text-mint-400" />{T('কর্মকর্তার পাতা', 'Officer view')}</Link>
+              <Link to="/officer/radar" className="ag-foot-link text-white/80 hover:text-white"><RadarIcon size={14} className="mr-1.5 text-azure-400" />{T('রোপণ রাডার', 'Ropon Radar')}</Link>
+              <Link to="/officer/map" className="ag-foot-link text-white/80 hover:text-white"><MapPinned size={14} className="mr-1.5 text-coral-400" />{T('এলাকার মানচিত্র', 'Area map')}</Link>
+              <Link to="/farm" className="ag-foot-link text-white/80 hover:text-white"><Swords size={14} className="mr-1.5 text-paddy-300" />{T('মাঠের মানুষ ৩ডি গেম', '3D Farm Game')}</Link>
+              <Link to="/kids" className="ag-foot-link text-white/80 hover:text-white"><Sparkles size={14} className="mr-1.5 text-rose-300" />{L(GAMES.kids.name)}</Link>
+            </div>
+          </div>
+
+          <div className="space-y-2.5 text-[13.5px] leading-6 text-[#9bafa6]">
+            <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-azure-400">
+              {T('প্রকল্প ও স্বচ্ছতা', 'PROVENANCE')}
+            </div>
+            <p className="text-white/85">{L(PROJECT_EVENT)}</p>
+            <p>{T('এটি সিদ্ধান্ত নিতে সাহায্যের একটি নমুনা প্রকল্প, কোনো নিশ্চয়তা নয়। ফসলের সীমাগুলো কৃষিবিদ দিয়ে যাচাই করে নিতে হবে।', 'A decision-support prototype, not a guarantee. Crop thresholds still need checking by an agronomist.')}</p>
+          </div>
+        </div>
+
+        <div className="page-shell relative z-10 mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-[13px] text-[#9bafa6]">
+          <p>
+            © {lang === 'bn' ? bnDigits(new Date().getFullYear()) : new Date().getFullYear()} {PROJECT_NAME} {T('— নির্মাণে', 'by')}{' '}
+            <a href="https://www.linkedin.com/in/razibr246" target="_blank" rel="noopener noreferrer" className="ag-foot-link font-semibold text-white">
+              {PROJECT_TEAM}
+            </a>
+          </p>
+          <button
+            type="button"
+            onClick={() => scrollToTop(true)}
+            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[.05] px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-mint-300 transition hover:border-coral-400/50 hover:bg-white/10 hover:text-white cursor-pointer"
+          >
+            <ArrowUp size={13} />
+            {T('উপরে ফিরে যান', 'BACK TO TOP')}
+          </button>
         </div>
       </footer>
     </>
@@ -324,16 +472,17 @@ function AtAGlance() {
   ];
   const nasa = ['POWER', 'GPM IMERG', 'MODIS', 'SMAP', 'GRACE', 'NEX-GDDP-CMIP6', 'SRTM', 'SEDAC', 'HLS · GIBS'];
   return (
-    <section id="glance" className="scroll-mt-20 py-16 sm:py-20">
-      <div className="page-shell">
+    <section id="glance" className="section-ghost scroll-mt-20 py-16 sm:py-20">
+      <span className="ghost-word" aria-hidden="true">OVERVIEW</span>
+      <div className="page-shell relative z-10">
         <div data-reveal className="max-w-3xl">
-          <p className="glass-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[13.5px] font-semibold text-primary-800"><Sparkles size={15} />{L(PROJECT_EVENT)}</p>
-          <h2 className="mt-4 text-[32px] font-bold sm:text-[40px]">{T(`এক নজরে ${PROJECT_NAME}`, `${PROJECT_NAME} at a glance`)}</h2>
+          <p data-eyebrow className="glass-pill font-mono-label inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-primary-800"><Sparkles size={14} className="text-coral-500" />{L(PROJECT_EVENT)}</p>
+          <h2 className="mt-4 text-[32px] font-bold sm:text-[42px]">{T(`এক নজরে `, `${PROJECT_NAME} `)}<span className="em-accent ag-em-grad">{T(PROJECT_NAME, 'at a glance')}</span></h2>
           <p className="mt-3 text-[16.5px] leading-8 text-muted">{T('একটি জমির জন্য একটি প্রশ্নের উত্তর: এবার কী লাগাব, কবে, আর তার পরে কী।', 'One question, answered for one field: what to plant this season, when, and what comes after it.')}</p>
         </div>
-        <div className="mt-8 grid gap-4 md:grid-cols-3">
+        <div className="spotlight-grid mt-8 grid gap-4 md:grid-cols-3">
           {cards.map(([Icon, tone, h, body], i) => (
-            <div key={i} data-reveal style={{ '--d': `${i * 90}ms` }} className="lift glass flat rounded-[24px] p-6">
+            <div key={i} data-reveal style={{ '--d': `${i * 90}ms` }} className="lift glass flat spotlight-card rounded-[24px] p-6">
               <span className={`grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br ${tone}`}><Icon size={23} /></span>
               <h3 className="mt-4 text-[21px] font-bold">{h}</h3>
               <p className="mt-2 text-[15.5px] leading-7 text-muted">{body}</p>
@@ -378,8 +527,9 @@ function OfficerSection() {
     [CalendarDays, '/officer/supply', T('কবে কত ফসল উঠবে', 'Harvest, week by week'), T('কোন সপ্তাহে কোন ইউনিয়নে কত ফসল উঠবে, আগে থেকেই জানা যায়।', 'How much crop each union will harvest, and in which week, known ahead.')],
   ];
   return (
-    <section id="officer" className="scroll-mt-20 py-16 sm:py-20">
-      <div className="page-shell grid items-stretch gap-8 lg:grid-cols-[1.05fr_1fr] lg:gap-12">
+    <section id="officer" className="section-ghost scroll-mt-20 py-16 sm:py-20">
+      <span className="ghost-word" aria-hidden="true">OFFICER</span>
+      <div className="page-shell relative z-10 grid items-stretch gap-8 lg:grid-cols-[1.05fr_1fr] lg:gap-12">
         <figure data-reveal className="relative aspect-[5/6] w-full max-h-[660px] overflow-hidden rounded-[26px] bg-[#dfe9cf] shadow-[var(--shadow-card)] ring-1 ring-black/5 sm:aspect-[6/5] lg:aspect-auto lg:min-h-[560px] lg:self-stretch">
           <OfficerLoopScene onPhase={setPhase} />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-primary-950/55 to-transparent" aria-hidden="true" />
@@ -405,8 +555,8 @@ function OfficerSection() {
           )}
         </figure>
         <div data-reveal style={{ '--d': '120ms' }} className="flex flex-col justify-center">
-          <p className="glass-pill inline-flex w-fit items-center gap-2 rounded-full px-3.5 py-1.5 text-[13.5px] font-semibold text-primary-800"><ShieldCheck size={15} />{T('মানুষ থাকে সিদ্ধান্তে', 'A person stays in the decision')}</p>
-          <h2 className="mt-4 text-[32px] font-bold leading-tight sm:text-[40px]">{T('কৃষকের পাশে কৃষি কর্মকর্তা', 'Your agriculture officer, in the loop')}</h2>
+          <p data-eyebrow className="glass-pill font-mono-label inline-flex w-fit items-center gap-2 rounded-full px-3.5 py-1.5 text-primary-800"><ShieldCheck size={14} className="text-coral-500" />{T('মানুষ থাকে সিদ্ধান্তে', 'HUMAN IN THE LOOP')}</p>
+          <h2 className="mt-4 text-[32px] font-bold leading-tight sm:text-[42px]">{T('কৃষকের পাশে ', 'Your agriculture officer, ')}<span className="em-accent ag-em-grad">{T('কৃষি কর্মকর্তা', 'in the loop')}</span></h2>
           <p className="mt-3 text-[16.5px] leading-8 text-muted">{T('অ্যাপ সব প্রশ্নের উত্তর দেয় না, দেওয়ার কথাও না। পাতার দাগ নিয়ে সন্দেহ, সেচের পানি না পাওয়া, যেকোনো সমস্যা ছবি আর জায়গাসহ সরাসরি গোদাগাড়ী উপজেলা কৃষি অফিসে যায়।', 'An app cannot answer everything and should not try. Unsure about leaf spots, not getting irrigation water — any problem goes straight to the Godagari upazila agriculture office with a photo and location.')}</p>
           <ol className="mt-6 grid gap-2 sm:grid-cols-3">
             {flow.map(([Icon, h, d], i) => (
@@ -453,16 +603,12 @@ const SLIDES = [
   { name: 'dhamraiBridge', screen: true, bn: 'ধামরাইয়ে বালিয়া-চৌহাট সেতু', en: 'Balia–Chauhat bridge, Dhamrai', from: 'scale(1.02) translate3d(-1%, .5%, 0)', to: 'scale(1.06) translate3d(1.5%, -1%, 0)' },
   { name: 'guavaBoat', screen: true, bn: 'নৌকাভরা পেয়ারা, বরিশাল অঞ্চলের খালে', en: 'A boat full of guavas on a Barishal canal', from: 'scale(1.01) translate3d(0, .5%, 0)', to: 'scale(1.05) translate3d(-1.5%, -.5%, 0)' },
   { name: 'rajshahiMango', screen: true, bn: 'রাজশাহীর বিখ্যাত ও সুস্বাদু আম', en: 'Rajshahi’s famous, delicious mangoes', from: 'scale(1.06) translate3d(-1%, -.5%, 0)', to: 'scale(1.02) translate3d(1%, .5%, 0)' },
-  { name: 'villageSky', screen: true, bn: 'গ্রামের মাঠে বিকেলের আকাশ', en: 'Afternoon sky over the village fields', from: 'scale(1.01) translate3d(0, 0, 0)', to: 'scale(1.05) translate3d(-1.5%, -1%, 0)' },
-  { name: 'sunsetFields', screen: true, bn: 'সূর্য ডোবার সময় খেতের ধারে', en: 'Beside the fields at sunset', from: 'scale(1.05) translate3d(1%, 0, 0)', to: 'scale(1.01) translate3d(-1%, .5%, 0)' },
-  { name: 'mantisPaddy', screen: true, bn: 'ধানক্ষেতের বন্ধু: ম্যান্টিস ক্ষতিকর পোকা খায়', en: 'A friend of the paddy: the mantis eats pests', from: 'scale(1.01) translate3d(0, 0, 0)', to: 'scale(1.04) translate3d(-1%, 0, 0)' },
   { name: 'seedlings', bn: 'নতুন চারা, নতুন মৌসুম', en: 'New seedlings, a new season', from: 'scale(1.07) translate3d(1%, 1.5%, 0)', to: 'scale(1.02) translate3d(-1%, 0, 0)' },
-  // Bangladesh beyond the two upazilas: the rivers, wetlands and hills of the other divisions.
+  // Bangladesh beyond the two upazilas: the water that farming runs on. (Six photos were dropped on 3 Dec 2026: the dark,
+  // orange-cast village-sky and sunset-fields, the blurry mantis close-up, and three hill and waterfall scenes with no
+  // farming in them.)
   { name: 'teestaBarrage', screen: true, bn: 'তিস্তা ব্যারেজ, ডালিয়া, লালমনিরহাট', en: 'Teesta Barrage, Dalia, Lalmonirhat', from: 'scale(1.02) translate3d(1%, 0, 0)', to: 'scale(1.05) translate3d(-1.5%, -.5%, 0)' },
   { name: 'wetlandBoardwalk', screen: true, bn: 'বিলের ওপর আঁকাবাঁকা কাঠের সাঁকো', en: 'A zigzag walkway over the wetland', from: 'scale(1.02) translate3d(0, 0, 0)', to: 'scale(1.06) translate3d(1%, -1%, 0)' },
-  { name: 'stonyRiver', screen: true, bn: 'পাথুরে নদী আর সবুজ পাহাড়, সিলেট', en: 'A stony river under green hills, Sylhet', from: 'scale(1.05) translate3d(1%, .5%, 0)', to: 'scale(1.01) translate3d(-1%, 0, 0)' },
-  { name: 'hillClouds', screen: true, bn: 'মেঘের ওপরে পাহাড়ি ঘর, পার্বত্য চট্টগ্রাম', en: 'A hill cottage above the clouds, Chittagong Hill Tracts', from: 'scale(1.05) translate3d(-1%, -.5%, 0)', to: 'scale(1.02) translate3d(1%, .5%, 0)' },
-  { name: 'hillWaterfall', screen: true, bn: 'পাহাড়ি বনে পাথুরে ঝরনা', en: 'A rocky waterfall in the hill forest', from: 'scale(1.01) translate3d(0, 0, 0)', to: 'scale(1.05) translate3d(-1%, -1%, 0)' },
   // From above: the plots, then the whole patchwork as the satellite sees it.
   { name: 'landParcels', bn: 'আকাশ থেকে আপনার জমি', en: 'Your plots from above', from: 'scale(1.02) translate3d(1.5%, 0, 0)', to: 'scale(1.07) translate3d(-1.5%, -1%, 0)' },
   { name: 'satellite', bn: 'উপগ্রহের চোখে মাঠ', en: 'The fields from orbit', from: 'scale(1.02) rotate(-.6deg)', to: 'scale(1.06) rotate(.6deg) translate3d(-1%, -1%, 0)' },
@@ -482,7 +628,7 @@ const SLIDE_MS = 7000;
 const dhakaHour = () => +new Intl.DateTimeFormat('en-US', { hour: 'numeric', hour12: false, timeZone: 'Asia/Dhaka' }).format(new Date()) % 24;
 const slideForNow = () => {
   const h = dhakaHour();
-  const name = h >= 4 && h < 8 ? 'seedlings' : h >= 8 && h < 15 ? 'bullockCart' : h >= 15 && h < 19 ? 'sunsetFields' : 'satellite';
+  const name = h >= 4 && h < 8 ? 'seedlings' : h >= 8 && h < 15 ? 'bullockCart' : h >= 15 && h < 19 ? 'riceHarvest' : 'satellite';
   return Math.max(0, SLIDES.findIndex((sl) => sl.name === name));
 };
 
@@ -567,8 +713,8 @@ function HeroBackdrop({ gallery }) {
       </div>
       <AgroAtmosphereCanvas />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_78%_12%,rgba(255,206,120,.16),rgba(255,206,120,0)_55%)]" />
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(243,246,240,.82)_0%,rgba(243,246,240,.68)_58%,rgba(243,246,240,.38)_100%)] sm:hidden" />
-      <div className="absolute inset-0 hidden bg-[linear-gradient(90deg,rgba(243,246,240,.93)_0%,rgba(243,246,240,.84)_36%,rgba(243,246,240,.18)_58%,rgba(243,246,240,0)_72%)] sm:block" />
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(243,246,240,.60)_0%,rgba(243,246,240,.42)_58%,rgba(243,246,240,.18)_100%)] sm:hidden" />
+      <div className="absolute inset-0 hidden bg-[linear-gradient(90deg,rgba(243,246,240,.48)_0%,rgba(243,246,240,.34)_34%,rgba(243,246,240,.08)_58%,rgba(243,246,240,0)_72%)] sm:block" />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0)_55%,rgba(13,38,20,.18)_100%)]" />
       <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-canvas via-canvas/40 to-transparent" />
     </div>

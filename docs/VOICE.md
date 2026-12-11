@@ -27,6 +27,22 @@ preferred. A paid tier lifts the limit.
 
 The voice is generated from a general description, not copied from a real speaker. Replies are sent to Gemini for speech generation.
 
+## Speech recognition benchmark (5 Dec 2026)
+
+`src/data/models/colab/voice_results.json` records a Kaggle T4 run of `notebooks/local/run_voice.py`. It compares
+pretrained Whisper checkpoints and fine-tunes Whisper Small for Bangla and English. Lower word error rate (WER) is
+better. On the Bangladesh Bengali test set (OpenSLR 37 `bn_bd`, 1,035 utterances held out from training),
+`bengali-whisper-medium` scored 15.1% WER; `bangla-asr-whisper-medium` scored 18.2%. On the speaker-held-out UK and
+Ireland English test (396 utterances, three speakers), `openai/whisper-large-v3-turbo` scored 3.9% WER. The fine-tuned
+Whisper Small checkpoints scored 50.9% WER on the Bangladesh Bengali test and 4.6% on the English test.
+
+These are dataset-specific measurements, not farmer-field accuracy or user testing. OpenSLR 53 does not include
+speaker IDs, and some public checkpoints may have seen parts of its data during training; the separate OpenSLR 37
+Bangladesh test was not used to train or select checkpoints. The English test has only three held-out speakers.
+The confidence rule did not find a safe automatic-accept threshold for the fine-tuned Bangla model. This benchmark
+does not replace the browser's current speech recognizer or ship a model in the app. Keep transcripts editable and
+ask the person to confirm before any action.
+
 ## Several keys, one voice, every character (Nov 2026)
 
 - **Keys in turn.** `GEMINI_API_KEYS` lists the Gemini keys in priority order; `api/_keypool.js` tries them one after

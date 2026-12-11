@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { isHostedRuntime } from './runtime.js';
+import { isHostedRuntime } from './_runtime.js';
 
 const unavailable = () => ({ ok: false, status: 503, error: 'rate limiter unavailable' });
 
@@ -29,6 +29,7 @@ export async function consumeRateLimit(req, { scope, limit, windowSeconds }, env
         method: 'POST',
         headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify(parts),
+        signal: AbortSignal.timeout(4000),
       });
       const data = await response.json();
       if (!response.ok || data.error) throw new Error('rate store unavailable');

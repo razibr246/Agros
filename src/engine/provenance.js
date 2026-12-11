@@ -3,9 +3,11 @@
 // for one field, which of them are there, stale, coarse, sample or missing. Pure; the facts come from the store.
 //
 // Kinds (shown as labels on the page):
-//   SAT      observed by a satellite          STATION  reported by a weather station
-//   MODEL    estimated by a model             RECORD   an official or published record (prices, census, yields)
-//   RULE     assumed by a rule (thresholds)   DEMO     sample, made up for the demo
+//   SAT         observed by a satellite          STATION     reported by a weather station
+//   MODEL       estimated by a model             RECORD      an official or published record (prices, census, yields)
+//   RULE        assumed by a rule (thresholds)   DEMO        sample, made up for the demo
+//   PROJECTION  future climate/yield projection  ASSUMPTION  expert/design assumption awaiting field review
+//   SIMULATED   synthetic scenario / stress test AI          produced or inferred by machine learning / AI
 export const KINDS = {
   SAT: { bn: 'উপগ্রহে দেখা', en: 'Observed by satellite' },
   STATION: { bn: 'স্টেশনের মাপ', en: 'Reported by a station' },
@@ -13,6 +15,10 @@ export const KINDS = {
   RECORD: { bn: 'প্রকাশিত রেকর্ড', en: 'Published record' },
   RULE: { bn: 'নিয়মে ধরা', en: 'Assumed by a rule' },
   DEMO: { bn: 'নমুনা', en: 'Sample' },
+  PROJECTION: { bn: 'ভবিষ্যৎ প্রক্ষেপণ', en: 'Future projection' },
+  ASSUMPTION: { bn: 'অনুমানভিত্তিক', en: 'Assumption' },
+  SIMULATED: { bn: 'সিমুলেটেড', en: 'Simulated' },
+  AI: { bn: 'এআই অনুমান', en: 'AI-derived' },
 };
 
 const t = (bn, en) => ({ bn, en });
@@ -74,6 +80,12 @@ export const DATASETS = [
     limit: t('পর্যালোচনা জানানো হয়েছে; নথি ও পরিধি নেই', 'Review reported; scope and record not documented'), src: 'docs/THRESHOLDS.md' },
   { id: 'neighbours', kind: 'DEMO', use: 'calc', name: t('পাশের কৃষকদের পরিকল্পনা', 'Neighbours’ plans'), years: '—', scale: t('ইউনিয়ন', 'union'),
     what: t('দাম পড়ার ঝুঁকির হিসাব', 'The price-drop risk'), limit: t('নমুনা কৃষক; আসল ব্যবহারে আসল পরিকল্পনা আসবে', 'Sample farmers; real plans replace them in use'), src: null },
+  { id: 'ftw10m', kind: 'SAT', use: 'context', name: t('FTW ১০ মিটার ফসলি সীমানা (অনুসন্ধানমূলক)', 'FTW 10 m exploratory cropland mask'), years: '2024–2025', scale: t('১০ মিটার (মৌজা/খতিয়ান নয়)', '10 m (non-cadastral)'),
+    what: t('সেন্টিনেল-২ ছবিতে দৃশ্যমান ফসলের সীমা; মালিকানা বা ভর্তুকি সিদ্ধান্তের জন্য নয়', 'Exploratory crop-field delineation from Sentinel-2; never for legal tenure or subsidy denial'),
+    limit: t('ক্যাডাস্ট্রাল বা সার্ভেয়ারের মাপা সীমানা নয়; মাঠ-যাচাই ছাড়া সুনির্দিষ্ট নয়', 'Not a surveyed/cadastral boundary; requires ground verification'), src: 'https://fieldsofthe.world/' },
+  { id: 'agroPolygons', kind: 'RULE', use: 'context', name: t('গ্রাম/ব্লক অ্যাগ্রো-পলিগন (৫০–৫০০ হেক্টর)', 'Village/Block Agro-Polygons (50–500 ha)'), years: '2025', scale: t('৫০–৫০০ হেক্টর (ব্লক স্তর)', '50–500 ha (block level)'),
+    what: t('GeoNames গ্রামের অবস্থান ও ফসলি জমির অনুপাত ধরে বিশ্লেষণী ব্লক পলিগন, যাতে ব্লকের গড় মান ক্ষুদ্র জমিতে সরাসরি প্রয়োগ না হয়', 'Analytical block polygons anchored on GeoNames village coordinates and cropland share to flag block-vs-plot scale mismatch'),
+    limit: t('ক্যাডাস্ট্রাল মৌজা সীমানা বা DAE-র সরকারি ব্লক ম্যাপ নয়; ≤১ হেক্টর জমির ব্যবস্থাপত্র নয়', 'Not cadastral mouza boundaries or official DAE block shapefiles; not a prescription for <= 1 ha plots'), src: null },
 ];
 export const datasetOf = (id) => DATASETS.find((d) => d.id === id);
 
@@ -107,6 +119,8 @@ export function coverage(facts = {}) {
     forecast: facts.liveWeather ? 'ok' : 'missing',
     rules: 'unreviewed',
     neighbours: 'sample',
+    ftw10m: 'coarse',
+    agroPolygons: 'coarse',
   };
   return DATASETS.map((d) => ({ ...d, status: st[d.id] ?? 'missing' }));
 }

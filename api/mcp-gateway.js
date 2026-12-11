@@ -3,9 +3,9 @@
 // third party needs approvedByHuman === true and is refused outright in a hosted build until the server can verify
 // who approved (the same rule as the office's messages). Purchases and messages to people are always refused.
 // Rate-limited; the reply is marked untrusted with its source and time.
-import { parseBody } from './body.js';
-import { rateLimitResponse } from './rateLimit.js';
-import { isHostedRuntime } from './runtime.js';
+import { parseBody } from './_body.js';
+import { rateLimitResponse } from './_rateLimit.js';
+import { isHostedRuntime } from './_runtime.js';
 import { serverOf, toolPolicy } from '../src/engine/mcpRegistry.js';
 import { callTool } from '../src/engine/mcpClient.js';
 

@@ -173,23 +173,30 @@ export function createField(scene, g) {
   function layPlants(lim) {
     for (const c of crops.values()) c.mesh.count = 0;
     g.plots.forEach((p, i) => {
-      const c = p.crop && crops.get(g.R.crops[p.crop]?.kind);
+      const act = g.me.act, harvest = act?.type === 'harvest' && act.harvest?.plot === p.i ? act.harvest : null;
+      const cropId = p.crop ?? harvest?.crop;
+      const c = cropId && crops.get(g.R.crops[cropId]?.kind);
       if (!c) return;
-      const { look, mesh, grow } = c, S = spotsOf(i, g.R.crops[p.crop].kind, look), ripe = !p.dead && p.g >= lim;
+      const { look, mesh, grow } = c, S = spotsOf(i, g.R.crops[cropId].kind, look), growth = harvest?.growth ?? p.g, ripe = harvest ? true : !p.dead && p.g >= lim;
+      const cut = harvest ? Math.max(0, Math.min(1.2, (act.p / act.dur - 0.16) / 0.62)) : 0;
       // thirst and failing health fade the green and sag the plant; pests add to it and chew the leaves
       const wilt = p.dead ? 0 : Math.min(1, Math.max(p.wilt / 10, (1 - p.health) * 0.7, p.moist < 0.12 ? 0.2 : 0) + (p.pests ? 0.15 : 0));
       const w = 1 / look.aspect, big = light ? 1.15 : 1;
       for (let j = 0; j < S.length; j += 6) {
         const n = mesh.count++;
         // a plant or two lags behind or runs ahead, so a plot turns from one stage to the next over a few days
-        const gg = p.g + (S[j + 5] - 0.5) * 0.08;
+        const gg = growth + (S[j + 5] - 0.5) * 0.08;
         const st = p.dead ? 4 : ripe ? 3 : gg >= STAGE_AT[2] ? 2 : gg >= STAGE_AT[1] ? 1 : 0;
-        const h = cardHeight(look.h, st, gg, lim) * S[j + 3] * big;
-        e.set((S[j + 4] - 0.5) * 0.12, S[j + 2], (S[j + 5] - 0.5) * 0.12); q.setFromEuler(e);
+        // The sickle travels across the plot in a narrow front; the long stalks fold into a swath as it passes.
+        const across = (S[j] + PLOT / 2) / PLOT + Math.sin(S[j + 1] * 3 + S[j + 4] * 4) * 0.05;
+        const front = THREE.MathUtils.smoothstep(cut - across, 0.02, 0.16);
+        const h = cardHeight(look.h, st, gg, lim) * S[j + 3] * big * (1 - front * 0.12);
+        // Rotate around each plant's rooted base so cut panicles fall sideways instead of shrinking out of the soil.
+        e.set((S[j + 4] - 0.5) * 0.12, S[j + 2], (S[j + 5] - 0.5) * 0.12 + front * 1.12); q.setFromEuler(e);
         m4.compose(v.set(p.x + S[j], 0.1, p.z + S[j + 1]), q, sc.set(h * w, h, h * w));
         mesh.setMatrixAt(n, m4);
         const b = 0.86 + S[j + 4] * 0.24; col.setRGB(b, b * (0.98 + S[j + 5] * 0.04), b * 0.97); mesh.setColorAt(n, col);
-        grow.setXYZW(n, Math.min(st, CROP_COLS - 1), wilt, p.pests ? 1 : 0, S[j + 4]);
+        grow.setXYZW(n, Math.min(st, CROP_COLS - 1), harvest ? 0 : wilt, harvest ? 0 : (p.pests ? 1 : 0), S[j + 4]);
       }
     });
     for (const c of crops.values()) { c.mesh.instanceMatrix.needsUpdate = true; c.mesh.instanceColor.needsUpdate = true; c.grow.needsUpdate = true; }
@@ -263,6 +270,9 @@ export function createField(scene, g) {
         dirty = mark(o, kind) | mark(o + 1, Math.floor(p.g * 40)) | mark(o + 2, Math.round(Math.min(1, p.wilt / 10) * 12) + Math.round((1 - p.health) * 10) * 16 + (p.moist < 0.12 ? 1000 : 0))
           | mark(o + 3, p.pests ? 1 : 0) | mark(o + 4, p.dead ? 1 : 0) | mark(o + 5, p.g >= lim ? 1 : 0) | dirty;
       }
+      const act = g.me.act, harvestPlot = act?.type === 'harvest' ? act.harvest?.plot : -1;
+      // The cut front is continuous; rebuild the instanced transforms each frame while the sickle is moving.
+      if (harvestPlot >= 0) dirty = 1;
       if (dirty) layPlants(lim);
     },
     dispose() {

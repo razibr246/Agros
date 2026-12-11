@@ -1,5 +1,22 @@
 // Offline colour metrics only. This is an RGB-threshold heuristic, not a trained model,
 // crop identifier, or disease detector. Camera, lighting, cultivar, age, and background all affect it.
+import {
+  assessPreWilting,
+  computeLeafRollingIndex,
+  computeVpdKpa,
+  LRI_ELEVATED_PCT,
+  VPD_PREWILT_KPA,
+  DAYTIME_HEAT_C,
+} from './preWilt.js';
+
+export {
+  assessPreWilting,
+  computeLeafRollingIndex,
+  computeVpdKpa,
+  LRI_ELEVATED_PCT,
+  VPD_PREWILT_KPA,
+  DAYTIME_HEAT_C,
+};
 
 // Extract agronomic spectral and spatial features from raw RGBA pixel data
 export function extractLeafMetrics({ data, width, height }) {
@@ -147,6 +164,37 @@ export function generateFalseColorSpectralMap({ data, width, height }) {
   return {
     falseColorData: out,
     stats: { greenPct, chlorosisPct, necroticPct, otherPct },
+  };
+}
+
+/**
+ * Combined offline Chokh check: computes RGB foliage metrics when an image buffer is supplied
+ * and runs deterministic LRI + VPD pre-wilting evaluation without diagnosing diseases.
+ */
+export function assessOfflineLeafPreWilt({
+  data = null,
+  width = 0,
+  height = 0,
+  lwMm,
+  lnMm,
+  vpdKpa = null,
+  tempC = null,
+  rhPct = null,
+  daytimeTempC = null,
+  isDay = true,
+  lang = 'bn',
+} = {}) {
+  const visionMetrics = data && width > 0 && height > 0 ? extractLeafMetrics({ data, width, height }) : null;
+  const preWilt = assessPreWilting({ lwMm, lnMm, vpdKpa, tempC, rhPct, daytimeTempC, isDay });
+  return {
+    offline: true,
+    method: visionMetrics ? 'rgb-thresholds+lri-vpd' : 'lri-vpd',
+    visionMetrics,
+    preWilt,
+    alert: preWilt.alert,
+    earlyReversible: preWilt.earlyReversible,
+    summary: preWilt.summary?.[lang === 'en' ? 'en' : 'bn'] ?? preWilt.summary.en,
+    tags: preWilt.tags,
   };
 }
 

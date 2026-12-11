@@ -1,0 +1,850 @@
+{
+  "provenance": {
+    "status": "REAL",
+    "scaleClass": "village-block-50-500ha",
+    "isCadastral": false,
+    "minHa": 50,
+    "maxHa": 500,
+    "sources": [
+      "GeoNames Bangladesh gazetteer (src/data/geo/*_places.json)",
+      "geoBoundaries BGD ADM4 union outlines",
+      "Esri | Impact Observatory | Microsoft Sentinel-2 10 m Land Cover 2025 (src/data/geo/*_landcover.json)"
+    ],
+    "note": "Analytical 50–500 ha village/block monitoring polygons anchored at GeoNames village coordinates and upazila cropland shares; NOT cadastral mouza boundaries or field-scale prescriptions.",
+    "generated": "2026-12-03",
+    "script": "scripts/build/build_agro_polygons.mjs"
+  },
+  "blocks": [
+    {
+      "id": "BLK-DHA-01",
+      "upazila": "dhamrai",
+      "union": "Chauhat",
+      "village": "Chauhat",
+      "villageBn": "চৌহাট",
+      "name": {
+        "bn": "চৌহাট (Chauhat) অ্যাগ্রো-ব্লক",
+        "en": "Chauhat (Chauhat) Agro-Block"
+      },
+      "parcelIds": [
+        "DHM-CH-0142"
+      ],
+      "anchorType": "union-centroid-blend",
+      "anchorName": "Chauhat",
+      "croplandShare2025": 0.542,
+      "areaHa": 187.16,
+      "isCadastral": false,
+      "scaleClass": "village-block-50-500ha",
+      "centre": {
+        "lat": 24.022216,
+        "lon": 90.066385
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              90.075293,
+              24.022867
+            ],
+            [
+              90.069991,
+              24.029146
+            ],
+            [
+              90.061968,
+              24.028066
+            ],
+            [
+              90.057471,
+              24.021562
+            ],
+            [
+              90.062784,
+              24.015294
+            ],
+            [
+              90.070805,
+              24.01636
+            ],
+            [
+              90.075293,
+              24.022867
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "BLK-DHA-02",
+      "upazila": "dhamrai",
+      "union": "Chauhat",
+      "village": "Nikla",
+      "villageBn": "নিকলা",
+      "name": {
+        "bn": "নিকলা (Chauhat) অ্যাগ্রো-ব্লক",
+        "en": "Nikla (Chauhat) Agro-Block"
+      },
+      "parcelIds": [
+        "DHM-CH-0377"
+      ],
+      "anchorType": "geonames-village",
+      "anchorName": "Nikla",
+      "croplandShare2025": 0.542,
+      "areaHa": 199.18,
+      "isCadastral": false,
+      "scaleClass": "village-block-50-500ha",
+      "centre": {
+        "lat": 24.0091,
+        "lon": 90.031453
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              90.040595,
+              24.010448
+            ],
+            [
+              90.03432,
+              24.015989
+            ],
+            [
+              90.026033,
+              24.015175
+            ],
+            [
+              90.02231,
+              24.007753
+            ],
+            [
+              90.028583,
+              24.002216
+            ],
+            [
+              90.036875,
+              24.003017
+            ],
+            [
+              90.040595,
+              24.010448
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "BLK-DHA-03",
+      "upazila": "dhamrai",
+      "union": "Balia",
+      "village": "Madhyapara",
+      "villageBn": "মধ্যপাড়া",
+      "name": {
+        "bn": "মধ্যপাড়া (Balia) অ্যাগ্রো-ব্লক",
+        "en": "Madhyapara (Balia) Agro-Block"
+      },
+      "parcelIds": [
+        "DHM-BL-0218"
+      ],
+      "anchorType": "union-centroid-blend",
+      "anchorName": "Balia",
+      "croplandShare2025": 0.542,
+      "areaHa": 211.11,
+      "isCadastral": false,
+      "scaleClass": "village-block-50-500ha",
+      "centre": {
+        "lat": 23.988504,
+        "lon": 90.076143
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              90.084871,
+              23.990457
+            ],
+            [
+              90.078443,
+              23.995724
+            ],
+            [
+              90.069603,
+              23.994743
+            ],
+            [
+              90.067421,
+              23.986556
+            ],
+            [
+              90.073836,
+              23.981282
+            ],
+            [
+              90.082682,
+              23.982262
+            ],
+            [
+              90.084871,
+              23.990457
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "BLK-DHA-04",
+      "upazila": "dhamrai",
+      "union": "Jadabpur",
+      "village": "Madhyapara",
+      "villageBn": "মধ্যপাড়া",
+      "name": {
+        "bn": "মধ্যপাড়া (Jadabpur) অ্যাগ্রো-ব্লক",
+        "en": "Madhyapara (Jadabpur) Agro-Block"
+      },
+      "parcelIds": [
+        "DHM-JD-0093"
+      ],
+      "anchorType": "union-centroid-blend",
+      "anchorName": "Jadabpur",
+      "croplandShare2025": 0.542,
+      "areaHa": 222.96,
+      "isCadastral": false,
+      "scaleClass": "village-block-50-500ha",
+      "centre": {
+        "lat": 24.007574,
+        "lon": 90.115495
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              90.123643,
+              24.010042
+            ],
+            [
+              90.117316,
+              24.01563
+            ],
+            [
+              90.108155,
+              24.013541
+            ],
+            [
+              90.107354,
+              24.005111
+            ],
+            [
+              90.113672,
+              23.999509
+            ],
+            [
+              90.122831,
+              24.001611
+            ],
+            [
+              90.123643,
+              24.010042
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "BLK-GOD-05",
+      "upazila": "godagari",
+      "union": "Deopara",
+      "village": "Purbapara",
+      "villageBn": "পূর্বপাড়া",
+      "name": {
+        "bn": "পূর্বপাড়া (Deopara) অ্যাগ্রো-ব্লক",
+        "en": "Purbapara (Deopara) Agro-Block"
+      },
+      "parcelIds": [
+        "GDG-DP-0311"
+      ],
+      "anchorType": "union-centroid-blend",
+      "anchorName": "Deopara",
+      "croplandShare2025": 0.793,
+      "areaHa": 212.63,
+      "isCadastral": false,
+      "scaleClass": "village-block-50-500ha",
+      "centre": {
+        "lat": 24.413495,
+        "lon": 88.493913
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              88.501529,
+              24.416426
+            ],
+            [
+              88.495083,
+              24.422058
+            ],
+            [
+              88.486645,
+              24.418498
+            ],
+            [
+              88.486298,
+              24.410562
+            ],
+            [
+              88.492746,
+              24.404925
+            ],
+            [
+              88.501176,
+              24.408498
+            ],
+            [
+              88.501529,
+              24.416426
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "BLK-GOD-06",
+      "upazila": "godagari",
+      "union": "Deopara",
+      "village": "Paschimpara",
+      "villageBn": "পশ্চিমপাড়া",
+      "name": {
+        "bn": "পশ্চিমপাড়া (Deopara) অ্যাগ্রো-ব্লক",
+        "en": "Paschimpara (Deopara) Agro-Block"
+      },
+      "parcelIds": [
+        "GDG-DP-0587"
+      ],
+      "anchorType": "union-centroid-blend",
+      "anchorName": "Deopara",
+      "croplandShare2025": 0.793,
+      "areaHa": 224.52,
+      "isCadastral": false,
+      "scaleClass": "village-block-50-500ha",
+      "centre": {
+        "lat": 24.419745,
+        "lon": 88.482762
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              88.490744,
+              24.423527
+            ],
+            [
+              88.483197,
+              24.428765
+            ],
+            [
+              88.475439,
+              24.423994
+            ],
+            [
+              88.474775,
+              24.415958
+            ],
+            [
+              88.482333,
+              24.410728
+            ],
+            [
+              88.490084,
+              24.4155
+            ],
+            [
+              88.490744,
+              24.423527
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "BLK-GOD-07",
+      "upazila": "godagari",
+      "union": "Gogram",
+      "village": "Madhyapara",
+      "villageBn": "মধ্যপাড়া",
+      "name": {
+        "bn": "মধ্যপাড়া (Gogram) অ্যাগ্রো-ব্লক",
+        "en": "Madhyapara (Gogram) Agro-Block"
+      },
+      "parcelIds": [
+        "GDG-GG-0144"
+      ],
+      "anchorType": "union-centroid-blend",
+      "anchorName": "Gogram",
+      "croplandShare2025": 0.793,
+      "areaHa": 236.55,
+      "isCadastral": false,
+      "scaleClass": "village-block-50-500ha",
+      "centre": {
+        "lat": 24.445946,
+        "lon": 88.4375
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              88.447441,
+              24.445945
+            ],
+            [
+              88.442343,
+              24.453581
+            ],
+            [
+              88.433148,
+              24.452808
+            ],
+            [
+              88.427549,
+              24.445945
+            ],
+            [
+              88.432663,
+              24.438318
+            ],
+            [
+              88.441854,
+              24.43908
+            ],
+            [
+              88.447441,
+              24.445945
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "BLK-GOD-08",
+      "upazila": "godagari",
+      "union": "Char Ashariadaha",
+      "village": "Madhyapara",
+      "villageBn": "মধ্যপাড়া",
+      "name": {
+        "bn": "মধ্যপাড়া (Char Ashariadaha) অ্যাগ্রো-ব্লক",
+        "en": "Madhyapara (Char Ashariadaha) Agro-Block"
+      },
+      "parcelIds": [
+        "GDG-CA-0062"
+      ],
+      "anchorType": "union-centroid-blend",
+      "anchorName": "Char Ashariadaha",
+      "croplandShare2025": 0.793,
+      "areaHa": 248.59,
+      "isCadastral": false,
+      "scaleClass": "village-block-50-500ha",
+      "centre": {
+        "lat": 24.409895,
+        "lon": 88.345127
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              88.355535,
+              24.410655
+            ],
+            [
+              88.349071,
+              24.417456
+            ],
+            [
+              88.33979,
+              24.416942
+            ],
+            [
+              88.334717,
+              24.409135
+            ],
+            [
+              88.341184,
+              24.402342
+            ],
+            [
+              88.350467,
+              24.402839
+            ],
+            [
+              88.355535,
+              24.410655
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "BLK-SIT-09",
+      "upazila": "sitakunda",
+      "union": "Saidpur",
+      "village": "Jafarnagar",
+      "villageBn": "জাফরনগর",
+      "name": {
+        "bn": "জাফরনগর (Saidpur) অ্যাগ্রো-ব্লক",
+        "en": "Jafarnagar (Saidpur) Agro-Block"
+      },
+      "parcelIds": [
+        "SIT-SA-0101",
+        "SIT-SA-0102"
+      ],
+      "anchorType": "geonames-village",
+      "anchorName": "Jafarnagar",
+      "croplandShare2025": 0.171,
+      "areaHa": 167.72,
+      "isCadastral": false,
+      "scaleClass": "village-block-50-500ha",
+      "centre": {
+        "lat": 22.646669,
+        "lon": 91.630283
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              91.638279,
+              22.647861
+            ],
+            [
+              91.632848,
+              22.652897
+            ],
+            [
+              91.625091,
+              22.652548
+            ],
+            [
+              91.622291,
+              22.64548
+            ],
+            [
+              91.627712,
+              22.640442
+            ],
+            [
+              91.635474,
+              22.640786
+            ],
+            [
+              91.638279,
+              22.647861
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "BLK-DAC-10",
+      "upazila": "dacope",
+      "union": "Tildanga",
+      "village": "Tildanga",
+      "villageBn": "তিলডাঙ্গা",
+      "name": {
+        "bn": "তিলডাঙ্গা (Tildanga) অ্যাগ্রো-ব্লক",
+        "en": "Tildanga (Tildanga) Agro-Block"
+      },
+      "parcelIds": [
+        "DAC-TI-0201",
+        "DAC-TI-0202"
+      ],
+      "anchorType": "geonames-village",
+      "anchorName": "Tildanga",
+      "croplandShare2025": 0.242,
+      "areaHa": 130.51,
+      "isCadastral": false,
+      "scaleClass": "village-block-50-500ha",
+      "centre": {
+        "lat": 22.590029,
+        "lon": 89.471251
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              89.477676,
+              22.591482
+            ],
+            [
+              89.473116,
+              22.595941
+            ],
+            [
+              89.466085,
+              22.595011
+            ],
+            [
+              89.464831,
+              22.58858
+            ],
+            [
+              89.469382,
+              22.584112
+            ],
+            [
+              89.476415,
+              22.585049
+            ],
+            [
+              89.477676,
+              22.591482
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "BLK-BAK-11",
+      "upazila": "bakerganj",
+      "union": "Garuria",
+      "village": "Nilganj",
+      "villageBn": "নীলগঞ্জ",
+      "name": {
+        "bn": "নীলগঞ্জ (Garuria) অ্যাগ্রো-ব্লক",
+        "en": "Nilganj (Garuria) Agro-Block"
+      },
+      "parcelIds": [
+        "BAK-GA-0301",
+        "BAK-GA-0302",
+        "BAK-GA-0303"
+      ],
+      "anchorType": "geonames-village",
+      "anchorName": "Nilganj",
+      "croplandShare2025": 0.463,
+      "areaHa": 175.34,
+      "isCadastral": false,
+      "scaleClass": "village-block-50-500ha",
+      "centre": {
+        "lat": 22.565349,
+        "lon": 90.386958
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              90.393962,
+              22.567493
+            ],
+            [
+              90.388647,
+              22.572896
+            ],
+            [
+              90.380737,
+              22.570464
+            ],
+            [
+              90.379958,
+              22.563207
+            ],
+            [
+              90.385271,
+              22.557795
+            ],
+            [
+              90.393176,
+              22.560242
+            ],
+            [
+              90.393962,
+              22.567493
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "BLK-GAN-12",
+      "upazila": "gangachara",
+      "union": "Kolkanda",
+      "village": "Dakshin Kolkonda",
+      "villageBn": "দক্ষিণ কোলকোন্দ",
+      "name": {
+        "bn": "দক্ষিণ কোলকোন্দ (Kolkanda) অ্যাগ্রো-ব্লক",
+        "en": "Dakshin Kolkonda (Kolkanda) Agro-Block"
+      },
+      "parcelIds": [
+        "GAN-KO-0401"
+      ],
+      "anchorType": "geonames-village",
+      "anchorName": "Dakshin Kolkonda",
+      "croplandShare2025": 0.525,
+      "areaHa": 196.56,
+      "isCadastral": false,
+      "scaleClass": "village-block-50-500ha",
+      "centre": {
+        "lat": 25.86836,
+        "lon": 89.204617
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              89.212299,
+              25.871281
+            ],
+            [
+              89.20578,
+              25.87676
+            ],
+            [
+              89.197933,
+              25.872907
+            ],
+            [
+              89.196932,
+              25.865435
+            ],
+            [
+              89.20346,
+              25.859959
+            ],
+            [
+              89.211299,
+              25.863818
+            ],
+            [
+              89.212299,
+              25.871281
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "BLK-GAN-13",
+      "upazila": "gangachara",
+      "union": "Kolkanda",
+      "village": "Char Binbina",
+      "villageBn": "চর বিনবিনা",
+      "name": {
+        "bn": "চর বিনবিনা (Kolkanda) অ্যাগ্রো-ব্লক",
+        "en": "Char Binbina (Kolkanda) Agro-Block"
+      },
+      "parcelIds": [
+        "GAN-KO-0402"
+      ],
+      "anchorType": "geonames-village",
+      "anchorName": "Char Binbina",
+      "croplandShare2025": 0.525,
+      "areaHa": 208.54,
+      "isCadastral": false,
+      "scaleClass": "village-block-50-500ha",
+      "centre": {
+        "lat": 25.890651,
+        "lon": 89.223828
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              89.232057,
+              25.894503
+            ],
+            [
+              89.224239,
+              25.899083
+            ],
+            [
+              89.216865,
+              25.894641
+            ],
+            [
+              89.215594,
+              25.886792
+            ],
+            [
+              89.223421,
+              25.882226
+            ],
+            [
+              89.230794,
+              25.886659
+            ],
+            [
+              89.232057,
+              25.894503
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "BLK-GOW-14",
+      "upazila": "gowainghat",
+      "union": "Rustampur",
+      "village": "Kurikhola",
+      "villageBn": "কুড়িখোলা",
+      "name": {
+        "bn": "কুড়িখোলা (Rustampur) অ্যাগ্রো-ব্লক",
+        "en": "Kurikhola (Rustampur) Agro-Block"
+      },
+      "parcelIds": [
+        "GOW-RU-0501",
+        "GOW-RU-0502"
+      ],
+      "anchorType": "geonames-village",
+      "anchorName": "Kurikhola",
+      "croplandShare2025": 0.708,
+      "areaHa": 247.8,
+      "isCadastral": false,
+      "scaleClass": "village-block-50-500ha",
+      "centre": {
+        "lat": 25.09741,
+        "lon": 91.891952
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              91.902435,
+              25.09741
+            ],
+            [
+              91.896659,
+              25.104796
+            ],
+            [
+              91.887327,
+              25.104661
+            ],
+            [
+              91.881463,
+              25.09741
+            ],
+            [
+              91.887247,
+              25.090033
+            ],
+            [
+              91.896578,
+              25.090151
+            ],
+            [
+              91.902435,
+              25.09741
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

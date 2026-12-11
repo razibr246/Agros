@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { PageOutlet, ScrollProgress, useScrollOnNavigate } from '../components/Motion';
 import { BackToTop } from '../components/SectionNav';
 import OfficerTour, { startOfficerTour } from '../components/tour/OfficerTour';
-import { Bell, Compass, Menu, Search, X, LayoutDashboard, LifeBuoy, UsersRound, Map as MapIcon, BellRing, CalendarRange, Building2, Truck, UserRound, Mic, PhoneCall, FileText, FileSignature, Radar as RadarIcon, ListOrdered } from 'lucide-react';
+import { Bell, Compass, Menu, Search, X, LayoutDashboard, LifeBuoy, UsersRound, Map as MapIcon, BellRing, CalendarRange, Building2, Truck, UserRound, Mic, PhoneCall, FileText, FileSignature, Radar as RadarIcon, ListOrdered, Landmark, BarChart3 } from 'lucide-react';
 import BrandMark from '../components/brand/BrandMark';
 import OfficerAtmosphere from '../components/brand/OfficerAtmosphere';
 import { LangToggle, PlaceholderBanner, DataStatusChips, ResetDemo, BackButton, SkipToMain } from '../components/chrome';
@@ -13,6 +13,7 @@ import { unionsOf } from '../data/demo';
 import ChakraAgent from '../components/chakra/ChakraAgent';
 import { openCommandPalette } from '../components/CommandPalette';
 import { MacNavPills, MacPortalToggle, MacPortalDock } from '../components/MacOSPortalChrome';
+import { CongressDemoTrigger } from '../components/demo/CongressDemoRunner';
 import { useAuth } from '../auth/AuthProvider';
 
 // The white highlight behind the current page's link glides from item to item instead of jumping.
@@ -49,6 +50,7 @@ function Sidebar({ onNavigate }) {
   const groups = [
     { title: T('আজকের কাজ', 'Today’s work'), items: [
       { to: '/officer', end: true, icon: LayoutDashboard, label: T('আজকের চিত্র', 'Overview') },
+      { to: '/officer/analytics', icon: BarChart3, label: T('লাইভ অ্যানালিটিক্স ও অ্যাক্টিভিটি', 'Live Analytics & Activity') },
       { to: '/officer/alerts', icon: BellRing, label: T('এলাকার সতর্কতা', 'Area alerts'), badge: alerts, hot: true },
       { to: '/officer/triage', icon: ListOrdered, label: T('কোন জমি আগে', 'Which farms first') },
       { to: '/officer/requests', icon: LifeBuoy, label: T('কৃষকের অনুরোধ', 'Farmer requests'), badge: open },
@@ -67,9 +69,12 @@ function Sidebar({ onNavigate }) {
     ] },
     { title: T('পুরো উপজেলা', 'Whole upazila'), items: [
       { to: '/officer/upazila', icon: Building2, label: T('উপজেলার সার্বিক চিত্র', 'Upazila overview') },
+      { to: '/officer/exchange', icon: Truck, label: T('জাতীয় বিনিময় (Exchange)', 'National Exchange') },
+      { to: '/officer/institutional', icon: Landmark, label: T('প্রাতিষ্ঠানিক ও dMRV', 'Institutional & dMRV') },
     ] },
     { title: T('সহায়তা', 'Help'), items: [
       { to: '/officer/voice', icon: Mic, label: T('ভয়েস সহকারী', 'Voice assistant') },
+      { to: '/farmer/community', icon: UsersRound, label: T('কৃষি চাতাল (কমিউনিটি)', 'Krishi Chatal') },
     ] },
   ];
   return (
@@ -214,7 +219,7 @@ export default function OfficerLayout() {
   const name = L(upz.officer);
   const search = (e) => { e.preventDefault(); navigate(`/officer/farmers?q=${encodeURIComponent(q.trim())}`); setShowSearch(false); };
   return (
-    <div data-macos-portal={macosPortal ? 'true' : 'false'} className="officer-experience relative isolate min-h-screen lg:flex">
+    <div data-macos-portal={macosPortal ? 'true' : 'false'} className="officer-experience relative isolate min-h-screen overflow-x-clip lg:flex">
       <OfficerAtmosphere alertsCount={alertsCount} />
       <SkipToMain />
       <aside className="officer-sidebar-rail sticky top-0 hidden h-screen w-[268px] shrink-0 lg:block"><Sidebar /></aside>
@@ -227,13 +232,13 @@ export default function OfficerLayout() {
           </div>
         </div>
       )}
-      <div className="officer-workspace min-w-0 flex-1">
+      <div className="officer-workspace min-w-0 flex-1 overflow-x-clip">
         <header className="officer-header glass-bar sticky top-0 z-30">
-          <div className="flex h-[64px] items-center gap-1.5 px-2.5 sm:gap-2.5 sm:px-6">
-            <button type="button" onClick={() => setDrawer(true)} className="grid h-10 w-10 place-items-center rounded-xl border border-border bg-white text-ink shadow-2xs hover:bg-primary-50 active:scale-95 lg:hidden" aria-label={T('মেনু খুলুন', 'Open menu')} aria-expanded={drawer} aria-haspopup="dialog"><Menu size={19} /></button>
+          <div className="flex h-[64px] items-center gap-1 px-2 sm:gap-2.5 sm:px-6">
+            <button type="button" onClick={() => setDrawer(true)} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-border bg-white text-ink shadow-2xs hover:bg-primary-50 active:scale-95 sm:h-10 sm:w-10 lg:hidden" aria-label={T('মেনু খুলুন', 'Open menu')} aria-expanded={drawer} aria-haspopup="dialog"><Menu size={18} /></button>
             <BackButton />
             {macosPortal && <MacNavPills />}
-            <form onSubmit={search} className="hidden min-w-[130px] max-w-sm flex-1 items-center gap-2 rounded-xl bg-black/[.05] px-3 transition-all duration-200 focus-within:bg-white focus-within:ring-2 focus-within:ring-primary-500/25 focus-within:shadow-sm md:flex" role="search">
+            <form onSubmit={search} className="hidden min-w-[80px] max-w-[180px] 2xl:max-w-[280px] flex-1 items-center gap-2 rounded-xl bg-black/[.05] px-2.5 transition-all duration-200 focus-within:bg-white focus-within:ring-2 focus-within:ring-primary-500/25 focus-within:shadow-sm md:flex" role="search">
               <Search size={17} className="text-muted transition-colors duration-200 group-focus-within:text-primary-600" />
               <input ref={searchRef} type="search" aria-label={T('কৃষক বা গ্রামের নাম খুঁজুন', 'Search a farmer or village')} value={q} onChange={(e) => setQ(e.target.value)} className="h-10 w-full bg-transparent text-[14.5px] outline-none" placeholder={T('কৃষক বা গ্রামের নাম খুঁজুন', 'Search a farmer or village')} aria-keyshortcuts="/" />
               <button type="button" onClick={openCommandPalette} className="hidden shrink-0 items-center gap-1 rounded-md border border-border bg-white/80 px-1.5 py-0.5 text-[11px] font-semibold text-muted shadow-2xs hover:text-ink hover:bg-white lg:inline-flex cursor-pointer" title={T('কমান্ড প্যালেট খুলুন (Cmd+K)', 'Open Command Palette (Cmd+K)')}>
@@ -244,40 +249,41 @@ export default function OfficerLayout() {
               <span className="telemetry-pulse shrink-0" />
               <span>{T('সেন্টিনেল ও নাসা রাডার সরাসরি সংযুক্ত', 'Sentinel & NASA Radar Connected')}</span>
             </div>
-            <div className="ml-auto flex items-center gap-2">
+            <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
               {alertsCount > 0 && (
                 <button
                   type="button"
                   onClick={() => navigate('/officer/alerts')}
-                  className="hidden shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-2.5 py-2 text-[13px] font-bold text-red-700 shadow-2xs transition-all duration-200 hover:scale-105 hover:bg-red-100 active:scale-95 xl:inline-flex"
+                  className="hidden shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-2 py-1.5 text-[12px] font-bold text-red-700 shadow-2xs transition-all duration-200 hover:scale-105 hover:bg-red-100 active:scale-95 xl:inline-flex"
                   title={T('এলাকার সতর্কতা দেখুন', 'View area alerts')}
                 >
                   <span className="h-2 w-2 shrink-0 rounded-full bg-red-600 animate-pulse" />
                   <span>{T(`${num(alertsCount, s.lang)}টি সতর্কতা`, `${alertsCount} alerts`)}</span>
                 </button>
               )}
-              <button type="button" onClick={() => setShowSearch(!showSearch)} className="grid h-10 w-10 place-items-center rounded-xl border border-border bg-white text-ink/75 hover:bg-primary-50 active:scale-95 md:hidden" aria-label={T('খুঁজুন', 'Search')} aria-expanded={showSearch}>
-                <Search size={18} />
+              <button type="button" onClick={() => setShowSearch(!showSearch)} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-border bg-white text-ink/75 hover:bg-primary-50 active:scale-95 sm:h-10 sm:w-10 md:hidden" aria-label={T('খুঁজুন', 'Search')} aria-expanded={showSearch}>
+                <Search size={17} />
               </button>
+              <CongressDemoTrigger />
               <ChakraAgent role="officer" />
-              <MacPortalToggle className="hidden md:inline-flex" />
+              <MacPortalToggle className="hidden 2xl:inline-flex" />
               {/* The complete guide to the officer pages (components/tour/OfficerTour.jsx). */}
               <button type="button" onClick={() => startOfficerTour(0)} aria-label={T('পুরো অফিসার অংশের গাইড', 'Guide to the officer pages')}
-                className="officer-guide-trigger inline-flex h-10 items-center gap-1.5 rounded-xl border border-primary-200 bg-primary-50 px-2.5 text-[14px] font-semibold text-primary-800 transition-all duration-200 hover:scale-105 hover:bg-primary-100 active:scale-95 sm:px-3">
-                <Compass size={17} /><span className="hidden sm:inline">{T('গাইড', 'Guide')}</span>
+                className="officer-guide-trigger inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-primary-200 bg-primary-50 px-2 text-[14px] font-semibold text-primary-800 transition-all duration-200 hover:scale-105 hover:bg-primary-100 active:scale-95 sm:h-10 sm:px-2.5">
+                <Compass size={16} /><span className="hidden 2xl:inline">{T('গাইড', 'Guide')}</span>
               </button>
               <button type="button" onClick={() => navigate('/officer/requests')}
-                className={`relative grid h-10 w-10 place-items-center rounded-xl border bg-white transition-all duration-200 hover:scale-105 active:scale-95 shadow-2xs ${open > 0 ? 'border-amber-200 text-amber-700 shadow-[0_0_12px_rgba(208,143,38,0.25)] hover:bg-amber-50/50' : 'border-border text-ink hover:bg-primary-50'}`}
+                className={`relative grid h-9 w-9 shrink-0 place-items-center rounded-xl border bg-white transition-all duration-200 hover:scale-105 active:scale-95 shadow-2xs sm:h-10 sm:w-10 ${open > 0 ? 'border-amber-200 text-amber-700 shadow-[0_0_12px_rgba(208,143,38,0.25)] hover:bg-amber-50/50' : 'border-border text-ink hover:bg-primary-50'}`}
                 aria-label={T(`খোলা অনুরোধ ${num(open, s.lang)}টি`, `${open} open requests`)}>
-                <Bell size={18} />
+                <Bell size={17} />
                 {open > 0 && <span className="pulse-ring absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-amber-600 px-1 text-[11px] font-bold text-white shadow-sm">{num(open, s.lang)}</span>}
               </button>
-              <LangToggle />
-              <div className="hidden text-right sm:block">
-                <div className="text-[14px] font-bold text-ink">{name}</div>
-                <div className="text-[12px] text-muted">{T(`উপজেলা কৃষি অফিসার, ${upz.name.bn}`, `Upazila agriculture officer, ${upz.name.en}`)}</div>
+              <div className="shrink-0"><LangToggle /></div>
+              <div className="hidden text-right 2xl:block">
+                <div className="max-w-[140px] truncate text-[14px] font-bold text-ink">{name}</div>
+                <div className="max-w-[160px] truncate text-[12px] text-muted">{T(`উপজেলা কৃষি অফিসার, ${upz.name.bn}`, `Upazila agriculture officer, ${upz.name.en}`)}</div>
               </div>
-              <div className="grid h-10 w-10 place-items-center rounded-xl bg-primary-100 font-bold text-primary-800 shadow-2xs">{name.slice(0, 1)}</div>
+              <div className="hidden h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary-100 font-bold text-primary-800 shadow-2xs sm:grid" title={`${name} · ${T(`উপজেলা কৃষি অফিসার, ${upz.name.bn}`, `Upazila agriculture officer, ${upz.name.en}`)}`}>{name.slice(0, 1)}</div>
             </div>
           </div>
           {showSearch && (
@@ -291,6 +297,13 @@ export default function OfficerLayout() {
           )}
         </header>
         <PlaceholderBanner />
+        {s.offlineFailover && (
+          <div className="mx-auto max-w-[1280px] px-4 pt-3 sm:px-6 lg:px-8">
+            <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-2 text-[13px] font-semibold text-amber-950" role="status">
+              {T('অফলাইন ফেইলওভার সিমুলেশন চালু (SIMULATED) — সংরক্ষিত পূর্বাভাস ও লোকাল ইঞ্জিন সক্রিয়', 'Offline Failover Simulation ON (SIMULATED) — running on saved copies & local engines')}
+            </div>
+          </div>
+        )}
         {/* Switching union re-plays a soft fade, so the change of data reads as a change, not a flicker. */}
         <main id="main" tabIndex={-1} className={`officer-main mx-auto max-w-[1280px] scroll-mt-20 p-4 outline-none sm:p-6 lg:p-8 ${macosPortal ? 'md:pb-24' : ''}`}><div key={s.officerUnion} className="union-fade"><PageOutlet /></div></main>
         <ScrollProgress />

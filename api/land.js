@@ -14,8 +14,8 @@
 // KV_REST_API_URL + KV_REST_API_TOKEN (or UPSTASH_*). Schema: db/postgres/land.sql.
 import { createHash } from 'node:crypto';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
-import { parseBody } from './body.js';
-import { consumeRateLimit } from './rateLimit.js';
+import { parseBody } from './_body.js';
+import { consumeRateLimit } from './_rateLimit.js';
 import { validateAccount, validateApplication, buildApplication, applyAction, applicationId, addWitness } from '../src/engine/landApplication.js';
 import { UPAZILAS } from '../src/data/upazilas.js';
 import { UNIONS } from '../src/data/demo.js';

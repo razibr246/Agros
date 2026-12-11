@@ -1,5 +1,5 @@
-import { parseBody } from './body.js';
-import { isHostedRuntime } from './runtime.js';
+import { parseBody } from './_body.js';
+import { isHostedRuntime } from './_runtime.js';
 
 // Officer → farmer messages (replies to requests, area advice, weather warnings, upazila notices), so a message sent
 // from the office reaches the farmer's own phone. Same Upstash Redis store as api/plans.js (KV_REST_API_URL /
@@ -13,7 +13,7 @@ const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TO
 const MAX_TO = 2000, MAX_TEXT = 1200, KEEP = 60;
 
 async function redis(...cmd) {
-  const r = await fetch(URL_, { method: 'POST', headers: { Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json' }, body: JSON.stringify(cmd) });
+  const r = await fetch(URL_, { method: 'POST', headers: { Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json' }, body: JSON.stringify(cmd), signal: AbortSignal.timeout(8000) });
   const j = await r.json();
   if (!r.ok || j.error) throw new Error(j.error || `redis ${r.status}`);
   return j.result;

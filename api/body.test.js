@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseBody } from './body.js';
+import { parseBody } from './_body.js';
 
 test('parseBody accepts parsed objects and raw JSON', () => {
   const body = { plan: { crop: 'boro' } };

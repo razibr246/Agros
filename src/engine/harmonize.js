@@ -98,6 +98,14 @@ export const HARMONIZE = {
     place: { bn: 'ইউনিয়ন', en: 'The union' },
     time: { bn: 'এই মৌসুম', en: 'This season' },
   },
+  ftw10m: {
+    place: { bn: 'FTW ১০ মিটার উপগ্রহ জমির সীমা (ক্যাডাস্ট্রাল/মৌজা সীমা নয়)', en: 'FTW 10 m satellite crop-field boundary (non-cadastral; not a mouza/dag title record)' },
+    time: { bn: 'একবারের দৃশ্যমান ফসল সীমা; মাঠ-যাচাই ছাড়া মালিকানা বা সুনির্দিষ্ট মাত্রা ধরা যাবে না', en: 'Single-epoch visible field delineation; requires ground verification before field-level action' },
+  },
+  agroPolygons: {
+    place: { bn: '৫০–৫০০ হেক্টরের গ্রাম/ব্লক বিশ্লেষণী পলিগন; ≤১ হেক্টর ক্ষুদ্র জমির সঙ্গে স্কেল অমিল দেখানো হয়', en: '50–500 ha analytical village/block monitoring polygons; flagged for scale mismatch against <= 1 ha smallholder plots' },
+    time: { bn: '২০২৫-এর স্থির ব্লক স্তর; সরাসরি জমির ব্যবস্থাপত্র নয়', en: 'Static 2025 block reference layer; never applied directly as a plot-level prescription' },
+  },
 };
 
 // Why there is no fine common grid, said once.
@@ -105,3 +113,108 @@ export const WHY_NO_FINE_GRID = {
   bn: 'সব তথ্যকে এক ৩০ মিটার গ্রিডে টেনে আনা হয়নি: ৫০ কিমির আবহাওয়ার ঘর বা কয়েকশো কিমির GRACE-এ ৩০ মিটারের কোনো খুঁটিনাটি নেই, ছোট করলে সেই খুঁটিনাটি বানিয়ে বসানো হতো। তাই প্রতিটি তথ্য তার নিজের মাপে পড়া হয়, জমি আর ফসলের সময়ের সঙ্গে মিলিয়ে, আর পাশে লেখা থাকে কত বড় এলাকার মাপ।',
   en: 'Nothing is pulled onto one 30 m grid: a 50 km weather cell or a GRACE footprint hundreds of km wide holds no 30 m detail, and downscaling it would invent that detail. So each dataset is read at its own scale, matched to the field and to the crop’s calendar, and labelled with the size of area it describes.',
 };
+
+export const FTW_SAFEGUARD = {
+  id: 'ftw10m',
+  dataset: 'Fields of The World (FTW) 10m',
+  resolutionM: 10,
+  isCadastral: false,
+  legalOwnershipProof: false,
+  requiresGroundVerification: true,
+  tags: ['SAT', 'RULE'],
+  caveat: {
+    bn: 'এফটিডব্লিউ (FTW) ১০ মিটার উপগ্রহ সীমা কেবল চাষের দৃশ্যমান সীমানা দেখায়; এটি খতিয়ান, দাগ বা মৌজা ম্যাপ (ক্যাডাস্ট্রাল) নয় এবং জমির মালিকানার আইনি প্রমাণ নয়।',
+    en: 'FTW 10 m boundaries reflect visible crop-field edges from Sentinel-2 imagery; they are NOT cadastral (mouza/dag/khatian) records and carry no legal ownership authority.',
+  },
+};
+
+/**
+ * Attaches mandatory non-cadastral safeguard metadata to an FTW 10m field boundary object.
+ */
+export function ftwBoundaryMetadata(boundary = {}) {
+  return {
+    ...FTW_SAFEGUARD,
+    source: boundary?.source ?? 'ftw-10m',
+    verified: false,
+    isCadastral: false,
+    legalOwnershipProof: false,
+    parcelId: boundary?.parcelId ?? null,
+  };
+}
+
+export const SMALLHOLDER_MAX_HA = 1;
+export const AGRO_POLYGON_MIN_HA = 50;
+export const AGRO_POLYGON_MAX_HA = 500;
+const DECIMAL_HA = 0.00404686;
+
+/**
+ * Detects scale mismatch when a 50–500 ha Village/Block Agro-Polygon average is applied to a
+ * Bangladeshi smallholder parcel (<= 1 ha). Prevents ecological-fallacy field prescriptions.
+ */
+export function agroPolygonScaleMismatch({ polygonHa = null, blockHa = null, fieldHa = null, areaDec = null } = {}) {
+  const polyHa = polygonHa ?? blockHa;
+  const plotHa = fieldHa ?? (areaDec != null && Number.isFinite(areaDec) ? areaDec * DECIMAL_HA : null);
+  if (polyHa == null || plotHa == null || !Number.isFinite(polyHa) || !Number.isFinite(plotHa) || polyHa <= 0 || plotHa <= 0) {
+    return null;
+  }
+  const scaleRatio = Math.round((polyHa / plotHa) * 10) / 10;
+  const isSmallholder = plotHa <= SMALLHOLDER_MAX_HA;
+  const isVillageBlockPolygon = polyHa >= AGRO_POLYGON_MIN_HA && polyHa <= AGRO_POLYGON_MAX_HA;
+  const mismatch = (isSmallholder && polyHa >= AGRO_POLYGON_MIN_HA) || scaleRatio >= 10;
+  const severity = isSmallholder && polyHa >= AGRO_POLYGON_MIN_HA ? 'severe' : mismatch ? 'moderate' : 'none';
+  const allowFieldPrescription = !mismatch;
+  return {
+    mismatch,
+    severity,
+    isSmallholder,
+    isVillageBlockPolygon,
+    polygonHa: polyHa,
+    fieldHa: Math.round(plotHa * 10000) / 10000,
+    scaleRatio,
+    allowFieldPrescription,
+    warning: mismatch
+      ? {
+          bn: `${polyHa} হেক্টর গ্রাম/ব্লক অ্যাগ্রো-পলিগনের গড় মান ${Math.round(plotHa * 100) / 100} হেক্টরের ক্ষুদ্র জমিতে সরাসরি প্রয়োগ করা যাবে না (স্কেল অমিল ${scaleRatio}×); জমির নিজস্ব পরীক্ষা বা ক্ষুদ্র-প্লট পর্যবেক্ষণ প্রয়োজন।`,
+          en: `Scale mismatch (${scaleRatio}x): a ${polyHa} ha Village/Block Agro-Polygon average cannot be applied directly as a field prescription for a ${Math.round(plotHa * 100) / 100} ha smallholder plot (<= 1 ha). Require field-level verification.`,
+        }
+      : null,
+    tags: ['RULE', 'ASSUMPTION'],
+  };
+}
+
+/**
+ * Resolves the matching 50–500 ha Village/Block Agro-Polygon for a parcel.
+ */
+export function blockPolygonForParcel(parcel, agroPolygons) {
+  const blocks = agroPolygons?.blocks ?? (Array.isArray(agroPolygons) ? agroPolygons : []);
+  if (!parcel || !blocks.length) return null;
+  return (
+    blocks.find((b) => Array.isArray(b.parcelIds) && b.parcelIds.includes(parcel.id))
+    ?? blocks.find((b) => b.upazila === parcel.upazila && b.union === parcel.union && b.village === parcel.village)
+    ?? blocks.find((b) => b.upazila === parcel.upazila && b.union === parcel.union)
+    ?? blocks.find((b) => b.upazila === parcel.upazila)
+    ?? null
+  );
+}
+
+/**
+ * Computes block-vs-plot scale mismatch for a parcel against committed 50–500 ha Village/Block Agro-Polygons,
+ * falling back to a 150 ha block assumption only when no seeded village block exists for a user-added parcel.
+ */
+export function assessParcelBlockScale(parcel, agroPolygons = null, { fallbackHa = 150 } = {}) {
+  if (!parcel) return null;
+  const block = blockPolygonForParcel(parcel, agroPolygons);
+  const polygonHa = block?.areaHa ?? fallbackHa;
+  const check = agroPolygonScaleMismatch({ polygonHa, areaDec: parcel.area_dec });
+  if (!check) return null;
+  return {
+    ...check,
+    blockId: block?.id ?? null,
+    blockName: block?.name ?? null,
+    blockUpazila: block?.upazila ?? parcel.upazila ?? null,
+    blockUnion: block?.union ?? parcel.union ?? null,
+    blockVillage: block?.village ?? parcel.village ?? null,
+    blockAnchorType: block?.anchorType ?? 'assumption-fallback',
+    matchedDataset: Boolean(block),
+  };
+}

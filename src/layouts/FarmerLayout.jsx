@@ -2,8 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState, useCallback } from 'react
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { PageOutlet, ScrollProgress, useScrollOnNavigate } from '../components/Motion';
 import { ScrollNavigator } from '../components/SectionNav';
-import { Bell, Compass, ChevronDown, ChevronLeft, ChevronRight, Home, ScanLine, Sprout, Droplets, LifeBuoy, HandCoins, Wheat, MapPinned, Ellipsis, X, Mic, UserRound, LogOut, MessageSquareText, Satellite, Search, TrendingUp } from 'lucide-react';
-import { Leaf, ClipboardCheck, Box, FileSignature, ShieldCheck, Bot } from 'lucide-react';
+import { Bell, Compass, ChevronDown, ChevronLeft, ChevronRight, Home, ScanLine, Sprout, Droplets, LifeBuoy, HandCoins, Wheat, Telescope, MapPinned, Ellipsis, X, Mic, UserRound, LogOut, MessageSquareText, Satellite, Search, TrendingUp } from 'lucide-react';
+import { Leaf, ClipboardCheck, Box, FileSignature, ShieldCheck, Bot, Users } from 'lucide-react';
 import BrandMark from '../components/brand/BrandMark';
 import SavedCopyBadge from '../components/farmer/SavedCopyBadge';
 import { LangToggle, PlaceholderBanner, ResetDemo, BackButton, SkipToMain } from '../components/chrome';
@@ -18,6 +18,7 @@ import FarmerModeSwitch from '../components/farmer/FarmerModeSwitch';
 import { openCommandPalette } from '../components/CommandPalette';
 import FarmerAtmosphere from '../components/brand/FarmerAtmosphere';
 import { MacNavPills, MacPortalToggle, MacPortalDock } from '../components/MacOSPortalChrome';
+import { useLiquidNav } from '../components/useLiquidNav';
 
 export function useFarmerNav() {
   const { T, s } = useStore();
@@ -29,12 +30,14 @@ export function useFarmerNav() {
       { to: '/farmer/doctor', icon: ScanLine, label: T('ফসলের ডাক্তার', 'Crop doctor'), mid: T('ডাক্তার', 'Doctor'), short: T('ডাক্তার', 'Doctor') },
       { to: '/farmer/voice', icon: Mic, label: T('কথা বলে জানুন', 'Ask by voice'), mid: T('ভয়েস সহকারী', 'Voice Agent'), short: T('ভয়েস', 'Voice') },
       { to: '/farmer/help', icon: LifeBuoy, label: T('সাহায্য ও বার্তা', 'Help & Messages'), mid: T('সাহায্য', 'Help'), short: T('সাহায্য', 'Help') },
+      { to: '/farmer/community', icon: Users, label: T('কৃষি চাতাল', 'Community'), mid: T('কৃষি চাতাল', 'Community'), short: T('চাতাল', 'Chatal') },
     ];
   }
   return [
     { to: '/farmer', end: true, icon: Home, label: T('হোম', 'Home') },
     { to: '/farmer/farm', icon: MapPinned, label: T('আমার জমি', 'My field') },
     { to: '/farmer/plan', icon: Sprout, label: T('মৌসুমের পরিকল্পনা', 'Season plan'), mid: T('পরিকল্পনা', 'Season plan'), short: T('পরিকল্পনা', 'Plan') },
+    { to: '/farmer/future', icon: Telescope, label: T('জমির ভবিষ্যৎ', 'Field future'), short: T('ভবিষ্যৎ', 'Future') },
     { to: '/farmer/today', icon: Droplets, label: T('আজকের কাজ', 'Today'), short: T('আজ', 'Today') },
     { to: '/farmer/voice', icon: Mic, label: T('কথা বলে জানুন', 'Ask by voice'), short: T('ভয়েস', 'Voice') },
     { to: '/farmer/sms', icon: MessageSquareText, label: T('এসএমএসে', 'By SMS'), short: T('এসএমএস', 'SMS') },
@@ -42,6 +45,7 @@ export function useFarmerNav() {
     { to: '/farmer/help', icon: LifeBuoy, label: T('সাহায্য', 'Help') },
     { to: '/farmer/support', icon: HandCoins, label: T('সরকারি সহায়তা', 'Govt support'), short: T('সহায়তা', 'Support') },
     { to: '/farmer/harvest', icon: Wheat, label: T('ফসল তোলা ও বিক্রি', 'Harvest'), mid: T('ফসল তোলা', 'Harvest'), short: T('ফসল তোলা', 'Harvest') },
+    { to: '/farmer/community', icon: Users, label: T('কৃষি চাতাল (কমিউনিটি)', 'Community (Krishi Chatal)'), short: T('চাতাল', 'Community') },
     { to: '/farmer/signals', icon: Satellite, label: T('মাঠের সংকেত', 'Field signals'), short: T('সংকেত', 'Signals') },
     { to: '/farmer/field3d', icon: Box, label: T('মাঠ ত্রিমাত্রিক', 'Field in 3D'), short: T('৩ডি মাঠ', '3D field') },
     { to: '/farmer/yieldmax', icon: TrendingUp, label: T('ফলন সর্বোচ্চ (YieldMax)', 'YieldMax'), short: T('ফলন', 'Yield') },
@@ -89,7 +93,7 @@ function AccountMenu() {
         <ChevronDown size={15} className="text-muted" />
       </button>
       {open && (
-        <div className="menu-pop absolute right-0 top-12 z-50 w-[320px] max-w-[calc(100vw-24px)] rounded-2xl border border-border bg-white p-2 shadow-[var(--shadow-lift)]" role="menu">
+        <div className="menu-pop keep-solid absolute right-0 top-12 z-50 w-[320px] max-w-[calc(100vw-24px)] rounded-2xl border border-border bg-white p-2 shadow-2xl ring-1 ring-black/8" role="menu">
           <div className="flex items-start gap-3 rounded-xl bg-primary-50 p-3">
             <FarmerAvatar id={farmer.id} size={44} fallback={<span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary-100 text-[18px] font-bold text-primary-800">{L(farmer.name).slice(0, 1)}</span>} />
             <span className="min-w-0 flex-1">
@@ -176,9 +180,10 @@ export default function FarmerLayout() {
   const navigate = useNavigate();
   const [more, setMore] = useState(false);
   useScrollOnNavigate();
-  // The current page's tab sits on a glossy green pill that glides to the next tab on a spring (as on the home page).
+  // The current page's tab sits on a glossy liquid-spring pill that stretches and glides to the next tab.
   const tabs = useRef(null);
-  const [pill, setPill] = useState(null);
+  const pillRef = useRef(null);
+  const hoverRef = useRef(null);
   const [navCanScrollLeft, setNavCanScrollLeft] = useState(false);
   const [navCanScrollRight, setNavCanScrollRight] = useState(false);
 
@@ -197,21 +202,23 @@ export default function FarmerLayout() {
     el.scrollBy({ left: direction === 'left' ? -shift : shift, behavior: 'smooth' });
   };
 
+  useLiquidNav({
+    containerRef: tabs,
+    pillRef,
+    hoverRef,
+    activeSelector: 'a[aria-current="page"]',
+    itemSelector: 'a',
+    deps: [loc.pathname, s.lang, s.farmerMode],
+  });
+
   useLayoutEffect(() => {
-    const place = () => {
-      const a = tabs.current?.querySelector('a[aria-current="page"]');
-      setPill((p) => (a ? { x: a.offsetLeft, y: a.offsetTop, w: a.offsetWidth, h: a.offsetHeight, glide: !!p?.on, on: true } : p && { ...p, on: false }));
-      checkNavScroll();
-    };
-    place();
-    const raf = requestAnimationFrame(place);
-    const ro = typeof ResizeObserver !== 'undefined' && tabs.current ? new ResizeObserver(place) : null;
+    checkNavScroll();
+    const ro = typeof ResizeObserver !== 'undefined' && tabs.current ? new ResizeObserver(checkNavScroll) : null;
     if (ro && tabs.current) ro.observe(tabs.current);
-    window.addEventListener('resize', place);
+    window.addEventListener('resize', checkNavScroll);
     return () => {
-      cancelAnimationFrame(raf);
       if (ro) ro.disconnect();
-      window.removeEventListener('resize', place);
+      window.removeEventListener('resize', checkNavScroll);
     };
   }, [loc.pathname, s.lang, s.farmerMode, checkNavScroll]);
 
@@ -315,13 +322,11 @@ export default function FarmerLayout() {
               </>
             )}
             <div ref={tabs} className="hide-scrollbar relative flex gap-1 overflow-x-auto py-1 scroll-smooth">
-              {pill && (
-                <span aria-hidden="true" className="nav-pill pointer-events-none absolute left-0 top-0 rounded-xl"
-                  style={{ transform: `translate3d(${pill.x}px, ${pill.y}px, 0)`, width: pill.w, height: pill.h, opacity: pill.on ? 1 : 0, transitionProperty: pill.glide ? 'transform, width, height, opacity' : 'opacity' }} />
-              )}
+              <span ref={hoverRef} aria-hidden="true" className="nav-hover-ind !rounded-xl opacity-0" />
+              <span ref={pillRef} aria-hidden="true" className="nav-pill-liquid !rounded-xl opacity-0" />
               {nav.map((n) => (
                 <NavLink key={n.to} to={n.to} end={n.end}
-                  className={({ isActive }) => `group relative isolate flex items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2 text-[14px] font-semibold transition-[background-color,color,box-shadow,transform] duration-250 ease-[var(--ease-smooth)] active:scale-[.98] ${isActive ? 'text-white' : 'text-ink/70 hover:bg-primary-50/65 hover:text-primary-800'}`}>
+                  className={({ isActive }) => `group relative z-[2] isolate flex items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2 text-[14px] font-semibold transition-[color,transform] duration-200 active:scale-[.98] ${isActive ? 'text-white' : 'text-ink/70 hover:text-primary-800'}`}>
                   {({ isActive }) => (
                     <>
                       <n.icon size={16} className={`transition-transform duration-300 ease-[var(--ease-spring)] ${isActive ? 'text-paddy-300' : 'group-hover:scale-110'}`} />
@@ -351,7 +356,15 @@ export default function FarmerLayout() {
       </header>
       <ScrollProgress />
       <PlaceholderBanner />
-      <main id="main" tabIndex={-1} className={`page-shell relative scroll-mt-20 py-6 pb-32 outline-none lg:py-8 ${macosPortal ? 'lg:pb-24' : 'lg:pb-14'}`}><SavedCopyBadge className="mb-3" /><PageOutlet /></main>
+      <main id="main" tabIndex={-1} className={`page-shell relative scroll-mt-20 py-6 pb-32 outline-none lg:py-8 ${macosPortal ? 'lg:pb-24' : 'lg:pb-14'}`}>
+        {s.offlineFailover && (
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-[13px] font-semibold text-amber-950" role="status">
+            <span>{T('অফলাইন ফেইলওভার সিমুলেশন চালু (SIMULATED) — সংরক্ষিত আবহাওয়া ও লোকাল ইঞ্জিন চলছে', 'Offline Failover Simulation ON (SIMULATED) — running on saved copies & local engines')}</span>
+          </div>
+        )}
+        <SavedCopyBadge className="mb-3" />
+        <PageOutlet />
+      </main>
       <footer className="hidden border-t border-border lg:block">
         <div className={`page-shell flex items-center justify-between py-4 text-[13px] text-muted ${macosPortal ? 'pb-20' : ''}`}>
           <span>{T('সব সুপারিশ সিদ্ধান্ত নিতে সাহায্যের জন্য। চূড়ান্ত সিদ্ধান্তের আগে কৃষি কর্মকর্তার সঙ্গে কথা বলুন।', 'Recommendations help you decide. Talk to your agriculture officer before you commit.')}</span>

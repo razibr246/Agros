@@ -6,6 +6,34 @@
 // Nothing here is invented: a value that has no source is left out and the screen says it is not known.
 
 // Farmer prices fixed by the Ministry of Agriculture, April 2023 (Tk per kg), still the official schedule in 2026.
+import {
+  LAND_UNITS,
+  FERTILIZER_GRADES,
+  BARC_FRG_2024_NORMS,
+  DECIMALS_PER_BIGHA,
+  DECIMALS_PER_ACRE,
+  DECIMALS_PER_HECTARE,
+  convertArea,
+  areaToDecimals,
+  areaToHectares,
+  splitNitrogenSchedule,
+  calculateBarcFrg2024,
+} from './barcFrg2024.js';
+
+export {
+  LAND_UNITS,
+  FERTILIZER_GRADES,
+  BARC_FRG_2024_NORMS,
+  DECIMALS_PER_BIGHA,
+  DECIMALS_PER_ACRE,
+  DECIMALS_PER_HECTARE,
+  convertArea,
+  areaToDecimals,
+  areaToHectares,
+  splitNitrogenSchedule,
+  calculateBarcFrg2024,
+};
+
 export const FERT_PRICE = { urea: 27, tsp: 27, dap: 21, mop: 20 };
 export const PRICE_SRC = { label: 'Fertiliser farmer prices, Ministry of Agriculture, April 2023 (TBS)', url: 'https://www.tbsnews.net/node/614670' };
 // SRDI's site writes য়/ড় as letter + nukta; compare text in that (NFD) form.
@@ -74,8 +102,9 @@ export function srdiUnionOf(frs, unionId) {
 // SRDI's dose for one crop, scaled to the farmer's field, with the cost of the fertilisers that have an official price.
 // srdiUnion: srdi_frs.json → unions[id]. Returns null when SRDI has nothing for this union or crop.
 // phys: which of SRDI's soil types for the union (default: khiyar on Barind land, otherwise the first one listed).
-export function fertilizerPlan(srdiUnion, crop, { land, areaDec = 33, phys, landform } = {}) {
+export function fertilizerPlan(srdiUnion, crop, { land, areaDec = 33, phys, landform, areaValue = null, areaUnit = 'decimal', creditDapN = false } = {}) {
   if (!srdiUnion) return null;
+  const resolvedDec = areaValue != null ? (areaToDecimals(areaValue, areaUnit) ?? areaDec) : areaDec;
   const types = Object.keys(srdiUnion.recs ?? {});
   const physName = (phys && types.includes(phys) && phys) || (landform === 'barind' && types.find((t) => has(t, 'খিয়ার'))) || types[0];
   const byLand = srdiUnion.recs?.[physName];
@@ -84,17 +113,26 @@ export function fertilizerPlan(srdiUnion, crop, { land, areaDec = 33, phys, land
   const landKey = order.find((k) => byLand[k]?.[crop]);
   if (!landKey) return { physiography: physName, lands: Object.keys(byLand), none: true };
   const rec = byLand[landKey][crop];
-  const k = areaDec / 33;
+  const k = resolvedDec / 33;
+  const dapOption = rec.items.flatMap((it) => it.options).find((o) => priceKey(o.fertilizer) === 'dap');
+  const dapKg = dapOption?.kg != null ? dapOption.kg * k : 0;
   const items = rec.items.map((it) => {
-    const main = it.options[0];
+    const dapUrea = creditDapN && has(it.nutrient, 'নাইট্রোজেন') ? it.options.find((o) => has(o.fertilizer, 'ডিএপি') && has(o.fertilizer, 'ইউরিয়া')) : null;
+    const dapPhosphorus = creditDapN && has(it.nutrient, 'ফসফরাস') ? it.options.find((o) => priceKey(o.fertilizer) === 'dap') : null;
+    const main = dapUrea ?? dapPhosphorus ?? it.options[0];
     const none = main.kg === 0 || has(main.text, 'প্রয়োজন নেই'); // SRDI: "not needed"
-    const kg = none ? 0 : main.kg == null ? null : main.kg * k;
+    let kg = none ? 0 : main.kg == null ? null : main.kg * k;
+    // If SRDI did not store a pre-credited DAP Urea row, deduct DAP's 18% N against Urea deterministically.
+    if (creditDapN && !dapUrea && has(it.nutrient, 'নাইট্রোজেন') && kg != null && dapKg > 0 && priceKey(main.fertilizer) === 'urea') {
+      kg = Math.max(0, Math.round((kg - (dapKg * 0.18) / 0.46) * 1000) / 1000);
+    }
     const p = priceKey(main.fertilizer);
     return { nutrient: it.nutrient, fertilizer: main.fertilizer, kgPerBigha: none ? 0 : main.kg, kg, how: main.how, text: main.text, notNeeded: none,
       cost: kg != null && p ? Math.round(kg * FERT_PRICE[p]) : null, alt: it.options.slice(1).filter((o) => o.kg != null).map((o) => ({ fertilizer: o.fertilizer, kg: o.kg * k })) };
   });
   return {
-    physiography: physName, types, land: landKey, lands: Object.keys(byLand).filter((l) => byLand[l]?.[crop]), variety: rec.variety, items, areaDec,
+    physiography: physName, types, land: landKey, lands: Object.keys(byLand).filter((l) => byLand[l]?.[crop]), variety: rec.variety, items, areaDec: resolvedDec,
+    creditDapN: Boolean(creditDapN),
     cost: items.reduce((a, i) => a + (i.cost ?? 0), 0), unpriced: items.filter((i) => i.cost == null && i.kg > 0).map((i) => i.fertilizer),
     enough: items.filter((i) => i.notNeeded).map((i) => i.nutrient),
   };

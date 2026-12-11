@@ -29,6 +29,8 @@ Thumbs.db
 .env*
 !.env.example
 tools/night-agent/memory/
+*.apk
+android/
 
 # Coding agents' working notes and orchestration files: never part of the product
 .agents/

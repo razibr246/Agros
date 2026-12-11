@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import handler, { wav } from './tts.js';
+import handler, { wav, downsampleWav, ttsBandwidthProfile } from './tts.js';
 import { resetPool } from './_keypool.js';
 
 function response() {
@@ -208,4 +208,46 @@ test('a man speaks with a male voice and a woman or girl with a female one, in b
   // the default English agent voice and the Bangla fallback are women's voices too
   assert.equal(VOICE_GENDER.Sulafat, 'female');
   assert.equal(VOICE_GENDER.Aoede, 'female');
+});
+
+test('2G Opus low-bandwidth mode downsamples WAV or passes through Opus with compact metadata', async () => {
+  assert.equal(ttsBandwidthProfile({ bandwidth: '2g' }).codec, 'opus');
+  assert.equal(ttsBandwidthProfile({ lowBandwidth: true }).bitrateKbps, 12);
+
+  // Build a 24 kHz PCM WAV buffer (2400 samples = 4800 bytes PCM)
+  const pcm = Buffer.alloc(4800);
+  for (let i = 0; i < 2400; i++) pcm.writeInt16LE((i * 17) % 32767, i * 2);
+  const fullWav = wav(pcm, 24000);
+  const down = downsampleWav(fullWav, 8000);
+  assert.equal(down.readUInt32LE(24), 8000);
+  assert.ok(down.length < fullWav.length / 2, '8 kHz downsampled WAV is <50% of 24 kHz size');
+
+  await withEnv({ GEMINI_API_KEY: 'test-key', GEMINI_TTS_MODEL: undefined, GEMINI_TTS_VOICE: undefined, GEMINI_TTS_VOICE_BN: undefined }, async () => {
+    globalThis.fetch = async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({ output_audio: { mime_type: 'audio/wav', data: fullWav.toString('base64') } }),
+    });
+    const res = response();
+    await handler({ method: 'POST', body: { text: 'আজ সেচ দেবেন না।', lang: 'bn', bandwidth: '2g', codec: 'opus' } }, res);
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.bandwidth, '2g');
+    assert.equal(res.body.lowBandwidth, true);
+    assert.equal(res.body.requestedCodec, 'opus');
+    assert.ok(res.body.compressedBytes < res.body.originalBytes);
+
+    // Upstream returning native Opus/OGG passes through cleanly
+    const opusStub = Buffer.from('OggSopus-stub');
+    globalThis.fetch = async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({ output_audio: { mime_type: 'audio/ogg; codecs=opus', data: opusStub.toString('base64') } }),
+    });
+    const resOpus = response();
+    await handler({ method: 'POST', body: { text: 'আজ সেচ দেবেন না।', lang: 'bn', bandwidth: '2g' } }, resOpus);
+    assert.equal(resOpus.statusCode, 200);
+    assert.equal(resOpus.body.mime, 'audio/ogg; codecs=opus');
+    assert.equal(resOpus.body.codec, 'opus');
+    assert.equal(resOpus.body.bitrateKbps, 12);
+  });
 });

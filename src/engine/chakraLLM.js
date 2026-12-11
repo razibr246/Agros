@@ -17,6 +17,7 @@
 import knowledgeBase from '../data/models/chakra_knowledge_base.json' with { type: 'json' };
 import { bnDigits } from './dates.js';
 import { waterStance } from './replyCheck.js';
+import { normalizeDialect, detectDialect } from '../voice/bn.js';
 
 const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
 export const numStr = (v, lang = 'en', decimals = 1) => {
@@ -65,16 +66,16 @@ const UPAZILA_NAMES = {
   gowainghat: { bn: 'গোয়াইনঘাট', en: 'Gowainghat' },
 };
 
-// Dialect and phonetic normalizer
-export function normalizeQuery(text = '') {
-  let s = String(text ?? '').trim().toLowerCase();
-  // Normalize common phonetic dialect verbs & prepositions in Bangla
-  s = s.replace(/দিমু|করুম|যামু|খামু/g, 'দেব');
-  s = s.replace(/আইজ|আইজকা/g, 'আজ');
-  s = s.replace(/কাইল|কাইলকা/g, 'কাল');
-  s = s.replace(/হবনি|হইব/g, 'হবে');
-  s = s.replace(/ক্যান|কেনে/g, 'কেন');
-  s = s.replace(/আমাগো/g, 'আমার');
+// Dialect and phonetic normalizer across Standard Dhaka, Sylheti, Rangpuri, Barishal, and Chittagonian Bangla
+export function normalizeQuery(text = '', dialectHint = null) {
+  let s = normalizeDialect(String(text ?? ''), dialectHint).trim().toLowerCase();
+  // Additional agronomic phrase normalization
+  s = s.replace(/দিমু|করুম|যামু|খামু|গইজ্জুম|দিম্মু|করিম/g, 'দেব');
+  s = s.replace(/আইজকা|আইজকু|আইজগা|আইজ্জা|আইজ/g, 'আজ');
+  s = s.replace(/কাইলকা|খাইলকু|কাইলগা|হাইল্লা|কাইল/g, 'কাল');
+  s = s.replace(/হবনি|হইব|অইব|অইবো/g, 'হবে');
+  s = s.replace(/ক্যান|কেনে|কেঁঅ/g, 'কেন');
+  s = s.replace(/আমাগো|হামার|মোগো|আঁর/g, 'আমার');
   s = s.replace(/জমির সাইজ|জমির মাপ|জমির পরিমাণ/g, 'জমির সাইজ');
   return s;
 }
@@ -352,6 +353,7 @@ export function queryChakraLLM(rawText = '', context = {}) {
       ? 'en'
       : (/[\u0980-\u09ff]/.test(text) ? 'bn' : 'en');
   const role = context.role === 'officer' ? 'officer' : 'farmer';
+  const dialectInfo = detectDialect(text);
   const intent = detectIntent(text);
   const parcel = resolveParcel(text, context);
   const crop = resolveCrop(text, context);
@@ -377,6 +379,7 @@ export function queryChakraLLM(rawText = '', context = {}) {
         reply: lang === 'bn' ? topHit.bn : topHit.en,
         intent: `rag_${topHit.type}`,
         parcelId: parcel?.id,
+        dialect: dialectInfo.dialect,
         tags: ['RECORD', 'MODEL'],
         nav: navMap[topHit.type] || '/farmer/farm',
         proposals: [],
@@ -704,6 +707,7 @@ export function queryChakraLLM(rawText = '', context = {}) {
     reply,
     intent,
     parcelId: parcel?.id,
+    dialect: dialectInfo.dialect,
     tags,
     nav,
     proposals,

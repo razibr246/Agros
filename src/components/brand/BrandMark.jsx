@@ -30,7 +30,9 @@ export function LogoGlyph({ size = 40, animate = false, title }) {
 export default function BrandMark({ compact = false, inverse = false, sub, size = 40, animate = true }) {
   return (
     <span className="group flex items-center gap-2.5 transition-transform duration-200 active:scale-95" aria-label={PROJECT_NAME}>
-      <LogoGlyph size={size} animate={animate} />
+      <span className="agros-logo-frame">
+        <LogoGlyph size={size} animate={animate} />
+      </span>
       {!compact && (
         <span className="leading-none">
           <span className={`font-display block text-[22px] font-bold tracking-[-0.02em] transition-colors duration-200 ${inverse ? 'text-white' : 'text-ink group-hover:text-primary-900'}`}>

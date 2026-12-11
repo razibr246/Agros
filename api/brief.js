@@ -5,8 +5,8 @@
 // It is a draft: nothing is sent or stored, and the office's name goes on it only after an officer approves it.
 // Gemini keys come from the pool (api/_keypool.js), one key at a time: a key that is out of quota rests and the next
 // one is tried. Shares api/body.js and api/rateLimit.js with the other AI endpoints; tested in api/brief.test.js.
-import { parseBody } from './body.js';
-import { rateLimitResponse } from './rateLimit.js';
+import { parseBody } from './_body.js';
+import { rateLimitResponse } from './_rateLimit.js';
 import { poolCall, geminiKeys } from './_keypool.js';
 import { UPAZILAS, UPAZILA_IDS } from '../src/data/upazilas.js';
 

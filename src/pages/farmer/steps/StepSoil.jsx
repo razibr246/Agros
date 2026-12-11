@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Layers, FlaskConical, Droplets, Sprout, ExternalLink, AlertTriangle, CheckCircle2, Info, TestTube } from 'lucide-react';
 import { useStore } from '../../../store';
 import { StepHeader, Card, Tags, WhyButton, MiniBar } from '../../../components/ui';
+import { BarcFrgCalculator } from '../../../components/fields/PhenologyFertilizerCard';
 import { RABI_CROPS, cropName } from '../../../engine/crops.js';
 import { soilFit } from '../../../engine/decision.js';
 import { fertilizerPlan, phWord, PH_GOOD, TEXTURE, WRB, LAND_TYPES, PRICE_SRC } from '../../../engine/soil.js';
@@ -216,6 +217,11 @@ export default function StepSoil() {
           </>
         )}
         <Sources list={[SRC.srdi, PRICE_SRC]} T={T} />
+      </Card>
+
+      {/* ---- deterministic BARC FRG-2024 calculator ---- */}
+      <Card className="cv-auto mt-4 p-5">
+        <BarcFrgCalculator cropId={crop} initialAreaDec={area} onCropChange={setCrop} allowCropSelect />
       </Card>
 
       {/* ---- what to do ---- */}

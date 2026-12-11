@@ -9,6 +9,7 @@ import { Card, Segmented } from '../../components/ui';
 import { TASKS, QUESTIONS, newSession, summarise, overview, toCsv, toMarkdownRows } from '../../engine/testkit';
 import { num, fmtDate } from '../../engine/dates';
 import { STORAGE_PREFIX } from '../../config/brand';
+import CongressDemoRunner from '../../components/demo/CongressDemoRunner';
 
 const KEY = `${STORAGE_PREFIX}.testkit.sessions`;
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } };
@@ -49,6 +50,10 @@ export default function TestKit() {
       <p className="glass-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[13.5px] font-semibold text-primary-800"><ClipboardCheck size={15} />{T('মাঠে পরীক্ষার কিট', 'Field-test kit')}</p>
       <h1 className="mt-4 text-[34px] font-semibold leading-tight sm:text-[46px]">{T('কৃষক আর কর্মকর্তার সঙ্গে পরীক্ষা', 'Testing with farmers and officers')}</h1>
       <p className="mt-2 max-w-2xl text-[16px] leading-7 text-ink/75">{T('যিনি পরীক্ষা চালাবেন তাঁর জন্য। প্রতিটি সেশনে চারটি কাজ, তিনটি প্রশ্ন, আর কী সমস্যা হলো। কারও নাম বা ফোন নম্বর রাখা হয় না; সব এই যন্ত্রেই থাকে, পরে CSV বা ফলাফলের সারি হিসেবে বের করুন।', 'For whoever runs the test. Each session: four tasks, three questions, and what went wrong. No names or phone numbers are kept; everything stays on this device until you export it as CSV or as rows for docs/USER_TESTING.md.')}</p>
+
+      <div className="mt-6">
+        <CongressDemoRunner inline />
+      </div>
 
       {/* so far */}
       <Card className="mt-6 p-4 sm:p-5">

@@ -77,5 +77,6 @@ The live forecast and the Sentinel-2 pictures on the Today page are fetched in t
 | `data:events` | `build/check_events.mjs` | Documented Boro disasters against the app's NASA signals at the nearest upazila, `src/data/climate/event_check.json` |
 | `photos:nasa` | `photos/nasa_images.py` | NASA Image and Video Library photos, `src/assets/images/nasa/`, `src/data/media/nasa_images.json` |
 | `photos:cards` | `photos/game_cards.py` | The two real game-card pictures on the play hub: a CC BY-SA farmer photo from Wikimedia Commons and NASA Terra MODIS true colour of Bangladesh (GIBS), `src/assets/images/{season-showdown,seven-fields}-*.webp` |
+| — | `photos/enhance_public_gallery.py` | Rebuilds all 10 public-home carousel photos with 4× Real-ESRGAN and high-quality WebP variants |
 | `sync:voice` | `sync-voice.mjs` | The voice brain, into `services/voice-agent/` |
 | `design:voice` | `design-bangla-voice.mjs` | Creates a reusable Gemini voice persona for conversational Bangladeshi female Bangla; saves a preview WAV to `.cache/voice/` and prints the voice ID to configure |

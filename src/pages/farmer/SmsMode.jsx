@@ -3,13 +3,17 @@
 // (70 characters, 67 a part when it runs over). "চক্র" (ROT) answers from Field Future: the best ten-year rotation
 // for the field. This page simulates the phone; a real service puts an SMS gateway on a short code in front of the
 // same functions.
-import { useMemo, useRef, useState } from 'react';
-import { Send, MessageSquareText, Smartphone, Server, Repeat } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Send, MessageSquareText, Smartphone, Server, Repeat, Languages, SignalLow, Radio } from 'lucide-react';
 import { useStore, soilData, demo } from '../../store';
 import { PageHeader, Card, Tags, Note } from '../../components/ui';
-import { num } from '../../engine/dates';
+import AiDisclosure, { ProvenanceBadges } from '../../components/compliance/AiDisclosure';
+import { num, bnDigits } from '../../engine/dates';
 import { smsSplit } from '../../engine/text';
 import { createSession, respond } from '../../voice/brain';
+import { DIALECTS, DIALECT_META, normalizeDialect } from '../../voice/bn';
+import { setLowBandwidthMode } from '../../voice/speech';
+import { IVR_SHORTCODE, simulateBridgeTurn } from '../../voice/keymenu';
 import { farmerSnapshot } from '../../voice/snapshot';
 import { useSeenRotation } from '../../components/fields/useSeenRotation';
 import deltas from '../../data/climate/cmip6_deltas.json';
@@ -26,11 +30,15 @@ const KEYS = [
 
 export default function SmsMode() {
   const store = useStore();
-  const { s, T, L, farmer, soil, clim, econ, chosen, rotation, upazila, activeParcel } = store;
+  const { s, dispatch, T, L, farmer, soil, clim, econ, chosen, rotation, upazila, activeParcel, dialect, lowBandwidth2g } = store;
   const lang = s.lang;
-  const session = useRef(createSession({ role: 'farmer', lang }));
+  const session = useRef(createSession({ role: 'farmer', lang, dialect }));
   const [msgs, setMsgs] = useState([]);
   const [text, setText] = useState('');
+  const [parityChannel, setParityChannel] = useState('sms');
+  useEffect(() => {
+    setLowBandwidthMode(lowBandwidth2g ? '2g' : 'standard');
+  }, [lowBandwidth2g]);
   const seen = useSeenRotation(activeParcel);
   const lastCrop = seen?.usable ? seen.rabiCrop : farmer.last_crop;
   // Field Future for the ROT keyword, worked out once for this field.
@@ -59,8 +67,12 @@ export default function SmsMode() {
     else {
       // The session survives language toggles so conversation context stays, but each reply follows the current UI language.
       session.current.lang = lang;
+      session.current.dialect = dialect;
       const snap = farmerSnapshot(store, { clim, soilData, unions: demo.unions });
-      const r = respond(key?.ask ? key.ask[lang] : q, snap, session.current);
+      const normalizedQuery = normalizeDialect(key?.ask ? key.ask[lang] : q, dialect);
+      const r = parityChannel === 'sms'
+        ? respond(normalizedQuery, snap, session.current)
+        : simulateBridgeTurn({ text: normalizedQuery, snap, session: session.current, channel: parityChannel === 'whatsapp' ? 'sms' : parityChannel, lang });
       session.current = r.session;
       for (const e of r.effects) if (e.type === 'addRequest') { store.dispatch({ type: 'addRequest', req: e.req }); store.toast('অনুরোধটি ডেমোতে রাখা হয়েছে; অফিসে যায়নি', 'Request saved in demo; not sent to the office'); }
       reply = r.say;
@@ -75,11 +87,70 @@ export default function SmsMode() {
     <div>
       <PageHeader eyebrow={T('ফিচার ফোনেও', 'On a feature phone too')} title={T('এসএমএসে Agros', 'Agros by SMS')}
         subtitle={T('স্মার্টফোন বা ইন্টারনেট ছাড়াই: একটি শব্দ বা নিজের ভাষায় প্রশ্ন লিখে পাঠালে একই হিসাবের উত্তর আসে, বাংলা বা ইংরেজিতে, এসএমএসের মাপে।', 'No smartphone or internet needed: send a keyword, or a question in your own words, and the same engine answers in Bangla or English, cut to SMS size.')} tags={['RULE']} />
+
+      <AiDisclosure surface="voice_ivr" purpose="advisory" compact className="mb-4" />
+
+      <Card className="mb-5 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="mr-1 inline-flex items-center gap-1 text-[13px] font-bold text-ink">
+              <Languages size={15} className="text-primary-700" />
+              {T('উপভাষা:', 'Dialect:')}
+            </span>
+            {DIALECTS.map((d) => (
+              <button
+                key={d}
+                type="button"
+                onClick={() => dispatch({ type: 'setDialect', dialect: d })}
+                className={`min-h-[48px] rounded-xl border px-3 py-1.5 text-[12.5px] font-semibold cursor-pointer ${dialect === d ? 'border-primary-700 bg-primary-700 text-white' : 'border-border bg-white text-ink'}`}
+              >
+                {L(DIALECT_META[d])}
+              </button>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => dispatch({ type: 'toggleLowBandwidth2g' })}
+              aria-pressed={lowBandwidth2g}
+              className={`min-h-[48px] inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-[12.5px] font-bold cursor-pointer ${lowBandwidth2g ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-border bg-white text-ink'}`}
+            >
+              <SignalLow size={15} />
+              {lowBandwidth2g ? T('২জি ওপাস চালু ✓', '2G Opus ON ✓') : T('২জি ওপাস মোড', '2G Opus Mode')}
+            </button>
+            <ProvenanceBadges list={['SIMULATED']} />
+          </div>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border pt-3">
+          <span className="inline-flex items-center gap-1 text-[12.5px] font-bold text-violet-900">
+            <Radio size={14} />
+            {T(`সিমুলেটেড চ্যানেল (${bnDigits(IVR_SHORTCODE)} প্যারিটি):`, `SIMULATED Channel (${IVR_SHORTCODE} Parity):`)}
+          </span>
+          {[
+            ['sms', T('এসএমএস (SMS)', 'SMS')],
+            ['ivr_16123', T('১৬১২৩ IVR', '16123 IVR')],
+            ['whatsapp', T('হোয়াটসঅ্যাপ প্যারিটি', 'WhatsApp Parity')],
+          ].map(([ch, lbl]) => (
+            <button
+              key={ch}
+              type="button"
+              onClick={() => setParityChannel(ch)}
+              className={`min-h-[48px] rounded-xl border px-3 py-1.5 text-[12.5px] font-semibold cursor-pointer ${parityChannel === ch ? 'border-violet-600 bg-violet-50 text-violet-900' : 'border-border bg-white text-ink'}`}
+            >
+              {lbl}
+            </button>
+          ))}
+        </div>
+      </Card>
+
       <div className="grid gap-6 lg:grid-cols-[minmax(0,420px)_1fr]">
         {/* The phone */}
         <div data-tour="sms-phone" className="mx-auto w-full max-w-[380px] rounded-[42px] bg-[#1c2420] p-3 shadow-2xl">
           <div className="rounded-[32px] bg-[#eef2ec] p-3">
-            <div className="flex items-center gap-2 border-b border-black/10 pb-2 text-[13px] font-semibold"><MessageSquareText size={15} className="text-primary-700" />FS360 · {L(farmer.name)}</div>
+            <div className="flex items-center justify-between gap-2 border-b border-black/10 pb-2 text-[13px] font-semibold">
+              <span className="flex items-center gap-1.5"><MessageSquareText size={15} className="text-primary-700" />Agros {parityChannel.toUpperCase()} · {L(farmer.name)}</span>
+              <ProvenanceBadges list={['SIMULATED']} />
+            </div>
             <div className="h-[420px] space-y-2 overflow-y-auto py-3 pr-1" aria-live="polite">
               {!msgs.length && <p className="px-2 text-center text-[13px] text-muted">{T('নিচের একটি শব্দে চাপুন, বা লিখে পাঠান।', 'Tap a word below, or type and send.')}</p>}
               {msgs.map((m, i) => (
