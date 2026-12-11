@@ -60,6 +60,8 @@ test('passages are offered only when they share a topic with the question, crop 
   assert.deepEqual(relevantPassages('Is it too hot at flowering?', P, data).map((p) => p.id), ['b']);
   assert.deepEqual(relevantPassages('What yield can I expect?', P, data).map((p) => p.id), ['d']);
   assert.deepEqual(relevantPassages('Should I irrigate this week?', P, data).map((p) => p.id), ['a']);
+  // the AWD page says "below the soil" but is about water: not offered for a soil question
+  assert.deepEqual(relevantPassages('What keeps my soil healthy?', P, data).map((p) => p.id), []);
   // A question with no known topic gets only this crop's own guide, not a water or heat page it did not ask about.
   assert.deepEqual(relevantPassages('Tell me something', P, data).map((p) => p.id), ['d']);
   assert.deepEqual(relevantPassages('What am I growing, and when is it ready?', P, data).map((p) => p.id), ['d']);

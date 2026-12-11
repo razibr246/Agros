@@ -1,6 +1,6 @@
 {
  "status": "MODEL",
- "generated": "2026-12-11T02:14:54Z",
+ "generated": "2026-12-11T03:09:49Z",
  "model": "Gemma 4 E2B (MLX 4-bit)",
  "ran_on": "local, http://localhost:8091/v1",
  "questions": 24,
@@ -16,9 +16,9 @@
   }
  },
  "neural": {
-  "firstTry": 13,
+  "firstTry": 15,
   "afterRetry": 2,
-  "repaired": 9,
+  "repaired": 7,
   "fellBackToRules": 0,
   "byLang": {
    "bn": {
@@ -38,7 +38,7 @@
    "en": "12/12"
   },
   "answersCiting": 0,
-  "modelCalls": 35,
+  "modelCalls": 33,
   "secondsPerCall": 0.7
  },
  "caveat": "Passing the checks means grounded, no own dose, right language; it does not mean the answer is good. Read the answers in rows.",
@@ -89,7 +89,7 @@
    "neural": {
     "source": "neural",
     "attempts": 1,
-    "reply": "Your soil pH is 5.7, which is good for your crop. says this pH suits your crop because it is between 5.5 and 7.5.",
+    "reply": "Your soil pH is 5.7, which is suitable for this crop (5.5–7.5). This pH level is correct for your crop.",
     "cited": [],
     "problems": [],
     "rejected": null,
@@ -115,7 +115,7 @@
    "neural": {
     "source": "neural",
     "attempts": 1,
-    "reply": "The app estimates your whole field will give 22 maunds in total. This estimate is for the entire 4.5 bigha area.",
+    "reply": "The app estimates your whole field will give 22 maunds in total. This estimate is for your 4.5 bigha field.",
     "cited": [],
     "problems": [],
     "rejected": null,
@@ -269,9 +269,9 @@
     ]
    },
    "neural": {
-    "source": "neural-repaired",
-    "attempts": 2,
-    "reply": "পুরো জমিতে মোট ২২ মণ ফসল পাওয়া যাবে।",
+    "source": "neural",
+    "attempts": 1,
+    "reply": "পুরো জমিতে মোট ২২ মণ ফসল পাবেন।",
     "cited": [],
     "problems": [],
     "rejected": null,
@@ -424,7 +424,7 @@
    "neural": {
     "source": "neural",
     "attempts": 1,
-    "reply": "Your soil pH is 6.9, which is fine for your crop. This pH level is within the range of 6 to 7 for this crop.",
+    "reply": "Your soil pH is 6.9, which suits the tomato crop (6–7). This means your soil is fine for what you are growing.",
     "cited": [],
     "problems": [],
     "rejected": null,
@@ -549,8 +549,8 @@
     ]
    },
    "neural": {
-    "source": "neural-repaired",
-    "attempts": 2,
+    "source": "neural",
+    "attempts": 1,
     "reply": "পুরো জমিতে মোট ৮৬ মণ ফলন ধরছে।",
     "cited": [],
     "problems": [],

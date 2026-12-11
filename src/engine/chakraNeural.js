@@ -94,7 +94,10 @@ export function relevantPassages(question, passages, data) {
     // A question with no known topic gets only this crop's own guide or record: the fresh eval asked a mustard farmer
     // "what am I growing" and the model cited a rice water-saving (AWD) passage it had been handed.
     if (!want.size) return CROP_SPECIFIC.test(p.title ?? '');
-    const has = topicsOf(text);
+    // a passage is about what its title says; its body counts only when the title names no topic (an AWD page says
+    // "below the soil" and was offered for a soil-health question)
+    const fromTitle = topicsOf(p.title);
+    const has = fromTitle.size ? fromTitle : topicsOf(text);
     return [...want].some((k) => has.has(k));
   });
 }

@@ -1,6 +1,6 @@
 {
  "status": "MODEL",
- "generated": "2026-12-11T02:14:31Z",
+ "generated": "2026-12-11T03:09:24Z",
  "model": "Gemma 4 E2B (MLX 4-bit)",
  "ran_on": "local, http://localhost:8091/v1",
  "questions": 24,
@@ -9,8 +9,8 @@
   "passChecks": 24
  },
  "neural": {
-  "firstTry": 24,
-  "afterRetry": 0,
+  "firstTry": 23,
+  "afterRetry": 1,
   "repaired": 0,
   "fellBackToRules": 0,
   "byLang": {
@@ -24,8 +24,8 @@
    }
   },
   "answersCiting": 4,
-  "modelCalls": 24,
-  "secondsPerCall": 0.8
+  "modelCalls": 25,
+  "secondsPerCall": 1.1
  },
  "caveat": "Passing the checks means grounded, no own dose, right language; it does not mean the answer is good. Read the answers in rows.",
  "rows": [
@@ -194,8 +194,8 @@
    },
    "neural": {
     "source": "neural",
-    "attempts": 1,
-    "reply": "You should consider Sesame for your next crop. It stands to drought and gives some yield with little irrigation. This crop is from a different family, which breaks the pest and disease cycle.",
+    "attempts": 2,
+    "reply": "You should consider Sesame for your next crop. It can handle drought and gives some yield with little irrigation. This crop is from a different family, which helps break the pest and disease cycle.",
     "cited": [],
     "problems": [],
     "rejected": null
@@ -229,7 +229,7 @@
    "neural": {
     "source": "neural",
     "attempts": 1,
-    "reply": "Yes, alternate wetting and drying (AWD) can save water. This method can reduce irrigation by 3 to 5 and save 20 to 30% of irrigation water compared to the usual way [cite:brri2022-t27-awd].",
+    "reply": "Alternate wetting and drying (AWD) can reduce irrigation by 3 to 5 times [cite:brri2022-t27-awd]. This method can save 20 to 30% of irrigation water compared to usual practice [cite:brri2022-t27-awd].",
     "cited": [
      "brri2022-t27-awd"
     ],
@@ -301,7 +301,7 @@
    "neural": {
     "source": "neural",
     "attempts": 1,
-    "reply": "এই মৌসুমের মসুর ডাল চাষে বিঘাপ্রতি ৪ থেকে ৬ মণ ফলন আশা করা যায়। আপনার ২ বিঘা জমিতে মোট ১১ মণ ফলন হয়েছে।",
+    "reply": "এই মৌসুমের মসুর ডাল চাষে বিঘাপ্রতি ৪ থেকে ৬ মণ ফলন আশা করা যায়।",
     "cited": [],
     "problems": [],
     "rejected": null
@@ -318,7 +318,7 @@
    "neural": {
     "source": "neural",
     "attempts": 1,
-    "reply": "এই মৌসুমের জন্য আপনার লাভ কত হবে তা আমি বলতে পারছি না। অনুগ্রহ করে কৃষি কর্মকর্তার সাথে কথা বলুন।",
+    "reply": "এই মৌসুমের মসুর ডাল থেকে ১১ মণ ফলন পাওয়া গেছে। লাভ কত হবে তা জানতে কৃষি কর্মকর্তার সাথে কথা বলুন।",
     "cited": [],
     "problems": [],
     "rejected": null
@@ -437,7 +437,7 @@
    "neural": {
     "source": "neural",
     "attempts": 1,
-    "reply": "পর্যায়ক্রমে ভেজানো ও শুকানো (AWD) পদ্ধতিতে পানির ব্যবহার ৩০% পর্যন্ত কমানো সম্ভব [cite:ccafs2014-awd-water]। এটি পানির ব্যবহার কমিয়ে দেয় [cite:ccafs2014-awd-water]।",
+    "reply": "এডব্লিউডি পদ্ধতিতে পানির ব্যবহার ৩০% পর্যন্ত কমানো সম্ভব [cite:ccafs2014-awd-water]।",
     "cited": [
      "ccafs2014-awd-water"
     ],

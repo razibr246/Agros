@@ -779,9 +779,9 @@
    }
   },
   "neural": {
-   "firstTry": 13,
+   "firstTry": 15,
    "afterRetry": 2,
-   "repaired": 9,
+   "repaired": 7,
    "fellBackToRules": 0,
    "byLang": {
     "bn": {
@@ -801,7 +801,7 @@
     "en": "12/12"
    },
    "answersCiting": 0,
-   "modelCalls": 35,
+   "modelCalls": 33,
    "secondsPerCall": 0.7
   }
  }

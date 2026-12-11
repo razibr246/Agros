@@ -286,7 +286,7 @@ export default function CropDoctor() {
       setTm((cur) => (cur?.img === forImg ? { img: forImg, phase: 'error' } : cur));
     }
   };
-  const tmNow = crop === 'tomato' && img && tm?.img === img ? tm : null; // a result belongs to the photo it was run on
+  const tmNow = crop === 'tomato' && img && !selectedSample && tm?.img === img ? tm : null; // a result belongs to the photo it was run on
 
   const check = async () => {
     if (!img || !cloudConsent || st.phase === 'checking') return;
@@ -542,7 +542,8 @@ export default function CropDoctor() {
             </div>
           </div>
 
-          {crop === 'tomato' && img && TOMATO_FIELD && (
+          {/* a real photo only: the samples are drawn illustrations, which a leaf model cannot judge */}
+          {crop === 'tomato' && img && !selectedSample && TOMATO_FIELD && (
             <div className="mt-4 rounded-xl border border-primary-200 bg-primary-50/70 p-3 text-[12.5px] leading-5 text-primary-950 shadow-2xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="flex items-center gap-1.5 font-bold text-primary-900">
