@@ -554,7 +554,9 @@ export default function BuyerMarket() {
         </Button>
       </div>
 
-      {/* Bangladesh Division -> District -> Upazila Cascading Selector */}
+      {/* Bangladesh Division -> District -> Upazila Cascading Selector (shown on Lots & Farmers browse tabs) */}
+      {(activeTab === 'lots' || activeTab === 'farmers') && (
+      <>
       <Card className="p-4 bg-white border border-border/80">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-2 text-[13.5px] font-bold text-ink">
@@ -721,6 +723,8 @@ export default function BuyerMarket() {
           )}
         </div>
       </Card>
+      </>
+      )}
 
       {/* TAB 1: LIVE CROP LOTS */}
       {activeTab === 'lots' && (

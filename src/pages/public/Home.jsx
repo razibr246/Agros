@@ -99,9 +99,9 @@ export default function Home() {
               </div>
 
               {/* Display headline: DM Serif / Schibsted Grotesk + Instrument Serif italic gradient accent */}
-              <h1 className="mt-4 text-[44px] font-bold leading-[1.06] tracking-[-0.032em] text-primary-950 sm:text-[60px] lg:text-[72px]">
+              <h1 className="mt-4 text-[44px] font-bold leading-[1.06] tracking-[-0.032em] text-primary-950 drop-shadow-[0_2px_12px_rgba(255,255,255,0.9)] sm:text-[60px] lg:text-[72px]">
                 <span className="block">{T('ঠিক ফসল।', 'The right crop.')}</span>
-                <span className="em-accent ag-em-grad block pb-1.5">{T('ঠিক সময়ে।', 'At the right time.')}</span>
+                <span className="em-accent ag-em-grad block pb-1.5 drop-shadow-[0_1px_8px_rgba(255,255,255,0.95)]">{T('ঠিক সময়ে।', 'At the right time.')}</span>
               </h1>
 
               {/* What Agros tells you, typed one line at a time */}

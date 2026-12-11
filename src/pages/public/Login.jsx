@@ -16,6 +16,7 @@ import { bnDigits } from '../../engine/dates';
 import FarmerAvatar from '../../components/brand/FarmerAvatar';
 import Auth0LoginCard from '../../components/auth/Auth0LoginCard';
 import CreateAccount from '../../components/land/CreateAccount';
+import PasswordSignIn from '../../components/accounts/PasswordSignIn';
 import { usePostHarvest } from '../../context/PostHarvestContext';
 import { getDivisions, getDistricts, getUpazilas } from '../../engine/bdGeo';
 
@@ -122,7 +123,32 @@ export default function Login() {
         <div className="flex items-center justify-between gap-3"><div className="flex min-w-0 items-center gap-2.5"><BackButton /><Link to="/" aria-label={T('প্রথম পাতা', 'Home')}><BrandMark /></Link></div><LangToggle /></div>
         <div className="mx-auto my-auto w-full max-w-[520px] py-10">
           <h1 className="text-[32px] font-bold">{T(`${PROJECT_NAME} খুলুন`, `Open ${PROJECT_NAME}`)}</h1>
-          <p className="mt-2 text-[16px] leading-7 text-muted">{T('এই নমুনায় পাসওয়ার্ড বা ওটিপি নেই। কৃষক বা কর্মকর্তা বেছে নিলেই চলবে, পরে যেকোনো সময় বদলানো যায়।', 'There is no password or OTP in this demo. Pick the farmer or the officer — you can switch any time.')}</p>
+          <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50/80 p-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[12px] font-bold uppercase tracking-wide text-emerald-900">
+                {T('১-ক্লিক জাজ ডেমো (JUDGE-01)', '1-Click Judge Quick-Launch (JUDGE-01)')}
+              </span>
+              <span className="rounded-full bg-emerald-700 px-2 py-0.5 text-[10px] font-bold text-white">
+                {T('তাৎক্ষণিক প্রবেশ', 'Instant Access')}
+              </span>
+            </div>
+            <div className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <button type="button" onClick={() => { if (heroes[0]) enterFarmer(heroes[0].id); else navigate('/farmer'); }} className="rounded-xl border border-emerald-300 bg-white px-2.5 py-2 text-left text-[12px] font-bold text-emerald-950 transition hover:bg-emerald-100 cursor-pointer">
+                {T('কৃষক ডেস্ক', 'Farmer Suite')}
+              </button>
+              <button type="button" onClick={() => navigate('/officer/exchange')} className="rounded-xl border border-emerald-300 bg-white px-2.5 py-2 text-left text-[12px] font-bold text-emerald-950 transition hover:bg-emerald-100 cursor-pointer">
+                {T('অফিসার এক্সচেঞ্জ', 'Officer Exchange')}
+              </button>
+              <button type="button" onClick={() => navigate('/buyer')} className="rounded-xl border border-emerald-300 bg-white px-2.5 py-2 text-left text-[12px] font-bold text-emerald-950 transition hover:bg-emerald-100 cursor-pointer">
+                {T('ক্রেতা ও ক্রেডিট', 'Buyer & Credit')}
+              </button>
+              <button type="button" onClick={() => navigate('/officer/ministry')} className="rounded-xl border border-amber-300 bg-amber-50 px-2.5 py-2 text-left text-[12px] font-bold text-amber-950 transition hover:bg-amber-100 cursor-pointer">
+                {T('মন্ত্রণালয় ও রোল', 'Ministry Admin')}
+              </button>
+            </div>
+          </div>
+          <p className="mt-2 text-[16px] leading-7 text-muted">{T('মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে সাইন ইন করুন, অথবা নিচের নমুনা অ্যাকাউন্টগুলোর একটি খুলুন।', 'Sign in with your mobile number and password, or open one of the sample accounts below.')}</p>
+          <div className="mt-5"><PasswordSignIn /></div>
           <div className="mt-5">
             <Auth0LoginCard role={role} />
           </div>
@@ -243,15 +269,15 @@ export default function Login() {
                   </div>
                   <div className="grid grid-cols-3 gap-2">
                     <select value={authForm.division} onChange={(e) => setAuthForm((f) => ({ ...f, division: e.target.value, district: '', upazila: '' }))} className="h-9 rounded-xl border border-border bg-canvas px-2">
-                      {divisions.map((d) => <option key={d.en} value={d.en}>{lang === 'bn' ? d.bn : d.en}</option>)}
+                      {divisions.map((d) => <option key={d.en} value={d.en}>{s.lang === 'bn' ? d.bn : d.en}</option>)}
                     </select>
                     <select value={authForm.district} onChange={(e) => setAuthForm((f) => ({ ...f, district: e.target.value, upazila: '' }))} className="h-9 rounded-xl border border-border bg-canvas px-2">
                       <option value="">{T('জেলা', 'District')}</option>
-                      {districts.map((d) => <option key={d.en} value={d.en}>{lang === 'bn' ? d.bn : d.en}</option>)}
+                      {districts.map((d) => <option key={d.en} value={d.en}>{s.lang === 'bn' ? d.bn : d.en}</option>)}
                     </select>
                     <select value={authForm.upazila} onChange={(e) => setAuthForm((f) => ({ ...f, upazila: e.target.value }))} className="h-9 rounded-xl border border-border bg-canvas px-2">
                       <option value="">{T('উপজেলা', 'Upazila')}</option>
-                      {upazilas.map((u) => <option key={u.id} value={u.en}>{lang === 'bn' ? u.bn : u.en}</option>)}
+                      {upazilas.map((u) => <option key={u.id} value={u.en}>{s.lang === 'bn' ? u.bn : u.en}</option>)}
                     </select>
                   </div>
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -304,7 +330,7 @@ export default function Login() {
             )}
           </div>
 
-          <div className="mt-6 flex gap-2 rounded-xl bg-white p-3.5 text-[13.5px] leading-6 text-muted ring-1 ring-border"><Info size={17} className="mt-0.5 shrink-0" />{T('উপজেলা কৃষি অফিসারদের নাম আসল, কিন্তু কৃষকের জমি, অনুরোধ আর সব সংখ্যা নমুনা তথ্য — কোনো অফিসের আসল কাজের হিসাব নয়। আসল ব্যবহারে মোবাইল নম্বর দিয়ে নিবন্ধন হবে — সেটা পরের ধাপের কাজ।', 'The upazila agriculture officers’ names are real, but the farmers’ fields, the requests and every number are sample data, not any office’s real work. A real launch would register people by mobile number; that comes later.')}</div>
+          <div className="mt-6 flex gap-2 rounded-xl bg-white p-3.5 text-[13.5px] leading-6 text-muted ring-1 ring-border"><Info size={17} className="mt-0.5 shrink-0" />{T('উপজেলা কৃষি অফিসারদের নাম আসল, কিন্তু কৃষকের জমি, অনুরোধ আর সব সংখ্যা নমুনা তথ্য — কোনো অফিসের আসল কাজের হিসাব নয়। নিজে খোলা অ্যাকাউন্ট লেনদেনের আগে আপনার উপজেলা অফিস যাচাই করে।', 'The upazila agriculture officers’ names are real, but the farmers’ fields, the requests and every number are sample data, not any office’s real work. Accounts you create yourself are checked by your upazila office before they can trade.')}</div>
         </div>
       </div>
     </main>
