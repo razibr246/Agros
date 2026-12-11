@@ -193,6 +193,8 @@ export default function BuyerMarket() {
   const [negotiatedPriceTk, setNegotiatedPriceTk] = useState<number | null>(null);
   const [tier, setTier] = useState<DeliveryTier>('pooled-truck');
   const [escrowMethod, setEscrowMethod] = useState<'held-bkash' | 'held-nagad'>('held-bkash');
+  const [paymentChannel, setPaymentChannel] = useState('bKash Wallet');
+  const [orderDisputes, setOrderDisputes] = useState<Record<string, { reason: string; status: 'OPEN' | 'RELEASE_TO_FARMER' | 'REFUND_TO_BUYER' }>>({});
 
   const [chatLot, setChatLot] = useState<HarvestLot | null>(null);
   const [chatText, setChatText] = useState('');
@@ -1190,8 +1192,29 @@ export default function BuyerMarket() {
               </dl>
 
               <div className="grid grid-cols-2 gap-2">
-                <button type="button" onClick={() => setEscrowMethod('held-bkash')} className={`rounded-xl border py-2 text-[13px] font-bold cursor-pointer ${escrowMethod === 'held-bkash' ? 'border-rose-600 bg-rose-600 text-white' : 'border-border bg-white'}`}>bKash Escrow</button>
-                <button type="button" onClick={() => setEscrowMethod('held-nagad')} className={`rounded-xl border py-2 text-[13px] font-bold cursor-pointer ${escrowMethod === 'held-nagad' ? 'border-amber-600 bg-amber-600 text-white' : 'border-border bg-white'}`}>Nagad Escrow</button>
+                <button type="button" onClick={() => { setEscrowMethod('held-bkash'); setPaymentChannel('bKash Wallet'); }} className={`rounded-xl border py-2 text-[13px] font-bold cursor-pointer ${escrowMethod === 'held-bkash' && paymentChannel === 'bKash Wallet' ? 'border-rose-600 bg-rose-600 text-white' : 'border-border bg-white'}`}>bKash Escrow</button>
+                <button type="button" onClick={() => { setEscrowMethod('held-nagad'); setPaymentChannel('Nagad Wallet'); }} className={`rounded-xl border py-2 text-[13px] font-bold cursor-pointer ${escrowMethod === 'held-nagad' && paymentChannel === 'Nagad Wallet' ? 'border-amber-600 bg-amber-600 text-white' : 'border-border bg-white'}`}>Nagad Escrow</button>
+                <div className="col-span-2 grid grid-cols-2 gap-2 pt-1">
+                  <select
+                    aria-label={T('ব্যাংক বা মোবাইল পেমেন্ট মাধ্যম', 'Bank or Mobile Payment Method')}
+                    value={paymentChannel}
+                    onChange={(e) => {
+                      setPaymentChannel(e.target.value);
+                      setEscrowMethod(/nagad|krishi|sonali/i.test(e.target.value) ? 'held-nagad' : 'held-bkash');
+                    }}
+                    className="col-span-2 h-9 rounded-xl border border-border bg-white px-2.5 text-[12.5px] font-semibold text-ink"
+                  >
+                    <option value="bKash Wallet">Mobile Wallet: bKash Escrow</option>
+                    <option value="Nagad Wallet">Mobile Wallet: Nagad Escrow</option>
+                    <option value="Rocket Wallet">Mobile Wallet: Rocket Escrow</option>
+                    <option value="Upay Wallet">Mobile Wallet: Upay Escrow</option>
+                    <option value="Bangladesh Krishi Bank">Bank Escrow: Bangladesh Krishi Bank (BKB)</option>
+                    <option value="Sonali Bank Agri">Bank Escrow: Sonali Bank Agri Desk</option>
+                    <option value="UCB Agri Desk">Bank Escrow: UCB Agri Desk (Warehouse Financing)</option>
+                    <option value="BRAC Bank">Bank Escrow: BRAC Bank Agribusiness</option>
+                    <option value="Dutch-Bangla Bank">Bank Escrow: Dutch-Bangla Bank (DBBL)</option>
+                  </select>
+                </div>
               </div>
 
               <Button onClick={submitCheckout} className="w-full">
@@ -1296,7 +1319,7 @@ export default function BuyerMarket() {
                         <span className="font-mono text-emerald-800">{drv.stage === 'arrived' ? T('পৌঁছে গেছে', 'Arrived') : drv.stage === 'picked' ? T('পথে আছে', 'Picked Up · En Route') : T(`আসছে (${num(drv.etaMin, 'bn')} মিনিট)`, `ETA ${drv.etaMin} min`)}</span>
                       </div>
                       <div className="flex flex-wrap items-center justify-between gap-2 text-emerald-900/90">
-                        <span>{drv.plate} · {drv.phone} · {T('ফড়িয়াবিহীন সরাসরি ডেলিভারি (অথবা পার্টনার ফ্লিট)', 'Direct Zero-Middleman / Partner Fleet')}</span>
+                        <span>{drv.plate} · {drv.phone} · {T('লোড তাপমাত্রা: ৪°সে · ৯২% আর্দ্রতা · নিরাপদ', 'Load Temp: 4°C · 92% RH · Safe (~1 km rounded GPS)')}</span>
                         {drv.stage !== 'arrived' && (
                           <button
                             type="button"
@@ -1310,6 +1333,34 @@ export default function BuyerMarket() {
                     </div>
                   );
                 })()}
+
+                {/* Escrow Hold Dispute & Bank Agri Desk Resolution */}
+                {!released && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-canvas px-3 py-2 text-[12px]">
+                    {!orderDisputes[ord.id] ? (
+                      <>
+                        <span className="text-muted">{T('ডেলিভারি বা মান নিয়ে সমস্যা হলে ব্যাংক এসক্রো ডিসপিউট খুলুন', 'Issue with quality or delivery? Open Bank Escrow Dispute')}</span>
+                        <button
+                          type="button"
+                          onClick={() => setOrderDisputes((d) => ({ ...d, [ord.id]: { reason: 'QUALITY_MISMATCH', status: 'OPEN' } }))}
+                          className="rounded-lg border border-red-300 bg-white px-2.5 py-1 font-bold text-red-700 cursor-pointer"
+                        >
+                          {T('ডিসপিউট খুলুন', 'Open Dispute')}
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <span className="font-bold text-ink">{T('ব্যাংক এসক্রো ডিসপিউট:', 'Bank Dispute:')} {orderDisputes[ord.id].status}</span>
+                        {orderDisputes[ord.id].status === 'OPEN' && (
+                          <div className="flex gap-1.5">
+                            <button type="button" onClick={() => { setOrderDisputes((d) => ({ ...d, [ord.id]: { ...d[ord.id], status: 'RELEASE_TO_FARMER' } })); confirmOrderDelivery(ord.id); }} className="rounded-lg bg-emerald-700 px-2 py-0.5 font-bold text-white cursor-pointer">{T('কৃষককে দিন', 'Release to Farmer')}</button>
+                            <button type="button" onClick={() => setOrderDisputes((d) => ({ ...d, [ord.id]: { ...d[ord.id], status: 'REFUND_TO_BUYER' } }))} className="rounded-lg border border-amber-400 bg-amber-50 px-2 py-0.5 font-bold text-amber-950 cursor-pointer">{T('ক্রেতাকে ফেরত', 'Refund Buyer')}</button>
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </div>
+                )}
 
                 {/* Buyer Post-Delivery Rating & Feedback */}
                 {released && (
