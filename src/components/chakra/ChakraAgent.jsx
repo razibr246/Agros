@@ -623,7 +623,7 @@ function Panel({ c, onClose, onMinimize }) {
             <div className="space-y-4 text-[13.5px] leading-6">
               <div className={`flex items-center gap-2 rounded-2xl p-3 ${c.auditOk.ok ? 'bg-emerald-400/10 text-emerald-200' : 'bg-red-400/15 text-red-200'}`}>
                 {c.auditOk.ok ? <ShieldCheck size={20} /> : <ShieldAlert size={20} />}
-                <span>{c.auditOk.ok ? T(`কাজের খাতা অক্ষত: ${num(c.audit.length, 'bn')}টি লেখা, প্রতিটি আগেরটির সঙ্গে হ্যাশে বাঁধা।`, `Activity log intact: ${c.audit.length} entries, each hash-linked to the one before.`) : T(`কাজের খাতায় ${num(c.auditOk.brokenAt, 'bn')} নম্বরে পরিবর্তন ধরা পড়েছে।`, `The log was changed at entry ${c.auditOk.brokenAt}.`)}</span>
+                <span>{c.auditOk.ok ? T(`কাজের খাতা অক্ষত: ${num(c.audit.length, 'bn')}টি লেখা, প্রতিটি আগেরটির সঙ্গে হ্যাশে বাঁধা।`, `Activity log intact: ${c.audit.length} ${c.audit.length === 1 ? 'entry' : 'entries'}, each hash-linked to the one before.`) : T(`কাজের খাতায় ${num(c.auditOk.brokenAt, 'bn')} নম্বরে পরিবর্তন ধরা পড়েছে।`, `The log was changed at entry ${c.auditOk.brokenAt}.`)}</span>
               </div>
               <div>
                 <div className="font-bold">{T('এজেন্ট নিজে যা পারে', 'What the agent may do alone')}</div>
@@ -992,7 +992,11 @@ function BangladeshChakraAgent({ role }) {
       return candidate;
     });
   };
-  const openPanel = () => { setPanelMinimized(false); setOpen(true); };
+  const openPanel = () => {
+    try { window.dispatchEvent(new CustomEvent('agros:close-palette')); } catch { /* noop */ }
+    setPanelMinimized(false);
+    setOpen(true);
+  };
   const closePanel = () => { c.stopAll(); setPanelMinimized(false); setOpen(false); };
   const minimizePanel = () => { c.stopAll(); setOpen(false); setPanelMinimized(true); };
 

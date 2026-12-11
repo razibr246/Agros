@@ -64,12 +64,15 @@ export default function CommandPalette() {
     };
 
     const handleCustomOpen = () => setOpen(true);
+    const handleCustomClose = () => setOpen(false);
 
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('fs:open-palette', handleCustomOpen);
+    window.addEventListener('agros:close-palette', handleCustomClose);
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('fs:open-palette', handleCustomOpen);
+      window.removeEventListener('agros:close-palette', handleCustomClose);
     };
   }, [open]);
 

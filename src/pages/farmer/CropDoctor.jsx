@@ -289,7 +289,7 @@ export default function CropDoctor() {
     });
   };
 
-  const runOfflineAssessment = async (ownerId = null) => {
+  const runOfflineAssessment = async (ownerId = null, cloudUnavailable = false) => {
     const id = typeof ownerId === 'number' ? ownerId : invalidateWork();
     clearTimeout(timerRef.current);
     setSt({ phase: 'checking' });
@@ -324,6 +324,7 @@ export default function CropDoctor() {
         at: Date.now(),
         sources: fallback.sources || [],
         offlineFallback: true,
+        cloudUnavailable,
       });
     }, 400);
   };
@@ -360,7 +361,7 @@ export default function CropDoctor() {
       if (id !== workRef.current) return;
       requestRef.current = null;
       if (r.status === 503 || (!j && r.status === 404)) {
-        runOfflineAssessment(id);
+        runOfflineAssessment(id, true);
         return;
       }
       if (!r.ok || !j?.report) {
@@ -371,7 +372,7 @@ export default function CropDoctor() {
     } catch {
       if (id !== workRef.current) return;
       requestRef.current = null;
-      runOfflineAssessment(id);
+      runOfflineAssessment(id, true);
     }
   };
 
@@ -950,6 +951,15 @@ export default function CropDoctor() {
                   </div>
                 )}
 
+                {st.cloudUnavailable && (
+                  <Note tone="gold" className="mb-3">
+                    {T(
+                      'ক্লাউড জেমিনি AI সার্ভার এই প্রিভিউতে সংযুক্ত নয় — তাই স্থানীয় অফলাইন RGB ও লক্ষণ যাচাইয়ের ফলাফল দেখানো হচ্ছে।',
+                      'Cloud Gemini Vision AI is unreachable in this preview — showing local offline RGB & symptom check instead.'
+                    )}
+                  </Note>
+                )}
+
                 {!st.offlineFallback && safeRep.image_quality !== 'good' && (
                   <Note tone="gold" className="mt-4">
                     <b>{safeRep.image_quality === 'unusable' ? T('ছবি থেকে বোঝা যাচ্ছে না। ', 'The photo cannot be read. ') : T('ছবি আরও পরিষ্কার হলে ভালো হতো। ', 'A clearer photo would help. ')}</b>
@@ -1083,10 +1093,14 @@ export default function CropDoctor() {
                     type="button"
                     variant="secondary"
                     onClick={() => {
-                      const topLabel = top ? (lang === 'bn' ? top.name_bn : top.name_en) : L(cropObj.name);
-                      const question = lang === 'bn'
-                        ? `ফসলের ডাক্তার আমার ${L(cropObj.name)} ফসলে "${topLabel}" দেখিয়েছে${sprayHidden ? ' (কনফর্মাল অ্যাবস্টেনশন সক্রিয়)' : ''}। এখন আমার মাঠের আবহাওয়া ও পানি অনুযায়ী কী করা উচিত?`
-                        : `Crop Doctor flagged "${topLabel}" on my ${L(cropObj.name)}${sprayHidden ? ' (with conformal abstention active)' : ''}. Based on my field weather and water, what should I do next?`;
+                      const topLabel = top ? (lang === 'bn' ? top.name_bn : top.name_en) : null;
+                      const question = topLabel
+                        ? (lang === 'bn'
+                          ? `ফসলের ডাক্তার আমার ${L(cropObj.name)} ফসলে "${topLabel}" দেখিয়েছে${sprayHidden ? ' (কনফর্মাল অ্যাবস্টেনশন সক্রিয়)' : ''}। এখন আমার মাঠের আবহাওয়া ও পানি অনুযায়ী কী করা উচিত?`
+                          : `Crop Doctor flagged "${topLabel}" on my ${L(cropObj.name)}${sprayHidden ? ' (with conformal abstention active)' : ''}. Based on my field weather and water, what should I do next?`)
+                        : (lang === 'bn'
+                          ? `ফসলের ডাক্তার আমার ${L(cropObj.name)} ফসলের ছবি দেখেছে (কনফর্মাল অ্যাবস্টেনশন সক্রিয়)। মাঠের আবহাওয়া ও পানি অনুযায়ী এখন কী করা উচিত?`
+                          : `Crop Doctor checked my ${L(cropObj.name)} photo (with conformal abstention active). Based on my field weather and water, what should I do next?`);
                       window.dispatchEvent(new CustomEvent('chakra-ask', {
                         detail: {
                           text: question,

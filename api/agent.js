@@ -31,7 +31,7 @@ export const GEMINI_MODELS = [...new Set([process.env.GEMINI_AGENT_MODEL || 'gem
 // Deep thinking (a "why", a comparison, a plan, a goal, or the farmer's own tap on "গভীর ভাবনা"): the largest models
 // first. On the free tier Google refuses them at once (quota 0), so they cost no time there; a paid key unlocks them.
 // After them the fast models answer with high thinking, so there is always an answer.
-export const GEMINI_DEEP_MODELS = [...new Set([process.env.GEMINI_DEEP_MODEL || 'gemini-4-neon', 'gemini-4-argon'])];
+export const GEMINI_DEEP_MODELS = [...new Set([process.env.GEMINI_DEEP_MODEL || 'gemini-4-neon', 'gemini-4-carbon'])];
 const HEDGE_MS = 2_500;
 // Last resort when every Gemini key and model is out: an open model through Hugging Face (HF_TOKEN; needs credits).
 // Open models on Hugging Face's router, tried in this order when Gemini and Meta both fail; each one is live there

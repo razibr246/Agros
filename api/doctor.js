@@ -90,7 +90,7 @@ Finish by calling the report_crop_check tool exactly once with your answer.`;
 async function geminiReport(args) {
   let last = { status: 502, error: 'AI service unreachable' };
   // Each model tries the keys in turn (api/_keypool.js); 3.5 Flash-Lite, which also reads photos, answers if the first is out.
-  for (const model of [...new Set([GEMINI_MODEL, 'gemini-3.5-flash-lite'])]) {
+  for (const model of [...new Set([GEMINI_MODEL, 'gemini-4-neon', 'gemini-3.5-flash-lite'])]) {
     const r = await poolCall(`doctor:${model}`, (key, index, signal) => doctorOnce({ ...args, key, signal, model }), { timeoutMs: 120_000 });
     if (r.ok) return r.value;
     last = r.status === 429 ? { status: 429, error: 'busy, try again in a minute' } : r.status === 400 ? { status: 400, error: 'request rejected' } : { status: 502, error: `AI service error ${r.status}` };

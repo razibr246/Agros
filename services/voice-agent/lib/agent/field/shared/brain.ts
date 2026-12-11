@@ -196,7 +196,7 @@ function farmerTurn(text, raw, snap, session, intent) {
       const reasons = w.water.reasons.slice(0, 2).map((x) => L(x, lang)).join('। ');
       const head = { GREEN: T('আজ সেচ লাগবে না।', 'No need to irrigate today.'), YELLOW: T('জমিতে গিয়ে মাটি দেখে নিন, তারপর ঠিক করুন।', 'Go and check the soil first, then decide.'), ORANGE: T('আজ সেচ দিন।', 'Irrigate today.'), RED: T('জমি খুব শুকনো, এখনই সেচ দিন।', 'The field is very dry. Irrigate now.') }[w.water.color];
       const live = w.weather.live ? '' : T(' আবহাওয়া এখনো আনা যায়নি, তাই জমির মাটি হাতে নিয়ে দেখুন।', ' The weather could not be fetched yet, so feel the soil.');
-      return out(session, `${head} ${reasons}।${live}`, { chips: T(['আবহাওয়া কেমন?', 'ফসল কবে উঠবে?'], ['How is the weather?', 'Harvest date?']) });
+      return out(session, `${head} ${reasons}${lang === 'bn' ? '।' : '.'}${live}`, { chips: T(['আবহাওয়া কেমন?', 'ফসল কবে উঠবে?'], ['How is the weather?', 'Harvest date?']) });
     }
     case 'weather': {
       const w = snap.today.weather;
