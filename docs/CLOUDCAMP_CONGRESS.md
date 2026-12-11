@@ -27,9 +27,8 @@ female member (+1), all self-flagged. Check it on the team page again before the
 
 ## What we could not read
 
-The event page and its training section sit behind a CloudCamp sign-in, so the official judging criteria, weights,
-deliverables and deadlines are **not** in this repository. Before submitting, paste them into the table at the end
-and give every criterion a row with its proof. Do not guess them.
+The event page and its training section sit behind a CloudCamp sign-in, so the Congress's own deliverables and deadlines are **not** in this repository. The criteria map below uses the
+rubric CloudCamp published for its 2026 BuildFest; confirm after signing in that the Congress uses the same one.
 
 ## How Agros answers Climate Smart Farming
 
@@ -68,15 +67,33 @@ Every number in the app carries a label saying what produced it (satellite, stat
   `npm run check:deploy` shows the current state. Until then, demo the AI from the local build.
 - *Is the soil measured?* No. It is a SoilGrids estimate unless the farmer enters a soil test on My field.
 
-## Criteria map (fill in from the event page)
+## Criteria map
 
-| Official criterion (copy exactly) | Points | Our proof (page, file, measured result) |
-| --- | --- | --- |
-| | | |
+The rubric below is CloudCamp's published rubric for The Infinity AI BuildFest 2026
+(https://cloudcampbd.com/the-infinity-ai-buildfest, read 11 December 2026: at least 5 judges, final score out of 100,
+"AI evaluation with our panel of expert judges"). The Congress page itself is behind a sign-in, so check after signing
+in that the Congress uses the same rubric, and change this table if it does not.
+
+| Criterion (BuildFest 2026 wording) | Points | Our proof | Honest gap |
+| --- | --- | --- | --- |
+| Innovation | 20 | Rotation replayed through 25 seasons of NASA weather; radar rain-onset vs transplanting; visit plan as a QUBO; every AI answer checked against the app's own data (`replyCheck.js`) | Ideas are combined in a new way, not new science |
+| Technical Execution | 20 | 997 Node tests passing at the last run (`npm test`; count in `EVIDENCE.md` via `npm run evidence -- --tests`), measured results in `EVIDENCE.md`, offline-first PWA and Android APK, Bangla voice and SMS | Live AI needs keys on Vercel (`npm run check:deploy`) |
+| Business Model (+ Global Readiness) | 20 | [BUSINESS_MODEL.md](BUSINESS_MODEL.md): free for farmers; office, programme and consent-gated API customers *to test*; global data sources | No paying customer or measured cost per farmer yet |
+| Real-World Impact (+ Ethical AI Compliance) | 20 | Climate-smart table above; officer review (`REVIEW_LOG.md`); [ETHICAL_AI.md](ETHICAL_AI.md): human approval, consent, no AI doses, "not sure" gate, privacy suppression | No field trial with farmers yet |
+| Scalability (+ NRB Collaboration) | 10 | New upazila = a data run; language is a layer; engine runs in the browser | NRB member's contribution: **write it in, in their own words** (the team page lists one NRB member) |
+| Presentation | 10 | [DEMO_SCRIPT.md](DEMO_SCRIPT.md), one farmer and one field, live on a phone, once online and once offline | Rehearse to time |
+
+What the 2026 BuildFest track champions had in common, from their one-line descriptions on the same page (the page
+gives no reasons for the rankings): one clearly named user with one painful problem (speech-impaired pregnant
+mothers, F-commerce sellers, students with their own syllabus); Bangla or Bangla-and-English output; working in poor
+conditions (Health ATMs "even on 2G"); and AI that escalates to a person instead of acting alone. Agros already
+does each of these: open the demo on one farmer's field, say the problem in one sentence, show it working offline,
+and show the officer approving the SMS.
 
 ## Before judging
 
-1. Sign in to CloudCamp, copy the criteria, deliverables and deadlines into the table above.
+1. Sign in to CloudCamp: confirm the rubric in the criteria map, copy the deliverables and deadlines here, and have
+   the NRB member write their part in the Scalability row.
 2. Set `GEMINI_API_KEYS` and an Upstash store on the Vercel project `agroscongress`, redeploy, run `npm run check:deploy`.
 3. Run `npm test`, `npm run build`, `npm run evidence -- --tests` and `npm run check:mobile` on the submitted commit.
 4. Rehearse `DEMO_SCRIPT.md` on the phone you will present with, once online and once offline.
