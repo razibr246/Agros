@@ -11,6 +11,7 @@ import { useStore } from '../../store';
 import { usePostHarvest } from '../../context/PostHarvestContext';
 import { num } from '../../engine/dates';
 import { getDivisions, getDistricts, getUpazilas, getUpazilaInfo, buildUpazilaFarmerProfile } from '../../engine/bdGeo';
+import { q10ShelfLife, spotVsStorageCircuitBreaker, rankBuyerHubBids, underwriteWarehouseCredit } from '../../engine/coldChain';
 import { cropImageFor, farmerPortraitFor } from '../../data/cropMedia';
 import {
   tierPrice,
@@ -195,6 +196,10 @@ export default function BuyerMarket() {
   const [escrowMethod, setEscrowMethod] = useState<'held-bkash' | 'held-nagad'>('held-bkash');
   const [paymentChannel, setPaymentChannel] = useState('bKash Wallet');
   const [orderDisputes, setOrderDisputes] = useState<Record<string, { reason: string; status: 'OPEN' | 'RELEASE_TO_FARMER' | 'REFUND_TO_BUYER' }>>({});
+  const [driverTelemetry, setDriverTelemetry] = useState<Record<string, { tempC: number; rhPct: number; shareGps: boolean }>>({});
+  const hubBids = useMemo(() => rankBuyerHubBids({ cropId: cropFilter === 'all' ? 'tomato' : cropFilter, quantityKg: 1000, grade: 'A', basePriceTk: 38 }), [cropFilter]);
+  const circuitCheck = useMemo(() => spotVsStorageCircuitBreaker({ quantityKg: 1000, costFloorTk: 18, spotOfferTk: 14, pooledNetTk: hubBids[0]?.netTkPerKg ?? 38 }), [hubBids]);
+  const creditProfile = useMemo(() => underwriteWarehouseCredit({ grade: 'A', collateralValueTk: 28000, verifiedIdentity: true }), []);
 
   const [chatLot, setChatLot] = useState<HarvestLot | null>(null);
   const [chatText, setChatText] = useState('');
@@ -1126,6 +1131,80 @@ export default function BuyerMarket() {
               </Button>
             </div>
           </Card>
+
+          {/* B2B Buyer Hub Bid Matrix */}
+          <Card className="p-5 sm:p-6 space-y-3 bg-white lg:col-span-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+              <h2 className="text-[18px] font-bold text-ink">{T('বায়ার হাব বিড ম্যাট্রিক্স (১,০০০ কেজি নেট আয়)', 'B2B Buyer Hub Bid Matrix (1,000 kg Net-to-Farmer)')}</h2>
+              <Badge tone="green">{T('Q10 ও পরিবহন খরচ সমন্বিত', 'Q10 Loss & Freight Adjusted')}</Badge>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-[13px]">
+                <thead>
+                  <tr className="border-b border-border text-[11.5px] text-muted">
+                    <th className="py-2 pr-3">#</th>
+                    <th className="py-2 pr-3">{T('ক্রেতা হাব', 'Buyer Hub')}</th>
+                    <th className="py-2 pr-3">{T('দর (Gross)', 'Gross Bid')}</th>
+                    <th className="py-2 pr-3">{T('ভাড়া + ক্ষতি', 'Freight')}</th>
+                    <th className="py-2 pr-3">{T('কৃষকের নেট', 'Net to Farmer')}</th>
+                    <th className="py-2">{T('মোট লট', 'Lot Total')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {hubBids.map((b, idx) => (
+                    <tr key={b.id} className="border-b border-border/50">
+                      <td className="py-2 pr-3 font-bold">{idx === 0 ? <Badge tone="green">Best</Badge> : `#${idx + 1}`}</td>
+                      <td className="py-2 pr-3 font-semibold text-ink">{L(b.name)} <span className="text-[11px] text-muted">({b.km} km)</span></td>
+                      <td className="py-2 pr-3 font-mono">৳{num(b.grossTk, lang)}</td>
+                      <td className="py-2 pr-3 font-mono text-red-700">−৳{num(b.freightPerKg, lang)}</td>
+                      <td className="py-2 pr-3 font-mono font-bold text-primary-800">৳{num(b.netTkPerKg, lang)}/kg</td>
+                      <td className="py-2 font-mono font-bold">৳{num(b.lotTotalTk, lang)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+
+          {/* Financial Circuit Breaker + Warehouse-Receipt Credit Underwriting */}
+          <Card className="p-5 sm:p-6 space-y-3 bg-white">
+            <h2 className="text-[17px] font-bold text-ink">{T('স্পট বনাম কোল্ড-স্টোরেজ সার্কিট ব্রেকার', 'Spot-vs-Storage Financial Circuit Breaker')}</h2>
+            <div className="grid grid-cols-3 gap-2 text-[12px]">
+              <div className="rounded-xl border border-red-200 bg-red-50/70 p-2.5">
+                <div className="font-bold text-red-900">{T('ফড়িয়ার দর', 'Faria Spot')}</div>
+                <div className="mt-1 font-mono font-bold">৳{num(circuitCheck.spotTotalTk, lang)}</div>
+                <div className="text-[11px] text-red-700">{circuitCheck.spotBlocked ? T('খরচের নিচে · ব্লকড', 'Below cost floor · Blocked') : 'OK'}</div>
+              </div>
+              <div className="rounded-xl border border-emerald-300 bg-emerald-50/70 p-2.5">
+                <div className="font-bold text-emerald-950">{T('৫-টন পুলড ট্রাক', '5-Ton Pool')}</div>
+                <div className="mt-1 font-mono font-bold text-emerald-900">৳{num(circuitCheck.pooledTotalTk, lang)}</div>
+                <div className="text-[11px] text-emerald-800">{T('সুপারিশকৃত', 'Recommended')}</div>
+              </div>
+              <div className="rounded-xl border border-sky-200 bg-sky-50/70 p-2.5">
+                <div className="font-bold text-sky-950">{T('৩০-দিন হিমাগার', '30d Cold Store')}</div>
+                <div className="mt-1 font-mono font-bold text-sky-900">৳{num(circuitCheck.storageNetTotalTk, lang)}</div>
+                <div className="text-[11px] text-sky-800">ΔΠ +৳{num(circuitCheck.deltaPiVsSpotTk, lang)}</div>
+              </div>
+            </div>
+          </Card>
+
+          <Card className="p-5 sm:p-6 space-y-3 bg-white">
+            <div className="flex items-center justify-between">
+              <h2 className="text-[17px] font-bold text-ink">{T('কৃষি ঋণ ও ওয়্যারহাউস-রিসিট স্কোর', 'Agri-Credit Underwriting (UCB / BKB)')}</h2>
+              <Badge tone="green">{num(creditProfile.creditScore, lang)} · {creditProfile.band}</Badge>
+            </div>
+            <div className="text-[13px] font-semibold text-primary-900">
+              {T(`সর্বোচ্চ ঋণ: ৳${num(creditProfile.maxLoanTk, 'bn')} (LTV ${num(creditProfile.ltvPct, 'bn')}% · ${num(creditProfile.aprPct, 'bn')}% বার্ষিক · ${num(creditProfile.termMonths, 'bn')} মাস)`, `Eligible Credit: ৳${creditProfile.maxLoanTk.toLocaleString()} (LTV ${creditProfile.ltvPct}% · ${creditProfile.aprPct}% APR · ${creditProfile.termMonths} mo)`)}
+            </div>
+            <div className="grid grid-cols-2 gap-2 text-[11.5px]">
+              {creditProfile.factors.map((f) => (
+                <div key={f.key} className="rounded-lg bg-canvas p-2 border border-border/60">
+                  <div className="flex justify-between font-semibold"><span>{L(f.label)}</span><span className="font-mono">{f.score}/{f.max}</span></div>
+                  <div className="mt-1 h-1.5 rounded-full bg-border overflow-hidden"><div className="h-full bg-primary-600" style={{ width: `${Math.round((f.score / f.max) * 100)}%` }} /></div>
+                </div>
+              ))}
+            </div>
+          </Card>
         </div>
       )}
 
@@ -1309,26 +1388,39 @@ export default function BuyerMarket() {
                   )}
                 </div>
 
-                {/* Pathao-style Live Vehicle Dispatch Card */}
+                {/* Pathao-style Live Vehicle Dispatch Card + Q10 Telemetry */}
                 {dispatchedDrivers[ord.id] && (() => {
                   const drv = dispatchedDrivers[ord.id];
+                  const tel = driverTelemetry[ord.id] || { tempC: 4, rhPct: 92, shareGps: true };
+                  const q10 = q10ShelfLife({ cropId: 'tomato', grade: 'A', tempC: tel.tempC, rhPct: tel.rhPct, tripHours: Math.max(1, Math.round(drv.etaMin / 6)) });
                   return (
-                    <div className="rounded-xl border border-emerald-300 bg-emerald-50/70 p-3 text-[12.5px] space-y-1.5">
+                    <div className="rounded-xl border border-emerald-300 bg-emerald-50/70 p-3 text-[12.5px] space-y-2">
                       <div className="flex flex-wrap items-center justify-between gap-2 font-bold text-emerald-950">
                         <span className="flex items-center gap-1.5"><Truck size={14} className="text-emerald-700" /> {drv.driver} · {drv.vehicle}</span>
                         <span className="font-mono text-emerald-800">{drv.stage === 'arrived' ? T('পৌঁছে গেছে', 'Arrived') : drv.stage === 'picked' ? T('পথে আছে', 'Picked Up · En Route') : T(`আসছে (${num(drv.etaMin, 'bn')} মিনিট)`, `ETA ${drv.etaMin} min`)}</span>
                       </div>
                       <div className="flex flex-wrap items-center justify-between gap-2 text-emerald-900/90">
-                        <span>{drv.plate} · {drv.phone} · {T('লোড তাপমাত্রা: ৪°সে · ৯২% আর্দ্রতা · নিরাপদ', 'Load Temp: 4°C · 92% RH · Safe (~1 km rounded GPS)')}</span>
-                        {drv.stage !== 'arrived' && (
-                          <button
-                            type="button"
-                            onClick={() => setDispatchedDrivers((p) => ({ ...p, [ord.id]: { ...drv, stage: drv.stage === 'assigned' ? 'picked' : 'arrived' } }))}
-                            className="rounded-lg border border-emerald-400 bg-white px-2 py-0.5 text-[11px] font-bold text-emerald-900 cursor-pointer"
-                          >
-                            {drv.stage === 'assigned' ? T('ফসল তোলা হয়েছে', 'Mark Picked Up') : T('ক্রেতার কাছে পৌঁছেছে', 'Mark Arrived')}
+                        <span>{drv.plate} · {drv.phone} · Q10: <b>{q10.remainingHours}h</b> ({q10.safeToArrive ? T('নিরাপদ', 'Safe to arrive') : T('ঝুঁকিপূর্ণ', 'Spoilage risk')})</span>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <label className="inline-flex items-center gap-1 text-[11px]">
+                            °C <input type="number" value={tel.tempC} onChange={(e) => setDriverTelemetry((t) => ({ ...t, [ord.id]: { ...tel, tempC: Number(e.target.value) } }))} className="h-6 w-12 rounded border border-emerald-300 bg-white px-1 font-mono" />
+                          </label>
+                          <label className="inline-flex items-center gap-1 text-[11px]">
+                            RH% <input type="number" value={tel.rhPct} onChange={(e) => setDriverTelemetry((t) => ({ ...t, [ord.id]: { ...tel, rhPct: Number(e.target.value) } }))} className="h-6 w-12 rounded border border-emerald-300 bg-white px-1 font-mono" />
+                          </label>
+                          <button type="button" onClick={() => setDriverTelemetry((t) => ({ ...t, [ord.id]: { ...tel, shareGps: !tel.shareGps } }))} className="rounded border border-emerald-400 bg-white px-1.5 py-0.5 text-[10.5px] font-bold cursor-pointer">
+                            {tel.shareGps ? T('GPS ~1km চালু', 'GPS ~1km ON') : T('GPS বন্ধ', 'GPS OFF')}
                           </button>
-                        )}
+                          {drv.stage !== 'arrived' && (
+                            <button
+                              type="button"
+                              onClick={() => setDispatchedDrivers((p) => ({ ...p, [ord.id]: { ...drv, stage: drv.stage === 'assigned' ? 'picked' : 'arrived' } }))}
+                              className="rounded-lg border border-emerald-400 bg-white px-2 py-0.5 text-[11px] font-bold text-emerald-900 cursor-pointer"
+                            >
+                              {drv.stage === 'assigned' ? T('ফসল তোলা হয়েছে', 'Mark Picked Up') : T('ক্রেতার কাছে পৌঁছেছে', 'Mark Arrived')}
+                            </button>
+                          )}
+                        </div>
                       </div>
                     </div>
                   );

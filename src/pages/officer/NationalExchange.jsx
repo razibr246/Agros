@@ -11,6 +11,7 @@ import {
   buildGraph, routeTree, routeBetween, routeShape, quoteTransfer, pointAlong, HOUR, DAY,
   RATE_USD_PER_TKM, RATE_USD_RANGE, TK_PER_USD, TRUCK_KMH, TRUCK_TONS, KEEPS_HOURS,
 } from '../../engine/exchange';
+import { signColdStorageReceipt } from '../../engine/coldChain';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 
 const CROPS = { tomato: ['টমেটো', 'Tomato'], potato: ['আলু', 'Potato'], boro: ['বোরো ধান', 'Boro rice'], mustard: ['সরিষা', 'Mustard'] };
@@ -81,6 +82,10 @@ export default function NationalExchange() {
   const [playing, setPlaying] = useState(!reduce);
   const [speed, setSpeed] = useState(12);
   const [storageMap, setStorageMap] = useState({});
+  const [chamberPower, setChamberPower] = useState('grid');
+  const [slotTons, setSlotTons] = useState(5);
+  const [slotFarmers, setSlotFarmers] = useState(8);
+  const [bookedReceipt, setBookedReceipt] = useState(null);
   const STORAGE_CYCLE = ['available', 'limited', 'full'];
   const getStorageFor = (u) => {
     if (!u) return { status: 'available', freeTons: 120, tempC: 4 };
@@ -332,16 +337,103 @@ export default function NationalExchange() {
                         ? T('এই মুহূর্তে উপজেলা হিমাগারে জায়গা নেই — পার্শ্ববর্তী উপজেলা বা সরাসরি ক্রেতার কাছে পাঠান।', 'No cold-storage slots free right now — route to neighbouring upazila or direct buyer.')
                         : T('অফিস অনুমোদিত হিমাগার সংরক্ষণের জন্য উপলব্ধ।', 'Officer-verified storage bays open for temporary holding.')}
                     </p>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const next = STORAGE_CYCLE[(STORAGE_CYCLE.indexOf(st.status) + 1) % STORAGE_CYCLE.length];
-                        setStorageMap((m) => ({ ...m, [sel.id]: next }));
-                      }}
-                      className="mt-2 rounded-lg border border-current/25 bg-white/80 px-2.5 py-1 text-[11.5px] font-bold hover:bg-white cursor-pointer"
-                    >
-                      {T('স্টোরেজ অবস্থা পরিবর্তন করুন', 'Update Storage Availability')}
-                    </button>
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const next = STORAGE_CYCLE[(STORAGE_CYCLE.indexOf(st.status) + 1) % STORAGE_CYCLE.length];
+                          setStorageMap((m) => ({ ...m, [sel.id]: next }));
+                        }}
+                        className="rounded-lg border border-current/25 bg-white/80 px-2.5 py-1 text-[11.5px] font-bold hover:bg-white cursor-pointer"
+                      >
+                        {T('স্টোরেজ অবস্থা পরিবর্তন করুন', 'Update Storage Availability')}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setChamberPower((p) => (p === 'grid' ? 'outage' : p === 'outage' ? 'solar' : 'grid'))}
+                        className={`rounded-lg border px-2.5 py-1 text-[11.5px] font-bold cursor-pointer ${
+                          chamberPower === 'outage'
+                            ? 'border-red-400 bg-red-600 text-white'
+                            : chamberPower === 'solar'
+                              ? 'border-emerald-400 bg-emerald-600 text-white'
+                              : 'border-current/25 bg-white/80 hover:bg-white'
+                        }`}
+                      >
+                        {chamberPower === 'grid'
+                          ? T('গ্রিড চালু (বিদ্যুৎ বিভ্রাট টেস্ট)', 'Grid OK (Run Outage Drill)')
+                          : chamberPower === 'outage'
+                            ? T('বিদ্যুৎ নেই! সোলার ব্যাকআপ চালু করুন', 'Grid Outage! Switch Solar Backup')
+                            : T('সোলার + পিসিএম ব্যাকআপ সক্রিয়', 'Solar + PCM Backup Active')}
+                      </button>
+                    </div>
+                    <div className="mt-2 grid grid-cols-3 gap-1.5 rounded-lg border border-current/15 bg-white/60 p-2 text-[11px]">
+                      <div>
+                        <span className="opacity-70">{T('চেম্বার তাপ:', 'Chamber Temp:')}</span>{' '}
+                        <strong className="font-mono">{chamberPower === 'outage' ? `${n(st.tempC + 4.8)}°C ↑` : `${n(st.tempC)}°C`}</strong>
+                      </div>
+                      <div>
+                        <span className="opacity-70">{T('আর্দ্রতা:', 'RH%:')}</span>{' '}
+                        <strong className="font-mono">{chamberPower === 'outage' ? '76%' : '88%'}</strong>
+                      </div>
+                      <div>
+                        <span className="opacity-70">{T('জেনসেট/ব্যাটারি:', 'Backup:')}</span>{' '}
+                        <strong className="font-mono">{chamberPower === 'solar' ? '92% · 14h' : chamberPower === 'outage' ? '0% ALERT' : '100%'}</strong>
+                      </div>
+                    </div>
+                    {st.status !== 'full' && (
+                      <div className="mt-2.5 rounded-lg border border-current/20 bg-white/75 p-2.5">
+                        <p className="text-[11.5px] font-bold">
+                          {T('যৌথ ৫০ কেজি বস্তা হিমাগার স্লট বুকিং (উপজেলা কো-অপ)', 'Collective 50 kg Bag Cold-Storage Slot Booking')}
+                        </p>
+                        <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                          <label className="flex items-center gap-1 text-[11px]">
+                            <span>{T('টন:', 'Tons:')}</span>
+                            <input
+                              type="number"
+                              min={1}
+                              max={Math.max(1, st.freeTons)}
+                              value={slotTons}
+                              onChange={(e) => setSlotTons(Math.max(1, Number(e.target.value) || 1))}
+                              className="w-14 rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[11.5px]"
+                            />
+                          </label>
+                          <label className="flex items-center gap-1 text-[11px]">
+                            <span>{T('কৃষক:', 'Farmers:')}</span>
+                            <input
+                              type="number"
+                              min={1}
+                              max={100}
+                              value={slotFarmers}
+                              onChange={(e) => setSlotFarmers(Math.max(1, Number(e.target.value) || 1))}
+                              className="w-14 rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[11.5px]"
+                            />
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() => setBookedReceipt(signColdStorageReceipt({
+                              upazilaId: sel.id,
+                              groupId: `COOP-${String(sel.id).toUpperCase().slice(0, 5)}`,
+                              tons: slotTons,
+                              farmersCount: slotFarmers,
+                            }))}
+                            className="rounded-lg bg-emerald-700 px-2.5 py-1 text-[11.5px] font-bold text-white hover:bg-emerald-800 cursor-pointer"
+                          >
+                            {T('স্লট বুক করুন ও রসিদ নিন', 'Reserve Slot & Sign Receipt')}
+                          </button>
+                        </div>
+                        {bookedReceipt && (
+                          <div className="mt-2 rounded border border-emerald-300 bg-emerald-50/90 p-2 text-[11px] text-emerald-950">
+                            <div className="flex flex-wrap items-center justify-between gap-1 font-bold">
+                              <span>{bookedReceipt.receiptId} · {n(bookedReceipt.bags50Kg)} {T('বস্তা (৫০ কেজি)', 'bags (50 kg)')}</span>
+                              <span className="font-mono">৳{n(bookedReceipt.totalChargeTk)} ({T('জনপ্রতি', 'per farmer')} ৳{n(bookedReceipt.perFarmerTk)})</span>
+                            </div>
+                            <p className="mt-0.5 font-mono text-[10px] opacity-80">
+                              HMAC: {bookedReceipt.hmacPreview} · {T('মেয়াদ:', 'Valid until:')} {bookedReceipt.validUntil}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
                 );
               })()}
