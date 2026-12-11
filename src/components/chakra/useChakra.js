@@ -1,7 +1,11 @@
 // Ties চক্র এজেন্ট (engine/chakra.js) to the app: the tasks it sees from the store, the actions it takes on its own in
 // agent mode, the officer's verdict queue, and the conversation (Claude through api/agent.js when it is switched on,
 // otherwise the app's own voice brain), spoken both ways through the browser.
-import { historyKey, mergeHistory, chatMemory } from '../../engine/chatMemory';
+import { historyKey, chatMemory } from '../../engine/chatMemory';
+import { threadsKey, normaliseThreads, upsertThread, deleteThread as dropThread, renameThread as nameThread, allMessages, importThreads, threadsToCSV, threadsToJSON, emptyThreads } from '../../engine/chatThreads';
+import { photoCard, CLOUD_NAME_LIKELIHOOD } from '../../engine/chakraPhoto';
+import { CROP_PROBLEMS } from '../../data/crop_problems';
+import { saveToRememberedFolder } from './historyFiles';
 import { STORAGE_PREFIX } from '../../config/brand.js';
 import { trimHistory } from '../../engine/chakraLimits';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -24,6 +28,8 @@ import knowledgeBase from '../../data/models/chakra_knowledge_base.json';
 import { hybridHits } from '../../engine/semanticSearch';
 import { loadEncoder, encodeQuery } from './semanticEncoder';
 import { libraryHits } from './library';
+import { answerNeural } from '../../engine/chakraNeural';
+import { stripCitations, citationsOf } from '../../engine/replyCheck';
 
 let uid = 0;
 // ids unique across visits (the conversation is saved), with the time each message was made
@@ -144,20 +150,75 @@ export function useChakra(role) {
   if (!session.current || session.current.role !== brainRole) session.current = createSession({ role: brainRole, lang: s.lang });
   useEffect(() => { if (session.current) session.current.lang = s.lang; }, [s.lang]);
   const [messages, setMessages] = useState([]);
-  // The conversation is saved on this phone (engine/chatMemory.js): it comes back after a reload, and a short summary
-  // of the person's past questions goes with each new one. clearHistory() deletes it.
-  const histKey = historyKey(STORAGE_PREFIX, role, role === 'farmer' ? store.farmer?.id : (store.officerUpazila?.id ?? 'office'));
-  const [history, setHistory] = useState(() => { try { return JSON.parse(localStorage.getItem(histKey) || '[]'); } catch { return []; } });
-  useEffect(() => { try { setHistory(JSON.parse(localStorage.getItem(histKey) || '[]')); } catch { setHistory([]); } }, [histKey]);
+  // Saved chats (engine/chatThreads.js), one list per person and role, kept in this browser like ChatGPT's chat list:
+  // the open chat is saved after every message; the whole open chat (up to ~240K tokens, engine/chakraLimits.js) goes
+  // to the AI with each question, and a short summary of all chats (chat_memory) too, unless the person turns memory off.
+  const personId = role === 'farmer' ? store.farmer?.id : (store.officerUpazila?.id ?? 'office');
+  const histKey = historyKey(STORAGE_PREFIX, role, personId); // the old single history, read once and moved
+  const thKey = threadsKey(STORAGE_PREFIX, role, personId);
+  const memKey = `${STORAGE_PREFIX}.chakra-memory-off`;
+  const readThreads = useCallback(() => {
+    try {
+      const raw = JSON.parse(localStorage.getItem(thKey) || 'null');
+      const legacy = raw ? null : JSON.parse(localStorage.getItem(histKey) || '[]');
+      return normaliseThreads(raw, { legacy });
+    } catch { return emptyThreads(); }
+  }, [thKey, histKey]);
+  const [threads, setThreads] = useState(readThreads);
+  const newThreadId = () => `t${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  const [threadId, setThreadId] = useState(newThreadId);
+  const threadIdRef = useRef(threadId);
+  threadIdRef.current = threadId;
+  const [memoryOn, setMemoryOnState] = useState(() => { try { return localStorage.getItem(memKey) !== '1'; } catch { return true; } });
+  const setMemoryOn = useCallback((on) => { setMemoryOnState(on); try { on ? localStorage.removeItem(memKey) : localStorage.setItem(memKey, '1'); } catch { /* blocked */ } }, [memKey]);
+  const persist = useCallback((next) => {
+    try { localStorage.setItem(thKey, JSON.stringify(next)); localStorage.removeItem(histKey); } catch { /* storage full or blocked: kept for this visit */ }
+  }, [thKey, histKey]);
+  useEffect(() => { setThreads(readThreads()); setThreadId(newThreadId()); }, [readThreads]);
+  const exportFiles = useCallback((store_ = null) => {
+    const st = store_ ?? threadsRef.current;
+    const base = `chakra-chats-${role}-${personId || 'guest'}`;
+    return [
+      { name: `${base}.csv`, type: 'text/csv;charset=utf-8', text: threadsToCSV(st) },
+      { name: `${base}.json`, type: 'application/json', text: threadsToJSON(st, { role, person: personId ?? null }) },
+    ];
+  }, [role, personId]);
+  const threadsRef = useRef(threads);
+  threadsRef.current = threads;
   useEffect(() => {
     if (!messages.length) return;
-    setHistory((h) => {
-      const next = mergeHistory(h, messages);
-      try { localStorage.setItem(histKey, JSON.stringify(next)); } catch { /* storage full or blocked: keep it for this visit */ }
+    setThreads((st) => {
+      const next = upsertThread(st, threadIdRef.current, messages, { lang: ref.current?.s?.lang });
+      if (next !== st) {
+        persist(next);
+        // keep the chosen folder up to date when the browser still allows it (never asks here)
+        try { if (localStorage.getItem(`${STORAGE_PREFIX}.chakra-folder-auto`) === '1') saveToRememberedFolder(exportFiles(next)).catch(() => {}); } catch { /* blocked */ }
+      }
       return next;
     });
-  }, [messages, histKey]);
-  const clearHistory = useCallback(() => { try { localStorage.removeItem(histKey); } catch { /* blocked */ } setHistory([]); setMessages([]); }, [histKey]);
+  }, [messages, persist, exportFiles]);
+  const openThread = useCallback((id) => {
+    const t = threadsRef.current.threads.find((x) => x.id === id);
+    if (!t) return;
+    setThreadId(id);
+    setMessages(t.messages.map((m) => ({ ...m })));
+  }, []);
+  const newChat = useCallback(() => { setThreadId(newThreadId()); setMessages([]); }, []);
+  const deleteThread = useCallback((id) => {
+    setThreads((st) => { const next = dropThread(st, id); persist(next); return next; });
+    if (id === threadIdRef.current) { setThreadId(newThreadId()); setMessages([]); }
+  }, [persist]);
+  const renameThread = useCallback((id, title) => setThreads((st) => { const next = nameThread(st, id, title); persist(next); return next; }), [persist]);
+  const importHistory = useCallback((text) => {
+    const r = importThreads(threadsRef.current, text);
+    if (r.store) { setThreads(r.store); persist(r.store); }
+    return r;
+  }, [persist]);
+  const clearHistory = useCallback(() => {
+    try { localStorage.removeItem(thKey); localStorage.removeItem(histKey); } catch { /* blocked */ }
+    setThreads(emptyThreads()); setThreadId(newThreadId()); setMessages([]);
+  }, [thKey, histKey]);
+  const history = useMemo(() => allMessages(threads), [threads]);
   const historyRef = useRef(history);
   historyRef.current = history;
   const [phase, setPhase] = useState('idle'); // idle | listening | thinking | speaking
@@ -181,12 +242,28 @@ export function useChakra(role) {
     try { on ? localStorage.setItem(smartKey, '1') : localStorage.removeItem(smartKey); } catch { /* private mode */ }
     setSmartState(on ? 'loading' : 'off');
   };
+  // "On-device AI": the person's choice to load an open-weight model into this browser (WebGPU, about 1.5 GB the first
+  // time, cached after). When it is on and the cloud agent is not, plain questions are answered by it through
+  // engine/chakraNeural.js: the same app data, the same checks, the rule engine when it cannot pass. Not remembered,
+  // so a visit never starts a large download on its own.
+  const [onDevice, setOnDeviceState] = useState('off'); // off | loading | on | failed | nogpu
+  const [onDevicePct, setOnDevicePct] = useState(0);
+  const setOnDevice = useCallback(async (on) => {
+    if (!on) { setOnDeviceState('off'); return; }
+    const m = await import('../../ai/localLLM');
+    if (!m.hasWebGPU()) { setOnDeviceState('nogpu'); return; }
+    setOnDeviceState('loading'); setOnDevicePct(0);
+    try {
+      await m.loadLocalModel(m.LOCAL_MODELS[0].id, { onProgress: (p) => setOnDevicePct(Math.round((p.progress ?? 0) * 100)) });
+      setOnDeviceState('on');
+    } catch { setOnDeviceState('failed'); }
+  }, []);
   const [voiceNote, setVoiceNote] = useState(null); // why the natural voice is off this visit ('quota' | 'no-key'), shown under the orb
   const [ai, setAi] = useState('unknown'); // unknown | on | off (api/agent.js not switched on)
   const pending = useRef(null); // a problem report waiting for the farmer's yes
   const rec = useRef(null);
   const flags = useRef({});
-  flags.current = { voiceOn, mode, deepOn, smart };
+  flags.current = { voiceOn, mode, deepOn, smart, onDevice, memoryOn };
 
   const snap = useCallback(() => {
     const c = ref.current;
@@ -301,7 +378,7 @@ export function useChakra(role) {
           ? { farmer: sn.farmer, plan: sn.plan, today: sn.today, soil: sn.soil, rotation: sn.rotation, requests: sn.requests, advisories: sn.advisories, compare: sn.compare, crew_findings: crew.top.map((n) => ({ by: n.member, text: n.text })), agent_tasks: tasks.map((t) => ({ id: t.id, kind: t.kind, title: t.title, body: t.body })) }
           : { area: sn.area, upazila: sn.upazila, crew_findings: crew.top.map((n) => ({ by: n.member, text: n.text })), agent_tasks: tasks.map((t) => ({ id: t.id, kind: t.kind, request: t.request, title: t.title, body: t.body })) };
         if (lastDoctorRef.current) data.crop_doctor_last = lastDoctorRef.current;
-        const memory = chatMemory(historyRef.current);
+        const memory = flags.current.memoryOn ? chatMemory(historyRef.current, { recent: 20 }) : null;
         if (memory) data.chat_memory = memory;
         // Gemini can be slow to start; after half a minute the app's own engine answers instead of keeping the farmer waiting.
         // More to think with: every season option, soil, price seasons, the crop's problems, programmes, cases.
@@ -324,7 +401,7 @@ export function useChakra(role) {
         const deep = flags.current.deepOn || DEEP_Q.test(text);
         setThinkingDeep(deep);
         const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
-        const r = await fetch('/api/agent', { signal: AbortSignal.timeout(deep ? 70000 : 32000), method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ role, lang, deep, message: text, history: trimHistory(messages.filter((m) => m.who === 'user' || m.who === 'bot')), data }) });
+        const r = await fetch('/api/agent', { signal: AbortSignal.timeout(deep ? 70000 : 32000), method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ role, lang, deep, message: text, history: trimHistory(messages.filter((m) => (m.who === 'user' || m.who === 'bot') && !m.greeting && m.text)), data }) });
         if (r.status === 503 || r.status === 404) setAi('off');
         else if (r.ok) {
           const j = await r.json();
@@ -339,6 +416,24 @@ export function useChakra(role) {
       } catch { /* offline or unreachable: the local brain answers below */ }
     }
     const res = respond(text, snap(), session.current);
+    // On-device AI (farmer, a plain question): the brain keeps any turn with an action or a yes/no it is waiting on; the
+    // model may only answer. It answers from the same app data and passages, every answer is checked, and when it cannot
+    // pass the brain's own answer stands.
+    if (role === 'farmer' && flags.current.onDevice === 'on' && !res.effects.length && !res.chips?.length) {
+      try {
+        const sn = snap();
+        const data = { farmer: sn.farmer, plan: sn.plan, today: sn.today, soil: sn.soil, rotation: sn.rotation, advisories: sn.advisories, compare: sn.compare };
+        const hits = [...searchRAG(text, { topK: 3 }), ...searchRAG(text, { topK: 8, threshold: 2 }).filter((h) => h.type === 'cited').slice(0, 2)];
+        const seen = new Set();
+        data.rag_context = hits.filter((h) => !seen.has(h.id) && seen.add(h.id)).map((h) => ({ id: h.id, type: h.type, title: h.title, bn: h.bn, en: h.en, ...(h.metadata?.cite ? { cite: h.metadata.cite } : {}) }));
+        setPhase('thinking');
+        const { localLLM, localModelLoaded } = await import('../../ai/localLLM');
+        const n = await answerNeural({ question: text, data, lang, role, llm: localLLM({ temperature: 0, maxTokens: 300 }), rules: () => res.say });
+        if (n.source !== 'rules' && n.reply) {
+          return reply(stripCitations(n.reply), { cites: citationsOf(n.reply, data), tags: ['AI'], model: `${localModelLoaded()} · ${T('এই যন্ত্রে', 'on this device')}` });
+        }
+      } catch { /* the model failed to run: the brain's answer below */ }
+    }
     for (const e of res.effects) {
       if (e.type === 'setLang') dispatch({ type: 'set', patch: { lang: e.lang } });
       // the brain only returns these after the person said yes, so they count as confirmed
@@ -355,6 +450,39 @@ export function useChakra(role) {
   const sendRef = useRef(send);
   sendRef.current = send;
 
+  // A crop photo in the chat: the photo shows as the person's message (kept only for this visit, never saved), the
+  // crop doctor (api/doctor.js, with this crop's known problems) answers as a card that names a problem only past the
+  // measured gate (engine/chakraPhoto.js photoCard), then Chakra is asked what to do, with the findings as context.
+  const sendPhoto = useCallback(async ({ dataUrl, crop }) => {
+    const lang = ref.current.s.lang === 'en' ? 'en' : 'bn';
+    const known = (CROP_PROBLEMS[crop] ?? []).map((p) => ({ key: p.key, en: p.en }));
+    setMessages((m) => [...m, mk('user', T('ফসলের ছবি পাঠালাম', 'I sent a photo of my crop'), { photo: { crop, dataUrl } })]);
+    setPhase('thinking');
+    let r = null, j = null;
+    try {
+      r = await fetch('/api/doctor', { signal: AbortSignal.timeout(90000), method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image: dataUrl.split(',')[1], crop, lang, known, context: {} }) });
+      j = (r.headers.get('content-type') || '').includes('json') ? await r.json() : null;
+    } catch { r = null; }
+    if (!r?.ok || !j?.report) {
+      setPhase('idle');
+      const why = !r ? T('নেটওয়ার্ক নেই বা উত্তর আসেনি।', 'No network, or no answer in time.')
+        : r.status === 503 ? T('ছবি দেখার এআই এখানে চালু নেই।', 'The photo AI is not set up here.')
+        : r.status === 429 ? T('এই ঘণ্টায় অনেক ছবি পাঠানো হয়েছে।', 'Too many photos this hour.')
+        : T('ছবিটি দেখা যায়নি।', 'The photo could not be checked.');
+      return reply(`${why} ${T('ফসলের ডাক্তার পাতায় লক্ষণ বেছে অফলাইনেও দেখা যায়।', 'On the crop doctor page you can also pick the symptoms, offline too.')}`, { nav: '/farmer/doctor', tags: ['RULE'] });
+    }
+    const card = photoCard(j.report, { crop, lang, known, gate: CLOUD_NAME_LIKELIHOOD });
+    setMessages((m) => [...m, mk('bot', card.text, { doctor: card, tags: ['AI'], model: j.model })]);
+    lastDoctorRef.current = {
+      crop, photoInChat: true, unreadable: card.unreadable, named: card.named ? { key: card.named.key, en: card.named.en, likelihood: card.named.likelihood } : null,
+      guesses: card.findings.map((f) => ({ key: f.key, en: f.en, likelihood: f.likelihood })), notSure: !card.named && !card.healthy,
+      urgency: card.urgency, summary: card.summary, callOfficerIf: card.callOfficerIf,
+    };
+    setPhase('idle');
+    if (!card.unreadable) sendRef.current(card.named ? T(`ছবিতে "${card.named.bn}" মনে হচ্ছে। এখন আমার মাঠে কী করব?`, `The photo looks like "${card.named.en}". What should I do in my field now?`)
+      : T('ছবির রোগ নিশ্চিত নয়। এখন কী খেয়াল রাখব, কাকে দেখাব?', 'The photo is not conclusive. What should I watch for, and who should see it?'), false, { doctorContext: lastDoctorRef.current });
+  }, [T, reply]);
+
   // Opening the panel: the greeting, then a short spoken briefing of what is waiting (the tap that opened it lets the
   // browser play sound).
   const start = useCallback(() => {
@@ -365,15 +493,15 @@ export function useChakra(role) {
     const brief = crew.top.length ? T(`${crew.say.bn}${flags.current.mode === 'agent' && role === 'farmer' ? ' এজেন্ট চালু আছে, জরুরি কিছু হলে আমি নিজেই অফিসে জানাব।' : ''}`,
       `${crew.say.en}${flags.current.mode === 'agent' && role === 'farmer' ? ' The agent is on: I will tell the office myself if something is urgent.' : ''}`) : null;
     // the last part of the saved conversation first (marked past, so it is not saved twice), then today's greeting
-    const past = historyRef.current.slice(-40).map((m) => ({ ...m, past: true }));
-    setMessages([...past, mk('bot', g.say, { chips: g.chips, greeting: true }), ...(brief ? [mk('bot', brief, { greeting: true })] : [])]);
+    setMessages([mk('bot', g.say, { chips: g.chips, greeting: true }), ...(brief ? [mk('bot', brief, { greeting: true })] : [])]);
     say(brief ?? g.say);
   }, [T, crew, messages.length, role, say, snap]);
   const stopAll = useCallback(() => { stopSpeaking(); try { rec.current?.abort(); } catch { /* idle */ } setPhase('idle'); }, []);
   useEffect(() => () => stopAll(), [stopAll]);
 
   return {
-    role, mode, setMode, tasks, verdicts, crew, caseList, deepOn, setDeepOn, smart, smartPct, setSmart, thinkingDeep, approve, act, reject, dismiss, audit, auditOk: verifyAudit(audit),
+    role, mode, setMode, tasks, verdicts, crew, caseList, deepOn, setDeepOn, smart, smartPct, setSmart, onDevice, onDevicePct, setOnDevice, thinkingDeep, approve, act, reject, dismiss, audit, auditOk: verifyAudit(audit),
     messages, phase, interim, voiceOn, setVoiceOn, voiceNote, ai, send, listen, stopAll, start, history, clearHistory,
+    threads: threads.threads, threadId, openThread, newChat, deleteThread, renameThread, importHistory, exportFiles, memoryOn, setMemoryOn, sendPhoto,
   };
 }

@@ -47,6 +47,7 @@ const FarmerVoice = load(() => import('./pages/farmer/Voice'));
 const SmsMode = load(() => import('./pages/farmer/SmsMode'));
 const OfficerVoice = load(() => import('./pages/officer/Voice'));
 const CallNotes = load(() => import('./pages/officer/CallNotes'));
+const OfficerBrief = load(() => import('./pages/officer/Brief'));
 const Radar = load(() => import('./pages/officer/Radar'));
 const RadarOriginal = load(() => import('./pages/officer/RadarOriginal'));
 const OfficerDashboard = load(() => import('./pages/officer/Dashboard'));
@@ -173,6 +174,7 @@ export default function App() {
           <Route path="institutional" element={page(<Institutional />)} />
           <Route path="voice" element={page(<OfficerVoice />)} />
           <Route path="calls" element={page(<CallNotes />)} />
+          <Route path="brief" element={page(<OfficerBrief />)} />
           <Route path="land" element={page(<LandDesk />)} />
           <Route path="radar" element={page(<Radar />)} />
           <Route path="radar-original" element={page(<RadarOriginal />)} />

@@ -151,7 +151,8 @@ Dates are targets. MVP freeze 10 Dec; feature freeze 18 Dec; after that only evi
       Done 3 Dec: `npm run evidence` (`scripts/build/evidence.mjs`), `-- --live`, `-- --tests`, and
       `npm run check:mobile`. Retrieval is measured with BM25 as the app runs it; the Colab notebook has **not** been
       run, so its comparison is listed as missing. The live answer check found that amounts written in words are not
-      read by the G1 number check (4 of 24 answers); it is reported, not fixed. The first offline run failed on
+      read by the G1 number check (4 of 24 answers); it is reported, not fixed. Fixed 10 Dec: G1 reads Bangla and English
+      number words before a unit (tested); the live re-run that day passed 24/24 with 3 answers stating amounts in words. The first offline run failed on
       `/farmer` and the next three passed (later runs kept in `docs/evidence/mobile.json`).
 - [x] Write them into `docs/EVIDENCE.md` with the command that produced each number. Real users or reviewers only in
       `docs/USER_TESTING.md` / `docs/REVIEW_LOG.md`.
@@ -160,6 +161,9 @@ Dates are targets. MVP freeze 10 Dec; feature freeze 18 Dec; after that only evi
       the submission, video and demo scripts. **Open:** the "one field, in numbers" table was read from the removed
       Field Future page and no script reproduces it (marked in `docs/SUBMISSION.md`); the dataset, census and
       validation figures are records or earlier checks with their own scripts, not yet in the generated section.
+      10 Dec: the generated section now reads the retrieval comparisons (Colab/local and Gemini embeddings, on the
+      60-question, 194-passage set of 4 Dec) and the crop doctor's 95/97/99% gate counts from their result files; the
+      submission's test count (979/979, build passing) is from that run. Still open: the "one field" table.
 
 ### Step 7 — Deploy and rehearse (22–26 Dec)
 - [ ] Production deploy on Vercel with the keys set there; health check of each AI endpoint.

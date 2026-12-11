@@ -1,0 +1,38 @@
+{
+ "prov": {
+  "climate": "REAL",
+  "soil": "REAL"
+ },
+ "farmer": {
+  "id": "F-demo",
+  "name": "নমুনা কৃষক (ডেমো)",
+  "upazila": "godagari"
+ },
+ "today": {
+  "water": {
+   "color": "GREEN",
+   "reasons": [
+    {
+     "bn": "আগামী ৩ দিনে ১২ মিমি বৃষ্টির পূর্বাভাস",
+     "en": "12 mm of rain forecast in the next 3 days"
+    }
+   ]
+  },
+  "weather": {
+   "rainNext3": 12,
+   "rain7": 2,
+   "tmax": 30,
+   "live": true
+  }
+ },
+ "requests": [
+  {
+   "id": "R-1"
+  },
+  {
+   "id": "R-2"
+  }
+ ],
+ "area": "godagari",
+ "upazila": "godagari"
+}

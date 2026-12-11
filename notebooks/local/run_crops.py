@@ -61,7 +61,47 @@ CROPS = {
     'tea2': ('teaLeafBD_disease_classification', 'চা (২)', 'Tea (second set)', 'teaLeafBD, Bangladesh', '10.17632/744vznw5k2.4'),
     'groundnut2': ('groundnut_leaf_disease_classification_2', 'চিনাবাদাম (২)', 'Groundnut (second set)', '', '10.17632/22p2vcbxfk.3'),
     'turmeric2': ('turmeric_disease_classification', 'হলুদ (২)', 'Turmeric (second set)', 'leaves and rhizomes', '10.17632/g46dvrcvwn.2'),
+    'papaya_bd': ('papaya_leaf_disease_classification_bd', 'পেঁপে (বাংলাদেশ)', 'Papaya (Bangladesh)', 'Bangladesh, 8 classes, Apache-2.0', ''),
+    'betel_pribel': ('PriBel_betel_leaf_disease_classification', 'পান (প্রিবেল)', 'Betel (PriBel)', 'Bangladesh', '10.17632/btdym2t6mt.2'),
+    'betel2': ('betel_leaf_disease_classification', 'পান (২)', 'Betel (second set)', '', '10.17632/g7fpgj57wc.2'),
+    'maize_pest': ('corn_leaf_pest_classification', 'ভুট্টার পোকা', 'Maize pests', '8 pest classes', '10.17632/ymvghfcww7.1'),
+    'maize2': ('corn_leaf_disease_classification', 'ভুট্টা (২)', 'Maize (second set)', '', '10.6084/M9.FIGSHARE.30264037.V6'),
+    'maize_n': ('maize_nitrogen_deficiency_classification', 'ভুট্টা (নাইট্রোজেন ঘাটতি)', 'Maize nitrogen deficiency', 'nutrient deficiency', '10.17632/g7xnn2bm4g.1'),
+    'pests_ct': ('CT_PestNet_crop_pest_classification', 'ফসলের পোকা (১০২)', 'Crop pests (102 kinds)', 'CT-PestNet', '10.6084/M9.FIGSHARE.31768954.V1'),
+    'crop_pest': ('crop_pest_disease_classification', 'ফসলের রোগ ও পোকা', 'Crop pests and diseases (36)', 'cashew, cassava, maize, tomato', '10.17632/bwh3zbpkpv.1'),
+    'hogplum': ('hog_plum_leaf_disease_classification', 'আমড়া', 'Hog plum', 'Bangladesh', '10.17632/yvtn2gp8zg.1'),
+    'luffa': ('Luffa_disease_classification', 'ধুন্দুল', 'Sponge gourd', '', ''),
+    'pepper': ('pepper_disease_pest_classification', 'মরিচ (রোগ ও পোকা)', 'Chili (diseases and pests)', '', '10.17632/tg3z7xxkdb.1'),
+    'chili_virus': ('chili_pepper_virus_classification', 'মরিচ (ভাইরাস)', 'Chili (virus)', '', '10.5281/ZENODO.17901489'),
+    'tea_sick': ('tea_sickness_classification', 'চা (৩)', 'Tea (third set)', '', '10.17632/J32XDT2FF5.2'),
+    'tea_bd2': ('tea_leaf_disease_classification_bangladesh_2', 'চা (বাংলাদেশ ২)', 'Tea (Bangladesh, second)', 'Bangladesh', '10.17632/3X42RBJ8YV.1'),
+    'rice_india': ('rice_leaf_disease_classification_india', 'ধান (ভারত)', 'Rice (India)', '', '10.17632/fwcj7stb8r.2'),
+    'rice_2': ('rice_leaf_disease_classification_2', 'ধান (৩)', 'Rice (third set)', '', '10.5281/ZENODO.15817084'),
+    'rice_uci': ('uci_rice_leaf_diseases_classification', 'ধান (ইউসিআই)', 'Rice (UCI)', '', '10.3233/IDT-170301'),
+    'guava_bd': ('guava_disease_classification_bangladesh', 'পেয়ারা (বাংলাদেশ)', 'Guava (Bangladesh)', 'Bangladesh', '10.17632/x84p2g3k6z.1'),
+    'guava_damage': ('guava_damage_classification', 'পেয়ারা (ক্ষতি)', 'Guava damage', '', '10.17632/5kptnn7ycr.1'),
+    'bean_tz': ('bean_disease_classification_tanzania', 'শিম (তানজানিয়া)', 'Bean (Tanzania)', 'field photos', '10.5281/zenodo.8286126'),
+    'soybean_mh': ('MH_SoyaHealthVision_disease_classification_leaf', 'সয়াবিন (২)', 'Soybean (second set)', '', '10.17632/hkbgh5s3b7.1'),
+    'soybean_br': ('soybean_leaf_disease_classification_brazil', 'সয়াবিন (৩)', 'Soybean (third set)', 'Brazil', '10.17632/bycbh73438.1'),
+    'soybean_insect': ('soybean_insect_classification', 'সয়াবিনের পোকা', 'Soybean insects', 'Brazil', '10.17632/bycbh73438.1'),
+    'banana_tz': ('banana_disease_classification_tanzania', 'কলা (তানজানিয়া)', 'Banana (Tanzania)', 'field photos, CC0', '10.7910/DVN/LQUWXW'),
+    'banana_pfsd': ('PFSD_Musa_banana_disease_classification', 'কলা (৩)', 'Banana (third set)', '', '10.17632/4wyymrcpyz.1'),
+    'carambola': ('carambola_disease_classification', 'কামরাঙা', 'Carambola', '', '10.17632/f35jp46gms.1'),
+    'blackgram2': ('black_gram_disease_classification', 'মাষকলাই (২)', 'Black gram (second set)', '', '10.17632/z55yrbmn2d.3'),
+    'citrus': ('citrusuat_disease_classification', 'লেবুজাতীয়', 'Citrus', '', '10.5281/zenodo.8294078'),
+    'citrus_fruit': ('citrus_fruit_leaf_disease_classification', 'লেবু (ফল ও পাতা)', 'Citrus (fruit and leaf)', '', '10.17632/3f83gxmv57.2'),
+    'citrus_hlb': ('orange_leaf_HLB_classification', 'লেবুজাতীয় (গ্রিনিং)', 'Citrus greening (HLB)', '', ''),
+    'tomato_tuta': ('tuta_absoluta_tomato_damage_classification', 'টমেটো (টুটা পোকা)', 'Tomato (Tuta absoluta damage)', '', '10.5281/ZENODO.4305416'),
+    'tomato_leaf': ('tomato_leaf_disease', 'টমেটো (২)', 'Tomato (second set)', 'CC0', ''),
+    'cauliflower2': ('VegNet_cauliflower_disease_classification', 'ফুলকপি (২)', 'Cauliflower (second set)', 'VegNet, Bangladesh', '10.17632/t5sssfgn2v.3'),
+    'cotton2': ('cotton_disease_classification', 'তুলা (২)', 'Cotton (second set)', '', '10.17632/6HM6PC3Y43.2'),
+    'taro': ('taro_leaf_disease_classification', 'কচু', 'Taro', '', '10.17632/HMDR3DZ3V6.4'),
+    'potato3': ('potato_disease_classification', 'আলু (৩)', 'Potato (third set)', '', '10.17632/7VM7XSKFG4.2'),
+    'plantcity': ('plantcity_leaf_disease_classification', 'নানা ফসল (১০৪)', 'Many crops (104 classes)', 'PlantCity', '10.17632/W8KH2XKSPX.4'),
+    'plant_leaf22': ('plant_leaf_disease_classification', 'নানা ফসল (২২)', 'Many crops (22 classes)', '', '10.17632/n67gctmjyj.3'),
 }
+# 10 Dec 2026: 38 more open photo sets (about 110 GB, CC BY / CC0 / Apache), cloud only
+NEW_DEC10 = {'papaya_bd', 'betel_pribel', 'betel2', 'maize_pest', 'maize2', 'maize_n', 'pests_ct', 'crop_pest', 'hogplum', 'luffa', 'pepper', 'chili_virus', 'tea_sick', 'tea_bd2', 'rice_india', 'rice_2', 'rice_uci', 'guava_bd', 'guava_damage', 'bean_tz', 'soybean_mh', 'soybean_br', 'soybean_insect', 'banana_tz', 'banana_pfsd', 'carambola', 'blackgram2', 'citrus', 'citrus_fruit', 'citrus_hlb', 'tomato_tuta', 'tomato_leaf', 'cauliflower2', 'cotton2', 'taro', 'potato3', 'plantcity', 'plant_leaf22'}
 NEW_DEC9 = {'rice_bd', 'eggplant', 'brinjal_fruit', 'maize', 'sugarcane', 'okra', 'radish', 'spinach', 'watermelon', 'sunflower',
             'soybean', 'tomato', 'potato2', 'tea2', 'groundnut2', 'turmeric2'}
 
@@ -80,13 +120,50 @@ def names(d):
         out.append(line.split(':', 1)[1].strip())
     return out
 
-def rows(d):
-    files = sorted(p for p in d.rglob('*.parquet') if 'augment' not in str(p).lower())
-    out = []
-    for f in files:
-        df = pd.read_parquet(f, columns=['image', 'label'])
-        out += [(r['image']['bytes'], int(r['label'])) for r in df.to_dict('records')]
-    return out
+IMG = ('.jpg', '.jpeg', '.png', '.bmp', '.webp')
+
+def label_of_path(path, cls):
+    """The class a photo in a zip belongs to, from its folders: the deepest folder that names exactly one class
+    ("earlyblt" also matches "Early_Blight": a name ending in "blt" matches its first part). None if no folder does."""
+    keys = [(i, c.lower().strip("'\"")) for i, c in enumerate(cls)]
+    for part in reversed([q.lower() for q in path.split('/')[:-1]]):
+        hit = {i for i, c in keys if c and (c in part or (c.endswith('blt') and c[:-3] in part))}
+        if len(hit) == 1: return hit.pop()
+    return None
+
+def zip_index(d, cls):
+    """Photos in the set's zip files (some AgML sets ship one zip, no parquet): (zip, member, label) in a fixed order,
+    and the folders whose photos could not be given a class, with counts. Nothing is unpacked to disk."""
+    import zipfile, collections
+    idx, skipped = [], collections.Counter()
+    for zf in sorted(d.rglob('*.zip')):
+        with zipfile.ZipFile(zf) as z:
+            for m in sorted(z.namelist()):
+                if not m.lower().endswith(IMG) or '__macosx' in m.lower() or 'augment' in m.lower(): continue
+                lab = label_of_path(m, cls)
+                if lab is None: skipped[m.rsplit('/', 1)[0]] += 1
+                else: idx.append((zf, m, lab))
+    return idx, skipped
+
+def rows(d, batch=256, idx=None):
+    """(image bytes, labels) a batch at a time, so a 4 GB set never sits in memory whole."""
+    if idx is not None:   # photos read straight out of the zip
+        import zipfile
+        open_z = {}
+        for a in range(0, len(idx), batch):
+            part = idx[a:a + batch]
+            out = []
+            for zf, m, _ in part:
+                z = open_z.get(zf) or open_z.setdefault(zf, zipfile.ZipFile(zf))
+                out.append(z.read(m))
+            yield out, [l for *_, l in part]
+        for z in open_z.values(): z.close()
+        return
+    import pyarrow.parquet as pq
+    for f in sorted(p for p in d.rglob('*.parquet') if 'augment' not in str(p).lower()):
+        for b in pq.ParquetFile(f).iter_batches(batch_size=batch, columns=['image', 'label']):
+            t = b.to_pydict()
+            yield [im['bytes'] for im in t['image']], [int(l) for l in t['label']]
 
 def features(images):
     import torch
@@ -95,70 +172,41 @@ def features(images):
     dev = torch.device('cuda' if torch.cuda.is_available() else 'cpu' if os.environ.get('RICE_CPU') or not torch.backends.mps.is_available() else 'mps')   # cloud GPU, else the Mac's (CPU when it is busy)
     tf = T.Compose([T.Resize(256), T.CenterCrop(224), T.ToTensor(), T.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])])
     m = features.m = getattr(features, 'm', None) or AutoModel.from_pretrained(rr.MODEL).eval().to(dev)
-    out = []
+    out = []; features.bad = []   # photos that cannot be decoded (e.g. a truncated file): left out and counted
     with torch.no_grad():
         for i in range(0, len(images), 16):
             ims = []
-            for b in images[i:i + 16]:
-                im = Image.open(io.BytesIO(b)); im.draft('RGB', (512, 512)); ims.append(im.convert('RGB'))
+            for j, b in enumerate(images[i:i + 16]):
+                try:
+                    im = Image.open(io.BytesIO(b)); im.draft('RGB', (512, 512)); ims.append(im.convert('RGB'))
+                except Exception:
+                    features.bad.append(i + j); ims.append(Image.new('RGB', (224, 224)))   # placeholder row, dropped below
             h = m(pixel_values=torch.stack([tf(x) for x in ims]).to(dev)).last_hidden_state
             out.append(torch.cat([h[:, 0], h[:, 1:].mean(1)], 1).float().cpu().numpy())
     return np.concatenate(out)
 
 def score(X, y, classes):
-    Z = X / np.linalg.norm(X, axis=1, keepdims=True); S = Z @ Z.T; par = np.arange(len(Z))
+    Z = (X / np.linalg.norm(X, axis=1, keepdims=True)).astype(np.float32); par = np.arange(len(Z))
     def find(i):
         while par[i] != i: par[i] = par[par[i]]; i = par[i]
         return i
-    for i, j in zip(*np.where(np.triu(S, 1) > 0.95)): par[find(i)] = find(j)
+    for a in range(0, len(Z), 2048):   # near-duplicates (cosine > 0.95), a block of rows at a time
+        S = Z[a:a + 2048] @ Z.T
+        for i, j in zip(*np.where(S > 0.95)):
+            if a + i < j: par[find(a + i)] = find(j)
     roots = np.array([find(i) for i in range(len(Z))]); groups = np.unique(roots)
     perm = {r: k for k, r in enumerate(np.random.default_rng(5).permutation(groups))}
-    fold = np.array([perm[r] % 5 for r in roots])
+    gid = np.array([perm[r] for r in roots]); fold = gid % 5
     pred, conf, cuts = np.zeros(len(y), int), np.zeros(len(y)), [None] * len(y)
     for k in range(5):
         tr, te = fold != k, fold == k
-        sc, lr, C, cut = rr.fit(X[tr], y[tr])
+        sc, lr, C, cut = rr.fit(X[tr], y[tr], groups=gid[tr])
         p = lr.predict_proba(sc.transform(X[te])); pred[te] = lr.classes_[p.argmax(1)]; conf[te] = p.max(1)
         for i in np.where(te)[0]: cuts[i] = cut
     r = rr.report(y, pred, conf, cuts, classes); r['duplicatesGrouped'] = int(len(Z) - len(groups))
     return r
 
-if __name__ == '__main__':
-    # Big datasets (over 0.7 GB each, about 19 GB together) run only when named, to spare the laptop's disk and heat;
-    # they are better run on a cloud GPU (Colab/Kaggle).
-    BIG = {'cauliflower', 'papaya', 'turmeric', 'guava', 'ashgourd', 'bean', 'malabar'}
-    want = sys.argv[1:] or [k for k in CROPS if k not in BIG and k not in NEW_DEC9]   # the Dec 9 sets: name them (cloud only)
-    res = json.loads(OUT.read_text())['crops'] if OUT.exists() else {}
-    EXTRA = {}
-    for key in want:
-        repo, bn, en, note, doi = CROPS[key]
-        try:
-            d = fetch(repo); cls = names(d); data = rows(d)
-            y = np.array([l for _, l in data]); classes = [cls[i] for i in range(len(cls))]
-            log(key, len(y), 'photos', {classes[c]: int((y == c).sum()) for c in np.unique(y)})
-            cache = CACHE / f'{key}_{len(y)}.npy'
-            X = np.load(cache) if cache.exists() else features([b for b, _ in data]); np.save(cache, X)
-            if os.environ.get('DELETE_AFTER'):   # cloud disk: keep the features, drop the photos
-                import shutil; shutil.rmtree(d, ignore_errors=True)
-            r = score(X, y, classes)
-            # the same features scored at stricter bars too (AGROS_EXTRA_TARGETS="0.97,0.99"), each into its own file
-            for t in [float(v) for v in os.environ.get('AGROS_EXTRA_TARGETS', '').split(',') if v.strip()]:
-                keep_t, rr.TARGET = rr.TARGET, t
-                try: EXTRA.setdefault(t, {})[key] = dict(bn=bn, en=en, dataset=f'Project-AgML/{repo}', license='CC BY 4.0', photos=int(len(y)), classes=classes, **score(X, y, classes))
-                finally: rr.TARGET = keep_t
-            if os.environ.get('AGROS_KEEP_FEATURES'):   # so a later re-score needs no GPU and no photos
-                kf = pathlib.Path(os.environ['AGROS_KEEP_FEATURES']); kf.mkdir(parents=True, exist_ok=True)
-                np.save(kf / f'{key}_X.npy', X.astype(np.float16)); np.save(kf / f'{key}_y.npy', y)
-            res[key] = dict(bn=bn, en=en, dataset=f'Project-AgML/{repo}', license='CC BY 4.0', source=note, doi=doi,
-                            photos=int(len(y)), classes=classes, **r)
-            log(key, 'all photos', r['accuracy'], 'when sure', r['whenSure']['accuracy'], 'on', r['whenSure']['share'])
-        except Exception as e:   # one bad dataset does not stop the others; it is reported, not hidden
-            res[key] = dict(bn=bn, en=en, dataset=f'Project-AgML/{repo}', error=str(e)[:300]); log(key, 'FAILED', e)
-        json.dump(dict(status='MODEL', generated=datetime.datetime.now(datetime.UTC).isoformat(timespec='seconds'),
-                       ran_on=__import__('os').environ.get('AGROS_RAN_ON') or (('kaggle T4' if __import__('torch').cuda.is_available() else 'kaggle CPU') if os.environ.get('KAGGLE_KERNEL_RUN_TYPE') else f'local {platform.machine()}'), backbone=rr.MODEL,
-                       method='frozen DINOv2-base (CLS + mean patch), logistic regression, 5 grouped folds; cut-off for answering when sure chosen inside training folds (' + f'{rr.TARGET:.0%} target)', target=rr.TARGET,
-                       caveat='one published dataset per crop: scores are within that collection and will be lower on photos from other fields, cameras and seasons',
-                       crops=res), open(OUT, 'w'), indent=1, ensure_ascii=False)
+def write_extra(EXTRA):
     for t, crops in EXTRA.items():
         f = OUT.with_name(f'crop_disease_results_{round(t * 100)}.json')
         json.dump(dict(status='MODEL', generated=datetime.datetime.now(datetime.UTC).isoformat(timespec='seconds'), target=t,
@@ -166,4 +214,82 @@ if __name__ == '__main__':
                        method=f'same features and folds as crop_disease_results.json; cut-off chosen inside training folds ({t:.0%} target)',
                        crops=crops), open(f, 'w'), indent=1, ensure_ascii=False)
         log('wrote', f)
+
+if __name__ == '__main__':
+    # Big datasets (over 0.7 GB each, about 19 GB together) run only when named, to spare the laptop's disk and heat;
+    # they are better run on a cloud GPU (Colab/Kaggle).
+    BIG = {'cauliflower', 'papaya', 'turmeric', 'guava', 'ashgourd', 'bean', 'malabar'}
+    want = sys.argv[1:] or [k for k in CROPS if k not in BIG and k not in NEW_DEC9 and k not in NEW_DEC10]   # the Dec 9 sets: name them (cloud only)
+    res = json.loads(OUT.read_text())['crops'] if OUT.exists() else {}
+    EXTRA = {}
+    EXTRA_NOTES = {}
+    for key in want:
+        repo, bn, en, note, doi = CROPS[key]
+        try:
+            d = fetch(repo); cls = names(d)
+            import pyarrow.parquet as pq
+            pqs = sorted(p for p in d.rglob('*.parquet') if 'augment' not in str(p).lower())
+            idx = None
+            if pqs:
+                y = np.array([l for f in pqs for l in pq.read_table(f, columns=['label'])['label'].to_pylist()])
+            else:   # a set shipped as a zip of class folders (potato2)
+                idx, skipped = zip_index(d, cls)
+                y = np.array([l for *_, l in idx])
+                log(key, 'read from zip;', 'folders with no class left out:', dict(skipped.most_common(10)) or 'none')
+                if skipped: EXTRA_NOTES.setdefault(key, {})['zipPhotosWithNoClass'] = int(sum(skipped.values()))
+            # AGROS_MAX_PER_CLASS: a fixed random sample of at most that many photos per class (seed 5), for sets too big
+            # for one 12-hour CPU session (potato2 58,709 photos, pests_ct 75,222); recorded in the result as a sample
+            cap = int(os.environ.get('AGROS_MAX_PER_CLASS', '0') or 0)
+            pick = None
+            if cap:
+                g = np.random.default_rng(5)
+                sel = np.sort(np.concatenate([np.sort(g.permutation(np.where(y == c)[0])[:cap]) for c in np.unique(y)]))
+                if len(sel) < len(y):
+                    EXTRA_NOTES.setdefault(key, {})['sample'] = {'photosUsed': int(len(sel)), 'photosInSet': int(len(y)), 'maxPerClass': cap, 'seed': 5}
+                    pick = sel; y = y[sel]
+                    if idx is not None: idx = [idx[i] for i in sel]; pick = None   # zip: read only the chosen photos
+            classes = [cls[i] for i in range(len(cls))]
+            log(key, len(y), 'photos', {classes[c]: int((y == c).sum()) for c in np.unique(y)})
+            cache = CACHE / f'{key}_{len(y)}.npy'
+            bad_f = cache.with_suffix('.bad.npy')
+            if cache.exists():
+                X = np.load(cache); bad = np.load(bad_f).tolist() if bad_f.exists() else []
+            else:
+                parts, bad, off = [], [], 0
+                want_i = set(pick.tolist()) if pick is not None else None; seen = 0
+                for b, _ in rows(d, idx=idx):
+                    if want_i is not None:   # parquet sample: keep only the chosen rows of this batch, in order
+                        b2 = [x for j, x in enumerate(b) if seen + j in want_i]; seen += len(b); b = b2
+                        if not b: continue
+                    parts.append(features(b)); bad += [off + i for i in features.bad]; off += len(b)
+                X = np.concatenate(parts); np.save(cache, X); np.save(bad_f, np.array(bad, int))
+            if bad:   # unreadable photos leave both the features and the labels
+                keep = np.ones(len(y), bool); keep[bad] = False; X, y = X[keep], y[keep]; log(key, len(bad), 'unreadable photos left out')
+            if os.environ.get('DELETE_AFTER'):   # cloud disk: keep the features, drop the photos
+                import shutil; shutil.rmtree(d, ignore_errors=True)
+            r = score(X, y, classes)
+            # the same features scored at stricter bars too (AGROS_EXTRA_TARGETS="0.97,0.99"), each into its own file
+            for t in [float(v) for v in os.environ.get('AGROS_EXTRA_TARGETS', '').split(',') if v.strip()]:
+                keep_t, rr.TARGET = rr.TARGET, t
+                try: EXTRA.setdefault(t, {})[key] = dict(bn=bn, en=en, dataset=f'Project-AgML/{repo}', license='CC BY 4.0', photos=int(len(y)), classes=classes, **score(X, y, classes), **EXTRA_NOTES.get(key, {}))
+                finally: rr.TARGET = keep_t
+            if os.environ.get('AGROS_KEEP_FEATURES'):   # so a later re-score needs no GPU and no photos
+                kf = pathlib.Path(os.environ['AGROS_KEEP_FEATURES']); kf.mkdir(parents=True, exist_ok=True)
+                np.save(kf / f'{key}_X.npy', X.astype(np.float16)); np.save(kf / f'{key}_y.npy', y)
+            res[key] = dict(bn=bn, en=en, dataset=f'Project-AgML/{repo}', license='CC BY 4.0', source=note, doi=doi,
+                            photos=int(len(y)), classes=classes, **r, **({'unreadableLeftOut': len(bad)} if bad else {}), **EXTRA_NOTES.get(key, {}))
+            log(key, 'all photos', r['accuracy'], 'when sure', r['whenSure']['accuracy'], 'on', r['whenSure']['share'])
+        except Exception as e:   # one bad dataset does not stop the others; it is reported, not hidden
+            res[key] = dict(bn=bn, en=en, dataset=f'Project-AgML/{repo}', error=str(e)[:300]); log(key, 'FAILED', e)
+        json.dump(dict(status='MODEL', generated=datetime.datetime.now(datetime.UTC).isoformat(timespec='seconds'),
+                       ran_on=__import__('os').environ.get('AGROS_RAN_ON') or (('kaggle T4' if __import__('torch').cuda.is_available() else 'kaggle CPU') if os.environ.get('KAGGLE_KERNEL_RUN_TYPE') else f'local {platform.machine()}'), backbone=rr.MODEL,
+                       method='frozen DINOv2-base (CLS + mean patch), logistic regression, 5 grouped folds; cut-off for answering when sure chosen inside training folds, inner folds grouped by near-duplicates too (' + f'{rr.TARGET:.0%} target)', target=rr.TARGET,
+                       caveat='one published dataset per crop: scores are within that collection and will be lower on photos from other fields, cameras and seasons',
+                       crops=res), open(OUT, 'w'), indent=1, ensure_ascii=False)
+        write_extra(EXTRA)
+        # AGROS_COPY_TO (Kaggle: /kaggle/working): copy the results there after every crop, so a job stopped at the
+        # 12-hour limit keeps the crops it finished (the copy at the end of the job alone lost them)
+        if os.environ.get('AGROS_COPY_TO'):
+            import shutil
+            for f in OUT.parent.glob('crop_disease_results*.json'): shutil.copy(f, os.environ['AGROS_COPY_TO'])
     log('wrote', OUT)

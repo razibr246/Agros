@@ -35,3 +35,21 @@ test('a photo that is not a crop never turns into a diagnosis', () => {
   assert.match(t.question, /better photo/);
   assert.equal(photoTurn(null, { crop: 'boro' }).ok, false);
 });
+
+test('photo card names a problem only when known, sure enough and not abstained; else "not sure"', async () => {
+  const { photoCard } = await import('./chakraPhoto.js');
+  const known = [{ key: 'late_blight', en: 'Late blight' }];
+  const rep = (likelihood, extra = {}) => ({ is_crop_photo: true, findings: [{ key: 'late_blight', name_en: 'Late blight', name_bn: 'নাবি ধসা', likelihood }, { key: 'early_blight', name_en: 'Early blight', likelihood: 0.2 }], ...extra });
+  const sure = photoCard(rep(0.9), { crop: 'tomato', lang: 'en', known, gate: 0.8 });
+  assert.equal(sure.named.key, 'late_blight');
+  assert.match(sure.text, /Late blight \(90%\)/);
+  assert.equal(photoCard(rep(0.6), { crop: 'tomato', lang: 'en', known, gate: 0.8 }).named, null);
+  assert.equal(photoCard(rep(0.9, { abstained: true }), { crop: 'tomato', lang: 'en', known, gate: 0.8 }).named, null);
+  assert.equal(photoCard(rep(0.9), { crop: 'tomato', lang: 'en', known: [], gate: 0.8 }).named, null, 'not a known problem of the crop');
+  const notSure = photoCard(rep(0.6), { crop: 'tomato', lang: 'bn', known, gate: 0.8 });
+  assert.match(notSure.heading, /নিশ্চিত নয়/);
+  assert.equal(notSure.findings.length, 2, 'the guesses are still shown');
+  const bad = photoCard({ is_crop_photo: false, retake_tip: 'Hold closer' }, { crop: 'tomato', lang: 'en' });
+  assert.equal(bad.unreadable, true);
+  assert.match(bad.text, /Hold closer/);
+});

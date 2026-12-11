@@ -1,0 +1,35 @@
+{
+ "prov": {
+  "climate": "REAL",
+  "soil": "REAL"
+ },
+ "farmer": {
+  "id": "F-demo",
+  "name": "নমুনা কৃষক (ডেমো)",
+  "upazila": "godagari"
+ },
+ "today": {
+  "water": {
+   "color": "RED",
+   "reasons": [
+    {
+     "bn": "মাটির পানি ফুরিয়ে এসেছে, ফসলে পানির টান",
+     "en": "Soil water is nearly used up; the crop is short of water"
+    }
+   ]
+  },
+  "weather": {
+   "rainNext3": 0,
+   "rain7": 0,
+   "tmax": 35,
+   "live": true
+  }
+ },
+ "requests": [
+  {
+   "id": "R-1",
+   "title": "ধানের পাতায় দাগ",
+   "status": "open"
+  }
+ ]
+}

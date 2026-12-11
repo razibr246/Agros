@@ -1,0 +1,15 @@
+{
+ "id": "razibr246/agros-crop-doctor-small-dec10e",
+ "title": "agros-crop-doctor-small-dec10e",
+ "code_file": "agros_crop_doctor.py",
+ "language": "python",
+ "kernel_type": "script",
+ "is_private": true,
+ "enable_gpu": false,
+ "enable_tpu": false,
+ "enable_internet": true,
+ "dataset_sources": [],
+ "competition_sources": [],
+ "kernel_sources": [],
+ "model_sources": []
+}

@@ -1,0 +1,1440 @@
+{
+ "source": "BAMIS, Department of Agricultural Extension (DAE), Bangladesh: রোগ তথ্য pages",
+ "url": "https://www.bamis.gov.bd/en/diseases",
+ "fetched": "2026-12-09",
+ "note": "Text copied exactly from each page (tags and spacing removed). Doses and trade names are DAE's own. reviewedBy is set only after a person checks an entry against its page.",
+ "entries": [
+  {
+   "id": "bamis-7-1",
+   "crop": "rice_aus",
+   "cropBn": "ধান আউশ",
+   "name": "ব্যাকটেরিয়াজনিত পোড়া",
+   "weather": "তাপমাত্রা ২৮-৩০° সে.,আপেক্ষিক আদ্রতা ৮০-৯০%,মেঘাছন্নতা, বৃষ্টিপাত ৩০ মিলি. মিটারের উপরে।",
+   "control": [
+    {
+     "text": "সার ব্যবস্থপনা;পটাশ+থিওভিট প্রয়োগ।"
+    }
+   ],
+   "stage": "চারা থেকে ফুল আসা অবস্থা পর্যন্ত।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2022/08/24/24955.png",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/7",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-7-2",
+   "crop": "rice_aus",
+   "cropBn": "ধান আউশ",
+   "name": "বাদামী দাগ",
+   "weather": "তাপমাত্রা ২৮-৩০° সে.,উচ্চ আপেক্ষিক আদ্রতা এবং মেঘাছন্ন আবহাওয়া।",
+   "control": [
+    {
+     "text": "সার ব্যবস্থপনা;পটাশ+থিওভিট প্রয়োগ;"
+    }
+   ],
+   "stage": "সকল ধাপে।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2022/08/24/24944.png",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/7",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-7-3",
+   "crop": "rice_aus",
+   "cropBn": "ধান আউশ",
+   "name": "ব্লাস্ট",
+   "weather": "রাতের তাপমাত্রা ১৬-২০° সে. । ১০ ঘন্টাব্যাপী দিনের তাপমাত্রা ২৫-৩০° সে এবং ১০ ঘন্টাব্যাপী রাতের তাপমাত্রা ১০° সে উপরে।আপেক্ষিক আদ্রতা ৯০% এর উপরে এবং মেঘাছন্নতা।",
+   "control": [
+    {
+     "text": "নাটিভো৭৫ ডব্লিউপি/ ট্টপার ০.৬ গ্রাম/লিটার অথবা এমিস্টার টপ ৩২৫ এসপি ১ মিলি./ লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে।"
+    }
+   ],
+   "stage": "সকল ধাপে",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2022/08/24/24952.png",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/7",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-7-4",
+   "crop": "rice_aus",
+   "cropBn": "ধান আউশ",
+   "name": "গোড়া পচা",
+   "weather": "তাপমাত্রা ২৮-৩০° সে.,আপেক্ষিক আদ্রতা ৯০% এর উপরে, থেমে থেমে বৃষ্টি এবং মেঘাছন্ন আবহাওয়া।",
+   "control": [
+    {
+     "text": "২.৫-৩ গ্রাম/কেজি হারে কার্বোক্সিন দিয়ে বীজ শোধন করতে হবে।",
+     "trade": "ভিটাভেক্স-২০০"
+    }
+   ],
+   "stage": "চারা থেকে কুশিঁ অবস্থায়।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2022/08/24/24935.png",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/7",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-7-5",
+   "crop": "rice_aus",
+   "cropBn": "ধান আউশ",
+   "name": "খোল পোড়া",
+   "weather": "তাপমাত্রা ২৮-৩২° সে.,উচ্চ আপেক্ষিক আদ্রতা এবং মেঘাছন্ন আবহাওয়া।",
+   "control": [
+    {
+     "text": "হেক্সাকোনাজল ১ মিলি./লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে।",
+     "trade": "নাটিভো ডব্লিউজি"
+    },
+    {
+     "text": "টেবিউকোনাজল ১ মিলি./লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে।",
+     "trade": "ফলিকিউর২৫০ইসি"
+    }
+   ],
+   "stage": "সর্বোচ্চ কুঁশি গজানো থেকে দানা জমাট বাধা অবস্থায় পর্যন্ত ।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2022/08/24/24949.png",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/7",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-7-6",
+   "crop": "rice_aus",
+   "cropBn": "ধান আউশ",
+   "name": "খোল পচা",
+   "weather": "তাপমাত্রা ২৫-২৮° সে. মেঘাছন্ন আবহাওয়া এবং আপেক্ষিক আদ্রতা ৯০% এর উপরে।",
+   "control": [
+    {
+     "text": "নাটিভো ৭৫ ডব্লিউজি/ট্টপার/এমিস্টার টপ ৩২৫ এসপি/হেক্সাকোনাজল ১ মিলি./লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে।"
+    }
+   ],
+   "stage": "থোড় বের হওয়া অবস্থায়।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2022/08/24/24941.png",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/7",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-7-7",
+   "crop": "rice_aus",
+   "cropBn": "ধান আউশ",
+   "name": "লক্ষীর গু",
+   "weather": "তাপমাত্রা ২২-২৭° সে.",
+   "control": [
+    {
+     "text": "সার ব্যবস্থপনা"
+    }
+   ],
+   "stage": "নরম দানা জমাট বাধা থেকে পরিপক্ক অবস্থা পর্যন্ত।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2022/08/24/24940.png",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/7",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-8-1",
+   "crop": "maize",
+   "cropBn": "ভূট্টা",
+   "name": "বীজ এবং চারা পচা",
+   "weather": "সর্বোচ্চ ৩০° সে. উপরে এবং প্রান্তিক তাপমাত্রা ১৪.৬ ° সে.এবং ১৩৮ ডে ডিগ্রী সেন্টিগ্রেড।",
+   "control": [
+    {
+     "text": "২.৫-৩ গ্রাম/কেজি হারে থাইরাম/ ভিটাভেক্স-২০০ নামক ছত্রাক দিয়ে বীজ শোধন করতে হবে।"
+    }
+   ],
+   "stage": "সিল্ক থেকে মোচা তৈরী অবস্থা পর্যন্ত",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/05/22/408.png",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/8",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-8-2",
+   "crop": "maize",
+   "cropBn": "ভূট্টা",
+   "name": "কান্ড পচা",
+   "weather": "তাপমাত্রা ১৮-৩৫°সে. এবং আপেক্ষিক আদ্রতা ৯০%",
+   "control": [
+    {
+     "text": "প্রোপিকোনাজল ১.৫ মিলি./ লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে।",
+     "trade": "টিল্ট ২৫০ ইসি/সাডিড ২৫০ ইসি"
+    },
+    {
+     "text": "কার্বেনডাজিম১.৫ মিলি./ লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে।",
+     "trade": "জি-গার্ড"
+    }
+   ],
+   "stage": "অঙ্গজ বৃদ্ধিকাল থেকে প্রজনন অবস্থায় পর্যন্ত",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/05/22/407.png",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/8",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-8-3",
+   "crop": "maize",
+   "cropBn": "ভূট্টা",
+   "name": "পাতা ঝলসানো",
+   "weather": "তাপমাত্রা ২২-৩২.৫°সে. এবং আপেক্ষিক আদ্রতা ৯০% এর উপরে।",
+   "control": [
+    {
+     "text": "কার্বেন্ডাজিম ১মিলি./লিটার অথবা প্রোপিকোনাজল ২ মিলি./লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে।"
+    }
+   ],
+   "stage": "অঙ্গজ অবস্থায়",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/05/22/409.png",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/8",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-9-1",
+   "crop": "wheat",
+   "cropBn": "গম",
+   "name": "ব্লাস্ট",
+   "weather": "ফুল আসার সময় তাপমাত্রা ১৮-২০° সে., নিরবিছিন্ন বৃষ্টিপাত সেইসাথে রোদ্রজ্জল আবহাওয়া এবং উচ্চ আর্দ্রতায় ব্লাস্ট রোগের জন্য উপযোগী।৩০° সে. তাপমাত্রা এবং দীর্ঘ সময় উচ্চ আর্দ্রতায় ব্লাস্টের প্রাদুর্ভাব বৃদ্ধি পায়। কমপক্ষে ২৫° সে. তাপমাত্রায় এবং কমপক্ষে ১০ ঘন্টা আর্দ্রতায় ব্লাস্টের প্রাদুর্ভাব কম হয়। যাহোক, ২৫°সে. তাপমাত্রায় ৪০ ঘন্টা পর্যন্ত আর্দ্র অবস্থা বৃদ্ধি তে ৮৫% ব্লাস্ট হয়।",
+   "control": [
+    {
+     "text": "নাটিভো ৭৫ ডব্লিউজি শতাংশ প্রতি ০৬গ্রাম প্রয়োগ করতে হবে অথবা ২-৩ গ্রাম/কেজি হারে নোয়েন দিয়ে বীজ শোধন করতে হবে।"
+    }
+   ],
+   "stage": "সকল ধাপে",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/05/24/542.png",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/9",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-9-3",
+   "crop": "wheat",
+   "cropBn": "গম",
+   "name": "গোড়া পচা",
+   "weather": "তাপমাত্রা ১৮-২৪° সে. এবং আপেক্ষিক আদ্রতা ৪০% এর উপরে।",
+   "control": [
+    {
+     "text": "প্রোপিকোনাজল ১.৫ মিলি./ লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে।",
+     "trade": "টিল্ট ২৫০ ইসি /সাডিড ২৫০ ইসি"
+    },
+    {
+     "text": "কার্বেনডাজিম ১.৫ মিলি./ লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে।",
+     "trade": "জি-গার্ড"
+    }
+   ],
+   "stage": "চারা অবস্থায়।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/06/19/2225.png",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/9",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-9-4",
+   "crop": "wheat",
+   "cropBn": "গম",
+   "name": "পাতার মরিচা দাগ",
+   "weather": "তাপমাত্রা ১৫-২৫° সে, বৃষ্টিপাত এবং অধিক শিশির।",
+   "control": [
+    {
+     "text": "হেক্সাকোনাজল ১ মিলি./লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে।",
+     "trade": "এনভিল ৫এসসি"
+    },
+    {
+     "text": "টেবিউকোনাজল/কার্বেন্ডাজিম ১ মিলি./লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে।",
+     "trade": "কোনজা ৫ইসি/ একোনাজল ২৫০ ইসি"
+    }
+   ],
+   "stage": "অঙ্গজ থেকে প্রজনন অবস্থা পর্যন্ত",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/05/24/543.jpg",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/9",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-9-5",
+   "crop": "wheat",
+   "cropBn": "গম",
+   "name": "পাতা ঝলসানো",
+   "weather": "২৫° সে. তাপমাত্রা এবং উচ্চ আপেক্ষিক আদ্রতা",
+   "control": [
+    {
+     "text": "২.৫ -৩গ্রাম/কেজি হারে কার্বোক্সিন দিয়ে বীজ শোধন করতে হবে।",
+     "trade": "ভিটাভেক্স-২০০"
+    }
+   ],
+   "stage": "অঙ্গজ বৃদ্ধি অবস্থায়",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/05/24/545.jpg",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/9",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-9-6",
+   "crop": "wheat",
+   "cropBn": "গম",
+   "name": "বাদামী দাগ",
+   "weather": "তাপমাত্রা ২০°সে. এবং ০৪ ঘন্টা ব্যাপী শিশির।",
+   "control": [
+    {
+     "text": "কার্বেনডাজিম ১.৫ মিলি./ লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে।",
+     "trade": "জি-গার্ড"
+    },
+    {
+     "text": "প্রোপিকোনাজল ১.৫ মিলি./ লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে।",
+     "trade": "টিল্ট ২৫০ ইসি/সাডিড ২৫০ ইসি"
+    }
+   ],
+   "stage": "/অঙ্গজ বৃদ্ধি অবস্থায়।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/05/24/547.png",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/9",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-9-7",
+   "crop": "wheat",
+   "cropBn": "গম",
+   "name": "পাউডারী মিলডিউ",
+   "weather": "তাপমাত্রা ১৫-২০° সে. এবং আপেক্ষিক আদ্রতা ৪০% এর উপরে।",
+   "control": [
+    {
+     "text": "প্রোপিকোনাজল ১এমএল/লিটার পানিতে মিশিয়ে স্প্রে করতে হবে।",
+     "trade": "টিল্ট-২৫০ ইসি"
+    }
+   ],
+   "stage": "অংগজ পর্যায়।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/05/15/188.jpg",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/9",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-9-8",
+   "crop": "wheat",
+   "cropBn": "গম",
+   "name": "আলগা ঝুল",
+   "weather": "তাপমাত্রা ২২-২৫° সে. এবং আপেক্ষিক আদ্রতা ৬০-৮৫%",
+   "control": [
+    {
+     "text": "৩গ্রাম/কেজি হারে কার্বোক্সিন দিয়ে বীজ শোধন করতে হবে।",
+     "trade": "থাইরাম/ভিটাভেক্স-২০০"
+    }
+   ],
+   "stage": "থোড় বের হওয়ার সময়, থেকে ফুল আসা অবস্থা পর্যন্ত",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/05/24/544.png",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/9",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-9-9",
+   "crop": "wheat",
+   "cropBn": "গম",
+   "name": "কার্নেল বান্ট",
+   "weather": "তাপমাত্রা ৮-২২° সে. এবং আপেক্ষিক আদ্রতা ৭০% এর উপরে।",
+   "control": [
+    {
+     "text": "৩গ্রাম/কেজি হারে কার্বোক্সিন দিয়ে বীজ শোধন করতে হবে।",
+     "trade": "থাইরাম / ভিটাভেক্স-২০০"
+    }
+   ],
+   "stage": "দানা জমাট বাধা অবস্থায়।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/05/24/546.jpg",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/9",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-10-1",
+   "crop": "jute",
+   "cropBn": "পাট",
+   "name": "চারা মড়ক",
+   "weather": "মাটির উচ্চ তাপমাত্রা",
+   "control": [
+    {
+     "text": "ম্যানকোজেব @২ গ্রাম / লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে। অথবা প্রোভেক্স-২০০ ৥৪ গ্রাম/কেজি বীজ শোধন করতে হবে।",
+     "trade": "ডাইথেন এম-৪৫/ম্যানার এম-৪৫/ভিটাভেক্স-২০০/প্রোভেক্স-২০০"
+    }
+   ],
+   "stage": "চারা অবস্থায়।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/12/29/10905.jpg",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/10",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-10-2",
+   "crop": "jute",
+   "cropBn": "পাট",
+   "name": "কান্ড পচাঁ",
+   "weather": "তাপমাত্রা ১৫-৪০° সে.,উষ্ণএবং শুষ্ক আবহাওয়া",
+   "control": [
+    {
+     "text": "ম্যানকোজেব @ গ্রাম / লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে।",
+     "trade": "ডাইথেন এম-৪৫/ম্যানার এম-৪৫"
+    }
+   ],
+   "stage": "অংগজ অবস্থায়।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/12/29/10904.jpg",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/10",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-10-3",
+   "crop": "jute",
+   "cropBn": "পাট",
+   "name": "আগা মরা",
+   "weather": "তাপমাত্রা ১৫-৪০ °সে., উষ্ণ এবং শুষ্ক আবহাওয়া",
+   "control": [
+    {
+     "text": "ম্যানকোজেব@গ্রাম / লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে।",
+     "trade": "ডাইথেন এম-৪৫/ম্যানার এম-৪৫"
+    }
+   ],
+   "stage": "অংগজ অবস্থায়।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/12/29/10907.jpg",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/10",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-10-4",
+   "crop": "jute",
+   "cropBn": "পাট",
+   "name": "পাতায় মোজাইক",
+   "weather": "তাপমাত্রা ২০-৩০° সে., এবং আপেক্ষিক আর্দ্রতা আনুমানিক ৮০% (পোষক সাদা মাছির জন্য)",
+   "control": [
+    {
+     "text": "ম্যালাথিয়ন @২এমএল / লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে।",
+     "trade": "ফাইফানন ৫৭ ইসি/হিলথেওন ৫৭ইসি/রগর"
+    }
+   ],
+   "stage": "অংগজ অবস্থায়।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/12/29/10909.png",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/10",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-10-5",
+   "crop": "jute",
+   "cropBn": "পাট",
+   "name": "কালো পট্টি",
+   "weather": "তাপমাত্রা ২৫-২৮ °সে.",
+   "control": [
+    {
+     "text": "ম্যানকোজেব @ ২গ্রাম / লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে।",
+     "trade": "ডাইথেন এম-৪৫/ম্যানার এম-৪৫"
+    }
+   ],
+   "stage": "অংগজ অবস্থায়।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/12/29/10906.jpg",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/10",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-10-6",
+   "crop": "jute",
+   "cropBn": "পাট",
+   "name": "শিকড়ে গিট",
+   "weather": "উচ্চ তাপমাত্রা এবং দীর্ঘস্থায়ী জলাবদ্ধতা",
+   "control": [
+    {
+     "text": "কার্বোফুরান @৥৪০ কেজি/হেক্টর জমিতে প্রয়োগ করতে হবে।",
+     "trade": "ফুরাডান ৫জি/ফুরাটাফ ৫জি/রাজফুরান ৫জি।"
+    }
+   ],
+   "stage": "অংগজ অবস্থায়।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/12/29/10908.jpg",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/10",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-12-1",
+   "crop": "sugarcane",
+   "cropBn": "আখ",
+   "name": "স্মার্ট",
+   "weather": "তাপমাত্রা ২৫-৩০ ° সেন্ট্রিগ্রেড এবং আপেক্ষিক আর্দ্রতা ৭০-৮০% উপরে।",
+   "control": [
+    {
+     "text": "প্রপিকোনাজল ০.৫ গ্রাম/লিটার অথবা টেবিউকোনাজল ৥২ এম্.এল./লিটার অথবা কার্বেন্ডাজিম ৥ ২গ্রাম/লি. পানি পানিতে মিশিয়ে সেট (আখবীজ) শোধন করতে হবে।",
+     "trade": "টিল্ট২৫০ইসি/ফলিকিউর ২৫০ইসি/ব্যাভিস্টিন ডিএফ।"
+    }
+   ],
+   "stage": "কুশিঁ অবস্থায়।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/11/30/9520.jpg",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/12",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-12-2",
+   "crop": "sugarcane",
+   "cropBn": "আখ",
+   "name": "লাল পচাঁ",
+   "weather": "তাপমাত্রা ২৯.৪-৩১ ° সেন্ট্রিগ্রেড এবং উচ্চ আপেক্ষিক আর্দ্রতা (৯০%)।",
+   "control": [
+    {
+     "text": "রোগের পোষক আখের মাজরা পোকা নিয়ন্ত্রণ/দমনঃ কারটাফ ৪জি ৥৭৫কেজি/হেক্টর প্রয়োগ করা।",
+     "trade": "পাডান ৪জি/সিডান ৪জি/রাজেক্স ৪জি/সানডান ৪জি।"
+    }
+   ],
+   "stage": "বর্ধিষ্ণু পর্যায় থেকে পরিপক্ক পর্যন্ত।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/11/30/9519.png",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/12",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-12-3",
+   "crop": "sugarcane",
+   "cropBn": "আখ",
+   "name": "ঢলে পড়া রোগ",
+   "weather": "দিনে উচ্চ তাপমাত্রা (২৫-৩০ ° সেন্ট্রিগ্রেড ) এবং নিম্ন আপেক্ষিক আর্দ্রতা ৫০-৬০%।",
+   "control": [
+    {
+     "text": "কার্বেন্ডাজিম ৥১গ্রাম/লিটার পানিতে মিশিয়ে প্রয়োগ করা।",
+     "trade": "ব্যাভিস্টিন ৫০ ডব্লিউপি/নোইন ৫০ ডব্লিউপি/জেনোইন ৫০ ডব্লিউপি/সিয়াডাজিম ৫০ ডব্লিউপি/হিডাজিম ৫০ ডব্লিউপি/করোজিম ৫০ ডব্লিউপি/ইডভিস্টিন ৫০ ডব্লিউপি/ফুরাস্টিন ৫০ ডব্লিউপি/এগ্রিডাজিম ৫০ ডব্লিউপি/এমকোজিম ৫০ ডব্লিউপি/এভিস্টিন ৫০ ডব্লিউপি।"
+    }
+   ],
+   "stage": "কুশিঁ অবস্থায়।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/12/01/9521.png",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/12",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-34-1",
+   "crop": "groundnut",
+   "cropBn": "চীনাবাদাম",
+   "name": "পাতায় দাগ/.টিক্কা রোগ",
+   "weather": "",
+   "control": [
+    {
+     "text": "প্রপিকোনাজল৥ ১গ্রাম/লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে।",
+     "trade": "চ্যাম্পিয়ন/একোনাজল ২৫০ ইসি/ উইন।"
+    }
+   ],
+   "stage": "অংগজ অবস্থা থেকে ফুল-ফল আসা অবস্থায়।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/12/02/9647.jpg",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/34",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-34-2",
+   "crop": "groundnut",
+   "cropBn": "চীনাবাদাম",
+   "name": "গোড়া পঁচা /কান্ড পঁচা রোগ",
+   "weather": "তাপমাত্রা ২০-২৫° সে.,আপেক্ষিক আর্দ্রতা ৮৫% এর উপরে এবং ভারি বৃষ্টিপাত।",
+   "control": [
+    {
+     "text": "প্রোভেক্স-২০০ ৥২.৫ গ্রাম/কেজি বীজ শোধন করতে হবে।",
+     "trade": "ভিটাভেক্স-২০০ / প্রোভেক্স-২০০"
+    }
+   ],
+   "stage": "অংকেুরোদগম অবস্থা থেকে অংগজ অবস্থায়।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/12/02/9649.jpg",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/34",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-34-3",
+   "crop": "groundnut",
+   "cropBn": "চীনাবাদাম",
+   "name": "পাতায় রাস্ট বা মরিচা রোগ",
+   "weather": "",
+   "control": [
+    {
+     "text": "হেক্সাকোনাজল ১গ্রাম/লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে।",
+     "trade": "এনভিল ৫ এস/ কোনজা ৫ ইসি।"
+    }
+   ],
+   "stage": "ফুল-ফল আসা অবস্থায় ।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/12/02/9648.jpg",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/34",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-34-4",
+   "crop": "groundnut",
+   "cropBn": "চীনাবাদাম",
+   "name": "বাড নেক্রোসিস ভাইরাস",
+   "weather": "",
+   "control": [
+    {
+     "text": "পোষক থ্রিপসৃ নিয়ন্ত্রন- শতভাগ ফুল-ফল আসার সময় ইমিডাক্লোরোপ্রিড ০.৫ মি.লি. /১ লিটার পানিতে মিশিয়ে স্প্রে করতে হবে।",
+     "trade": "এডমায়ার ২০০ এসএল/ ইমিটাফ ২০ এসএল।"
+    }
+   ],
+   "stage": "ফুল-ফল আসা অবস্থায় ।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/12/02/9650.jpg",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/34",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-44-1",
+   "crop": "mustard",
+   "cropBn": "সরিষা",
+   "name": "কান্ড পচাঁ",
+   "weather": "তাপমাত্রা ২৭-৩৫°সে. সহ আর্দ্র অবস্থা এবং কম অম্লতা (<৭.০)",
+   "control": [
+    {
+     "text": "প্রোভেক্স-২০০ @ ২.৫ গ্রাম/কেজি বীজ শোধন করতে হবে অথবা আইপ্রোডিওন@২গ্রাম/লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে।",
+     "trade": "ভিটাভেক্স-২০০ /প্রোভেক্স-২০০/ রোভরাল ৫০ ডব্লিউপি/রোভানন ৫০ ডব্লিউপি"
+    }
+   ],
+   "stage": "অংগজ থেকে ফল আসা অবস্থায়।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/12/29/10924.jpg",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/44",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-44-2",
+   "crop": "mustard",
+   "cropBn": "সরিষা",
+   "name": "অল্টারনারিয়া লিফ ব্লাইট",
+   "weather": "তাপমাত্রা ২৫-২৮°সে. সহ ভারী শিশির",
+   "control": [
+    {
+     "text": "প্রোভেক্স-২০০ @২-৩ গ্রাম/কেজি বীজ শোধন করতে হবে অথবা আইপ্রোডিওন@২গ্রাম/লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে।",
+     "trade": "ভিটাভেক্স-২০০ / প্রোভেক্স-২০০/রোভরাল ৫০ ডব্লিউপি/রোভানন ৫০ ডব্লিউপি"
+    }
+   ],
+   "stage": "অংগজ থেকে ফল আসা অবস্থায়।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/12/29/10923.jpg",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/44",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-52-2",
+   "crop": "potato",
+   "cropBn": "আলু",
+   "name": "ব্যাকটেরিয়া জনিত ঢলে পড়া রোগ",
+   "weather": "রাতের উচ্চ তাপমাত্রা ২৮-৩০ ° সেন্ট্রিগ্রেড এবং আপেক্ষিক আর্দ্রতা ৮০-৯০%।",
+   "control": [
+    {
+     "text": "জমি তৈরীর শেষ চাষের আগে হেক্টর প্রতি ২০-২৫ কেজি হারে স্ট্যাবল ব্লিচিং পাউডার প্রয়োগ করা।"
+    }
+   ],
+   "stage": "চারা অবস্থা থেকে অংগজ বৃদ্ধি অবস্থায়।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/11/20/9010.jpg",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/52",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-52-3",
+   "crop": "potato",
+   "cropBn": "আলু",
+   "name": "আলুর পাতা মোড়ানো ভাইরাস",
+   "weather": "গড় তাপমাত্রা ১৮-২০° সে এবং আপেক্ষিক আর্দ্রতা ৭০% (পোষকের জন্য)।",
+   "control": [
+    {
+     "text": "পোষক নিয়ন্ত্রনের জন্য ইমিডাক্লোপ্রিড ০.৫ মি.লি./লিটার পানিতে অথবা ম্যালাথিয়ন ২ মি.লি./লিটার পানিতে মিশিয়ে ১৫ দিন পর পর প্রয়োগ করতে হবে।",
+     "trade": "এডমায়ার/ফাইফানন ৫৭ ইসি"
+    }
+   ],
+   "stage": "চারা অবস্থা থেকে কন্দ বড়/ বাল্কিং হওয়া অবস্থা ।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/11/20/9012.jpg",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/52",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-52-4",
+   "crop": "potato",
+   "cropBn": "আলু",
+   "name": "আলুর মড়ক বা নাবি ধ্বসা",
+   "weather": "তাপমাত্রা ১৬-২০° সেন্ট্রিগ্রেড। ঠান্ডা ও ভেজা আবহাওয়া এরোগ বিস্তারের জন্য উপযুক্ত।যদি রাতের নিম্ন তাপমাপমাত্রা ও উচ্চ জলীয় বাষ্প এবং তার সাথে গুড়ি গুড়ি বৃষ্টি ও কুয়াশা এবং পাতায় শিশির জমে থাকে তাহলে এরোগ কয়েকদিনের মধ্যে মহামরী রুপ ধারণ করে।",
+   "control": [
+    {
+     "text": "ম্যানকোজেব ২গ্রাম/লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে।",
+     "trade": "ডাইথেন এম ৪৫/ইন্ডোফিল এম ৪৫/হেম্যানকোজেব/এমকোজেব ৮০ ডব্লিউ পি।"
+    }
+   ],
+   "stage": "চারা অবস্থা থেকে পরিপক্ক অবস্থায়।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/11/20/9009.jpg",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/52",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-52-5",
+   "crop": "potato",
+   "cropBn": "আলু",
+   "name": "ফিউজেরিয়াম উইল্ট",
+   "weather": "রাতের উচ্চ তাপমাত্রা (২৮-৩০° সেন্ট্রিগ্রেড) এবং আপেক্ষিক আর্দ্রতা ৮০-৯০%।",
+   "control": [
+    {
+     "text": "কার্বেনডাজিম ১গ্রাম/লিটার পানিতে মিশিয়ে ৭-১০ দিন অন্তর অন্তর ২-৩ বার স্প্রে করতে হবে।",
+     "trade": "ব্যাভিস্টিন ৫০ ডব্লিউপি/ বেনডাজিম ৫০ ডব্লিউপি /হেডাজিম ৫০ ডব্লিউপি"
+    }
+   ],
+   "stage": "চারা অবস্থা থেকে অংগজ বৃদ্ধি অবস্থায়।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/11/20/9011.jpg",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/52",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-57-1",
+   "crop": "mungbean",
+   "cropBn": "মুগ",
+   "name": "সারকোস্পরা পাতার দাগ রোগ",
+   "weather": "তাপমাত্রা ২৫-৩৫° সে. এবং রাতের তাপমাত্রা ১৬°সে. উপরে এবং আপেক্ষিক আর্দ্রতা ৯০-৯৫%",
+   "control": [
+    {
+     "text": "কার্বেনডাজিম@ ২গ্রাম/লিটার পানি মিশিয়ে প্রয়োগ করতে হবে।",
+     "trade": "ব্যাভিস্টিন ৭০ ডব্লিউপি/ বেনডাজিম ৫০ ডব্লিপি /হেডাজিম ৫০ ডব্লিউপি"
+    }
+   ],
+   "stage": "অংগজ অবস্থায়।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/12/29/10919.jpg",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/57",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-57-2",
+   "crop": "mungbean",
+   "cropBn": "মুগ",
+   "name": "হলুদ মোজাইক ভাইরাস",
+   "weather": "তাপমাত্রা ১৭-৩০°সে., আপেক্ষিক আর্দ্রতা ৬৫-৭০% এবং বৃষ্টিপাত ৮-১০ মি.মি. (পোষক সাদা মাছির জন্য)",
+   "control": [
+    {
+     "text": "ম্যালাথিওন @ ২এমএল/লিটার পানি মিশিয়ে প্রয়োগ করতে হবে।",
+     "trade": "ফাইফানন ৫৭ ইসি/হিলথেওন ৫৭ইসি/রগর"
+    }
+   ],
+   "stage": "অংগজ থেকে ফুল আসা অবস্থায়।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/12/29/10921.jpg",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/57",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-57-3",
+   "crop": "mungbean",
+   "cropBn": "মুগ",
+   "name": "পাউডারি মিলডিউ রোগ",
+   "weather": "তাপমাত্রা ২০-২৫° সে. এবং মাঝারী আর্দ্র আবহাওয়া",
+   "control": [
+    {
+     "text": "কার্বেনডাজিম @ ২গ্রাম/লিটার পানিতে স্প্রে করতে হবে।",
+     "trade": "ব্যাভিস্টিন ৭০ ডব্লিউপি/ বেনডাজিম ৫০ ডব্লিপি /হেডাজিম ৫০ ডব্লিউপি"
+    }
+   ],
+   "stage": "অংগজ",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/12/29/10920.jpg",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/57",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-58-1",
+   "crop": "lentil",
+   "cropBn": "মসুর",
+   "name": "গোড়া পচা রোগ",
+   "weather": "তাপমাত্রা ২০-২৭° সেন্ট্রিগ্রেড।",
+   "control": [
+    {
+     "text": "প্রোভেক্স-২০০ ডব্লিউ পি ২.৫ গ্রাম/কেজি হারে বীজ শোধন করতে হবে।",
+     "trade": "প্রোভেক্স-২০০ ডব্লিউ পি/ভিটাভেক্স-২০০ ডব্লিউ পি/বাইটান ১০ ডি এস/ অটোস্টেইন।"
+    }
+   ],
+   "stage": "অংকুরোদগম থেকে অংগজ বৃদ্ধি অবস্থায়।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/11/20/9003.jpg",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/58",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-58-2",
+   "crop": "lentil",
+   "cropBn": "মসুর",
+   "name": "ঢলে পড়া রোগ",
+   "weather": "গরম ও শুস্ক আবহাওয়া এবং উপযুক্ত তাপমাত্রা ২৫° সেন্ট্রিগ্রেড।",
+   "control": [
+    {
+     "text": "কার্বেনডাজিম ১গ্রাম/লিটার পানিতে মিশিয়ে ৭-১০ দিন অন্তর অন্তর ২-৩ বার স্প্রে করতে হবে।",
+     "trade": "ব্যাভিস্টিন ৫০ ডব্লিউপি/ বেনডাজিম ৫০ ডব্লিউপি /হেডাজিম ৫০ ডব্লিউপি"
+    }
+   ],
+   "stage": "অংকুরোদগম থেকে ফল আসা অবস্থায়।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/11/20/9005.png",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/58",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-58-3",
+   "crop": "lentil",
+   "cropBn": "মসুর",
+   "name": "স্টেমফাইলিয়াম ব্লাইট",
+   "weather": "তাপমাত্রা ১১-২৫° সেন্ট্রিগ্রেড। দিনের তাপমাত্রা ২০-২২ ° সেন্ট্রিগ্রেড,রাতের তাপমাত্রা ৪-৫° সেন্ট্রিগ্রেড, আপেক্ষিক আর্দ্রতা সর্বোচ্চ ৯০-৯৬% এবং সর্বনিম্ন ৪০-৪৮%।মাটির তাপমাত্রা ৩২° সেন্ট্রিগ্রেড &zwj; উপরে এবং মাটির আর্দ্রতা ২.৫-১৮.৮%। মেঘাচ্ছন্ন বা কুয়াশাচ্চণ্ন আবহাওয়া।",
+   "control": [
+    {
+     "text": "আইপ্রোডিওন/টেবিউকোনাজল অথবা দুটি ঔষধের মিশ্রণ ২গ্রাম/লিটার পানিতে মিশিয়ে ৭দিন অন্তর অন্তর তিন-চার বার প্রয়োগ করতে হবে।",
+     "trade": "রোভরাল ৫০ ডব্লিউ পি / ফলিকুর ২৫০ ইসি"
+    }
+   ],
+   "stage": "অংগজ বৃদ্ধি থেকে ফল আসা অবস্থায়।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/11/20/9002.jpg",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/58",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-58-4",
+   "crop": "lentil",
+   "cropBn": "মসুর",
+   "name": "মরিচা রোগ",
+   "weather": "আপেক্ষিক আর্দ্রতা ৮৫-৯০%, তাপমাত্রা ২০-২২ ° সেন্ট্রিগ্রেড।",
+   "control": [
+    {
+     "text": "কার্বেনডাজিম/ম্যানকোজেব ১ গ্রাম / লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে।",
+     "trade": "টিল্ট ২৫০ ইসি/জি-গার্ড/সাডিড ২৫০ ইসি"
+    }
+   ],
+   "stage": "ফুল- ফল আসা অবস্থায়।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/11/20/9004.png",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/58",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-74-1",
+   "crop": "rice_aman",
+   "cropBn": "ধান আমন",
+   "name": "বাদামী দাগ",
+   "weather": "তাপমাত্রা ২৮-৩০° সে.,উচ্চ আপেক্ষিক আদ্রতা এবং মেঘাছন্ন আবহাওয়া।",
+   "control": [
+    {
+     "text": "সার ব্যবস্থপনা;পটাশ+থিওভিট প্রয়োগ;"
+    }
+   ],
+   "stage": "সকল ধাপে।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2022/08/24/24945.png",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/74",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-74-2",
+   "crop": "rice_aman",
+   "cropBn": "ধান আমন",
+   "name": "ব্লাস্ট",
+   "weather": "রাতের তাপমাত্রা ১৬-২০° সে. । ১০ ঘন্টাব্যাপী দিনের তাপমাত্রা ২৫-৩০° সে এবং ১০ ঘন্টাব্যাপী রাতের তাপমাত্রা ১০° সে উপরে।আপেক্ষিক আদ্রতা ৯০% এর উপরে এবং মেঘাছন্নতা।",
+   "control": [
+    {
+     "text": "নাটিভো৭৫ ডব্লিউপি/ ট্টপার ০.৬ গ্রাম/লিটার অথবা এমিস্টার টপ ৩২৫ এসপি ১ মিলি./ লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে।"
+    }
+   ],
+   "stage": "সকল ধাপে",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2022/08/24/24951.png",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/74",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-74-3",
+   "crop": "rice_aman",
+   "cropBn": "ধান আমন",
+   "name": "ব্যাকটেরিয়াজনিত পোড়া",
+   "weather": "তাপমাত্রা ২৮-৩০° সে.,আপেক্ষিক আদ্রতা ৮০-৯০%,মেঘাছন্নতা, বৃষ্টিপাত ৩০ মিলি. মিটারের উপরে।",
+   "control": [
+    {
+     "text": "সার ব্যবস্থপনা;পটাশ+থিওভিট প্রয়োগ।"
+    }
+   ],
+   "stage": "চারা থেকে ফুল আসা অবস্থা পর্যন্ত।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2022/08/24/24954.png",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/74",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-74-4",
+   "crop": "rice_aman",
+   "cropBn": "ধান আমন",
+   "name": "গোড়া পচা",
+   "weather": "তাপমাত্রা ২৮-৩০° সে.,আপেক্ষিক আদ্রতা ৯০% এর উপরে, থেমে থেমে বৃষ্টি এবং মেঘাছন্ন আবহাওয়া।",
+   "control": [
+    {
+     "text": "২.৫-৩ গ্রাম/কেজি হারে কার্বোক্সিন দিয়ে বীজ শোধন করতে হবে।",
+     "trade": "ভিটাভেক্স-২০০"
+    }
+   ],
+   "stage": "চারা থেকে কুশিঁ অবস্থায়।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2022/08/24/24936.png",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/74",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-74-5",
+   "crop": "rice_aman",
+   "cropBn": "ধান আমন",
+   "name": "খোল পোড়া",
+   "weather": "তাপমাত্রা ২৮-৩২° সে.,উচ্চ আপেক্ষিক আদ্রতা এবং মেঘাছন্ন আবহাওয়া।",
+   "control": [
+    {
+     "text": "হেক্সাকোনাজল ১ মিলি./লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে।",
+     "trade": "নাটিভো ডব্লিউজি"
+    },
+    {
+     "text": "টেবিউকোনাজল ১ মিলি./লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে।",
+     "trade": "ফলিকিউর২৫০ইসি"
+    }
+   ],
+   "stage": "সর্বোচ্চ কুঁশি গজানো থেকে দানা জমাট বাধা অবস্থায় পর্যন্ত ।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2022/08/24/24948.png",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/74",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-74-6",
+   "crop": "rice_aman",
+   "cropBn": "ধান আমন",
+   "name": "লক্ষীর গু",
+   "weather": "তাপমাত্রা ২২-২৭° সে.",
+   "control": [
+    {
+     "text": "সার ব্যবস্থপনা"
+    }
+   ],
+   "stage": "শীষ বের হওয়া থেকে দানা জমাট বাধা পর্যন্ত।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2022/08/24/24939.png",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/74",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-74-7",
+   "crop": "rice_aman",
+   "cropBn": "ধান আমন",
+   "name": "খোল পচা",
+   "weather": "তাপমাত্রা ২৫-২৮° সে. মেঘাছন্ন আবহাওয়া এবং আপেক্ষিক আদ্রতা ৯০% এর উপরে।",
+   "control": [
+    {
+     "text": "নাটিভো ৭৫ ডব্লিউজি/ট্টপার/এমিস্টার টপ ৩২৫ এসপি/হেক্সাকোনাজল ১ মিলি./লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে।"
+    }
+   ],
+   "stage": "থোড় বের হওয়া অবস্থায়।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2022/08/24/24942.png",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/74",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-75-1",
+   "crop": "rice_boro",
+   "cropBn": "ধান বোরো",
+   "name": "ব্যাকটেরিয়াজনিত পোড়া",
+   "weather": "তাপমাত্রা ২৮-৩০° সে.,আপেক্ষিক আদ্রতা ৮০-৯০%,মেঘাছন্নতা, বৃষ্টিপাত ৩০ মিলি. মিটারের উপরে।",
+   "control": [
+    {
+     "text": "সার ব্যবস্থপনা;পটাশ+থিওভিট প্রয়োগ।"
+    }
+   ],
+   "stage": "চারা থেকে ফুল আসা অবস্থা পর্যন্ত।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2022/08/24/24953.png",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/75",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-75-2",
+   "crop": "rice_boro",
+   "cropBn": "ধান বোরো",
+   "name": "বাদামী দাগ",
+   "weather": "তাপমাত্রা ২৮-৩০° সে.,উচ্চ আপেক্ষিক আদ্রতা এবং মেঘাছন্ন আবহাওয়া।",
+   "control": [
+    {
+     "text": "সার ব্যবস্থপনা;পটাশ+থিওভিট প্রয়োগ;"
+    }
+   ],
+   "stage": "সকল ধাপে।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2022/08/24/24946.png",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/75",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-75-3",
+   "crop": "rice_boro",
+   "cropBn": "ধান বোরো",
+   "name": "ব্লাস্ট",
+   "weather": "রাতের তাপমাত্রা ১৬-২০° সে. । ১০ ঘন্টাব্যাপী দিনের তাপমাত্রা ২৫-৩০° সে এবং ১০ ঘন্টাব্যাপী রাতের তাপমাত্রা ১০° সে উপরে।আপেক্ষিক আদ্রতা ৯০% এর উপরে এবং মেঘাছন্নতা।",
+   "control": [
+    {
+     "text": "নাটিভো৭৫ ডব্লিউপি/ ট্টপার ০.৬ গ্রাম/লিটার অথবা এমিস্টার টপ ৩২৫ এসপি ১ মিলি./ লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে।"
+    }
+   ],
+   "stage": "সকল ধাপে",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2022/08/24/24950.png",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/75",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-75-4",
+   "crop": "rice_boro",
+   "cropBn": "ধান বোরো",
+   "name": "গোড়া পচা",
+   "weather": "তাপমাত্রা ২৮-৩০° সে.,আপেক্ষিক আদ্রতা ৯০% এর উপরে, থেমে থেমে বৃষ্টি এবং মেঘাছন্ন আবহাওয়া।",
+   "control": [
+    {
+     "text": "২.৫-৩ গ্রাম/কেজি হারে কার্বোক্সিন দিয়ে বীজ শোধন করতে হবে।",
+     "trade": "ভিটাভেক্স-২০০"
+    }
+   ],
+   "stage": "চারা থেকে কুশিঁ অবস্থায়।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2022/08/24/24937.png",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/75",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-75-5",
+   "crop": "rice_boro",
+   "cropBn": "ধান বোরো",
+   "name": "খোল পোড়া",
+   "weather": "তাপমাত্রা ২৮-৩২° সে.,উচ্চ আপেক্ষিক আদ্রতা এবং মেঘাছন্ন আবহাওয়া।",
+   "control": [
+    {
+     "text": "হেক্সাকোনাজল ১ মিলি./লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে।",
+     "trade": "নাটিভো ডব্লিউজি"
+    },
+    {
+     "text": "টেবিউকোনাজল ১ মিলি./লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে।",
+     "trade": "ফলিকিউর২৫০ইসি"
+    }
+   ],
+   "stage": "সর্বোচ্চ কুঁশি গজানো থেকে দানা জমাট বাধা অবস্থায় পর্যন্ত ।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2022/08/24/24947.png",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/75",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-75-6",
+   "crop": "rice_boro",
+   "cropBn": "ধান বোরো",
+   "name": "খোল পচা",
+   "weather": "তাপমাত্রা ২৫-২৮° সে. মেঘাছন্ন আবহাওয়া এবং আপেক্ষিক আদ্রতা ৯০% এর উপরে।",
+   "control": [
+    {
+     "text": "নাটিভো ৭৫ ডব্লিউজি/ট্টপার/এমিস্টার টপ ৩২৫ এসপি/হেক্সাকোনাজল ১ মিলি./লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে।"
+    }
+   ],
+   "stage": "থোড় বের হওয়া অবস্থায়।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2022/08/24/24943.png",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/75",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-75-7",
+   "crop": "rice_boro",
+   "cropBn": "ধান বোরো",
+   "name": "লক্ষীর গু",
+   "weather": "তাপমাত্রা ২২-২৭° সে.",
+   "control": [
+    {
+     "text": "সার ব্যবস্থপনা"
+    }
+   ],
+   "stage": "নরম দানা জমাট বাধা থেকে পরিপক্ক অবস্থা পর্যন্ত।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2022/08/24/24938.png",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/75",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-76-1",
+   "crop": "rice",
+   "cropBn": "ধান",
+   "name": "ব্লাস্ট",
+   "weather": "রাতের তাপমাত্রা ১৬-২০° সে. । ১০ ঘন্টাব্যাপী দিনের তাপমাত্রা ২৫-৩০° সে এবং ১০ ঘন্টাব্যাপী রাতের তাপমাত্রা ১০° সে উপরে।আপেক্ষিক আদ্রতা ৯০% এর উপরে এবং মেঘাছন্নতা।",
+   "control": [
+    {
+     "text": "নাটিভো৭৫ ডব্লিউপি/ ট্টপার ০.৬ গ্রাম/লিটার অথবা এমিস্টার টপ ৩২৫ এসপি ১ মিলি./ লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে।"
+    }
+   ],
+   "stage": "সকল ধাপে",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/05/25/770.png",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/76",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-76-2",
+   "crop": "rice",
+   "cropBn": "ধান",
+   "name": "বাদামী দাগ",
+   "weather": "তাপমাত্রা ২৮-৩০° সে.,উচ্চ আপেক্ষিক আদ্রতা এবং মেঘাছন্ন আবহাওয়া।",
+   "control": [
+    {
+     "text": "সার ব্যবস্থপনা;পটাশ+থিওভিট প্রয়োগ;"
+    }
+   ],
+   "stage": "সকল ধাপে।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/05/25/773.png",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/76",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-76-3",
+   "crop": "rice",
+   "cropBn": "ধান",
+   "name": "ব্যাকটেরিয়াজনিত পোড়া",
+   "weather": "তাপমাত্রা ২৮-৩০° সে.,আপেক্ষিক আদ্রতা ৮০-৯০%,মেঘাছন্নতা, বৃষ্টিপাত ৩০ মিলি. মিটারের উপরে।",
+   "control": [
+    {
+     "text": "সার ব্যবস্থপনা;পটাশ+থিওভিট প্রয়োগ।"
+    }
+   ],
+   "stage": "চারা থেকে ফুল আসা অবস্থা পর্যন্ত।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/05/25/768.png",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/76",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-76-4",
+   "crop": "rice",
+   "cropBn": "ধান",
+   "name": "টুংরো",
+   "weather": "",
+   "control": [],
+   "stage": "চারা থেকে সর্বোচ্চ কুশি অবস্থায়।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/06/19/2222.png",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/76",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-76-7",
+   "crop": "rice",
+   "cropBn": "ধান",
+   "name": "গোড়া পচা",
+   "weather": "তাপমাত্রা ২৮-৩০° সে.,আপেক্ষিক আদ্রতা ৯০% এর উপরে, থেমে থেমে বৃষ্টি এবং মেঘাছন্ন আবহাওয়া।",
+   "control": [
+    {
+     "text": "২.৫-৩ গ্রাম/কেজি হারে কার্বোক্সিন দিয়ে বীজ শোধন করতে হবে।",
+     "trade": "ভিটাভেক্স-২০০"
+    }
+   ],
+   "stage": "চারা থেকে কুশিঁ অবস্থায়।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/05/27/972.png",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/76",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-76-8",
+   "crop": "rice",
+   "cropBn": "ধান",
+   "name": "খোল পোড়া",
+   "weather": "তাপমাত্রা ২৮-৩২° সে.,উচ্চ আপেক্ষিক আদ্রতা এবং মেঘাছন্ন আবহাওয়া।",
+   "control": [
+    {
+     "text": "হেক্সাকোনাজল ১ মিলি./লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে।",
+     "trade": "নাটিভো ডব্লিউজি"
+    },
+    {
+     "text": "টেবিউকোনাজল ১ মিলি./লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে।",
+     "trade": "ফলিকিউর২৫০ইসি"
+    }
+   ],
+   "stage": "সর্বোচ্চ কুঁশি গজানো থেকে দানা জমাট বাধা অবস্থায় পর্যন্ত ।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/05/25/771.png",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/76",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-76-9",
+   "crop": "rice",
+   "cropBn": "ধান",
+   "name": "খোল পচা",
+   "weather": "তাপমাত্রা ২৫-২৮° সে. মেঘাছন্ন আবহাওয়া এবং আপেক্ষিক আদ্রতা ৯০% এর উপরে।",
+   "control": [
+    {
+     "text": "নাটিভো ৭৫ ডব্লিউজি/ট্টপার/এমিস্টার টপ ৩২৫ এসপি/হেক্সাকোনাজল ১ মিলি./লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে।"
+    }
+   ],
+   "stage": "থোড় বের হওয়া অবস্থায়।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/05/25/774.png",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/76",
+   "reviewedBy": null
+  },
+  {
+   "id": "bamis-76-10",
+   "crop": "rice",
+   "cropBn": "ধান",
+   "name": "লক্ষীর গু",
+   "weather": "তাপমাত্রা ২২-২৭° সে.",
+   "control": [
+    {
+     "text": "সার ব্যবস্থপনা"
+    }
+   ],
+   "stage": "নরম দানা জমাট বাধা থেকে পরিপক্ক অবস্থা পর্যন্ত।",
+   "image": "https://www.bamis.gov.bd/res/public/crops/2019/05/25/775.png",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/76",
+   "reviewedBy": null
+  }
+ ],
+ "imageOnly": [
+  {
+   "crop": "maize",
+   "name": "মোচা ও দানা পঁচা",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/8"
+  },
+  {
+   "crop": "wheat",
+   "name": "বীজ এবং চারা পঁচা",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/9"
+  },
+  {
+   "crop": "tomato",
+   "name": "লেট ব্লাইট",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/13"
+  },
+  {
+   "crop": "tomato",
+   "name": "আর্লি ব্লাইট",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/13"
+  },
+  {
+   "crop": "eggplant",
+   "name": "বেগুন (ফল পচা)",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/15"
+  },
+  {
+   "crop": "pointed_gourd",
+   "name": "পাউডরিী মিলডিউ রোগ",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/16"
+  },
+  {
+   "crop": "pointed_gourd",
+   "name": "শিকড়ে গিট",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/16"
+  },
+  {
+   "crop": "pumpkin",
+   "name": "মিষ্টি কুমড়া (পাউডারি মিলডিউ রোগ)",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/32"
+  },
+  {
+   "crop": "pumpkin",
+   "name": "মিষ্টি কুমড়া (অ্যানথ্রাকনোজ রোগ)",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/32"
+  },
+  {
+   "crop": "soybean",
+   "name": "হলুদ মোজাইক ভাইরাস",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/36"
+  },
+  {
+   "crop": "soybean",
+   "name": "এ্যানথ্রাকনোজ রোগ",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/36"
+  },
+  {
+   "crop": "chili",
+   "name": "পেঁপের পাতা কোঁকড়ানো ভাইরাস রোগ",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/45"
+  },
+  {
+   "crop": "chili",
+   "name": "কলার এ্যানথ্রাকনোজ রোগ",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/45"
+  },
+  {
+   "crop": "onion",
+   "name": "পার্পল ব্লচ রোগ",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/46"
+  },
+  {
+   "crop": "onion",
+   "name": "বেসাল বাল্ব পচা রোগ",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/46"
+  },
+  {
+   "crop": "garlic",
+   "name": "ব্লাইট রোগ",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/48"
+  },
+  {
+   "crop": "garlic",
+   "name": "বেসাল পচা",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/48"
+  },
+  {
+   "crop": "potato",
+   "name": "আলুর দাঁদ রোগ",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/52"
+  },
+  {
+   "crop": "mango",
+   "name": "আমের ডাই ব্যাক রোগ",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/65"
+  },
+  {
+   "crop": "mango",
+   "name": "আমের অনিয়মিত গঠন (ফিউজেরিয়াম ছত্রাক আক্রমন)রোগ",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/65"
+  },
+  {
+   "crop": "mango",
+   "name": "আমের এনথ্রাক্সনোস রোগ",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/65"
+  },
+  {
+   "crop": "mango",
+   "name": "আমের ফল পচাঁ রোগ",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/65"
+  },
+  {
+   "crop": "mango",
+   "name": "আমের পাউডরিী মিলডিউ রোগ",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/65"
+  },
+  {
+   "crop": "papaya",
+   "name": "পেঁপের পাউডারী মিলডিউ রোগ",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/67"
+  },
+  {
+   "crop": "papaya",
+   "name": "পেঁপের পাতা কোঁকড়ানো ভাইরাস রোগ",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/67"
+  },
+  {
+   "crop": "papaya",
+   "name": "পেঁপের মোজাইক ভাইরাস রোগ",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/67"
+  },
+  {
+   "crop": "papaya",
+   "name": "পেঁপের গোড়া পঁচা রোগ",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/67"
+  },
+  {
+   "crop": "pineapple",
+   "name": "অন্তর পচা",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/68"
+  },
+  {
+   "crop": "pineapple",
+   "name": "ফিউজেরিয়োসিস রোগ",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/68"
+  },
+  {
+   "crop": "pineapple",
+   "name": "গোড়া পচা",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/68"
+  },
+  {
+   "crop": "pineapple",
+   "name": "পিংক রোগ",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/68"
+  },
+  {
+   "crop": "pineapple",
+   "name": "শিকড় পচা",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/68"
+  },
+  {
+   "crop": "banana",
+   "name": "কলার বানচিটপ ভাইরাস রোগ",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/69"
+  },
+  {
+   "crop": "banana",
+   "name": "কলার সিগাটগা রোগ",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/69"
+  },
+  {
+   "crop": "banana",
+   "name": "কলার পানামা রোগ",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/69"
+  },
+  {
+   "crop": "banana",
+   "name": "কলার এ্যানথ্রাকনোজ রোগ",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/69"
+  },
+  {
+   "crop": "jackfruit",
+   "name": "কাঁঠালের ডাই ব্যাক রোগ",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/70"
+  },
+  {
+   "crop": "jackfruit",
+   "name": "কাঁঠালের পাতায় দাগ রোগ",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/70"
+  },
+  {
+   "crop": "jackfruit",
+   "name": "কাঁঠালের গামোসিস রোগ",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/70"
+  },
+  {
+   "crop": "jackfruit",
+   "name": "কাঁঠালের নরম পচাঁ/ফল পচাঁ রোগ",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/70"
+  },
+  {
+   "crop": "jackfruit",
+   "name": "ফল পচাঁ রোগ",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/70"
+  },
+  {
+   "crop": "guava",
+   "name": "ফল পচাঁ রোগ",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/71"
+  },
+  {
+   "crop": "guava",
+   "name": "ক্যাঙ্কার রোগ",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/71"
+  },
+  {
+   "crop": "guava",
+   "name": "আগা মরা রোগ",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/71"
+  },
+  {
+   "crop": "guava",
+   "name": "ঢলে পড়া রোগ",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/71"
+  },
+  {
+   "crop": "guava",
+   "name": "এ্যানথ্রাকনোজ রোগ",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/71"
+  },
+  {
+   "crop": "jujube",
+   "name": "পাউডরিী মিলডিউ রোগ",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/72"
+  },
+  {
+   "crop": "jujube",
+   "name": "পাতার দাগ রোগ",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/72"
+  },
+  {
+   "crop": "jujube",
+   "name": "শুটিমোল্ড রোগ",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/72"
+  },
+  {
+   "crop": "jujube",
+   "name": "এ্যানথ্রাকনোজ",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/72"
+  },
+  {
+   "crop": "jujube",
+   "name": "পাতার মরিচা রোগ",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/72"
+  },
+  {
+   "crop": "litchi",
+   "name": "পুস্প মঞ্জরী পোড়া রোগ",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/73"
+  },
+  {
+   "crop": "litchi",
+   "name": "ব্যাকটেরিয়া জনিত পাতা পোড়া রোগ",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/73"
+  },
+  {
+   "crop": "litchi",
+   "name": "ফল পচাঁ রোগ",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/73"
+  },
+  {
+   "crop": "litchi",
+   "name": "ফল পোড়া রোগ",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/73"
+  },
+  {
+   "crop": "rice",
+   "name": "বাকানি",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/76"
+  },
+  {
+   "crop": "rice",
+   "name": "উফরা",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/76"
+  },
+  {
+   "crop": "cotton",
+   "name": "ব্যাকটেরিয়াজনিত পোড়া",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/96"
+  },
+  {
+   "crop": "cotton",
+   "name": "ফিউজেরিয়াম উইল্ট",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/96"
+  },
+  {
+   "crop": "cotton",
+   "name": "বল পচাঁ",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/96"
+  },
+  {
+   "crop": "cotton",
+   "name": "পাতায় দাগ",
+   "url": "https://www.bamis.gov.bd/diseases/1/all/96"
+  }
+ ]
+}

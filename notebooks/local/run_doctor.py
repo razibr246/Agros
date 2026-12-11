@@ -178,12 +178,8 @@ log(f'\nApp model: {best}, field {bf:.1%}. Highest field score of all runs: {top
 log(f'Target {TARGET:.0%} on field photos: {"met" if results[top]["field"]["accuracy"] >= TARGET else "NOT met"} by any run.')
 log('Field accuracy is the number to report; lab accuracy only shows the network learned the lab photos.')
 
-EXPORT.mkdir(parents=True, exist_ok=True)
-m = models_kept[best].eval()
-torch.onnx.export(m, torch.zeros(1, 3, IMG, IMG), EXPORT / 'tomato_doctor.onnx', input_names=['image'], output_names=['logits'],
-                  dynamic_axes={'image': {0: 'n'}, 'logits': {0: 'n'}}, opset_version=17, dynamo=False)
-json.dump(dict(classes=TOMATO_PV, app_key=APP_KEY, size=IMG, mean=MEAN, std=STD, model=best,
-               field_accuracy=bf, field_test='PlantDoc test, 8 of 10 classes'), open(EXPORT / 'labels.json', 'w'), indent=1)
+# Results first, then weights, then the ONNX export: a failed export (Dec 2026: onnx was not installed, after 12 hours of
+# training) must never lose the measured scores or the trained model.
 OUT.mkdir(parents=True, exist_ok=True)
 json.dump(dict(status='MODEL', generated=datetime.datetime.utcnow().isoformat(timespec='seconds') + 'Z',
                ran_on=f'local {platform.machine()} ({platform.platform()}), {DEV}', seconds=round(time.time() - t0),
@@ -192,4 +188,17 @@ json.dump(dict(status='MODEL', generated=datetime.datetime.utcnow().isoformat(ti
                classes=TOMATO_PV, results=results, best=best, target=TARGET,
                note='Validation and model choice on lab photos only; the field test was never used to pick or tune.'),
           open(OUT / 'doctor_colab_results.json', 'w'), indent=1)
-log('saved', OUT / 'doctor_colab_results.json', 'and', EXPORT / 'tomato_doctor.onnx')
+log('saved', OUT / 'doctor_colab_results.json')
+EXPORT.mkdir(parents=True, exist_ok=True)
+for k, mk in models_kept.items():
+    if mk is not None: torch.save(mk.state_dict(), EXPORT / f"{k.replace(' · ', '_').replace(' ', '_')}.pt")
+try:
+    m = models_kept[best].eval()
+    torch.onnx.export(m, torch.zeros(1, 3, IMG, IMG), EXPORT / 'tomato_doctor.onnx', input_names=['image'], output_names=['logits'],
+                      dynamic_axes={'image': {0: 'n'}, 'logits': {0: 'n'}}, opset_version=17, dynamo=False)
+    json.dump(dict(classes=TOMATO_PV, app_key=APP_KEY, size=IMG, mean=MEAN, std=STD, model=best,
+                   field_accuracy=bf, field_test='PlantDoc test, 8 of 10 classes'), open(EXPORT / 'labels.json', 'w'), indent=1)
+    log('saved', EXPORT / 'tomato_doctor.onnx')
+except Exception as e:
+    log('ONNX export failed (results and weights are saved):', repr(e)[:200])
+

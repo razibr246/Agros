@@ -16,6 +16,7 @@ import { PLAN_SEASON } from '../../engine/climate';
 import { DECIMAL_HA, MAUND_KG } from '../../engine/crops';
 import { num, fmtDate, fmtRange, fmtBangla, daysBetween, bnDigits, parseISO } from '../../engine/dates';
 import { bnOf } from '../../engine/text';
+import { postHarvestLoss } from '../../engine/postHarvest';
 
 // When a crop is ready to cut, and how dry it must be to keep (BRRI, BARI and DAE post-harvest guidance).
 const RIPE = {
@@ -25,6 +26,16 @@ const RIPE = {
   lentil: { sign: { bn: '৮০% শুঁটি বাদামি হলে কাটুন; দেরি হলে শুঁটি ফেটে ডাল ঝরে।', en: 'Cut when 80% of the pods are brown; any later and the pods split.' }, dry: 10, how: { bn: 'ডাল ১০%-এ শুকিয়ে রাখুন; ডাল-পোকা ঠেকাতে পাত্রের মুখ ভালো করে আটকান।', en: 'Dry to 10% and seal the containers against pulse beetles.' } },
   tomato: { sign: { bn: 'দূরের বাজারে পাঠাতে ফলের নিচে হালকা গোলাপি রং ধরলেই তুলুন; কাছের বাজারে লাল হলে। সকালে বা বিকেলে তুলুন।', en: 'For distant markets pick at the first pink blush; for local sale when red. Pick in the cool of the day.' }, dry: null, how: { bn: 'ছায়ায় রাখুন, প্লাস্টিকের ক্রেটে এক-দুই স্তরে সাজান; বস্তায় চাপাচাপি করলে ফল থেঁতলে যায়।', en: 'Keep in the shade in one or two layers in plastic crates; sacks bruise the fruit.' } },
 };
+
+// The post-harvest weights a farmer can take, in the order the crop moves, and the step between each pair.
+const WEIGH = [
+  { key: 'cut', bn: 'কাটার পর', en: 'After cutting' },
+  { key: 'threshed', bn: 'মাড়াইয়ের পর', en: 'After threshing', stage: 'threshing' },
+  { key: 'dried', bn: 'শুকানোর পর', en: 'After drying', stage: 'drying' },
+  { key: 'stored', bn: 'গুদাম থেকে বের করার পর', en: 'Out of storage', stage: 'storage' },
+];
+const STAGE_NAME = { threshing: { bn: 'মাড়াই', en: 'Threshing' }, drying: { bn: 'শুকানো', en: 'Drying' }, storage: { bn: 'গুদামে রাখা', en: 'Storage' } };
+const toNum = (v) => (v === '' || !Number.isFinite(Number(v)) ? null : Number(v)); // a half-typed "." is not a weight yet
 
 export default function Harvest() {
   const { s, dispatch, T, L, toast, chosen, farmer, union, today, rotation: r, clim, liveWeather, confirmedPlan, activeParcel, upazila } = useStore();
@@ -57,6 +68,20 @@ export default function Harvest() {
   const ripe = RIPE[crop.id];
   // Harvest-week weather from the live forecast, when the harvest is within the forecast's reach.
   const fc = wx ? wx.days.slice(wx.today, wx.today + 7) : [];
+  // Post-harvest loss from the farmer's own weights: each pair of filled weights in a row is one step.
+  const [w, setW] = useState({ cut: '', threshed: '', dried: '', stored: '', mIn: '', mOut: '' });
+  const loss = useMemo(() => {
+    const steps = [];
+    for (let i = 1; i < WEIGH.length; i++) {
+      const a = toNum(w[WEIGH[i - 1].key]), b = toNum(w[WEIGH[i].key]);
+      if (a == null || b == null) continue;
+      const st = { stage: WEIGH[i].stage, kgIn: a, kgOut: b };
+      if (st.stage === 'drying' && toNum(w.mIn) != null && toNum(w.mOut) != null) Object.assign(st, { moistureInPct: toNum(w.mIn), moistureOutPct: toNum(w.mOut) });
+      steps.push(st);
+    }
+    return steps.length ? postHarvestLoss(steps) : null;
+  }, [w]);
+  const setWeight = (k) => (e) => setW((o) => ({ ...o, [k]: e.target.value.replace(/[^0-9.]/g, '') }));
   const harvestNear = wx && daysTo <= 7 && today <= hw.end;
   const rainSoon = harvestNear ? fc.filter((x) => (x.rain ?? 0) >= 10) : [];
 
@@ -261,6 +286,42 @@ export default function Harvest() {
           <div className="mt-3 flex flex-wrap items-center gap-2 text-[12.5px] text-muted">{wx && <span className="inline-flex items-center gap-1"><Thermometer size={13} />{T('তাপমাত্রা লাইভ', 'Live temperature')}</span>}<CheckCircle2 size={13} className="text-primary-600" />{T('এই ফোনে রাখা হয়', 'Kept on this phone')}</div>
         </Card>
       </div>
+
+      {ripe?.dry && (
+        <Card data-tour="h-loss" className="cv-auto mt-6 p-5 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="flex items-center gap-2 text-[20px] font-bold"><Scale size={20} className="text-primary-600" />{T('ফসল তোলার পর কোথায় কতটা নষ্ট হলো', 'Where the crop was lost after harvest')}</h2><Tags list={['RULE']} /></div>
+          <p className="mt-1 text-[14px] text-muted">{T('প্রতিটি ধাপের পর ফসল ওজন করে লিখুন; যে ধাপের আগে-পরে দুটো ওজনই আছে, সেটার ক্ষতি হিসাব হবে। শুকানোর সময় পানি বেরিয়ে ওজন কমে, সেটা ক্ষতি নয়: আর্দ্রতা দিলে শুধু আসল দানার ক্ষতি ধরা হবে।', 'Weigh the crop after each step and write it down; a step is counted once the weights before and after it are both filled. Drying loses water, which is not lost grain: give the moisture and only the real grain lost is counted.')}</p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {WEIGH.map((x) => (
+              <label key={x.key} className="block" htmlFor={`h-w-${x.key}`}><span className="text-[14.5px] font-semibold">{T(`${x.bn} (কেজি)`, `${x.en} (kg)`)}</span>
+                <input id={`h-w-${x.key}`} inputMode="decimal" value={w[x.key]} onChange={setWeight(x.key)} className="mt-1.5 h-11 w-full rounded-xl border border-border px-3 text-[15px] outline-none focus:border-primary-400" />
+              </label>
+            ))}
+            <label className="block" htmlFor="h-w-min"><span className="text-[14.5px] font-semibold">{T('শুকানোর আগে আর্দ্রতা (%)', 'Moisture before drying (%)')} <span className="font-normal text-muted">{T('(না দিলেও চলবে)', '(optional)')}</span></span>
+              <input id="h-w-min" inputMode="decimal" value={w.mIn} onChange={setWeight('mIn')} className="mt-1.5 h-11 w-full rounded-xl border border-border px-3 text-[15px] outline-none focus:border-primary-400" />
+            </label>
+            <label className="block" htmlFor="h-w-mout"><span className="text-[14.5px] font-semibold">{T('শুকানোর পরে আর্দ্রতা (%)', 'Moisture after drying (%)')} <span className="font-normal text-muted">{T('(না দিলেও চলবে)', '(optional)')}</span></span>
+              <input id="h-w-mout" inputMode="decimal" value={w.mOut} onChange={setWeight('mOut')} className="mt-1.5 h-11 w-full rounded-xl border border-border px-3 text-[15px] outline-none focus:border-primary-400" placeholder={T(`লক্ষ্য ${bnDigits(ripe.dry)}%`, `aim for ${ripe.dry}%`)} />
+            </label>
+          </div>
+          {loss?.error && <Note tone="warn" className="mt-4">{T('এই ওজনগুলো মেলে না: পরের ধাপে আগের ধাপের চেয়ে বেশি ওজন হতে পারে না, আর শুকানোর পর আর্দ্রতা আগের চেয়ে কম হবে। ওজনগুলো আবার দেখুন।', 'These weights do not add up: a later step cannot weigh more than the one before, and moisture after drying must be lower than before. Check the readings.')}</Note>}
+          {loss && !loss.error && (
+            <div className="mt-4 space-y-2">
+              <div className="grid gap-2 sm:grid-cols-3">
+                {loss.steps.map((r) => (
+                  <div key={r.stage} className="rounded-xl bg-canvas p-4 text-[14.5px] leading-6">
+                    <b>{L(STAGE_NAME[r.stage])}</b>
+                    <p className="mt-1 tabular">{r.lossKg == null ? T('আর্দ্রতা দিলে হিসাব হবে', 'Give the moisture to count it') : T(`${num(r.lossKg, 'bn', { dp: 1 })} কেজি নষ্ট (${num(r.lossPct, 'bn', { dp: 1 })}%)`, `${num(r.lossKg, 'en', { dp: 1 })} kg lost (${num(r.lossPct, 'en', { dp: 1 })}%)`)}</p>
+                    {r.waterKg != null && <p className="text-[12.5px] text-muted">{T(`এ ছাড়া ${num(r.waterKg, 'bn', { dp: 1 })} কেজি পানি শুকিয়েছে`, `plus ${num(r.waterKg, 'en', { dp: 1 })} kg of water dried off`)}</p>}
+                  </div>
+                ))}
+              </div>
+              <Note tone={loss.totalLossKg > 0 ? 'gold' : 'ok'}>{T(`মোট নষ্ট ${num(loss.totalLossKg, 'bn', { dp: 1 })} কেজি, কাটা ফসলের ${num(loss.totalLossPct, 'bn', { dp: 1 })}%${loss.worstStep ? `; সবচেয়ে বেশি গেছে ${STAGE_NAME[loss.worstStep].bn} ধাপে` : ''}।${loss.incomplete ? ' শুকানোর ধাপের আর্দ্রতা ছাড়া মোটটা পুরো নয়।' : ''}`, `${num(loss.totalLossKg, 'en', { dp: 1 })} kg lost in all, ${num(loss.totalLossPct, 'en', { dp: 1 })}% of the crop cut${loss.worstStep ? `; most of it at ${STAGE_NAME[loss.worstStep].en.toLowerCase()}` : ''}.${loss.incomplete ? ' Without the drying moisture the total is not complete.' : ''}`)}</Note>
+            </div>
+          )}
+          <p className="mt-3 text-[12.5px] text-muted">{T('আপনার নিজের মাপা ওজন থেকে সোজা যোগ-বিয়োগ; অ্যাপ কিছু মাপে না, আর কিছু রাখা হয় না।', 'Plain arithmetic on the weights you took; the app measures nothing and saves nothing.')}</p>
+        </Card>
+      )}
     </div>
   );
 }

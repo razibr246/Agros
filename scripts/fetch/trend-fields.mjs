@@ -5,7 +5,7 @@
 //          years with at least 8 months (as soilwater.js graceRecord)
 //   smap   SMAP L4 root-zone soil moisture, the 8th and 22nd of each month: each year's mean (years with 10+ months)
 //          against that pixel's own mean of all years, % (as trends.js)
-//   green  MODIS Terra monthly NDVI, December–March of each Rabi: the season's mean against that pixel's own linear
+//   green  MODIS monthly NDVI (Terra to Nov 2026, then Aqua: Terra ended 1 Dec 2026), December–March of each Rabi: the season's mean against that pixel's own linear
 //          trend, in standard deviations of the departures (as landsat.js rabiGreenness); pixels whose Rabi NDVI
 //          averages under 0.15 (water, sand, snow) are left blank
 // GIBS serves each layer as a colour-mapped PNG; each pixel is turned back into its value with the layer's own
@@ -28,9 +28,11 @@ const BOX = { s: 19.2, w: 66.5, n: 31.8, e: 97.5 };
 const LAYERS = {
   grace: { id: 'GRACE_Tellus_Liquid_Water_Equivalent_Thickness_Mascon_CRI', cmap: 'GRACE_Tellus_Liquid_Water_Equivalent_Thickness_Mascon_CRI', res: 0.25 },
   smap: { id: 'SMAP_L4_Analyzed_Root_Zone_Soil_Moisture', cmap: 'SMAP_Analyzed_Soil_Moisture', res: 0.1 },
-  green: { id: 'MODIS_Terra_L3_NDVI_Monthly', cmap: 'MODIS_L3_NDVI', res: 0.05 },
+  green: { id: 'MODIS_Terra_L3_NDVI_Monthly', aqua: 'MODIS_Aqua_L3_NDVI_Monthly', cmap: 'MODIS_L3_NDVI', res: 0.05 },
 };
 const only = process.argv[2];
+const TERRA_LAST = '2026-11-31'; // dates after Terra's last monthly composite come from Aqua
+const layerFor = (L, date) => (L.aqua && date > TERRA_LAST ? L.aqua : L.id);
 
 const mean = (v) => (v.length ? v.reduce((a, b) => a + b, 0) / v.length : null);
 
@@ -56,8 +58,8 @@ async function pool(items, n, f) {
 // One date as a grid of values (Float32Array, NaN where no data)
 async function grid(L, map, date) {
   const W = Math.round((BOX.e - BOX.w) / L.res), H = Math.round((BOX.n - BOX.s) / L.res);
-  const img = await getMap(L.id, BOX, W, H, date);
-  if (!img) { console.warn(`  ${L.id} ${date}: no image`); return null; }
+  const img = await getMap(layerFor(L, date), BOX, W, H, date);
+  if (!img) { console.warn(`  ${layerFor(L, date)} ${date}: no image`); return null; }
   const g = new Float32Array(W * H).fill(NaN);
   for (let p = 0; p < W * H; p++) {
     if (img.px[p * 4 + 3] < 128) continue;
@@ -124,6 +126,7 @@ for (const [kind, L] of Object.entries(LAYERS)) {
   if (only && only !== kind) continue;
   const map = await colourMap(L.cmap);
   let dates = datesOf(caps, L.id);
+  if (L.aqua) dates = [...dates.filter((d) => d <= TERRA_LAST), ...datesOf(caps, L.aqua).filter((d) => d > TERRA_LAST)];
   if (kind === 'smap') dates = dates.filter((d) => d.endsWith('-08') || d.endsWith('-22'));
   if (kind === 'green') dates = dates.filter((d) => [11, 12, 1, 2, 3].includes(+d.slice(5, 7)) && d.endsWith('-01'));
   console.log(`${kind}: ${dates.length} images from ${dates[0]} to ${dates[dates.length - 1]}`);
@@ -179,7 +182,7 @@ for (const [kind, L] of Object.entries(LAYERS)) {
     await writeFile(path.join(OUT, kind, `${y}.png`), buf);
     size += buf.length;
   }
-  meta.layers[kind] = { layer: L.id, res: L.res, years: list };
+  meta.layers[kind] = { layer: L.id, ...(L.aqua ? { layerAfter: { from: '2026-12', layer: L.aqua } } : {}), res: L.res, years: list };
   console.log(`  ${kind}: ${list.length} years ${list[0]}–${list[list.length - 1]}, ${Math.round(size / 1024)} KB`);
 }
 

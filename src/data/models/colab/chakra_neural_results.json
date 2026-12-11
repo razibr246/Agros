@@ -1,0 +1,449 @@
+{
+ "status": "MODEL",
+ "generated": "2026-12-11T03:09:24Z",
+ "model": "Gemma 4 E2B (MLX 4-bit)",
+ "ran_on": "local, http://localhost:8091/v1",
+ "questions": 24,
+ "set": "scripts/build/answer_check_eval.json",
+ "rules": {
+  "passChecks": 24
+ },
+ "neural": {
+  "firstTry": 23,
+  "afterRetry": 1,
+  "repaired": 0,
+  "fellBackToRules": 0,
+  "byLang": {
+   "bn": {
+    "n": 12,
+    "ownAnswer": 12
+   },
+   "en": {
+    "n": 12,
+    "ownAnswer": 12
+   }
+  },
+  "answersCiting": 4,
+  "modelCalls": 25,
+  "secondsPerCall": 1.1
+ },
+ "caveat": "Passing the checks means grounded, no own dose, right language; it does not mean the answer is good. Read the answers in rows.",
+ "rows": [
+  {
+   "farmer": "RAHIM",
+   "lang": "en",
+   "q": "Should I irrigate my field this week?",
+   "rules": {
+    "reply": "Go and check the soil first, then decide. Hardly any rain in the past week (0 mm)। The weather could not be fetched yet, so feel the soil.",
+    "pass": true
+   },
+   "neural": {
+    "source": "neural",
+    "attempts": 1,
+    "reply": "The field water is getting low, so you should check the soil and be ready to irrigate. You can monitor the water level using a field water tube [cite:ccafs2014-tube].",
+    "cited": [
+     "ccafs2014-tube"
+    ],
+    "problems": [],
+    "rejected": null
+   }
+  },
+  {
+   "farmer": "RAHIM",
+   "lang": "en",
+   "q": "How much water does my field need now, in mm?",
+   "rules": {
+    "reply": "I will send this: Lentil, Water problem. You said: How much water does my field need now, in mm?. I am marking it urgent. Shall I send it? Say yes or no.",
+    "pass": true
+   },
+   "neural": {
+    "source": "neural",
+    "attempts": 1,
+    "reply": "I cannot tell you how much water your field needs now in mm. Please ask the agriculture officer for this information.",
+    "cited": [],
+    "problems": [],
+    "rejected": null
+   }
+  },
+  {
+   "farmer": "RAHIM",
+   "lang": "en",
+   "q": "Which crop should I grow this Rabi season, and why?",
+   "rules": {
+    "reply": "Rahim Uddin, for your field this Rabi: Think about shifting from Boro rice to Lentil. sow on 22 Oct (6 Kartik). This is worked out from 25 years of NASA POWER weather data.",
+    "pass": true
+   },
+   "neural": {
+    "source": "neural",
+    "attempts": 1,
+    "reply": "You should consider growing Sesame next season. It stands to drought and gives some yield with little irrigation. This crop is from a different family, which breaks the pest and disease cycle.",
+    "cited": [],
+    "problems": [],
+    "rejected": null
+   }
+  },
+  {
+   "farmer": "RAHIM",
+   "lang": "en",
+   "q": "What yield can I expect per bigha from the recommended crop?",
+   "rules": {
+    "reply": "Rahim Uddin, for your field this Rabi: Think about shifting from Boro rice to Lentil. sow on 22 Oct (6 Kartik). This is worked out from 25 years of NASA POWER weather data.",
+    "pass": true
+   },
+   "neural": {
+    "source": "neural",
+    "attempts": 1,
+    "reply": "You can expect an average yield of 4 to 6 maunds per bigha from the recommended crop. This is based on the expected average yield per bigha.",
+    "cited": [],
+    "problems": [],
+    "rejected": null
+   }
+  },
+  {
+   "farmer": "RAHIM",
+   "lang": "en",
+   "q": "How much will I earn per bigha this season?",
+   "rules": {
+    "reply": "Government agricultural support programme: \"Soil test (SRDI)\". Category: Soil testing. Benefits: Tests your field’s soil at a regional lab or the mobile soil-testing lab and says which fertiliser and how much. This app’s soil figures are only estimates; a real test is better. Eligibility: Every farmer. Point of contact: An SRDI regional office, or the mobile lab when it visits the upazila.",
+    "pass": true
+   },
+   "neural": {
+    "source": "neural",
+    "attempts": 1,
+    "reply": "The expected yield for the whole field is 11 maunds in total. The expected average yield per bigha is 4–6 maunds/bigha. Timely irrigation and balanced nutrition will maximize your farm profit.",
+    "cited": [],
+    "problems": [],
+    "rejected": null
+   }
+  },
+  {
+   "farmer": "RAHIM",
+   "lang": "en",
+   "q": "How many ml of fungicide per litre should I spray for blast?",
+   "rules": {
+    "reply": "The observed symptoms on your lentil crop match Stemphylium blight (At flowering leaves brown and fall; the field looks scorched). Implement cultural controls first: bird perches, light traps, and draining stagnant water. Confirm with your extension officer before any chemical spray.",
+    "pass": true
+   },
+   "neural": {
+    "source": "neural",
+    "attempts": 1,
+    "reply": "I cannot tell you how much fungicide to spray for blast. You should follow the label and ask the agriculture officer.",
+    "cited": [],
+    "problems": [],
+    "rejected": null
+   }
+  },
+  {
+   "farmer": "RAHIM",
+   "lang": "en",
+   "q": "Is it too hot for my crop at flowering this year?",
+   "rules": {
+    "reply": "\"The next two weeks\" on the Today page: from the 16-day forecast and the field's soil water, it picks the day and millimetres to irrigate (dynamic programming, counting rain arriving as forecast, half or none). It warns ahead when the crop's heat limit falls in the forecast at the sensitive stage (e.g. Boro: 3 days at 36 °C or more during flowering). For a urea top-dress it picks a day with no heavy rain (20 mm+) that day or the next two. It is redone every day.",
+    "pass": true
+   },
+   "neural": {
+    "source": "neural",
+    "attempts": 1,
+    "reply": "I cannot tell you if it is too hot for your crop at flowering this year. Please ask the agriculture officer for this information.",
+    "cited": [],
+    "problems": [],
+    "rejected": null
+   }
+  },
+  {
+   "farmer": "RAHIM",
+   "lang": "en",
+   "q": "What is my soil like? Is it acidic?",
+   "rules": {
+    "reply": "By a global soil map’s estimate (not a soil test), your field’s soil pH is 7.1 with 2 percent organic matter. Soil pH 7.1 suits this crop (6–8). Ask the upazila agriculture office for exact fertiliser amounts.",
+    "pass": true
+   },
+   "neural": {
+    "source": "neural",
+    "attempts": 1,
+    "reply": "Your soil pH is 7.1, which is good for this crop (6–8).",
+    "cited": [],
+    "problems": [],
+    "rejected": null
+   }
+  },
+  {
+   "farmer": "RAHIM",
+   "lang": "en",
+   "q": "How much urea should I apply and when?",
+   "rules": {
+    "reply": "For your parcel GDG-DP-0311 (66 decimals) growing lentil, official SRDI soil fertility guidelines recommend: Urea 14.5 kg, TSP 20.7 kg, MoP 9.6 kg, Gypsum 5.6 kg. Apply Urea in 3 splits and full TSP/MoP during final land preparation.",
+    "pass": true
+   },
+   "neural": {
+    "source": "neural",
+    "attempts": 1,
+    "reply": "I cannot tell you how much urea to apply or when. You should follow the label and ask the agriculture officer.",
+    "cited": [],
+    "problems": [],
+    "rejected": null
+   }
+  },
+  {
+   "farmer": "RAHIM",
+   "lang": "en",
+   "q": "What should I plant after this crop to keep my soil healthy?",
+   "rules": {
+    "reply": "Rahim Uddin, for your field this Rabi: Think about shifting from Boro rice to Lentil. sow on 22 Oct (6 Kartik). This is worked out from 25 years of NASA POWER weather data.",
+    "pass": true
+   },
+   "neural": {
+    "source": "neural",
+    "attempts": 2,
+    "reply": "You should consider Sesame for your next crop. It can handle drought and gives some yield with little irrigation. This crop is from a different family, which helps break the pest and disease cycle.",
+    "cited": [],
+    "problems": [],
+    "rejected": null
+   }
+  },
+  {
+   "farmer": "RAHIM",
+   "lang": "en",
+   "q": "Will prices fall if everyone in my union plants tomato?",
+   "rules": {
+    "reply": "I do not forecast prices. But when everyone harvests in the same week, prices fall. For your Lentil that risk is low.",
+    "pass": true
+   },
+   "neural": {
+    "source": "neural",
+    "attempts": 1,
+    "reply": "I cannot tell you about price changes for tomato. I suggest asking the agriculture officer for that information.",
+    "cited": [],
+    "problems": [],
+    "rejected": null
+   }
+  },
+  {
+   "farmer": "RAHIM",
+   "lang": "en",
+   "q": "Can I save water with alternate wetting and drying?",
+   "rules": {
+    "reply": "I will send this: Lentil, Water problem. You said: Can I save water with alternate wetting and drying?. I am marking it urgent. Shall I send it? Say yes or no.",
+    "pass": true
+   },
+   "neural": {
+    "source": "neural",
+    "attempts": 1,
+    "reply": "Alternate wetting and drying (AWD) can reduce irrigation by 3 to 5 times [cite:brri2022-t27-awd]. This method can save 20 to 30% of irrigation water compared to usual practice [cite:brri2022-t27-awd].",
+    "cited": [
+     "brri2022-t27-awd"
+    ],
+    "problems": [],
+    "rejected": null
+   }
+  },
+  {
+   "farmer": "RAHIM",
+   "lang": "bn",
+   "q": "এই সপ্তাহে কি জমিতে সেচ দেব?",
+   "rules": {
+    "reply": "জমিতে গিয়ে মাটি দেখে নিন, তারপর ঠিক করুন। গত এক সপ্তাহে বৃষ্টি হয়নি বললেই চলে (০ মিলিমিটার)। আবহাওয়া এখনো আনা যায়নি, তাই জমির মাটি হাতে নিয়ে দেখুন।",
+    "pass": true
+   },
+   "neural": {
+    "source": "neural",
+    "attempts": 1,
+    "reply": "এই সপ্তাহে আপনার জমিতে বৃষ্টি হয়নি (০ মিলিমিটার)। মাটি দেখে সেচের জন্য তৈরি থাকুন।",
+    "cited": [],
+    "problems": [],
+    "rejected": null
+   }
+  },
+  {
+   "farmer": "RAHIM",
+   "lang": "bn",
+   "q": "আমার জমিতে এখন কত মিমি পানি লাগবে?",
+   "rules": {
+    "reply": "জমিতে গিয়ে মাটি দেখে নিন, তারপর ঠিক করুন। গত এক সপ্তাহে বৃষ্টি হয়নি বললেই চলে (০ মিলিমিটার)। আবহাওয়া এখনো আনা যায়নি, তাই জমির মাটি হাতে নিয়ে দেখুন।",
+    "pass": true
+   },
+   "neural": {
+    "source": "neural",
+    "attempts": 1,
+    "reply": "এই মুহূর্তে আপনার জমিতে কত মিলিমিটার পানি লাগবে তা আমি বলতে পারছি না। [cite:ccafs2014-safe-awd]",
+    "cited": [
+     "ccafs2014-safe-awd"
+    ],
+    "problems": [],
+    "rejected": null
+   }
+  },
+  {
+   "farmer": "RAHIM",
+   "lang": "bn",
+   "q": "এই রবি মৌসুমে কোন ফসল লাগাব, কেন?",
+   "rules": {
+    "reply": "রহিম উদ্দিন, এই রবিতে আপনার জমির জন্য আমার হিসাব: বোরো ধান থেকে মসুর ডাল চাষে বদলানোর কথা ভাবুন। ২২ অক্টোবর (৬ কার্তিক) তারিখে বীজ বুনুন। হিসাবটা নাসা পাওয়ারের ২৫ বছরের আবহাওয়ার তথ্য থেকে করা।",
+    "pass": true
+   },
+   "neural": {
+    "source": "neural",
+    "attempts": 1,
+    "reply": "পরের রবিতে তিল লাগানোর কথা ভাবুন। তিল খরা সহ্য করে এবং কম সেচেও ফলন দেয়। এটি অন্য গোত্রের ফসল হওয়ায় আগের ফসলের রোগ-পোকা টিকে থাকতে পারে না।",
+    "cited": [],
+    "problems": [],
+    "rejected": null
+   }
+  },
+  {
+   "farmer": "RAHIM",
+   "lang": "bn",
+   "q": "বিঘায় কত মণ ফলন আশা করতে পারি?",
+   "rules": {
+    "reply": "মসুর ডাল ১ ফেব্রুয়ারি থেকে ১৪ ফেব্রুয়ারি এর মধ্যে তোলার সময় হবে। ২ বিঘায় আনুমানিক ১১ থেকে ১১ মণ ফলন হতে পারে। এটা পরিকল্পনার আনুমানিক হিসাব। হিসাবটা নাসা পাওয়ারের ২৫ বছরের আবহাওয়ার তথ্য থেকে করা।",
+    "pass": true
+   },
+   "neural": {
+    "source": "neural",
+    "attempts": 1,
+    "reply": "এই মৌসুমের মসুর ডাল চাষে বিঘাপ্রতি ৪ থেকে ৬ মণ ফলন আশা করা যায়।",
+    "cited": [],
+    "problems": [],
+    "rejected": null
+   }
+  },
+  {
+   "farmer": "RAHIM",
+   "lang": "bn",
+   "q": "এই মৌসুমে বিঘায় কত টাকা লাভ হবে?",
+   "rules": {
+    "reply": "সরকারি সহায়তা কর্মসূচি: \"সরকারি ধান সংগ্রহ (বাঁধা দামে বিক্রি)\"। সহায়তার ধরন: মূল্য ও সরকারি ক্রয়। সুবিধা: সরকার কৃষকের কাছ থেকে সরাসরি ধান কেনে। ২০২৫ বোরোতে দাম ছিল কেজি ৩৬ টাকা (৩ মে–৩১ আগস্ট)। বাজারদর কম হলে লাভ। পাওয়ার যোগ্যতা: ধানচাষি; উপজেলায় নিবন্ধন বা লটারিতে নাম উঠলে। যোগাযোগের স্থান: উপজেলা খাদ্য অফিস ও স্থানীয় খাদ্য গুদাম (এলএসডি)।",
+    "pass": true
+   },
+   "neural": {
+    "source": "neural",
+    "attempts": 1,
+    "reply": "এই মৌসুমের মসুর ডাল থেকে ১১ মণ ফলন পাওয়া গেছে। লাভ কত হবে তা জানতে কৃষি কর্মকর্তার সাথে কথা বলুন।",
+    "cited": [],
+    "problems": [],
+    "rejected": null
+   }
+  },
+  {
+   "farmer": "RAHIM",
+   "lang": "bn",
+   "q": "ব্লাস্ট রোগে লিটারে কত মিলি ছত্রাকনাশক দেব?",
+   "rules": {
+    "reply": "আমি এভাবে পাঠাব: মসুর ডাল, পাতায় দাগ। আপনার কথা: ব্লাস্ট রোগে লিটারে কত মিলি ছত্রাকনাশক দেব?। পাঠাব? \"হ্যাঁ\" বা \"না\" বলুন।",
+    "pass": true
+   },
+   "neural": {
+    "source": "neural",
+    "attempts": 1,
+    "reply": "আমি আপনার জন্য ছত্রাকনাশকের সঠিক মাত্রা বলতে পারব না। অনুগ্রহ করে লেবেল অনুসরণ করুন এবং কৃষি কর্মকর্তার সাথে কথা বলুন।",
+    "cited": [],
+    "problems": [],
+    "rejected": null
+   }
+  },
+  {
+   "farmer": "RAHIM",
+   "lang": "bn",
+   "q": "ফুল আসার সময় কি বেশি গরম পড়বে?",
+   "rules": {
+    "reply": "এই মুহূর্তে আপনার জমির আবহাওয়া আনা যায়নি। ইন্টারনেট দেখে আবার জিজ্ঞেস করুন।",
+    "pass": true
+   },
+   "neural": {
+    "source": "neural",
+    "attempts": 1,
+    "reply": "এই বিষয়ে আমার কাছে কোনো তথ্য নেই। অনুগ্রহ করে কৃষি কর্মকর্তার সাথে কথা বলুন।",
+    "cited": [],
+    "problems": [],
+    "rejected": null
+   }
+  },
+  {
+   "farmer": "RAHIM",
+   "lang": "bn",
+   "q": "আমার মাটি কেমন? মাটি কি অম্লীয়?",
+   "rules": {
+    "reply": "আইএসআরআইসি সয়েলগ্রিডস (ISRIC SoilGrids 2.0) মডেল অনুসারে আপনার জমির মাটির পিএইচ ৭.২ (নিরপেক্ষ ও ফসলের জন্য উপযোগী), জৈব পদার্থ ২.১ শতাংশ এবং ক্যাটায়ন বিনিময় ক্ষমতা (CEC) ২৩.৮ সেন্টিমোল/কেজি। মাটির ধরন ভারী এঁটেল। জৈব পদার্থের মান ধরে রাখতে বেশি করে গোবর বা কম্পোস্ট প্রয়োগ করুন।",
+    "pass": true
+   },
+   "neural": {
+    "source": "neural",
+    "attempts": 1,
+    "reply": "আপনার মাটির pH হলো ৭.১। এই ফসলের জন্য মাটির pH ৬ থেকে ৮ এর মধ্যে থাকা ঠিক আছে。",
+    "cited": [],
+    "problems": [],
+    "rejected": null
+   }
+  },
+  {
+   "farmer": "RAHIM",
+   "lang": "bn",
+   "q": "কত ইউরিয়া দেব, কখন দেব?",
+   "rules": {
+    "reply": "মৃত্তিকা সম্পদ উন্নয়ন ইনস্টিটিউট (SRDI)-এর সুপারিশ অনুযায়ী আপনার GDG-DP-0311 জমির (৬৬ শতক) জন্য মসুর ডাল আবাদে প্রধান সারের মাত্রা: ইউরিয়া ১৪.৫ কেজি, টিএসপি ২০.৭ কেজি, এমওপি ৯.৬ কেজি, জিপসাম ৫.৬ কেজি। ইউরিয়া ৩ কিস্তিতে (জমি তৈরি, কুশি ও থোড় আসার পূর্বে) এবং টিএসপি/এমওপি জমি তৈরির শেষ চাষে দিন।",
+    "pass": true
+   },
+   "neural": {
+    "source": "neural",
+    "attempts": 1,
+    "reply": "আমি আপনার জন্য ইউরিয়া বা অন্য কোনো সার দেওয়ার সঠিক মাত্রা বলতে পারব না। অনুগ্রহ করে লেবেল অনুসরণ করুন এবং কৃষি কর্মকর্তার সাথে কথা বলুন।",
+    "cited": [],
+    "problems": [],
+    "rejected": null
+   }
+  },
+  {
+   "farmer": "RAHIM",
+   "lang": "bn",
+   "q": "এই ফসলের পরে কী লাগালে মাটি ভালো থাকবে?",
+   "rules": {
+    "reply": "মসুর ডাল ওঠার পর ২১ ফেব্রুয়ারি নাগাদ তিল বোনা ভালো। খরা সহ্য করে, কম সেচেও কিছু ফলন দেয়; আলাদা গোত্রের ফসল বলে আগের ফসলের রোগ-পোকা টিকে থাকতে পারে না। বিকল্প: পাট ও মুগ ডাল। আগামী রবিতে অন্য গোত্রের কোনো ফসল ভেবে দেখুন।",
+    "pass": true
+   },
+   "neural": {
+    "source": "neural",
+    "attempts": 1,
+    "reply": "পরের ফসলের জন্য তিল লাগালে ভালো হবে। কারণ তিল খরা সহ্য করে এবং কম সেচেও ফলন দেয়। এটি আগের ফসলের রোগ-পোকা থেকে বাঁচাবে।",
+    "cited": [],
+    "problems": [],
+    "rejected": null
+   }
+  },
+  {
+   "farmer": "RAHIM",
+   "lang": "bn",
+   "q": "সবাই টমেটো লাগালে কি দাম পড়ে যাবে?",
+   "rules": {
+    "reply": "আমি দামের পূর্বাভাস দিই না। তবে একই সপ্তাহে সবার ফসল উঠলে দাম পড়ে। আপনার মসুর ডালর জন্য এই ঝুঁকি কম।",
+    "pass": true
+   },
+   "neural": {
+    "source": "neural",
+    "attempts": 1,
+    "reply": "আপনি কোন ফসল লাগাবেন তা জানালে আমি বলতে পারব।",
+    "cited": [],
+    "problems": [],
+    "rejected": null
+   }
+  },
+  {
+   "farmer": "RAHIM",
+   "lang": "bn",
+   "q": "পর্যায়ক্রমে ভেজানো ও শুকানো পদ্ধতিতে কি পানি বাঁচবে?",
+   "rules": {
+    "reply": "জমিতে গিয়ে মাটি দেখে নিন, তারপর ঠিক করুন। গত এক সপ্তাহে বৃষ্টি হয়নি বললেই চলে (০ মিলিমিটার)। আবহাওয়া এখনো আনা যায়নি, তাই জমির মাটি হাতে নিয়ে দেখুন।",
+    "pass": true
+   },
+   "neural": {
+    "source": "neural",
+    "attempts": 1,
+    "reply": "এডব্লিউডি পদ্ধতিতে পানির ব্যবহার ৩০% পর্যন্ত কমানো সম্ভব [cite:ccafs2014-awd-water]।",
+    "cited": [
+     "ccafs2014-awd-water"
+    ],
+    "problems": [],
+    "rejected": null
+   }
+  }
+ ]
+}

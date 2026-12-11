@@ -68,7 +68,7 @@ ROOT = pathlib.Path('/kaggle/tmp/agros'); (ROOT / 'src/data/models/colab').mkdir
 CODE = pathlib.Path('/kaggle/tmp/code'); CODE.mkdir(parents=True, exist_ok=True)
 MODS = {json.dumps(mods)}
 for name, src in MODS.items(): (CODE / name).write_text(src)
-env = dict(os.environ, AGROS_ROOT=str(ROOT), DELETE_AFTER='1', PYTHONUNBUFFERED='1'{', AGROS_TARGET=' + repr(TGT) if TGT else ''}{', AGROS_EXTRA_TARGETS=' + repr(os.environ['AGROS_EXTRA_TARGETS']) + ", AGROS_KEEP_FEATURES='/kaggle/working/features'" if os.environ.get('AGROS_EXTRA_TARGETS') else ''})
+env = dict(os.environ, AGROS_ROOT=str(ROOT), DELETE_AFTER='1', PYTHONUNBUFFERED='1', AGROS_COPY_TO='/kaggle/working'{', AGROS_TARGET=' + repr(TGT) if TGT else ''}{', AGROS_EXTRA_TARGETS=' + repr(os.environ['AGROS_EXTRA_TARGETS']) + ", AGROS_KEEP_FEATURES='/kaggle/working/features'" if os.environ.get('AGROS_EXTRA_TARGETS') else ''}{', AGROS_MAX_PER_CLASS=' + repr(os.environ['AGROS_MAX_PER_CLASS']) if os.environ.get('AGROS_MAX_PER_CLASS') else ''})
 def run(*args):
     print('$', *args, flush=True)
     r = subprocess.run([sys.executable, *args], cwd=CODE, env=env)

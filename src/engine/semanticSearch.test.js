@@ -1,7 +1,8 @@
 // Chakra's combined search (BM25 + multilingual-e5-small, reciprocal rank fusion) re-scored from the stored question
 // vectors (scripts/build/chakra_embed.mjs), so no model is needed here. Floor = one below what was measured on 4 Dec
 // 2026 with the int8 browser model on 65 questions and the 199-passage base: BM25 48 first / 57 top three,
-// e5 alone 51 / 60, combined 55 / 63. Raise the floor when search improves; never lower it to pass.
+// e5 alone 51 / 60, combined 55 / 63. After the tokenizer fix (5 Dec: Bangla vowel signs kept), combined 58 / 63.
+// Raise the floor when search improves; never lower it to pass.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -12,7 +13,7 @@ const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url)));
 const evalSet = read('../../scripts/build/chakra_retrieval_eval.json');
 const kb = read('../data/models/chakra_knowledge_base.json');
 const emb = read('../data/models/chakra_embeddings.json');
-const FLOOR = { hit1: 54, hit3: 62 };
+const FLOOR = { hit1: 57, hit3: 62 };
 
 test('int8 vectors round-trip close to the original', () => {
   const v = Array.from({ length: 384 }, (_, i) => Math.sin(i));

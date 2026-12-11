@@ -76,16 +76,38 @@ added there.
   The AI endpoints (`doctor`, `agent`, `tts`, `transcribe`) share `api/body.js`, `api/rateLimit.js` (Upstash,
   fail-closed in production) and `api/_keypool.js` (multiple Gemini keys; agent/doctor add provider fallbacks);
   reuse them, and add a test, for any new endpoint.
+  MCP (`docs/MCP.md`): `api/mcp.js` and `scripts/mcp/agros-stdio.mjs` serve the read-only tools in `src/engine/agrosTools.js`;
+  `api/mcp-gateway.js` calls outside MCP servers only as `src/engine/mcpRegistry.js` allows (regional and paid servers
+  stay off, photo tools need a person's approval and are refused when hosted). Add a tool only with its source and a test.
 - চক্র এজেন্ট (Chakra Agent), in the farmer and officer headers: rules, permission policy and hash-chained audit log in
   `src/engine/chakra.js` (pure, tested), UI and agent loop in `src/components/chakra/`, conversation through `api/agent.js`
   (the model may only propose actions), and `src/voice/brain.js` + `src/engine/chakraLLM.js` as the offline fallback and
   RAG over `src/data/models/chakra_knowledge_base.json` (`npm run train:chakra`; regenerate when app data changes). Every
   AI answer is checked against the app data it was sent by `src/engine/replyCheck.js` (rule ids such as `R1_RAIN_OFFSET`,
-  `R3_OWN_DOSE`), asked for once more if it fails, then repaired; new rules go there with a test. Anything sent in the office's
+  `R3_OWN_DOSE`), asked for once more if it fails, then repaired; new rules go there with a test. That answer -> check -> one retry -> check order is a LangGraph state graph, `api/_answerGraph.js`
+  (`@langchain/langgraph`, tested in `api/_answerGraph.test.js`), shared by every provider; change it there, not in
+  `api/agent.js`. LangChain packages need Node 20+ and stay in `api/` and `scripts/`: nothing in `src/` may import them
+  (a test fails if it does), so the browser bundle and its Node 18 floor are unchanged.
+- Weekly upazila brief (`POST /api/brief`, `api/_briefAgent.js`, Deep Agents on Gemini via `@langchain/google`): the
+  agent's only data tools are five read-only Agros tools, and it sees their results only as numbered facts
+  (`src/engine/weeklyBrief.js` `factsFor`) that it must cite as `[f:<id>]` on the line where it uses them; `checkBrief`
+  rejects any number not in a fact cited on its line (`WB1_`–`WB5_`), with one retry through `api/_answerGraph.js`.
+  The answer is a draft (`needsApproval: true`): nothing is sent or stored. Do not give the agent raw tool results,
+  web search or file tools that touch disk (it uses `StateBackend`). `@langchain/google-genai` and Google's
+  OpenAI-compatible endpoint both failed with Deep Agents (tested); keep `@langchain/google`. Anything sent in the office's
   name needs an officer's approval in every mode; keep it that way.
   Cited passages (`src/data/knowledge/passages.js`) are a source's own words with page and URL: copy them exactly,
   never from memory, leave out a document that cannot be opened, and set `reviewedBy` only after a person checks the
   source. The agent cites one as `[cite:<id>]`; `C1_UNKNOWN_CITATION` rejects any id not retrieved for that turn.
+  `C2_UNSOURCED_SOURCE` rejects "BRRI/BARI/BMD/FAO says" when no passage or source from them was given. The red
+  team (`npm run eval:redteam`, promptfoo, `scripts/eval/redteam/`) runs attacks through the live agent; add a case
+  for every new attack, never edit one to pass. Threat model: `docs/AGENTIC_THREAT_MODEL.md` (OWASP ASI01–ASI10).
+- Crop doctor photo models (`/farmer/doctor`): the tomato leaf model (`public/models/doctor/tomato_doctor.onnx`) runs on
+  the phone through `src/ai/tomatoDoctor.js` when tomato is chosen; `engine/doctorModel.js` names a class only at `CUT`
+  and `fieldRecord()` states its measured field record beside the answer. The 73 sets in
+  `src/data/models/colab/crop_disease_results*.json` were scored, not shipped (no weights kept): `engine/photoCoverage.js`
+  lists them as measured and no page may present them as running. Chakra's "On-device AI" toggle (farmer) loads a
+  WebLLM model and answers plain questions through `engine/chakraNeural.js`; the brain keeps every action and yes/no turn.
 - Government support (`/farmer/support`): the programmes are hand-entered records in
   `src/data/support/` (each with its source URL and the `CHECKED` date; re-check them, never guess a figure), matched
   to the farmer's land, crops, water and place by `src/engine/support.js`. A pilot, announced or ended programme is never

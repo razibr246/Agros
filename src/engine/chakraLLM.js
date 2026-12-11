@@ -132,7 +132,6 @@ export function searchRAG(query = '', options = {}) {
   }
 
   const qNorm = normalizeQuery(query);
-  const queryTokenSet = new Set(tokens);
   const results = [];
 
   for (const [id, rawScore] of scores.entries()) {
@@ -141,16 +140,6 @@ export function searchRAG(query = '', options = {}) {
 
     let finalScore = rawScore;
     const chunkType = chunk.type || chunk.cat;
-
-    // Titles are the shortest, most discriminative description of a chunk. Give an exact
-    // query/title term overlap extra weight while leaving the body and tags in BM25. This
-    // helps separate, for example, AWD methane guidance from general rice methane material.
-    const titleTokens = tokenize(chunk.title);
-    const titleOverlap = titleTokens.filter((token) => queryTokenSet.has(token));
-    if (titleOverlap.length) {
-      const titleWeight = titleOverlap.reduce((sum, token) => sum + (rag.idf?.[token] || 0), 0);
-      finalScore += titleWeight * 1.5;
-    }
 
     // 1. Boost if chunk type matches explicit boostType
     if (boostType && chunkType === boostType) {

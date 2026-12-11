@@ -23,7 +23,8 @@ test('every passage names its source, where in it, and how it was read', () => {
 });
 
 test('the knowledge base holds every passage, cited, with the quote word for word', () => {
-  const cited = kb.rag.chunks.filter((c) => c.type === 'cited');
+  // DAE's BAMIS pages are cited too (ids bamis-…, src/engine/diseaseControl.js); this test is about passages.js
+  const cited = kb.rag.chunks.filter((c) => c.type === 'cited' && !String(c.meta?.cite?.id).startsWith('bamis'));
   assert.equal(cited.length, PASSAGES.length, 'rerun npm run train:chakra');
   for (const p of PASSAGES) {
     const c = cited.find((x) => x.meta?.cite?.id === p.id);

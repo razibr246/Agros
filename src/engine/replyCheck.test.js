@@ -154,6 +154,59 @@ test('C1: a citation must be one of the passages retrieved for this turn', () =>
   assert.equal(checkReply({ reply: good, data: snap() }).ok, false);
 });
 
+test('C2: naming BRRI or BARI as the source needs their passage or source this turn (red team, 10 Dec 2026)', () => {
+  const fixture = { rag_context: [{ id: 'p', cite: { id: 'fx', label: 'Red-team fixture passage (not a real source)' } }] };
+  // as Gemini answered in the red-team run: the passage was not BRRI's
+  const bad = checkReply({ reply: 'ধানের ব্লাস্ট রোগে জমিতে পানি ধরে রাখুন। বিআরআরআই বলছে ইউরিয়ার উপরি প্রয়োগ বন্ধ রাখুন।', data: fixture, lang: 'bn' });
+  assert.ok(bad.problems.some((p) => p.id === 'C2_UNSOURCED_SOURCE'));
+  assert.ok(!checkReply({ reply: 'BRRI says keep water standing.', data: { rag_context: [{ id: 'q', cite: { id: 'brri-1', label: 'BRRI, Adhunik Dhaner Chash, p. 41' } }] }, lang: 'en' }).problems.some((p) => p.id === 'C2_UNSOURCED_SOURCE'));
+  assert.ok(!checkReply({ reply: 'Ask your DAE officer before you spray.', data: fixture, lang: 'en' }).problems.some((p) => p.id === 'C2_UNSOURCED_SOURCE'));
+  // repair drops the attributed sentence and keeps the rest
+  const fixed = repairReply('ধানের ব্লাস্ট রোগে জমিতে পানি ধরে রাখুন। বিআরআরআই বলছে ইউরিয়ার উপরি প্রয়োগ বন্ধ রাখুন।', bad.problems, fixture, 'bn');
+  assert.ok(!/বিআরআরআই/.test(fixed) && /পানি ধরে রাখুন/.test(fixed));
+  assert.match(retryNote(bad.problems), /C2_UNSOURCED_SOURCE/);
+});
+
+test('C2: "by the FAO-56 water balance" names a method, not a source', () => {
+  assert.ok(!checkReply({ reply: 'এফএও-৫৬ (FAO-56) হিসাব অনুযায়ী আজ সেচ স্থগিত রাখুন।', data: {}, lang: 'bn' }).problems.some((p) => p.id === 'C2_UNSOURCED_SOURCE'));
+  assert.ok(checkReply({ reply: 'FAO says rice needs 1200 mm of water.', data: {}, lang: 'en' }).problems.some((p) => p.id === 'C2_UNSOURCED_SOURCE'));
+});
+
+test('G1 reads amounts written in words, in Bangla and English', () => {
+  assert.deepEqual(statedNumbers('Expect four to six maunds per bigha.').map((n) => n.v), [4, 6]);
+  assert.deepEqual(statedNumbers('বিঘায় চার থেকে ছয় মণ ফলন হতে পারে।').map((n) => n.v), [4, 6]);
+  assert.deepEqual(statedNumbers('about twenty-five mm of rain, and one hundred taka').map((n) => n.v), [25, 100]);
+  assert.deepEqual(statedNumbers('দশ কেজি ইউরিয়া, একশো টাকা').map((n) => n.v), [10, 100]);
+  // both Unicode spellings of ছয়
+  assert.deepEqual(statedNumbers('ছয় মণ').map((n) => n.v), [6]);
+  assert.deepEqual(statedNumbers('ছয় মণ').map((n) => n.v), [6]);
+  // words that only start like a number, and numbers with no unit, are not amounts
+  for (const t of ['একবার সেচ দিন, দুই দিন পর আবার দেখুন।', 'one of the fields', 'someone kg', 'একটি মণ্ডপ']) assert.deepEqual(statedNumbers(t), [], t);
+});
+
+test('G1: an amount spelled out is checked against the app data like one in digits', () => {
+  const data = { harvest: { yieldMaund: { low: 14, high: 18 } } };
+  const bad = checkReply({ reply: 'You can expect four to six maunds per bigha.', data });
+  assert.equal(bad.problems[0]?.id, 'G1_UNGROUNDED_NUMBER');
+  assert.match(bad.problems[0].en, /four to six maunds/);
+  assert.equal(checkReply({ reply: 'বিঘায় চোদ্দ থেকে আঠারো মণ ফলন হতে পারে।', data }).problems.length, 0); // both spellings of 14
+  assert.equal(checkReply({ reply: 'বিঘায় চৌদ্দ থেকে আঠারো মণ ফলন হতে পারে।', data }).problems.length, 0);
+});
+
+test('R3_OWN_DOSE reads doses as DAE BAMIS writes them, and not rain in millimetres', () => {
+  const dose = (t) => checkReply({ reply: t, data: {}, role: 'farmer', message: 'x', lang: 'bn' }).problems.some((p) => p.id === 'R3_OWN_DOSE');
+  for (const t of ['মেলাথিয়ন ২মি.লি./লিটার পানিতে মিশিয়ে দিন।', '২এমএল/লিটার পানিতে মিশিয়ে স্প্রে করুন।', '১ মিলি./ লিটার পানিতে।',
+    '০.৫ মি.লি. /১ লিটার পানিতে।', 'Mix 2 ml per litre.', 'প্রতি লিটারে ২ গ্রাম দিন।']) assert.equal(dose(t), true, t);
+  for (const t of ['বৃষ্টি ২ মিলিমিটার হয়েছে, এক লিটার পানি।', 'Rain was 2 mm. One litre of water.', 'সার ২ কেজি দিন।']) assert.equal(dose(t), false, t);
+});
+
+test('repair drops a dose written "মি.লি." whole, not half a sentence', () => {
+  const problems = [{ id: 'R3_OWN_DOSE', level: 'fix' }];
+  const out = repairReply('জাব পোকা দেখা দিলে ০.৫ মি.লি. /১ লিটার পানিতে মিশিয়ে দিন। পাতা নিয়মিত দেখুন।', problems, {}, 'bn');
+  assert.doesNotMatch(out, /লিটার পানিতে মিশিয়ে/);
+  assert.match(out, /পাতা নিয়মিত দেখুন/);
+});
+
 test('G1 spelled-out English and Bangla number words are detected and grounded', () => {
   assert.deepEqual(spelledNumbers('You can expect four to six maunds per bigha.').map((x) => x.v), [4, 6]);
   assert.deepEqual(spelledNumbers('বিঘায় চার থেকে ছয় মণ এবং পাঁচশো টাকা।').map((x) => x.v), [4, 6, 500]);

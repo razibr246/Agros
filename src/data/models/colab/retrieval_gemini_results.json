@@ -1,0 +1,75 @@
+{
+ "status": "MODEL",
+ "generated": "2026-12-10T02:21:44Z",
+ "ran_on": "Gemini API (embedContent), scored locally",
+ "seconds": 443,
+ "data": {
+  "passages": 194,
+  "questions": 60,
+  "source": "notebooks/data (npm run colab:data)"
+ },
+ "dims": {
+  "gemini-embedding-001": 3072,
+  "gemini-embedding-2": 3072
+ },
+ "method": "Same test, metrics and RRF k=60 as run_retrieval.py. Task types RETRIEVAL_DOCUMENT / RETRIEVAL_QUERY. Not tuned on the questions.",
+ "results": {
+  "BM25": {
+   "hit1": 0.75,
+   "hit3": 0.9666666666666667,
+   "mrr10": 0.8527777777777779,
+   "hit1_ci95": [
+    0.6333333333333333,
+    0.85
+   ],
+   "misses": [
+    "how do I grow mustard, when to sow and how much urea",
+    "how deep are the roots of wheat and potato for irrigation"
+   ]
+  },
+  "gemini-embedding-001": {
+   "hit1": 0.95,
+   "hit3": 1.0,
+   "mrr10": 0.9722222222222222,
+   "hit1_ci95": [
+    0.8833333333333333,
+    1.0
+   ],
+   "misses": []
+  },
+  "BM25 + gemini-embedding-001": {
+   "hit1": 0.9166666666666666,
+   "hit3": 0.9833333333333333,
+   "mrr10": 0.9505555555555555,
+   "hit1_ci95": [
+    0.85,
+    0.9833333333333333
+   ],
+   "misses": [
+    "how do I grow mustard, when to sow and how much urea"
+   ]
+  },
+  "gemini-embedding-2": {
+   "hit1": 0.8833333333333333,
+   "hit3": 0.9833333333333333,
+   "mrr10": 0.9319444444444444,
+   "hit1_ci95": [
+    0.7833333333333333,
+    0.9666666666666667
+   ],
+   "misses": [
+    "does alternate wetting and drying reduce methane from paddy"
+   ]
+  },
+  "BM25 + gemini-embedding-2": {
+   "hit1": 0.9166666666666666,
+   "hit3": 1.0,
+   "mrr10": 0.9555555555555556,
+   "hit1_ci95": [
+    0.8333333333333334,
+    0.9833333333333333
+   ],
+   "misses": []
+  }
+ }
+}

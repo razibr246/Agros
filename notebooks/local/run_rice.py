@@ -80,13 +80,15 @@ TARGET = float(__import__('os').environ.get('AGROS_TARGET') or 0.95)
 # cut-offs tried, lowest first; the steps above 0.98 only matter when no lower cut-off reaches the target
 CUT_GRID = [round(float(t), 2) for t in __import__('numpy').arange(0.30, 0.99, 0.01)] + [0.99, 0.995, 0.998, 0.999]
 
-def fit(Xtr, ytr, Cs=(0.01, 0.03, 0.1, 0.3, 1.0), target=None):
+def fit(Xtr, ytr, Cs=(0.01, 0.03, 0.1, 0.3, 1.0), target=None, groups=None):
+    """C by 3-fold inner CV (balanced accuracy); the confidence cut-off from the same inner predictions.
+    `groups` (near-duplicate group ids) keeps copies of one photo in the same inner fold; without it, a set full of
+    near-duplicates looks almost perfect inside and the cut-off comes out far too low."""
     target = TARGET if target is None else target
-    """C by 3-fold inner CV (balanced accuracy); the confidence cut-off from the same inner predictions."""
     from sklearn.linear_model import LogisticRegression
     from sklearn.preprocessing import StandardScaler
     from sklearn.metrics import balanced_accuracy_score
-    inner = np.arange(len(ytr)) % 3; best = None
+    inner = (np.asarray(groups) // 5) % 3 if groups is not None else np.arange(len(ytr)) % 3; best = None
     for C in Cs:
         prob = np.zeros((len(ytr), len(np.unique(ytr)))); classes = np.unique(ytr)
         for k in range(3):
@@ -109,7 +111,9 @@ def report(y, pred, conf, cuts, names):
     right = pred == y; out = dict(n=int(len(y)), correct=int(right.sum()), accuracy=round(float(right.mean()), 3), ci=wilson(int(right.sum()), len(y)),
                                   balancedAccuracy=round(float(balanced_accuracy_score(y, pred)), 3))
     keep = np.array([c >= (k if k is not None else 2) for c, k in zip(conf, cuts)])
-    # exact counts kept beside the rounded share, so the 95% rule (src/engine/answerGate.js) never decides on rounding
+    # exact counts kept beside the rounded share, so the 95% rule (src/engine/answerGate.js) never decides on rounding.
+    # noCutoffFolds counts entries of `cuts` with no cut-off: folds here, but PHOTOS when the caller passes one cut-off
+    # per photo (run_crops.py does), e.g. okra's 577 = photos in folds where no cut-off reached the bar.
     out['whenSure'] = dict(answered=int(keep.sum()), correct=int(right[keep].sum()), share=round(float(keep.mean()), 3),
                            accuracy=round(float(right[keep].mean()), 3) if keep.any() else None,
                            ci=wilson(int(right[keep].sum()), int(keep.sum())), cutoffs=sorted({c for c in cuts if c is not None}),

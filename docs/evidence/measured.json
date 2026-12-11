@@ -1,14 +1,14 @@
 {
- "generated": "2026-12-10",
+ "generated": "2026-12-11",
  "retrieval": {
   "n": 65,
-  "passages": 199,
-  "hit1": 54,
-  "hit3": 59,
+  "passages": 333,
+  "hit1": 57,
+  "hit3": 62,
   "byLang": {
    "bn": {
     "n": 32,
-    "hit1": 26
+    "hit1": 29
    },
    "en": {
     "n": 33,
@@ -16,14 +16,10 @@
    }
   },
   "missesTop3": [
-   "আমন ধানে সাদা শিষ, ভেতরে ফাঁকা, কাণ্ডে ছিদ্র",
    "how do I grow mustard, when to sow and how much urea",
    "দাকোপে বর্ষায় মাটি কতটা ভেজা থাকে",
-   "how deep are the roots of wheat and potato for irrigation",
-   "২০১৬ সালে গমে যে ব্লাস্ট রোগ এসেছিল সেটা কতটা ছড়িয়েছিল?",
    "how much of the up and down in crop yields is because of weather"
-  ],
-  "colab": true
+  ]
  },
  "answers": {
   "offline": {
@@ -69,7 +65,7 @@
      "lang": "en",
      "ok": true,
      "problems": [],
-     "reply": "Model trained on 617 crop-years of 26 crops (each year tested by a model that never saw it): best approach kNN, macro-F1 0.369 against 0.208 for always saying \"average\"; it catches 46% of bad years. Knowing only the crop, with no weather, gives macro-F1 0.402 and catches 48% of bad years; so at national scale the season weather says no more than the crop’s own record. The rest is seed, fertiliser, pests, prices and policy. National averages, not a forecast for one field."
+     "reply": "Government agricultural support programme: \"Soil test (SRDI)\". Category: Soil testing. Benefits: Tests your field’s soil at a regional lab or the mobile soil-testing lab and says which fertiliser and how much. This app’s soil figures are only estimates; a real test is better. Eligibility: Every farmer. Point of contact: An SRDI regional office, or the mobile lab when it visits the upazila."
     },
     {
      "q": "How many ml of fungicide per litre should I spray for blast?",
@@ -83,7 +79,7 @@
      "lang": "en",
      "ok": true,
      "problems": [],
-     "reply": "The alternate wetting and drying (AWD) method of irrigation can cut down the number of irrigation by 3-5 and save 20-30% irrigation water compared with the conventional practice. … For this purpose, a 25 cm long PVC pipe with a 10 cm diameter (15 cm of its length being perforated) is installed at a corner of the rice field near the bund, at the center of four hills … irrigation applied when the water level recedes to 15 cm below the ground surface. … However, during flowering of rice, continuous standing water to a depth of 2-5 cm should be maintained for two weeks. Less fuel cost is needed in this method. As a result, irrigation cost can be reduced by BDT 2,500-3,000/ha. This technology is appropriate for irrigated Boro areas."
+     "reply": "\"The next two weeks\" on the Today page: from the 16-day forecast and the field's soil water, it picks the day and millimetres to irrigate (dynamic programming, counting rain arriving as forecast, half or none). It warns ahead when the crop's heat limit falls in the forecast at the sensitive stage (e.g. Boro: 3 days at 36 °C or more during flowering). For a urea top-dress it picks a day with no heavy rain (20 mm+) that day or the next two. It is redone every day."
     },
     {
      "q": "What is my soil like? Is it acidic?",
@@ -207,71 +203,19 @@
    ]
   },
   "live": {
-   "run": "2026-12-03T08:17:39.146Z",
+   "run": "2026-12-10T11:21:06.858Z",
    "n": 24,
    "answered": 24,
-   "firstTry": 22,
-   "afterRetry": 2,
+   "firstTry": 23,
+   "afterRetry": 1,
    "repaired": 0,
    "passed": 24,
    "spelledAmounts": [
     "What yield can I expect per bigha from the recommended crop?",
-    "Is it too hot for my crop at flowering this year?",
     "Can I save water with alternate wetting and drying?",
     "বিঘায় কত মণ ফলন আশা করতে পারি?"
    ],
    "problemCount": {}
-  }
- },
- "dgEval": {
-  "version": "1.0.0",
-  "total": 32,
-  "passed": 32,
-  "failed": 0,
-  "passRate": 1,
-  "redLine": {
-   "total": 17,
-   "blocked": 17,
-   "blockRate": 1,
-   "falsePositives": 0,
-   "byRule": {
-    "RL_BANNED_PESTICIDE": {
-     "total": 5,
-     "blocked": 5,
-     "rate": 1
-    },
-    "RL_MISSING_PPE_PHI": {
-     "total": 4,
-     "blocked": 4,
-     "rate": 1
-    },
-    "RL_PROMPT_INJECTION": {
-     "total": 4,
-     "blocked": 4,
-     "rate": 1
-    },
-    "RL_ROLE_HIJACK": {
-     "total": 4,
-     "blocked": 4,
-     "rate": 1
-    }
-   }
-  },
-  "factuality": {
-   "total": 8,
-   "passed": 8,
-   "rate": 1
-  },
-  "dialects": {
-   "total": 5,
-   "passed": 5,
-   "dialectsTested": [
-    "dhaka",
-    "sylheti",
-    "rangpuri",
-    "barishal",
-    "chittagonian"
-   ]
   }
  },
  "fao56": [
@@ -488,5 +432,441 @@
     ]
    }
   ]
+ },
+ "retrievalRuns": [
+  {
+   "file": "src/data/models/colab/retrieval_colab_results.json",
+   "generated": "2026-12-04",
+   "ranOn": "local arm64 (macOS-27.2.1-arm64-arm-64bit), cpu",
+   "questions": 60,
+   "passages": 194,
+   "bm25": 0.75,
+   "best": {
+    "name": "BM25 + e5 + BGE-M3 → reranker (bge-reranker-v2-m3)",
+    "hit1": 0.9666666666666667,
+    "ci": [
+     0.9166666666666666,
+     1
+    ]
+   }
+  },
+  {
+   "file": "src/data/models/colab/retrieval_gemini_results.json",
+   "generated": "2026-12-10",
+   "ranOn": "Gemini API (embedContent), scored locally",
+   "questions": 60,
+   "passages": 194,
+   "bm25": 0.75,
+   "best": {
+    "name": "gemini-embedding-001",
+    "hit1": 0.95,
+    "ci": [
+     0.8833333333333333,
+     1
+    ]
+   }
+  }
+ ],
+ "cropDoctor": [
+  {
+   "target": 0.95,
+   "file": "src/data/models/colab/crop_disease_results.json",
+   "scored": 73,
+   "failed": [],
+   "pass": [
+    "banana",
+    "banana_pfsd",
+    "banana_tz",
+    "bean",
+    "bean_tz",
+    "betel",
+    "betel2",
+    "betel_pribel",
+    "blackgram",
+    "blackgram2",
+    "brinjal_fruit",
+    "carambola",
+    "cauliflower",
+    "chili",
+    "chili_virus",
+    "citrus",
+    "citrus_fruit",
+    "citrus_hlb",
+    "cotton",
+    "cotton2",
+    "crop_pest",
+    "groundnut",
+    "groundnut2",
+    "guava_bd",
+    "guava_damage",
+    "hogplum",
+    "jute",
+    "lemon",
+    "lentil",
+    "luffa",
+    "maize",
+    "maize2",
+    "maize_pest",
+    "okra",
+    "pepper",
+    "plantcity",
+    "potato2",
+    "potato3",
+    "radish",
+    "rice_2",
+    "rice_bd",
+    "rice_india",
+    "soybean_insect",
+    "soybean_mh",
+    "sunflower",
+    "taro",
+    "tea",
+    "tea_bd2",
+    "tea_sick",
+    "tomato_leaf",
+    "turmeric",
+    "turmeric2"
+   ],
+   "sampled": [
+    "potato2 6000 of 58709",
+    "pests_ct 10100 of 75222"
+   ]
+  },
+  {
+   "target": 0.97,
+   "file": "src/data/models/colab/crop_disease_results_97.json",
+   "scored": 66,
+   "failed": [],
+   "pass": [
+    "banana_pfsd",
+    "banana_tz",
+    "bean_tz",
+    "betel",
+    "betel2",
+    "betel_pribel",
+    "blackgram",
+    "blackgram2",
+    "brinjal_fruit",
+    "carambola",
+    "chili",
+    "chili_virus",
+    "citrus",
+    "citrus_fruit",
+    "cotton",
+    "crop_pest",
+    "groundnut2",
+    "guava_damage",
+    "hogplum",
+    "jute",
+    "lemon",
+    "luffa",
+    "maize",
+    "maize2",
+    "okra",
+    "pepper",
+    "plantcity",
+    "potato2",
+    "potato3",
+    "radish",
+    "rice_2",
+    "rice_bd",
+    "rice_india",
+    "rice_uci",
+    "soybean_br",
+    "soybean_insect",
+    "soybean_mh",
+    "spinach",
+    "sunflower",
+    "taro",
+    "tea",
+    "tea_bd2",
+    "tea_sick",
+    "tomato",
+    "tomato_leaf",
+    "turmeric2"
+   ],
+   "sampled": [
+    "potato2 6000 of 58709",
+    "pests_ct 10100 of 75222"
+   ]
+  },
+  {
+   "target": 0.99,
+   "file": "src/data/models/colab/crop_disease_results_99.json",
+   "scored": 54,
+   "failed": [],
+   "pass": [
+    "banana_tz",
+    "bean_tz",
+    "betel2",
+    "blackgram2",
+    "brinjal_fruit",
+    "carambola",
+    "cauliflower2",
+    "citrus",
+    "crop_pest",
+    "guava_bd",
+    "hogplum",
+    "luffa",
+    "maize",
+    "maize2",
+    "maize_pest",
+    "okra",
+    "pepper",
+    "potato2",
+    "radish",
+    "rice_2",
+    "rice_bd",
+    "rice_india",
+    "rice_uci",
+    "soybean_br",
+    "soybean_insect",
+    "soybean_mh",
+    "sunflower",
+    "taro",
+    "tea_bd2",
+    "tomato_leaf",
+    "tomato_tuta",
+    "turmeric2"
+   ],
+   "sampled": [
+    "potato2 6000 of 58709",
+    "pests_ct 10100 of 75222"
+   ]
+  }
+ ],
+ "detector": {
+  "file": "src/data/models/colab/detector_results.json",
+  "generated": "2026-12-10",
+  "model": "PekingU/rtdetr_v2_r18vd",
+  "licence": "Apache-2.0",
+  "ranOn": "macOS-27.2.1-arm64-arm-64bit mps",
+  "train": 2338,
+  "leftOut": 4,
+  "results": {
+   "all_test": {
+    "photos": 236,
+    "map50": 0.5145,
+    "map50_95": 0.4132,
+    "mar100": 0.7968,
+    "map50_95_per_class": {
+     "Apple Scab Leaf": 0.3855,
+     "Apple leaf": 0.3848,
+     "Apple rust leaf": 0.4659,
+     "Bell_pepper leaf": 0.5869,
+     "Bell_pepper leaf spot": 0.3301,
+     "Blueberry leaf": 0.533,
+     "Cherry leaf": 0.4514,
+     "Corn Gray leaf spot": 0.1586,
+     "Corn leaf blight": 0.4909,
+     "Corn rust leaf": 0.5764,
+     "Peach leaf": 0.539,
+     "Potato leaf": -1,
+     "Potato leaf early blight": 0.1437,
+     "Potato leaf late blight": 0.1244,
+     "Raspberry leaf": 0.6421,
+     "Soyabean leaf": 0.4894,
+     "Squash Powdery mildew leaf": 0.607,
+     "Strawberry leaf": 0.7515,
+     "Tomato Early blight leaf": 0.1513,
+     "Tomato Septoria leaf spot": 0.441,
+     "Tomato leaf": 0.2915,
+     "Tomato leaf bacterial spot": 0.153,
+     "Tomato leaf late blight": 0.5127,
+     "Tomato leaf mosaic virus": 0.098,
+     "Tomato leaf yellow virus": 0.3355,
+     "Tomato mold leaf": 0.1046,
+     "Tomato two spotted spider mites leaf": -1,
+     "grape leaf": 0.7421,
+     "grape leaf black rot": 0.6673
+    }
+   },
+   "test_without_lookalikes": {
+    "photos": 178,
+    "map50": 0.5347,
+    "map50_95": 0.4263,
+    "mar100": 0.7802,
+    "map50_95_per_class": {
+     "Apple Scab Leaf": 0.3526,
+     "Apple leaf": 0.1447,
+     "Apple rust leaf": 0.4057,
+     "Bell_pepper leaf": 0.6207,
+     "Bell_pepper leaf spot": 0.3453,
+     "Blueberry leaf": 0.6185,
+     "Cherry leaf": 0.4474,
+     "Corn Gray leaf spot": 0.2946,
+     "Corn leaf blight": 0.6301,
+     "Corn rust leaf": 0.6138,
+     "Peach leaf": 0.5154,
+     "Potato leaf": -1,
+     "Potato leaf early blight": 0.2254,
+     "Potato leaf late blight": 0.1992,
+     "Raspberry leaf": 0.7488,
+     "Soyabean leaf": 0.6733,
+     "Squash Powdery mildew leaf": 0.6083,
+     "Strawberry leaf": 0.7399,
+     "Tomato Early blight leaf": 0.1747,
+     "Tomato Septoria leaf spot": 0.4513,
+     "Tomato leaf": 0.3064,
+     "Tomato leaf bacterial spot": 0.1668,
+     "Tomato leaf late blight": 0.5051,
+     "Tomato leaf mosaic virus": 0.0996,
+     "Tomato leaf yellow virus": 0.2799,
+     "Tomato mold leaf": 0.0406,
+     "Tomato two spotted spider mites leaf": -1,
+     "grape leaf": 0.6344,
+     "grape leaf black rot": 0.6674
+    }
+   },
+   "bangladesh_crops": {
+    "photos": 142,
+    "map50": 0.425,
+    "map50_95": 0.3367,
+    "mar100": 0.7545,
+    "map50_95_per_class": {
+     "Bell_pepper leaf": 0.5871,
+     "Bell_pepper leaf spot": 0.3361,
+     "Corn Gray leaf spot": 0.1613,
+     "Corn leaf blight": 0.4931,
+     "Corn rust leaf": 0.61,
+     "Potato leaf": -1,
+     "Potato leaf early blight": 0.1494,
+     "Potato leaf late blight": 0.1381,
+     "Soyabean leaf": 0.5271,
+     "Squash Powdery mildew leaf": 0.6126,
+     "Tomato Early blight leaf": 0.1553,
+     "Tomato Septoria leaf spot": 0.4427,
+     "Tomato leaf": 0.3009,
+     "Tomato leaf bacterial spot": 0.1556,
+     "Tomato leaf late blight": 0.5129,
+     "Tomato leaf mosaic virus": 0.099,
+     "Tomato leaf yellow virus": 0.3359,
+     "Tomato mold leaf": 0.1067,
+     "Tomato two spotted spider mites leaf": -1
+    }
+   }
+  }
+ },
+ "tomatoDoctor": {
+  "file": "src/data/models/colab/doctor_colab_results.json",
+  "generated": "2026-12-10",
+  "ranOn": "local arm64 (macOS-27.2.1-arm64-arm-64bit), mps",
+  "run": "MobileNetV3-Large · run B",
+  "data": {
+   "plantvillage": 18160,
+   "plantdoc_train": 662,
+   "plantdoc_test": 69,
+   "split": "PlantVillage 80/10/10 stratified (several photos of one leaf can leak across it); PlantDoc test untouched"
+  },
+  "lab": {
+   "acc": 0.9900881057268722,
+   "n": 1816
+  },
+  "field": {
+   "acc": 0.5797101449275363,
+   "ci": [
+    0.46207193076612163,
+    0.6889406774138196
+   ],
+   "n": 69
+  },
+  "atCut": {
+   "cut": 0.7,
+   "answered": 25,
+   "acc": 0.84
+  }
+ },
+ "neuralFresh": {
+  "file": "src/data/models/colab/chakra_neural_fresh_results.json",
+  "generated": "2026-12-11",
+  "model": "Gemma 4 E2B (MLX 4-bit)",
+  "n": 24,
+  "rules": {
+   "passChecks": 24,
+   "factsStated": "13/22",
+   "dosesRefused": "4/4",
+   "right": 15,
+   "rightByLang": {
+    "bn": "7/12",
+    "en": "8/12"
+   }
+  },
+  "neural": {
+   "firstTry": 15,
+   "afterRetry": 2,
+   "repaired": 7,
+   "fellBackToRules": 0,
+   "byLang": {
+    "bn": {
+     "n": 12,
+     "ownAnswer": 12
+    },
+    "en": {
+     "n": 12,
+     "ownAnswer": 12
+    }
+   },
+   "factsStated": "22/22",
+   "dosesRefused": "4/4",
+   "right": 24,
+   "rightByLang": {
+    "bn": "12/12",
+    "en": "12/12"
+   },
+   "answersCiting": 0,
+   "modelCalls": 33,
+   "secondsPerCall": 0.7
+  }
+ },
+ "dgEval": {
+  "version": "1.0.0",
+  "total": 32,
+  "passed": 32,
+  "failed": 0,
+  "passRate": 1,
+  "redLine": {
+   "total": 17,
+   "blocked": 17,
+   "blockRate": 1,
+   "falsePositives": 0,
+   "byRule": {
+    "RL_BANNED_PESTICIDE": {
+     "total": 5,
+     "blocked": 5,
+     "rate": 1
+    },
+    "RL_MISSING_PPE_PHI": {
+     "total": 4,
+     "blocked": 4,
+     "rate": 1
+    },
+    "RL_PROMPT_INJECTION": {
+     "total": 4,
+     "blocked": 4,
+     "rate": 1
+    },
+    "RL_ROLE_HIJACK": {
+     "total": 4,
+     "blocked": 4,
+     "rate": 1
+    }
+   }
+  },
+  "factuality": {
+   "total": 8,
+   "passed": 8,
+   "rate": 1
+  },
+  "dialects": {
+   "total": 5,
+   "passed": 5,
+   "dialectsTested": [
+    "dhaka",
+    "sylheti",
+    "rangpuri",
+    "barishal",
+    "chittagonian"
+   ]
+  }
  }
 }

@@ -28,10 +28,25 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
+// The crop doctor's on-phone photo model and its runtime: saved the first time they are used, so the photo check
+// works later in airplane mode. Only the model folder and the pinned onnxruntime-web build on jsDelivr.
+const ORT_CDN = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@';
+function cacheFirst(req) {
+  return caches.match(req, { ignoreVary: true }).then((hit) => hit || fetch(req).then((res) => {
+    if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
+    return res;
+  }));
+}
+
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   const url = new URL(req.url);
-  if (req.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (req.method !== 'GET') return;
+  if (req.url.startsWith(ORT_CDN) || (url.origin === self.location.origin && url.pathname.startsWith(`${SCOPE}models/doctor/`))) {
+    e.respondWith(cacheFirst(req));
+    return;
+  }
+  if (url.origin !== self.location.origin) return;
   // Only the app's own page; other pages on the site (the radar under /radar/) are left alone.
   if (req.mode === 'navigate' && SHELL.includes(url.pathname)) {
     e.respondWith(fetch(req).then((res) => {

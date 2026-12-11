@@ -41,10 +41,23 @@ if __name__ == '__main__':
     res = json.loads(OUT.read_text())['crops'] if OUT.exists() else {}
     for key in sys.argv[1:]:
         repo, bn, en, note, doi = rc.CROPS[key]
-        d = rc.fetch(repo); cls = rc.names(d); data = rc.rows(d)
-        imgs = [b for b, _ in data]; y = np.array([l for _, l in data])
+        d = rc.fetch(repo); cls = rc.names(d)
+        # rc.rows yields (photos, labels) a batch at a time; a set shipped as a zip is read through its index, as in
+        # run_crops.py
+        idx = None if any(p for p in d.rglob('*.parquet') if 'augment' not in str(p).lower()) else rc.zip_index(d, cls)[0]
+        imgs, labels = [], []
+        for bs, ls in rc.rows(d, idx=idx): imgs += bs; labels += ls
+        y = np.array(labels)
         cache = rc.CACHE / f'{key}_{len(y)}.npy'   # the frozen features run_crops.py saved, if any
-        X = np.load(cache) if cache.exists() else rc.features(imgs); np.save(cache, X)
+        bad_f = cache.with_suffix('.bad.npy')
+        if cache.exists():
+            X = np.load(cache); bad = np.load(bad_f).tolist() if bad_f.exists() else []
+        else:
+            X = rc.features(imgs); bad = list(rc.features.bad); np.save(cache, X); np.save(bad_f, np.array(bad, int))
+        if bad:   # unreadable photos leave the photos, the labels and the features, as in run_crops.py
+            keep = np.ones(len(y), bool); keep[bad] = False
+            X, y = X[keep], y[keep]; imgs = [b for b, k in zip(imgs, keep) if k]
+            print(f'[{key}] {len(bad)} unreadable photos left out', flush=True)
         roots, fold = groups_folds(X)
         n = len(y); ncls = len(cls)
         pred = {m: np.zeros(n, int) for m in ('finetuned', 'ensemble')}
@@ -78,4 +91,8 @@ if __name__ == '__main__':
                        settings=dict(epochs=ft.EPOCHS, batch=ft.BATCH, lr=ft.LR, size=ft.SIZE, target=ft.TARGET),
                        splits='same near-duplicate groups and 5 folds as run_crops.py; epoch and cut-offs chosen on a held-back tenth of each training fold',
                        crops=res), open(OUT, 'w'), indent=1, ensure_ascii=False)
+        # AGROS_COPY_TO (Kaggle: /kaggle/working): copy after every crop, so a job stopped at the time limit keeps
+        # what it finished
+        if os.environ.get('AGROS_COPY_TO'):
+            import shutil; shutil.copy(OUT, os.environ['AGROS_COPY_TO'])
     print('wrote', OUT)

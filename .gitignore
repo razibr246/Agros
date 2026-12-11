@@ -41,3 +41,4 @@ android/
 /scratch/
 firmware/*/config.h
 native/*/target/
+scripts/eval/redteam/results.json

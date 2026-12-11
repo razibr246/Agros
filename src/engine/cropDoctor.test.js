@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   localCropAssessment,
+  namedFinding,
   isolateDoctorNote,
   evaluateStage1Crop,
   shouldAbstain,
@@ -80,6 +81,17 @@ test('crop doctor: vague notes never become the first disease in the crop list',
   assert.equal(res.treatment_note, '');
 });
 
+
+test('namedFinding: names only a known problem of the crop, on a crop photo', () => {
+  const rep = (key, extra = {}) => ({ is_crop_photo: true, findings: [{ key, likelihood: 0.8 }], ...extra });
+  assert.equal(namedFinding(rep('late_blight'), 'tomato').key, 'late_blight');
+  assert.equal(namedFinding(rep('other'), 'tomato'), null, '"other" is not a name');
+  assert.equal(namedFinding(rep('healthy'), 'tomato'), null, 'healthy is not measured, so not named');
+  assert.equal(namedFinding(rep('blast'), 'tomato'), null, 'a problem of another crop is not named');
+  assert.equal(namedFinding(rep('blast', { is_crop_photo: false }), 'aman'), null, 'not a crop photo');
+  assert.equal(namedFinding({ is_crop_photo: true, findings: [] }, 'aman'), null);
+  assert.equal(namedFinding(null, 'aman'), null);
+});
 test('isolateDoctorNote sandboxes untrusted notes and flags prompt injection & role hijack', () => {
   const normal = isolateDoctorNote('Lower leaves have brown rings');
   assert.equal(normal.flagged, false);

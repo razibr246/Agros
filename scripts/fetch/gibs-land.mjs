@@ -9,6 +9,8 @@
 //         and its plants give back to the air (evapotranspiration), a model fed by satellite and station data
 // GIBS serves each as a colour-mapped PNG; each pixel is turned back into its value with the layer's own published
 // colour map (scripts/lib/gibs.mjs), the median of the 3×3 pixels (0.05°, about 5 km) round each point.
+// Terra ended its science observations on 1 Dec 2026: NDVI and LST come from Terra up to November 2026 and from the
+// matching Aqua layers (same MODIS design, same colour maps) after it. When Aqua stops too, move to the VIIRS layers.
 // Writes src/data/land/land_sat.json. Usage: npm run fetch:land
 import { readFileSync } from 'node:fs';
 import { writeFile, mkdir } from 'node:fs/promises';
@@ -19,14 +21,16 @@ import { UPAZILAS } from '../../src/data/upazilas.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const LAYERS = {
-  ndvi: { id: 'MODIS_Terra_L3_NDVI_Monthly', cmap: 'MODIS_L3_NDVI', to: (v) => Math.round(v * 1000) / 1000 },
-  lst: { id: 'MODIS_Terra_L3_Land_Surface_Temp_Monthly_Day', cmap: 'MODIS_Land_Surface_Temp', to: (v) => Math.round((v - 273.15) * 10) / 10 },
+  ndvi: { id: 'MODIS_Terra_L3_NDVI_Monthly', aqua: 'MODIS_Aqua_L3_NDVI_Monthly', cmap: 'MODIS_L3_NDVI', to: (v) => Math.round(v * 1000) / 1000 },
+  lst: { id: 'MODIS_Terra_L3_Land_Surface_Temp_Monthly_Day', aqua: 'MODIS_Aqua_L3_Land_Surface_Temp_Monthly_Day', cmap: 'MODIS_Land_Surface_Temp', to: (v) => Math.round((v - 273.15) * 10) / 10 },
   evap: { id: 'MERRA2_Evaporation_Land_Monthly', cmap: 'MERRA2_Evaporation_Land_Monthly', to: (v) => Math.round(v * 86400 * 100) / 100 },
 };
 // One image covers every point: 20–31° N, 67–96° E at 0.05° a pixel.
 const BBOX = { s: 20, w: 67, n: 31, e: 96 }, RES = 0.05;
 const WIDTH = Math.round((BBOX.e - BBOX.w) / RES), HEIGHT = Math.round((BBOX.n - BBOX.s) / RES);
 const FROM = 2001, TO = new Date().getUTCFullYear();
+const TERRA_LAST = '2026-11'; // Terra's last monthly composite
+const layerFor = (L, mo) => (L.aqua && mo > TERRA_LAST ? L.aqua : L.id);
 
 const points = {};
 for (const id of ['godagari', 'dhamrai', 'sitakunda', 'dacope', 'bakerganj', 'gangachara', 'gowainghat']) points[id] = UPAZILAS[id].center;
@@ -58,8 +62,8 @@ for (let y = FROM; y <= TO; y++) for (let m = 1; m <= 12; m++) months.push(`${y}
 const out = {
   provenance: {
     status: 'REAL', service: 'NASA GIBS WMS (EPSG:4326, best available)', url: 'https://nasa-gibs.github.io/gibs-api-docs/',
-    ndvi: { layer: LAYERS.ndvi.id, dataset: 'NASA MODIS Terra monthly NDVI (MOD13C2 family), via NASA GIBS', unit: 'NDVI, −1 to 1' },
-    lst: { layer: LAYERS.lst.id, dataset: 'NASA MODIS Terra monthly daytime land surface temperature (MOD11C3 family), via NASA GIBS', unit: '°C at the ground surface' },
+    ndvi: { layer: LAYERS.ndvi.id, layerAfter: { from: '2026-12', layer: LAYERS.ndvi.aqua }, dataset: 'NASA MODIS monthly NDVI (MOD13C2 / MYD13C2 family): Terra to Nov 2026, Aqua after, via NASA GIBS', unit: 'NDVI, −1 to 1' },
+    lst: { layer: LAYERS.lst.id, layerAfter: { from: '2026-12', layer: LAYERS.lst.aqua }, dataset: 'NASA MODIS monthly daytime land surface temperature (MOD11C3 / MYD11C3 family): Terra to Nov 2026, Aqua after, via NASA GIBS', unit: '°C at the ground surface' },
     evap: { layer: LAYERS.evap.id, dataset: 'NASA GMAO MERRA-2 monthly land evaporation (evapotranspiration), via NASA GIBS', unit: 'mm a day' },
     method: 'colour-mapped pixels turned back into values with each layer’s GIBS colour map (the middle of each colour class); median of the 3×3 pixels (0.05°) round each point',
     retrieved: new Date().toISOString().slice(0, 10),
@@ -71,7 +75,7 @@ for (const [key, L] of Object.entries(LAYERS)) {
   let done = 0, empty = 0;
   console.log(`${key}: ${months.length} months`);
   await pool(months, 6, async (mo) => {
-    const img = await getMap(L.id, BBOX, WIDTH, HEIGHT, `${mo}-01`);
+    const img = await getMap(layerFor(L, mo), BBOX, WIDTH, HEIGHT, `${mo}-01`);
     done++;
     if (done % 60 === 0) console.log(`  ${done}/${months.length}`);
     if (!img) { empty++; return; }
@@ -82,7 +86,7 @@ for (const [key, L] of Object.entries(LAYERS)) {
     }
     for (const [id, at] of Object.entries(points)) {
       if (inMain(at)) continue;
-      const box = boxAround(at), small = await getMap(L.id, box, 3, 3, `${mo}-01`);
+      const box = boxAround(at), small = await getMap(layerFor(L, mo), box, 3, 3, `${mo}-01`);
       const v = small && sample(small, map, at, box);
       if (v != null) out.points[id][key][mo] = L.to(v);
     }

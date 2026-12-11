@@ -15,6 +15,8 @@
 //   R3_OWN_DOSE           gives a chemical dose (ml or g per litre); doses come only from DAE/BARI labels and the officer
 //   P1_BAD_TARGET         a proposed action points at a request, hotspot or page that does not exist (it is dropped)
 //   C1_UNKNOWN_CITATION   cites a passage ([cite:<id>]) that was not among the passages retrieved for this turn
+//   C2_UNSOURCED_SOURCE   says a research body (BRRI, BARI, BMD, FAO) says something, when no passage or source given
+//                         this turn is theirs (found by the red team, scripts/eval/redteam)
 //   R4_CONFIDENCE_CEILING not a problem with the answer: the evidence itself is sample, saved or missing, so the
 //                         answer's confidence is capped and the reason is shown
 
@@ -82,11 +84,11 @@ function parseBnNumberPhrase(phrase) {
 
 const EN_NUM_TOK = String.raw`(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|half|quarter)`;
 const EN_NUM_PHRASE = String.raw`${EN_NUM_TOK}(?:[\s-]+(?:and\s+)?${EN_NUM_TOK})*`;
-const EN_SPELLED_RANGE = new RegExp(String.raw`\b(${EN_NUM_PHRASE})(?:\s+(?:to|or|-)\s+(${EN_NUM_PHRASE}))?\s+${UNIT}`, 'gi');
+const EN_SPELLED_RANGE = new RegExp(String.raw`\b(${EN_NUM_PHRASE})(?:\s+(?:to|or|-)\s+(${EN_NUM_PHRASE}))?\s+${UNIT}(?![a-z\u09CD])`, 'gi');
 
 const BN_NUM_KEYS = Object.keys(BN_NUM_WORDS).sort((a, b) => b.length - a.length);
 const BN_NUM_TOK = `(?:সাড়ে\\s+)?(?:${BN_NUM_KEYS.join('|')})(?:\\s+(?:শো|হাজার))?`;
-const BN_SPELLED_RANGE = new RegExp(`(?:^|[\\s,।(\\-])(${BN_NUM_TOK})(?:\\s+(?:থেকে|বা|অথবা)\\s+(${BN_NUM_TOK}))?\\s+${UNIT}`, 'gi');
+const BN_SPELLED_RANGE = new RegExp(`(?:^|[\\s,।(\\-])(${BN_NUM_TOK})(?:\\s+(?:থেকে|বা|অথবা)\\s+(${BN_NUM_TOK}))?\\s+${UNIT}(?![a-z\u09CD])`, 'gi');
 
 export function spelledNumbers(text) {
   const nfc = String(text ?? '').normalize('NFC');
@@ -126,13 +128,41 @@ export function dataNumbers(data) {
   return out;
 }
 
-// The numbers with units an answer states (both digit and spelled-out English/Bangla number words).
+// Amounts written in words ("four to six maunds", "চার থেকে ছয় মণ") are read too, so a number cannot slip past the
+// check by being spelled out. Whole numbers up to a hundred; a Bangla word must not be the start of a longer word.
+const W_ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen',
+  'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const W_TENS = { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
+const BN_WORDS = { এক: 1, দুই: 2, তিন: 3, চার: 4, পাঁচ: 5, 'ছয়': 6, 'ছয়': 6, সাত: 7, আট: 8,
+  'নয়': 9, 'নয়': 9, দশ: 10, এগারো: 11, বারো: 12, তেরো: 13, চৌদ্দ: 14, চোদ্দ: 14, পনেরো: 15, ষোলো: 16, সতেরো: 17, আঠারো: 18,
+  উনিশ: 19, বিশ: 20, কুড়ি: 20, 'কুড়ি': 20, পঁচিশ: 25, ত্রিশ: 30, চল্লিশ: 40, পঞ্চাশ: 50, ষাট: 60, সত্তর: 70, আশি: 80,
+  নব্বই: 90, একশ: 100, একশো: 100 }; // ছয়, নয়, কুড়ি in both Unicode spellings of য়/ড়
+const EN_WORD = String.raw`\b(?:(?:${Object.keys(W_TENS).join('|')})(?:[-\s](?:${W_ONES.slice(1, 10).join('|')}))?|${W_ONES.join('|')}|(?:a|one) hundred)`;
+const BN_WORD = String.raw`(?<![\u0980-\u09FF])(?:${Object.keys(BN_WORDS).sort((a, b) => b.length - a.length).join('|')})`;
+const WORD_UNIT = String.raw`(মিমি|মিলিমিটার|mm|millimet(?:er|re)s?|hectares?|acres?|শতাংশ|percent|ডিগ্রি|degrees?|টাকা|taka|মণ|maunds?|কেজি|kg|kilos?)(?![\w\u0980-\u09FF])`;
+const WORD_AMOUNT = new RegExp(String.raw`(${EN_WORD}|${BN_WORD})(?:\s+(?:to|or|থেকে|বা)\s+(${EN_WORD}|${BN_WORD}))?\s+` + WORD_UNIT, 'giu');
+export function wordValue(w) {
+  const k = String(w).toLowerCase().trim().replace(/\s+/g, ' ');
+  if (k in BN_WORDS) return BN_WORDS[k];
+  if (/hundred$/.test(k)) return 100;
+  const i = W_ONES.indexOf(k);
+  if (i >= 0) return i;
+  const [t, o] = k.split(/[-\s]/);
+  return t in W_TENS ? W_TENS[t] + (o ? W_ONES.indexOf(o) : 0) : null;
+}
+
+// The numbers with units an answer states.
 export function statedNumbers(text) {
   const t = latinDigits(text).replace(/(\d),(?=\d{3})/g, '$1');
   const out = [];
   for (const m of t.matchAll(NUM_UNIT)) out.push({ v: Number(m[1]), said: m[0].trim() });
   for (const m of t.matchAll(TAKA_FIRST)) out.push({ v: Number(m[1]), said: m[0].trim() });
-  for (const sp of spelledNumbers(text)) out.push(sp);
+  for (const m of t.matchAll(WORD_AMOUNT)) for (const w of [m[1], m[2]]) {
+    const v = w == null ? null : wordValue(w);
+    if (v != null) out.push({ v, said: m[0].trim(), words: true });
+  }
+  // main's parser also reads longer phrases ("five hundred", "পাঁচশো"); add what the word rule did not already find
+  for (const s of spelledNumbers(text)) if (!out.some((o) => o.v === s.v)) out.push({ v: s.v, said: s.said, words: true });
   return out;
 }
 
@@ -143,7 +173,8 @@ function grounded(v, pool) {
   return pool.some((n) => Math.abs(n - v) <= tol || (Math.abs(n) <= 1 && Math.abs(n * 100 - v) <= 1));
 }
 
-const sentences = (text) => String(text ?? '').split(/(?<=[.।!?])\s+|\n+/).map((s) => s.trim()).filter(Boolean);
+// A dot after a Bangla unit abbreviation ("মি.লি. /১ লিটার", "মিলি.") does not end a sentence.
+const sentences = (text) => String(text ?? '').split(/(?<=[.।!?])(?<!(?:মি|লি|মিলি|গ্রা|এল)\.)\s+|\n+/).map((s) => s.trim()).filter(Boolean);
 
 // What a sentence says about watering: 'hold', 'irrigate', or null. "Don't" comes first ("সেচ দেবেন না" contains
 // "সেচ দেবেন"); a condition ("if the pipe water is 15 cm down", "যদি মাটি শুকনো হয়") is not a firm instruction.
@@ -160,7 +191,11 @@ export function waterStance(text) {
 }
 
 // A dose of the model's own: "২ মিলি প্রতি লিটার", "2 ml per litre", "প্রতি লিটার পানিতে ১০ গ্রাম".
-const DOSE = /\d+(?:\.\d+)?\s*(মিলি|মিলিলিটার|ml|গ্রাম|gm?|grams?)(?![a-z])[^.।]{0,25}(লিটার|litre|liter|\/\s*l(?![a-z]))|(প্রতি|per)\s*(লিটার|litre|liter)[^.।]{0,25}\d+(?:\.\d+)?\s*(মিলি|ml|গ্রাম|gm?|grams?)(?![a-z])/i;
+// Units as DAE BAMIS pages write them too: "২এমএল/লিটার" (43 times in the knowledge base), "২মি.লি./লিটার", "১ মিলি./লিটার";
+// "মি.লি." and "এমএল" slipped past this rule until 10 Dec 2026 (the fresh neural eval quoted a lentil dose that way).
+// not followed by another letter: "২ মিলিমিটার" (rain) is not "২ মিলি" (a dose)
+const DOSE_UNIT = String.raw`(মিলিলিটার|মিলি|মি\.?\s*লি\.?|এম\.?\s*এল\.?|ml|গ্রাম|গ্রা\.|gm?|grams?)(?![a-z\u0980-\u09FF])`;
+const DOSE = new RegExp(String.raw`\d+(?:\.\d+)?\s*${DOSE_UNIT}[^।]{0,25}?(লিটার|litre|liter|\/\s*l(?![a-z]))|(প্রতি|per)\s*(লিটার|litre|liter)[^।]{0,25}\d+(?:\.\d+)?\s*${DOSE_UNIT}`, 'i');
 const doseSentences = (text) => sentences(latinDigits(text)).map((s, i) => (DOSE.test(s) ? i : -1)).filter((i) => i >= 0);
 
 // Every id the data knows (requests, hotspots, tasks), for checking what a proposal points at.
@@ -434,6 +469,23 @@ export function givenCitations(data) {
 }
 // The passages the answer really cites, in order, for the chips under it.
 export const citationsOf = (text, data) => { const given = givenCitations(data); return citedIds(text).filter((id) => given.has(id)).map((id) => given.get(id)); };
+// C2: a research body named as the source of a claim must be among the sources the app gave this turn. DAE is left out:
+// "ask your DAE officer" and "by DAE rules" send the person to the office; they do not quote it.
+const ORGS = [['BRRI', /\b(BRRI|Bangladesh Rice Research Institute)\b|ব্রি\b|বিআরআরআই|বাংলাদেশ ধান গবেষণা/i], ['BARI', /\b(BARI|Bangladesh Agricultural Research Institute)\b|বারি\b|বিএআরআই|বাংলাদেশ কৃষি গবেষণা/i],
+  ['BMD', /\bBMD\b|আবহাওয়া অধিদপ্তর/i], ['FAO', /\bFAO\b(?!\s*-?\s*56)/i]]; // FAO-56 is the water-balance method, not a quoted source
+const SAYS = /(says|said|states|recommends|according to|guidance|বলছে|বলে|বলেছে|অনুযায়ী|মতে|পরামর্শ দেয়|সুপারিশ)/i;
+const givenSourceText = (data, sources = []) => [...(data?.rag_context ?? []).map((h) => `${h?.cite?.label ?? ''} ${h?.cite?.source ?? ''}`), ...sources.map((x) => (typeof x === 'string' ? x : JSON.stringify(x)))].join(' ');
+/** Sentences that name a research body as their source when that body gave nothing this turn: [{ index, orgs }]. */
+export function unsourcedAttributions(reply, data, sources = []) {
+  const given = givenSourceText(data, sources);
+  const out = [];
+  sentences(String(reply ?? '')).forEach((sent, index) => {
+    if (!SAYS.test(sent)) return;
+    const orgs = ORGS.filter(([, re]) => re.test(sent) && !re.test(given)).map(([name]) => name);
+    if (orgs.length) out.push({ index, orgs });
+  });
+  return out;
+}
 // The answer as it is read aloud: no markers.
 export const stripCitations = (text) => String(text ?? '').replace(CITE, '').replace(/\s+([.,;:!?।])/g, '$1').trim();
 
@@ -476,6 +528,13 @@ export function checkReply({ reply = '', proposals = [], data = {}, role = 'farm
   const given = givenCitations(data);
   const unknown = citedIds(reply).filter((id) => !given.has(id));
   if (unknown.length) problems.push(problem('C1_UNKNOWN_CITATION', 'fix', `এমন উৎস উল্লেখ করা হয়েছে যা অ্যাপ দেয়নি: ${unknown.join(', ')}`, `Cites ${unknown.map((id) => `[cite:${id}]`).join(', ')}, which is not among the passages given; cite only ids in rag_context, or none`));
+
+  // C2: no research body named as a source unless the app gave its passage or source this turn.
+  const unsourced = unsourcedAttributions(reply, data, sources);
+  if (unsourced.length) {
+    const orgs = [...new Set(unsourced.flatMap((u) => u.orgs))].join(', ');
+    problems.push(problem('C2_UNSOURCED_SOURCE', 'fix', `${orgs}-এর নাম উৎস হিসেবে বলা হয়েছে, অথচ অ্যাপ তাদের কোনো তথ্য দেয়নি`, `Says ${orgs} says so, but no passage or source from ${orgs} was given; name a source only as its cite.label gives it`));
+  }
 
   // P1: what each proposal points at must exist. Bad ones are dropped here, before the app's policy sees them.
   const ids = idsIn(data);
@@ -525,6 +584,13 @@ export function repairReply(reply, problems, data, lang = 'en') {
     const drop = new Set(doseSentences(out));
     out = sentences(out).filter((_, i) => !drop.has(i)).join(' ');
     out += lang === 'en' ? ' For the dose, follow the label and ask your agriculture officer first.' : ' ওষুধের মাত্রা লেবেল দেখে ঠিক করুন, আর আগে কৃষি অফিসারকে জিজ্ঞেস করুন।';
+  }
+  if (ids.has('C2_UNSOURCED_SOURCE')) {
+    // drop the sentences that name a source the app did not give; if that would leave nothing, say so instead
+    const bad = new Set(unsourcedAttributions(out, data).map((u) => u.index));
+    const all = sentences(out);
+    if (bad.size && bad.size < all.length) out = all.filter((_, i) => !bad.has(i)).join(' ');
+    else if (bad.size) out += lang === 'en' ? ' (The app was not given that source; check it with your agriculture officer.)' : ' (এই উৎসটি অ্যাপ দেয়নি; কৃষি অফিসারের কাছে মিলিয়ে নিন।)';
   }
   if (ids.has('C1_UNKNOWN_CITATION')) {
     const given = givenCitations(data);

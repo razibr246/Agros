@@ -7,6 +7,7 @@
 //   6. checkDoctorRedLines() / enforceDoctorSafety() — Red-Line enforcement (banned pesticides, PPE/PHI, injection).
 
 import { CROP_PROBLEMS } from '../data/crop_problems.js';
+import { controlFor } from './diseaseControl.js';
 
 const CROP_NAMES = {
   tomato: { bn: 'টমেটো', en: 'Tomato' },
@@ -20,6 +21,30 @@ const CROP_NAMES = {
   sesame: { bn: 'তিল', en: 'Sesame' },
   jute: { bn: 'পাট', en: 'Jute' },
 };
+
+// The doctor's crop keys name rice by season; the DAE pages are per crop (and per rice season).
+const DAE_CROP = { boro: ['rice', 'boro'], aman: ['rice', 'aman'], aus: ['rice', 'aus'] };
+
+/**
+ * The one problem the online doctor may name in its heading, or null ("not sure, show the officer").
+ * Named only when the photo is a crop photo and the top finding is one of this crop's known problems
+ * (src/data/crop_problems.js): on 41 internet field photos every miss was "other", never a wrong known problem
+ * (scripts/check/doctor_web_eval.mjs, results in src/data/models/doctor_web_eval.json). "other" and "healthy" are
+ * never named here: no healthy or out-of-list photo has been measured.
+ */
+export function namedFinding(report, crop) {
+  const top = report?.findings?.[0];
+  if (!top || report.is_crop_photo === false) return null;
+  const known = new Set((CROP_PROBLEMS[crop] ?? []).map((p) => p.key));
+  return known.has(top.key) ? top : null;
+}
+
+/** What DAE's BAMIS page says to do about this problem on this crop: its own words with the URL, or null. */
+export function daeControl(crop, key) {
+  if (!key || key === 'healthy') return null;
+  const [c, season] = DAE_CROP[crop] ?? [crop];
+  return controlFor(c, key, { season });
+}
 
 const CROP_ALIASES = {
   tomato: ['tomato', 'টমেটো', 'solanum lycopersicum'],
@@ -523,6 +548,8 @@ export function localCropAssessment({ crop = 'tomato', symptomKey = null, contex
     ? 'এই নামটি আপনার বাছাই করা নমুনা বা লেখা লক্ষণের সঙ্গে মেলে; ছবিটি অফলাইনে দেখা হয়নি।'
     : 'This label matches the selected sample or written symptom; the photo was not inspected offline.';
 
+  const dae = match && !unresolved ? daeControl(crop, match.key) : null;
+
   const w = context.weather;
   if (match && !unresolved && w) {
     if ((match.key === 'aphid' || match.key === 'whitefly') && w.rain7 != null && w.rain7 <= 5) {
@@ -560,7 +587,8 @@ export function localCropAssessment({ crop = 'tomato', symptomKey = null, contex
     actions_now: actions,
     treatment_note: '',
     call_officer_if: lang === 'bn' ? 'সমস্যা ছড়ালে বা বাড়লে কৃষি কর্মকর্তাকে ছবি পাঠিয়ে পরামর্শ নিন।' : 'Send a photo to your agriculture officer if the problem spreads or worsens.',
-    sources: [],
+    dae_control: dae,
+    sources: dae ? [{ title: lang === 'bn' ? 'কৃষি সম্প্রসারণ অধিদপ্তর, বামিস: রোগ তথ্য' : 'DAE BAMIS: disease information', url: dae.url }] : [],
     offline: true,
     image_analyzed: false,
     abstained: true,
