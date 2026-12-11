@@ -16,6 +16,7 @@ import { useChakra } from './useChakra';
 import { PROBLEM_PATH } from '../../engine/path';
 import { cropName } from '../../engine/crops';
 import { fmtDate } from '../../engine/dates';
+import { dispatchZapierEvent } from '../../engine/zapierBridge';
 import ChakraLogo from './ChakraLogo';
 import CiteChips from './CiteChips';
 import ChakraPhoto from './ChakraPhoto';
@@ -902,16 +903,12 @@ function Verdict({
                   const finalBody = adv ? text.trim() : undefined;
                   c.approve(task, finalBody);
                   if (zapierSync) {
-                    fetch('/api/zapier', {
-                      method: 'POST',
-                      headers: { 'content-type': 'application/json' },
-                      body: JSON.stringify({
-                        event: 'chakra_advisory',
-                        approvedByHuman: true,
-                        lang: s.lang,
-                        payload: { taskId: task.id, title: L(task.title), body: finalBody || L(task.body), recipients: adv?.to ?? [] },
-                      }),
-                    }).catch(() => {});
+                    dispatchZapierEvent({
+                      event: 'chakra_advisory',
+                      approvedByHuman: true,
+                      lang: s.lang,
+                      payload: { taskId: task.id, title: L(task.title), body: finalBody || L(task.body), recipients: adv?.to ?? [] },
+                    });
                   }
                   onClose(true, q.next);
                 }}

@@ -12,6 +12,7 @@ import { usePostHarvest } from '../../context/PostHarvestContext';
 import { num } from '../../engine/dates';
 import { getDivisions, getDistricts, getUpazilas, getUpazilaInfo, buildUpazilaFarmerProfile } from '../../engine/bdGeo';
 import { q10ShelfLife, spotVsStorageCircuitBreaker, rankBuyerHubBids, underwriteWarehouseCredit } from '../../engine/coldChain';
+import { dispatchZapierEvent, readZapierLog } from '../../engine/zapierBridge';
 import { cropImageFor, farmerPortraitFor } from '../../data/cropMedia';
 import {
   tierPrice,
@@ -1351,6 +1352,30 @@ export default function BuyerMarket() {
                     className="inline-flex items-center gap-1.5 rounded-xl border border-primary-300 bg-primary-50 px-3 py-1.5 text-[12.5px] font-bold text-primary-900 cursor-pointer"
                   >
                     <QrCode size={14} />{T('QR পাসপোর্ট দেখুন', 'View QR Passport')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const res = await dispatchZapierEvent({
+                        event: 'buyer_order_escrow',
+                        approvedByHuman: true,
+                        lang,
+                        payload: {
+                          orderId: ord.id,
+                          crop: lot ? L(lot.crop) : ord.lotId,
+                          quantityKg: ord.quantityKg,
+                          totalTk: ord.totalTk,
+                          escrowStatus: ord.escrowStatus,
+                        },
+                      });
+                      toast(
+                        res.ok ? `${ord.id} জ্যাপিয়ারে পাঠানো হয়েছে` : `${ord.id} জ্যাপিয়ার কিউতে সংরক্ষিত হয়েছে`,
+                        res.ok ? `${ord.id} dispatched to Zapier` : `${ord.id} logged to Zapier workflow queue`,
+                      );
+                    }}
+                    className="inline-flex items-center gap-1 rounded-xl border border-orange-300 bg-orange-50 px-2.5 py-1.5 text-[12px] font-bold text-orange-950 hover:bg-orange-100 cursor-pointer"
+                  >
+                    <Sparkles size={13} />{T('জ্যাপিয়ারে পাঠান', 'Dispatch to Zapier')}
                   </button>
                   {!released && (
                     <div className="flex flex-wrap items-center gap-1.5">

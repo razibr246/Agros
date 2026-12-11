@@ -5,7 +5,15 @@ import { detectRedLines } from '../src/engine/replyCheck.js';
 // Zapier Catch Hook bridge for Crop Doctor SAAO escalations and Chakra Agent human-approved advisories.
 // Requires ZAPIER_WEBHOOK_URL in server environment; never runs without explicit human approval (approvedByHuman === true)
 // and Red-Line safety clearance.
-const ALLOWED_EVENTS = new Set(['crop_doctor_escalation', 'chakra_advisory', 'chakra_report']);
+const ALLOWED_EVENTS = new Set([
+  'crop_doctor_escalation',
+  'chakra_advisory',
+  'chakra_report',
+  'buyer_order_escrow',
+  'exchange_transfer_dispatch',
+  'officer_triage_sms',
+  'farmer_harvest_listed',
+]);
 
 export function isValidWebhookUrl(raw) {
   if (!raw || typeof raw !== 'string') return false;

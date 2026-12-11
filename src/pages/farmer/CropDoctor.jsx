@@ -27,6 +27,7 @@ import { fieldRecord, fieldGate } from '../../engine/doctorModel';
 import doctorResults from '../../data/models/colab/doctor_colab_results.json';
 import { photoCoverage } from '../../engine/photoCoverage';
 import cropSets95 from '../../data/models/colab/crop_disease_results.json';
+import { dispatchZapierEvent } from '../../engine/zapierBridge';
 
 const MAX_SIDE = 1568; // cap upload size before the server-side image review
 const THRESHOLD = 0.7;
@@ -436,37 +437,30 @@ export default function CropDoctor() {
   const sendToZapier = async () => {
     if (!safeRep || zapierSt === 'sending' || zapierSt === 'sent') return;
     setZapierSt('sending');
-    try {
-      const r = await fetch(`${import.meta.env.BASE_URL || './'}api/zapier`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          event: 'crop_doctor_escalation',
-          approvedByHuman: true,
-          lang,
-          payload: {
-            crop,
-            topFinding: top ? { key: top.key, bn: top.name_bn, en: top.name_en, likelihood: top.likelihood } : null,
-            urgency: safeRep.urgency,
-            abstained: sprayHidden,
-            vpdKpa: liveVpdKpa,
-            preWiltLevel: preWilt.level,
-            summary: safeRep.summary,
-            upazila: upazila?.name?.en,
-            union: union?.meta?.en,
-          },
-        }),
-      });
-      if (r.ok) {
-        setZapierSt('sent');
-        toast('জ্যাপিয়ার ওয়ার্কফ্লোতে পাঠানো হয়েছে', 'Dispatched to Zapier workflow');
-      } else if (r.status === 503 || r.status === 404) {
-        setZapierSt('unconfigured');
-        toast('সার্ভারে ZAPIER_WEBHOOK_URL সেট করা নেই', 'Zapier webhook is not configured on server');
-      } else {
-        setZapierSt('error');
-      }
-    } catch {
+    const res = await dispatchZapierEvent({
+      event: 'crop_doctor_escalation',
+      approvedByHuman: true,
+      lang,
+      baseUrl: import.meta.env.BASE_URL || './',
+      payload: {
+        crop,
+        topFinding: top ? { key: top.key, bn: top.name_bn, en: top.name_en, likelihood: top.likelihood } : null,
+        urgency: safeRep.urgency,
+        abstained: sprayHidden,
+        vpdKpa: liveVpdKpa,
+        preWiltLevel: preWilt.level,
+        summary: safeRep.summary,
+        upazila: upazila?.name?.en,
+        union: union?.meta?.en,
+      },
+    });
+    if (res.ok) {
+      setZapierSt('sent');
+      toast('জ্যাপিয়ার ওয়ার্কফ্লোতে পাঠানো হয়েছে', 'Dispatched to Zapier workflow');
+    } else if (res.mode === 'queued-offline') {
+      setZapierSt('unconfigured');
+      toast('জ্যাপিয়ার লগে সংরক্ষিত (অফলাইন/ওয়েবহুক কিউ)', 'Saved to Zapier workflow queue (offline/unconfigured)');
+    } else {
       setZapierSt('error');
     }
   };

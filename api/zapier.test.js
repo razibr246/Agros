@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import handler, { isValidWebhookUrl } from './zapier.js';
+import handler, { isValidWebhookUrl } from './_zapier.js';
 
 function response() {
   return {
@@ -75,6 +75,29 @@ test('api/zapier forwards approved safe payload when configured', async () => {
     assert.equal(captured.url, 'https://hooks.zapier.com/hooks/catch/1/2/');
     assert.equal(captured.body.data.image, undefined);
     assert.equal(captured.body.approvedByHuman, true);
+  } finally {
+    if (prevUrl === undefined) delete process.env.ZAPIER_WEBHOOK_URL;
+    else process.env.ZAPIER_WEBHOOK_URL = prevUrl;
+    globalThis.fetch = prevFetch;
+  }
+});
+
+test('api/zapier accepts buyer, exchange, triage, and harvest workflow events', async () => {
+  const prevUrl = process.env.ZAPIER_WEBHOOK_URL;
+  const prevFetch = globalThis.fetch;
+  process.env.ZAPIER_WEBHOOK_URL = 'https://hooks.zapier.com/hooks/catch/1/2/';
+  const seenEvents = [];
+  globalThis.fetch = async (_url, init) => {
+    seenEvents.push(JSON.parse(init.body).event);
+    return new Response('{"status":"success"}', { status: 200 });
+  };
+  try {
+    for (const event of ['buyer_order_escrow', 'exchange_transfer_dispatch', 'officer_triage_sms', 'farmer_harvest_listed']) {
+      const res = response();
+      await handler({ method: 'POST', headers: {}, body: { event, approvedByHuman: true, lang: 'en', payload: { ref: event } } }, res);
+      assert.equal(res.statusCode, 200);
+    }
+    assert.deepEqual(seenEvents, ['buyer_order_escrow', 'exchange_transfer_dispatch', 'officer_triage_sms', 'farmer_harvest_listed']);
   } finally {
     if (prevUrl === undefined) delete process.env.ZAPIER_WEBHOOK_URL;
     else process.env.ZAPIER_WEBHOOK_URL = prevUrl;
