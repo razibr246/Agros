@@ -1,0 +1,192 @@
+{
+ "tags": [
+  "SIMULATED"
+ ],
+ "generated": "2026-12-11",
+ "script": "scripts/build/run_exchange_sim.mjs",
+ "offices": 495,
+ "days": 730,
+ "seed": 42,
+ "start": "2026-12-01",
+ "roads": {
+  "ways": 17336,
+  "nodes": 19004,
+  "edges": 23253,
+  "km": 20528,
+  "droppedComponents": 160
+ },
+ "assumptions": {
+  "crops": {
+   "tomato": {
+    "months": [
+     11,
+     0,
+     1,
+     2
+    ],
+    "growers": 0.12,
+    "short": 0.08,
+    "farm": 25,
+    "market": 55
+   },
+   "potato": {
+    "months": [
+     1,
+     2,
+     3
+    ],
+    "growers": 0.15,
+    "short": 0.1,
+    "farm": 18,
+    "market": 32
+   },
+   "boro": {
+    "months": [
+     3,
+     4
+    ],
+    "growers": 0.25,
+    "short": 0.06,
+    "farm": 30,
+    "market": 40
+   },
+   "mustard": {
+    "months": [
+     11,
+     0,
+     1
+    ],
+    "growers": 0.1,
+    "short": 0.05,
+    "farm": 70,
+    "market": 95
+   }
+  },
+  "postSurplusPerDay": 0.06,
+  "postDeficitPerDay": 0.05,
+  "surplusTons": [
+   5,
+   60
+  ],
+  "deficitTons": [
+   5,
+   40
+  ],
+  "activePerDay": 0.7,
+  "longAbsence": 0.04,
+  "soldLocallyPerDay": 0.04,
+  "wrongCropPick": 0.08,
+  "hartalDays": 6,
+  "floodClosures": 25,
+  "speedSpread": [
+   0.6,
+   1.4
+  ]
+ },
+ "policies": {
+  "v1": "the page before: straight-line distance, flat cost, no reservation, unfiltered crop list",
+  "v2": "engine/exchange.js, each officer takes their own best match",
+  "v3": "engine/exchange.js planMatches: one national plan each morning (max tons, then max money left)"
+ },
+ "runs": {
+  "v1": {
+   "metrics": {
+    "requests": 194351,
+    "trips": 854,
+    "delivered": 580,
+    "deliveredTons": 6329,
+    "deficitTons": 89144,
+    "fillPct": 7.1,
+    "overAllocatedTons": 3064448,
+    "ghostTrips": 193454,
+    "wrongCropTons": 2423,
+    "spoiledTons": 890,
+    "lossTrips": 0,
+    "stuckAtEnd": 43,
+    "idCollisions": 42273,
+    "costErrMedianPct": 140.1,
+    "hoursToDeliverMedian": 7.2,
+    "fillByDivision": {
+     "Chattogram": 7.3,
+     "Dhaka": 5.5,
+     "Rajshahi": 6.2,
+     "Sylhet": 10.3,
+     "Khulna": 7.2,
+     "Mymensingh": 9.6,
+     "Barishal": 4.3,
+     "Rangpur": 9.3
+    },
+    "fillSpreadPts": 6
+   },
+   "refused": {}
+  },
+  "v2": {
+   "metrics": {
+    "requests": 4552,
+    "trips": 3820,
+    "delivered": 3820,
+    "deliveredTons": 49504,
+    "deficitTons": 89144,
+    "fillPct": 55.5,
+    "overAllocatedTons": 0,
+    "ghostTrips": 0,
+    "wrongCropTons": 0,
+    "spoiledTons": 0,
+    "lossTrips": 0,
+    "stuckAtEnd": 0,
+    "idCollisions": 0,
+    "costErrMedianPct": 0.1,
+    "hoursToDeliverMedian": 10.6,
+    "fillByDivision": {
+     "Chattogram": 53.9,
+     "Dhaka": 55.6,
+     "Rajshahi": 58.4,
+     "Sylhet": 52.8,
+     "Khulna": 60.8,
+     "Mymensingh": 54.7,
+     "Barishal": 40.2,
+     "Rangpur": 57.4
+    },
+    "fillSpreadPts": 20.6
+   },
+   "refused": {
+    "DECLINED_NO_STOCK": 451,
+    "ACCEPT_SHELF": 2
+   }
+  },
+  "v3": {
+   "metrics": {
+    "requests": 5036,
+    "trips": 4181,
+    "delivered": 4181,
+    "deliveredTons": 49229,
+    "deficitTons": 89144,
+    "fillPct": 55.2,
+    "overAllocatedTons": 0,
+    "ghostTrips": 0,
+    "wrongCropTons": 0,
+    "spoiledTons": 0,
+    "lossTrips": 0,
+    "stuckAtEnd": 0,
+    "idCollisions": 0,
+    "costErrMedianPct": 0.2,
+    "hoursToDeliverMedian": 7.6,
+    "fillByDivision": {
+     "Chattogram": 53.5,
+     "Dhaka": 54.5,
+     "Rajshahi": 57.5,
+     "Sylhet": 49.8,
+     "Khulna": 60.9,
+     "Mymensingh": 52.9,
+     "Barishal": 41.8,
+     "Rangpur": 60.8
+    },
+    "fillSpreadPts": 19.1
+   },
+   "refused": {
+    "DECLINED_NO_STOCK": 436,
+    "ACCEPT_SHELF": 3
+   }
+  }
+ }
+}

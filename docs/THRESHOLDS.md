@@ -235,3 +235,23 @@ at, never what disease it shows.
 
 Disease weather on the same page uses the rules above (`weatherRisk.js`: Hutton for late blight on tomato and potato,
 the wheat-blast rule in February–March); rice has no sourced weather rule in the app, so none is shown.
+
+## National exchange (`src/engine/exchange.js`, simulation `src/engine/exchangeSim.js`)
+
+| Value | Setting | Source or reason |
+|---|---|---|
+| Truck rate | $0.095 per ton-km (range $0.06–0.12), Tk 122.032/$ | World Bank 2020, p. 69; ADB TA 59189-001, p. 9 |
+| Truck speed | 19 km/h (40 km/h free-flow shown beside it) | World Bank 2020, p. 73 (GPS data) |
+| Truck size | 7 t | World Bank 2020, p. 69 |
+| Tomato keeping time | 7 days from harvest (listing time) | Nasrin et al. 2008 |
+| Perishable trip limit | the drive may use at most half of the keeping time left; checked at request, accept and dispatch, and a waiting request that fails it expires | rule: leave time to sell on arrival |
+| Request waiting | 24 h, then it expires and frees its tons | rule |
+| Listing life | 7 days without the office reconfirming | rule |
+| Road access | straight line from headquarters to the nearest mapped road × 1.3; over 15 km = no truck route | rule (local roads are not mapped) |
+| National plan | min-cost max-flow each morning: every kilo moved scores Tk 100/kg, then the margin per kg, plus Tk 0.5/kg per day the deficit waited (up to 7); each deficit looks at its 8 nearest reachable surpluses | rule |
+
+Simulation assumptions (all invented, for comparing versions only): four crops with harvest months; 12–25% of
+offices grow a surplus and 5–10% run short of each; an office posts on 6% (surplus) / 5% (deficit) of in-season
+days; officers open the exchange on 70% of days and 4% of absences last 3–10 days; 4% a day a surplus office sells
+part of its stock without updating the listing; 6 hartal days; 25 road closures of 3–10 days in the last quarter;
+trip speed 0.6–1.4 × 19 km/h. Results are SIMULATED, never field evidence.

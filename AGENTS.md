@@ -178,6 +178,14 @@ added there.
   drawn boundary, the farmer names what is on each, and a neighbour's agree/dispute is evidence about the shared bund
   only (V11_NEIGHBOURS), never ownership; a dispute suggests a field visit, not a clash. Sample applicants in
   `land/landStore.js` are invented people on the labelled sample outlines; bump `SAMPLE_VER` when you change them.
+- National exchange (`/officer/exchange`) and ministry admin (`/officer/ministry`): every upazila (495 + 12 city
+  corporations, `src/data/region/upazilas_bd.json`, `npm run data:upazilas`) on the OSM main-road graph
+  (`roads_bd.json`, `npm run data:roads`; Overpass bans this machine, use the HOT raw-data API in overlapping tiles).
+  Ledger, routing, cited truck rate/speed, shelf checks and the national min-cost max-flow plan (`planMatches`) are in
+  `src/engine/exchange.js`; the 2-year comparison and the page's replay come from `npm run sim:exchange`
+  (`exchangeSim.js`, results SIMULATED, never field evidence). Officers are appointed or verified by an admin in
+  `src/engine/officerRegistry.js` (one-time code, SHA-256 chained log), never self-registered; admins and officers
+  there are samples. Islands needing a ferry get no truck route (`MAX_ACCESS_KM`).
 - Visit planner (officer triage, `engine/visitQubo.js`, `components/officer/VisitPlanner.jsx`): the week's K visits as
   a QUBO solved on the phone by simulated annealing, tested against the exact answer; the QUBO can be downloaded.
   Never say it runs on quantum hardware. Nanotechnology is not in the app: add it only with cited sources.

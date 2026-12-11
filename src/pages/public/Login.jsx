@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ChevronRight, Building2, ShieldCheck, UserRound, Info, MapPinned, UserPlus, ShoppingBag } from 'lucide-react';
+import { ChevronRight, Building2, ShieldCheck, UserRound, Info, MapPinned, UserPlus, ShoppingBag, Landmark } from 'lucide-react';
 import BrandMark from '../../components/brand/BrandMark';
 import Photo from '../../components/Photo';
 import { Segmented } from '../../components/ui';
@@ -92,6 +92,15 @@ export default function Login() {
             </div>
           ) : role === 'officer' ? (
             <div className="mt-5 space-y-2.5">
+              <button type="button" onClick={() => { const u = LEVELS.map((l) => UPAZILAS[l.upz]).find(Boolean); if (u) dispatch({ type: 'set', patch: { officerUpazila: u.id, officerUnion: u.defaultUnion } }); navigate('/officer/ministry'); }}
+                className="group flex w-full items-center gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-left transition hover:border-amber-400 hover:bg-amber-100">
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-amber-200/70 text-amber-900"><Landmark size={21} /></span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[16px] font-bold text-ink">{T('কৃষি মন্ত্রণালয় / DAE প্রধান কার্যালয় (নমুনা প্রশাসক)', 'Ministry of Agriculture / DAE head office (sample admin)')}</span>
+                  <span className="block text-[13.5px] leading-5 text-muted">{T('৪৯৫ উপজেলায় কর্মকর্তা নিয়োগ, যাচাই ও বদলি', 'Appoint, verify and transfer officers in all 495 upazilas')}</span>
+                </span>
+                <ChevronRight size={20} className="text-amber-700" />
+              </button>
               {LEVELS.map((l) => UPAZILAS[l.upz]).filter(Boolean).map((u) => (
                 <button key={u.id} type="button" onClick={() => enterOfficer(u)} className="cv-auto group flex w-full items-center gap-3 rounded-2xl bg-primary-950 p-3.5 text-left text-white transition hover:bg-primary-900">
                   <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-white/10"><Building2 size={21} /></span>

@@ -70,6 +70,7 @@ function Sidebar({ onNavigate }) {
     { title: T('পুরো উপজেলা', 'Whole upazila'), items: [
       { to: '/officer/upazila', icon: Building2, label: T('উপজেলার সার্বিক চিত্র', 'Upazila overview') },
       { to: '/officer/exchange', icon: Truck, label: T('জাতীয় বিনিময় (Exchange)', 'National Exchange') },
+      { to: '/officer/ministry', icon: Landmark, label: T('মন্ত্রণালয়: কর্মকর্তা নিয়োগ', 'Ministry: appoint officers') },
       { to: '/officer/institutional', icon: Landmark, label: T('প্রাতিষ্ঠানিক ও dMRV', 'Institutional & dMRV') },
     ] },
     { title: T('সহায়তা', 'Help'), items: [

@@ -64,6 +64,7 @@ const Upazila = load(() => import('./pages/officer/UpazilaSupply'), 'Upazila');
 const Supply = load(() => import('./pages/officer/UpazilaSupply'), 'Supply');
 const Institutional = load(() => import('./pages/officer/Institutional'));
 const NationalExchange = load(() => import('./pages/officer/NationalExchange'));
+const MinistryAdmin = load(() => import('./pages/officer/MinistryAdmin'));
 const OfficerAnalytics = load(() => import('./pages/officer/Analytics'));
 const KrishiChatal = load(() => import('./pages/farmer/KrishiChatal'));
 
@@ -179,6 +180,7 @@ export default function App() {
           <Route path="supply" element={page(<Supply />)} />
           <Route path="upazila" element={page(<Upazila />)} />
           <Route path="exchange" element={page(<NationalExchange />)} />
+          <Route path="ministry" element={page(<MinistryAdmin />)} />
           <Route path="analytics" element={page(<OfficerAnalytics />)} />
           <Route path="institutional" element={page(<Institutional />)} />
           <Route path="voice" element={page(<OfficerVoice />)} />
