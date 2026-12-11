@@ -9,6 +9,7 @@ import CommandPalette from './components/CommandPalette';
 import CongressDemoRunner from './components/demo/CongressDemoRunner';
 import { useStore } from './store';
 import { LogoGlyph } from './components/brand/BrandMark';
+import { isFetchError, isStaleCodeError, shouldAutoReload, AUTO_RELOAD_KEY } from './engine/staleCode';
 
 // Every page except Home loads on first visit, so the landing page does not download the whole app. The service
 // worker caches each route's assets when that route is first opened instead of downloading every page up front.
@@ -96,10 +97,18 @@ function PageLoading() {
 class PageError extends Component {
   constructor(p) { super(p); this.state = { failed: false }; }
   static getDerivedStateFromError(error) {
-    const msg = String(error?.message ?? error);
-    return { failed: true, network: /dynamically imported module|Importing a module script failed|ChunkLoadError|Loading chunk|Failed to fetch/i.test(msg) };
+    return { failed: true, network: isFetchError(error) };
   }
-  componentDidCatch(error, info) { console.error('Page error:', error, info?.componentStack); }
+  componentDidCatch(error, info) {
+    console.error('Page error:', error, info?.componentStack);
+    // Out-of-date files after an update: a fresh load cures it. Once a minute at most, so a real fault never loops.
+    if (!isStaleCodeError(error) || !navigator.onLine) return;
+    let last = null;
+    try { last = sessionStorage.getItem(AUTO_RELOAD_KEY); } catch { /* storage unavailable */ }
+    if (!shouldAutoReload(last)) return;
+    try { sessionStorage.setItem(AUTO_RELOAD_KEY, String(Date.now())); } catch { /* storage unavailable */ }
+    window.location.reload();
+  }
   render() {
     if (!this.state.failed) return this.props.children;
     const bn = document.documentElement.lang === 'bn';
