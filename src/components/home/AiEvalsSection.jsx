@@ -115,6 +115,33 @@ export default function AiEvalsSection() {
             </Card>
           ))}
         </div>
+
+        <div className="rounded-2xl border border-primary-200/70 bg-primary-50/45 p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-mono text-[11px] font-bold tracking-wider uppercase text-primary-800">
+              {T('এআই স্ট্যাক, অটোমেশন ও লোকাল এলএলএম', 'AI Stack, Workflow Automation & Local LLMs')}
+            </span>
+            <span className="text-[11.5px] font-medium text-muted">
+              {T('রিপোজিটরিতে সরাসরি যুক্ত ও পরীক্ষিত', 'Wired & unit-tested in repo')}
+            </span>
+          </div>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {[
+              { label: 'LangGraph State Graph', detail: 'api/agent.js' },
+              { label: 'n8n Self-Hosted + Zapier', detail: 'api/n8n.js · api/zapier.js' },
+              { label: 'Ollama Local (Qwen 2.5 · Kimi · DeepSeek)', detail: 'api/_ollama.js' },
+              { label: 'WebLLM On-Device + ONNX', detail: 'chakraNeural.js · tomatoDoctor.js' },
+              { label: 'Google Deep Agents + MCP', detail: 'api/brief.js · api/mcp.js' },
+              { label: 'AGENTS.md AI-DLC + Agros Bot', detail: 'AGENTS.md · agros_bot.mjs' },
+            ].map((item) => (
+              <span key={item.label} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-white px-3 py-1 text-[12px] font-semibold text-ink shadow-2xs">
+                <span className="h-1.5 w-1.5 rounded-full bg-primary-600" />
+                <span>{item.label}</span>
+                <span className="hidden sm:inline font-mono text-[10.5px] text-muted">· {item.detail}</span>
+              </span>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );

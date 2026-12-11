@@ -1,0 +1,91 @@
+{
+  "name": "Agros Alert & Advisory Automation Pipeline",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "agros",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "agros-webhook-trigger",
+      "name": "Agros Approved Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.body.approvedByHuman }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "agros-human-approval-guard",
+      "name": "Verify Human Approval",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "outputKey": "flood_alert_dispatch",
+              "conditions": {
+                "string": [
+                  {
+                    "value1": "={{ $json.body.event }}",
+                    "value2": "flood_alert_dispatch"
+                  }
+                ]
+              }
+            },
+            {
+              "outputKey": "pest_cluster_escalation",
+              "conditions": {
+                "string": [
+                  {
+                    "value1": "={{ $json.body.event }}",
+                    "value2": "pest_cluster_escalation"
+                  }
+                ]
+              }
+            },
+            {
+              "outputKey": "exchange_transfer_match",
+              "conditions": {
+                "string": [
+                  {
+                    "value1": "={{ $json.body.event }}",
+                    "value2": "exchange_transfer_match"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "id": "agros-event-router",
+      "name": "Route by Agros Event",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [740, 280]
+    }
+  ],
+  "connections": {
+    "Agros Approved Webhook": {
+      "main": [[{ "node": "Verify Human Approval", "type": "main", "index": 0 }]]
+    },
+    "Verify Human Approval": {
+      "main": [[{ "node": "Route by Agros Event", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}

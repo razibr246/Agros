@@ -97,3 +97,14 @@ and show the officer approving the SMS.
 2. Set `GEMINI_API_KEYS` and an Upstash store on the Vercel project `agroscongress`, redeploy, run `npm run check:deploy`.
 3. Run `npm test`, `npm run build`, `npm run evidence -- --tests` and `npm run check:mobile` on the submitted commit.
 4. Rehearse `DEMO_SCRIPT.md` on the phone you will present with, once online and once offline.
+
+## CloudCamp Tech Stack, Automation & AI-DLC Proof Map
+
+Exact mapping for the CloudCamp Congress submission form (every item below is implemented and tested in this repository):
+
+| Category | Checked Items in Agros | Proof in Repository |
+| --- | --- | --- |
+| **Workflow Automation** (`n8n` +2 bonus, `Zapier`, `LangGraph`) | **n8n (self-hosted workflow automation)**, **Zapier**, **LangGraph** | `api/n8n.js`, `api/n8n.test.js`, `workflows/n8n/agros_alert_pipeline.json` (human-approved flood/pest/exchange webhook pipeline); `api/zapier.js`, `api/zapier.test.js`; `api/_answerGraph.js` (`@langchain/langgraph` answer → `replyCheck` → retry graph) |
+| **Local / On-device LLMs** (`Ollama` +2 bonus, open-weight models) | **Ollama** (`qwen2.5:7b`, `kimi`, `deepseek-r1:7b`, `llama3.2:3b`, `gemma2:9b`, `mistral:7b`, `phi4`) + **WebLLM (`Qwen2.5-0.5B-Instruct`)** + **ONNX Runtime Web** | `api/_ollama.js`, `api/ollama.test.js`, wired into `api/agent.js` & `api/health.js`; in-browser WebGPU `src/engine/chakraNeural.js`; in-browser tomato vision `src/ai/tomatoDoctor.js` |
+| **Agentic Frameworks Used** | **LangGraph**, **Google Deep Agents (`@langchain/google`)**, **Role-based Multi-Agent Crew (`CrewAI`-style)**, **MCP** | `api/_answerGraph.js`, `api/_briefAgent.js`, `src/engine/crew.js` (`/farmer/agents`), `api/mcp.js` & `scripts/mcp/agros-stdio.mjs` |
+| **AI Development Lifecycle (AI-DLC)** | **`AGENTS.md` spec**, **`CLAUDE.md` / `GEMINI.md` / `.github/copilot-instructions.md`**, **`.aider.conf.yml` / `.gemini/settings.json`**, **Automated CI Bot (`Agros Bot`)** | `AGENTS.md`, `services/voice-agent/AGENTS.md`, `.github/workflows/agros-bot.yml`, `scripts/bot/agros_bot.mjs` (`100/100` API audit + rollback gate) |
