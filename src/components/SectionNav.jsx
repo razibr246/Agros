@@ -561,13 +561,13 @@ export function ScrollNavigator({ offset = 320, position = 'auto', className = '
       >
         {/* Tooltip pill on hover / focus: floats smoothly to the left of the button */}
         <div
-          className={`pointer-events-none hidden sm:flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white/15 bg-void-900/92 px-3 py-1 text-[11.5px] font-bold text-white shadow-lg backdrop-blur-md transition-all duration-200 ease-out ${
+          className={`pointer-events-none hidden sm:flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white/20 bg-[#0b1612]/95 px-3 py-1 text-[11.5px] font-bold text-white shadow-lg backdrop-blur-md transition-all duration-200 ease-out ${
             hovered ? 'translate-x-0 opacity-100 scale-100' : 'translate-x-2 opacity-0 scale-90'
           }`}
         >
           <span>{T('উপরে যান', 'Back to top')}</span>
-          <span className="text-coral-400">·</span>
-          <span className="font-mono tabular text-mint-400">{num(pct, lang)}%</span>
+          <span className="text-gold-400">·</span>
+          <span className="font-mono tabular text-emerald-300">{num(pct, lang)}%</span>
         </div>
 
         <button

@@ -82,7 +82,7 @@ export default function Login() {
                 <button key={h.id} type="button" onClick={() => enterFarmer(h.id)} className={`cv-auto ${row} ${h.id === s.farmerId ? 'border-primary-300 bg-white' : 'border-border bg-white'}`}>
                   <FarmerAvatar id={h.id} size={48} className="transition-transform duration-300 group-hover:scale-[1.06]" fallback={<span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-primary-100 text-[18px] font-bold text-primary-800">{L(h.name).slice(0, 1)}</span>} />
                   <span className="min-w-0 flex-1">
-                    <span className="flex flex-wrap items-center gap-2 text-[16px] font-bold">{L(h.name)}{(() => { const lv = LEVELS.find((x) => x.live === h.id); return lv && <span className="rounded-full px-2 py-0.5 text-[11.5px] font-bold text-white" style={{ background: lv.tone }}>{T(`স্তর ${bnDigits(lv.n)} · ${lv.division.bn}`, `Level ${lv.n} · ${lv.division.en}`)}</span>; })()}</span>
+                    <span className="flex flex-wrap items-center gap-2 text-[16px] font-bold">{L(h.name)}{(() => { const lv = LEVELS.find((x) => x.live === h.id); return lv && <span className="rounded-full px-2.5 py-0.5 text-[11.5px] font-bold text-white shadow-2xs" style={{ background: `color-mix(in srgb, ${lv.tone} 78%, #0d2614)` }}>{T(`স্তর ${bnDigits(lv.n)} · ${lv.division.bn}`, `Level ${lv.n} · ${lv.division.en}`)}</span>; })()}</span>
                     <span className="block text-[13.5px] font-semibold leading-5 text-primary-800">{where(h)}</span>
                     <span className="block text-[13.5px] leading-5 text-muted">{landLine(h)}</span>
                   </span>

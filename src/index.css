@@ -51,34 +51,44 @@
   --color-void-700: #1b3a2d;
   --color-void-600: #234d3e;
 
-  /* Coral Terracotta — warm accent, live badges, italic serif highlights */
-  --color-coral-300: #ff8a6c;
-  --color-coral-400: #f2694a;
-  --color-coral-500: #e8593a;
-  --color-coral-600: #dd4f30;
+  /* River teal & telemetry spectrum (unified across Public, Farmer, Officer, Buyer, and Games) */
+  --color-quantum-300: #8cc9c6;
+  --color-quantum-400: #4fa7a5;
+  --color-quantum-500: #2f8a8f;
+  --color-quantum-600: #1c5f64;
+  --color-azure-300: #a9d8d4;
+  --color-azure-400: #5fb3b0;
+  --color-azure-500: #2f8a8f;
+
+  /* Sunrise Paddy Gold — unified warm highlight, harvest CTAs & award accents */
+  --color-rose-300: #f6d58a;
+  --color-rose-400: #f6c445;
+  --color-rose-500: #d08f26;
+  --color-gold-50: #fdf8eb;
+  --color-gold-400: #f6c445;
+  --color-gold-500: #d08f26;
+  --color-gold-700: #87580e;
+  --color-teal-50: #eef7f7;
+  --color-teal-500: #2f8a8f;
+  --color-teal-700: #1c5f64;
+
+  /* Warm Flag Crimson — alerts, live badges, urgent actions */
+  --color-coral-300: #f48a93;
+  --color-coral-400: #e8475a;
+  --color-coral-500: #d6364a;
+  --color-coral-600: #bf2b3e;
+
+  --color-caramel-200: #ffe2b4;
+  --color-caramel-300: #ebbf82;
+  --color-caramel-500: #ca8f54;
+  --color-espresso-900: #140d09;
+  --color-surface-elevated: rgba(255, 255, 255, .92);
+  --color-border-subtle: rgba(19, 38, 27, .09);
 
   /* Emerald Mint & Jade — live status, telemetry rings, glow accents */
   --color-mint-300: #5ee9b5;
   --color-mint-400: #4ddb99;
   --color-mint-500: #3edb9f;
-
-  /* Quantum Periwinkle & Electric Azure — AI, orbital, climate ensemble spectrum */
-  --color-quantum-300: #c7aeff;
-  --color-quantum-400: #ba98ff;
-  --color-quantum-500: #8b87f5;
-  --color-quantum-600: #6929c4;
-  --color-azure-300: #96bcff;
-  --color-azure-400: #7ab8ff;
-  --color-azure-500: #649bff;
-
-  /* Blossom Rose & Caramel Espresso — warm editorial gradients & surface accents */
-  --color-rose-300: #f9a8d4;
-  --color-rose-400: #f48fb1;
-  --color-rose-500: #ff74b2;
-  --color-caramel-200: #ffe2b4;
-  --color-caramel-300: #ebbf82;
-  --color-caramel-500: #ca8f54;
-  --color-espresso-900: #140d09;
 
   --color-ink: #13261b;
   --color-muted: #526458;
@@ -185,17 +195,14 @@
     --font-serif-italic: "Instrument Serif", "Noto Serif Bengali", Georgia, serif;
   }
   :lang(bn) body { line-height: 1.7; }
-  /* A still, multi-hue agro-aurora colour field behind every page so Liquid Glass has rich colours to refract. */
+  /* A calm, unified Bangladesh harvest aurora behind every page so Liquid Glass stays crisp without rainbow muddiness. */
   body::before {
     content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; transform: translateZ(0); will-change: transform;
     background:
-      radial-gradient(54vmax 40vmax at 6% 10%, rgba(141, 190, 120, .38), transparent 64%),
-      radial-gradient(46vmax 34vmax at 94% 6%, rgba(237, 192, 103, .30), transparent 64%),
-      radial-gradient(52vmax 38vmax at 88% 88%, rgba(77, 219, 153, .22), transparent 64%),
-      radial-gradient(42vmax 32vmax at 10% 92%, rgba(242, 105, 74, .16), transparent 64%),
-      radial-gradient(40vmax 30vmax at 62% 52%, rgba(139, 135, 245, .11), transparent 68%),
-      radial-gradient(38vmax 30vmax at 36% 42%, rgba(122, 184, 255, .14), transparent 72%),
-      radial-gradient(38vmax 30vmax at 50% 45%, rgba(240, 246, 236, .45), transparent 75%);
+      radial-gradient(54vmax 40vmax at 6% 10%, rgba(141, 190, 120, .28), transparent 64%),
+      radial-gradient(46vmax 34vmax at 94% 6%, rgba(237, 192, 103, .22), transparent 64%),
+      radial-gradient(52vmax 38vmax at 88% 88%, rgba(47, 138, 143, .16), transparent 64%),
+      radial-gradient(40vmax 30vmax at 50% 45%, rgba(245, 247, 242, .55), transparent 76%);
   }
   /* Apple-style tracking: the bigger the type, the tighter. Bangla is kept close to neutral (see the :lang rules
      below), because pulling Bangla letters together makes the vowel signs and conjuncts collide. */
@@ -3905,34 +3912,14 @@ html { scrollbar-color: #638344 #edf1e9; }
 }
 
 
-/* Public pages: one palette, taken from the logo (3 Dec 2026). The redesign brought in purple (quantum), periwinkle and
-   blue (azure), pink (rose) and orange (coral) accents that fought the flag green, paddy gold and flag red of the mark.
-   Here they are remapped, for the public pages only (the games and the farmer and officer pages keep theirs):
-   purple and blue become river teal, pink becomes paddy gold, orange becomes a warm flag red. Green stays green. */
-[data-portal="public"] {
-  --color-quantum-300: #8cc9c6;
-  --color-quantum-400: #4fa7a5;
-  --color-quantum-500: #2f8a8f;
-  --color-quantum-600: #1c5f64;
-  --color-azure-300: #a9d8d4;
-  --color-azure-400: #5fb3b0;
-  --color-azure-500: #2f8a8f;
-  --color-rose-300: #f6d58a;
-  --color-rose-400: #f6c445;
-  --color-rose-500: #d08f26;
-  --color-coral-300: #f48a93;
-  --color-coral-400: #e8475a;
-  --color-coral-500: #d6364a;
-  --color-coral-600: #bf2b3e;
-}
-/* On the dark panels the accent words and the main button are ripe-paddy gold, like the ears in the logo. */
-[data-portal="public"] .ag-coral-accent { color: #f6c445; text-shadow: 0 0 36px rgba(246, 196, 69, .28); }
-[data-portal="public"] .btn-coral {
+/* On dark panels across the whole app, accent words and primary gold buttons share the ripe-paddy gold finish. */
+.ag-coral-accent { color: #f6c445; text-shadow: 0 0 36px rgba(246, 196, 69, .28); }
+.btn-coral {
   background: linear-gradient(180deg, #ffd66b 0%, #f0b532 100%);
   color: #13261b;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 -2px 0 rgba(0, 0, 0, .12), 0 10px 30px -8px rgba(240, 181, 50, .6);
 }
-[data-portal="public"] .btn-coral:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 -2px 0 rgba(0, 0, 0, .12), 0 16px 42px -8px rgba(240, 181, 50, .8); }
+.btn-coral:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 -2px 0 rgba(0, 0, 0, .12), 0 16px 42px -8px rgba(240, 181, 50, .8); }
 
 /* Keep Bengali conjuncts (যুক্তবর্ণ) crisp: disable uppercase transforms and wide/negative tracking in Bangla mode. */
 html[lang="bn"] .uppercase,
