@@ -62,7 +62,7 @@
 @media (prefers-reduced-motion: reduce) { .page-loading-bar, .page-loading-bar::after, .page-loading-head { animation: none !important; } }
 
 /* The wordmark's last letter in harvest colours: ripe paddy gold into the flag's red. */
-.agros-word-accent { background: linear-gradient(110deg, #b87a00 0%, #d89412 38%, #f42a41 72%, #d89412 100%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; transition: background-position .65s cubic-bezier(.22,1,.36,1); }
+.agros-word-accent { background: linear-gradient(110deg, #8f5700 0%, #b46a08 42%, #c92035 78%, #b46a08 100%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; transition: background-position .65s cubic-bezier(.22,1,.36,1); }
 .agros-word-accent--dark { background: linear-gradient(110deg, #ffe38f 0%, #f6c445 45%, #ff5b68 78%, #ffe38f 100%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; transition: background-position .65s cubic-bezier(.22,1,.36,1); }
 .group:hover .agros-word-accent, .group:hover .agros-word-accent--dark { background-position: 100% 0; }
 

@@ -236,7 +236,7 @@ export default function KrishiChatal() {
                 >
                   <ThumbsUp size={13} />{num(post.likes, lang)}
                 </button>
-                <span>{num((post.replies || []).length, lang)} {T('টি উত্তর', 'replies')}</span>
+                <span>{num((post.replies || []).length, lang)} {(post.replies || []).length === 1 ? T('টি উত্তর', 'reply') : T('টি উত্তর', 'replies')}</span>
               </div>
 
               {(post.replies || []).length > 0 && (

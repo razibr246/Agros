@@ -506,7 +506,7 @@ export function ScrollNavigator({ offset = 320, position = 'auto', className = '
   if (position !== 'auto') {
     posClass = position;
   } else if (isFarmer) {
-    posClass = 'fixed right-[25px] sm:right-[33px] z-40 select-none bottom-[11.1rem] lg:bottom-[6.1rem]';
+    posClass = 'fixed right-[25px] sm:right-[33px] z-40 select-none bottom-[11.5rem] lg:bottom-[6.75rem]';
   } else if (isOfficer) {
     posClass = 'fixed right-[25px] sm:right-[33px] z-40 select-none bottom-[6.1rem]';
   } else {

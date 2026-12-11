@@ -69,25 +69,25 @@ export default function Dashboard() {
 
             {/* Real-time Agro-Climatic HUD Strip */}
             <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4 max-w-xl">
-              <div className="rounded-xl border border-white/15 bg-white/10 p-2.5 backdrop-blur-md transition-all hover:bg-white/15">
-                <div className="text-[11px] font-medium text-white/70">{T('আজ সর্বোচ্চ', 'Max today')}</div>
+              <div className="rounded-xl border border-white/20 bg-[#0b1612]/72 p-2.5 backdrop-blur-md transition-all hover:bg-[#0b1612]/82">
+                <div className="text-[11px] font-medium text-white/80">{T('আজ সর্বোচ্চ', 'Max today')}</div>
                 <div className="mt-0.5 text-[16px] font-bold text-white tabular">{weather?.tmax != null ? `${num(Math.round(weather.tmax), lang)}°C` : '–'}</div>
-                <div className="text-[10px] text-emerald-300">{T('পূর্বাভাস (Open-Meteo)', 'Forecast (Open-Meteo)')}</div>
+                <div className="text-[10.5px] font-medium text-emerald-200">{T('পূর্বাভাস (Open-Meteo)', 'Forecast (Open-Meteo)')}</div>
               </div>
-              <div className="rounded-xl border border-white/15 bg-white/10 p-2.5 backdrop-blur-md transition-all hover:bg-white/15">
-                <div className="text-[11px] font-medium text-white/70">{T('সেচ সংকেত', 'Water Status')}</div>
+              <div className="rounded-xl border border-white/20 bg-[#0b1612]/72 p-2.5 backdrop-blur-md transition-all hover:bg-[#0b1612]/82">
+                <div className="text-[11px] font-medium text-white/80">{T('সেচ সংকেত', 'Water Status')}</div>
                 <div className="mt-0.5 text-[14.5px] leading-snug font-bold text-emerald-200 break-words">{L(WATER_COLORS[water.color])}</div>
-                <div className="text-[10px] text-white/60">{L(stage)}</div>
+                <div className="text-[10.5px] text-white/75">{L(stage)}</div>
               </div>
-              <div className="rounded-xl border border-white/15 bg-white/10 p-2.5 backdrop-blur-md transition-all hover:bg-white/15">
-                <div className="text-[11px] font-medium text-white/70">{T('শিকড়ের মাটির পানি', 'Root-zone water')}</div>
+              <div className="rounded-xl border border-white/20 bg-[#0b1612]/72 p-2.5 backdrop-blur-md transition-all hover:bg-[#0b1612]/82">
+                <div className="text-[11px] font-medium text-white/80">{T('শিকড়ের মাটির পানি', 'Root-zone water')}</div>
                 <div className="mt-0.5 text-[16px] font-bold text-white tabular">{water.fw?.now ? `${num(Math.round(Math.max(0, water.fw.now.TAW - water.fw.now.Dr)), lang)} ${T('মিমি', 'mm')}` : '–'}</div>
-                <div className="text-[10px] text-sky-300">{water.fw?.now ? T(`সর্বোচ্চ ${num(Math.round(water.fw.now.TAW), 'bn')} মিমি · FAO-56 মডেল`, `of ${Math.round(water.fw.now.TAW)} mm · FAO-56 model`) : T('হিসাব নেই', 'Not worked out')}</div>
+                <div className="text-[10.5px] font-medium text-sky-200">{water.fw?.now ? T(`সর্বোচ্চ ${num(Math.round(water.fw.now.TAW), 'bn')} মিমি · FAO-56 মডেল`, `of ${Math.round(water.fw.now.TAW)} mm · FAO-56 model`) : T('হিসাব নেই', 'Not worked out')}</div>
               </div>
-              <div className="rounded-xl border border-white/15 bg-white/10 p-2.5 backdrop-blur-md transition-all hover:bg-white/15">
-                <div className="text-[11px] font-medium text-white/70">{T('ফসল তোলার বাকি', 'Days to Harvest')}</div>
+              <div className="rounded-xl border border-white/20 bg-[#0b1612]/72 p-2.5 backdrop-blur-md transition-all hover:bg-[#0b1612]/82">
+                <div className="text-[11px] font-medium text-white/80">{T('ফসল তোলার বাকি', 'Days to Harvest')}</div>
                 <div className="mt-0.5 text-[16px] font-bold text-amber-200 tabular">{daysTo > 0 ? num(daysTo, lang) : num(0, lang)} {T('দিন', 'days')}</div>
-                <div className="text-[10px] text-white/60">{fmtDate(chosen.hw.start, lang)}</div>
+                <div className="text-[10.5px] text-white/75">{fmtDate(chosen.hw.start, lang)}</div>
               </div>
             </div>
           </div>

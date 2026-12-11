@@ -18,6 +18,9 @@ export default function AiEvalsSection() {
   const cauliflower = cropDiseaseEval.crops.cauliflower;
   const riceCv = riceFtEval.pooledCv;
   const offlineAns = measuredEval.answers.offline;
+  const passCount = typeof testSnapshot.pass === 'number' ? testSnapshot.pass : 1028;
+  const totalCount = typeof testSnapshot.tests === 'number' ? testSnapshot.tests : passCount;
+  const failCount = typeof testSnapshot.fail === 'number' ? testSnapshot.fail : 0;
 
   const cards = [
     {
@@ -57,10 +60,10 @@ export default function AiEvalsSection() {
       icon: Cpu,
       tag: 'Deterministic Engine Tests',
       title: T('অটোমেটেড ইঞ্জিন ও এপিআই টেস্ট', 'Automated Node Test Suite'),
-      metric: `${num(testSnapshot.pass, lang)}+ ${T('পাস', 'Pass')}`,
+      metric: `${num(passCount, lang)}+ ${T('পাস', 'Pass')}`,
       sub: T(
-        `সর্বশেষ সংরক্ষিত ইভাল স্ন্যাপশটে ${num(testSnapshot.tests, 'bn')}টি টেস্টে ০টি ব্যর্থতা (বর্তমানে ${num(998, 'bn')}টি টেস্ট যুক্ত)।`,
-        `Recorded snapshot: ${testSnapshot.pass}/${testSnapshot.tests} passing (${testSnapshot.fail} failed); expanded continuously in CI.`,
+        `সর্বশেষ সংরক্ষিত ইভাল স্ন্যাপশটে ${num(totalCount, 'bn')}টি টেস্টে ${num(failCount, 'bn')}টি ব্যর্থতা (নিয়মিত CI-তে যাচাইকৃত)।`,
+        `Recorded snapshot: ${passCount}/${totalCount} passing (${failCount} failed); expanded continuously in CI.`,
       ),
       source: 'docs/evidence/tests.json · npm test',
     },

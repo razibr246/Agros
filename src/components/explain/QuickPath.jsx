@@ -13,6 +13,7 @@ export default function QuickPath() {
   const steps = [
     { icon: MapPinned, k: T('জমি বাছুন', 'Choose your field'), sub: activeParcel ? T('বাছা হয়েছে', 'Done') : T('মানচিত্রে জমি দিন', 'Put it on the map'), done: !!activeParcel, run: () => go('/farmer/plan', 0) },
     { icon: SlidersHorizontal, k: T('কী চান বলুন', 'Say what matters'), sub: s.priorities.length ? T('বাছা হয়েছে', 'Done') : T('পানি, আয়, ঝুঁকি, মাটি...', 'Water, income, risk, soil…'), done: s.priorities.length > 0, run: () => go('/farmer/plan', 3) },
+    { icon: Sparkles, k: T('বিকল্প তুলনা করুন', 'Compare options'), sub: s.plan ? T('দেখা হয়েছে', 'Reviewed') : T('১০ বছরের ফসলচক্র ও লাভ', '10-year rotations & profit'), done: Boolean(s.plan), run: () => go('/farmer/signals') },
     { icon: UserRoundCheck, k: T('কর্মকর্তার সঙ্গে আলোচনা', 'Talk it over with the officer'), sub: asked ? T('ডেমোতে রাখা', 'Saved in demo') : T('সিদ্ধান্তের আগে', 'Before you decide'), done: asked, run: () => go('/farmer/help') },
   ];
   const n = steps.filter((x) => x.done).length;

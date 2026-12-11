@@ -359,7 +359,7 @@ export default function BuyerMarket() {
   const chatFarmerProfile = liveChatLot ? profileByFarmerId.get(liveChatLot.farmerId) : undefined;
 
   return (
-    <div className="page-shell py-10 sm:py-14 space-y-8">
+    <div className="page-shell pb-24 pt-[98px] sm:pt-[116px] space-y-8">
       {/* Header + Buyer Switcher */}
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-6">
         <div className="max-w-2xl">

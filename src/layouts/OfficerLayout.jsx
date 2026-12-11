@@ -120,7 +120,7 @@ function Sidebar({ onNavigate }) {
                 T('নমুনা অ্যাকাউন্ট', 'Sample account')
               )}
             </span>
-            <Link to="/login" onClick={onNavigate} className="text-primary-200 underline hover:text-white">
+            <Link to="/login" onClick={onNavigate} className="text-emerald-100 font-semibold underline hover:text-white">
               {isAuthenticated ? T('হিসাব', 'Account') : T('সাইন ইন', 'Sign in')}
             </Link>
           </div>
@@ -239,7 +239,7 @@ export default function OfficerLayout() {
             {macosPortal && <MacNavPills />}
             <form onSubmit={search} className="hidden min-w-[80px] max-w-[180px] 2xl:max-w-[280px] flex-1 items-center gap-2 rounded-xl bg-black/[.05] px-2.5 transition-all duration-200 focus-within:bg-white focus-within:ring-2 focus-within:ring-primary-500/25 focus-within:shadow-sm md:flex" role="search">
               <Search size={17} className="text-muted transition-colors duration-200 group-focus-within:text-primary-600" />
-              <input ref={searchRef} type="search" aria-label={T('কৃষক বা গ্রামের নাম খুঁজুন', 'Search a farmer or village')} value={q} onChange={(e) => setQ(e.target.value)} className="h-10 w-full bg-transparent text-[14.5px] outline-none" placeholder={T('কৃষক বা গ্রামের নাম খুঁজুন', 'Search a farmer or village')} aria-keyshortcuts="/" />
+              <input ref={searchRef} type="search" aria-label={T('কৃষক বা গ্রামের নাম খুঁজুন', 'Search a farmer or village')} value={q} onChange={(e) => setQ(e.target.value)} className="h-10 w-full bg-transparent text-[14.5px] outline-none" placeholder={T('খুঁজুন…', 'Search…')} aria-keyshortcuts="/" />
               <button type="button" onClick={openCommandPalette} className="hidden shrink-0 items-center gap-1 rounded-md border border-border bg-white/80 px-1.5 py-0.5 text-[11px] font-semibold text-muted shadow-2xs hover:text-ink hover:bg-white lg:inline-flex cursor-pointer" title={T('কমান্ড প্যালেট খুলুন (Cmd+K)', 'Open Command Palette (Cmd+K)')}>
                 <span>⌘K</span>
               </button>

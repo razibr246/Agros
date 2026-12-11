@@ -215,6 +215,7 @@
   h2, h3 { line-height: 1.2; }
   p { text-wrap: pretty; }
   button, input, select, textarea { font: inherit; color: inherit; }
+  select { line-height: 1.35; }
   button, a { -webkit-tap-highlight-color: transparent; }
   :where(button:not(:disabled), a[href], [role="button"]) {
     touch-action: manipulation;
