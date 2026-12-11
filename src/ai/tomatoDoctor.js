@@ -1,7 +1,7 @@
 // The tomato leaf model running on the phone itself: public/models/doctor/tomato_doctor.onnx (MobileNetV3-Large,
 // trained by notebooks/local/run_doctor.py on PlantVillage lab photos plus PlantDoc field photos; scores in
-// src/data/models/colab/doctor_colab_results.json). ONNX Runtime Web, as src/ai/superres.js: WebGPU when the device
-// has it, WebAssembly otherwise, fetched only on first use. The photo never leaves the device.
+// src/data/models/colab/doctor_colab_results.json). ONNX Runtime Web on the CPU (WebAssembly), fetched on first use and then
+// kept by public/sw.js, so it also works in airplane mode. The photo never leaves the device.
 // The answer is read by src/engine/doctorModel.js (pure, tested): it names a class only at CUT or above.
 import { readOut, centreCrop, toTensor } from '../engine/doctorModel.js';
 
@@ -14,14 +14,13 @@ async function session() {
     ready = (async () => {
       const cdn = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_VERSION}/dist/`;
       const [ort, labels] = await Promise.all([
-        import(/* @vite-ignore */ `${cdn}ort.webgpu.min.mjs`),
+        import(/* @vite-ignore */ `${cdn}ort.wasm.min.mjs`),
         fetch(`${BASE}labels.json`).then((r) => { if (!r.ok) throw new Error('labels'); return r.json(); }),
       ]);
       ort.env.wasm.wasmPaths = cdn;
-      const gpu = typeof navigator !== 'undefined' && 'gpu' in navigator && (await navigator.gpu.requestAdapter().catch(() => null));
-      for (const eps of gpu ? [['webgpu'], ['wasm']] : [['wasm']]) {
-        try { return { ort, labels, s: await ort.InferenceSession.create(`${BASE}tomato_doctor.onnx`, { executionProviders: eps }) }; } catch { /* next */ }
-      }
+      // CPU (WebAssembly) only: for one 224 px photo it answers in about a second, while starting WebGPU took up to
+      // 100 s in a test browser offline (11 Dec 2026), too slow for a farmer waiting on a field.
+      try { return { ort, labels, s: await ort.InferenceSession.create(`${BASE}tomato_doctor.onnx`, { executionProviders: ['wasm'] }) }; } catch { /* below */ }
       throw new Error('The tomato model could not start on this device');
     })();
     ready.catch(() => { ready = null; });
