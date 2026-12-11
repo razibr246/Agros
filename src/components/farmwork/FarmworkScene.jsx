@@ -103,10 +103,13 @@ export default function FarmworkScene({ kind, from, to, lang, T, onDateChange, s
         {sc.seam ? <div ref={seamBox} aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ opacity: 0 }}><Art lang={lang} svgRef={seamRef} /></div> : null}
       </div>
       <div className="px-4 pb-4 pt-3 sm:px-5">
-        <div className="grid grid-cols-[1fr_auto_1fr] gap-1 text-[10.5px] text-muted">
-          <span className="truncate">{T(`${sc.range.bn} · ${fmtBangla(from, 'bn')}`, `${sc.range.en} · ${fmtDate(from, 'en')}`)}</span>
+        {/* the window's dates on one side, the step on the other; the row wraps on a narrow card instead of cutting words */}
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-[10.5px] text-muted">
+          <span>{T(`${sc.range.bn} · ${fmtBangla(from, 'bn')}`, `${sc.range.en} · ${fmtDate(from, 'en')}`)}{from === to ? '' : ` – ${lang === 'bn' ? fmtBangla(to, 'bn') : fmtDate(to, 'en')}`}</span>
           <span className="font-semibold text-primary-800">{T(stage.label.bn, stage.label.en)} · {num(stageIndex + 1, lang)}/{num(stages.length, lang)}</span>
-          <span className="truncate text-right">{from === to ? '' : lang === 'bn' ? fmtBangla(to, 'bn') : fmtDate(to, 'en')}</span>
+        </div>
+        <div className="mt-1.5 flex gap-1" aria-hidden="true">
+          {stages.map((_, i) => <span key={i} className={`h-1 flex-1 rounded-full ${i <= stageIndex ? 'bg-primary-600' : 'bg-primary-100'}`} />)}
         </div>
         {standInFor && <p className="mt-1.5 text-[11px] text-muted">{T(`${standInFor.bn}-এর নিজস্ব অ্যানিমেশন এখনো নেই; সবচেয়ে কাছের কাজটি দেখানো হচ্ছে।`, `${standInFor.en} has no animation of its own yet; the closest work is shown.`)}</p>}
       </div>

@@ -4,6 +4,7 @@ import { useId } from 'react';
 import Farmer, { LOOKS, farmerPainter } from './Farmer';
 import { frame, CLODS, SPROUTS, SWEEP_FROM, BRANCH } from './sesame';
 import { viewBox } from './camera';
+import { Treeline, sinkWithCamera } from './Scenery';
 
 const f1 = (n) => n.toFixed(1);
 
@@ -62,7 +63,7 @@ export default function SesameArt({ lang, svgRef }) {
       </g>
       <path d="M0 168c127-40 221-14 323 4 117 20 203-24 316-7 96 14 184 13 281-7v82H0Z" fill="#a8c08a" opacity=".62" />
       <path d="M0 194c127-32 251-8 357 8 128 19 261-20 366-10 81 8 145 7 197-8v70H0Z" fill="#76996a" opacity=".55" />
-      <g fill="#4d7a50" opacity=".72"><path d="M90 196v-52h8v52Zm-13-49q17-37 34 0-17-8-34 0Zm712 48v-66h9v66Zm-16-60q20-41 39 0-20-9-39 0Z" /><path d="M690 195c-9-15-6-32 7-40 13 8 15 25 7 40Z" /></g>
+      <g data-k="trees">{[0, 600].map((x) => <g key={x} transform={`translate(${x - 40} 0)`}><Treeline base={198} rise={false} /></g>)}</g>
       <path d="M0 229c166-18 314-7 459-2 170 7 301-15 461-3v86H0Z" fill={`url(#soil${id})`} />
       <path d="M0 240c177-17 294-4 460 2 176 6 311-15 460-3" fill="none" stroke="#e2bf86" strokeWidth="3" opacity=".5" />
       {/* the bed: a patch of fine soil where each clod was, and a smooth band where the branch has swept */}
@@ -100,6 +101,7 @@ export default function SesameArt({ lang, svgRef }) {
 
 export function sesamePainter(svg) {
   const q = (k) => svg.querySelector(`[data-k="${k}"]`);
+  const trees = q('trees');
   const paintFarmer = farmerPainter(svg.querySelector('[data-farmer]'), LOOKS.sesame);
   const clouds = [q('cloud0'), q('cloud1')];
   const fine = CLODS.map((_, i) => q(`fine${i}`)), clods = CLODS.map((_, i) => q(`clod${i}`));
@@ -111,6 +113,8 @@ export function sesamePainter(svg) {
   return (t, w) => {
     const fr = frame(t, w);
     svg.setAttribute('viewBox', viewBox(fr.view));
+    // the trees sink part of the way with the camera, so a close shot still shows whole trees
+    trees.setAttribute('transform', `translate(0 ${sinkWithCamera(fr.view, 0.4, 26).toFixed(1)})`);
     clouds.forEach((c, i) => c.setAttribute('transform', `translate(${((((i ? 610 : 90) + w * (i ? 3 : 4.2)) % 1180) + 1180) % 1180 - 130} ${i ? 70 : 54})`));
     fr.clods.forEach((c, i) => { show(clods[i], !c.broken); fine[i].setAttribute('opacity', c.broken ? '.75' : '0'); });
     show(maulHeld, fr.held); show(maulGround, !fr.held);

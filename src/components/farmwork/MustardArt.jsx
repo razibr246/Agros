@@ -9,6 +9,7 @@ import Farmer, { LOOKS, farmerPainter } from './Farmer';
 import { frame, PAN, E0, SPACING, G, SHEAF_AT } from './wheat';
 import { hash, wobble } from '../../engine/motion';
 import { viewBox } from './camera';
+import { Treeline, sinkWithCamera } from './Scenery';
 
 const f1 = (n) => n.toFixed(1);
 const STALKS = 110; // front-row plants drawn ahead of the edge
@@ -99,15 +100,8 @@ export default function MustardArt({ lang, svgRef }) {
         <path data-k="cloud0" d="M0 26c-14 0-18-19-4-25 5-19 31-19 39-2 16-4 25 18 11 27Z" />
         <path data-k="cloud1" d="M0 22c-12 0-17-16-5-23 4-16 28-16 34-1 14-3 22 16 9 24Z" />
       </g>
-      <g data-k="trees" fill="#4f7d4f" opacity=".72">
-        {[0, 600, 1200].map((x) => (
-          <g key={x} transform={`translate(${x} 0)`}>
-            <path d="M0 168c120-22 220-10 330 3 110 13 190-8 270-4v30H0Z" fill="#7aa06a" opacity=".7" />
-            <path d="M60 172v-52h7v52Zm-15-50q18-38 36 0-18-9-36 0Zm6-19q13-28 26 0-13-7-26 0Z" />
-            <path d="M330 170c-10-18-6-36 8-44 14 8 18 26 8 44Z" />
-            <path d="M470 172v-62h8v62Zm-17-56q21-42 42 0-21-10-42 0Z" />
-          </g>
-        ))}
+      <g data-k="trees">
+        {[0, 600, 1200].map((x) => <g key={x} transform={`translate(${x} 0)`}><Treeline base={170} /></g>)}
       </g>
       {/* the neighbours' later-sown mustard, still in bloom: the yellow that marks a Bangladeshi Rabi landscape */}
       <g data-k="fields">
@@ -162,8 +156,9 @@ export function mustardPainter(svg) {
     svg.setAttribute('viewBox', viewBox(fr.view));
     const camTotal = loops * PAN + fr.cam;
     world.setAttribute('transform', `translate(${f1(-fr.cam)} 0)`);
-    trees.setAttribute('transform', `translate(${f1(-((camTotal * 0.3) % 600))} 0)`);
-    fields.setAttribute('transform', `translate(${f1(-((camTotal * 0.6) % 920))} 0)`);
+    // far layers sink part of the way with the camera, so a close shot still shows whole trees under a strip of sky
+    trees.setAttribute('transform', `translate(${f1(-((camTotal * 0.3) % 600))} ${f1(sinkWithCamera(fr.view, 0.55))})`);
+    fields.setAttribute('transform', `translate(${f1(-((camTotal * 0.6) % 920))} ${f1(sinkWithCamera(fr.view, 0.3))})`);
     clouds.forEach((c, i) => c.setAttribute('transform', `translate(${((((i ? 610 : 80) + w * (i ? 3 : 4.2) - camTotal * 0.03) % 1180) + 1180) % 1180 - 130} ${i ? 62 : 46})`));
     uncutClip.setAttribute('x', f1(fr.edge + 1));
     cutClip.setAttribute('width', f1(3000 + fr.edge + 1 - E0));

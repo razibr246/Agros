@@ -7,6 +7,7 @@ import { frame, PAN, PLANT_X, PLANT_Y, FRUIT, TRUSS, LEAF, SNAP, BASKET } from '
 const BRUSH = 0.86; // when his hip passes the last plant, walking on to this one
 import { ring, wobble } from '../../engine/motion';
 import { viewBox } from './camera';
+import { Treeline, sinkWithCamera } from './Scenery';
 
 const COPIES = [-2, -1, 0, 1, 2];
 const loc = ([x, y]) => [x - PLANT_X, y - PLANT_Y];
@@ -119,16 +120,8 @@ export default function TomatoArt({ lang, svgRef }) {
       <g data-k="hills">
         {[0, 920].map((x) => <path key={x} transform={`translate(${x} 0)`} d="M0 156c118-40 187-20 278 5 109 30 191-28 296-7s222 26 346-8v89H0Z" fill="#9db985" opacity=".62" />)}
       </g>
-      <g data-k="trees" fill="#3f6b45" opacity=".72">
-        {[0, 600, 1200].map((x) => (
-          <g key={x} transform={`translate(${x} 0)`}>
-            <path d="M0 182c120-30 220-12 330 4 110 16 190-10 270-6v40H0Z" fill="#6a9461" opacity=".75" />
-            <path d="M70 186v-58h7v58Zm-16-56q19-40 38 0-19-9-38 0Zm6-20q13-30 27 0-13-8-27 0Z" />
-            <path d="M250 184v-44h6v44Zm-13-42q16-30 32 0-16-7-32 0Z" />
-            <path d="M420 186v-70h8v70Zm-18-62q22-44 44 0-22-10-44 0Zm6-22q16-33 33 0-17-9-33 0Z" />
-            <path d="M520 186c-8-14-6-30 6-38 12 8 14 24 6 38Z" />
-          </g>
-        ))}
+      <g data-k="trees">
+        {[0, 600, 1200].map((x) => <g key={x} transform={`translate(${x} 0)`}><Treeline base={184} /></g>)}
       </g>
       <path d="M0 228c175-20 299-8 466-2 175 7 299-18 454-2v86H0Z" fill={`url(#soil${id})`} />
       <path d="M0 236c177-16 304-4 466 2 176 6 298-14 454-2M0 282c184-8 360 5 514 0s281-11 406-3" fill="none" stroke="#b88b5d" strokeWidth="2.6" opacity=".45" />
@@ -183,8 +176,9 @@ export function tomatoPainter(svg) {
     svg.setAttribute('viewBox', viewBox(fr.view));
     const camTotal = loops * PAN + fr.cam;
     world.setAttribute('transform', `translate(${(-fr.cam).toFixed(1)} 0)`);
-    hills.setAttribute('transform', `translate(${(-((camTotal * 0.06) % 920)).toFixed(1)} 0)`);
-    trees.setAttribute('transform', `translate(${(-((camTotal * 0.34) % 600)).toFixed(1)} 0)`);
+    // far layers sink part of the way with the camera, so a close shot still shows whole trees under a strip of sky
+    hills.setAttribute('transform', `translate(${(-((camTotal * 0.06) % 920)).toFixed(1)} ${sinkWithCamera(fr.view, 0.6).toFixed(1)})`);
+    trees.setAttribute('transform', `translate(${(-((camTotal * 0.34) % 600)).toFixed(1)} ${sinkWithCamera(fr.view, 0.5).toFixed(1)})`);
     grass.setAttribute('transform', `translate(${(-((camTotal * 1.25) % 400)).toFixed(1)} 0)`);
     clouds.forEach((c, i) => c.setAttribute('transform', `translate(${((((i ? 610 : 70) + w * (i ? 3.2 : 4.4) - camTotal * 0.02) % 1180) + 1180) % 1180 - 130} ${i ? 70 : 52})`));
     for (const c of copies) {

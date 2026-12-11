@@ -4,6 +4,7 @@ import { useId } from 'react';
 import Farmer, { LOOKS, farmerPainter } from './Farmer';
 import { frame, CHOPS, SPROUTS, STUCK } from './mungbean';
 import { viewBox } from './camera';
+import { Treeline, sinkWithCamera } from './Scenery';
 
 // The kodal, about a metre long: drawn around where the front hand holds it (the origin), the handle running back to
 // its end and forward to the heavy blade, which is turned down like an adze.
@@ -49,7 +50,7 @@ export default function MungArt({ lang, svgRef }) {
       </g>
       <path d="M0 167c127-40 221-14 323 4 117 20 203-24 316-7 96 14 184 13 281-7v82H0Z" fill="#9fbd85" opacity=".65" />
       <path d="M0 193c127-32 251-8 357 8 128 19 261-20 366-10 81 8 145 7 197-8v70H0Z" fill="#6c9461" opacity=".6" />
-      <g fill="#46734b" opacity=".75"><path d="M72 197v-54h8v54Zm-13-51q17-37 34 0-17-8-34 0Zm751 49v-67h9v67Zm-16-61q20-41 39 0-20-9-39 0Z" /><path d="M640 196c-9-15-6-32 7-40 13 8 15 25 7 40Z" /></g>
+      <g data-k="trees">{[0, 600].map((x) => <g key={x} transform={`translate(${x - 40} 0)`}><Treeline base={198} rise={false} /></g>)}</g>
       <path d="M0 229c166-18 314-7 459-2 170 7 301-15 461-3v86H0Z" fill={`url(#soil${id})`} />
       <path d="M0 240c177-17 294-4 460 2 176 6 311-15 460-3" fill="none" stroke="#dbb57a" strokeWidth="3" opacity=".55" />
       <g fill="none" stroke="#5a4330" strokeWidth="3" opacity=".35"><path d="M20 290q220-30 442-2t435 0" /></g>
@@ -93,6 +94,7 @@ export default function MungArt({ lang, svgRef }) {
 
 export function mungPainter(svg) {
   const q = (k) => svg.querySelector(`[data-k="${k}"]`);
+  const trees = q('trees');
   const paintFarmer = farmerPainter(svg.querySelector('[data-farmer]'), LOOKS.mungbean);
   const clouds = [q('cloud0'), q('cloud1')];
   const loose = CHOPS.map((_, i) => q(`loose${i}`));
@@ -102,6 +104,8 @@ export function mungPainter(svg) {
   return (t, w) => {
     const fr = frame(t, w);
     svg.setAttribute('viewBox', viewBox(fr.view));
+    // the trees sink part of the way with the camera, so a close shot still shows whole trees
+    trees.setAttribute('transform', `translate(0 ${sinkWithCamera(fr.view, 0.4, 26).toFixed(1)})`);
     clouds.forEach((c, i) => c.setAttribute('transform', `translate(${((((i ? 610 : 90) + w * (i ? 3 : 4.2)) % 1180) + 1180) % 1180 - 130} ${i ? 70 : 54})`));
     loose.forEach((e, i) => e.setAttribute('opacity', (fr.loose[i] * 0.55).toFixed(2)));
     wet.setAttribute('opacity', (fr.wet * 0.45).toFixed(2));

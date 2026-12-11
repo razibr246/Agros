@@ -7,6 +7,7 @@ import Farmer, { LOOKS, farmerPainter } from './Farmer';
 import { frame, PAN, E0, SPACING, G, SHEAF_AT } from './wheat';
 import { hash, wobble } from '../../engine/motion';
 import { viewBox } from './camera';
+import { Treeline, sinkWithCamera } from './Scenery';
 
 const f1 = (n) => n.toFixed(1);
 const STALKS = 110; // front-row stalks drawn ahead of the edge
@@ -28,17 +29,23 @@ function Fistful({ thick = 1 }) {
   );
 }
 
-// A sheaf lying on its side, heads to the right; the band is round it at x = -6 (when tied).
-function Sheaf({ band = true }) {
+// A sheaf lying on its side, heads to the right; the band is round it at x = -6 (when tied). Stems of two tones fan
+// slightly from the band, the ears fan wider with their awns, and one lying in the row has a soft shadow under it.
+function Sheaf({ band = true, shadow = false }) {
+  const rows = [-5, -3.6, -2.2, -0.8, 0.6, 2, 3.4, 4.8];
   return (
     <g>
-      <g stroke="#c49a45" strokeWidth="1.3" strokeLinecap="round">
-        {[-4.5, -3, -1.5, 0, 1.5, 3, 4.5].map((y) => <path key={y} d={`M-24 ${y * 0.9}L6 ${y}`} />)}
+      {shadow && <ellipse cx="0" cy="7" rx="26" ry="2.4" fill="#6b5030" opacity=".22" />}
+      <g strokeLinecap="round">
+        {rows.map((y, i) => <path key={y} d={`M-25 ${f1(y * 1.15)}L-6 ${f1(y * 0.8)}L7 ${f1(y * 1.05)}`} fill="none" stroke={i % 2 ? '#c49a45' : '#b38a3c'} strokeWidth="1.3" />)}
       </g>
-      <g stroke="#dcb14f" strokeWidth="4.4" strokeLinecap="round">
-        {[-4, -1.5, 1, 3.5].map((y) => <path key={y} d={`M8 ${y}L24 ${y * 1.5}`} />)}
+      <g stroke="#dcb14f" strokeWidth="4.2" strokeLinecap="round">
+        {[-4.6, -2.4, -0.2, 2, 4.2].map((y) => <path key={y} d={`M8 ${f1(y)}L23 ${f1(y * 1.7)}`} />)}
       </g>
-      <g stroke="#b58c3c" strokeWidth=".7">{[-4, -1.5, 1, 3.5].map((y) => <path key={y} d={`M22 ${y * 1.5}l9 ${y * 0.6 - 1}`} />)}</g>
+      <g stroke="#e9c86e" strokeWidth="1.4" strokeLinecap="round" opacity=".8">
+        {[-2.4, 2].map((y) => <path key={y} d={`M10 ${f1(y - 1)}L21 ${f1(y * 1.7 - 1)}`} />)}
+      </g>
+      <g stroke="#b58c3c" strokeWidth=".7">{[-4.6, -2.4, -0.2, 2, 4.2].map((y) => <path key={y} d={`M22 ${f1(y * 1.7)}l9 ${f1(y * 0.7 - 1)}M20 ${f1(y * 1.6)}l8 ${f1(y * 0.9 + 1)}`} />)}</g>
       {band && <ellipse data-k="band" cx="-6" cy="0" rx="2.6" ry="6.8" fill="none" stroke="#9c7a35" strokeWidth="2.2" />}
       {band && <path data-k="knot" d="M-7 -7.5c1-2 3-2.4 3.6-.6" fill="none" stroke="#9c7a35" strokeWidth="2" strokeLinecap="round" />}
     </g>
@@ -59,12 +66,34 @@ function Sickle(props) {
 // A strip of the crop behind the front row, PAN units wide (it repeats): three rows going back, each a little paler and
 // shorter. `cut` draws the same strip as stubble.
 const DEPTH = [[-9, 0.97, '#c9a24e', '#dfb75c'], [-18, 0.93, '#cfab5d', '#e3c06c'], [-26, 0.9, '#d4b46a', '#e6c87b']];
+// Cut ground: each stalk left as a clump of three short, slightly splayed stubs, straw dropped between the rows and a few
+// clods, so the harvested side reads as a field and not as bare earth.
+function StubbleStrip() {
+  let stubs = '', straw = '';
+  DEPTH.forEach(([dy], r) => {
+    for (let i = 0; i < 10; i++) {
+      const x = (i + 0.5 + r * 0.31) * (PAN / 10), y = G + dy + 1, h = 5 + hash(i * 5 + r * 17) * 4 - r;
+      for (let s = -1; s <= 1; s++) stubs += `M${f1(x + s * 1.4)} ${y}l${f1(s * 0.9)} -${f1(h - Math.abs(s))}`;
+      if (hash(i * 11 + r * 3) > 0.55) {
+        const sx = x + 2, sl = 6 + hash(i + r * 9) * 5, a = hash(i * 13 + r) - 0.5;
+        straw += `M${f1(sx)} ${y + 2}l${f1(sl)} ${f1(a * 2)}`;
+      }
+    }
+  });
+  return (
+    <g>
+      <path d={straw} stroke="#e0c27a" strokeWidth="1.1" strokeLinecap="round" opacity=".85" />
+      <path d={stubs} stroke="#a7843f" strokeWidth="1.25" strokeLinecap="round" />
+      <ellipse cx={f1(PAN * 0.6)} cy={G - 13} rx="2.6" ry="1.2" fill="#7d6040" opacity=".5" />
+    </g>
+  );
+}
 function Backdrop({ k, cut = false }) {
+  if (cut) return <g transform={`translate(${E0 - 400 + k * PAN} 0)`}><StubbleStrip /></g>;
   return (
     <g transform={`translate(${E0 - 400 + k * PAN} 0)`}>
       {DEPTH.map(([dy, s, stem, ear], r) => Array.from({ length: 10 }, (_, i) => {
         const x = (i + 0.5 + r * 0.33) * (PAN / 10), h = (100 + hash(i * 3 + r * 31) * 16) * s, l = (hash(i * 7 + r * 13) - 0.5) * 8;
-        if (cut) return <path key={`${r}${i}`} d={`M${f1(x)} ${G + dy}l${f1(l * 0.1)} -${f1(6 + hash(i + r) * 4)}`} stroke="#b9954b" strokeWidth="1.3" />;
         return (
           <g key={`${r}${i}`}>
             <path d={`M${f1(x)} ${G + dy}Q${f1(x + l * 0.4)} ${f1(G + dy - h * 0.6)} ${f1(x + l)} ${f1(G + dy - h)}`} stroke={stem} strokeWidth="1.2" fill="none" />
@@ -96,15 +125,8 @@ export default function WheatArt({ lang, svgRef }) {
         <path data-k="cloud0" d="M0 26c-14 0-18-19-4-25 5-19 31-19 39-2 16-4 25 18 11 27Z" />
         <path data-k="cloud1" d="M0 22c-12 0-17-16-5-23 4-16 28-16 34-1 14-3 22 16 9 24Z" />
       </g>
-      <g data-k="trees" fill="#4f7d4f" opacity=".72">
-        {[0, 600, 1200].map((x) => (
-          <g key={x} transform={`translate(${x} 0)`}>
-            <path d="M0 168c120-22 220-10 330 3 110 13 190-8 270-4v30H0Z" fill="#7aa06a" opacity=".7" />
-            <path d="M60 172v-52h7v52Zm-15-50q18-38 36 0-18-9-36 0Zm6-19q13-28 26 0-13-7-26 0Z" />
-            <path d="M330 170c-10-18-6-36 8-44 14 8 18 26 8 44Z" />
-            <path d="M470 172v-62h8v62Zm-17-56q21-42 42 0-21-10-42 0Z" />
-          </g>
-        ))}
+      <g data-k="trees">
+        {[0, 600, 1200].map((x) => <g key={x} transform={`translate(${x} 0)`}><Treeline base={170} /></g>)}
       </g>
       <g data-k="fields">
         {[0, 920].map((x) => <path key={x} transform={`translate(${x} 0)`} d="M0 176c160-12 300-4 460 2 170 6 300-6 460-2v60H0Z" fill={`url(#field${id})`} />)}
@@ -119,7 +141,7 @@ export default function WheatArt({ lang, svgRef }) {
         <path data-k="stems" stroke="#bf9744" strokeWidth="1.35" fill="none" strokeLinecap="round" />
         <path data-k="ears" stroke="#ddb352" strokeWidth="4.6" fill="none" strokeLinecap="round" />
         <path data-k="awns" stroke="#c39a45" strokeWidth=".7" fill="none" />
-        {Array.from({ length: 9 }, (_, k) => <g key={k} transform={`translate(${SHEAF_AT[0] - (k + 1) * PAN} ${SHEAF_AT[1]}) rotate(-14) scale(1.1)`}><Sheaf /></g>)}
+        {Array.from({ length: 9 }, (_, k) => <g key={k} transform={`translate(${SHEAF_AT[0] - (k + 1) * PAN} ${SHEAF_AT[1]}) rotate(-14) scale(1.1)`}><Sheaf shadow /></g>)}
         <Sickle data-k="sickleGround" />
         <g data-k="sheaf"><Sheaf /></g>
         <Farmer look={LOOKS.wheat} slots={{
@@ -156,8 +178,9 @@ export function wheatPainter(svg) {
     svg.setAttribute('viewBox', viewBox(fr.view));
     const camTotal = loops * PAN + fr.cam;
     world.setAttribute('transform', `translate(${f1(-fr.cam)} 0)`);
-    trees.setAttribute('transform', `translate(${f1(-((camTotal * 0.3) % 600))} 0)`);
-    fields.setAttribute('transform', `translate(${f1(-((camTotal * 0.6) % 920))} 0)`);
+    // far layers sink part of the way with the camera, so a close shot still shows whole trees under a strip of sky
+    trees.setAttribute('transform', `translate(${f1(-((camTotal * 0.3) % 600))} ${f1(sinkWithCamera(fr.view, 0.55))})`);
+    fields.setAttribute('transform', `translate(${f1(-((camTotal * 0.6) % 920))} ${f1(sinkWithCamera(fr.view, 0.3))})`);
     clouds.forEach((c, i) => c.setAttribute('transform', `translate(${((((i ? 610 : 80) + w * (i ? 3 : 4.2) - camTotal * 0.03) % 1180) + 1180) % 1180 - 130} ${i ? 62 : 46})`));
     uncutClip.setAttribute('x', f1(fr.edge + 1));
     cutClip.setAttribute('width', f1(3000 + fr.edge + 1 - E0));
@@ -170,7 +193,7 @@ export function wheatPainter(svg) {
       const x = E0 + SPACING * (i + 0.5), n = i + loops * 10;
       if (x < left || x > right) continue;
       const h = 104 + hash(n * 3.1) * 16, l = (hash(n * 7.7) - 0.5) * 8;
-      if (x < fr.edge) { sb += `M${f1(x)} ${G + 1}l${f1(l * 0.1)} -${f1(6 + hash(n) * 4)}`; continue; }
+      if (x < fr.edge) { const sh = 6 + hash(n) * 4; for (let s = -1; s <= 1; s++) sb += `M${f1(x + s * 1.5)} ${G + 1}l${f1(s + l * 0.1)} -${f1(sh - Math.abs(s) * 1.5)}`; continue; }
       const sway = 2.6 * wobble(w * 0.9 + n * 0.37, n % 7) + 1.2 * Math.sin(w * 1.7 + x * 0.05);
       let tx = x + l + sway, ty = G - h, cx = x + l * 0.4 + sway * 0.5, cy = G - h * 0.55;
       const j = x < E0 + 22 ? 0 : x < E0 + 44 ? 1 : -1;
