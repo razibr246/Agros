@@ -11,7 +11,7 @@ export default function ChakraMemory({ c }) {
   if (!n) return null;
   const shown = s.lang === 'en' ? n : n.toLocaleString('bn-BD');
   return (
-    <div className="mx-4 mb-1.5 flex items-center justify-between gap-2 text-[11.5px] text-white/55">
+    <div className="mx-auto mb-1.5 w-[calc(100%-2rem)] max-w-3xl flex items-center justify-between gap-2 text-[11.5px] text-white/55">
       <span className="inline-flex items-center gap-1.5"><History size={13} aria-hidden />{T(`আগের কথা এই ফোনে মনে আছে: ${shown}টি বার্তা`, `Earlier chat kept on this phone: ${shown} messages`)}</span>
       {ask ? (
         <span className="inline-flex gap-2">

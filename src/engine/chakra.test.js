@@ -222,3 +222,12 @@ test('appendExecutionTrace records Langfuse-style spans with 180-day retention a
   assert.equal(summary.blockedCount, 1);
   assert.deepEqual(summary.providers, ['meta']);
 });
+
+test('a draft reply mentions seeing a photo only when the request came with one', async () => {
+  const { replyTemplate } = await import('./advice.js');
+  const en = (b, e) => e;
+  const text = replyTemplate({ symptom: 'leaf_spot', crop: 'boro', image: null }, en);
+  assert.ok(!/seen your photo/i.test(text), text);
+  assert.ok(/Pick off the spotted/.test(text));
+  assert.ok(/^I have seen your photo\. Pick off/.test(replyTemplate({ symptom: 'leaf_spot', crop: 'boro', image: 'x.jpg' }, en)));
+});

@@ -74,7 +74,7 @@ export default function ChakraWatches({ c }) {
   const L = (o) => (lang === 'en' ? o.en : o.bn);
 
   return (
-    <div className="mx-4 mb-1.5 space-y-1.5 text-[12px] text-white/75">
+    <div className="mx-auto mb-1.5 w-[calc(100%-2rem)] max-w-3xl space-y-1.5 text-[12px] text-white/75">
       {fresh.map((w) => (
         <div key={w.id} className="rounded-xl bg-amber-300/15 p-2.5 ring-1 ring-amber-200/30" role="status">
           <div className="flex items-start gap-2">

@@ -341,8 +341,10 @@ export function useChakra(role) {
     if (role === 'farmer' && !session.current.state) {
       const t = problemTask(text, { farmer: c.farmer, cropNow: c.daysAfter >= 0 ? c.chosen.crop.id : 'aman', today: c.today, now: Date.now(), weather: c.weather, lang, adviceFn });
       if (t) {
-        const top = t.look.findings[0];
-        const head = T(`মনে হচ্ছে ${top.name_bn}। এখনই করুন: ${t.advice.bn}`, `It looks like ${top.name_en}. Do this now: ${t.advice.en}`);
+        // a symptom that matches nothing on the crop's problem list is reported without naming a problem
+        const top = t.look?.findings?.[0];
+        const head = top ? T(`মনে হচ্ছে ${top.name_bn}। এখনই করুন: ${t.advice.bn}`, `It looks like ${top.name_en}. Do this now: ${t.advice.en}`)
+          : T(`ফসলের জানা সমস্যার তালিকার কোনোটির সঙ্গে এটি নিশ্চিত মেলেনি, তাই নাম বলছি না।${t.advice.bn ? ` এখনই করুন: ${t.advice.bn}` : ''}`, `This does not clearly match a known problem of this crop, so I am not naming one.${t.advice.en ? ` Do this now: ${t.advice.en}` : ''}`);
         setMessages((m) => [...m, mk('task', '', { task: { ...t, gate: gateFor(role, flags.current.mode, t) } })]);
         return reply(`${head} ${offer(t)}`);
       }
@@ -453,10 +455,11 @@ export function useChakra(role) {
   // A crop photo in the chat: the photo shows as the person's message (kept only for this visit, never saved), the
   // crop doctor (api/doctor.js, with this crop's known problems) answers as a card that names a problem only past the
   // measured gate (engine/chakraPhoto.js photoCard), then Chakra is asked what to do, with the findings as context.
-  const sendPhoto = useCallback(async ({ dataUrl, crop }) => {
+  const sendPhoto = useCallback(async ({ dataUrl, crop, note = '' }) => {
+    note = sanitize(note);
     const lang = ref.current.s.lang === 'en' ? 'en' : 'bn';
     const known = (CROP_PROBLEMS[crop] ?? []).map((p) => ({ key: p.key, en: p.en }));
-    setMessages((m) => [...m, mk('user', T('ফসলের ছবি পাঠালাম', 'I sent a photo of my crop'), { photo: { crop, dataUrl } })]);
+    setMessages((m) => [...m, mk('user', note || T('ফসলের ছবি পাঠালাম', 'I sent a photo of my crop'), { photo: { crop, dataUrl } })]);
     setPhase('thinking');
     let r = null, j = null;
     try {
@@ -469,7 +472,10 @@ export function useChakra(role) {
         : r.status === 503 ? T('ছবি দেখার এআই এখানে চালু নেই।', 'The photo AI is not set up here.')
         : r.status === 429 ? T('এই ঘণ্টায় অনেক ছবি পাঠানো হয়েছে।', 'Too many photos this hour.')
         : T('ছবিটি দেখা যায়নি।', 'The photo could not be checked.');
-      return reply(`${why} ${T('ফসলের ডাক্তার পাতায় লক্ষণ বেছে অফলাইনেও দেখা যায়।', 'On the crop doctor page you can also pick the symptoms, offline too.')}`, { nav: '/farmer/doctor', tags: ['RULE'] });
+      reply(`${why} ${T('ফসলের ডাক্তার পাতায় লক্ষণ বেছে অফলাইনেও দেখা যায়।', 'On the crop doctor page you can also pick the symptoms, offline too.')}`, { nav: '/farmer/doctor', tags: ['RULE'] });
+      // the photo could not be checked, but the typed question still gets an answer
+      if (note) sendRef.current(note, false);
+      return;
     }
     const card = photoCard(j.report, { crop, lang, known, gate: CLOUD_NAME_LIKELIHOOD });
     setMessages((m) => [...m, mk('bot', card.text, { doctor: card, tags: ['AI'], model: j.model })]);
@@ -479,8 +485,11 @@ export function useChakra(role) {
       urgency: card.urgency, summary: card.summary, callOfficerIf: card.callOfficerIf,
     };
     setPhase('idle');
-    if (!card.unreadable) sendRef.current(card.named ? T(`ছবিতে "${card.named.bn}" মনে হচ্ছে। এখন আমার মাঠে কী করব?`, `The photo looks like "${card.named.en}". What should I do in my field now?`)
-      : T('ছবির রোগ নিশ্চিত নয়। এখন কী খেয়াল রাখব, কাকে দেখাব?', 'The photo is not conclusive. What should I watch for, and who should see it?'), false, { doctorContext: lastDoctorRef.current });
+    // the person's own question about the photo, if they typed one, else the standard next question
+    const ask = card.named ? T(`ছবিতে "${card.named.bn}" মনে হচ্ছে।`, `The photo looks like "${card.named.en}".`)
+      : T('ছবির রোগ নিশ্চিত নয়।', 'The photo is not conclusive.');
+    if (!card.unreadable) sendRef.current(`${ask} ${note || (card.named ? T('এখন আমার মাঠে কী করব?', 'What should I do in my field now?') : T('এখন কী খেয়াল রাখব, কাকে দেখাব?', 'What should I watch for, and who should see it?'))}`, false, { doctorContext: lastDoctorRef.current });
+    else if (note) sendRef.current(note, false);
   }, [T, reply]);
 
   // Opening the panel: the greeting, then a short spoken briefing of what is waiting (the tap that opened it lets the

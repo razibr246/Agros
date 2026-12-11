@@ -143,3 +143,9 @@
 @media (prefers-reduced-motion: reduce) {
   .chakra-spin, .chakra-orb::before, .chakra-orb::after, .chakra-orb .chakra-orb-band, .chakra-pop { animation: none !important; }
 }
+
+/* The chat box shows focus as one ring round the whole pill; the site-wide input focus style would draw a second,
+   offset box round the text field inside it. */
+.chakra-composer input.chakra-input,
+.chakra-composer input.chakra-input:focus-visible { border-color: transparent; box-shadow: none; outline: none; }
+.chakra-composer:focus-within { border-color: rgba(134, 239, 172, .55); box-shadow: 0 0 0 3px rgba(134, 239, 172, .16); }

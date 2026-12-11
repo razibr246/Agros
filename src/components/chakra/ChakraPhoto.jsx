@@ -1,8 +1,9 @@
 // Photo button for the Chakra chat: pick or take a crop photo, see it, agree to send it, and the crop doctor's first
 // look (api/doctor.js) comes back as a card in the conversation (useChakra sendPhoto), with the findings as doctorContext.
 // Helpers and wording rules: src/engine/chakraPhoto.js. The photo is shrunk and re-encoded in the browser (drops
-// EXIF/GPS) and never stored; only the doctor's short findings reach Chakra.
-import { useRef, useState } from 'react';
+// EXIF/GPS) and never stored; only the doctor's short findings reach Chakra. A photo can also be pasted or dropped
+// into the chat box (ChakraAgent calls api.take); what the person typed goes with it as their question.
+import { useEffect, useRef, useState } from 'react';
 import { ImagePlus, X, Send } from 'lucide-react';
 import { useStore } from '../../store';
 import { PHOTO_CROPS, defaultPhotoCrop, photoProblem } from '../../engine/chakraPhoto';
@@ -17,7 +18,7 @@ async function shrink(dataUrl) {
   return c.toDataURL('image/jpeg', 0.86);
 }
 
-export default function ChakraPhoto({ c }) {
+export default function ChakraPhoto({ c, api, note = '', onSent }) {
   const { T, s, plan } = useStore();
   const lang = s?.lang === 'en' ? 'en' : 'bn';
   const fileRef = useRef(null);
@@ -25,8 +26,7 @@ export default function ChakraPhoto({ c }) {
   const [crop, setCrop] = useState(() => defaultPhotoCrop(plan?.crop?.id ?? plan?.crop ?? s?.crop));
   const [err, setErr] = useState(null);
 
-  const pick = (e) => {
-    const f = e.target.files?.[0]; e.target.value = '';
+  const take = (f) => {
     const bad = photoProblem(f);
     if (bad) { setErr(bad); return; }
     setErr(null);
@@ -34,9 +34,12 @@ export default function ChakraPhoto({ c }) {
     r.onload = async () => { try { setImg(await shrink(r.result)); } catch { setErr({ bn: 'ছবিটি খোলা যাচ্ছে না।', en: 'Could not open that photo.' }); } };
     r.readAsDataURL(f);
   };
+  const pick = (e) => { const f = e.target.files?.[0]; e.target.value = ''; take(f); };
 
-  // the chat shows the photo at once and the doctor's card when it answers (useChakra sendPhoto)
-  const send = () => { const dataUrl = img; setImg(null); setErr(null); c.sendPhoto({ dataUrl, crop }); };
+  // the chat shows the photo at once and the doctor's card when it answers (useChakra sendPhoto); the typed text, if
+  // any, is the person's own question about it
+  const send = () => { if (!img || c.phase === 'thinking') return; const dataUrl = img; setImg(null); setErr(null); c.sendPhoto({ dataUrl, crop, note: note.trim() }); onSent?.(); };
+  useEffect(() => { if (api) api.current = { take, staged: !!img, send }; });
 
   return (
     <>
@@ -45,7 +48,7 @@ export default function ChakraPhoto({ c }) {
         <ImagePlus size={17} />
       </button>
       {(img || err) && (
-        <div className="absolute bottom-full left-0 right-0 z-20 mb-2 rounded-2xl bg-primary-950/95 p-3 text-white shadow-xl ring-1 ring-white/15">
+        <div className="absolute bottom-full left-0 right-0 z-30 mb-2 rounded-2xl bg-[#13261b] p-3 text-white shadow-xl ring-1 ring-white/15">
           {err && <p className="text-[13px] text-amber-200">{lang === 'en' ? err.en : err.bn}</p>}
           {img && (
             <div className="flex gap-3">
@@ -54,7 +57,7 @@ export default function ChakraPhoto({ c }) {
                 <select value={crop} onChange={(e) => setCrop(e.target.value)} className="w-full rounded-lg bg-white/10 px-2 py-1.5 text-[13px]" aria-label={T('কোন ফসল', 'Which crop')}>
                   {PHOTO_CROPS.map((c) => <option key={c.key} value={c.key} className="text-black">{lang === 'en' ? c.en : c.bn}</option>)}
                 </select>
-                <p className="text-[11.5px] leading-4 text-white/70">{T('ছবিটি এআই (Gemini) দিয়ে দেখা হবে, রাখা হবে না। এটি প্রথম ধারণা, নিশ্চিত রোগ নির্ণয় নয়।', 'The photo is checked by AI (Gemini) and not kept. It is a first look, not a confirmed diagnosis.')}</p>
+                <p className="text-[11.5px] leading-4 text-white/70">{T('ছবিটি এআই (Gemini) দিয়ে দেখা হবে, রাখা হবে না। এটি প্রথম ধারণা, নিশ্চিত রোগ নির্ণয় নয়।', 'The photo is checked by AI (Gemini) and not kept. It is a first look, not a confirmed diagnosis.')}{note.trim() ? T(' নিচে লেখা প্রশ্নটিও সঙ্গে যাবে।', ' Your typed question goes with it.') : T(' চাইলে নিচে প্রশ্নও লিখুন।', ' You can type a question below too.')}</p>
                 <div className="flex gap-2">
                   <button type="button" disabled={c.phase === 'thinking'} onClick={send} className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[13px] font-semibold text-primary-950 disabled:opacity-60">
                     <Send size={14} />{T('পাঠান', 'Send')}

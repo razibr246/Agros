@@ -390,6 +390,7 @@ function Panel({ c, onClose, onMinimize }) {
   const [side, setSide] = useState(wide); // the chat list: a column on wide screens, a drawer on phones
   const [drawer, setDrawer] = useState(false);
   const end = useRef(null);
+  const photo = useRef(null);
   const box = useRef(null);
   const tracedIds = useRef(new Set());
   useEffect(() => { c.start(); box.current?.focus(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -415,7 +416,20 @@ function Panel({ c, onClose, onMinimize }) {
       });
     }
   }, [c.messages, c.role, dispatch, s.dialect, s.lang, s.offlineFailover]);
-  const submit = (e) => { e.preventDefault(); c.send(text); setText(''); };
+  // Enter sends the staged photo with the typed question, else the text alone
+  const submit = (e) => { e.preventDefault(); if (photo.current?.staged) { photo.current.send(); return; } c.send(text); setText(''); };
+  // A screenshot or copied photo pasted (or dropped) into the box is staged like one from the photo button; any text
+  // pasted with it goes into the box.
+  const imageIn = (list) => [...(list ?? [])].map((i) => (i.getAsFile ? (i.kind === 'file' ? i.getAsFile() : null) : i)).find((f) => f?.type?.startsWith('image/'));
+  const onPaste = (e) => {
+    const f = imageIn(e.clipboardData?.items) ?? imageIn(e.clipboardData?.files);
+    if (!f) return;
+    e.preventDefault();
+    photo.current?.take(f);
+    const t = e.clipboardData.getData('text/plain');
+    if (t) setText((x) => `${x}${x && !x.endsWith(' ') ? ' ' : ''}${t}`.slice(0, CHAKRA_LIMITS.messageChars));
+  };
+  const onDrop = (e) => { const f = imageIn(e.dataTransfer?.files); if (!f) return; e.preventDefault(); photo.current?.take(f); };
   const talk = () => (c.phase === 'listening' || c.phase === 'speaking' ? c.stopAll() : c.listen());
   const used = autoCountToday(c.audit, c.role, today);
   const tabs = [['talk', MessageCircle, T('কথা', 'Talk')], ['tasks', ListChecks, T(`কাজ ${c.tasks.length ? num(c.tasks.length, s.lang) : ''}`, `Tasks ${c.tasks.length || ''}`)], ['crew', UsersRound, T('দল', 'Crew')], ['path', Route, T('পথ', 'Path')], ['traces', Activity, T('ট্রেস', 'Traces')], ['safe', ShieldCheck, T('নিরাপত্তা', 'Security')]];
@@ -638,9 +652,9 @@ function Panel({ c, onClose, onMinimize }) {
         {tab === 'talk' && <ChakraWatches c={c} />}
         {tab === 'talk' && <ChakraMemory c={c} />}
         {typing && tab === 'talk' && (
-          <form onSubmit={submit} className="relative mx-auto mb-2 flex w-[calc(100%-2rem)] max-w-3xl items-center gap-2 rounded-full border border-white/15 bg-white/10 pl-1.5 pr-1.5">
-            <ChakraPhoto c={c} />
-            <input value={text} onChange={(e) => setText(e.target.value)} maxLength={CHAKRA_LIMITS.messageChars} className="h-12 min-w-0 flex-1 bg-transparent text-[16px] text-white outline-none placeholder:text-white/40" placeholder={c.role === 'farmer' ? T('যেকোনো প্রশ্ন লিখুন (যেমন: ধানে পোকা)…', 'Ask anything (e.g. insects on rice)…') : T('যেকোনো প্রশ্ন লিখুন (যেমন: আজকের অবস্থা)…', 'Ask anything (e.g. today’s briefing)…')} aria-label={T('লিখে বলুন', 'Type to the agent')} />
+          <form onSubmit={submit} onPaste={onPaste} onDragOver={(e) => { if ([...(e.dataTransfer?.types ?? [])].includes('Files')) e.preventDefault(); }} onDrop={onDrop} className="chakra-composer relative mx-auto mb-2 flex w-[calc(100%-2rem)] max-w-3xl items-center gap-2 rounded-full border border-white/15 bg-white/10 pl-1.5 pr-1.5">
+            <ChakraPhoto c={c} api={photo} note={text} onSent={() => setText('')} />
+            <input value={text} onChange={(e) => setText(e.target.value)} maxLength={CHAKRA_LIMITS.messageChars} className="chakra-input h-12 min-w-0 flex-1 bg-transparent text-[16px] text-white outline-none placeholder:text-white/40" placeholder={c.role === 'farmer' ? T('যেকোনো প্রশ্ন লিখুন (যেমন: ধানে পোকা)…', 'Ask anything (e.g. insects on rice)…') : T('যেকোনো প্রশ্ন লিখুন (যেমন: আজকের অবস্থা)…', 'Ask anything (e.g. today’s briefing)…')} aria-label={T('লিখে বলুন', 'Type to the agent')} />
             {c.phase === 'thinking' || c.phase === 'speaking' ? (
               <button type="button" onClick={() => c.stopAll()} className="grid h-9 w-9 place-items-center rounded-full bg-rose-500 text-white cursor-pointer" aria-label={T('থামান', 'Stop')}>
                 <Square size={14} className="fill-current" />
