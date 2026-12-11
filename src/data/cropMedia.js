@@ -88,3 +88,20 @@ export function cropImageFor(cropId, label = '') {
   </svg>`;
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
+
+const SHIRT_COLORS = ['#1c4722', '#2f6e2f', '#237479', '#a8552a', '#87580e'];
+
+export function farmerPortraitFor(farmerId, name = 'Farmer') {
+  const hash = String(farmerId ?? 'f').split('').reduce((a, c) => a + c.charCodeAt(0), 0);
+  const shirt = SHIRT_COLORS[hash % SHIRT_COLORS.length];
+  const initial = String(name || 'F').trim().slice(0, 1).toUpperCase().replace(/[<>&"]/g, '');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+    <rect width="96" height="96" rx="24" fill="#dcebd3"/>
+    <circle cx="48" cy="36" r="18" fill="#8d5524"/>
+    <path d="M22 92 C22 66, 74 66, 74 92 Z" fill="${shirt}"/>
+    <path d="M28 28 Q48 10 68 28 Q58 22 48 22 Q38 22 28 28 Z" fill="#13261b"/>
+    <circle cx="78" cy="18" r="12" fill="#184221"/>
+    <text x="78" y="22" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#ffffff">${initial}</text>
+  </svg>`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+}

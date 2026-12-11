@@ -10,8 +10,8 @@ import {
 import { useStore } from '../../store';
 import { usePostHarvest } from '../../context/PostHarvestContext';
 import { num } from '../../engine/dates';
-import { getDivisions, getDistricts, getUpazilas } from '../../engine/bdGeo';
-import { cropImageFor } from '../../data/cropMedia';
+import { getDivisions, getDistricts, getUpazilas, getUpazilaInfo, buildUpazilaFarmerProfile } from '../../engine/bdGeo';
+import { cropImageFor, farmerPortraitFor } from '../../data/cropMedia';
 import {
   tierPrice,
   buildLiveShareText,
@@ -156,6 +156,15 @@ export default function BuyerMarket() {
   });
   const [gigDraft, setGigDraft] = useState({ crop: 'Winter Tomato', qtyKg: 300, targetTk: 36, tier: 'local-hub', note: '' });
   const [dispatchedDrivers, setDispatchedDrivers] = useState<Record<string, { tier: DeliveryTier; driver: string; vehicle: string; plate: string; phone: string; etaMin: number; stage: 'assigned' | 'picked' | 'arrived' }>>({});
+  const [preBooks, setPreBooks] = useState<Record<string, { crop: string; qtyKg: number; at: string }>>(() => {
+    try { return JSON.parse(localStorage.getItem('agros_farmer_prebooks') || '{}'); } catch { return {}; }
+  });
+  const savePreBook = (farmerId: string, farmerName: string, crop: string, qtyKg = 250) => {
+    const next = { ...preBooks, [farmerId]: { crop, qtyKg, at: new Date().toLocaleDateString() } };
+    setPreBooks(next);
+    try { localStorage.setItem('agros_farmer_prebooks', JSON.stringify(next)); } catch { /* noop */ }
+    toast(`${farmerName}-এর পরবর্তী ফসল (${crop}) বুক করা হয়েছে`, `Pre-booked next harvest (${crop}) with ${farmerName}`);
+  };
 
   const bdDivisions = useMemo(() => getDivisions(), []);
   const bdDistricts = useMemo(() => getDistricts(bdDivision), [bdDivision]);
@@ -254,17 +263,33 @@ export default function BuyerMarket() {
     [lots, districtFilter, cropFilter, upazilaFilter, freshOnly, maxPrice, callOnly, searchQuery, profileByFarmerId],
   );
 
-  const filteredProfiles = useMemo(
-    () =>
-      filterFarmerProfiles(farmerProfiles, {
-        districtId: districtFilter,
-        upazilaId: upazilaFilter,
-        cropId: cropFilter,
-        callOnly,
-        query: searchQuery,
-      }),
-    [farmerProfiles, districtFilter, upazilaFilter, cropFilter, callOnly, searchQuery],
-  );
+  const selectedUpazilaInfo = useMemo(() => (bdUpazila ? getUpazilaInfo(bdUpazila) : null), [bdUpazila]);
+
+  const filteredProfiles = useMemo(() => {
+    const base = filterFarmerProfiles(farmerProfiles, {
+      districtId: districtFilter,
+      upazilaId: upazilaFilter,
+      cropId: cropFilter,
+      callOnly,
+      query: searchQuery,
+    });
+    if (bdUpazila) {
+      const hasMatch = base.some((p: any) => p.upazila?.en?.toLowerCase() === bdUpazila.toLowerCase());
+      if (!hasMatch) {
+        const gen = buildUpazilaFarmerProfile(bdUpazila, farmerProfiles);
+        return gen ? [gen, ...base] : base;
+      }
+      return base.map((p: any) => buildUpazilaFarmerProfile(p.upazila?.en || p.upazilaId, [p]) || p);
+    }
+    if (bdDistrict && base.length < 3) {
+      const extra = bdUpazilas
+        .slice(0, 4)
+        .map((u) => buildUpazilaFarmerProfile(u.id, farmerProfiles))
+        .filter((g): g is NonNullable<typeof g> => Boolean(g) && !base.some((b: any) => b.id === g.id));
+      return [...base, ...extra];
+    }
+    return base.map((p: any) => buildUpazilaFarmerProfile(p.upazila?.en || p.upazilaId, [p]) || p);
+  }, [farmerProfiles, districtFilter, upazilaFilter, cropFilter, callOnly, searchQuery, bdUpazila, bdDistrict, bdUpazilas]);
 
   const tierCostPerKg = (t: DeliveryTier) => (t === 'local-hub' ? 2.5 : t === 'pooled-truck' ? 4.5 : 3.2);
   const baseUnitPrice = negotiatedPriceTk ?? (selectedLot?.farmGatePriceTk || 0);
@@ -580,6 +605,24 @@ export default function BuyerMarket() {
             {bdUpazilas.map((u) => <option key={u.id} value={u.en}>{lang === 'bn' ? `${u.bn} (${u.en})` : u.en}</option>)}
           </select>
         </div>
+        {selectedUpazilaInfo && (
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary-200 bg-primary-50/50 px-3.5 py-2.5 text-[12.5px]">
+            <div className="flex flex-wrap items-center gap-2 text-ink">
+              <span className="font-bold text-primary-900">
+                {lang === 'bn' ? `${selectedUpazilaInfo.bn} (${selectedUpazilaInfo.district.bn}, ${selectedUpazilaInfo.division.bn})` : `${selectedUpazilaInfo.en} (${selectedUpazilaInfo.district.en}, ${selectedUpazilaInfo.division.en})`}
+              </span>
+              <span className="font-mono text-[11px] text-muted">BBS {selectedUpazilaInfo.code} · {num(selectedUpazilaInfo.areaKm2, lang)} km²</span>
+              <span className="text-[11.5px] font-semibold text-primary-800">
+                {T('প্রধান ফসল:', 'Crops:')} {selectedUpazilaInfo.primaryCrops.join(', ')}
+              </span>
+            </div>
+            {selectedUpazilaInfo.portal && (
+              <a href={selectedUpazilaInfo.portal} target="_blank" rel="noreferrer" className="text-[11.5px] font-bold text-primary-700 underline">
+                {T('সরকারি উপজেলা পোর্টাল', 'Upazila Portal')} ↗
+              </a>
+            )}
+          </div>
+        )}
       </Card>
 
       {/* District Stock Summary Strip */}
@@ -819,15 +862,22 @@ export default function BuyerMarket() {
               <Card key={prof.id} className="p-5 flex flex-col justify-between bg-white hover:border-primary-300 transition space-y-4">
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <div className="flex items-center gap-1.5 text-[11.5px] font-bold text-primary-700">
-                        <MapPin size={12} />
-                        {L(prof.district)} → {L(prof.upazila)} ({L(prof.union)})
+                    <div className="flex items-start gap-3">
+                      <img
+                        src={farmerPortraitFor(prof.id, L(prof.name))}
+                        alt={L(prof.name)}
+                        className="h-12 w-12 shrink-0 rounded-2xl border border-primary-200 object-cover"
+                      />
+                      <div>
+                        <div className="flex items-center gap-1.5 text-[11.5px] font-bold text-primary-700">
+                          <MapPin size={12} />
+                          {L(prof.district)} → {L(prof.upazila)} ({L(prof.union)})
+                        </div>
+                        <h2 className="mt-0.5 text-[19px] font-bold text-ink">{L(prof.name)}</h2>
+                        <p className="text-[12px] text-muted">
+                          {num(prof.farmSizeDec, lang)} {T('শতক', 'dec')} · {L(prof.soilType)}
+                        </p>
                       </div>
-                      <h2 className="mt-0.5 text-[19px] font-bold text-ink">{L(prof.name)}</h2>
-                      <p className="text-[12px] text-muted">
-                        {num(prof.farmSizeDec, lang)} {T('শতক', 'dec')} · {L(prof.soilType)}
-                      </p>
                     </div>
                     <div className="flex flex-col items-end gap-1">
                       <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-[12px] font-bold text-amber-900">
@@ -885,9 +935,35 @@ export default function BuyerMarket() {
                   <p className="rounded-xl bg-primary-50/50 p-2.5 text-[12.5px] leading-5 text-primary-950">
                     “{L(prof.liveNote)}”
                   </p>
+
+                  {/* Past Harvest History */}
+                  {Array.isArray((prof as any).pastHistory) && (
+                    <div className="rounded-xl border border-border bg-canvas/70 p-2.5 text-[11.5px] space-y-1">
+                      <div className="font-bold text-ink">{T('পাস্ট হার্ভেস্ট হিস্ট্রি (গত ৩ মৌসুম)', 'Past Harvest History (Last 3 Seasons)')}</div>
+                      {(prof as any).pastHistory.map((h: any, idx: number) => (
+                        <div key={idx} className="flex items-center justify-between text-muted">
+                          <span>{L(h.season)} · {L(h.crop)}</span>
+                          <span className="font-mono font-semibold text-ink">{num(h.qtyKg, lang)} kg · {T(`গ্রেড ${h.grade}`, `Grade ${h.grade}`)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 <div className="flex flex-wrap gap-2 pt-3 border-t border-border/60">
+                  <Button
+                    type="button"
+                    onClick={() => savePreBook(prof.id, L(prof.name), prof.cropsGrown[0] || 'tomato', 250)}
+                    variant={preBooks[prof.id] ? 'secondary' : 'primary'}
+                    className="w-full !py-2 text-[12px]"
+                  >
+                    <Sparkles size={13} />
+                    {preBooks[prof.id]
+                      ? T(`অগ্রিম বুকড (${preBooks[prof.id].crop} · ${num(preBooks[prof.id].qtyKg, 'bn')} kg)`, `Pre-Booked (${preBooks[prof.id].crop} · ${preBooks[prof.id].qtyKg} kg)`)
+                      : totalLiveKg === 0
+                        ? T('এই মুহূর্তে ফসল নেই — আগ্রহ/অগ্রিম বুক করুন', 'No stock now — Express Interest & Pre-Book')
+                        : T('পরবর্তী মৌসুমের ফসল বুক/আগ্রহ রাখুন', 'Pre-Book / Express Interest')}
+                  </Button>
                   <Button
                     type="button"
                     onClick={() => setActiveProfile(prof)}
