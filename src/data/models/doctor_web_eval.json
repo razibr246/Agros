@@ -1,0 +1,798 @@
+{
+ "generated": "2026-12-11",
+ "script": "scripts/check/doctor_web_eval.mjs",
+ "note": "Labels are Wikimedia Commons categories, not an expert diagnosis; a small sample of open photos.",
+ "n": 41,
+ "failed": 0,
+ "top1": 35,
+ "top3": 36,
+ "named": 35,
+ "namedRight": 35,
+ "rows": [
+  {
+   "title": "File:TomateBlattPhytophthorainfestans.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:TomateBlattPhytophthorainfestans.jpg",
+   "licence": "CC BY-SA 3.0",
+   "crop": "tomato",
+   "label": "late_blight",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "findings": [
+    {
+     "key": "late_blight",
+     "likelihood": 0.68
+    },
+    {
+     "key": "early_blight",
+     "likelihood": 0.18
+    }
+   ],
+   "named": "late_blight",
+   "top1": true,
+   "top3": true
+  },
+  {
+   "title": "File:TomateTrossKrautundBraunfäulePhytophtorainfestans.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:TomateTrossKrautundBraunf%C3%A4ulePhytophtorainfestans.jpg",
+   "licence": "CC BY-SA 3.0",
+   "crop": "tomato",
+   "label": "late_blight",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "findings": [
+    {
+     "key": "late_blight",
+     "likelihood": 0.75
+    },
+    {
+     "key": "early_blight",
+     "likelihood": 0.2
+    }
+   ],
+   "named": "late_blight",
+   "top1": true,
+   "top3": true
+  },
+  {
+   "title": "File:Tomaat Phytophthora.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Tomaat_Phytophthora.jpg",
+   "licence": "CC BY-SA 3.0",
+   "crop": "tomato",
+   "label": "late_blight",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "findings": [
+    {
+     "key": "late_blight",
+     "likelihood": 0.78
+    },
+    {
+     "key": "early_blight",
+     "likelihood": 0.15
+    }
+   ],
+   "named": "late_blight",
+   "top1": true,
+   "top3": true
+  },
+  {
+   "title": "File:Phytophthora infestans (late blight) on tomato.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Phytophthora_infestans_(late_blight)_on_tomato.jpg",
+   "licence": "CC BY 3.0 us",
+   "crop": "tomato",
+   "label": "late_blight",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "findings": [
+    {
+     "key": "late_blight",
+     "likelihood": 0.55
+    },
+    {
+     "key": "other",
+     "likelihood": 0.35
+    },
+    {
+     "key": "early_blight",
+     "likelihood": 0.2
+    }
+   ],
+   "named": "late_blight",
+   "top1": true,
+   "top3": true
+  },
+  {
+   "title": "File:Alternaria solani - leaf lesions.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Alternaria_solani_-_leaf_lesions.jpg",
+   "licence": "CC BY 3.0 us",
+   "crop": "tomato",
+   "label": "early_blight",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "findings": [
+    {
+     "key": "early_blight",
+     "likelihood": 0.8
+    },
+    {
+     "key": "late_blight",
+     "likelihood": 0.12
+    }
+   ],
+   "named": "early_blight",
+   "top1": true,
+   "top3": true
+  },
+  {
+   "title": "File:Alternaria solani - stem lesions.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Alternaria_solani_-_stem_lesions.jpg",
+   "licence": "CC BY 3.0 us",
+   "crop": "tomato",
+   "label": "early_blight",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "findings": [
+    {
+     "key": "other",
+     "likelihood": 0.62
+    },
+    {
+     "key": "late_blight",
+     "likelihood": 0.2
+    },
+    {
+     "key": "early_blight",
+     "likelihood": 0.15
+    }
+   ],
+   "named": null,
+   "top1": false,
+   "top3": true
+  },
+  {
+   "title": "File:Early blight on tomato leaves (7871930010).jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Early_blight_on_tomato_leaves_(7871930010).jpg",
+   "licence": "CC BY 2.0",
+   "crop": "tomato",
+   "label": "early_blight",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "findings": [
+    {
+     "key": "early_blight",
+     "likelihood": 0.58
+    },
+    {
+     "key": "other",
+     "likelihood": 0.28
+    }
+   ],
+   "named": "early_blight",
+   "top1": true,
+   "top3": true
+  },
+  {
+   "title": "File:Rice blast.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Rice_blast.jpg",
+   "licence": "Public domain",
+   "crop": "aman",
+   "label": "blast",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "findings": [
+    {
+     "key": "blast",
+     "likelihood": 0.65
+    },
+    {
+     "key": "other",
+     "likelihood": 0.25
+    },
+    {
+     "key": "bacterial_blight",
+     "likelihood": 0.1
+    }
+   ],
+   "named": "blast",
+   "top1": true,
+   "top3": true
+  },
+  {
+   "title": "File:Rice blast Magnaporthe grisea.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Rice_blast_Magnaporthe_grisea.jpg",
+   "licence": "Public domain",
+   "crop": "aman",
+   "label": "blast",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "findings": [
+    {
+     "key": "blast",
+     "likelihood": 0.75
+    },
+    {
+     "key": "other",
+     "likelihood": 0.2
+    }
+   ],
+   "named": "blast",
+   "top1": true,
+   "top3": true
+  },
+  {
+   "title": "File:Rice blast symptoms.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Rice_blast_symptoms.jpg",
+   "licence": "Public domain",
+   "crop": "aman",
+   "label": "blast",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "findings": [
+    {
+     "key": "blast",
+     "likelihood": 0.65
+    },
+    {
+     "key": "other",
+     "likelihood": 0.2
+    },
+    {
+     "key": "stem_borer",
+     "likelihood": 0.15
+    }
+   ],
+   "named": "blast",
+   "top1": true,
+   "top3": true
+  },
+  {
+   "title": "File:Penyakit Karah (Reput Tangkai).jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Penyakit_Karah_(Reput_Tangkai).jpg",
+   "licence": "CC BY-SA 3.0",
+   "crop": "aman",
+   "label": "blast",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "findings": [
+    {
+     "key": "blast",
+     "likelihood": 0.85
+    },
+    {
+     "key": "stem_borer",
+     "likelihood": 0.15
+    }
+   ],
+   "named": "blast",
+   "top1": true,
+   "top3": true
+  },
+  {
+   "title": "File:Nilaparvata lugens - Brown planthopper - UGA5190055.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Nilaparvata_lugens_-_Brown_planthopper_-_UGA5190055.jpg",
+   "licence": "CC BY 3.0 us",
+   "crop": "aman",
+   "label": "bph",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "findings": [],
+   "named": null,
+   "top1": false,
+   "top3": false
+  },
+  {
+   "title": "File:Nilaparvata lugens 439634058.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Nilaparvata_lugens_439634058.jpg",
+   "licence": "CC BY 4.0",
+   "crop": "aman",
+   "label": "bph",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "findings": [
+    {
+     "key": "bph",
+     "likelihood": 0.85
+    }
+   ],
+   "named": "bph",
+   "top1": true,
+   "top3": true
+  },
+  {
+   "title": "File:Nilaparvata lugens 439632934.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Nilaparvata_lugens_439632934.jpg",
+   "licence": "CC BY 4.0",
+   "crop": "aman",
+   "label": "bph",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "findings": [
+    {
+     "key": "bph",
+     "likelihood": 0.75
+    },
+    {
+     "key": "other",
+     "likelihood": 0.2
+    }
+   ],
+   "named": "bph",
+   "top1": true,
+   "top3": true
+  },
+  {
+   "title": "File:U.Virens.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:U.Virens.jpg",
+   "licence": "CC BY-SA 3.0 us",
+   "crop": "aman",
+   "label": "false_smut",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "findings": [
+    {
+     "key": "false_smut",
+     "likelihood": 0.88
+    }
+   ],
+   "named": "false_smut",
+   "top1": true,
+   "top3": true
+  },
+  {
+   "title": "File:Rice false smut.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Rice_false_smut.jpg",
+   "licence": "CC BY-SA 3.0",
+   "crop": "aman",
+   "label": "false_smut",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "findings": [
+    {
+     "key": "false_smut",
+     "likelihood": 0.95
+    }
+   ],
+   "named": "false_smut",
+   "top1": true,
+   "top3": true
+  },
+  {
+   "title": "File:Ustilaginoidea virens 20151031-2.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Ustilaginoidea_virens_20151031-2.jpg",
+   "licence": "CC BY-SA 4.0",
+   "crop": "aman",
+   "label": "false_smut",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "findings": [
+    {
+     "key": "false_smut",
+     "likelihood": 0.88
+    }
+   ],
+   "named": "false_smut",
+   "top1": true,
+   "top3": true
+  },
+  {
+   "title": "File:Ustilaginoidea virens 20151031-3.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Ustilaginoidea_virens_20151031-3.jpg",
+   "licence": "CC BY-SA 4.0",
+   "crop": "aman",
+   "label": "false_smut",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "findings": [
+    {
+     "key": "false_smut",
+     "likelihood": 0.92
+    }
+   ],
+   "named": "false_smut",
+   "top1": true,
+   "top3": true
+  },
+  {
+   "title": "File:Ustilaginoidea virens 20151031-1.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Ustilaginoidea_virens_20151031-1.jpg",
+   "licence": "CC BY-SA 4.0",
+   "crop": "aman",
+   "label": "false_smut",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "findings": [
+    {
+     "key": "false_smut",
+     "likelihood": 0.92
+    }
+   ],
+   "named": "false_smut",
+   "top1": true,
+   "top3": true
+  },
+  {
+   "title": "File:Rice grains infected with false smut.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Rice_grains_infected_with_false_smut.jpg",
+   "licence": "CC BY-SA 4.0",
+   "crop": "aman",
+   "label": "false_smut",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "findings": [
+    {
+     "key": "false_smut",
+     "likelihood": 0.9
+    }
+   ],
+   "named": "false_smut",
+   "top1": true,
+   "top3": true
+  },
+  {
+   "title": "File:Scirpophaga incertulas.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Scirpophaga_incertulas.jpg",
+   "licence": "CC BY 2.0",
+   "crop": "aman",
+   "label": "stem_borer",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "findings": [],
+   "named": null,
+   "top1": false,
+   "top3": false
+  },
+  {
+   "title": "File:Scirpophaga incertulas - moth.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Scirpophaga_incertulas_-_moth.jpg",
+   "licence": "CC BY-SA 4.0",
+   "crop": "aman",
+   "label": "stem_borer",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "findings": [],
+   "named": null,
+   "top1": false,
+   "top3": false
+  },
+  {
+   "title": "File:Foto Penggerek Batang Padi (Scirpopaga Incertulas).jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Foto_Penggerek_Batang_Padi_(Scirpopaga_Incertulas).jpg",
+   "licence": "CC BY-SA 4.0",
+   "crop": "aman",
+   "label": "stem_borer",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "findings": [
+    {
+     "key": "stem_borer",
+     "likelihood": 0.75
+    }
+   ],
+   "named": "stem_borer",
+   "top1": true,
+   "top3": true
+  },
+  {
+   "title": "File:Scirpophaga incertulas (10.3897-BDJ.9.e73997) Figure 28e.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Scirpophaga_incertulas_(10.3897-BDJ.9.e73997)_Figure_28e.jpg",
+   "licence": "CC BY 4.0",
+   "crop": "aman",
+   "label": "stem_borer",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "findings": [],
+   "named": null,
+   "top1": false,
+   "top3": false
+  },
+  {
+   "title": "File:Alydidae at Kadavoor.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Alydidae_at_Kadavoor.jpg",
+   "licence": "CC BY-SA 4.0",
+   "crop": "aman",
+   "label": "rice_bug",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "findings": [],
+   "named": null,
+   "top1": false,
+   "top3": false
+  },
+  {
+   "title": "File:Leptocorisa oratorius-Kadavoor-2016-02-07-001.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Leptocorisa_oratorius-Kadavoor-2016-02-07-001.jpg",
+   "licence": "CC BY-SA 4.0",
+   "crop": "aman",
+   "label": "rice_bug",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "findings": [
+    {
+     "key": "rice_bug",
+     "likelihood": 0.9
+    }
+   ],
+   "named": "rice_bug",
+   "top1": true,
+   "top3": true
+  },
+  {
+   "title": "File:Bruine roest op tarwe (Puccinia recondita f.sp. tritici on Triticum aestivum).jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Bruine_roest_op_tarwe_(Puccinia_recondita_f.sp._tritici_on_Triticum_aestivum).jpg",
+   "licence": "CC BY-SA 3.0",
+   "crop": "wheat",
+   "label": "leaf_rust",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "findings": [
+    {
+     "key": "leaf_rust",
+     "likelihood": 0.85
+    },
+    {
+     "key": "spot_blotch",
+     "likelihood": 0.15
+    }
+   ],
+   "named": "leaf_rust",
+   "top1": true,
+   "top3": true
+  },
+  {
+   "title": "File:Wheat leaf rust on wheat.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Wheat_leaf_rust_on_wheat.jpg",
+   "licence": "Public domain",
+   "crop": "wheat",
+   "label": "leaf_rust",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "findings": [
+    {
+     "key": "leaf_rust",
+     "likelihood": 0.85
+    }
+   ],
+   "named": "leaf_rust",
+   "top1": true,
+   "top3": true
+  },
+  {
+   "title": "File:Puccinia recondita f.sp. tritici on Triticum aestivum, Bruine roest op gewone tarwe.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Puccinia_recondita_f.sp._tritici_on_Triticum_aestivum,_Bruine_roest_op_gewone_tarwe.jpg",
+   "licence": "CC BY-SA 3.0",
+   "crop": "wheat",
+   "label": "leaf_rust",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "findings": [
+    {
+     "key": "leaf_rust",
+     "likelihood": 0.85
+    }
+   ],
+   "named": "leaf_rust",
+   "top1": true,
+   "top3": true
+  },
+  {
+   "title": "File:Puccinia recondita f.sp. tritici on Triticum aestivum, Bruine roest op gewone tarwe uredosori.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Puccinia_recondita_f.sp._tritici_on_Triticum_aestivum,_Bruine_roest_op_gewone_tarwe_uredosori.jpg",
+   "licence": "CC BY-SA 3.0",
+   "crop": "wheat",
+   "label": "leaf_rust",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "findings": [
+    {
+     "key": "leaf_rust",
+     "likelihood": 0.65
+    },
+    {
+     "key": "other",
+     "likelihood": 0.2
+    }
+   ],
+   "named": "leaf_rust",
+   "top1": true,
+   "top3": true
+  },
+  {
+   "title": "File:Lipaphis erysimi.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Lipaphis_erysimi.jpg",
+   "licence": "CC BY 3.0 us",
+   "crop": "mustard",
+   "label": "aphid",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "findings": [
+    {
+     "key": "aphid",
+     "likelihood": 0.9
+    }
+   ],
+   "named": "aphid",
+   "top1": true,
+   "top3": true
+  },
+  {
+   "title": "File:Lipaphis erysimi 2.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Lipaphis_erysimi_2.jpg",
+   "licence": "CC BY 3.0 us",
+   "crop": "mustard",
+   "label": "aphid",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "findings": [
+    {
+     "key": "aphid",
+     "likelihood": 0.95
+    }
+   ],
+   "named": "aphid",
+   "top1": true,
+   "top3": true
+  },
+  {
+   "title": "File:Lipaphis erysimi - Mustard aphid - Hardal biti 02.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Lipaphis_erysimi_-_Mustard_aphid_-_Hardal_biti_02.jpg",
+   "licence": "CC BY-SA 4.0",
+   "crop": "mustard",
+   "label": "aphid",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "findings": [
+    {
+     "key": "aphid",
+     "likelihood": 0.9
+    }
+   ],
+   "named": "aphid",
+   "top1": true,
+   "top3": true
+  },
+  {
+   "title": "File:Lipaphis erysimi - Mustard aphid - Hardal biti 01.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Lipaphis_erysimi_-_Mustard_aphid_-_Hardal_biti_01.jpg",
+   "licence": "CC BY-SA 4.0",
+   "crop": "mustard",
+   "label": "aphid",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "findings": [
+    {
+     "key": "aphid",
+     "likelihood": 0.85
+    }
+   ],
+   "named": "aphid",
+   "top1": true,
+   "top3": true
+  },
+  {
+   "title": "File:Mustard- White rust.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Mustard-_White_rust.jpg",
+   "licence": "CC0",
+   "crop": "mustard",
+   "label": "white_rust",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "findings": [
+    {
+     "key": "white_rust",
+     "likelihood": 0.85
+    }
+   ],
+   "named": "white_rust",
+   "top1": true,
+   "top3": true
+  },
+  {
+   "title": "File:Mustard- White rust - 2.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Mustard-_White_rust_-_2.jpg",
+   "licence": "CC0",
+   "crop": "mustard",
+   "label": "white_rust",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "findings": [
+    {
+     "key": "white_rust",
+     "likelihood": 0.8
+    }
+   ],
+   "named": "white_rust",
+   "top1": true,
+   "top3": true
+  },
+  {
+   "title": "File:Mustard- White rust - 3.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Mustard-_White_rust_-_3.jpg",
+   "licence": "CC0",
+   "crop": "mustard",
+   "label": "white_rust",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "findings": [
+    {
+     "key": "white_rust",
+     "likelihood": 0.85
+    }
+   ],
+   "named": "white_rust",
+   "top1": true,
+   "top3": true
+  },
+  {
+   "title": "File:Rucola Alternaria Befall.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Rucola_Alternaria_Befall.jpg",
+   "licence": "CC BY-SA 4.0",
+   "crop": "mustard",
+   "label": "alternaria",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "findings": [
+    {
+     "key": "alternaria",
+     "likelihood": 0.75
+    }
+   ],
+   "named": "alternaria",
+   "top1": true,
+   "top3": true
+  },
+  {
+   "title": "File:Orobanche aegyptiaca 67.JPG",
+   "page": "https://commons.wikimedia.org/wiki/File:Orobanche_aegyptiaca_67.JPG",
+   "licence": "CC BY-SA 3.0",
+   "crop": "mustard",
+   "label": "orobanche",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "findings": [
+    {
+     "key": "orobanche",
+     "likelihood": 0.85
+    }
+   ],
+   "named": "orobanche",
+   "top1": true,
+   "top3": true
+  },
+  {
+   "title": "File:Egyptian broomrape imported from iNaturalist photo 18391573 on 28 February 2024.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Egyptian_broomrape_imported_from_iNaturalist_photo_18391573_on_28_February_2024.jpg",
+   "licence": "CC BY 4.0",
+   "crop": "mustard",
+   "label": "orobanche",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "findings": [
+    {
+     "key": "orobanche",
+     "likelihood": 0.9
+    }
+   ],
+   "named": "orobanche",
+   "top1": true,
+   "top3": true
+  },
+  {
+   "title": "File:Egyptian broomrape imported from iNaturalist photo 28865432 on 28 February 2024.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Egyptian_broomrape_imported_from_iNaturalist_photo_28865432_on_28_February_2024.jpg",
+   "licence": "CC BY 4.0",
+   "crop": "mustard",
+   "label": "orobanche",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "findings": [
+    {
+     "key": "orobanche",
+     "likelihood": 0.88
+    }
+   ],
+   "named": "orobanche",
+   "top1": true,
+   "top3": true
+  }
+ ]
+}

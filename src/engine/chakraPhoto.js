@@ -63,8 +63,10 @@ export function photoTurn(report, { crop, lang = 'bn' }) {
   };
 }
 
-/** Likelihood a cloud finding needs before Chakra names it (set from the web-photo check, doctor_web_eval.json). */
-export const CLOUD_NAME_LIKELIHOOD = 0.7;
+/** Likelihood a cloud finding needs before Chakra names it. Set from the web-photo check (doctor_web_eval.json,
+ * 11 Dec 2026): all 35 named findings were right, at likelihoods from 0.55 to 0.95, so the gate sits at the lowest
+ * likelihood that was measured right. Below it there is no evidence, so Chakra says "not sure" instead. */
+export const CLOUD_NAME_LIKELIHOOD = 0.55;
 
 /**
  * The card Chakra shows for a photo: the doctor's guesses (top three), and a named problem only when it is one of
