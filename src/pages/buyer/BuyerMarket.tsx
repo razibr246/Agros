@@ -5,11 +5,13 @@ import {
   ShoppingBag, ShieldCheck, Clock, MessageSquare, QrCode,
   CheckCircle2, Lock, X, Send, Filter, Phone, PhoneCall,
   Share2, MapPin, Star, Warehouse, Bell, BellRing, Plus,
-  Copy, Sprout, Search, Sparkles,
+  Copy, Sprout, Search, Sparkles, Truck, UserCheck, Briefcase,
 } from 'lucide-react';
 import { useStore } from '../../store';
 import { usePostHarvest } from '../../context/PostHarvestContext';
 import { num } from '../../engine/dates';
+import { getDivisions, getDistricts, getUpazilas } from '../../engine/bdGeo';
+import { cropImageFor } from '../../data/cropMedia';
 import {
   tierPrice,
   buildLiveShareText,
@@ -124,7 +126,51 @@ export default function BuyerMarket() {
   } = usePostHarvest();
   const lang = s.lang;
 
-  const [activeTab, setActiveTab] = useState<'lots' | 'profiles'>('lots');
+  const [activeTab, setActiveTab] = useState<'lots' | 'profiles' | 'buyerProfile'>('lots');
+  const [bdDivision, setBdDivision] = useState('');
+  const [bdDistrict, setBdDistrict] = useState('');
+  const [bdUpazila, setBdUpazila] = useState('');
+  const [buyerCustom, setBuyerCustom] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('agros_buyer_custom_profile') || 'null') || {
+        name: 'Nadia Rahman · Dhaka Fresh Basket',
+        phone: '+8801711-004422',
+        division: 'Dhaka',
+        district: 'Dhaka',
+        upazila: 'Dhamrai',
+        businessType: 'Direct Urban Retail & Restaurant Supply',
+      };
+    } catch {
+      return { name: 'Nadia Rahman', phone: '+8801711-004422', division: 'Dhaka', district: 'Dhaka', upazila: 'Dhamrai', businessType: 'Direct Buyer' };
+    }
+  });
+  const [buyerGigs, setBuyerGigs] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('agros_buyer_gigs') || 'null');
+      if (Array.isArray(saved) && saved.length) return saved;
+    } catch { /* fallback */ }
+    return [
+      { id: 'GIG-101', crop: 'Winter Tomato', qtyKg: 500, targetTk: 38, division: 'Rajshahi', district: 'Rajshahi', upazila: 'Godagari', tier: 'pooled-truck', note: 'Weekly crate pickup · Direct farmer payment via bKash escrow' },
+      { id: 'GIG-102', crop: 'Diamant Potato', qtyKg: 1500, targetTk: 24, division: 'Rangpur', district: 'Rangpur', upazila: 'Mithapukur', tier: 'bulk-exchange', note: 'Cold-storage graded Lot · Partner fleet or direct pickup' },
+    ];
+  });
+  const [gigDraft, setGigDraft] = useState({ crop: 'Winter Tomato', qtyKg: 300, targetTk: 36, tier: 'local-hub', note: '' });
+  const [dispatchedDrivers, setDispatchedDrivers] = useState<Record<string, { tier: DeliveryTier; driver: string; vehicle: string; plate: string; phone: string; etaMin: number; stage: 'assigned' | 'picked' | 'arrived' }>>({});
+
+  const bdDivisions = useMemo(() => getDivisions(), []);
+  const bdDistricts = useMemo(() => getDistricts(bdDivision), [bdDivision]);
+  const bdUpazilas = useMemo(() => getUpazilas(bdDistrict, bdDivision), [bdDistrict, bdDivision]);
+
+  const callPathaoDriver = (orderId: string, orderTier: DeliveryTier) => {
+    const fleet = {
+      'local-hub': { driver: 'রহমত আলী (Rahmat Ali)', vehicle: 'ইলেকট্রিক ভ্যান (Local Van)', plate: 'ভ্যান-ঢাকা-১৪২', phone: '+8801712-449910', etaMin: 11 },
+      'pooled-truck': { driver: 'কামাল হোসেন (Kamal Hossain)', vehicle: '১.৫ টন পিকআপ (Upazila Hub)', plate: 'ঢাকা মেট্রো-ন-১১-৪৮২১', phone: '+8801815-772209', etaMin: 24 },
+      'bulk-exchange': { driver: 'সেলিম মিয়া (Agros Partner Fleet)', vehicle: '৫ টন ট্রাক (District Partner)', plate: 'ঢাকা মেট্রো-ট-১৪-৯৯০৩', phone: '+8801911-665533', etaMin: 38 },
+    };
+    const picked = fleet[orderTier] || fleet['local-hub'];
+    setDispatchedDrivers((prev) => ({ ...prev, [orderId]: { tier: orderTier, ...picked, stage: 'assigned' } }));
+    toast(`গাড়িওয়ালা ${picked.driver} আসছেন (${picked.etaMin} মিনিট)`, `Driver ${picked.driver} dispatched (${picked.etaMin} min ETA)`);
+  };
   const [districtFilter, setDistrictFilter] = useState('all');
   const [upazilaFilter, setUpazilaFilter] = useState('all');
   const [cropFilter, setCropFilter] = useState('all');
@@ -451,6 +497,19 @@ export default function BuyerMarket() {
               {num(filteredProfiles.length, lang)}
             </span>
           </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('buyerProfile')}
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-[13.5px] font-bold transition cursor-pointer ${
+              activeTab === 'buyerProfile' ? 'bg-primary-700 text-white shadow-xs' : 'text-muted hover:text-ink'
+            }`}
+          >
+            <Briefcase size={15} />
+            {T('ক্রেতা প্রোফাইল ও গিগ', 'Buyer Profile & Gigs')}
+            <span className={`rounded-full px-2 py-0.5 text-[11px] ${activeTab === 'buyerProfile' ? 'bg-white/20 text-white' : 'bg-canvas text-ink'}`}>
+              {num(buyerGigs.length, lang)}
+            </span>
+          </button>
         </div>
 
         <Button
@@ -462,6 +521,66 @@ export default function BuyerMarket() {
           {T('ফসল লাইভ শেয়ার করুন (ভুট্টা / গম / সবজি)', 'Share Live Stock (Maize / Wheat / Produce)')}
         </Button>
       </div>
+
+      {/* Bangladesh Division -> District -> Upazila Cascading Selector */}
+      <Card className="p-4 bg-white border border-border/80">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div className="flex items-center gap-2 text-[13.5px] font-bold text-ink">
+            <MapPin size={15} className="text-primary-700" />
+            {T('বাংলাদেশ বিভাগ → জেলা → উপজেলা অনুযায়ী খুঁজুন (৮ বিভাগ · ৬৪ জেলা · ৫০৭ উপজেলা)', 'Browse by Bangladesh Division → District → Upazila (8 Divisions · 64 Districts · 507 Upazilas)')}
+          </div>
+          {(bdDivision || bdDistrict || bdUpazila) && (
+            <button
+              type="button"
+              onClick={() => { setBdDivision(''); setBdDistrict(''); setBdUpazila(''); setDistrictFilter('all'); setUpazilaFilter('all'); }}
+              className="text-[12px] font-bold text-primary-700 hover:underline cursor-pointer"
+            >
+              {T('সব রিসেট করুন', 'Reset Geo Filter')}
+            </button>
+          )}
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <select
+            aria-label={T('বিভাগ বাছুন', 'Select Division')}
+            value={bdDivision}
+            onChange={(e) => { setBdDivision(e.target.value); setBdDistrict(''); setBdUpazila(''); setDistrictFilter('all'); setUpazilaFilter('all'); }}
+            className="h-10 rounded-xl border border-border bg-canvas px-3 text-[13px] font-semibold text-ink"
+          >
+            <option value="">{T('সব বিভাগ (৮টি)', 'All Divisions (8)')}</option>
+            {bdDivisions.map((d) => <option key={d.en} value={d.en}>{lang === 'bn' ? `${d.bn} (${d.en})` : d.en}</option>)}
+          </select>
+          <select
+            aria-label={T('জেলা বাছুন', 'Select District')}
+            value={bdDistrict}
+            onChange={(e) => {
+              const v = e.target.value;
+              setBdDistrict(v);
+              setBdUpazila('');
+              const match = districtSummaries.find((s) => s.districtId.toLowerCase() === v.toLowerCase());
+              setDistrictFilter(match ? match.districtId : 'all');
+              setUpazilaFilter('all');
+            }}
+            className="h-10 rounded-xl border border-border bg-canvas px-3 text-[13px] font-semibold text-ink"
+          >
+            <option value="">{T(`সব জেলা (${num(bdDistricts.length, 'bn')}টি)`, `All Districts (${bdDistricts.length})`)}</option>
+            {bdDistricts.map((d) => <option key={d.en} value={d.en}>{lang === 'bn' ? `${d.bn} (${d.en})` : d.en}</option>)}
+          </select>
+          <select
+            aria-label={T('উপজেলা বাছুন', 'Select Upazila')}
+            value={bdUpazila}
+            onChange={(e) => {
+              const v = e.target.value;
+              setBdUpazila(v);
+              const matchedProf = farmerProfiles.find((p: FarmerMarketProfile) => p.upazila.en.toLowerCase() === v.toLowerCase());
+              setUpazilaFilter(matchedProf ? matchedProf.upazilaId : 'all');
+            }}
+            className="h-10 rounded-xl border border-border bg-canvas px-3 text-[13px] font-semibold text-ink"
+          >
+            <option value="">{T(`সব উপজেলা (${num(bdUpazilas.length, 'bn')}টি)`, `All Upazilas (${bdUpazilas.length})`)}</option>
+            {bdUpazilas.map((u) => <option key={u.id} value={u.en}>{lang === 'bn' ? `${u.bn} (${u.en})` : u.en}</option>)}
+          </select>
+        </div>
+      </Card>
 
       {/* District Stock Summary Strip */}
       <div className="flex flex-wrap items-center gap-2">
@@ -565,6 +684,11 @@ export default function BuyerMarket() {
             return (
               <Card key={lot.id} className="p-5 flex flex-col justify-between bg-white hover:border-primary-300 transition">
                 <div className="space-y-3">
+                  <img
+                    src={cropImageFor(lot.cropId, L(lot.crop))}
+                    alt={L(lot.crop)}
+                    className="h-32 w-full rounded-xl object-cover border border-border/60"
+                  />
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <span className="font-mono text-[11px] font-bold text-primary-700">{lot.id}</span>
@@ -802,6 +926,131 @@ export default function BuyerMarket() {
         </div>
       )}
 
+      {/* Buyer Custom Profile & Gigs Tab */}
+      {activeTab === 'buyerProfile' && (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <Card className="p-5 sm:p-6 space-y-4 bg-white">
+            <div className="flex items-center justify-between gap-2 border-b border-border pb-3">
+              <h2 className="flex items-center gap-2 text-[19px] font-bold text-ink">
+                <UserCheck size={19} className="text-primary-700" />
+                {T('আমার কাস্টম ক্রেতা প্রোফাইল', 'My Custom Buyer Profile')}
+              </h2>
+              <Badge tone="green">{T('ফড়িয়াবিহীন সরাসরি', 'Direct · Zero Middlemen')}</Badge>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="text-[12.5px] font-semibold text-muted">
+                {T('ক্রেতা / প্রতিষ্ঠানের নাম', 'Buyer / Business Name')}
+                <input
+                  value={buyerCustom.name}
+                  onChange={(e) => setBuyerCustom((p: any) => ({ ...p, name: e.target.value }))}
+                  className="mt-1 h-10 w-full rounded-xl border border-border bg-canvas px-3 text-[13.5px] text-ink"
+                />
+              </label>
+              <label className="text-[12.5px] font-semibold text-muted">
+                {T('ফোন নম্বর', 'Phone Number')}
+                <input
+                  value={buyerCustom.phone}
+                  onChange={(e) => setBuyerCustom((p: any) => ({ ...p, phone: e.target.value }))}
+                  className="mt-1 h-10 w-full rounded-xl border border-border bg-canvas px-3 text-[13.5px] text-ink"
+                />
+              </label>
+              <label className="text-[12.5px] font-semibold text-muted">
+                {T('বিভাগ', 'Division')}
+                <select
+                  value={buyerCustom.division}
+                  onChange={(e) => setBuyerCustom((p: any) => ({ ...p, division: e.target.value, district: '', upazila: '' }))}
+                  className="mt-1 h-10 w-full rounded-xl border border-border bg-canvas px-3 text-[13.5px] text-ink"
+                >
+                  {bdDivisions.map((d) => <option key={d.en} value={d.en}>{lang === 'bn' ? `${d.bn} (${d.en})` : d.en}</option>)}
+                </select>
+              </label>
+              <label className="text-[12.5px] font-semibold text-muted">
+                {T('জেলা', 'District')}
+                <select
+                  value={buyerCustom.district}
+                  onChange={(e) => setBuyerCustom((p: any) => ({ ...p, district: e.target.value, upazila: '' }))}
+                  className="mt-1 h-10 w-full rounded-xl border border-border bg-canvas px-3 text-[13.5px] text-ink"
+                >
+                  <option value="">{T('জেলা বাছুন', 'Select District')}</option>
+                  {getDistricts(buyerCustom.division).map((d) => <option key={d.en} value={d.en}>{lang === 'bn' ? `${d.bn} (${d.en})` : d.en}</option>)}
+                </select>
+              </label>
+              <label className="text-[12.5px] font-semibold text-muted sm:col-span-2">
+                {T('উপজেলা', 'Upazila')}
+                <select
+                  value={buyerCustom.upazila}
+                  onChange={(e) => setBuyerCustom((p: any) => ({ ...p, upazila: e.target.value }))}
+                  className="mt-1 h-10 w-full rounded-xl border border-border bg-canvas px-3 text-[13.5px] text-ink"
+                >
+                  <option value="">{T('উপজেলা বাছুন', 'Select Upazila')}</option>
+                  {getUpazilas(buyerCustom.district, buyerCustom.division).map((u) => <option key={u.id} value={u.en}>{lang === 'bn' ? `${u.bn} (${u.en})` : u.en}</option>)}
+                </select>
+              </label>
+            </div>
+            <Button
+              type="button"
+              onClick={() => {
+                try { localStorage.setItem('agros_buyer_custom_profile', JSON.stringify(buyerCustom)); } catch { /* noop */ }
+                toast('ক্রেতা প্রোফাইল সংরক্ষিত হয়েছে', 'Custom buyer profile saved');
+              }}
+            >
+              {T('প্রোফাইল সংরক্ষণ করুন', 'Save Buyer Profile')}
+            </Button>
+          </Card>
+
+          <Card className="p-5 sm:p-6 space-y-4 bg-white">
+            <div className="flex items-center justify-between gap-2 border-b border-border pb-3">
+              <h2 className="flex items-center gap-2 text-[19px] font-bold text-ink">
+                <Briefcase size={19} className="text-primary-700" />
+                {T('ক্রেতার ক্রয় গিগ (Gig Details)', 'Buyer Demand Gigs & Requirements')}
+              </h2>
+              <Badge tone="amber">{num(buyerGigs.length, lang)} {T('টি গিগ', 'Active')}</Badge>
+            </div>
+            <div className="space-y-2.5 max-h-[260px] overflow-y-auto pr-1">
+              {buyerGigs.map((g: any) => (
+                <div key={g.id} className="rounded-xl border border-border bg-canvas p-3 text-[13px]">
+                  <div className="flex items-center justify-between gap-2 font-bold text-ink">
+                    <span>{g.crop} · {num(g.qtyKg, lang)} kg</span>
+                    <span className="text-primary-800">৳{num(g.targetTk, lang)}/kg</span>
+                  </div>
+                  <div className="mt-0.5 text-[12px] text-muted">
+                    {g.upazila}, {g.district} ({g.division}) · {g.tier === 'local-hub' ? T('টিয়ার ১: ভ্যানিং', 'Tier 1: Vanning') : g.tier === 'pooled-truck' ? T('টিয়ার ২: উপজেলা পুল', 'Tier 2: Upazila Hub') : T('টিয়ার ৩: জেলা/পার্টনার ফ্লিট', 'Tier 3: District Partner')}
+                  </div>
+                  {g.note && <p className="mt-1 text-[12px] text-ink/80">{g.note}</p>}
+                </div>
+              ))}
+            </div>
+            <div className="grid gap-2 sm:grid-cols-3 pt-2 border-t border-border">
+              <input
+                value={gigDraft.crop}
+                onChange={(e) => setGigDraft((d) => ({ ...d, crop: e.target.value }))}
+                placeholder={T('ফসলের নাম', 'Crop')}
+                className="h-9 rounded-xl border border-border bg-canvas px-2.5 text-[12.5px]"
+              />
+              <input
+                type="number"
+                value={gigDraft.qtyKg}
+                onChange={(e) => setGigDraft((d) => ({ ...d, qtyKg: Number(e.target.value) || 100 }))}
+                placeholder="kg"
+                className="h-9 rounded-xl border border-border bg-canvas px-2.5 text-[12.5px]"
+              />
+              <Button
+                type="button"
+                onClick={() => {
+                  const next = [{ id: `GIG-${Date.now().toString().slice(-3)}`, ...gigDraft, division: buyerCustom.division || 'Dhaka', district: buyerCustom.district || 'Dhaka', upazila: buyerCustom.upazila || 'Dhamrai' }, ...buyerGigs];
+                  setBuyerGigs(next);
+                  try { localStorage.setItem('agros_buyer_gigs', JSON.stringify(next)); } catch { /* noop */ }
+                  toast('নতুন ক্রেতা গিগ প্রকাশ হয়েছে', 'New buyer gig posted');
+                }}
+                className="!py-1.5 text-[12.5px]"
+              >
+                <Plus size={14} />{T('গিগ পোস্ট করুন', 'Post Gig')}
+              </Button>
+            </div>
+          </Card>
+        </div>
+      )}
+
       {/* Checkout & 3-Tier Delivery Panel */}
       {selectedLot && (
         <Card className="p-6 border-2 border-primary-500 bg-white shadow-xl space-y-5">
@@ -925,6 +1174,13 @@ export default function BuyerMarket() {
                     <div className="flex flex-wrap items-center gap-1.5">
                       <button
                         type="button"
+                        onClick={() => callPathaoDriver(ord.id, ord.deliveryTier)}
+                        className="inline-flex items-center gap-1 rounded-xl border border-amber-400 bg-amber-50 px-2.5 py-1.5 text-[12px] font-bold text-amber-950 hover:bg-amber-100 cursor-pointer"
+                      >
+                        <Truck size={13} />{T('গাড়িওয়ালা ডাকুন', 'Call Driver (Pathao-style)')}
+                      </button>
+                      <button
+                        type="button"
                         onClick={() => {
                           advanceOrderPipeline(ord.id);
                           toast('ডেলিভারি ধাপ হালনাগাদ হয়েছে', 'Logistics milestone advanced');
@@ -953,6 +1209,31 @@ export default function BuyerMarket() {
                     </div>
                   )}
                 </div>
+
+                {/* Pathao-style Live Vehicle Dispatch Card */}
+                {dispatchedDrivers[ord.id] && (() => {
+                  const drv = dispatchedDrivers[ord.id];
+                  return (
+                    <div className="rounded-xl border border-emerald-300 bg-emerald-50/70 p-3 text-[12.5px] space-y-1.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2 font-bold text-emerald-950">
+                        <span className="flex items-center gap-1.5"><Truck size={14} className="text-emerald-700" /> {drv.driver} · {drv.vehicle}</span>
+                        <span className="font-mono text-emerald-800">{drv.stage === 'arrived' ? T('পৌঁছে গেছে', 'Arrived') : drv.stage === 'picked' ? T('পথে আছে', 'Picked Up · En Route') : T(`আসছে (${num(drv.etaMin, 'bn')} মিনিট)`, `ETA ${drv.etaMin} min`)}</span>
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-emerald-900/90">
+                        <span>{drv.plate} · {drv.phone} · {T('ফড়িয়াবিহীন সরাসরি ডেলিভারি (অথবা পার্টনার ফ্লিট)', 'Direct Zero-Middleman / Partner Fleet')}</span>
+                        {drv.stage !== 'arrived' && (
+                          <button
+                            type="button"
+                            onClick={() => setDispatchedDrivers((p) => ({ ...p, [ord.id]: { ...drv, stage: drv.stage === 'assigned' ? 'picked' : 'arrived' } }))}
+                            className="rounded-lg border border-emerald-400 bg-white px-2 py-0.5 text-[11px] font-bold text-emerald-900 cursor-pointer"
+                          >
+                            {drv.stage === 'assigned' ? T('ফসল তোলা হয়েছে', 'Mark Picked Up') : T('ক্রেতার কাছে পৌঁছেছে', 'Mark Arrived')}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 {/* Buyer Post-Delivery Rating & Feedback */}
                 {released && (

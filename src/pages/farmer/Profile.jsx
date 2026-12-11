@@ -2,7 +2,7 @@
 // have sent so far. The personal part is editable and saved with the rest of the demo state (this browser only);
 // address and field details come from "My field", so they are changed there, not here.
 import { useState } from 'react';
-import { UserRound, MapPin, Sprout, Building2, LifeBuoy, Save, CheckCircle2, Pencil, Phone, ShieldCheck, FileEdit, Trash2, Lock, AlertTriangle, Share2, ShoppingBag } from 'lucide-react';
+import { UserRound, MapPin, Sprout, Building2, LifeBuoy, Save, CheckCircle2, Pencil, Phone, ShieldCheck, FileEdit, Trash2, Lock, AlertTriangle, Share2, ShoppingBag, RefreshCw } from 'lucide-react';
 import { useStore, demo } from '../../store';
 import { usePostHarvest } from '../../context/PostHarvestContext';
 import { buildLiveShareText } from '../../engine/farmerMarket';
@@ -104,9 +104,17 @@ function Profile() {
   const mine = s.requests.filter((r) => r.farmerId === farmer.id);
   const openReq = mine.filter((r) => r.status === 'open' || r.status === 'need_info').length;
   const bigha = farmer.area_dec / 33;
-  const { lots = [], farmerProfiles = [], toggleFarmerCallAvailability } = usePostHarvest() || {};
+  const { lots = [], farmerProfiles = [], toggleFarmerCallAvailability, syncOfflineQueue, offlineQueueCount = 0 } = usePostHarvest() || {};
   const marketProfile = farmerProfiles.find((p) => p.upazilaId === upazila.id) || farmerProfiles[0];
   const marketLots = lots.filter((l) => l.upazilaId === upazila.id && l.quantityKg > 0);
+  const [lastSyncedAt, setLastSyncedAt] = useState(null);
+  const syncProfileAndLots = async () => {
+    if (!mobile.ok) return;
+    dispatch({ type: 'setProfile', id: farmer.id, profile: { ...form, nameBn: form.nameBn.trim() || base.name.bn, nameEn: form.nameEn.trim() || base.name.en, mobile: mobile.value } });
+    await syncOfflineQueue?.();
+    setLastSyncedAt(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+    toast('প্রোফাইল ও ফসল ক্রেতা বাজারে সিঙ্ক হয়েছে', 'Profile & harvest lots synced to Buyer Market');
+  };
 
   return (
     <div>
@@ -183,6 +191,14 @@ function Profile() {
               <div className="flex flex-wrap gap-2">
                 <Button
                   type="button"
+                  onClick={syncProfileAndLots}
+                  variant="secondary"
+                  className="!py-2 text-[12.5px]"
+                >
+                  <RefreshCw size={14} />{T(`মার্কেটে সিঙ্ক করুন${offlineQueueCount ? ` (${num(offlineQueueCount, 'bn')})` : ''}`, `Sync to Market${offlineQueueCount ? ` (${offlineQueueCount})` : ''}`)}
+                </Button>
+                <Button
+                  type="button"
                   onClick={() => {
                     const text = buildLiveShareText(marketProfile, marketLots, lang);
                     navigator.clipboard?.writeText(text);
@@ -196,6 +212,11 @@ function Profile() {
                   {T('ক্রেতা বাজার দেখুন', 'Open Buyer Market')}
                 </Button>
               </div>
+              {lastSyncedAt && (
+                <p className="text-[12px] font-semibold text-emerald-700">
+                  {T(`সর্বশেষ সিঙ্ক: ${lastSyncedAt} · ক্রেতা বাজারে সক্রিয়`, `Last synced at ${lastSyncedAt} · Active on Buyer Market`)}
+                </p>
+              )}
             </Card>
           )}
           <Card className="p-5 sm:p-6">

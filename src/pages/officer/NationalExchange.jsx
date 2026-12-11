@@ -80,6 +80,16 @@ export default function NationalExchange() {
   const [clock, setClock] = useState(null);
   const [playing, setPlaying] = useState(!reduce);
   const [speed, setSpeed] = useState(12);
+  const [storageMap, setStorageMap] = useState({});
+  const STORAGE_CYCLE = ['available', 'limited', 'full'];
+  const getStorageFor = (u) => {
+    if (!u) return { status: 'available', freeTons: 120, tempC: 4 };
+    const override = storageMap[u.id];
+    const hash = String(u.id).split('').reduce((a, c) => a + c.charCodeAt(0), 0);
+    const status = override || (hash % 5 === 0 ? 'full' : hash % 3 === 0 ? 'limited' : 'available');
+    const freeTons = status === 'available' ? 85 + (hash % 70) : status === 'limited' ? 12 + (hash % 18) : 0;
+    return { status, freeTons, tempC: status === 'full' ? 6 : 4 };
+  };
   const startT = data?.replay.start ?? 0, endT = startT + (data?.replay.days.length ?? 0) * DAY;
   useEffect(() => { if (data && clock == null) setClock(data.replay.start + 9 * HOUR); }, [data, clock]);
   useEffect(() => {
@@ -303,6 +313,38 @@ export default function NationalExchange() {
               <ul className="mt-2 space-y-1 text-[13px] text-muted">
                 {selTrips.map((t) => <li key={t.id}>{t.from === sel.id ? '→ ' + name(t.to) : '← ' + name(t.from)} · {n(t.tons, 1)} t · {t.status === 'delivered' ? T('পৌঁছেছে', 'delivered') : t.status === 'spoiled' ? T('নষ্ট', 'spoiled') : T('পথে', 'on the way')}</li>)}
               </ul>
+              {(() => {
+                const st = getStorageFor(sel);
+                const toneCls = st.status === 'available' ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : st.status === 'limited' ? 'bg-amber-50 border-amber-200 text-amber-900' : 'bg-red-50 border-red-200 text-red-900';
+                const statusLabel = st.status === 'available' ? T('খালি আছে', 'Available') : st.status === 'limited' ? T('সীমিত জায়গা', 'Limited') : T('পূর্ণ (খালি নেই)', 'Full');
+                return (
+                  <div className={`mt-3 rounded-xl border p-3 text-[12.5px] ${toneCls}`}>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-bold">
+                        {T('উপজেলা হিমাগার / গুদাম:', 'Upazila Cold Storage:')} {statusLabel}
+                      </span>
+                      <span className="font-mono font-bold">
+                        {st.freeTons > 0 ? `${n(st.freeTons)} t · ${n(st.tempC)}°C` : T('০ টন খালি', '0 t free')}
+                      </span>
+                    </div>
+                    <p className="mt-1 opacity-85">
+                      {st.status === 'full'
+                        ? T('এই মুহূর্তে উপজেলা হিমাগারে জায়গা নেই — পার্শ্ববর্তী উপজেলা বা সরাসরি ক্রেতার কাছে পাঠান।', 'No cold-storage slots free right now — route to neighbouring upazila or direct buyer.')
+                        : T('অফিস অনুমোদিত হিমাগার সংরক্ষণের জন্য উপলব্ধ।', 'Officer-verified storage bays open for temporary holding.')}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const next = STORAGE_CYCLE[(STORAGE_CYCLE.indexOf(st.status) + 1) % STORAGE_CYCLE.length];
+                        setStorageMap((m) => ({ ...m, [sel.id]: next }));
+                      }}
+                      className="mt-2 rounded-lg border border-current/25 bg-white/80 px-2.5 py-1 text-[11.5px] font-bold hover:bg-white cursor-pointer"
+                    >
+                      {T('স্টোরেজ অবস্থা পরিবর্তন করুন', 'Update Storage Availability')}
+                    </button>
+                  </div>
+                );
+              })()}
             </Card>
           )}
         </div>
