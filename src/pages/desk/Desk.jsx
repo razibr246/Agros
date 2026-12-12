@@ -55,7 +55,7 @@ export default function Desk() {
           <p className="text-[12.5px] font-bold uppercase tracking-[0.14em] text-primary-700">{T('ফসল মাঠ থেকে বাজারে', 'From the field to the market')}</p>
           <h1 className="text-[26px] font-bold leading-tight">{T('ফসলসেতু', 'FosolSetu')} <span className="text-[16px] font-semibold text-muted">· {T('FosolSetu', 'ফসলসেতু')}</span></h1>
         </div>
-        {me && <Link to="/me" className="text-[14px] font-semibold text-primary-800 underline">{T('আমার প্রোফাইল ও টাকার হিসাব', 'My profile and money')}</Link>}
+        <div className="flex flex-wrap gap-3"><Link to="/bazar" className="text-[14px] font-semibold text-primary-800 underline">{T('বাজার: ফসল বেচা-কেনা', 'Bazar: buy and sell crops')}</Link>{me && <Link to="/me" className="text-[14px] font-semibold text-primary-800 underline">{T('আমার প্রোফাইল ও টাকার হিসাব', 'My profile and money')}</Link>}</div>
       </div>
       <nav aria-label={T('ডেস্ক', 'Desks')} className="flex gap-1.5 overflow-x-auto rounded-2xl bg-white p-1.5 ring-1 ring-border">
         {TABS.map((t) => (

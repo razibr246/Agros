@@ -12,6 +12,7 @@
     { "source": "/api/analytics", "destination": "/api/platform?domain=analytics" },
     { "source": "/api/accounts", "destination": "/api/platform?domain=accounts" },
     { "source": "/api/trade", "destination": "/api/platform?domain=trade" },
+    { "source": "/api/bazar", "destination": "/api/platform?domain=bazar" },
     { "source": "/api/health", "destination": "/api/platform?domain=health" },
     { "source": "/api/n8n", "destination": "/api/platform?domain=n8n" },
     { "source": "/api/zapier", "destination": "/api/platform?domain=zapier" },

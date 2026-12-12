@@ -58,7 +58,7 @@ export function AccountsProvider({ children }) {
         const r = await fetch('/api/accounts?health=1', { cache: 'no-store' });
         const j = r.ok ? await r.json() : null;
         if (off) return;
-        if (j?.mode === 'live') {
+        if (j?.mode === 'live' || j?.mode === 'dev-memory') { // dev-memory: the dev server's own store, for local testing
           setMode('live');
           const m = await fetch('/api/accounts', { credentials: 'same-origin', cache: 'no-store' });
           if (!off && m.ok) setMe((await m.json()).account);

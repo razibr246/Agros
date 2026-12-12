@@ -58,6 +58,7 @@ function Sidebar({ onNavigate }) {
       { to: '/officer/brief', icon: FileText, label: T('সাপ্তাহিক সারসংক্ষেপ', 'Weekly brief') },
       { to: '/officer/land', icon: FileSignature, label: T('জমির আবেদন', 'Land applications') },
       { to: '/officer/accounts', icon: UserCheck, label: T('নতুন অ্যাকাউন্ট যাচাই', 'Account checks') },
+      { to: '/bazar?tab=office', icon: UsersRound, label: T('বাজারের লেনদেন', 'Bazar trade') },
     ] },
     { title: T('আমার এলাকা', 'My area'), items: [
       { to: '/officer/farmers', icon: UsersRound, label: T('কৃষক ও জমি', 'Farmers and fields') },

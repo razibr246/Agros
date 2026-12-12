@@ -119,7 +119,7 @@ const devAccountsApi = (env) => ({
   configureServer(server) {
     for (const k of ['DATABASE_URL', 'AGROS_SESSION_SECRET']) if (env[k] && !process.env[k]) process.env[k] = env[k];
     // /api/accounts and /api/trade share one in-memory store in dev (api/_accounts.js devStore), so records see accounts.
-    for (const [route, file] of [['/api/accounts', './api/_accounts.js'], ['/api/trade', './api/_trade.js']]) {
+    for (const [route, file] of [['/api/accounts', './api/_accounts.js'], ['/api/trade', './api/_trade.js'], ['/api/bazar', './api/_bazar.js']]) {
       server.middlewares.use(route, async (req, res) => {
         const { default: handler } = await import(/* @vite-ignore */ file);
         let raw = '';

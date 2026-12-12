@@ -156,6 +156,7 @@ const defaultRateLimit = dbRateLimit((env) => sqlClient(env.DATABASE_URL));
 let devStore = null;
 // Dev only: the trade endpoint reads account status from the same in-memory store.
 export const devAccountStatus = async (id) => (devStore ? (await devStore.get(id))?.status ?? null : null);
+export const devAccountGet = async (id) => (devStore ? devStore.get(id) : null);
 
 export function makeAccountsHandler({ env = process.env, store: storeIn, rateLimit = defaultRateLimit, now = () => new Date() } = {}) {
   const hosted = isHostedRuntime(env);

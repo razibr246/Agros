@@ -1,5 +1,5 @@
 // Unified Platform Router: the Hobby plan deploys at most 12 Serverless Functions, so light endpoints share this one.
-// vercel.json rewrites /api/{users,market,community,escrow,analytics,accounts,trade,health,n8n,zapier,sensors,srdi}
+// vercel.json rewrites /api/{users,market,community,escrow,analytics,accounts,trade,bazar,health,n8n,zapier,sensors,srdi}
 // -> /api/platform?domain=<name>. A new light endpoint goes here (as api/_<name>.js), not in a new api/<name>.js.
 import usersHandler from './_users.js';
 import marketHandler from './_market.js';
@@ -8,6 +8,7 @@ import escrowHandler from './_escrow.js';
 import analyticsHandler from './_analytics.js';
 import accountsHandler from './_accounts.js';
 import tradeHandler from './_trade.js';
+import bazarHandler from './_bazar.js';
 import healthHandler from './_health.js';
 import n8nHandler from './_n8n.js';
 import zapierHandler from './_zapier.js';
@@ -23,6 +24,7 @@ const ROUTES = {
   analytics: analyticsHandler,
   accounts: accountsHandler,
   trade: tradeHandler,
+  bazar: bazarHandler,
   health: healthHandler,
   n8n: n8nHandler,
   zapier: zapierHandler,

@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { PageOutlet, ScrollProgress, useScrollOnNavigate } from '../components/Motion';
 import { ScrollNavigator } from '../components/SectionNav';
 import { Bell, Compass, ChevronDown, ChevronLeft, ChevronRight, Home, ScanLine, Sprout, Droplets, LifeBuoy, HandCoins, Wheat, Telescope, MapPinned, Ellipsis, X, Mic, UserRound, LogOut, MessageSquareText, Satellite, Search, TrendingUp } from 'lucide-react';
+import { Store } from 'lucide-react';
 import { Leaf, ClipboardCheck, Box, FileSignature, ShieldCheck, Bot, Users } from 'lucide-react';
 import BrandMark from '../components/brand/BrandMark';
 import SavedCopyBadge from '../components/farmer/SavedCopyBadge';
@@ -28,6 +29,7 @@ export function useFarmerNav() {
       { to: '/farmer/today', icon: Droplets, label: T('আজ সেচ লাগবে?', 'Water today?'), mid: T('সেচ ও আবহাওয়া', 'Water & Weather'), short: T('সেচ', 'Water') },
       { to: '/farmer/plan', icon: Sprout, label: T('কী ফসল লাগাব?', 'What to plant?'), mid: T('ফসল বাছাই', 'Planting'), short: T('ফসল', 'Crop') },
       { to: '/farmer/doctor', icon: ScanLine, label: T('ফসলের ডাক্তার', 'Crop doctor'), mid: T('ডাক্তার', 'Doctor'), short: T('ডাক্তার', 'Doctor') },
+      { to: '/bazar?tab=sell', icon: Store, label: T('ফসল বিক্রি করুন', 'Sell my crop'), mid: T('বিক্রি', 'Sell'), short: T('বিক্রি', 'Sell') },
       { to: '/farmer/voice', icon: Mic, label: T('কথা বলে জানুন', 'Ask by voice'), mid: T('ভয়েস সহকারী', 'Voice Agent'), short: T('ভয়েস', 'Voice') },
       { to: '/farmer/help', icon: LifeBuoy, label: T('সাহায্য ও বার্তা', 'Help & Messages'), mid: T('সাহায্য', 'Help'), short: T('সাহায্য', 'Help') },
       { to: '/farmer/community', icon: Users, label: T('কৃষি চাতাল', 'Community'), mid: T('কৃষি চাতাল', 'Community'), short: T('চাতাল', 'Chatal') },
@@ -35,6 +37,7 @@ export function useFarmerNav() {
   }
   return [
     { to: '/farmer', end: true, icon: Home, label: T('হোম', 'Home') },
+    { to: '/bazar?tab=sell', icon: Store, label: T('ফসল বিক্রি', 'Sell my crop'), short: T('বিক্রি', 'Sell') },
     { to: '/farmer/farm', icon: MapPinned, label: T('আমার জমি', 'My field') },
     { to: '/farmer/plan', icon: Sprout, label: T('মৌসুমের পরিকল্পনা', 'Season plan'), mid: T('পরিকল্পনা', 'Season plan'), short: T('পরিকল্পনা', 'Plan') },
     { to: '/farmer/future', icon: Telescope, label: T('জমির ভবিষ্যৎ', 'Field future'), short: T('ভবিষ্যৎ', 'Future') },

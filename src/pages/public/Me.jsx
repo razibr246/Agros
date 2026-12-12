@@ -8,6 +8,7 @@ import { useStore } from '../../store';
 import { Card, Button, Note, PageHeader, StatCard, EmptyState, Tags } from '../../components/ui';
 import { useAccounts } from '../../accounts/AccountsProvider';
 import { useDeskRecords } from '../../accounts/useDeskRecords';
+import { useBazar } from '../../accounts/useBazar';
 import { ROLES, STATUS, FIELD_RULES, PAYOUT_KINDS } from '../../engine/accounts';
 import { moneySummary, KINDS } from '../../engine/deskRecords';
 import { upazilaName } from '../../engine/upazilaIds';
@@ -21,6 +22,7 @@ export default function Me() {
   const { T, L, s } = useStore();
   const { me, mode, logout } = useAccounts();
   const { records } = useDeskRecords(null);
+  const bz = useBazar();
   const n = (x) => num(x, s.lang);
   const tk = (x) => `৳${n(x)}`;
   if (mode === 'checking') return <div className="mx-auto max-w-4xl px-4 py-10 text-muted">{T('অ্যাকাউন্ট দেখা হচ্ছে…', 'Checking your account…')}</div>;
@@ -81,7 +83,8 @@ export default function Me() {
         </div>
         <p className="text-[12.5px] text-muted">{T('এই হিসাব শুধু আপনার নিজের লেখা রেকর্ড থেকে। মার্চেন্ট অ্যাকাউন্ট যুক্ত না হওয়া পর্যন্ত অ্যাপ নিজে টাকা ধরে রাখে না বা পাঠায় না।', 'These sums come only from records you wrote yourself. Until a merchant account is connected, the app itself neither holds nor sends money.')}</p>
         {Object.keys(money.counts).length > 0 && <p className="text-[13.5px]">{Object.entries(money.counts).map(([k, c]) => `${L(KINDS[k])}: ${n(c)}`).join(' · ')}</p>}
-        {desk && <Link to={`/desk/${desk}`} className="inline-flex items-center gap-1.5 text-[14.5px] font-bold text-primary-800 underline">{T('ফসলসেতুতে আমার ডেস্ক', 'My FosolSetu desk')}<ArrowRight size={15} /></Link>}
+        <div className="flex flex-wrap gap-4"><Link to={['farmer', 'coop'].includes(me.role) ? '/bazar?tab=sell' : ['officer', 'admin'].includes(me.role) ? '/bazar?tab=office' : '/bazar?tab=offers'} className="inline-flex items-center gap-1.5 text-[14.5px] font-bold text-primary-800 underline">{T('বাজারে আমার বেচা-কেনা', 'My bazar trade')}{bz.unseenTotal > 0 && <span className="rounded-full bg-coral-500 px-2 text-[12px] text-white">{n(bz.unseenTotal)}</span>}<ArrowRight size={15} /></Link>
+        {desk && <Link to={`/desk/${desk}`} className="inline-flex items-center gap-1.5 text-[14.5px] font-bold text-primary-800 underline">{T('ফসলসেতুতে আমার ডেস্ক', 'My FosolSetu desk')}<ArrowRight size={15} /></Link>}</div>
       </section>
     </div>
   );

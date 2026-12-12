@@ -126,6 +126,7 @@ export default function PublicLayout() {
     ['land', T('জমি বাছাই', 'Your field')],
     ...(PUBLIC_SHOW_DATA ? [['data', T('তথ্যের উৎস', 'Data')]] : []),
     ['officer', T('কৃষি কর্মকর্তা', 'Officers')],
+    ['bazar', T('বাজার', 'Bazar')],
     ['desk', T('ফসলসেতু', 'FosolSetu')],
     ['faq', T('জিজ্ঞাসা', 'FAQ')],
     ['whitepaper', T('হোয়াইটপেপার', 'Whitepaper')],
@@ -133,13 +134,14 @@ export default function PublicLayout() {
   const onGames = GAME_PATHS.some((p) => loc.pathname === p || loc.pathname.startsWith(`${p}/`));
   const onScience = loc.pathname === '/science' || loc.pathname.startsWith('/science/');
   const onWhitepaper = loc.pathname === '/whitepaper';
-  const onDesk = loc.pathname.startsWith('/desk');
-  const active = onGames ? 'games' : onDesk ? 'desk' : onWhitepaper ? 'whitepaper' : onScience ? 'science' : loc.pathname === '/' && !ctaActive ? spy : null;
+  const onDesk = loc.pathname.startsWith('/desk') || loc.pathname === '/me';
+  const onBazar = loc.pathname.startsWith('/bazar');
+  const active = onGames ? 'games' : onBazar ? 'bazar' : onDesk ? 'desk' : onWhitepaper ? 'whitepaper' : onScience ? 'science' : loc.pathname === '/' && !ctaActive ? spy : null;
 
   const go = (id) => {
     setOpen(false);
-    if (id === 'whitepaper' || id === 'desk') {
-      navigate(id === 'desk' ? '/desk/coop' : '/whitepaper');
+    if (id === 'whitepaper' || id === 'desk' || id === 'bazar') {
+      navigate(id === 'desk' ? '/desk/coop' : id === 'bazar' ? '/bazar' : '/whitepaper');
       return;
     }
     setSpy(id);

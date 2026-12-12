@@ -9,7 +9,7 @@ import { ROLES, STATUS } from '../../engine/accounts';
 import { ModeNote } from '../../pages/public/Join';
 
 // Where a signed-in account lands: its own profile (/me) for farmers and buyers, its own desk for the trade roles.
-export const HOME_OF = { farmer: '/me', buyer: '/me', coop: '/desk/coop', coldstore: '/desk/coldstore', driver: '/desk/driver', bank: '/desk/bank', officer: '/officer/accounts', admin: '/officer/accounts' };
+export const HOME_OF = { farmer: '/bazar?tab=sell', buyer: '/bazar', coop: '/desk/coop', coldstore: '/desk/coldstore', driver: '/desk/driver', bank: '/desk/bank', officer: '/officer/accounts', admin: '/officer/accounts' };
 
 export default function PasswordSignIn() {
   const { T, L } = useStore();

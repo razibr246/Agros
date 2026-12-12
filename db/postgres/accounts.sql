@@ -45,3 +45,40 @@ CREATE TABLE IF NOT EXISTS agros_desk_records (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS agros_desk_records_owner ON agros_desk_records (owner_id, kind, updated_at DESC);
+
+-- Bazar (api/_bazar.js, engine/bazar.js): crop posts by farmers and co-ops, offers by checked buyers.
+-- The photo is a small JPEG/WebP data URL made in the browser (at most 160 000 characters).
+CREATE TABLE IF NOT EXISTS agros_bazar_posts (
+  id               text PRIMARY KEY CHECK (id ~ '^bp-[a-z0-9]{8,9}-[a-z0-9]{6}$'),
+  owner_id         text NOT NULL REFERENCES agros_accounts(id) ON DELETE CASCADE,
+  owner_name       text NOT NULL,
+  owner_role       text NOT NULL CHECK (owner_role IN ('farmer','coop')),
+  upazila          text NOT NULL,
+  crop             text NOT NULL CHECK (char_length(crop) BETWEEN 2 AND 40),
+  qty_kg           integer NOT NULL CHECK (qty_kg > 0),
+  left_kg          integer NOT NULL CHECK (left_kg >= 0 AND left_kg <= qty_kg),
+  price_bdt_per_kg numeric(10,2) NOT NULL CHECK (price_bdt_per_kg > 0),
+  ready_on         date,
+  photo            text CHECK (photo IS NULL OR char_length(photo) <= 160000),
+  note             text NOT NULL DEFAULT '' CHECK (char_length(note) <= 400),
+  status           text NOT NULL CHECK (status IN ('open','sold','closed')),
+  created_at       timestamptz NOT NULL DEFAULT now(),
+  updated_at       timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS agros_bazar_posts_open ON agros_bazar_posts (status, created_at DESC);
+CREATE INDEX IF NOT EXISTS agros_bazar_posts_upz ON agros_bazar_posts (upazila, created_at DESC);
+CREATE TABLE IF NOT EXISTS agros_bazar_offers (
+  id               text PRIMARY KEY CHECK (id ~ '^bo-[a-z0-9]{8,9}-[a-z0-9]{6}$'),
+  post_id          text NOT NULL REFERENCES agros_bazar_posts(id) ON DELETE CASCADE,
+  buyer_id         text NOT NULL REFERENCES agros_accounts(id) ON DELETE CASCADE,
+  buyer_name       text NOT NULL,
+  qty_kg           integer NOT NULL CHECK (qty_kg > 0),
+  price_bdt_per_kg numeric(10,2) NOT NULL CHECK (price_bdt_per_kg > 0),
+  message          text NOT NULL DEFAULT '' CHECK (char_length(message) <= 300),
+  status           text NOT NULL CHECK (status IN ('pending','accepted','declined','withdrawn')),
+  note             text,
+  created_at       timestamptz NOT NULL DEFAULT now(),
+  answered_at      timestamptz
+);
+CREATE INDEX IF NOT EXISTS agros_bazar_offers_post ON agros_bazar_offers (post_id, created_at);
+CREATE INDEX IF NOT EXISTS agros_bazar_offers_buyer ON agros_bazar_offers (buyer_id, created_at DESC);
