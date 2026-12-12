@@ -135,7 +135,7 @@ const W_ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', '
 const W_TENS = { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
 const BN_WORDS = { এক: 1, দুই: 2, তিন: 3, চার: 4, পাঁচ: 5, 'ছয়': 6, 'ছয়': 6, সাত: 7, আট: 8,
   'নয়': 9, 'নয়': 9, দশ: 10, এগারো: 11, বারো: 12, তেরো: 13, চৌদ্দ: 14, চোদ্দ: 14, পনেরো: 15, ষোলো: 16, সতেরো: 17, আঠারো: 18,
-  উনিশ: 19, বিশ: 20, কুড়ি: 20, 'কুড়ি': 20, পঁচিশ: 25, ত্রিশ: 30, চল্লিশ: 40, পঞ্চাশ: 50, ষাট: 60, সত্তর: 70, আশি: 80,
+  উনিশ: 19, বিশ: 20, কুড়ি: 20, '\u0995\u09C1\u09DC\u09BF': 20, পঁচিশ: 25, ত্রিশ: 30, চল্লিশ: 40, পঞ্চাশ: 50, ষাট: 60, সত্তর: 70, আশি: 80,
   নব্বই: 90, একশ: 100, একশো: 100 }; // ছয়, নয়, কুড়ি in both Unicode spellings of য়/ড়
 const EN_WORD = String.raw`\b(?:(?:${Object.keys(W_TENS).join('|')})(?:[-\s](?:${W_ONES.slice(1, 10).join('|')}))?|${W_ONES.join('|')}|(?:a|one) hundred)`;
 const BN_WORD = String.raw`(?<![\u0980-\u09FF])(?:${Object.keys(BN_WORDS).sort((a, b) => b.length - a.length).join('|')})`;
