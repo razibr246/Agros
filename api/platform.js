@@ -1,10 +1,18 @@
-// Unified Platform Router (keeps total Vercel Serverless Functions <= 12 on Hobby plan).
-// vercel.json rewrites /api/{users,market,community,escrow,analytics} -> /api/platform?domain=<name>.
+// Unified Platform Router: the Hobby plan deploys at most 12 Serverless Functions, so light endpoints share this one.
+// vercel.json rewrites /api/{users,market,community,escrow,analytics,accounts,trade,health,n8n,zapier,sensors,srdi}
+// -> /api/platform?domain=<name>. A new light endpoint goes here (as api/_<name>.js), not in a new api/<name>.js.
 import usersHandler from './_users.js';
 import marketHandler from './_market.js';
 import communityHandler from './_community.js';
 import escrowHandler from './_escrow.js';
 import analyticsHandler from './_analytics.js';
+import accountsHandler from './_accounts.js';
+import tradeHandler from './_trade.js';
+import healthHandler from './_health.js';
+import n8nHandler from './_n8n.js';
+import zapierHandler from './_zapier.js';
+import sensorsHandler from './_sensors.js';
+import srdiHandler from './_srdi.js';
 import { setSecurityHeaders, sendErr } from './_platform.js';
 
 const ROUTES = {
@@ -13,13 +21,20 @@ const ROUTES = {
   community: communityHandler,
   escrow: escrowHandler,
   analytics: analyticsHandler,
+  accounts: accountsHandler,
+  trade: tradeHandler,
+  health: healthHandler,
+  n8n: n8nHandler,
+  zapier: zapierHandler,
+  sensors: sensorsHandler,
+  srdi: srdiHandler,
 };
 
 export default async function handler(req, res) {
   setSecurityHeaders(res);
   res.setHeader('Cache-Control', 'no-store');
-  if (!['GET', 'POST'].includes(req.method)) {
-    res.setHeader('Allow', 'GET, POST');
+  if (!['GET', 'POST', 'HEAD'].includes(req.method)) {
+    res.setHeader('Allow', 'GET, POST, HEAD');
     return sendErr(res, 405, 'Method not allowed.');
   }
   const rawDomain = req.query?.domain || String(req.url || '').split('?')[0].split('/').pop();

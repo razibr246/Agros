@@ -18,6 +18,9 @@ const load = (f, pick) => lazy(() => f().then((m) => (pick ? { default: m[pick] 
 const FarmerLayout = load(() => import('./layouts/FarmerLayout'));
 const OfficerLayout = load(() => import('./layouts/OfficerLayout'));
 const Login = load(() => import('./pages/public/Login'));
+const Join = load(() => import('./pages/public/Join'));
+const Desk = load(() => import('./pages/desk/Desk'));
+const Me = load(() => import('./pages/public/Me'));
 const KidsDream = load(() => import('./pages/public/KidsDream'));
 const Games = load(() => import('./pages/public/Games'));
 const Play = load(() => import('./pages/public/Play'));
@@ -41,6 +44,7 @@ const CropGuardian = load(() => import('./pages/farmer/CropGuardian'));
 const AgentTeam = load(() => import('./pages/farmer/AgentTeam'));
 const LandApply = load(() => import('./pages/farmer/LandApply'));
 const LandDesk = load(() => import('./pages/officer/LandDesk'));
+const AccountsDesk = load(() => import('./pages/officer/AccountsDesk'));
 const FieldFuture = load(() => import('./pages/farmer/FieldFuture'));
 const Signals = load(() => import('./pages/farmer/Signals'));
 const MyFarm = load(() => import('./pages/farmer/MyFarm'));
@@ -142,8 +146,9 @@ export default function App() {
   return (
     <>
       <Routes>
-        <Route element={<PublicLayout />}><Route path="/" element={<Home />} /><Route path="/games" element={page(<Games />)} /><Route path="/play" element={page(<Play />)} /><Route path="/farm" element={page(<FarmGame />)} /><Route path="/kids" element={page(<KidsDream />)} /><Route path="/testkit" element={page(<TestKit />)} /><Route path="/whitepaper" element={page(<Whitepaper />)} /><Route path="/buyer" element={page(<BuyerMarket />)} /></Route>
+        <Route element={<PublicLayout />}><Route path="/" element={<Home />} /><Route path="/games" element={page(<Games />)} /><Route path="/play" element={page(<Play />)} /><Route path="/farm" element={page(<FarmGame />)} /><Route path="/kids" element={page(<KidsDream />)} /><Route path="/testkit" element={page(<TestKit />)} /><Route path="/whitepaper" element={page(<Whitepaper />)} /><Route path="/buyer" element={page(<BuyerMarket />)} /><Route path="/desk" element={<Navigate to="/desk/coop" replace />} /><Route path="/desk/:role" element={page(<Desk />)} /><Route path="/me" element={page(<Me />)} /></Route>
         <Route path="/login" element={page(<Login />)} />
+        <Route path="/join" element={page(<Join />)} />
         <Route path="/farmer" element={page(<FarmerLayout />)}>
           <Route index element={page(<FarmerDashboard />)} />
           <Route path="plan" element={page(<Plan />)} />
@@ -187,6 +192,7 @@ export default function App() {
           <Route path="calls" element={page(<CallNotes />)} />
           <Route path="brief" element={page(<OfficerBrief />)} />
           <Route path="land" element={page(<LandDesk />)} />
+          <Route path="accounts" element={page(<AccountsDesk />)} />
           <Route path="radar" element={page(<Radar />)} />
           <Route path="radar-original" element={page(<RadarOriginal />)} />
         </Route>

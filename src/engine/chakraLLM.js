@@ -18,6 +18,7 @@ import knowledgeBase from '../data/models/chakra_knowledge_base.json' with { typ
 import { bnDigits } from './dates.js';
 import { waterStance } from './replyCheck.js';
 import { normalizeDialect, detectDialect } from '../voice/bn.js';
+import { rewriteQuery, aliasMap, cropsIn, rerank, gradeRetrieval, toVocab } from './ragRetrieve.js';
 
 const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
 export const numStr = (v, lang = 'en', decimals = 1) => {
@@ -102,6 +103,9 @@ export function searchRAG(query = '', options = {}) {
     boostType = null,
     k1 = 1.2,
     b = 0.75,
+    rewrite = true, // query rewriting (engine/ragRetrieve.js rewriteQuery)
+    rerankTop = 0, // candidates the feature reranker re-orders; off: it did not beat BM25 + rewrite (chakraRetrieval.test.js)
+    aliasWeight = 0.6,
   } = options;
 
   const rag = knowledgeBase.rag;
@@ -110,10 +114,19 @@ export function searchRAG(query = '', options = {}) {
   const tokens = tokenize(query);
   if (!tokens.length) return [];
 
+  const terms = rewrite
+    ? rewriteQuery(tokens, rag.idf ?? {}, RAG_ALIASES, { aliasWeight })
+    : tokens.map((t, src) => ({ t, w: 1, src }));
+  // How much each question word tells: its IDF in the index, or the highest IDF when the index has never seen it
+  // ("bitcoin", "France"): an unknown word is the most informative one and a passage that misses it does not fit.
+  const maxIdf = rag.maxIdf ?? (rag.maxIdf = Math.max(...Object.values(rag.idf ?? { x: 1 })));
+  const srcIdf = tokens.map((t) => rag.idf?.[toVocab(t, rag.idf ?? {}) ?? ''] ?? maxIdf);
+  const totalIdf = srcIdf.reduce((s, x) => s + x, 0) || 1;
   const scores = new Map();
   const matchedTokensMap = new Map();
+  const coveredMap = new Map(); // passage id -> the question words (by position) it matched
 
-  for (const token of tokens) {
+  for (const { t: token, w, src } of terms) {
     const idf = rag.idf?.[token];
     if (idf == null || idf <= 0) continue;
     const postings = rag.invertedIndex?.[token];
@@ -123,11 +136,13 @@ export function searchRAG(query = '', options = {}) {
       const docLen = rag.docLengths?.[post.id] || rag.avgdl || 30;
       const num = post.tf * (k1 + 1);
       const den = post.tf + k1 * (1 - b + b * (docLen / (rag.avgdl || 30)));
-      const termScore = idf * (num / den);
+      const termScore = w * idf * (num / den);
       scores.set(post.id, (scores.get(post.id) || 0) + termScore);
 
       if (!matchedTokensMap.has(post.id)) matchedTokensMap.set(post.id, new Set());
       matchedTokensMap.get(post.id).add(token);
+      if (!coveredMap.has(post.id)) coveredMap.set(post.id, new Set());
+      coveredMap.get(post.id).add(src);
     }
   }
 
@@ -147,8 +162,9 @@ export function searchRAG(query = '', options = {}) {
     }
 
     // 2. Boost if query directly contains chunk title
+    // the title's words, without brackets or punctuation: "(Lentil)" never matched "lentil" when split on spaces
     const titleLower = chunk.title.toLowerCase();
-    if (qNorm.includes(titleLower) || titleLower.split(' ').some((w) => w.length > 3 && qNorm.includes(w))) {
+    if (qNorm.includes(titleLower) || tokenize(titleLower).some((w) => w.length > 3 && qNorm.includes(w))) {
       finalScore += 2.0;
     }
 
@@ -179,12 +195,36 @@ export function searchRAG(query = '', options = {}) {
         metadata: chunk.metadata || chunk.meta,
         score: Math.round(finalScore * 100) / 100,
         matchedTokens: Array.from(matchedTokensMap.get(id) || []),
+        coverage: Math.round(((coveredMap.get(id)?.size ?? 0) / tokens.length) * 100) / 100,
+        // share of the question's information (IDF) this passage matches; corrective retrieval grades on it
+        infoCoverage: Math.round(([...(coveredMap.get(id) ?? [])].reduce((s, i) => s + srcIdf[i], 0) / totalIdf) * 100) / 100,
       });
     }
   }
 
   results.sort((a, b) => b.score - a.score);
-  return results.slice(0, topK);
+  if (!rerankTop) return results.slice(0, topK);
+  const top = rerank(results.slice(0, rerankTop), cropsIn(tokens));
+  return [...top, ...results.slice(rerankTop)].slice(0, topK);
+}
+
+// Crop and upazila names in both scripts, so a Bangla question finds an English-titled passage and the other way round.
+const RAG_ALIASES = aliasMap(CROP_NAMES, UPAZILA_NAMES);
+
+/**
+ * Corrective retrieval (CRAG): search and grade the result (engine/ragRetrieve.js gradeRetrieval); when the grade is
+ * not_found, search once more wider (other-script names at full weight, no score threshold) and keep whichever grades
+ * better. The passages are never dropped on the grade: it wrongly grades some answerable questions not_found, so it goes
+ * to the answering model as data.rag_grade, which says the knowledge base does not cover the question rather than
+ * answering from an unrelated passage. { results, grade, retried }.
+ */
+export function correctiveSearch(query = '', options = {}) {
+  const first = searchRAG(query, options);
+  const grade = gradeRetrieval(first);
+  if (grade !== 'not_found') return { results: first, grade, retried: false };
+  const wider = searchRAG(query, { ...options, aliasWeight: 1, threshold: 0 });
+  const g2 = gradeRetrieval(wider);
+  return g2 !== 'not_found' ? { results: wider, grade: g2, retried: true } : { results: first.length ? first : wider, grade: 'not_found', retried: true };
 }
 
 // Intent Classification with confidence scoring

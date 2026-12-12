@@ -10,6 +10,7 @@ const PHRASES = {
     'The river against its own record since 1997',
     'Price-drop risk before you harvest',
     'An officer reads every office message before it goes out',
+    'Sell as one co-op lot, paid by grade and weight',
   ],
   bn: [
     'কী বুনবেন, কোন সপ্তাহে বুনবেন',
@@ -18,6 +19,7 @@ const PHRASES = {
     '১৯৯৭ থেকে নদীর নিজের হিসাবের সঙ্গে আজকের প্রবাহ',
     'ফসল তোলার আগে দাম পড়ার ঝুঁকি',
     'অফিসের প্রতিটি বার্তা কৃষি অফিসার পড়ে তবেই যায়',
+    'সমিতির এক লটে বিক্রি, গ্রেড ও ওজন অনুযায়ী টাকা',
   ],
 };
 

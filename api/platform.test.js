@@ -30,3 +30,9 @@ describe('api/platform router', () => {
     assert.equal(r.out.body.mode, 'demo');
   });
 });
+
+it('keeps the deployment within the Hobby plan’s 12 Serverless Functions', async () => {
+  const { readdirSync } = await import('node:fs');
+  const fns = readdirSync(new URL('.', import.meta.url)).filter((f) => f.endsWith('.js') && !f.endsWith('.test.js') && !f.startsWith('_'));
+  assert.ok(fns.length <= 12, `api/ has ${fns.length} functions (${fns.join(', ')}); route light ones through platform.js`);
+});

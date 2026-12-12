@@ -1,7 +1,7 @@
 import { geminiKeys } from './_keypool.js';
 import { isHostedRuntime } from './_runtime.js';
-import { isValidWebhookUrl } from './zapier.js';
-import { isValidN8nWebhookUrl } from './n8n.js';
+import { isValidWebhookUrl } from './_zapier.js';
+import { isValidN8nWebhookUrl } from './_n8n.js';
 import { ollamaConfig } from './_ollama.js';
 
 // Read-only health & readiness endpoint for uptime probes, Vercel edge checks, and Agros Bot.

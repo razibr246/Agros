@@ -9,7 +9,14 @@
     { "source": "/api/market", "destination": "/api/platform?domain=market" },
     { "source": "/api/community", "destination": "/api/platform?domain=community" },
     { "source": "/api/escrow", "destination": "/api/platform?domain=escrow" },
-    { "source": "/api/analytics", "destination": "/api/platform?domain=analytics" }
+    { "source": "/api/analytics", "destination": "/api/platform?domain=analytics" },
+    { "source": "/api/accounts", "destination": "/api/platform?domain=accounts" },
+    { "source": "/api/trade", "destination": "/api/platform?domain=trade" },
+    { "source": "/api/health", "destination": "/api/platform?domain=health" },
+    { "source": "/api/n8n", "destination": "/api/platform?domain=n8n" },
+    { "source": "/api/zapier", "destination": "/api/platform?domain=zapier" },
+    { "source": "/api/sensors", "destination": "/api/platform?domain=sensors" },
+    { "source": "/api/srdi", "destination": "/api/platform?domain=srdi" }
   ],
   "headers": [
     {

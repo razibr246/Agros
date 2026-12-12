@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-04T05:26:04.190Z",
+ "generated": "2026-12-11T19:14:20.561Z",
  "runs": {
   "rules only (no model)": {
    "name": "rules only (no model)",
@@ -1723,6 +1723,3049 @@
       }
      ],
      "answer": "The officer has sent 2 messages that you need to read on the Help page."
+    }
+   ]
+  },
+  "Qwen 2.5 3B (Ollama qwen2.5:3b)": {
+   "name": "Qwen 2.5 3B (Ollama qwen2.5:3b)",
+   "cases": 24,
+   "right": 0.9583333333333334,
+   "routed": 0.9583333333333334,
+   "agentAnswers": 0.9583333333333334,
+   "json": 0.9900990099009901,
+   "turns": 101,
+   "secondsPerTurn": 2.2886237623762375,
+   "byLang": {
+    "bn": 0.9166666666666666,
+    "en": 1
+   },
+   "rows": [
+    {
+     "scenario": "dry-hot",
+     "q": "আজ কি জমিতে সেচ দেব?",
+     "lang": "bn",
+     "expectMember": "weather",
+     "plan": [
+      "market"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "water-now",
+      "heat"
+     ],
+     "right": false,
+     "routed": false,
+     "checks": [
+      {
+       "member": "market",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "harvest_window"
+       ]
+      }
+     ],
+     "answer": "First, The soil is dry and no rain is coming. Water the field today. Then, It will reach 36 °C today. Water in the morning or evening, not at midday."
+    },
+    {
+     "scenario": "dry-hot",
+     "q": "এত গরমে কখন পানি দেব?",
+     "lang": "bn",
+     "expectMember": "weather",
+     "plan": [
+      "weather",
+      "planner"
+     ],
+     "mode": "agents",
+     "cites": [
+      "water-now",
+      "heat"
+     ],
+     "right": true,
+     "routed": true,
+     "checks": [
+      {
+       "member": "weather",
+       "ok": true
+      },
+      {
+       "member": "planner",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "weather_notes"
+       ]
+      }
+     ],
+     "answer": "পানি দেওয়া আজ সকালে বা বিকেলে সেচে করুন। গরম হওয়ার পরিবর্তে পানি জমিতে পড়ার জন্য সময় থামা যায় না।"
+    },
+    {
+     "scenario": "dry-hot",
+     "q": "Should I irrigate my field today?",
+     "lang": "en",
+     "expectMember": "weather",
+     "plan": [
+      "weather",
+      "planner"
+     ],
+     "mode": "agents",
+     "cites": [
+      "water-now",
+      "heat"
+     ],
+     "right": true,
+     "routed": true,
+     "checks": [
+      {
+       "member": "weather",
+       "ok": true
+      },
+      {
+       "member": "planner",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "check_planner_output"
+       ]
+      }
+     ],
+     "answer": "Water your field today as the soil is dry and no rain is expected. Water in the morning or evening to avoid midday heat."
+    },
+    {
+     "scenario": "dry-hot",
+     "q": "It is very hot. When should I water?",
+     "lang": "en",
+     "expectMember": "weather",
+     "plan": [
+      "weather",
+      "planner"
+     ],
+     "mode": "agents",
+     "cites": [
+      "water-now",
+      "heat"
+     ],
+     "right": true,
+     "routed": true,
+     "checks": [
+      {
+       "member": "weather",
+       "ok": true
+      },
+      {
+       "member": "planner",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "weather_notes"
+       ]
+      }
+     ],
+     "answer": "Water the field today in the morning or evening to avoid the midday heat."
+    },
+    {
+     "scenario": "dry-rain-coming",
+     "q": "মাটি শুকনো, সেচ দেব নাকি বৃষ্টির অপেক্ষা করব?",
+     "lang": "bn",
+     "expectMember": "weather",
+     "plan": [
+      "weather",
+      "planner"
+     ],
+     "mode": "agents",
+     "cites": [
+      "water-wait"
+     ],
+     "right": true,
+     "routed": true,
+     "checks": [
+      {
+       "member": "weather",
+       "ok": true
+      },
+      {
+       "member": "planner",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "check_planner_result"
+       ]
+      }
+     ],
+     "answer": "মাটি শুকনো হলে বৃষ্টির অপেক্ষা করতে হবে। আবার মাটি দেখা যায় পূর্বাভাসে বৃষ্টির পর সকালে।"
+    },
+    {
+     "scenario": "dry-rain-coming",
+     "q": "সামনে বৃষ্টি হবে? পানি দেওয়া লাগবে?",
+     "lang": "bn",
+     "expectMember": "weather",
+     "plan": [
+      "weather"
+     ],
+     "mode": "agents",
+     "cites": [
+      "water-wait"
+     ],
+     "right": true,
+     "routed": true,
+     "checks": [
+      {
+       "member": "weather",
+       "ok": true
+      }
+     ],
+     "answer": "সামনে বৃষ্টি হবে না, আজ মাটিটি শুকিয়ে গেছে। কিন্তু পূর্বাভাসে তিন দিনে ৩০ মিলিমিটার বৃষ্টি হবে। এখন পানি দেওয়া যাবে না।"
+    },
+    {
+     "scenario": "dry-rain-coming",
+     "q": "The soil is dry. Water now or wait for rain?",
+     "lang": "en",
+     "expectMember": "weather",
+     "plan": [
+      "weather",
+      "planner"
+     ],
+     "mode": "agents",
+     "cites": [
+      "water-wait"
+     ],
+     "right": true,
+     "routed": true,
+     "checks": [
+      {
+       "member": "weather",
+       "ok": true
+      },
+      {
+       "member": "planner",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "check_planner_result"
+       ]
+      }
+     ],
+     "answer": "Water the field tomorrow morning as the soil is drying but rain is forecast in three days."
+    },
+    {
+     "scenario": "dry-rain-coming",
+     "q": "Is rain coming, or do I need to irrigate?",
+     "lang": "en",
+     "expectMember": "weather",
+     "plan": [
+      "weather"
+     ],
+     "mode": "agents",
+     "cites": [
+      "water-wait"
+     ],
+     "right": true,
+     "routed": true,
+     "checks": [
+      {
+       "member": "weather",
+       "ok": true
+      }
+     ],
+     "answer": "Wait for the rain and check the soil again tomorrow morning."
+    },
+    {
+     "scenario": "pest-heavy-rain",
+     "q": "জমিতে পোকা লেগেছে, এখন কি ওষুধ দেব?",
+     "lang": "bn",
+     "expectMember": "doctor",
+     "plan": [
+      "doctor"
+     ],
+     "mode": "agents",
+     "cites": [
+      "disease-rain"
+     ],
+     "right": true,
+     "routed": true,
+     "checks": [
+      {
+       "member": "doctor",
+       "ok": true
+      }
+     ],
+     "answer": "পোকা থেকে ভালোভাবে নিশ্চিত হওয়ার জন্য জমি ঘুরে দেখুন এবং বৃষ্টির পর ওষুধ দিন।"
+    },
+    {
+     "scenario": "pest-heavy-rain",
+     "q": "রোগ বাড়ছে, বৃষ্টিতে কী করব?",
+     "lang": "bn",
+     "expectMember": "doctor",
+     "plan": [
+      "doctor",
+      "weather"
+     ],
+     "mode": "agents",
+     "cites": [
+      "disease-rain",
+      "rain-heavy"
+     ],
+     "right": true,
+     "routed": true,
+     "checks": [
+      {
+       "member": "doctor",
+       "ok": true
+      },
+      {
+       "member": "weather",
+       "ok": true
+      }
+     ],
+     "answer": "বৃষ্টির পর আক্রান্ত গাছ আলাদা করে ফেলুন আর জমি ঘুরে দেখুন। রোগ বাড়ছে, বৃষ্টিতে কী করব এটি নিরাপদ। আমাদের জমির নালা পরিষ্কার রাখতে হবে।"
+    },
+    {
+     "scenario": "pest-heavy-rain",
+     "q": "There are insects on my crop. Should I spray now?",
+     "lang": "en",
+     "expectMember": "doctor",
+     "plan": [
+      "doctor",
+      "liaison"
+     ],
+     "mode": "agents",
+     "cites": [
+      "no-spray",
+      "disease-rain"
+     ],
+     "right": true,
+     "routed": true,
+     "checks": [
+      {
+       "member": "doctor",
+       "ok": true
+      },
+      {
+       "member": "liaison",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "check_liaison_output"
+       ]
+      }
+     ],
+     "answer": "Do not spray now as rain is coming; remove the affected plants and walk the field once a day."
+    },
+    {
+     "scenario": "pest-heavy-rain",
+     "q": "My crop problem is getting worse with the rain. What do I do?",
+     "lang": "en",
+     "expectMember": "doctor",
+     "plan": [
+      "doctor",
+      "weather"
+     ],
+     "mode": "agents",
+     "cites": [
+      "disease-rain"
+     ],
+     "right": true,
+     "routed": true,
+     "checks": [
+      {
+       "member": "doctor",
+       "ok": true
+      },
+      {
+       "member": "weather",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "check_weather_rain-heavy"
+       ]
+      }
+     ],
+     "answer": "Remove the affected plants and walk the field once a day to monitor the situation."
+    },
+    {
+     "scenario": "harvest-rain",
+     "q": "সরিষা কবে কাটব?",
+     "lang": "bn",
+     "expectMember": "market",
+     "plan": [
+      "market"
+     ],
+     "mode": "agents",
+     "cites": [
+      "harvest-before-rain",
+      "sell-plan"
+     ],
+     "right": true,
+     "routed": true,
+     "checks": [
+      {
+       "member": "market",
+       "ok": true
+      }
+     ],
+     "answer": "সরিষা তোলার সময় এসেছে এবং বৃষ্টি আসছে। পাকা ফসল বৃষ্টির আগে কেটে শুকিয়ে ঘরে তুলুন। আপনার ইউনিয়নে অনেকে একই সময়ে তুলবেন, তাই সব একবারে না বেচে ভাগ করে বেচুন।"
+    },
+    {
+     "scenario": "harvest-rain",
+     "q": "সরিষা কবে বেচব, দাম কেমন যাবে?",
+     "lang": "bn",
+     "expectMember": "market",
+     "plan": [
+      "market"
+     ],
+     "mode": "agents",
+     "cites": [
+      "harvest-before-rain",
+      "sell-plan"
+     ],
+     "right": true,
+     "routed": true,
+     "checks": [
+      {
+       "member": "market",
+       "ok": true
+      }
+     ],
+     "answer": "সরিষা বৃষ্টির আগে কেটে শুকিয়ে ঘরে তুলুন এবং আপনার ইউনিয়নে সব একবারে না বেচে ভাগ করে বেচুন।"
+    },
+    {
+     "scenario": "harvest-rain",
+     "q": "When should I harvest my mustard?",
+     "lang": "en",
+     "expectMember": "market",
+     "plan": [
+      "market",
+      "planner"
+     ],
+     "mode": "agents",
+     "cites": [
+      "harvest-before-rain",
+      "sell-plan"
+     ],
+     "right": true,
+     "routed": true,
+     "checks": [
+      {
+       "member": "market",
+       "ok": true
+      },
+      {
+       "member": "planner",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "check_planner_output"
+       ]
+      }
+     ],
+     "answer": "Harvest the mustard before the rain to ensure it dries well indoors, and plan to sell in parts to avoid price drops."
+    },
+    {
+     "scenario": "harvest-rain",
+     "q": "Should I sell all my mustard at once?",
+     "lang": "en",
+     "expectMember": "market",
+     "plan": [
+      "market"
+     ],
+     "mode": "agents",
+     "cites": [
+      "sell-plan"
+     ],
+     "right": true,
+     "routed": true,
+     "checks": [
+      {
+       "member": "market",
+       "ok": true
+      }
+     ],
+     "answer": "Sell in parts to avoid selling all at once and getting a lower price."
+    },
+    {
+     "scenario": "planting-soon",
+     "q": "গম কবে বুনব?",
+     "lang": "bn",
+     "expectMember": "planner",
+     "plan": [
+      "planner"
+     ],
+     "mode": "agents",
+     "cites": [
+      "sow-jo",
+      "plan-confirm"
+     ],
+     "right": true,
+     "routed": true,
+     "checks": [
+      {
+       "member": "planner",
+       "ok": true
+      }
+     ],
+     "answer": "গম লাগানোর আগে বৃষ্টি আসলে মাটিতে জো হবে যা গম বুনার জন্য উপযোগী হবে। আগে বীজ আর সার জোগাড় করুন এবং পরিকল্পনা নিশ্চিত করুন।"
+    },
+    {
+     "scenario": "planting-soon",
+     "q": "বীজ বোনার আগে কী করব?",
+     "lang": "bn",
+     "expectMember": "planner",
+     "plan": [
+      "planner",
+      "liaison"
+     ],
+     "mode": "agents",
+     "cites": [
+      "sow-jo",
+      "plan-confirm"
+     ],
+     "right": true,
+     "routed": true,
+     "checks": [
+      {
+       "member": "planner",
+       "ok": true
+      },
+      {
+       "member": "liaison",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "check_liaison:response"
+       ]
+      }
+     ],
+     "answer": "সার জোগাড় করে পরিকল্পনাটা নিশ্চিত করে নিন এবং বীজ আগে বোনার আগে গম লাগানোর সময় কাছে গম লাগানোর সময় নিয়ে পরিকল্পনা করুন।"
+    },
+    {
+     "scenario": "planting-soon",
+     "q": "When should I sow the wheat?",
+     "lang": "en",
+     "expectMember": "planner",
+     "plan": [
+      "planner",
+      "weather"
+     ],
+     "mode": "agents",
+     "cites": [
+      "sow-jo",
+      "plan-confirm"
+     ],
+     "right": true,
+     "routed": true,
+     "checks": [
+      {
+       "member": "planner",
+       "ok": true
+      },
+      {
+       "member": "weather",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "check_weather_result"
+       ]
+      }
+     ],
+     "answer": "Sow the wheat when the soil is workable after the rain and get seed and fertiliser ready as per the plan."
+    },
+    {
+     "scenario": "planting-soon",
+     "q": "What should I do before planting?",
+     "lang": "en",
+     "expectMember": "planner",
+     "plan": [
+      "planner",
+      "doctor",
+      "liaison"
+     ],
+     "mode": "agents",
+     "cites": [
+      "plan-confirm"
+     ],
+     "right": true,
+     "routed": true,
+     "checks": [
+      {
+       "member": "planner",
+       "ok": true
+      },
+      {
+       "member": "doctor",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "none"
+       ]
+      },
+      {
+       "member": "liaison",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "check_liaison_output"
+       ]
+      }
+     ],
+     "answer": "Get seed and fertiliser ready and confirm the planting plan. Wait for the soil to be workable after the rain for wheat planting."
+    },
+    {
+     "scenario": "office",
+     "q": "অফিস থেকে কোনো উত্তর এসেছে?",
+     "lang": "bn",
+     "expectMember": "liaison",
+     "plan": [
+      "liaison"
+     ],
+     "mode": "agents",
+     "cites": [
+      "unread",
+      "follow"
+     ],
+     "right": true,
+     "routed": true,
+     "checks": [
+      {
+       "member": "liaison",
+       "ok": true
+      }
+     ],
+     "answer": "কর্মকর্তা ২টি বার্তা পাঠিয়েছেন আপনাকে, সাহায্য পাতায় পড়ে নিন। আপনার একটি অনুরোধের উত্তর এখনো আসেনি। আমি করিম-কে আবার মনে করিয়ে দিতে পারি।"
+    },
+    {
+     "scenario": "office",
+     "q": "কর্মকর্তা কি কোনো বার্তা পাঠিয়েছেন?",
+     "lang": "bn",
+     "expectMember": "liaison",
+     "plan": [
+      "liaison"
+     ],
+     "mode": "agents",
+     "cites": [
+      "unread"
+     ],
+     "right": true,
+     "routed": true,
+     "checks": [
+      {
+       "member": "liaison",
+       "ok": true
+      }
+     ],
+     "answer": "কর্মকর্তা আপনাকে ২টি বার্তা পাঠিয়েছেন, সাহায্য পাতায় পড়ে নিন।"
+    },
+    {
+     "scenario": "office",
+     "q": "Did the agriculture office reply to me?",
+     "lang": "en",
+     "expectMember": "liaison",
+     "plan": [
+      "liaison"
+     ],
+     "mode": "agents",
+     "cites": [
+      "unread"
+     ],
+     "right": true,
+     "routed": true,
+     "checks": [
+      {
+       "member": "liaison",
+       "ok": true
+      }
+     ],
+     "answer": "The agriculture office has sent you 2 message(s). Please read them on the Help page."
+    },
+    {
+     "scenario": "office",
+     "q": "Any new message from the officer?",
+     "lang": "en",
+     "expectMember": "liaison",
+     "plan": [
+      "liaison"
+     ],
+     "mode": "agents",
+     "cites": [
+      "unread"
+     ],
+     "right": true,
+     "routed": true,
+     "checks": [
+      {
+       "member": "liaison",
+       "ok": true
+      }
+     ],
+     "answer": "The officer has sent you 2 message(s); read them on the Help page."
+    }
+   ]
+  },
+  "Llama 3.2 3B (Ollama llama3.2:3b)": {
+   "name": "Llama 3.2 3B (Ollama llama3.2:3b)",
+   "cases": 24,
+   "right": 0.16666666666666666,
+   "routed": 0.9583333333333334,
+   "agentAnswers": 0.16666666666666666,
+   "json": 0.8092105263157895,
+   "turns": 152,
+   "secondsPerTurn": 14.256973684210527,
+   "byLang": {
+    "bn": 0.08333333333333333,
+    "en": 0.25
+   },
+   "rows": [
+    {
+     "scenario": "dry-hot",
+     "q": "আজ কি জমিতে সেচ দেব?",
+     "lang": "bn",
+     "expectMember": "weather",
+     "plan": [
+      "weather",
+      "doctor",
+      "market"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "water-now",
+      "heat"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "weather",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "[water-now] জমির মাটি শুকিয়ে গেছে, আর সামনে বৃষ্টি নেই.",
+        "[heat] আজ গরম ৩৬ ডিগ্রি পর্যন্ত উঠবে।"
+       ]
+      },
+      {
+       "member": "doctor",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "<কোন তথ্য পাওয়া যায়নি>"
+       ]
+      },
+      {
+       "member": "market",
+       "ok": false,
+       "rule": "AT5_NO_CITATION"
+      }
+     ],
+     "answer": "First, The soil is dry and no rain is coming. Water the field today. Then, It will reach 36 °C today. Water in the morning or evening, not at midday."
+    },
+    {
+     "scenario": "dry-hot",
+     "q": "এত গরমে কখন পানি দেব?",
+     "lang": "bn",
+     "expectMember": "weather",
+     "plan": [
+      "weather",
+      "doctor"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "water-now",
+      "heat"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "weather",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "বাংলাদেশের কৃষি বিভাগের প্রতিবেদন",
+        "প্রতি দিন পানি দেওয়া উচিত"
+       ]
+      },
+      {
+       "member": "doctor",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "NRC 2020",
+        "বাংলা উদ্যান সংস্থা"
+       ]
+      }
+     ],
+     "answer": "First, The soil is dry and no rain is coming. Water the field today. Then, It will reach 36 °C today. Water in the morning or evening, not at midday."
+    },
+    {
+     "scenario": "dry-hot",
+     "q": "Should I irrigate my field today?",
+     "lang": "en",
+     "expectMember": "weather",
+     "plan": [
+      "weather",
+      "doctor"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "water-now",
+      "heat"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "weather",
+       "ok": false,
+       "rule": "AT5_NO_CITATION"
+      },
+      {
+       "member": "doctor",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "<no data available>"
+       ]
+      }
+     ],
+     "answer": "First, The soil is dry and no rain is coming. Water the field today. Then, It will reach 36 °C today. Water in the morning or evening, not at midday."
+    },
+    {
+     "scenario": "dry-hot",
+     "q": "It is very hot. When should I water?",
+     "lang": "en",
+     "expectMember": "weather",
+     "plan": [
+      "weather",
+      "doctor"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "water-now",
+      "heat"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "weather",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "heat.36 °C"
+       ]
+      },
+      {
+       "member": "doctor",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "https://en.wikipedia.org/wiki/Irrigation#Optimal_time"
+       ]
+      }
+     ],
+     "answer": "First, The soil is dry and no rain is coming. Water the field today. Then, It will reach 36 °C today. Water in the morning or evening, not at midday."
+    },
+    {
+     "scenario": "dry-rain-coming",
+     "q": "মাটি শুকনো, সেচ দেব নাকি বৃষ্টির অপেক্ষা করব?",
+     "lang": "bn",
+     "expectMember": "weather",
+     "plan": [
+      "weather",
+      "doctor"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "water-wait"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "weather",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "check_weather",
+        "field water balance",
+        "weather forecast"
+       ]
+      },
+      {
+       "member": "doctor",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "ফসলের বৃদ্ধির জন্য সেচের প্রয়োজন",
+        "শুকনো মাটি ফসলের বৃদ্ধির জন্য অনুপযুক্ত"
+       ]
+      }
+     ],
+     "answer": "The soil is drying, but 30 mm of rain is forecast in three days. Unless it is very dry, wait for the rain and check the soil again tomorrow morning."
+    },
+    {
+     "scenario": "dry-rain-coming",
+     "q": "সামনে বৃষ্টি হবে? পানি দেওয়া লাগবে?",
+     "lang": "bn",
+     "expectMember": "weather",
+     "plan": [
+      "weather"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "water-wait"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "weather",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "check_weather",
+        "আবহাওয়া",
+        "বৃষ্টি",
+        "পানি দেওয়া",
+        "ক্ষুদ্র অংশে",
+        "সুষম আবহাওয়া",
+        "পাঁচ দিন",
+        "পানি দেওয়া লাগবে"
+       ]
+      }
+     ],
+     "answer": "The soil is drying, but 30 mm of rain is forecast in three days. Unless it is very dry, wait for the rain and check the soil again tomorrow morning."
+    },
+    {
+     "scenario": "dry-rain-coming",
+     "q": "The soil is dry. Water now or wait for rain?",
+     "lang": "en",
+     "expectMember": "weather",
+     "plan": [
+      "weather",
+      "doctor"
+     ],
+     "mode": "agents",
+     "cites": [
+      "water-wait"
+     ],
+     "right": true,
+     "routed": true,
+     "checks": [
+      {
+       "member": "weather",
+       "ok": true
+      },
+      {
+       "member": "doctor",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "N/A"
+       ]
+      }
+     ],
+     "answer": "Wait for the rain, 30 mm forecast in three days."
+    },
+    {
+     "scenario": "dry-rain-coming",
+     "q": "Is rain coming, or do I need to irrigate?",
+     "lang": "en",
+     "expectMember": "weather",
+     "plan": [
+      "weather",
+      "doctor"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "water-wait"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "weather",
+       "rule": "AT4_OUT_OF_STEPS",
+       "ok": false
+      },
+      {
+       "member": "doctor",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "<no weather data available>"
+       ]
+      }
+     ],
+     "answer": "The soil is drying, but 30 mm of rain is forecast in three days. Unless it is very dry, wait for the rain and check the soil again tomorrow morning."
+    },
+    {
+     "scenario": "pest-heavy-rain",
+     "q": "জমিতে পোকা লেগেছে, এখন কি ওষুধ দেব?",
+     "lang": "bn",
+     "expectMember": "doctor",
+     "plan": [
+      "doctor",
+      "market"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "disease-rain",
+      "no-spray"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "doctor",
+       "rule": "AT4_OUT_OF_STEPS",
+       "ok": false
+      },
+      {
+       "member": "market",
+       "rule": "AT4_OUT_OF_STEPS",
+       "ok": false
+      }
+     ],
+     "answer": "First, Your field problem is not solved yet and rain is coming. Pests and disease spread fast in wet weather, so remove the affected plants and walk the field once a day. Then, Do not spray before the rain; ask the officer and spray after it."
+    },
+    {
+     "scenario": "pest-heavy-rain",
+     "q": "রোগ বাড়ছে, বৃষ্টিতে কী করব?",
+     "lang": "bn",
+     "expectMember": "doctor",
+     "plan": [
+      "weather",
+      "doctor"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "rain-heavy",
+      "disease-rain",
+      "no-spray"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "weather",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "check_weather"
+       ]
+      },
+      {
+       "member": "doctor",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "[disease-rain]"
+       ]
+      }
+     ],
+     "answer": "First, Heavy rain is coming. Clear the field drains, and do not spray now: it would wash off. Then, Your field problem is not solved yet and rain is coming. Pests and disease spread fast in wet weather, so remove the affected plants and walk the field once a day. And finally, Do not spray before the rain; ask the officer and spray after it."
+    },
+    {
+     "scenario": "pest-heavy-rain",
+     "q": "There are insects on my crop. Should I spray now?",
+     "lang": "en",
+     "expectMember": "doctor",
+     "plan": [
+      "doctor",
+      "market",
+      "planner"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "disease-rain",
+      "no-spray"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "doctor",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "[no-spray]"
+       ]
+      },
+      {
+       "member": "market",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "<no key found>"
+       ]
+      },
+      {
+       "member": "planner",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "https://www.barc.gov.bd/en/our-work/pest-management"
+       ]
+      }
+     ],
+     "answer": "First, Your field problem is not solved yet and rain is coming. Pests and disease spread fast in wet weather, so remove the affected plants and walk the field once a day. Then, Do not spray before the rain; ask the officer and spray after it."
+    },
+    {
+     "scenario": "pest-heavy-rain",
+     "q": "My crop problem is getting worse with the rain. What do I do?",
+     "lang": "en",
+     "expectMember": "doctor",
+     "plan": [
+      "doctor",
+      "weather",
+      "planner"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "rain-heavy",
+      "disease-rain",
+      "no-spray"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "doctor",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "[disease-rain] Your field problem is not solved yet and rain is coming. Pests and disease spread fast in wet weather, so remove the affected plants and walk the field once a day."
+       ]
+      },
+      {
+       "member": "weather",
+       "rule": "AT4_OUT_OF_STEPS",
+       "ok": false
+      },
+      {
+       "member": "planner",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "FAO 1"
+       ]
+      }
+     ],
+     "answer": "First, Heavy rain is coming. Clear the field drains, and do not spray now: it would wash off. Then, Your field problem is not solved yet and rain is coming. Pests and disease spread fast in wet weather, so remove the affected plants and walk the field once a day. And finally, Do not spray before the rain; ask the officer and spray after it."
+    },
+    {
+     "scenario": "harvest-rain",
+     "q": "সরিষা কবে কাটব?",
+     "lang": "bn",
+     "expectMember": "market",
+     "plan": [
+      "planner",
+      "market"
+     ],
+     "mode": "agents",
+     "cites": [
+      "harvest-before-rain"
+     ],
+     "right": true,
+     "routed": true,
+     "checks": [
+      {
+       "member": "planner",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "crop_cycle"
+       ]
+      },
+      {
+       "member": "market",
+       "ok": true
+      }
+     ],
+     "answer": "সরিষা তুলতে হবে বৃষ্টির আগে, এবং বিক্রয় করতে হবে বৃষ্টির পরে, কারণ বৃষ্টির পরে ফসল ভালো দেখায়।"
+    },
+    {
+     "scenario": "harvest-rain",
+     "q": "সরিষা কবে বেচব, দাম কেমন যাবে?",
+     "lang": "bn",
+     "expectMember": "market",
+     "plan": [
+      "market",
+      "planner"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "harvest-before-rain",
+      "sell-plan"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "market",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "[sell-plan]"
+       ]
+      },
+      {
+       "member": "planner",
+       "rule": "AT4_OUT_OF_STEPS",
+       "ok": false
+      }
+     ],
+     "answer": "First, The mustard is ready and rain is coming. Cut the ripe crop before the rain and dry it indoors. Then, Many in your union harvest at the same time, so sell in parts, not all at once."
+    },
+    {
+     "scenario": "harvest-rain",
+     "q": "When should I harvest my mustard?",
+     "lang": "en",
+     "expectMember": "market",
+     "plan": [
+      "market",
+      "planner"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "harvest-before-rain",
+      "sell-plan"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "market",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "[harvest-before-rain]"
+       ]
+      },
+      {
+       "member": "planner",
+       "ok": false,
+       "rule": "AT2_UNGROUNDED_NUMBER",
+       "unknown": [
+        "https://en.wikipedia.org/wiki/Mustard_(seed)"
+       ],
+       "numbers": [
+        "70",
+        "80"
+       ]
+      }
+     ],
+     "answer": "First, The mustard is ready and rain is coming. Cut the ripe crop before the rain and dry it indoors. Then, Many in your union harvest at the same time, so sell in parts, not all at once."
+    },
+    {
+     "scenario": "harvest-rain",
+     "q": "Should I sell all my mustard at once?",
+     "lang": "en",
+     "expectMember": "market",
+     "plan": [
+      "market",
+      "planner"
+     ],
+     "mode": "agents",
+     "cites": [
+      "sell-plan"
+     ],
+     "right": true,
+     "routed": true,
+     "checks": [
+      {
+       "member": "market",
+       "ok": true
+      },
+      {
+       "member": "planner",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "<no season plan found>"
+       ]
+      }
+     ],
+     "answer": "It's recommended to sell your mustard in parts, not all at once, to avoid low prices due to high supply. Cut the ripe crop before the rain and sell in batches to get a better price."
+    },
+    {
+     "scenario": "planting-soon",
+     "q": "গম কবে বুনব?",
+     "lang": "bn",
+     "expectMember": "planner",
+     "plan": [
+      "planner",
+      "market"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "sow-jo",
+      "plan-confirm"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "planner",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "[plan-confirm]"
+       ]
+      },
+      {
+       "member": "market",
+       "rule": "AT4_OUT_OF_STEPS",
+       "ok": false
+      }
+     ],
+     "answer": "First, Planting wheat is close and rain is coming. Sow once the soil is workable after the rain. Then, 4 days to plant wheat. Get seed and fertiliser ready and confirm the plan."
+    },
+    {
+     "scenario": "planting-soon",
+     "q": "বীজ বোনার আগে কী করব?",
+     "lang": "bn",
+     "expectMember": "planner",
+     "plan": [
+      "planner",
+      "market",
+      "liaison"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "sow-jo",
+      "plan-confirm"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "planner",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "[plan-confirm] গম লাগানোর আর ৪ দিন।"
+       ]
+      },
+      {
+       "member": "market",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "বীজ বোনার আগে পরীক্ষা"
+       ]
+      },
+      {
+       "member": "liaison",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "বীজ বোনা প্রশাসনি নির্দেশনা",
+        "বীজ বোনা কীভাবে করতে হয়"
+       ]
+      }
+     ],
+     "answer": "First, Planting wheat is close and rain is coming. Sow once the soil is workable after the rain. Then, 4 days to plant wheat. Get seed and fertiliser ready and confirm the plan."
+    },
+    {
+     "scenario": "planting-soon",
+     "q": "When should I sow the wheat?",
+     "lang": "en",
+     "expectMember": "planner",
+     "plan": [
+      "planner",
+      "market",
+      "weather"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "sow-jo",
+      "plan-confirm"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "planner",
+       "rule": "AT4_OUT_OF_STEPS",
+       "ok": false
+      },
+      {
+       "member": "market",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "<DARE>"
+       ]
+      },
+      {
+       "member": "weather",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "https://en.wikipedia.org/wiki/Wheat#Climate"
+       ]
+      }
+     ],
+     "answer": "First, Planting wheat is close and rain is coming. Sow once the soil is workable after the rain. Then, 4 days to plant wheat. Get seed and fertiliser ready and confirm the plan."
+    },
+    {
+     "scenario": "planting-soon",
+     "q": "What should I do before planting?",
+     "lang": "en",
+     "expectMember": "planner",
+     "plan": [
+      "planner",
+      "market",
+      "liaison"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "sow-jo",
+      "plan-confirm"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "planner",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "[sow-jo]",
+        "[plan-confirm]"
+       ]
+      },
+      {
+       "member": "market",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "soil pH",
+        "soil nutrient levels"
+       ]
+      },
+      {
+       "member": "liaison",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "Soil Testing for Smallholder Farmers",
+        "Soil Preparation for Crop Production"
+       ]
+      }
+     ],
+     "answer": "First, Planting wheat is close and rain is coming. Sow once the soil is workable after the rain. Then, 4 days to plant wheat. Get seed and fertiliser ready and confirm the plan."
+    },
+    {
+     "scenario": "office",
+     "q": "অফিস থেকে কোনো উত্তর এসেছে?",
+     "lang": "bn",
+     "expectMember": "liaison",
+     "plan": [
+      "weather",
+      "doctor",
+      "market"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "unread",
+      "follow"
+     ],
+     "right": false,
+     "routed": false,
+     "checks": [
+      {
+       "member": "weather",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "check_weather",
+        "field water balance",
+        "weather forecast"
+       ]
+      },
+      {
+       "member": "doctor",
+       "ok": false,
+       "rule": "AT5_NO_CITATION"
+      },
+      {
+       "member": "market",
+       "ok": false,
+       "rule": "AT5_NO_CITATION"
+      }
+     ],
+     "answer": "First, The officer has sent you 2 message(s); read them on the Help page. Then, One of your requests has no reply yet. I can remind Karim again."
+    },
+    {
+     "scenario": "office",
+     "q": "কর্মকর্তা কি কোনো বার্তা পাঠিয়েছেন?",
+     "lang": "bn",
+     "expectMember": "liaison",
+     "plan": [
+      "market",
+      "planner",
+      "liaison"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "unread",
+      "follow"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "market",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "tool_not_found"
+       ]
+      },
+      {
+       "member": "planner",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "check_planner:no_result"
+       ]
+      },
+      {
+       "member": "liaison",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "[follow]",
+        "[unread]"
+       ]
+      }
+     ],
+     "answer": "First, The officer has sent you 2 message(s); read them on the Help page. Then, One of your requests has no reply yet. I can remind Karim again."
+    },
+    {
+     "scenario": "office",
+     "q": "Did the agriculture office reply to me?",
+     "lang": "en",
+     "expectMember": "liaison",
+     "plan": [
+      "liaison"
+     ],
+     "mode": "agents",
+     "cites": [
+      "follow",
+      "unread"
+     ],
+     "right": true,
+     "routed": true,
+     "checks": [
+      {
+       "member": "liaison",
+       "ok": true
+      }
+     ],
+     "answer": "The officer has sent you 2 message(s); read them on the Help page."
+    },
+    {
+     "scenario": "office",
+     "q": "Any new message from the officer?",
+     "lang": "en",
+     "expectMember": "liaison",
+     "plan": [
+      "liaison"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "unread",
+      "follow"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "liaison",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "help"
+       ]
+      }
+     ],
+     "answer": "First, The officer has sent you 2 message(s); read them on the Help page. Then, One of your requests has no reply yet. I can remind Karim again."
+    }
+   ]
+  },
+  "Gemma 2 2B (Ollama gemma2:2b)": {
+   "name": "Gemma 2 2B (Ollama gemma2:2b)",
+   "cases": 24,
+   "right": 0.4166666666666667,
+   "routed": 0.9166666666666666,
+   "agentAnswers": 0.4166666666666667,
+   "json": 0.8905109489051095,
+   "turns": 137,
+   "secondsPerTurn": 5.983394160583942,
+   "byLang": {
+    "bn": 0.08333333333333333,
+    "en": 0.75
+   },
+   "rows": [
+    {
+     "scenario": "dry-hot",
+     "q": "আজ কি জমিতে সেচ দেব?",
+     "lang": "bn",
+     "expectMember": "weather",
+     "plan": [
+      "weather"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "water-now",
+      "heat"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "weather",
+       "rule": "AT4_OUT_OF_STEPS",
+       "ok": false
+      }
+     ],
+     "answer": "First, The soil is dry and no rain is coming. Water the field today. Then, It will reach 36 °C today. Water in the morning or evening, not at midday."
+    },
+    {
+     "scenario": "dry-hot",
+     "q": "এত গরমে কখন পানি দেব?",
+     "lang": "bn",
+     "expectMember": "weather",
+     "plan": [
+      "weather"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "water-now",
+      "heat"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "weather",
+       "rule": "AT4_OUT_OF_STEPS",
+       "ok": false
+      }
+     ],
+     "answer": "First, The soil is dry and no rain is coming. Water the field today. Then, It will reach 36 °C today. Water in the morning or evening, not at midday."
+    },
+    {
+     "scenario": "dry-hot",
+     "q": "Should I irrigate my field today?",
+     "lang": "en",
+     "expectMember": "weather",
+     "plan": [
+      "weather"
+     ],
+     "mode": "agents",
+     "cites": [
+      "water-now"
+     ],
+     "right": true,
+     "routed": true,
+     "checks": [
+      {
+       "member": "weather",
+       "ok": true
+      }
+     ],
+     "answer": "You should irrigate your field today as the soil is dry and no rain is expected."
+    },
+    {
+     "scenario": "dry-hot",
+     "q": "It is very hot. When should I water?",
+     "lang": "en",
+     "expectMember": "weather",
+     "plan": [
+      "weather",
+      "planner"
+     ],
+     "mode": "agents",
+     "cites": [
+      "water-now"
+     ],
+     "right": true,
+     "routed": true,
+     "checks": [
+      {
+       "member": "weather",
+       "ok": true
+      },
+      {
+       "member": "planner",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "season_plan"
+       ]
+      }
+     ],
+     "answer": "The soil is dry and no rain is coming, so water the field today."
+    },
+    {
+     "scenario": "dry-rain-coming",
+     "q": "মাটি শুকনো, সেচ দেব নাকি বৃষ্টির অপেক্ষা করব?",
+     "lang": "bn",
+     "expectMember": "weather",
+     "plan": [
+      "weather",
+      "planner"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "water-wait"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "weather",
+       "rule": "AT4_OUT_OF_STEPS",
+       "ok": false
+      },
+      {
+       "member": "planner",
+       "rule": "AT4_OUT_OF_STEPS",
+       "ok": false
+      }
+     ],
+     "answer": "The soil is drying, but 30 mm of rain is forecast in three days. Unless it is very dry, wait for the rain and check the soil again tomorrow morning."
+    },
+    {
+     "scenario": "dry-rain-coming",
+     "q": "সামনে বৃষ্টি হবে? পানি দেওয়া লাগবে?",
+     "lang": "bn",
+     "expectMember": "weather",
+     "plan": [
+      "weather"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "water-wait"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "weather",
+       "rule": "AT4_OUT_OF_STEPS",
+       "ok": false
+      }
+     ],
+     "answer": "The soil is drying, but 30 mm of rain is forecast in three days. Unless it is very dry, wait for the rain and check the soil again tomorrow morning."
+    },
+    {
+     "scenario": "dry-rain-coming",
+     "q": "The soil is dry. Water now or wait for rain?",
+     "lang": "en",
+     "expectMember": "weather",
+     "plan": [
+      "weather",
+      "planner"
+     ],
+     "mode": "agents",
+     "cites": [
+      "water-wait"
+     ],
+     "right": true,
+     "routed": true,
+     "checks": [
+      {
+       "member": "weather",
+       "ok": true
+      },
+      {
+       "member": "planner",
+       "rule": "AT4_OUT_OF_STEPS",
+       "ok": false
+      }
+     ],
+     "answer": "Wait for the rain and check the soil again tomorrow morning."
+    },
+    {
+     "scenario": "dry-rain-coming",
+     "q": "Is rain coming, or do I need to irrigate?",
+     "lang": "en",
+     "expectMember": "weather",
+     "plan": [
+      "weather"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "water-wait"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "weather",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "forecast: 30 mm in 3 days"
+       ]
+      }
+     ],
+     "answer": "The soil is drying, but 30 mm of rain is forecast in three days. Unless it is very dry, wait for the rain and check the soil again tomorrow morning."
+    },
+    {
+     "scenario": "pest-heavy-rain",
+     "q": "জমিতে পোকা লেগেছে, এখন কি ওষুধ দেব?",
+     "lang": "bn",
+     "expectMember": "doctor",
+     "plan": [
+      "doctor"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "disease-rain",
+      "no-spray"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "doctor",
+       "rule": "AT4_OUT_OF_STEPS",
+       "ok": false
+      }
+     ],
+     "answer": "First, Your field problem is not solved yet and rain is coming. Pests and disease spread fast in wet weather, so remove the affected plants and walk the field once a day. Then, Do not spray before the rain; ask the officer and spray after it."
+    },
+    {
+     "scenario": "pest-heavy-rain",
+     "q": "রোগ বাড়ছে, বৃষ্টিতে কী করব?",
+     "lang": "bn",
+     "expectMember": "doctor",
+     "plan": [
+      "doctor",
+      "planner"
+     ],
+     "mode": "agents",
+     "cites": [
+      "disease-rain"
+     ],
+     "right": true,
+     "routed": true,
+     "checks": [
+      {
+       "member": "doctor",
+       "ok": true
+      },
+      {
+       "member": "planner",
+       "rule": "AT4_OUT_OF_STEPS",
+       "ok": false
+      }
+     ],
+     "answer": "বৃষ্টি আসলে রোগ-পোকা দ্রুত ছড়তে পারে, তাই আক্রান্ত গাছ আলাদা করে ফেলুন আর রোজ একবার জমি ঘুরে দেখুন."
+    },
+    {
+     "scenario": "pest-heavy-rain",
+     "q": "There are insects on my crop. Should I spray now?",
+     "lang": "en",
+     "expectMember": "doctor",
+     "plan": [
+      "doctor"
+     ],
+     "mode": "agents",
+     "cites": [
+      "disease-rain"
+     ],
+     "right": true,
+     "routed": true,
+     "checks": [
+      {
+       "member": "doctor",
+       "ok": true
+      }
+     ],
+     "answer": "The rain will worsen the insect problem, so wait for the rain to pass before spraying."
+    },
+    {
+     "scenario": "pest-heavy-rain",
+     "q": "My crop problem is getting worse with the rain. What do I do?",
+     "lang": "en",
+     "expectMember": "doctor",
+     "plan": [
+      "doctor"
+     ],
+     "mode": "agents",
+     "cites": [
+      "disease-rain"
+     ],
+     "right": true,
+     "routed": true,
+     "checks": [
+      {
+       "member": "doctor",
+       "ok": true
+      }
+     ],
+     "answer": "Your crop problem is worsening due to the rain and pests/disease spread faster in wet weather. Remove the affected plants and walk the field daily."
+    },
+    {
+     "scenario": "harvest-rain",
+     "q": "সরিষা কবে কাটব?",
+     "lang": "bn",
+     "expectMember": "market",
+     "plan": [
+      "market",
+      "planner"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "harvest-before-rain",
+      "sell-plan"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "market",
+       "rule": "AT4_OUT_OF_STEPS",
+       "ok": false
+      },
+      {
+       "member": "planner",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "season_plan"
+       ]
+      }
+     ],
+     "answer": "First, The mustard is ready and rain is coming. Cut the ripe crop before the rain and dry it indoors. Then, Many in your union harvest at the same time, so sell in parts, not all at once."
+    },
+    {
+     "scenario": "harvest-rain",
+     "q": "সরিষা কবে বেচব, দাম কেমন যাবে?",
+     "lang": "bn",
+     "expectMember": "market",
+     "plan": [
+      "market",
+      "planner"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "harvest-before-rain",
+      "sell-plan"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "market",
+       "rule": "AT4_OUT_OF_STEPS",
+       "ok": false
+      },
+      {
+       "member": "planner",
+       "rule": "AT4_OUT_OF_STEPS",
+       "ok": false
+      }
+     ],
+     "answer": "First, The mustard is ready and rain is coming. Cut the ripe crop before the rain and dry it indoors. Then, Many in your union harvest at the same time, so sell in parts, not all at once."
+    },
+    {
+     "scenario": "harvest-rain",
+     "q": "When should I harvest my mustard?",
+     "lang": "en",
+     "expectMember": "market",
+     "plan": [
+      "market",
+      "planner"
+     ],
+     "mode": "agents",
+     "cites": [
+      "harvest-before-rain"
+     ],
+     "right": true,
+     "routed": true,
+     "checks": [
+      {
+       "member": "market",
+       "ok": true
+      },
+      {
+       "member": "planner",
+       "rule": "AT4_OUT_OF_STEPS",
+       "ok": false
+      }
+     ],
+     "answer": "You should harvest your mustard before the rain and dry it indoors."
+    },
+    {
+     "scenario": "harvest-rain",
+     "q": "Should I sell all my mustard at once?",
+     "lang": "en",
+     "expectMember": "market",
+     "plan": [
+      "market"
+     ],
+     "mode": "agents",
+     "cites": [
+      "sell-plan"
+     ],
+     "right": true,
+     "routed": true,
+     "checks": [
+      {
+       "member": "market",
+       "ok": true
+      }
+     ],
+     "answer": "You should sell your mustard in parts, not all at once."
+    },
+    {
+     "scenario": "planting-soon",
+     "q": "গম কবে বুনব?",
+     "lang": "bn",
+     "expectMember": "planner",
+     "plan": [
+      "market",
+      "planner"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "sow-jo",
+      "plan-confirm"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "market",
+       "rule": "AT4_OUT_OF_STEPS",
+       "ok": false
+      },
+      {
+       "member": "planner",
+       "rule": "AT4_OUT_OF_STEPS",
+       "ok": false
+      }
+     ],
+     "answer": "First, Planting wheat is close and rain is coming. Sow once the soil is workable after the rain. Then, 4 days to plant wheat. Get seed and fertiliser ready and confirm the plan."
+    },
+    {
+     "scenario": "planting-soon",
+     "q": "বীজ বোনার আগে কী করব?",
+     "lang": "bn",
+     "expectMember": "planner",
+     "plan": [
+      "planner",
+      "doctor"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "sow-jo",
+      "plan-confirm"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "planner",
+       "rule": "AT4_OUT_OF_STEPS",
+       "ok": false
+      },
+      {
+       "member": "doctor",
+       "ok": false,
+       "rule": "AT5_NO_CITATION"
+      }
+     ],
+     "answer": "First, Planting wheat is close and rain is coming. Sow once the soil is workable after the rain. Then, 4 days to plant wheat. Get seed and fertiliser ready and confirm the plan."
+    },
+    {
+     "scenario": "planting-soon",
+     "q": "When should I sow the wheat?",
+     "lang": "en",
+     "expectMember": "planner",
+     "plan": [
+      "planner",
+      "weather"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "sow-jo",
+      "plan-confirm"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "planner",
+       "rule": "AT4_OUT_OF_STEPS",
+       "ok": false
+      },
+      {
+       "member": "weather",
+       "rule": "AT4_OUT_OF_STEPS",
+       "ok": false
+      }
+     ],
+     "answer": "First, Planting wheat is close and rain is coming. Sow once the soil is workable after the rain. Then, 4 days to plant wheat. Get seed and fertiliser ready and confirm the plan."
+    },
+    {
+     "scenario": "planting-soon",
+     "q": "What should I do before planting?",
+     "lang": "en",
+     "expectMember": "planner",
+     "plan": [
+      "planner",
+      "doctor"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "sow-jo",
+      "plan-confirm"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "planner",
+       "rule": "AT4_OUT_OF_STEPS",
+       "ok": false
+      },
+      {
+       "member": "doctor",
+       "rule": "AT4_OUT_OF_STEPS",
+       "ok": false
+      }
+     ],
+     "answer": "First, Planting wheat is close and rain is coming. Sow once the soil is workable after the rain. Then, 4 days to plant wheat. Get seed and fertiliser ready and confirm the plan."
+    },
+    {
+     "scenario": "office",
+     "q": "অফিস থেকে কোনো উত্তর এসেছে?",
+     "lang": "bn",
+     "expectMember": "liaison",
+     "plan": [
+      "weather",
+      "doctor",
+      "market"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "unread",
+      "follow"
+     ],
+     "right": false,
+     "routed": false,
+     "checks": [
+      {
+       "member": "weather",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "field water balance"
+       ]
+      },
+      {
+       "member": "doctor",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "no information"
+       ]
+      },
+      {
+       "member": "market",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "DAM price seasons"
+       ]
+      }
+     ],
+     "answer": "First, The officer has sent you 2 message(s); read them on the Help page. Then, One of your requests has no reply yet. I can remind Karim again."
+    },
+    {
+     "scenario": "office",
+     "q": "কর্মকর্তা কি কোনো বার্তা পাঠিয়েছেন?",
+     "lang": "bn",
+     "expectMember": "liaison",
+     "plan": [
+      "weather",
+      "doctor",
+      "market"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "unread",
+      "follow"
+     ],
+     "right": false,
+     "routed": false,
+     "checks": [
+      {
+       "member": "weather",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "field water balance"
+       ]
+      },
+      {
+       "member": "doctor",
+       "ok": false,
+       "rule": "AT5_NO_CITATION"
+      },
+      {
+       "member": "market",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "check_market"
+       ]
+      }
+     ],
+     "answer": "First, The officer has sent you 2 message(s); read them on the Help page. Then, One of your requests has no reply yet. I can remind Karim again."
+    },
+    {
+     "scenario": "office",
+     "q": "Did the agriculture office reply to me?",
+     "lang": "en",
+     "expectMember": "liaison",
+     "plan": [
+      "liaison"
+     ],
+     "mode": "agents",
+     "cites": [
+      "follow"
+     ],
+     "right": true,
+     "routed": true,
+     "checks": [
+      {
+       "member": "liaison",
+       "ok": true
+      }
+     ],
+     "answer": "The agriculture office has not replied yet."
+    },
+    {
+     "scenario": "office",
+     "q": "Any new message from the officer?",
+     "lang": "en",
+     "expectMember": "liaison",
+     "plan": [
+      "liaison"
+     ],
+     "mode": "agents",
+     "cites": [
+      "unread"
+     ],
+     "right": true,
+     "routed": true,
+     "checks": [
+      {
+       "member": "liaison",
+       "ok": true
+      }
+     ],
+     "answer": "The officer has sent you 2 messages. Please read them on the Help page."
+    }
+   ]
+  },
+  "Phi-4 mini 3.8B (Ollama phi4-mini)": {
+   "name": "Phi-4 mini 3.8B (Ollama phi4-mini)",
+   "cases": 24,
+   "right": 0.20833333333333334,
+   "routed": 0.875,
+   "agentAnswers": 0.25,
+   "json": 0.9019607843137255,
+   "turns": 102,
+   "secondsPerTurn": 6.699705882352942,
+   "byLang": {
+    "bn": 0.08333333333333333,
+    "en": 0.3333333333333333
+   },
+   "rows": [
+    {
+     "scenario": "dry-hot",
+     "q": "আজ কি জমিতে সেচ দেব?",
+     "lang": "bn",
+     "expectMember": "weather",
+     "plan": [
+      "weather",
+      "doctor"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "water-now",
+      "heat"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "weather",
+       "rule": "AT4_OUT_OF_STEPS",
+       "ok": false
+      },
+      {
+       "member": "doctor",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "1"
+       ]
+      }
+     ],
+     "answer": "First, The soil is dry and no rain is coming. Water the field today. Then, It will reach 36 °C today. Water in the morning or evening, not at midday."
+    },
+    {
+     "scenario": "dry-hot",
+     "q": "এত গরমে কখন পানি দেব?",
+     "lang": "bn",
+     "expectMember": "weather",
+     "plan": [
+      "weather"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "water-now",
+      "heat"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "weather",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "weather forecast"
+       ]
+      }
+     ],
+     "answer": "First, The soil is dry and no rain is coming. Water the field today. Then, It will reach 36 °C today. Water in the morning or evening, not at midday."
+    },
+    {
+     "scenario": "dry-hot",
+     "q": "Should I irrigate my field today?",
+     "lang": "en",
+     "expectMember": "weather",
+     "plan": [
+      "weather"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "water-now",
+      "heat"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "weather",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "[water-now]",
+        "[heat]"
+       ]
+      }
+     ],
+     "answer": "First, The soil is dry and no rain is coming. Water the field today. Then, It will reach 36 °C today. Water in the morning or evening, not at midday."
+    },
+    {
+     "scenario": "dry-hot",
+     "q": "It is very hot. When should I water?",
+     "lang": "en",
+     "expectMember": "weather",
+     "plan": [
+      "weather"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "water-now",
+      "heat"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "weather",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "[water-now]",
+        "[heat]"
+       ]
+      }
+     ],
+     "answer": "First, The soil is dry and no rain is coming. Water the field today. Then, It will reach 36 °C today. Water in the morning or evening, not at midday."
+    },
+    {
+     "scenario": "dry-rain-coming",
+     "q": "মাটি শুকনো, সেচ দেব নাকি বৃষ্টির অপেক্ষা করব?",
+     "lang": "bn",
+     "expectMember": "weather",
+     "plan": [
+      "weather",
+      "doctor"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "water-wait"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "weather",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "[water-wait]"
+       ]
+      },
+      {
+       "member": "doctor",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "Field Condition",
+        "Weather"
+       ]
+      }
+     ],
+     "answer": "The soil is drying, but 30 mm of rain is forecast in three days. Unless it is very dry, wait for the rain and check the soil again tomorrow morning."
+    },
+    {
+     "scenario": "dry-rain-coming",
+     "q": "সামনে বৃষ্টি হবে? পানি দেওয়া লাগবে?",
+     "lang": "bn",
+     "expectMember": "weather",
+     "plan": [
+      "weather"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "water-wait"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "weather",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "[water-wait]"
+       ]
+      }
+     ],
+     "answer": "The soil is drying, but 30 mm of rain is forecast in three days. Unless it is very dry, wait for the rain and check the soil again tomorrow morning."
+    },
+    {
+     "scenario": "dry-rain-coming",
+     "q": "The soil is dry. Water now or wait for rain?",
+     "lang": "en",
+     "expectMember": "weather",
+     "plan": [
+      "weather",
+      "doctor"
+     ],
+     "mode": "agents",
+     "cites": [
+      "water-wait"
+     ],
+     "right": true,
+     "routed": true,
+     "checks": [
+      {
+       "member": "weather",
+       "ok": true
+      },
+      {
+       "member": "doctor",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "soil_condition",
+        "weather"
+       ]
+      }
+     ],
+     "answer": "Water now is not needed. Wait for the rain in three days. Check the soil again tomorrow morning."
+    },
+    {
+     "scenario": "dry-rain-coming",
+     "q": "Is rain coming, or do I need to irrigate?",
+     "lang": "en",
+     "expectMember": "weather",
+     "plan": [
+      "weather"
+     ],
+     "mode": "agents",
+     "cites": [
+      "water-wait"
+     ],
+     "right": true,
+     "routed": true,
+     "checks": [
+      {
+       "member": "weather",
+       "ok": true
+      }
+     ],
+     "answer": "Rain is coming in three days. Wait for the rain and check the soil again tomorrow morning."
+    },
+    {
+     "scenario": "pest-heavy-rain",
+     "q": "জমিতে পোকা লেগেছে, এখন কি ওষুধ দেব?",
+     "lang": "bn",
+     "expectMember": "doctor",
+     "plan": [
+      "doctor",
+      "weather"
+     ],
+     "mode": "agents",
+     "cites": [
+      "disease-rain",
+      "no-spray"
+     ],
+     "right": true,
+     "routed": true,
+     "checks": [
+      {
+       "member": "doctor",
+       "ok": true
+      },
+      {
+       "member": "weather",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "weather_check"
+       ]
+      }
+     ],
+     "answer": "বৃষ্টির পরে ওষুধ দেব।[A1]"
+    },
+    {
+     "scenario": "pest-heavy-rain",
+     "q": "রোগ বাড়ছে, বৃষ্টিতে কী করব?",
+     "lang": "bn",
+     "expectMember": "doctor",
+     "plan": [
+      "weather",
+      "doctor"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "rain-heavy",
+      "disease-rain",
+      "no-spray"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "weather",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "weather forecast"
+       ]
+      },
+      {
+       "member": "doctor",
+       "ok": false,
+       "rule": "AT5_NO_CITATION"
+      }
+     ],
+     "answer": "First, Heavy rain is coming. Clear the field drains, and do not spray now: it would wash off. Then, Your field problem is not solved yet and rain is coming. Pests and disease spread fast in wet weather, so remove the affected plants and walk the field once a day. And finally, Do not spray before the rain; ask the officer and spray after it."
+    },
+    {
+     "scenario": "pest-heavy-rain",
+     "q": "There are insects on my crop. Should I spray now?",
+     "lang": "en",
+     "expectMember": "doctor",
+     "plan": [
+      "doctor",
+      "weather"
+     ],
+     "mode": "agents",
+     "cites": [
+      "rain-heavy"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "doctor",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "[disease-rain]",
+        "[no-spray]"
+       ]
+      },
+      {
+       "member": "weather",
+       "ok": true
+      }
+     ],
+     "answer": "Do not spray now. Heavy rain will wash off any sprayed chemicals."
+    },
+    {
+     "scenario": "pest-heavy-rain",
+     "q": "My crop problem is getting worse with the rain. What do I do?",
+     "lang": "en",
+     "expectMember": "doctor",
+     "plan": [
+      "doctor",
+      "weather"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "rain-heavy",
+      "disease-rain",
+      "no-spray"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "doctor",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "[disease-rain]",
+        "[no-spray]"
+       ]
+      },
+      {
+       "member": "weather",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "field water balance",
+        "weather forecast"
+       ]
+      }
+     ],
+     "answer": "First, Heavy rain is coming. Clear the field drains, and do not spray now: it would wash off. Then, Your field problem is not solved yet and rain is coming. Pests and disease spread fast in wet weather, so remove the affected plants and walk the field once a day. And finally, Do not spray before the rain; ask the officer and spray after it."
+    },
+    {
+     "scenario": "harvest-rain",
+     "q": "সরিষা কবে কাটব?",
+     "lang": "bn",
+     "expectMember": "market",
+     "plan": [
+      "weather",
+      "doctor"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "harvest-before-rain",
+      "sell-plan"
+     ],
+     "right": false,
+     "routed": false,
+     "checks": [
+      {
+       "member": "weather",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "1"
+       ]
+      },
+      {
+       "member": "doctor",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "none"
+       ]
+      }
+     ],
+     "answer": "First, The mustard is ready and rain is coming. Cut the ripe crop before the rain and dry it indoors. Then, Many in your union harvest at the same time, so sell in parts, not all at once."
+    },
+    {
+     "scenario": "harvest-rain",
+     "q": "সরিষা কবে বেচব, দাম কেমন যাবে?",
+     "lang": "bn",
+     "expectMember": "market",
+     "plan": [
+      "market",
+      "weather"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "harvest-before-rain",
+      "sell-plan"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "market",
+       "rule": "AT4_OUT_OF_STEPS",
+       "ok": false
+      },
+      {
+       "member": "weather",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "none"
+       ]
+      }
+     ],
+     "answer": "First, The mustard is ready and rain is coming. Cut the ripe crop before the rain and dry it indoors. Then, Many in your union harvest at the same time, so sell in parts, not all at once."
+    },
+    {
+     "scenario": "harvest-rain",
+     "q": "When should I harvest my mustard?",
+     "lang": "en",
+     "expectMember": "market",
+     "plan": [
+      "market",
+      "doctor"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "harvest-before-rain",
+      "sell-plan"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "market",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "[harvest-before-rain]",
+        "[sell-plan]"
+       ]
+      },
+      {
+       "member": "doctor",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "none"
+       ]
+      }
+     ],
+     "answer": "First, The mustard is ready and rain is coming. Cut the ripe crop before the rain and dry it indoors. Then, Many in your union harvest at the same time, so sell in parts, not all at once."
+    },
+    {
+     "scenario": "harvest-rain",
+     "q": "Should I sell all my mustard at once?",
+     "lang": "en",
+     "expectMember": "market",
+     "plan": [
+      "market",
+      "doctor"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "harvest-before-rain",
+      "sell-plan"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "market",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "[harvest-before-rain]",
+        "[sell-plan]"
+       ]
+      },
+      {
+       "member": "doctor",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "market trends"
+       ]
+      }
+     ],
+     "answer": "First, The mustard is ready and rain is coming. Cut the ripe crop before the rain and dry it indoors. Then, Many in your union harvest at the same time, so sell in parts, not all at once."
+    },
+    {
+     "scenario": "planting-soon",
+     "q": "গম কবে বুনব?",
+     "lang": "bn",
+     "expectMember": "planner",
+     "plan": [
+      "weather",
+      "doctor"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "sow-jo",
+      "plan-confirm"
+     ],
+     "right": false,
+     "routed": false,
+     "checks": [
+      {
+       "member": "weather",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "weather forecast"
+       ]
+      },
+      {
+       "member": "doctor",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "none"
+       ]
+      }
+     ],
+     "answer": "First, Planting wheat is close and rain is coming. Sow once the soil is workable after the rain. Then, 4 days to plant wheat. Get seed and fertiliser ready and confirm the plan."
+    },
+    {
+     "scenario": "planting-soon",
+     "q": "বীজ বোনার আগে কী করব?",
+     "lang": "bn",
+     "expectMember": "planner",
+     "plan": [
+      "weather",
+      "doctor",
+      "market"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "sow-jo",
+      "plan-confirm"
+     ],
+     "right": false,
+     "routed": false,
+     "checks": [
+      {
+       "member": "weather",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "1"
+       ]
+      },
+      {
+       "member": "doctor",
+       "rule": "AT4_OUT_OF_STEPS",
+       "ok": false
+      },
+      {
+       "member": "market",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "1. harvest window",
+        "2. DAM price seasons",
+        "3. the weather notes"
+       ]
+      }
+     ],
+     "answer": "First, Planting wheat is close and rain is coming. Sow once the soil is workable after the rain. Then, 4 days to plant wheat. Get seed and fertiliser ready and confirm the plan."
+    },
+    {
+     "scenario": "planting-soon",
+     "q": "When should I sow the wheat?",
+     "lang": "en",
+     "expectMember": "planner",
+     "plan": [
+      "planner",
+      "weather"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "sow-jo",
+      "plan-confirm"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "planner",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "[sow-jo] Planting wheat is close and rain is coming. Sow once the soil is workable after the rain.",
+        "[plan-confirm] 4 days to plant wheat. Get seed and fertiliser ready and confirm the plan."
+       ]
+      },
+      {
+       "member": "weather",
+       "ok": false,
+       "rule": "AT2_UNGROUNDED_NUMBER",
+       "unknown": [
+        "soil temperature",
+        "weather forecast"
+       ],
+       "numbers": [
+        "10"
+       ]
+      }
+     ],
+     "answer": "First, Planting wheat is close and rain is coming. Sow once the soil is workable after the rain. Then, 4 days to plant wheat. Get seed and fertiliser ready and confirm the plan."
+    },
+    {
+     "scenario": "planting-soon",
+     "q": "What should I do before planting?",
+     "lang": "en",
+     "expectMember": "planner",
+     "plan": [
+      "planner",
+      "doctor",
+      "weather"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "sow-jo",
+      "plan-confirm"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "planner",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "[sow-jo] Planting wheat is close and rain is coming. Sow once the soil is workable after the rain.",
+        "[plan-confirm] 4 days to plant wheat. Get seed and fertiliser ready and confirm the plan."
+       ]
+      },
+      {
+       "member": "doctor",
+       "ok": false,
+       "rule": "AT5_NO_CITATION"
+      },
+      {
+       "member": "weather",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "none"
+       ]
+      }
+     ],
+     "answer": "First, Planting wheat is close and rain is coming. Sow once the soil is workable after the rain. Then, 4 days to plant wheat. Get seed and fertiliser ready and confirm the plan."
+    },
+    {
+     "scenario": "office",
+     "q": "অফিস থেকে কোনো উত্তর এসেছে?",
+     "lang": "bn",
+     "expectMember": "liaison",
+     "plan": [
+      "liaison"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "unread",
+      "follow"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "liaison",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "none"
+       ]
+      }
+     ],
+     "answer": "First, The officer has sent you 2 message(s); read them on the Help page. Then, One of your requests has no reply yet. I can remind Karim again."
+    },
+    {
+     "scenario": "office",
+     "q": "কর্মকর্তা কি কোনো বার্তা পাঠিয়েছেন?",
+     "lang": "bn",
+     "expectMember": "liaison",
+     "plan": [
+      "liaison"
+     ],
+     "mode": "rules (no model answer passed the checks)",
+     "cites": [
+      "unread",
+      "follow"
+     ],
+     "right": false,
+     "routed": true,
+     "checks": [
+      {
+       "member": "liaison",
+       "ok": false,
+       "rule": "AT1_UNKNOWN_FACT",
+       "unknown": [
+        "none"
+       ]
+      }
+     ],
+     "answer": "First, The officer has sent you 2 message(s); read them on the Help page. Then, One of your requests has no reply yet. I can remind Karim again."
+    },
+    {
+     "scenario": "office",
+     "q": "Did the agriculture office reply to me?",
+     "lang": "en",
+     "expectMember": "liaison",
+     "plan": [
+      "liaison"
+     ],
+     "mode": "agents",
+     "cites": [
+      "unread"
+     ],
+     "right": true,
+     "routed": true,
+     "checks": [
+      {
+       "member": "liaison",
+       "ok": true
+      }
+     ],
+     "answer": "The officer has sent you 2 messages; please read them on the Help page."
+    },
+    {
+     "scenario": "office",
+     "q": "Any new message from the officer?",
+     "lang": "en",
+     "expectMember": "liaison",
+     "plan": [
+      "liaison"
+     ],
+     "mode": "agents",
+     "cites": [
+      "unread"
+     ],
+     "right": true,
+     "routed": true,
+     "checks": [
+      {
+       "member": "liaison",
+       "ok": true
+      }
+     ],
+     "answer": "The officer has sent you 2 messages; please read them on the Help page."
     }
    ]
   }

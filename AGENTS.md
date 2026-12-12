@@ -251,6 +251,14 @@ added there.
 - Secrets live in `.env.local` (see `.env.example`), never in the repo.
 - Several agents edit this repo at the same time. Before editing a file, check `git status` / `git diff` for another
   agent's unfinished work, and change only the lines you need; never write a whole file back from an older copy.
+- Vercel Hobby deploys at most 12 Serverless Functions (every non-underscore `api/*.js`; `api/platform.test.js`
+  checks it). A light endpoint goes in `api/_<name>.js`, behind `api/platform.js` (`ROUTES`) and a `vercel.json` rewrite.
+- Accounts and FosolSetu (ফসলসেতু, the trade desks at `/desk/*`, profile at `/me`): sign-up `/join`, rules in
+  `src/engine/accounts.js`, server `api/_accounts.js` (scrypt, HttpOnly session cookie, lockout, office approval, DB
+  rate limit when Upstash is absent), desk records `api/_trade.js` + `src/engine/deskRecords.js` (owner-only, active
+  accounts, per-role kinds). Schema `db/postgres/accounts.sql`. No invented people anywhere in these: every desk starts
+  empty and holds only the signed-in account's own records; numbers a person types wear the `OWN` tag. Without
+  `DATABASE_URL` + `AGROS_SESSION_SECRET` the server fails closed and the browser keeps accounts and records locally.
 - **Added Tooling & Endpoints (Dec 2026):**
   - `api/health.js` (`api/health.test.js`): read-only capability/readiness check (`GET`/`HEAD`, `Cache-Control: no-store`, never leaks secrets).
   - `api/zapier.js` (`api/zapier.test.js`): Zapier Catch Hook bridge (`ZAPIER_WEBHOOK_URL`), strictly gated on `approvedByHuman === true` and `detectRedLines()`.

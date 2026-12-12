@@ -129,9 +129,9 @@ export default function AiEvalsSection() {
             {[
               { label: 'LangGraph State Graph', detail: 'api/agent.js' },
               { label: 'n8n Self-Hosted + Zapier', detail: 'api/n8n.js · api/zapier.js' },
-              { label: 'Ollama Local (Qwen 2.5 · Kimi · DeepSeek)', detail: 'api/_ollama.js' },
+              { label: 'Ollama local: 5 open models, each scored', detail: 'api/_ollama.js · agent_eval_results.json' },
               { label: 'WebLLM On-Device + ONNX', detail: 'chakraNeural.js · tomatoDoctor.js' },
-              { label: 'Google Deep Agents + MCP', detail: 'api/brief.js · api/mcp.js' },
+              { label: 'LangChain Deep Agents (Gemini) + MCP', detail: 'api/brief.js · api/mcp.js' },
               { label: 'AGENTS.md AI-DLC + Agros Bot', detail: 'AGENTS.md · agros_bot.mjs' },
             ].map((item) => (
               <span key={item.label} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-white px-3 py-1 text-[12px] font-semibold text-ink shadow-2xs">

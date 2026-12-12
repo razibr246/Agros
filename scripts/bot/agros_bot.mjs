@@ -67,7 +67,7 @@ export function auditBackendFiles(apiDir) {
     }
   }
 
-  if (!handlers.includes('health.js')) {
+  if (!handlers.includes('health.js') && !all.includes('_health.js')) {
     findings.push({ file: 'api/health.js', severity: 'medium', rule: 'B7_HEALTH_ENDPOINT', detail: 'Missing read-only api/health.js capability endpoint.' });
   }
 
@@ -127,7 +127,7 @@ export function applyBotEdits(rootDir, edits, verifyFn) {
 async function proposeImprovementWithGemini({ audit, apiDir }) {
   const focusFiles = audit.findings.length
     ? [...new Set(audit.findings.map((f) => f.file))].slice(0, 2)
-    : ['api/_rateLimit.js', 'api/_keypool.js', 'api/health.js'];
+    : ['api/_rateLimit.js', 'api/_keypool.js', 'api/_health.js'];
 
   const contextSnippets = focusFiles
     .filter((f) => existsSync(resolve(apiDir, '..', f)))

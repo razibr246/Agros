@@ -1,19 +1,18 @@
 // Local / self-hosted Ollama LLM runtime adapter for cost-free, privacy-preserving, offline-capable inference.
-// Supports open-weight models including Qwen 2.5, Kimi, DeepSeek-R1, Llama 3.2, Gemma 2, Mistral, and Phi-4.
+// Any Ollama model tag works; SUPPORTED_LOCAL_MODELS lists the ones run through the team's 24-question eval
+// (scripts/check/agent_eval.mjs, results in src/data/models/colab/agent_eval_results.json). The default is the best
+// measured there. Kimi is not listed: Ollama has no local Kimi model to pull (checked 2026-12-11).
 // Never sends data off-device when pointed at localhost / LAN Ollama (`http://127.0.0.1:11434`).
 
 export const DEFAULT_OLLAMA_URL = 'http://127.0.0.1:11434';
-export const DEFAULT_OLLAMA_MODEL = process.env.OLLAMA_MODEL || 'qwen2.5:7b';
+export const DEFAULT_OLLAMA_MODEL = process.env.OLLAMA_MODEL || 'qwen2.5:3b';
 
 export const SUPPORTED_LOCAL_MODELS = [
-  'qwen2.5:7b',
   'qwen2.5:3b',
-  'kimi',
-  'deepseek-r1:7b',
   'llama3.2:3b',
-  'gemma2:9b',
-  'mistral:7b',
-  'phi4',
+  'gemma2:2b',
+  'phi4-mini',
+  'deepseek-r1:1.5b',
 ];
 
 export function isValidOllamaUrl(raw) {

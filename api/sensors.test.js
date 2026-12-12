@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import handler, { deviceKeys, signBody, verifySig, _memory } from './sensors.js';
+import handler, { deviceKeys, signBody, verifySig, _memory } from './_sensors.js';
 
 const KEY = 'a1'.repeat(32);
 process.env.SENSOR_DEVICE_KEYS = `AGR-0001:${KEY}, bad:xyz`;

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseAndValidateLabReport } from './srdi.js';
+import { parseAndValidateLabReport } from './_srdi.js';
 
 test('soil-test values: validates ranges and marks the source unverified', () => {
   const raw = {

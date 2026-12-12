@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import handler, { buildHealthReport } from './health.js';
+import handler, { buildHealthReport } from './_health.js';
 
 function response() {
   return {

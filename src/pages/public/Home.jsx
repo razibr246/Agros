@@ -100,8 +100,8 @@ export default function Home() {
 
               {/* Display headline: DM Serif / Schibsted Grotesk + Instrument Serif italic gradient accent */}
               <h1 className="mt-4 inline-block rounded-3xl bg-white/55 px-4 py-2.5 text-[44px] font-bold leading-[1.06] tracking-[-0.032em] text-primary-950 backdrop-blur-[3px] sm:bg-white/45 sm:text-[60px] lg:text-[72px]">
-                <span className="block">{T('ঠিক ফসল।', 'The right crop.')}</span>
-                <span className="em-accent ag-em-grad block pb-1.5">{T('ঠিক সময়ে।', 'At the right time.')}</span>
+                <span className="block">{T('ঠিক বীজ, ন্যায্য দাম।', 'Sow right. Sell fair.')}</span>
+                <span className="em-accent ag-em-grad block pb-1.5">{T('মাঠ থেকে বাজার পর্যন্ত।', 'From field to market.')}</span>
               </h1>
 
               {/* What Agros tells you, typed one line at a time */}
@@ -109,20 +109,25 @@ export default function Home() {
 
               {/* Description */}
               <p className="mt-4 max-w-[34rem] rounded-2xl bg-white/70 px-3.5 py-2.5 text-[17px] leading-[1.68] tracking-[-0.005em] text-ink/90 backdrop-blur-[2px] sm:bg-white/55 sm:text-[19px]">
-                {T(<>এগ্রোস আপনার জমিকে <span className="font-semibold text-ink">নাসার ২৫ বছরের আবহাওয়া</span>, এলাকার মাটি আর প্রতিবেশীরা কী লাগাচ্ছেন তার সঙ্গে মিলিয়ে দেখে। তারপর বলে দেয় <span className="font-semibold text-ink">কী বুনবেন, কবে বুনবেন, কত পানি দেবেন</span>, আর <span className="font-semibold text-primary-800">গরম, বন্যা বা দাম পড়ার আগেই</span> সতর্ক করে।</>,
-                  <>{PROJECT_NAME} checks your field against <span className="font-semibold text-ink">25 years of NASA weather</span>, the local soil and what your neighbours plan to grow. Then it tells you <span className="font-semibold text-ink">what to sow, when, and how much to water</span>, and warns you <span className="font-semibold text-primary-800">before heat, floods or a price drop</span>.</>)}
+                {T(<>{PROJECT_NAME} আপনার জমি পড়ে <span className="font-semibold text-ink">২৫ মৌসুমের নাসার আবহাওয়া</span> (দেশের আবহাওয়া স্টেশনের সঙ্গে মিলিয়ে) আর জমির মাটি দিয়ে। বলে দেয় <span className="font-semibold text-ink">কী বুনবেন, কোন সপ্তাহে, আর আগামী দুই সপ্তাহে কবে সেচ দেবেন</span>; <span className="font-semibold text-primary-800">গরম বা নদীর পানি বাড়ার আগেই</span> জানায়। ফসল উঠলে <span className="font-semibold text-ink">ফসলসেতু</span>: সমিতিতে এক লট, হিমাগার, ট্রাক আর টাকা, আপনার উপজেলা অফিসের যাচাই করা অ্যাকাউন্টে।</>,
+                  <>{PROJECT_NAME} reads your field against <span className="font-semibold text-ink">25 seasons of NASA weather</span>, matched to Bangladesh’s own weather stations, and the soil under it. It tells you <span className="font-semibold text-ink">what to sow, which week, and which days to water</span> over the next two weeks, and warns you <span className="font-semibold text-primary-800">before heat or a rising river</span>. When the harvest is in, <span className="font-semibold text-ink">FosolSetu</span> pools it with your co-op, books cold storage and a truck, and tracks the money, on accounts your upazila office has checked.</>)}
               </p>
 
               {/* Primary Action Buttons with .kx-shine, .btn-rim-spin & rotating arrow */}
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <Button to="/farmer/plan" className="btn-gloss kx-shine btn-rim-spin group !rounded-full px-6 py-3.5 text-[15.5px]">
                   <Sprout size={18} />
-                  <span>{T('আমার জমির হিসাব দেখুন', 'Work out my field')}</span>
+                  <span>{T('আমার জমির পরিকল্পনা', 'Plan my field')}</span>
                   <ArrowRight size={16} className="-rotate-45 transition-transform duration-300 ease-[var(--ag-ease)] group-hover:rotate-0" />
+                </Button>
+                <Button to="/desk/deals" variant="ghost" className="glass-pill group !rounded-full px-6 py-3.5 text-[15.5px]">
+                  <Wheat size={18} className="text-amber-600" />
+                  <span>{T('ফসলসেতু: বিক্রি ও পরিবহন', 'FosolSetu: sell & move')}</span>
+                  <ArrowRight size={15} className="-rotate-45 text-muted transition-transform duration-300 group-hover:rotate-0 group-hover:text-ink" />
                 </Button>
                 <Button to="/officer" variant="ghost" className="glass-pill group !rounded-full px-6 py-3.5 text-[15.5px]">
                   <ShieldCheck size={18} className="text-coral-500" />
-                  <span>{T('কৃষি কর্মকর্তার পাতা', 'Officer view')}</span>
+                  <span>{T('কৃষি অফিসের পাতা', 'Officer view')}</span>
                   <ArrowRight size={15} className="-rotate-45 text-muted transition-transform duration-300 group-hover:rotate-0 group-hover:text-ink" />
                 </Button>
               </div>

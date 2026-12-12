@@ -126,7 +126,7 @@ export default function PublicLayout() {
     ['land', T('জমি বাছাই', 'Your field')],
     ...(PUBLIC_SHOW_DATA ? [['data', T('তথ্যের উৎস', 'Data')]] : []),
     ['officer', T('কৃষি কর্মকর্তা', 'Officers')],
-    ['desk', T('ট্রেড ও বাজার', 'Trade Hub')],
+    ['desk', T('ফসলসেতু', 'FosolSetu')],
     ['faq', T('জিজ্ঞাসা', 'FAQ')],
     ['whitepaper', T('হোয়াইটপেপার', 'Whitepaper')],
   ];

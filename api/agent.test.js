@@ -209,3 +209,74 @@ test('agent uses Gemini 4 models by default and returns optional followUps clean
     assert.deepEqual(res.body.followUps, ['তিন দিন পর মাটির আর্দ্রতা কত থাকবে?', 'সার কি বৃষ্টির পর দেব?']);
   });
 });
+
+// Gemini and Meta down: the open models on Hugging Face are tried in turn (HF_MODELS) and the answer says it came from
+// them, never "gemini"; a dead token stops at the first refusal and rests every model, since they share it.
+async function withOpenModels(route, run) {
+  const { resetPool } = await import('./_keypool.js');
+  resetPool();
+  const saved = { g: process.env.GEMINI_API_KEY, gs: process.env.GEMINI_API_KEYS, m: process.env.META_API_KEYS, t: process.env.HF_TOKEN, f: globalThis.fetch };
+  process.env.GEMINI_API_KEY = 'gem-key'; delete process.env.GEMINI_API_KEYS; delete process.env.META_API_KEYS; process.env.HF_TOKEN = 'hf_test';
+  const tried = [];
+  globalThis.fetch = async (url, init) => {
+    if (String(url).includes('router.huggingface.co')) { const { model } = JSON.parse(init.body); tried.push(model); return route(model); }
+    return new Response('{"error":{"message":"overloaded"}}', { status: 503 });
+  };
+  try { return await run(tried); } finally {
+    for (const [k, v] of [['GEMINI_API_KEY', saved.g], ['GEMINI_API_KEYS', saved.gs], ['META_API_KEYS', saved.m], ['HF_TOKEN', saved.t]]) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+    globalThis.fetch = saved.f;
+    resetPool();
+  }
+}
+
+test('open models answer in turn when Gemini and Meta are down, and the answer is labelled hf', async () => {
+  const { HF_MODELS } = await import('./agent.js');
+  assert.deepEqual(HF_MODELS.slice(0, 6), ['Qwen/Qwen2.5-72B-Instruct', 'meta-llama/Llama-3.3-70B-Instruct', 'deepseek-ai/DeepSeek-V3.1', 'moonshotai/Kimi-K3', 'openai/gpt-oss-120b', 'mistralai/Mistral-Large-4-1T-A52B']);
+  await withOpenModels((model) => (model === HF_MODELS[2]
+    ? new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ reply: 'আজ সেচ দেবেন না, আগামী ৩ দিনে ১২ মিমি বৃষ্টি আসছে।', proposals: [] }) } }] }), { status: 200 })
+    : new Response('{"error":"model busy"}', { status: 503 })), async (tried) => {
+    const res = response();
+    await ask(res);
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.provider, 'hf');
+    assert.equal(res.body.model, HF_MODELS[2]);
+    assert.deepEqual(tried.slice(0, 3), HF_MODELS.slice(0, 3));
+  });
+});
+
+test('a dead Hugging Face token stops at the first refusal instead of trying every open model', async () => {
+  await withOpenModels(() => new Response('{"error":"Invalid credentials"}', { status: 401 }), async (tried) => {
+    const res = response();
+    await ask(res);
+    assert.equal(tried.length, 1);
+    assert.notEqual(res.body?.provider, 'hf');
+  });
+});
+
+// No Gemini key: Claude answers, and the request asks for prompt caching so the tool loop and the retry re-read the
+// cached tools + system prefix instead of paying for it again.
+test('the Claude path asks for prompt caching on a stable prefix', async () => {
+  const saved = { g: process.env.GEMINI_API_KEY, gs: process.env.GEMINI_API_KEYS, a: process.env.ANTHROPIC_API_KEY, f: globalThis.fetch };
+  delete process.env.GEMINI_API_KEY; delete process.env.GEMINI_API_KEYS; process.env.ANTHROPIC_API_KEY = 'sk-ant-test';
+  const sent = [];
+  globalThis.fetch = async (url, init) => {
+    if (!String(url).includes('api.anthropic.com')) return new Response('{}', { status: 503 });
+    sent.push(JSON.parse(init.body));
+    return new Response(JSON.stringify({
+      id: 'msg_test', type: 'message', role: 'assistant', model: 'claude-opus-5-5', stop_reason: 'end_turn', stop_sequence: null,
+      content: [{ type: 'text', text: 'আজ সেচ দেবেন না, আগামী ৩ দিনে ১২ মিমি বৃষ্টি আসছে।' }],
+      usage: { input_tokens: 10, output_tokens: 10, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 },
+    }), { status: 200, headers: { 'content-type': 'application/json' } });
+  };
+  try {
+    const res = response();
+    await ask(res);
+    assert.equal(res.statusCode, 200);
+    assert.ok(sent.length >= 1);
+    assert.deepEqual(sent[0].cache_control, { type: 'ephemeral' });
+    assert.ok(!/\d{4}-\d{2}-\d{2}T/.test(sent[0].system), 'no timestamp in the cached system prompt');
+  } finally {
+    for (const [k, v] of [['GEMINI_API_KEY', saved.g], ['GEMINI_API_KEYS', saved.gs], ['ANTHROPIC_API_KEY', saved.a]]) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+    globalThis.fetch = saved.f;
+  }
+});

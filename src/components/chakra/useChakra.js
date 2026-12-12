@@ -23,7 +23,7 @@ import { unionsOf } from '../../data/demo';
 import { createSession, greeting, respond } from '../../voice/brain';
 import { farmerSnapshot, officerSnapshot } from '../../voice/snapshot';
 import { createRecognizer, sttSupported, speakNatural, stopSpeaking } from '../../voice/speech';
-import { searchRAG } from '../../engine/chakraLLM';
+import { searchRAG, correctiveSearch } from '../../engine/chakraLLM';
 import knowledgeBase from '../../data/models/chakra_knowledge_base.json';
 import { hybridHits } from '../../engine/semanticSearch';
 import { loadEncoder, encodeQuery } from './semanticEncoder';
@@ -391,7 +391,10 @@ export function useChakra(role) {
         // With "Better search" on, the passages are BM25 and the e5 meaning search fused (src/engine/semanticSearch.js);
         // otherwise, or if the model is not ready, BM25 alone.
         const enc = flags.current.smart === 'on' ? await encodeQuery(text) : null;
-        const ragHits = enc ? hybridHits(searchRAG(text, { topK: 20, threshold: 0 }), enc.qVec, enc.emb, knowledgeBase.rag.chunks) : searchRAG(text, { topK: 3 });
+        // corrective retrieval: the grade goes with the passages (data.rag_grade); nothing is dropped on it
+        const crag = correctiveSearch(text, { topK: 3 });
+        if (crag.grade !== 'confident') data.rag_grade = crag.grade;
+        const ragHits = enc ? hybridHits(searchRAG(text, { topK: 20, threshold: 0 }), enc.qVec, enc.emb, knowledgeBase.rag.chunks) : crag.results;
         const citedHits = searchRAG(text, { topK: 8, threshold: 2 }).filter((h) => h.type === 'cited' && !ragHits.some((x) => x.id === h.id)).slice(0, 2);
         const hits = [...ragHits, ...citedHits];
         if (hits.length) {

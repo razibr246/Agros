@@ -11,14 +11,14 @@
 .agros-logo-frame::after { content: ''; position: absolute; inset: -25%; pointer-events: none; background: linear-gradient(112deg, transparent 36%, rgba(255,255,255,.42) 50%, rgba(255,227,143,.28) 56%, transparent 66%); transform: translateX(-125%); opacity: 0; transition: transform .72s cubic-bezier(.22,1,.36,1), opacity .25s ease; }
 .group:hover .agros-logo-frame, .agros-logo-frame:hover { transform: translateY(-1.5px) scale(1.07); box-shadow: 0 10px 24px -7px rgba(0,106,78,.48), 0 0 16px -4px rgba(246,196,69,.42); }
 .group:hover .agros-logo-frame::after, .agros-logo-frame:hover::after { opacity: 1; transform: translateX(125%); }
-.agros-logo .lg-glow { transform-origin: 25.6px 27.6px; }
-.agros-logo .lg-sun { transform-origin: 25.6px 27.6px; transition: transform .5s cubic-bezier(.34,1.4,.64,1), filter .4s ease; }
+.agros-logo .lg-glow { transform-origin: 24px 25.4px; }
+.agros-logo .lg-sun { transform-origin: 24px 25.4px; transition: transform .5s cubic-bezier(.34,1.4,.64,1), filter .4s ease; }
 .agros-logo .lg-field { transform-origin: 32px 64px; }
-.agros-logo .lg-leaves { transform-origin: 34px 54px; }
-.agros-logo .lg-stalk { transform-origin: 34px 54px; }
-.agros-logo .lg-stalk--1 .lg-ear { transform-origin: 30.6px 31px; }
-.agros-logo .lg-stalk--2 .lg-ear { transform-origin: 39.6px 27.6px; }
-.agros-logo .lg-stalk--3 .lg-ear { transform-origin: 46.4px 37.4px; }
+.agros-logo .lg-leaves { transform-origin: 40px 52.6px; }
+.agros-logo .lg-stalk { transform-origin: 40px 52.6px; }
+.agros-logo .lg-stalk--1 .lg-ear { transform-origin: 34.2px 29.6px; }
+.agros-logo .lg-stalk--2 .lg-ear { transform-origin: 44.4px 24.6px; }
+.agros-logo .lg-stalk--3 .lg-ear { transform-origin: 50.6px 35.2px; }
 .agros-logo .lg-bird-in { transform-box: fill-box; transform-origin: 50% 50%; }
 .agros-logo .lg-wing { transform-box: fill-box; transform-origin: 100% 100%; }
 

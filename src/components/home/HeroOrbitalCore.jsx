@@ -216,7 +216,7 @@ export default function HeroOrbitalCore() {
     {
       idx: '02',
       label: T('মেঘের নিচে রোপণ', 'Planting under cloud'),
-      sub: T('রাডারে দেখা', 'seen by radar'),
+      sub: T('সেন্টিনেল-১ রাডারে আমন রোপণ', 'Aman transplanting, Sentinel-1 radar'),
       dot: 'bg-[#4fa7a5]',
       at: [80, 17],
       delay: '-1.4s',
@@ -225,7 +225,7 @@ export default function HeroOrbitalCore() {
     {
       idx: '03',
       label: T('নদীর পানি', 'River water'),
-      sub: T(`${bnDigits(1997)} থেকে মিলিয়ে`, 'checked against 1997 on'),
+      sub: T(`${bnDigits(1997)} থেকে নিজের রেকর্ডে`, 'against its record since 1997'),
       dot: 'bg-[#e8475a]',
       at: [17, 77],
       delay: '-2.8s',

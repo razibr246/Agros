@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ChevronRight, Building2, ShieldCheck, UserRound, Info, MapPinned, UserPlus, ShoppingBag, Landmark, KeyRound, CheckCircle2, Clock } from 'lucide-react';
+import { ChevronRight, Building2, ShieldCheck, UserRound, Info, MapPinned, UserPlus, ShoppingBag, Landmark } from 'lucide-react';
 import BrandMark from '../../components/brand/BrandMark';
 import Photo from '../../components/Photo';
 import { Segmented } from '../../components/ui';
@@ -18,75 +18,15 @@ import Auth0LoginCard from '../../components/auth/Auth0LoginCard';
 import CreateAccount from '../../components/land/CreateAccount';
 import PasswordSignIn from '../../components/accounts/PasswordSignIn';
 import { usePostHarvest } from '../../context/PostHarvestContext';
-import { getDivisions, getDistricts, getUpazilas } from '../../engine/bdGeo';
+import { useAuth } from '../../auth/AuthProvider';
 
 export default function Login() {
   const { s, dispatch, T, L, farmers } = useStore();
   const { buyers, selectBuyer, createBuyerAccount } = usePostHarvest();
+  const auth0On = useAuth().isConfigured;
   const [role, setRole] = useState('farmer');
   const [signup, setSignup] = useState(false);
   const [buyerForm, setBuyerForm] = useState({ name: '', city: 'Dhaka', phone: '' });
-  const [authMode, setAuthMode] = useState('register');
-  const [authRole, setAuthRole] = useState('buyer');
-  const [authForm, setAuthForm] = useState({ name: '', org: '', phone: '', nid: '', password: '', division: 'Dhaka', district: 'Dhaka', upazila: 'Dhamrai', payoutProvider: 'bkash', payoutAccount: '', consent: true });
-  const [authIdentifier, setAuthIdentifier] = useState('');
-  const [authPassword, setAuthPassword] = useState('');
-  const [authMsg, setAuthMsg] = useState('');
-  const [pendingQueue, setPendingQueue] = useState(() => {
-    try { return JSON.parse(localStorage.getItem('agros_pending_accounts') || '[]'); } catch { return []; }
-  });
-  const divisions = getDivisions();
-  const districts = getDistricts(authForm.division);
-  const upazilas = getUpazilas(authForm.district, authForm.division);
-  const submitAuth = async (e) => {
-    e.preventDefault();
-    setAuthMsg('');
-    const needsApproval = ['coop', 'storage', 'bank', 'officer'].includes(authRole);
-    try {
-      const r = await fetch('/api/auth', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(
-          authMode === 'register'
-            ? { action: 'register', role: authRole, name: authForm.name, organization: authForm.org, phone: authForm.phone, nid: authForm.nid, password: authForm.password, division: authForm.division, district: authForm.district, upazila: authForm.upazila, payoutProvider: authForm.payoutProvider, payoutAccount: authForm.payoutAccount || authForm.phone, consent: authForm.consent }
-            : { action: 'login', identifier: authIdentifier, password: authPassword },
-        ),
-      });
-      const js = await r.json().catch(() => ({}));
-      if (r.ok && js.ok) {
-        if (js.needsAdminApproval) {
-          const next = [js.user, ...pendingQueue.filter((x) => x.id !== js.user.id)];
-          setPendingQueue(next);
-          try { localStorage.setItem('agros_pending_accounts', JSON.stringify(next)); } catch { /* noop */ }
-          setAuthMsg(T(`অ্যাকাউন্ট (${js.user.id}) অ্যাডমিন অনুমোদনের অপেক্ষায় (PENDING_REVIEW)।`, `Account ${js.user.id} created — PENDING_REVIEW until admin approves.`));
-        } else {
-          setAuthMsg(T(`স্বাগতম ${js.user.name} (${js.user.id})! সেশন সক্রিয় হয়েছে।`, `Welcome ${js.user.name} (${js.user.id}) — session active!`));
-        }
-        return;
-      }
-      if (js.error) { setAuthMsg(js.error); return; }
-    } catch { /* offline fallback below */ }
-    if (authMode === 'register') {
-      const id = `${authRole.slice(0, 4).toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`;
-      const rec = { id, name: authForm.name, role: authRole, status: needsApproval ? 'PENDING_REVIEW' : 'ACTIVE', division: authForm.division, district: authForm.district, upazila: authForm.upazila, payoutProvider: authForm.payoutProvider };
-      if (needsApproval) {
-        const next = [rec, ...pendingQueue];
-        setPendingQueue(next);
-        try { localStorage.setItem('agros_pending_accounts', JSON.stringify(next)); } catch { /* noop */ }
-        setAuthMsg(T(`অফলাইন মোড: ${id} অ্যাডমিন অ্যাপ্রুভালের জন্য জমা হয়েছে।`, `Offline mode: ${id} queued for Admin Approval (PENDING_REVIEW).`));
-      } else {
-        setAuthMsg(T(`অ্যাকাউন্ট ${id} সক্রিয় হয়েছে!`, `Account ${id} activated!`));
-      }
-    }
-  };
-  const approvePending = async (userId, action = 'approve') => {
-    try {
-      await fetch('/api/auth', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action, userId }) });
-    } catch { /* offline */ }
-    const next = pendingQueue.map((u) => (u.id === userId ? { ...u, status: action === 'approve' ? 'ACTIVE' : 'REJECTED' } : u));
-    setPendingQueue(next);
-    try { localStorage.setItem('agros_pending_accounts', JSON.stringify(next)); } catch { /* noop */ }
-  };
   const navigate = useNavigate();
   // One sample farmer per upazila, each where that upazila's area alert is: Rahim in Purbapara, Deopara (tomato leaf
   // spot, Godagari) and Razib Miah in Chauhat village, Chauhat union (mustard aphids and a cold-hit seedbed, Dhamrai).
@@ -123,7 +63,18 @@ export default function Login() {
         <div className="flex items-center justify-between gap-3"><div className="flex min-w-0 items-center gap-2.5"><BackButton /><Link to="/" aria-label={T('প্রথম পাতা', 'Home')}><BrandMark /></Link></div><LangToggle /></div>
         <div className="mx-auto my-auto w-full max-w-[520px] py-10">
           <h1 className="text-[32px] font-bold">{T(`${PROJECT_NAME} খুলুন`, `Open ${PROJECT_NAME}`)}</h1>
-          <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50/80 p-3.5">
+          <p className="mt-2 text-[16px] leading-7 text-muted">{T('আপনার মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে সাইন ইন করুন। অ্যাকাউন্ট না থাকলে এক মিনিটে খুলুন।', 'Sign in with your mobile number and password. No account yet? Making one takes a minute.')}</p>
+          <div className="mt-5"><PasswordSignIn /></div>
+          <Link to="/join" className="mt-3 flex items-center gap-3 rounded-2xl border border-primary-200 bg-primary-50 p-3.5 text-left transition hover:border-primary-400">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary-700 text-white"><UserPlus size={20} /></span>
+            <span className="min-w-0 flex-1"><span className="block text-[16px] font-bold text-ink">{T('নতুন অ্যাকাউন্ট খুলুন', 'Create an account')}</span><span className="block text-[13.5px] leading-5 text-muted">{T('কৃষক, ক্রেতা, সমিতি, হিমাগার, ট্রাক চালক বা ব্যাংক শাখা; কৃষক ছাড়া বাকিদের উপজেলা অফিস যাচাই করে।', 'Farmer, buyer, co-op, cold store, truck driver or bank branch; the upazila office checks every account except a farmer’s.')}</span></span>
+            <ChevronRight size={20} className="text-primary-600" />
+          </Link>
+          {auth0On && <div className="mt-4"><Auth0LoginCard role="farmer" /></div>}
+          <details className="group mt-8 rounded-2xl border border-border bg-white p-4 open:pb-5">
+            <summary className="flex cursor-pointer list-none items-center gap-2 text-[15px] font-bold text-ink"><MapPinned size={18} className="text-primary-700" />{T('অ্যাকাউন্ট ছাড়া ঘুরে দেখুন', 'Look around without an account')}<span className="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-900">{T('নমুনা মানুষ', 'Sample people')}</span><ChevronRight size={18} className="ml-auto transition group-open:rotate-90" /></summary>
+            <p className="mt-2 text-[13.5px] leading-6 text-muted">{T('এখানকার কৃষক, ক্রেতা ও তাদের জমি বানানো নমুনা; আবহাওয়া, মাটি, দাম ও ফলনের তথ্য আসল। নিজের কাজ নিজের অ্যাকাউন্টে করুন।', 'The farmers, buyers and their fields here are invented samples; the weather, soil, price and yield data are real. Do your own work on your own account.')}</p>
+          <div className="mt-3 rounded-2xl border border-emerald-200 bg-emerald-50/80 p-3.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[12px] font-bold uppercase tracking-wide text-emerald-900">
                 {T('১-ক্লিক জাজ ডেমো (JUDGE-01)', '1-Click Judge Quick-Launch (JUDGE-01)')}
@@ -147,12 +98,7 @@ export default function Login() {
               </button>
             </div>
           </div>
-          <p className="mt-2 text-[16px] leading-7 text-muted">{T('মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে সাইন ইন করুন, অথবা নিচের নমুনা অ্যাকাউন্টগুলোর একটি খুলুন।', 'Sign in with your mobile number and password, or open one of the sample accounts below.')}</p>
-          <div className="mt-5"><PasswordSignIn /></div>
-          <div className="mt-5">
-            <Auth0LoginCard role={role} />
-          </div>
-          <Segmented className="mt-2 grid w-full grid-cols-3" value={role} onChange={setRole}
+          <Segmented className="mt-4 grid w-full grid-cols-3" value={role} onChange={setRole}
             options={[
               { value: 'farmer', icon: UserRound, label: T('আমি কৃষক', 'I am a farmer') },
               { value: 'officer', icon: ShieldCheck, label: T('কৃষি কর্মকর্তা', 'Officer') },
@@ -241,95 +187,7 @@ export default function Login() {
               ))}
             </div>
           )}
-          <div className="mt-6 rounded-2xl border border-primary-200 bg-white p-4 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-[15px] font-bold text-primary-950">
-                <KeyRound size={17} className="text-primary-700" />
-                {T('নিরাপদ অ্যাকাউন্ট, ব্যাংক/ওয়ালেট ও অ্যাডমিন অ্যাপ্রুভাল', 'Secure Account (Phone, NID, Bank/Wallet) & Admin Approval')}
-              </div>
-              <div className="flex gap-1.5 text-[12px]">
-                <button type="button" onClick={() => setAuthMode('register')} className={`rounded-lg px-2.5 py-1 font-bold cursor-pointer ${authMode === 'register' ? 'bg-primary-700 text-white' : 'bg-canvas text-muted'}`}>{T('নিবন্ধন', 'Register')}</button>
-                <button type="button" onClick={() => setAuthMode('login')} className={`rounded-lg px-2.5 py-1 font-bold cursor-pointer ${authMode === 'login' ? 'bg-primary-700 text-white' : 'bg-canvas text-muted'}`}>{T('পাসওয়ার্ড লগইন', 'Password Login')}</button>
-              </div>
-            </div>
-            <form onSubmit={submitAuth} className="space-y-2.5 text-[13px]">
-              {authMode === 'register' ? (
-                <>
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                    <select value={authRole} onChange={(e) => setAuthRole(e.target.value)} className="h-9 rounded-xl border border-border bg-canvas px-2 font-semibold">
-                      <option value="farmer">{T('কৃষক (তাৎক্ষণিক)', 'Farmer (Instant)')}</option>
-                      <option value="buyer">{T('ক্রেতা (তাৎক্ষণিক)', 'Buyer (Instant)')}</option>
-                      <option value="driver">{T('ড্রাইভার (তাৎক্ষণিক)', 'Driver (Instant)')}</option>
-                      <option value="coop">{T('কো-অপ (অ্যাপ্রুভাল লাগবে)', 'Co-op (Admin Approval)')}</option>
-                      <option value="storage">{T('হিমাগার (অ্যাপ্রুভাল লাগবে)', 'Cold Storage (Admin Approval)')}</option>
-                      <option value="bank">{T('ব্যাংক ডেস্ক (অ্যাপ্রুভাল লাগবে)', 'Bank Desk (Admin Approval)')}</option>
-                    </select>
-                    <input value={authForm.name} onChange={(e) => setAuthForm((f) => ({ ...f, name: e.target.value }))} placeholder={T('পূর্ণ নাম', 'Full Name')} className="h-9 rounded-xl border border-border px-2.5" required />
-                    <input value={authForm.phone} onChange={(e) => setAuthForm((f) => ({ ...f, phone: e.target.value }))} placeholder={T('মোবাইল (01XXXXXXXXX)', 'Mobile (01XXXXXXXXX)')} className="h-9 rounded-xl border border-border px-2.5" required />
-                  </div>
-                  <div className="grid grid-cols-3 gap-2">
-                    <select value={authForm.division} onChange={(e) => setAuthForm((f) => ({ ...f, division: e.target.value, district: '', upazila: '' }))} className="h-9 rounded-xl border border-border bg-canvas px-2">
-                      {divisions.map((d) => <option key={d.en} value={d.en}>{s.lang === 'bn' ? d.bn : d.en}</option>)}
-                    </select>
-                    <select value={authForm.district} onChange={(e) => setAuthForm((f) => ({ ...f, district: e.target.value, upazila: '' }))} className="h-9 rounded-xl border border-border bg-canvas px-2">
-                      <option value="">{T('জেলা', 'District')}</option>
-                      {districts.map((d) => <option key={d.en} value={d.en}>{s.lang === 'bn' ? d.bn : d.en}</option>)}
-                    </select>
-                    <select value={authForm.upazila} onChange={(e) => setAuthForm((f) => ({ ...f, upazila: e.target.value }))} className="h-9 rounded-xl border border-border bg-canvas px-2">
-                      <option value="">{T('উপজেলা', 'Upazila')}</option>
-                      {upazilas.map((u) => <option key={u.id} value={u.en}>{s.lang === 'bn' ? u.bn : u.en}</option>)}
-                    </select>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                    <input value={authForm.nid} onChange={(e) => setAuthForm((f) => ({ ...f, nid: e.target.value }))} placeholder={T('NID (১০/১৩/১৭ ডিজিট)', 'NID (10/13/17 digits)')} className="h-9 rounded-xl border border-border px-2.5" required />
-                    <select value={authForm.payoutProvider} onChange={(e) => setAuthForm((f) => ({ ...f, payoutProvider: e.target.value }))} className="h-9 rounded-xl border border-border bg-canvas px-2">
-                      <option value="bkash">bKash Wallet</option>
-                      <option value="nagad">Nagad Wallet</option>
-                      <option value="rocket">Rocket Wallet</option>
-                      <option value="upay">Upay Wallet</option>
-                      <option value="krishi_bank">Bangladesh Krishi Bank</option>
-                      <option value="sonali_bank">Sonali Bank Agri</option>
-                      <option value="ucb_agri">UCB Agri Desk</option>
-                      <option value="brac_bank">BRAC Bank</option>
-                      <option value="dbbl">Dutch-Bangla Bank</option>
-                    </select>
-                    <input type="password" minLength={8} value={authForm.password} onChange={(e) => setAuthForm((f) => ({ ...f, password: e.target.value }))} placeholder={T('পাসওয়ার্ড (৮+ অক্ষর)', 'Password (8+ chars)')} className="h-9 rounded-xl border border-border px-2.5" required />
-                  </div>
-                  <button type="submit" className="w-full rounded-xl bg-primary-700 py-2 text-[13.5px] font-bold text-white hover:bg-primary-800 cursor-pointer">
-                    {['coop', 'storage', 'bank', 'officer'].includes(authRole)
-                      ? T('নিবন্ধন ও অ্যাডমিন অ্যাপ্রুভালে পাঠান', 'Register & Submit for Admin Approval')
-                      : T('নিরাপদ অ্যাকাউন্ট তৈরি করুন', 'Create Secure Account')}
-                  </button>
-                </>
-              ) : (
-                <div className="grid gap-2 sm:grid-cols-3">
-                  <input value={authIdentifier} onChange={(e) => setAuthIdentifier(e.target.value)} placeholder={T('অ্যাকাউন্ট আইডি / মোবাইল', 'Account ID or Phone')} className="h-9 rounded-xl border border-border px-2.5" required />
-                  <input type="password" value={authPassword} onChange={(e) => setAuthPassword(e.target.value)} placeholder={T('পাসওয়ার্ড', 'Password')} className="h-9 rounded-xl border border-border px-2.5" required />
-                  <button type="submit" className="rounded-xl bg-primary-700 px-3 text-[13px] font-bold text-white cursor-pointer">{T('লগইন করুন', 'Sign In')}</button>
-                </div>
-              )}
-              {authMsg && <p className="rounded-lg bg-primary-50 px-3 py-1.5 font-semibold text-primary-900">{authMsg}</p>}
-            </form>
-            {pendingQueue.length > 0 && (
-              <div className="pt-2 border-t border-border space-y-1.5">
-                <div className="flex items-center gap-1.5 text-[12px] font-bold text-amber-900">
-                  <Clock size={13} />{T('অ্যাডমিন অ্যাপ্রুভাল কিউ (Co-op / Storage / Bank)', 'Admin Approval Queue (Co-op / Storage / Bank)')}
-                </div>
-                {pendingQueue.slice(0, 4).map((u) => (
-                  <div key={u.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-canvas px-3 py-1.5 text-[12px]">
-                    <span className="font-semibold text-ink">{u.name} · <span className="font-mono">{u.id}</span> ({u.role}) · <b>{u.status}</b></span>
-                    {u.status === 'PENDING_REVIEW' && (
-                      <div className="flex gap-1.5">
-                        <button type="button" onClick={() => approvePending(u.id, 'approve')} className="rounded-lg bg-emerald-700 px-2 py-0.5 font-bold text-white cursor-pointer">{T('অনুমোদন', 'Approve')}</button>
-                        <button type="button" onClick={() => approvePending(u.id, 'reject')} className="rounded-lg border border-red-300 bg-white px-2 py-0.5 font-bold text-red-700 cursor-pointer">{T('বাতিল', 'Reject')}</button>
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
+          </details>
           <div className="mt-6 flex gap-2 rounded-xl bg-white p-3.5 text-[13.5px] leading-6 text-muted ring-1 ring-border"><Info size={17} className="mt-0.5 shrink-0" />{T('উপজেলা কৃষি অফিসারদের নাম আসল, কিন্তু কৃষকের জমি, অনুরোধ আর সব সংখ্যা নমুনা তথ্য — কোনো অফিসের আসল কাজের হিসাব নয়। নিজে খোলা অ্যাকাউন্ট লেনদেনের আগে আপনার উপজেলা অফিস যাচাই করে।', 'The upazila agriculture officers’ names are real, but the farmers’ fields, the requests and every number are sample data, not any office’s real work. Accounts you create yourself are checked by your upazila office before they can trade.')}</div>
         </div>
       </div>

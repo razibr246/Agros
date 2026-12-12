@@ -3,7 +3,7 @@ import { isHostedRuntime } from './_runtime.js';
 
 const unavailable = () => ({ ok: false, status: 503, error: 'rate limiter unavailable' });
 
-function clientIp(req, env) {
+export function clientIp(req, env) {
   const headers = req.headers ?? {};
   const value = headers['x-vercel-forwarded-for'] ?? headers['x-real-ip'] ?? headers['x-forwarded-for'];
   const ip = String(value ?? '').split(',')[0].trim();

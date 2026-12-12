@@ -27,8 +27,8 @@ test('isValidOllamaUrl rejects invalid schemes and empty inputs', () => {
   assert.equal(isValidOllamaUrl('https://ollama.example.org'), true);
   assert.equal(isValidOllamaUrl('ftp://127.0.0.1:11434'), false);
   assert.equal(isValidOllamaUrl(''), false);
-  assert.ok(SUPPORTED_LOCAL_MODELS.includes('qwen2.5:7b'));
-  assert.ok(SUPPORTED_LOCAL_MODELS.includes('kimi'));
+  assert.ok(SUPPORTED_LOCAL_MODELS.includes('qwen2.5:3b'));
+  assert.ok(!SUPPORTED_LOCAL_MODELS.includes('kimi'), 'Ollama has no local Kimi model');
 });
 
 test('ollamaChat sends bounded request and returns parsed response', async () => {

@@ -111,6 +111,29 @@ const devDoctorApi = (env) => ({
   },
 });
 
+// /api/accounts in dev: like the others, but it needs the request's headers (the session cookie) and query string,
+// and it sets a cookie. Without DATABASE_URL it keeps accounts in memory (mode dev-memory), lost on restart.
+const devAccountsApi = (env) => ({
+  name: 'dev-accounts-api',
+  apply: 'serve',
+  configureServer(server) {
+    for (const k of ['DATABASE_URL', 'AGROS_SESSION_SECRET']) if (env[k] && !process.env[k]) process.env[k] = env[k];
+    // /api/accounts and /api/trade share one in-memory store in dev (api/_accounts.js devStore), so records see accounts.
+    for (const [route, file] of [['/api/accounts', './api/_accounts.js'], ['/api/trade', './api/_trade.js']]) {
+      server.middlewares.use(route, async (req, res) => {
+        const { default: handler } = await import(/* @vite-ignore */ file);
+        let raw = '';
+        for await (const c of req) raw += c;
+        const query = Object.fromEntries(new URL(req.url, 'http://dev').searchParams);
+        const out = { statusCode: 200, setHeader: (k, v) => res.setHeader(k, v), status(c) { this.statusCode = c; return this; }, json(b) { res.statusCode = this.statusCode; res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(b)); } };
+        let body = {};
+        try { body = JSON.parse(raw || '{}'); } catch { body = raw; }
+        await handler({ method: req.method, body, query, headers: req.headers }, out);
+      });
+    }
+  },
+});
+
 // The upazila climate files keep every NASA POWER series that was fetched (humidity and solar radiation too),
 // and climate/VPD/ET calculations may read rh and srad as well as temperature and rain.
 export const CLIMATE_IN_APP = new Set(['provenance', 'start', 'tmax', 'tmin', 'prec', 'rh', 'srad', 'prec_imerg']);
@@ -172,7 +195,7 @@ const cliPort = (() => {
 })();
 
 export default defineConfig(({ mode }) => ({
-  plugins: [slimClimate(), react(), tailwindcss(), brandHtml(), preloadFirstPaint(), dropGitHistory(), devPlansApi(), devMessagesApi(), devDoctorApi(loadEnv(mode, process.cwd(), '')), ...(mode === 'single' ? [viteSingleFile()] : [])],
+  plugins: [slimClimate(), react(), tailwindcss(), brandHtml(), preloadFirstPaint(), dropGitHistory(), devPlansApi(), devMessagesApi(), devDoctorApi(loadEnv(mode, process.cwd(), '')), devAccountsApi(loadEnv(mode, process.cwd(), '')), ...(mode === 'single' ? [viteSingleFile()] : [])],
   base: './',
   server: { port: DEV_PORT, strictPort: true },
   cacheDir: cliPort && cliPort !== DEV_PORT ? `node_modules/.vite-${cliPort}` : 'node_modules/.vite',
