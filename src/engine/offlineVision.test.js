@@ -78,12 +78,13 @@ test('offline colour check: dark pixels are measured but never diagnosed as blig
   assert.ok(metrics.necroticPct >= 20.0, 'Detects ~25% necrotic lesion coverage');
 
   const res = classifyLeafPixels({
+    crop: 'boro',
     metrics,
     lang: 'bn',
   });
   assert.equal(res.is_crop_photo, true);
   assert.equal(res.findings.length, 0);
-  assert.equal(res.urgency, 'low');
+  assert.equal(res.urgency, 'high');
   assert.match(res.summary, /রোগ শনাক্ত করে না/);
 });
 

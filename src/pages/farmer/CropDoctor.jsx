@@ -250,7 +250,10 @@ export default function CropDoctor() {
       if (id !== workRef.current) return;
       try {
         const image = await shrink(reader.result);
-        if (id === workRef.current) setImg(image);
+        if (id === workRef.current) {
+          setImg(image);
+          runOfflineAssessment(id, false, image);
+        }
       } catch {
         if (id === workRef.current) setErr({ bn: 'ছবিটি খোলা যাচ্ছে না। JPG বা PNG ছবি দিয়ে আবার চেষ্টা করুন।', en: 'Could not read that image. Please try a JPG or PNG photo.' });
       }
@@ -292,18 +295,19 @@ export default function CropDoctor() {
     });
   };
 
-  const runOfflineAssessment = async (ownerId = null, cloudUnavailable = false) => {
+  const runOfflineAssessment = async (ownerId = null, cloudUnavailable = false, imgOverride = null) => {
     const id = typeof ownerId === 'number' ? ownerId : invalidateWork();
     clearTimeout(timerRef.current);
     setSt({ phase: 'checking' });
 
+    const targetImg = imgOverride || img;
     let visionReport = null;
-    if (img) {
+    if (targetImg) {
       try {
-        const pixels = await extractCanvasPixels(img);
+        const pixels = await extractCanvasPixels(targetImg);
         if (pixels) {
           const metrics = extractLeafMetrics(pixels);
-          visionReport = classifyLeafPixels({ metrics, lang });
+          visionReport = classifyLeafPixels({ metrics, crop, lang });
         }
       } catch {
         visionReport = null;

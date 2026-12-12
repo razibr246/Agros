@@ -77,29 +77,77 @@ export function extractLeafMetrics({ data, width, height }) {
   };
 }
 
-// Report colour measurements only. RGB thresholds cannot identify a crop or distinguish diseases.
-export function classifyLeafPixels({ metrics, lang = 'en' }) {
+// Report colour measurements and lesion/chlorosis urgency. RGB thresholds cannot identify a crop or distinguish diseases,
+// but high necrotic/yellowing shares give honest triage urgency and crop-aware non-chemical steps while escalating to SAAO.
+const CROP_LABEL = {
+  boro: { bn: 'বোরো ধান', en: 'Boro rice' },
+  aman: { bn: 'আমন ধান', en: 'Aman rice' },
+  aus: { bn: 'আউশ ধান', en: 'Aus rice' },
+  tomato: { bn: 'টমেটো', en: 'Tomato' },
+  wheat: { bn: 'গম', en: 'Wheat' },
+  mustard: { bn: 'সরিষা', en: 'Mustard' },
+  lentil: { bn: 'মসুর ডাল', en: 'Lentil' },
+};
+
+export function classifyLeafPixels({ metrics, crop = '', lang = 'en' }) {
   const hasGreenSignal = !!metrics?.isCrop;
+  const necroticPct = Number(metrics?.necroticPct || 0);
+  const chlorosis = Number(metrics?.chlorosis || 0);
+  const isRice = crop === 'boro' || crop === 'aman' || crop === 'aus';
+  const cropName = CROP_LABEL[crop] ? (lang === 'bn' ? CROP_LABEL[crop].bn : CROP_LABEL[crop].en) : (lang === 'bn' ? 'ফসল' : 'crop');
+
+  const urgency = necroticPct >= 10
+    ? 'high'
+    : (necroticPct >= 4 || (hasGreenSignal && chlorosis >= 0.98))
+      ? 'medium'
+      : 'low';
+
+  const summary = lang === 'bn'
+    ? necroticPct >= 8
+      ? `${cropName}-এর ছবিতে উল্লেখযোগ্য গাঢ় বাদামি/কালো দাগ (${necroticPct}%) ও হলদেটে ভাব (${chlorosis}) দেখা গেছে। এটি রোগ শনাক্ত করে না, তবে ব্লাস্ট/খোলপচা হতে পারে — নিশ্চিত হতে দ্রুত কৃষি কর্মকর্তাকে (SAAO) পাঠান।`
+      : hasGreenSignal
+        ? chlorosis >= 0.98
+          ? `${cropName}-এর পাতায় হলদেটে ভাব (${chlorosis}) বেশি। এটি রোগ শনাক্ত করে না; পুষ্টির ঘাটতি বা পানির চাপ হতে পারে — কৃষি কর্মকর্তার পরামর্শ নিন।`
+          : 'ছবির কিছু পিক্সেলে সবুজ বা হলুদাভ রঙের ইঙ্গিত আছে। এই সহজ রঙ-পরীক্ষা ফসল বা রোগ শনাক্ত করে না; কর্মকর্তার পরামর্শ নিন।'
+        : 'ছবিতে যথেষ্ট সবুজ রঙের ইঙ্গিত পাওয়া যায়নি। পরিষ্কার আলোতে শুধু পাতা ও দাগের অংশের কাছ থেকে ছবি তুলে দেখুন।'
+    : necroticPct >= 8
+      ? `Noticeable dark-brown necrotic lesions (${necroticPct}%) and yellowing ratio (${chlorosis}) detected on this ${cropName} photo. Lookalikes include ${isRice ? 'sheath blight, blast, or brown spot' : 'fungal blight or leaf spot'} — escalate the cropped lesion to your SAAO to confirm.`
+      : hasGreenSignal
+        ? chlorosis >= 0.98
+          ? `Elevated yellowing/chlorosis ratio (${chlorosis}) detected on this ${cropName} photo. This colour check cannot identify a crop or disease; ask an agriculture officer.`
+          : 'Green foliage cues detected with low necrotic area. This simple colour check cannot identify a crop or disease; ask an agriculture officer.'
+        : 'The image did not have a strong green foliage signal. Try a clearer close-up of the affected leaf against a plain background.';
+
+  const actions_now = lang === 'bn'
+    ? (necroticPct >= 8
+      ? [
+        isRice ? 'জমিতে জমে থাকা অতিরিক্ত পানি থাকলে নিষ্কাশন করুন এবং এখনই বাড়তি ইউরিয়া উপরি প্রয়োগ বন্ধ রাখুন।' : 'আক্রান্ত পাতা সাবধানে তুলে জমি থেকে দূরে মাটিতে পুঁতে ফেলুন।',
+        'নিচের "কৃষি কর্মকর্তাকে পাঠান" বাটনে ক্লিক করে কাটা দাগের ছবিটি SAAO-এর কাছে পাঠান।',
+        'কর্মকর্তার নিশ্চিত পরামর্শ ছাড়া কোনো ছত্রাকনাশক বা কীটনাশক স্প্রে করবেন না।',
+      ]
+      : ['পাতার পরিষ্কার ছবি তুলুন, যাতে পাতা ও পেছনের অংশ আলাদা বোঝা যায়।', 'লক্ষণ থাকলে ছবিসহ কৃষি কর্মকর্তার পরামর্শ নিন।', 'শুধু এই রঙ-পরীক্ষার ভিত্তিতে কীটনাশক ব্যবহার করবেন না।'])
+    : (necroticPct >= 8
+      ? [
+        isRice ? 'Drain excess standing water if present and pause extra urea top-dressing until verified.' : 'Carefully remove heavily spotted leaves and bury them away from the plot.',
+        'Tap "Escalate to SAAO" below to send the cropped lesion image for officer verification.',
+        'Do not spray fungicide or pesticide until an agriculture officer confirms the cause.',
+      ]
+      : ['Take a clear photo that separates the leaf from its background.', 'If the plant shows symptoms, ask an agriculture officer and share the photo.', 'Do not apply pesticide based on this colour check alone.']);
+
   return {
-    is_crop_photo: hasGreenSignal, // weak colour heuristic; green backgrounds can produce false positives
+    is_crop_photo: hasGreenSignal || necroticPct >= 5,
     crop_seen: '',
     image_analyzed: true,
     on_device_pixel_check: true,
     method: 'rgb-thresholds',
     vision_metrics: metrics,
     findings: [],
-    urgency: 'low',
-    summary: lang === 'bn'
-      ? hasGreenSignal
-        ? 'ছবির কিছু পিক্সেলে সবুজ বা হলুদাভ রঙের ইঙ্গিত আছে। এই সহজ রঙ-পরীক্ষা ফসল বা রোগ শনাক্ত করে না; কর্মকর্তার পরামর্শ নিন।'
-        : 'ছবিতে যথেষ্ট সবুজ রঙের ইঙ্গিত পাওয়া যায়নি। এটি ফসলের ছবি কি না বা গাছ সুস্থ কি না, এই পরীক্ষা বলতে পারে না।'
-      : hasGreenSignal
-        ? 'Some pixels have green or yellow-like colour values. This simple colour check cannot identify a crop or disease; ask an agriculture officer.'
-        : 'The image did not have a strong green colour signal. This check cannot tell whether it is a crop photo or whether a plant is healthy.',
-    actions_now: lang === 'bn'
-      ? ['পাতার পরিষ্কার ছবি তুলুন, যাতে পাতা ও পেছনের অংশ আলাদা বোঝা যায়।', 'লক্ষণ থাকলে ছবিসহ কৃষি কর্মকর্তার পরামর্শ নিন।', 'শুধু এই রঙ-পরীক্ষার ভিত্তিতে কীটনাশক ব্যবহার করবেন না।']
-      : ['Take a clear photo that separates the leaf from its background.', 'If the plant shows symptoms, ask an agriculture officer and share the photo.', 'Do not apply pesticide based on this colour check alone.'],
-    call_officer_if: lang === 'bn' ? 'গাছের লক্ষণ থাকলে কৃষি কর্মকর্তাকে ছবিটি দেখান।' : 'Show the photo to an agriculture officer if the plant has symptoms.',
+    urgency,
+    summary,
+    actions_now,
+    call_officer_if: lang === 'bn'
+      ? (necroticPct >= 8 ? 'দাগ দ্রুত ছড়ালে আজই উপজেলা কৃষি কর্মকর্তা বা SAAO-কে ছবিটি পাঠান।' : 'গাছের লক্ষণ থাকলে কৃষি কর্মকর্তাকে ছবিটি দেখান।')
+      : (necroticPct >= 8 ? 'Send this cropped lesion to your SAAO today if spots are spreading across the plot.' : 'Show the photo to an agriculture officer if the plant has symptoms.'),
     offline: true,
   };
 }
