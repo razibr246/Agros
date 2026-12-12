@@ -680,7 +680,7 @@ export default function CropDoctor() {
                   </div>
                 )}
 
-                {st.phase !== 'done' && (
+                {(st.phase !== 'done' || st.offlineFallback) && (
                   <label className="mx-auto mt-3 flex min-h-11 max-w-xl cursor-pointer items-start gap-2 rounded-xl border border-border bg-white/80 p-3 text-left text-[12.5px] leading-5 text-ink/80">
                     <input
                       type="checkbox"
@@ -692,7 +692,7 @@ export default function CropDoctor() {
                   </label>
                 )}
                 <div className="mt-4 flex flex-wrap justify-center gap-2.5">
-                  {st.phase !== 'checking' && st.phase !== 'done' && (
+                  {st.phase !== 'checking' && (st.phase !== 'done' || st.offlineFallback) && (
                     <>
                       <Button disabled={!cloudConsent} onClick={check} className="btn-gloss min-h-[48px] shadow-sm"><ScanLine size={17} />{T('ক্লাউড AI-তে দেখান', 'Ask cloud AI')}</Button>
                       <Button variant="secondary" onClick={() => runOfflineAssessment()} className="min-h-[48px]"><Sparkles size={16} />{T('অফলাইনে দেখুন', 'Check offline')}</Button>

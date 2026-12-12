@@ -122,14 +122,14 @@ export function classifyLeafPixels({ metrics, crop = '', lang = 'en' }) {
     ? (necroticPct >= 8
       ? [
         isRice ? 'জমিতে জমে থাকা অতিরিক্ত পানি থাকলে নিষ্কাশন করুন এবং এখনই বাড়তি ইউরিয়া উপরি প্রয়োগ বন্ধ রাখুন।' : 'আক্রান্ত পাতা সাবধানে তুলে জমি থেকে দূরে মাটিতে পুঁতে ফেলুন।',
-        'নিচের "কৃষি কর্মকর্তাকে পাঠান" বাটনে ক্লিক করে কাটা দাগের ছবিটি SAAO-এর কাছে পাঠান।',
+        'উপরের "SAAO-তে পাঠান" বাটনে ক্লিক করে কাটা দাগের ছবিটি কৃষি কর্মকর্তার কাছে পাঠান।',
         'কর্মকর্তার নিশ্চিত পরামর্শ ছাড়া কোনো ছত্রাকনাশক বা কীটনাশক স্প্রে করবেন না।',
       ]
       : ['পাতার পরিষ্কার ছবি তুলুন, যাতে পাতা ও পেছনের অংশ আলাদা বোঝা যায়।', 'লক্ষণ থাকলে ছবিসহ কৃষি কর্মকর্তার পরামর্শ নিন।', 'শুধু এই রঙ-পরীক্ষার ভিত্তিতে কীটনাশক ব্যবহার করবেন না।'])
     : (necroticPct >= 8
       ? [
         isRice ? 'Drain excess standing water if present and pause extra urea top-dressing until verified.' : 'Carefully remove heavily spotted leaves and bury them away from the plot.',
-        'Tap "Escalate to SAAO" below to send the cropped lesion image for officer verification.',
+        'Tap "Escalate to SAAO" above to send the cropped lesion image for officer verification.',
         'Do not spray fungicide or pesticide until an agriculture officer confirms the cause.',
       ]
       : ['Take a clear photo that separates the leaf from its background.', 'If the plant shows symptoms, ask an agriculture officer and share the photo.', 'Do not apply pesticide based on this colour check alone.']);
