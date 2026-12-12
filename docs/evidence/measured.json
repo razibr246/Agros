@@ -1,23 +1,22 @@
 {
- "generated": "2026-12-11",
+ "generated": "2026-12-12",
  "retrieval": {
   "n": 65,
   "passages": 333,
-  "hit1": 57,
-  "hit3": 62,
+  "hit1": 60,
+  "hit3": 63,
   "byLang": {
    "bn": {
     "n": 32,
-    "hit1": 29
+    "hit1": 31
    },
    "en": {
     "n": 33,
-    "hit1": 28
+    "hit1": 29
    }
   },
   "missesTop3": [
    "how do I grow mustard, when to sow and how much urea",
-   "দাকোপে বর্ষায় মাটি কতটা ভেজা থাকে",
    "how much of the up and down in crop yields is because of weather"
   ]
  },
@@ -37,7 +36,7 @@
      "lang": "en",
      "ok": true,
      "problems": [],
-     "reply": "Go and check the soil first, then decide. Hardly any rain in the past week (0 mm)। The weather could not be fetched yet, so feel the soil."
+     "reply": "Go and check the soil first, then decide. Hardly any rain in the past week (0 mm). The weather could not be fetched yet, so feel the soil."
     },
     {
      "q": "How much water does my field need now, in mm?",
