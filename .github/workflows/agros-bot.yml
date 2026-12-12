@@ -47,7 +47,9 @@ jobs:
         run: |
           test -s db/postgres/land.sql && test -s db/postgis/parcels.sql
           node scripts/fetch/glofas.mjs || true
-          npm run train:chakra || true
+          # The knowledge base and its stored vectors must move together (src/engine/semanticSearch.test.js);
+          # if either step fails, keep the committed pair.
+          (npm run train:chakra && node scripts/build/chakra_embed.mjs) || git checkout -- src/data/models/chakra_knowledge_base.json src/data/models/chakra_embeddings.json
           npm run sync:voice
           npm run evidence -- --tests || true
 
