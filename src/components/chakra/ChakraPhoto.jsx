@@ -57,7 +57,7 @@ export default function ChakraPhoto({ c, api, note = '', onSent }) {
                 <select value={crop} onChange={(e) => setCrop(e.target.value)} className="w-full rounded-lg bg-white/10 px-2 py-1.5 text-[13px]" aria-label={T('কোন ফসল', 'Which crop')}>
                   {PHOTO_CROPS.map((c) => <option key={c.key} value={c.key} className="text-black">{lang === 'en' ? c.en : c.bn}</option>)}
                 </select>
-                <p className="text-[11.5px] leading-4 text-white/70">{T('ছবিটি এআই (Gemini) দিয়ে দেখা হবে, রাখা হবে না। এটি প্রথম ধারণা, নিশ্চিত রোগ নির্ণয় নয়।', 'The photo is checked by AI (Gemini) and not kept. It is a first look, not a confirmed diagnosis.')}{note.trim() ? T(' নিচে লেখা প্রশ্নটিও সঙ্গে যাবে।', ' Your typed question goes with it.') : T(' চাইলে নিচে প্রশ্নও লিখুন।', ' You can type a question below too.')}</p>
+                <p className="text-[11.5px] leading-4 text-white/70">{T('ছবিটি Agros ভিশন AI দিয়ে দেখা হবে, রাখা হবে না। এটি প্রথম ধারণা, নিশ্চিত রোগ নির্ণয় নয়।', 'The photo is checked by Agros Vision AI and not kept. It is a first look, not a confirmed diagnosis.')}{note.trim() ? T(' নিচে লেখা প্রশ্নটিও সঙ্গে যাবে।', ' Your typed question goes with it.') : T(' চাইলে নিচে প্রশ্নও লিখুন।', ' You can type a question below too.')}</p>
                 <div className="flex gap-2">
                   <button type="button" disabled={c.phase === 'thinking'} onClick={send} className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[13px] font-semibold text-primary-950 disabled:opacity-60">
                     <Send size={14} />{T('পাঠান', 'Send')}

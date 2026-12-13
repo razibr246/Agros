@@ -984,8 +984,8 @@ export default function CropDoctor() {
                 {st.cloudUnavailable && (
                   <Note tone="gold" className="mb-3">
                     {T(
-                      'ক্লাউড জেমিনি AI সার্ভার এই প্রিভিউতে সংযুক্ত নয় — তাই স্থানীয় অফলাইন RGB ও লক্ষণ যাচাইয়ের ফলাফল দেখানো হচ্ছে।',
-                      'Cloud Gemini Vision AI is unreachable in this preview — showing local offline RGB & symptom check instead.'
+                      'ক্লাউড ভিশন AI সার্ভার এই প্রিভিউতে সংযুক্ত নয় — তাই স্থানীয় অফলাইন RGB ও লক্ষণ যাচাইয়ের ফলাফল দেখানো হচ্ছে।',
+                      'Cloud Vision AI is unreachable in this preview — showing local offline RGB & symptom check instead.'
                     )}
                   </Note>
                 )}

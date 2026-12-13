@@ -265,7 +265,7 @@ export default function CommandPalette() {
         category: T('কর্মকর্তা সেবা', 'Officer Tools'),
         icon: Mic,
         title: T('কৃষকের কথার নোট ও এআই প্রতিলিপি', 'Farmer Call Notes & AI Transcription'),
-        sub: T('সম্মতিভিত্তিক অডিও রেকর্ড, জেমিনি প্রতিলিপি ও এসএইচএ-২৫৬ প্রমাণ সিল', 'Consent-first call recording, Gemini audio transcription, and SHA-256 evidence seal'),
+        sub: T('সম্মতিভিত্তিক অডিও রেকর্ড, অটো-প্রতিলিপি ও SHA-256 প্রমাণ সিল', 'Consent-first call recording, AI audio transcription, and SHA-256 evidence seal'),
         action: () => navigate('/officer/calls'),
         keywords: ['call', 'audio', 'transcribe', 'kothar note', 'gemini', 'sha256', 'evidence'],
       },

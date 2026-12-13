@@ -7,7 +7,7 @@
 // Pure, deterministic, no React. Every output is strictly tagged PROJECTION / ASSUMPTION.
 
 export const DEFAULT_TECH_COGS_COMPONENTS = [
-  { id: 'llm_routing', label: { bn: 'এআই ও এজেন্ট রাউটিং (Gemini/Groq)', en: 'LLM & Chakra routing (95% deterministic cache)' }, usdPerFarmerYr: 0.062 },
+  { id: 'llm_routing', label: { bn: 'এআই ও এজেন্ট রাউটিং (ক্লাউড/লোকাল)', en: 'AI & Chakra routing (95% deterministic cache)' }, usdPerFarmerYr: 0.062 },
   { id: 'eo_pipeline', label: { bn: 'উপগ্রহ ও আবহাওয়া পাইপলাইন', en: 'NASA POWER / GloFAS / Sentinel ingestion' }, usdPerFarmerYr: 0.034 },
   { id: 'voice_asr_tts', label: { bn: 'বাংলা ভয়েস ASR/TTS ও 2G Opus', en: 'Bangla dialect ASR/TTS & 2G Opus audio' }, usdPerFarmerYr: 0.048 },
   { id: 'sms_ivr_gateway', label: { bn: 'জরুরি এসএমএস ও ১৬১২৩ IVR গেটওয়ে', en: 'Critical hazard SMS & 16123 IVR bridge' }, usdPerFarmerYr: 0.044 },

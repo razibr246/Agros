@@ -77,7 +77,7 @@ export default function Login() {
           <div className="mt-3 rounded-2xl border border-emerald-200 bg-emerald-50/80 p-3.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[12px] font-bold uppercase tracking-wide text-emerald-900">
-                {T('১-ক্লিক জাজ ডেমো (JUDGE-01)', '1-Click Judge Quick-Launch (JUDGE-01)')}
+                {T('তাৎক্ষণিক ডেমো প্রবেশ (সব রোল)', 'Quick Demo Access (All Roles)')}
               </span>
               <span className="rounded-full bg-emerald-700 px-2 py-0.5 text-[10px] font-bold text-white">
                 {T('তাৎক্ষণিক প্রবেশ', 'Instant Access')}

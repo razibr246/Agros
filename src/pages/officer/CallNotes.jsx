@@ -235,9 +235,9 @@ function Review({ result, keep, setKeep, summary, setSummary, lang, T, L, onSave
     <Card className="p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-[17px] font-bold">{num(4, lang)}. {T('দেখে নিন', 'Check it')}</h2>
-        <span className="flex items-center gap-2 text-[13px] text-muted">{engine === 'groq' ? 'Groq Whisper' : 'Google Gemini'} <Tags list={['AI']} /></span>
+        <span className="flex items-center gap-2 text-[13px] text-muted">{engine === 'groq' ? 'Agros Speech Engine' : 'Agros Cloud AI'} <Tags list={['AI']} /></span>
       </div>
-      {!noteFromAi && <Note tone="gold" className="mt-3">{T('এবার শুধু লেখা পাওয়া গেছে (জেমিনি ব্যস্ত বা বন্ধ)। সারাংশটা নিজে লিখুন।', 'Only the transcript came back this time (Gemini busy or off). Write the summary yourself.')}</Note>}
+      {!noteFromAi && <Note tone="gold" className="mt-3">{T('এবার শুধু লেখা পাওয়া গেছে (ক্লাউড AI ব্যস্ত বা বন্ধ)। সারাংশটা নিজে লিখুন।', 'Only the transcript came back this time (Cloud AI busy or off). Write the summary yourself.')}</Note>}
 
       <h3 className="mt-4 text-[14px] font-bold text-muted">{T('সারাংশ (আপনি বদলাতে পারেন)', 'Summary (you can edit it)')}</h3>
       <Textarea className="mt-1 w-full" rows={3} value={summary} onChange={(e) => setSummary(e.target.value)} />

@@ -173,7 +173,7 @@ export default function BuyerMarket() {
   const bdDistricts = useMemo(() => getDistricts(bdDivision), [bdDivision]);
   const bdUpazilas = useMemo(() => getUpazilas(bdDistrict, bdDivision), [bdDistrict, bdDivision]);
 
-  const callPathaoDriver = (orderId: string, orderTier: DeliveryTier) => {
+  const dispatchTransportDriver = (orderId: string, orderTier: DeliveryTier) => {
     const fleet = {
       'local-hub': { driver: 'রহমত আলী (Rahmat Ali)', vehicle: 'ইলেকট্রিক ভ্যান (Local Van)', plate: 'ভ্যান-ঢাকা-১৪২', phone: '+8801712-449910', etaMin: 11 },
       'pooled-truck': { driver: 'কামাল হোসেন (Kamal Hossain)', vehicle: '১.৫ টন পিকআপ (Upazila Hub)', plate: 'ঢাকা মেট্রো-ন-১১-৪৮২১', phone: '+8801815-772209', etaMin: 24 },
@@ -1406,10 +1406,10 @@ export default function BuyerMarket() {
                     <div className="flex flex-wrap items-center gap-1.5">
                       <button
                         type="button"
-                        onClick={() => callPathaoDriver(ord.id, ord.deliveryTier)}
+                        onClick={() => dispatchTransportDriver(ord.id, ord.deliveryTier)}
                         className="inline-flex items-center gap-1 rounded-xl border border-amber-400 bg-amber-50 px-2.5 py-1.5 text-[12px] font-bold text-amber-950 hover:bg-amber-100 cursor-pointer"
                       >
-                        <Truck size={13} />{T('গাড়িওয়ালা ডাকুন', 'Call Driver (Pathao-style)')}
+                        <Truck size={13} />{T('পরিবহন বুক করুন', 'Dispatch Pickup Vehicle')}
                       </button>
                       <button
                         type="button"
@@ -1442,7 +1442,7 @@ export default function BuyerMarket() {
                   )}
                 </div>
 
-                {/* Pathao-style Live Vehicle Dispatch Card + Q10 Telemetry */}
+                {/* Upazila-to-District Live Vehicle Dispatch Card + Q10 Telemetry */}
                 {dispatchedDrivers[ord.id] && (() => {
                   const drv = dispatchedDrivers[ord.id];
                   const tel = driverTelemetry[ord.id] || { tempC: 4, rhPct: 92, shareGps: true };
