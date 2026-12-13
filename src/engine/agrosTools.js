@@ -10,6 +10,8 @@ import { harvestBrief, bestCrops } from './harvestRecords.js';
 import { askSupport } from './support.js';
 import { postHarvestLoss, STAGES } from './postHarvest.js';
 import { registrySummary } from './mcpRegistry.js';
+import { q10ShelfLife } from './coldChain.js';
+import { getUpazilaInfo } from './bdGeo.js';
 
 const DAY = 864e5;
 const CROP = { type: 'string', pattern: '^[a-z_0-9]{2,30}$', description: 'crop key, e.g. rice, wheat, potato, jute, mustard, lentil' };
@@ -98,6 +100,41 @@ export const TOOLS = [
     description: 'The outside MCP servers Agros has checked, which are switched on, which need a person\'s approval and which are off (paid, or another country\'s data), with what each check actually found.',
     inputSchema: { type: 'object', additionalProperties: false, properties: {} },
     run: () => ({ servers: registrySummary() }),
+  },
+  {
+    name: 'check_cold_chain_shelf_life',
+    title: 'Q10 cold-chain shelf life and transit risk',
+    description: 'Estimate remaining crop shelf life in hours using Q10 temperature-decay physics at a given transit temperature (Celsius) and trip duration (hours), plus whether cold storage is recommended.',
+    inputSchema: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['crop', 'tempC', 'tripHours'],
+      properties: {
+        crop: CROP,
+        tempC: { type: 'number', minimum: -5, maximum: 50 },
+        tripHours: { type: 'number', minimum: 0, maximum: 2000 },
+      },
+    },
+    run: ({ crop, tempC, tripHours }) => ({
+      crop,
+      ...q10ShelfLife({ cropId: crop, tempC, tripHours }),
+      source: 'Agros Q10 post-harvest model',
+    }),
+  },
+  {
+    name: 'lookup_bd_upazila',
+    title: 'Bangladesh upazila metadata and primary crops',
+    description: 'Look up a Bangladesh upazila by English name (e.g. Godagari, Dhamrai, Dacope, Gowainghat) to get its division, district, BBS code, area in km2, primary crops, and official upazila portal URL from committed repository data.',
+    inputSchema: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['upazila'],
+      properties: { upazila: { type: 'string', minLength: 2, maxLength: 60 } },
+    },
+    run: ({ upazila }) => {
+      const info = getUpazilaInfo(upazila);
+      return info ? { found: true, ...info, source: 'BBS / committed upazilas_bd.json' } : { found: false, upazila, source: 'BBS / committed upazilas_bd.json' };
+    },
   },
 ];
 

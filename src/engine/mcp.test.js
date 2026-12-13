@@ -137,3 +137,14 @@ test('a generic tool list is served as given', () => {
     { tools: [{ name: 'boom', inputSchema: { type: 'object' }, run: () => { throw new Error('x'); } }] });
   assert.equal(r.result.isError, true);
 });
+
+test('cold-chain shelf life and Bangladesh upazila lookup MCP tools return grounded data', () => {
+  const q10 = call('check_cold_chain_shelf_life', { crop: 'tomato', tempC: 4, tripHours: 24 });
+  assert.equal(q10.data.crop, 'tomato');
+  assert.ok(q10.data.remainingHours > 48);
+  assert.equal(q10.data.safeToArrive, true);
+
+  const upz = call('lookup_bd_upazila', { upazila: 'Godagari' });
+  assert.equal(upz.data.found, true);
+  assert.equal(upz.data.district.en, 'Rajshahi');
+});
