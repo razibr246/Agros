@@ -273,3 +273,4 @@ Said plainly, because the app says it too:
 - NASA data courtesy of NASA Earth Science, NASA POWER, NASA GIBS and Earthdata; contains modified Copernicus Sentinel data (2017–2026); soil from ISRIC – World Soil Information (SoilGrids 2.0); yields from FAOSTAT; Bangladesh records from BMD, SRDI, DAM and BBS. Each dataset keeps its own terms; see [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).
 
 <div align="center"><sub>Built for the NASA International Space Apps Challenge 2026 by Team Doom, for the farmers who feed Bangladesh.</sub></div>
+Md. Rakibul Islam
