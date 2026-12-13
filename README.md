@@ -267,10 +267,14 @@ Said plainly, because the app says it too:
 - No field trial has been run; the two Dhamrai sessions are team-reported, and the first was not recorded task by task.
 - The crop-stress model's skill is modest and is shown per place as measured; the 2040s ensemble gives scenarios, not probabilities.
 
+## Contributors
+
+- **Razib Miah** ([@razibr246](https://github.com/razibr246)) — Team Doom
+- **Md. Rakibul Islam** ([@Rakibul-Rakib1](https://github.com/Rakibul-Rakib1)) — Team Doom
+
 ## Licence and attribution
 
 - Application code: [MIT](LICENSE). Ropon Radar prototype in `public/radar/`: [Apache-2.0](public/radar/LICENSE). Rigged people in `public/models/people/`: CC0 ([LICENSE.md](public/models/people/LICENSE.md)); the MakeHuman-built farmers in `public/models/folk/` carry their own [LICENSE.md](public/models/folk/LICENSE.md).
 - NASA data courtesy of NASA Earth Science, NASA POWER, NASA GIBS and Earthdata; contains modified Copernicus Sentinel data (2017–2026); soil from ISRIC – World Soil Information (SoilGrids 2.0); yields from FAOSTAT; Bangladesh records from BMD, SRDI, DAM and BBS. Each dataset keeps its own terms; see [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).
 
 <div align="center"><sub>Built for the NASA International Space Apps Challenge 2026 by Team Doom, for the farmers who feed Bangladesh.</sub></div>
-Md. Rakibul Islam
