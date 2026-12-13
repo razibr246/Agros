@@ -439,7 +439,7 @@ function hair(head, color, r = 0.123, nape = 0.68) {
 }
 
 // ---- the figure ----
-export function buildFarmer(look) {
+export function buildFarmer(look, { realModel = true } = {}) {
   const b = look.build ?? 1;
   const root = new THREE.Group();
   const body = group(root);
@@ -908,7 +908,8 @@ export function buildFarmer(look) {
   P.restQ = restQ;
   P.restP = restP;
   P.restHipsPos = P.hips.position.clone();
-  P.realReady = attachReal(P, look); // the real MakeHuman person, when one has been made for this look (realPeople.js)
+  // The character picker uses this authored figure so its regional clothes, hair and colours stay visible.
+  P.realReady = realModel ? attachReal(P, look) : Promise.resolve(null);
   return P;
 }
 
