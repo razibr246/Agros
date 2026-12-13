@@ -202,7 +202,7 @@ function SelectScreen({ who, setWho, onGo, onResume }) {
             <p className="font-display mt-1 text-[34px] font-bold leading-tight sm:text-[40px]">{L(F)}</p>
             <p className="text-[15px] text-white/75 mt-0.5">{F.local ? `${F.local} · ` : ''}{L(F.trait)}</p>
             <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px]">
-              <span className="rounded-full bg-emerald-500/30 px-2 py-0.5 font-bold text-emerald-200 ring-1 ring-emerald-400/40">{T('রঙিন 3D কৃষক চরিত্র', '3D farmer character')}</span>
+              <span className="rounded-full bg-emerald-500/30 px-2 py-0.5 font-bold text-emerald-200 ring-1 ring-emerald-400/40">{T('MakeHuman 3D রিগ', 'MakeHuman 3D Rig')}</span>
               <span className="rounded-full bg-white/15 px-2 py-0.5 font-semibold text-white/90">{T(`বয়স ${num(F.age || 40, 'bn')} বছর`, `Age ${F.age || 40}y`)}</span>
               <span className="rounded-full bg-white/15 px-2 py-0.5 font-semibold text-white/90">{T(`গতি ${num(F.speed || 3.8, 'bn', { dp: 1 })} মি/সে`, `Speed ${F.speed || 3.8} m/s`)}</span>
               {F.skill && <span className="rounded-full bg-amber-400/20 px-2 py-0.5 font-semibold text-amber-200 ring-1 ring-amber-300/30">{L(F.skill)}</span>}

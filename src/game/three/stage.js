@@ -1137,8 +1137,8 @@ export function createPreview(canvas, look, { world = null } = {}) {
   const backdrop = world ? createBackdrop(scene) : null;
   if (backdrop) { key.shadow.radius = 4; key.shadow.blurSamples = 20; ground.visible = false; }
   let P = null, raf = 0, alive = true, last = performance.now(), mode = 'idle', spin = 0.35;
-  const set = (lk, w) => { if (P) scene.remove(P.root); P = buildFarmer(lk, { realModel: false }); P.root.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(P.root); if (backdrop && w !== undefined) backdrop.set(w); return P.realReady; };
-  const first = set(look, world); // resolves after the authored, regionally coloured figure is ready
+  const set = (lk, w) => { if (P) scene.remove(P.root); P = buildFarmer(lk); P.root.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(P.root); if (backdrop && w !== undefined) backdrop.set(w); return P.realReady; };
+  const first = set(look, world); // resolves when the real rigged model has replaced the stand-in
   const resize = () => { const w = canvas.clientWidth, h = canvas.clientHeight; if (w && h) { renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); } };
   const ro = new ResizeObserver(resize); ro.observe(canvas); resize();
   const loop = (now) => {
