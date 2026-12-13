@@ -121,7 +121,9 @@ const devAccountsApi = (env) => ({
     // /api/accounts and /api/trade share one in-memory store in dev (api/_accounts.js devStore), so records see accounts.
     for (const [route, file] of [['/api/accounts', './api/_accounts.js'], ['/api/trade', './api/_trade.js'], ['/api/bazar', './api/_bazar.js']]) {
       server.middlewares.use(route, async (req, res) => {
-        const { default: handler } = await import(/* @vite-ignore */ file);
+        // Resolve from this config's own folder: Vite runs a bundled copy from node_modules/.vite-temp, where a bare
+        // './api/...' would point at the wrong place (ERR_MODULE_NOT_FOUND). Vite keeps import.meta.url as the original file.
+        const { default: handler } = await import(/* @vite-ignore */ new URL(file, import.meta.url).href);
         let raw = '';
         for await (const c of req) raw += c;
         const query = Object.fromEntries(new URL(req.url, 'http://dev').searchParams);

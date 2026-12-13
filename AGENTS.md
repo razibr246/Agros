@@ -73,10 +73,10 @@ added there.
   Moving a script changes its depth, so check its `ROOT` path and relative imports. The crop-stress model is generated
   too: `npm run train:stress` (`scripts/build/train_stress_model.mjs`) writes `src/data/models/stress_model.json`,
   which `src/engine/stressModel.js` reads (no page shows it since the Science page was removed). Its skill is reported per place, as measured.
-- `api/`: Vercel functions. `plans` and `messages` are demo boards: hosted/production builds return 503 for
-  them (`api/runtime.js`) until real server-side auth exists; do not remove that guard without it. `vite.config.js`
+- `api/`: Vercel functions. Keep total non-underscore `api/*.js` handlers <= 12 to stay within Vercel Hobby's deployment limit; the 13 platform domains in `ROUTES` (`_users.js`, `_market.js`, `_community.js`, `_escrow.js`, `_analytics.js`, `_accounts.js`, `_trade.js`, `_bazar.js`, `_health.js`, `_n8n.js`, `_zapier.js`, `_sensors.js`, `_srdi.js`) route through `api/platform.js` via `vercel.json` rewrites, sharing `api/_platform.js` (Auth0 RS256, Neon `/sql`, O(1) versioned Redis cache, SHA-256 `agros_audit_log`). Schema: `db/postgres/agros_platform.sql` (`node scripts/db/verify_schema.mjs` validates, `node scripts/db/migrate_neon.mjs` applies over Neon HTTP). `plans` and `messages` are demo boards: hosted/production builds return 503 for
+  them (`api/_runtime.js`) until real server-side auth exists; do not remove that guard without it. `vite.config.js`
   serves in-memory copies in dev only.
-  The AI endpoints (`doctor`, `agent`, `tts`, `transcribe`) share `api/body.js`, `api/rateLimit.js` (Upstash,
+  The AI endpoints (`doctor`, `agent`, `tts`, `transcribe`) share `api/_body.js`, `api/_rateLimit.js` (Upstash,
   fail-closed in production) and `api/_keypool.js` (multiple Gemini keys; agent/doctor add provider fallbacks);
   reuse them, and add a test, for any new endpoint.
   MCP (`docs/MCP.md`): `api/mcp.js` and `scripts/mcp/agros-stdio.mjs` serve the read-only tools in `src/engine/agrosTools.js`;
@@ -260,8 +260,8 @@ added there.
   empty and holds only the signed-in account's own records; numbers a person types wear the `OWN` tag. Without
   `DATABASE_URL` + `AGROS_SESSION_SECRET` the server fails closed and the browser keeps accounts and records locally.
 - **Added Tooling & Endpoints (Dec 2026):**
-  - `api/health.js` (`api/health.test.js`): read-only capability/readiness check (`GET`/`HEAD`, `Cache-Control: no-store`, never leaks secrets).
-  - `api/zapier.js` (`api/zapier.test.js`): Zapier Catch Hook bridge (`ZAPIER_WEBHOOK_URL`), strictly gated on `approvedByHuman === true` and `detectRedLines()`.
-  - `api/doctor.js`, `api/agent.js`, `api/transcribe.js`: default to Gemini 4 (`gemini-4-hydrogen`, deep mode `gemini-4-neon`/`gemini-4-argon`, fallback `gemini-3.5-flash-lite`); `api/rateLimit.js` enforces a 4s Upstash fetch timeout.
+  - `api/_health.js` at `/api/health` via `api/platform.js` (`api/health.test.js`): read-only capability/readiness check (`GET`/`HEAD`, `Cache-Control: no-store`, never leaks secrets).
+  - `api/_zapier.js` at `/api/zapier` via `api/platform.js` (`api/zapier.test.js`): Zapier Catch Hook bridge (`ZAPIER_WEBHOOK_URL`), strictly gated on `approvedByHuman === true` and `detectRedLines()`.
+  - `api/doctor.js`, `api/agent.js`, `api/transcribe.js`: default to Gemini 4 (`gemini-4-hydrogen`, deep mode `gemini-4-neon`/`gemini-4-argon`, fallback `gemini-3.5-flash-lite`); `api/_rateLimit.js` enforces a 4s Upstash fetch timeout.
   - `scripts/bot/agros_bot.mjs` (`scripts/bot/agros_bot.test.js`, `.github/workflows/agros-bot.yml`): test-gated Agros Bot restricted to `api/*.js` / `api/*.test.js` (`npm test && npm run build` with automatic rollback on failure; runs with clean hermetic test env).
   - Android APK (`capacitor.config.json`, `android/`, `agros-android.apk`): wraps `dist/` via Capacitor (`base: './'`, `HashRouter`); Gradle builds require JDK 21 (`openjdk@21`) and Android SDK (`~/Library/Android/sdk`), plus `npx cap sync android` after `npm run build`.
