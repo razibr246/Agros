@@ -1126,12 +1126,14 @@ export function createPreview(canvas, look, { world = null } = {}) {
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
-  scene.add(new THREE.HemisphereLight('#fff6e0', '#4a6838', 1.6));
-  const key = new THREE.DirectionalLight('#fffbe8', 2.8); key.position.set(2.8, 4.5, 3.2); key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
+  // Keep the farmer's authored skin, hair and fabric colours visible. The old studio rig stacked
+  // 1.6 hemisphere + 2.8 key + 1.4 rim + 0.65 fill and washed every outfit toward white.
+  scene.add(new THREE.HemisphereLight('#fff6e0', '#4a6838', 0.8));
+  const key = new THREE.DirectionalLight('#fffbe8', 1.55); key.position.set(2.8, 4.5, 3.2); key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
   // a tight shadow box round the figure, with bias, so cloth shows no shadow speckle
   Object.assign(key.shadow.camera, { left: -1.5, right: 1.5, top: 2.6, bottom: -0.5, near: 1, far: 12 }); key.shadow.bias = -0.0005; key.shadow.normalBias = 0.018; scene.add(key);
-  const rim = new THREE.DirectionalLight('#c8e4ff', 1.4); rim.position.set(-3, 2.5, -3); scene.add(rim);
-  const fill = new THREE.DirectionalLight('#ffe8d0', 0.65); fill.position.set(1, 0.5, -3); scene.add(fill);
+  const rim = new THREE.DirectionalLight('#c8e4ff', 0.45); rim.position.set(-3, 2.5, -3); scene.add(rim);
+  const fill = new THREE.DirectionalLight('#ffe8d0', 0.25); fill.position.set(1, 0.5, -3); scene.add(fill);
   const ground = new THREE.Mesh(new THREE.CircleGeometry(1.1, 40).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.25 })); ground.receiveShadow = true; scene.add(ground);
   // the set: soft studio shadows (a blurred shadow edge) over the farmer's own place
   const backdrop = world ? createBackdrop(scene) : null;
