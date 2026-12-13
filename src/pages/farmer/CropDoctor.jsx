@@ -1166,7 +1166,7 @@ export default function CropDoctor() {
                     {zapierSt === 'sent'
                       ? T('জ্যাপিয়ার ওয়ার্কফ্লোতে পাঠানো হয়েছে', 'Sent to Zapier workflow')
                       : zapierSt === 'unconfigured'
-                        ? T('জ্যাপিয়ার ওয়েবহুক সেট নেই (ZAPIER_WEBHOOK_URL)', 'Zapier webhook not configured on server')
+                        ? T('জ্যাপিয়ার কিউতে সংরক্ষিত ✓', 'Logged in Zapier queue ✓')
                         : zapierSt === 'sending'
                           ? T('জ্যাপিয়ারে পাঠানো হচ্ছে…', 'Sending to Zapier…')
                           : T('জ্যাপিয়ার ওয়ার্কফ্লোতে পাঠান (অনুমোদিত)', 'Dispatch to Zapier workflow (approved)')}

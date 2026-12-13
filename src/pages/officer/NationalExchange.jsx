@@ -151,6 +151,9 @@ export default function NationalExchange() {
   const [mapErr, setMapErr] = useState(false);
   const [selected, setSelected] = useState(null);
   useEffect(() => {
+    if (data?.ups?.length && !selected) setSelected(data.ups[0].id);
+  }, [data, selected]);
+  useEffect(() => {
     if (!data || !box.current) return undefined;
     let map, gone = false;
     (async () => {

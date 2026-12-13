@@ -338,7 +338,8 @@ export function useChakra(role) {
       if (NO.test(text)) { pending.current = null; log(p.id, 'decline', 'confirm', 'not sent'); return reply(p.kind === 'goal' ? T('ঠিক আছে, পরিকল্পনা যেমন ছিল তেমনই থাকল।', 'Okay, the plan stays as it was.') : T('ঠিক আছে, পাঠাইনি।', 'Okay, I did not send it.')); }
     }
     // The farmer describes a field problem: the agent looks first and reports it (on its own in agent mode).
-    if (role === 'farmer' && !session.current.state) {
+    const isWaterQuestion = /(\?|lagbe|লাগবে|উচিত|should\s+i|when\s|কবে|কী\s+করব|দরকার)/i.test(text) && /(water|irrigat|সেচ|পানি|rain|বৃষ্টি)/i.test(text);
+    if (role === 'farmer' && !session.current.state && !isWaterQuestion) {
       const t = problemTask(text, { farmer: c.farmer, cropNow: c.daysAfter >= 0 ? c.chosen.crop.id : 'aman', today: c.today, now: Date.now(), weather: c.weather, lang, adviceFn });
       if (t) {
         // a symptom that matches nothing on the crop's problem list is reported without naming a problem

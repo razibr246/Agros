@@ -220,7 +220,7 @@ function TraceViewer({ c }) {
             {T(`সংরক্ষণ নিরীক্ষা: ${num(retention.retentionPolicyDays, 'bn')} দিন`, `Retention Audit: ${retention.retentionPolicyDays} days`)}
           </span>
           <span className="rounded-full bg-white/15 px-2 py-0.5 text-[11px]">
-            {retention.compliant ? T('সম্মত', 'COMPLIANT') : T('ত্রুটি', 'VIOLATION')}
+            {' '}{retention.compliant ? T('সম্মত', 'COMPLIANT') : T('ত্রুটি', 'VIOLATION')}
           </span>
         </div>
         <p className="mt-1 text-[11.5px] opacity-85">

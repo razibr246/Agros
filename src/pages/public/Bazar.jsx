@@ -92,7 +92,7 @@ function Board({ bz }) {
   const [offerFor, setOfferFor] = useState(null);
   const load = async () => {
     const r = await fetch(`/api/bazar${q ? `?crop=${encodeURIComponent(q)}` : ''}`, { cache: 'no-store' }).catch(() => null);
-    const j = r?.ok ? await r.json() : { posts: [] };
+    const j = r?.ok && (r.headers.get('content-type') || '').includes('json') ? await r.json().catch(() => ({ posts: [] })) : { posts: [] };
     setPosts(j.posts ?? []);
   };
   useEffect(() => { load(); const t = setInterval(load, 30000); return () => clearInterval(t); }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -240,7 +240,7 @@ function MyOffers({ bz }) {
 function Office() {
   const { T, s } = useStore();
   const [d, setD] = useState(null);
-  useEffect(() => { const load = () => fetch('/api/bazar?op=office', { credentials: 'same-origin', cache: 'no-store' }).then((r) => (r.ok ? r.json() : { posts: [], offers: [] })).then(setD).catch(() => setD({ posts: [], offers: [] })); load(); const t = setInterval(load, 30000); return () => clearInterval(t); }, []);
+  useEffect(() => { const load = () => fetch('/api/bazar?op=office', { credentials: 'same-origin', cache: 'no-store' }).then((r) => (r.ok && (r.headers.get('content-type') || '').includes('json') ? r.json() : { posts: [], offers: [] })).then(setD).catch(() => setD({ posts: [], offers: [] })); load(); const t = setInterval(load, 30000); return () => clearInterval(t); }, []);
   if (!d) return <p className="text-muted">{T('দেখা হচ্ছে…', 'Loading…')}</p>;
   const n = (x, dp = 0) => num(x, s.lang, { dp });
   const accepted = d.offers.filter((o) => o.status === 'accepted');

@@ -253,6 +253,9 @@ export default function BuyerMarket() {
       lots.filter((l: HarvestLot) => {
         if (l.quantityKg <= 0) return false;
         const dId = l.districtId || l.district.en.toLowerCase();
+        if (bdDivision && !bdDistrict && !bdDistricts.some((d) => d.en.toLowerCase() === dId)) return false;
+        if (bdDistrict && dId !== bdDistrict.toLowerCase()) return false;
+        if (bdUpazila && l.upazila.en.toLowerCase() !== bdUpazila.toLowerCase()) return false;
         if (districtFilter !== 'all' && dId !== districtFilter) return false;
         if (cropFilter !== 'all' && l.cropId !== cropFilter) return false;
         if (upazilaFilter !== 'all' && l.upazilaId !== upazilaFilter) return false;
@@ -269,7 +272,7 @@ export default function BuyerMarket() {
         }
         return true;
       }),
-    [lots, districtFilter, cropFilter, upazilaFilter, freshOnly, maxPrice, callOnly, searchQuery, profileByFarmerId],
+    [lots, bdDivision, bdDistrict, bdDistricts, bdUpazila, districtFilter, cropFilter, upazilaFilter, freshOnly, maxPrice, callOnly, searchQuery, profileByFarmerId],
   );
 
   const selectedUpazilaInfo = useMemo(() => (bdUpazila ? getUpazilaInfo(bdUpazila) : null), [bdUpazila]);
@@ -640,7 +643,7 @@ export default function BuyerMarket() {
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
-          onClick={() => { setDistrictFilter('all'); setUpazilaFilter('all'); }}
+          onClick={() => { setBdDivision(''); setBdDistrict(''); setBdUpazila(''); setDistrictFilter('all'); setUpazilaFilter('all'); }}
           className={`rounded-full border px-3.5 py-1.5 text-[12.5px] font-bold transition cursor-pointer ${
             districtFilter === 'all' ? 'border-primary-700 bg-primary-700 text-white' : 'border-border bg-white text-ink hover:border-primary-300'
           }`}
