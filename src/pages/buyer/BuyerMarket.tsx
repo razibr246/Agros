@@ -15,6 +15,7 @@ import { q10ShelfLife, spotVsStorageCircuitBreaker, rankBuyerHubBids, underwrite
 import { dispatchZapierEvent, readZapierLog } from '../../engine/zapierBridge';
 import { dispatchN8nEvent } from '../../engine/n8nBridge';
 import { cropImageFor, farmerPortraitFor } from '../../data/cropMedia';
+import CropPicture from '../../components/CropPicture';
 import {
   tierPrice,
   buildLiveShareText,
@@ -24,6 +25,7 @@ import {
   generateFarmerChatReply,
 } from '../../engine/farmerMarket';
 import { Card, Badge, Button } from '../../components/ui';
+import BookTruck from '../../components/truck/BookTruck';
 import type {
   CustomerOrder,
   DeliveryTier,
@@ -129,7 +131,7 @@ export default function BuyerMarket() {
   } = usePostHarvest();
   const lang = s.lang;
 
-  const [activeTab, setActiveTab] = useState<'lots' | 'profiles' | 'buyerProfile'>('lots');
+  const [activeTab, setActiveTab] = useState<'lots' | 'profiles' | 'buyerProfile' | 'truck'>('lots');
   const [bdDivision, setBdDivision] = useState('');
   const [bdDistrict, setBdDistrict] = useState('');
   const [bdUpazila, setBdUpazila] = useState('');
@@ -547,6 +549,16 @@ export default function BuyerMarket() {
               {num(buyerGigs.length, lang)}
             </span>
           </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('truck')}
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-[13.5px] font-bold transition cursor-pointer ${
+              activeTab === 'truck' ? 'bg-primary-700 text-white shadow-xs' : 'text-muted hover:text-ink'
+            }`}
+          >
+            <Truck size={15} />
+            {T('ট্রাক বুক', 'Book a truck')}
+          </button>
         </div>
 
         <Button
@@ -743,10 +755,12 @@ export default function BuyerMarket() {
             return (
               <Card key={lot.id} className="p-5 flex flex-col justify-between bg-white hover:border-primary-300 transition">
                 <div className="space-y-3">
-                  <img
-                    src={cropImageFor(lot.cropId, L(lot.crop))}
+                  <CropPicture
+                    crop={lot.cropId}
                     alt={L(lot.crop)}
-                    className="h-32 w-full rounded-xl object-cover border border-border/60"
+                    className="h-32 w-full rounded-xl border border-border/60"
+                    sizes="320px"
+                    fallback={<img src={cropImageFor(lot.cropId, L(lot.crop))} alt={L(lot.crop)} className="h-32 w-full rounded-xl object-cover border border-border/60" />}
                   />
                   <div className="flex items-start justify-between gap-2">
                     <div>
@@ -1016,6 +1030,11 @@ export default function BuyerMarket() {
             );
           })}
         </div>
+      )}
+
+      {/* Truck booking for the buyer (ride-app style; components/truck/BookTruck.jsx) */}
+      {activeTab === 'truck' && (
+        <BookTruck customer={{ id: activeBuyer.id, role: 'buyer', name: L(activeBuyer.name) }} start={{ upazila: 'godagari' }} />
       )}
 
       {/* Buyer Custom Profile & Gigs Tab */}

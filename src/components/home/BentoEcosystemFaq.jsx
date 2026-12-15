@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
-  ChevronDown,
   Cpu,
   Database,
   Droplets,
@@ -10,6 +9,7 @@ import {
   Languages,
   Layers,
   Mic,
+  Plus,
   Radar,
   Satellite,
   ShieldCheck,
@@ -321,10 +321,9 @@ export default function BentoEcosystemFaq() {
                       </span>
                       <span className="text-[16px] font-bold text-ink">{item.q}</span>
                     </span>
-                    <ChevronDown
-                      size={18}
-                      className={`shrink-0 text-muted transition-transform duration-300 ${isOpen ? 'rotate-180 text-coral-500' : ''}`}
-                    />
+                    <span className={`ag-faq-plus shrink-0 ${isOpen ? 'is-open' : ''}`} aria-hidden="true">
+                      <Plus size={15} strokeWidth={2.4} />
+                    </span>
                   </button>
                   <div className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[var(--ag-ease)] ${isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
                     <div className="overflow-hidden">
@@ -345,6 +344,12 @@ export default function BentoEcosystemFaq() {
         <div className="page-shell">
           <div className="panel-void beam-border relative overflow-hidden rounded-[34px] p-7 sm:p-11 lg:p-14">
             <div className="bg-grid-fade pointer-events-none absolute inset-0" aria-hidden="true" />
+            <div className="ag-grid-beams" aria-hidden="true">
+              <span className="ag-beam-x" style={{ top: '28%' }} />
+              <span className="ag-beam-x" style={{ top: '72%', animationDelay: '-4.5s' }} />
+              <span className="ag-beam-y" style={{ left: '26%', animationDelay: '-2s' }} />
+              <span className="ag-beam-y" style={{ left: '74%', animationDelay: '-7s' }} />
+            </div>
             {/* Ambient coral + mint glows */}
             <div aria-hidden="true" className="pointer-events-none absolute -top-24 left-1/4 h-72 w-72 rounded-full bg-coral-500/18 blur-[95px]" />
             <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 right-1/4 h-72 w-72 rounded-full bg-mint-400/14 blur-[100px]" />

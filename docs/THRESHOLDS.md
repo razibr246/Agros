@@ -255,3 +255,43 @@ offices grow a surplus and 5–10% run short of each; an office posts on 6% (sur
 days; officers open the exchange on 70% of days and 4% of absences last 3–10 days; 4% a day a surplus office sells
 part of its stock without updating the listing; 6 hartal days; 25 road closures of 3–10 days in the last quarter;
 trip speed 0.6–1.4 × 19 km/h. Results are SIMULATED, never field evidence.
+
+## Grain drying (paddy, `engine/grainDrying.js`)
+
+- Equilibrium moisture of rough rice from Table D of University of Arkansas FSA-1074 (US long-grain rice, bilinear
+  interpolation; humidity above 90 % is beyond the table and treated as "will not dry"). Not measured on Bangladeshi
+  varieties: shown as `MODEL`.
+- Target 12 % wet basis: FSA-1074 Table 1, rough rice, short-term storage in warm weather (BRRI's sun-drying advice is
+  also 12 %).
+- Drying hours: 09:00 to 16:59, EMC at or below the target, chance of rain under 30 %. A day is good with 5 or more
+  such hours, fair with 3 or 4, and poor with fewer or when any daylight hour's rain chance reaches 60 %. The window
+  is the first run of 2 or more good or fair days. The 30 %, 60 %, 5 h and 3 h limits are the app's own rules (`RULE`).
+
+## Safe-harvest passport (`engine/safeHarvest.js`)
+
+- Safe day = latest spray date + that product's pre-harvest interval (PHI), typed by the farmer from the label. The
+  app supplies no PHI. A PHI above 120 days is refused as a likely typing slip. Farmer-reported (`OWN`), never a
+  residue test.
+
+## Machine hire and straw value
+
+- Machine costs are scaled linearly by area from the per-hectare study figures; 1 bigha = 33 decimal (Islam & Kabir
+  2017). A quote is "within/above/below" the 2017 survey range; no combine range exists, so combines are not judged.
+- Straw value = nutrient content x the fertiliser grade (urea 46% N, TSP 46% P2O5, MoP 60% K2O) x the subsidised price.
+  It is the straw's content, not a dose cut: the next crop does not get all of it in one season.
+
+## Live truck tracking and trip messages (`engine/truckTracking.js`, `engine/tripTalk.js`)
+
+Design choices of Agros, not cited standards; change them here and in `TRACK` together.
+
+| Rule | Value |
+|---|---|
+| Reject a GPS fix | accuracy worse than 250 m, older than the last fix, or a jump faster than 100 km/h |
+| Progress | snapped to the road route; never moves back on jitter under 0.3 km; held while off route |
+| Off route | more than 1 km from the route on 2 fixes in a row |
+| Stopped | per-fix speed under 3 km/h for 10 minutes or more |
+| Status | live under 90 s since the last fix, stale under 10 min, lost after |
+| ETA | km left ÷ a blend of the truck's own speed (EWMA) and 19 km/h (World Bank 2020, `exchange.js`), weighted by km covered / 20; shown ±25% |
+| Alerts | first fix, halfway, near (10 km left), arrived (0.5 km), off route, back on route; each once |
+| Messages | 1–280 characters or a quick message; any 6-digit run matching the delivery code is refused; open from driver assigned to 24 h after the trip ends |
+

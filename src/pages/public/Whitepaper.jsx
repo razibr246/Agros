@@ -92,7 +92,7 @@ export default function Whitepaper() {
   ];
 
   return (
-    <div className="page-shell py-12 sm:py-16 space-y-10">
+    <div className="page-shell space-y-10 pb-14 pt-[calc(var(--ag-bar-h,0px)+104px)] sm:pb-16 sm:pt-[calc(var(--ag-bar-h,0px)+116px)]">
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-6">
         <div className="max-w-3xl">

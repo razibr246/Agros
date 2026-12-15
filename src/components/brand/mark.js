@@ -53,7 +53,7 @@ function grainsOf({ ear: [a, c, b], nodes }) {
 
 // A doyel in flight, facing right, centred on its body; scaled and placed by BIRDS. Black head, back, wings and long
 // tail, a white bar across the wing and a white belly, as the magpie-robin has.
-const BIRD = {
+export const BIRD = {
   farWing: 'M 0.6 -0.5 C 1 -2.8 0.6 -4.8 -0.6 -6.4 C 1.4 -5.4 2.6 -3.2 2.6 -0.8 Z',
   tail: 'M -2.4 0.4 L -8.2 -2.6 L -8.6 -1 L -7.6 0.2 L -8.2 1.8 Z',
   body: 'M -3 0.5 C -1.4 -1.5 2 -1.7 3.6 -0.6 C 2.8 1.3 0.2 2.2 -3 0.5 Z',

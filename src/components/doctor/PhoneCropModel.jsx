@@ -1,0 +1,168 @@
+// The on-phone model card for crops beyond tomato (wheat, mustard). Shown only when that crop's results file exists
+// (src/data/models/colab/doctor_<crop>_results.json, written by notebooks/local/run_doctor_crops.py), and only for a real
+// photo. It states the model's held-back test record beside every answer and names a class only at the cut-off chosen
+// on validation photos; without one it shows its closest guesses and no name. The photo never leaves the phone.
+import { useState } from 'react';
+import { Loader2, Smartphone } from 'lucide-react';
+import { useStore } from '../../store';
+import { Button, Note, Tags } from '../ui';
+import { num, bnDigits } from '../../engine/dates';
+import { photoQuality, fitSide } from '../../engine/photoQuality';
+import { phoneModels, namesFor, treatmentFor, gateVerdict, GATE_NAMES, CROP_MODEL_LIMITS, MODEL_FOR } from '../../engine/cropModels';
+
+/** The same photo check as Crop Guardian (engine/photoQuality.js), on the photo the model will see. */
+async function qualityOf(dataUrl) {
+  const im = new Image(); im.src = dataUrl; await im.decode();
+  const { width, height } = fitSide(im.naturalWidth, im.naturalHeight);
+  const cv = document.createElement('canvas'); cv.width = width; cv.height = height;
+  const ctx = cv.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(im, 0, 0, width, height);
+  return photoQuality(ctx.getImageData(0, 0, width, height), { width: im.naturalWidth, height: im.naturalHeight });
+}
+
+const MODELS = phoneModels(import.meta.glob('../../data/models/colab/doctor_*_results.json', { eager: true }));
+
+export const hasPhoneModel = (crop) => Boolean(MODELS[MODEL_FOR[crop]]);
+
+/** The crop's own model (rice for every rice season) and the pest model, which serves every crop. */
+export default function PhoneCropModel({ crop, img }) {
+  const model = MODEL_FOR[crop];
+  return (
+    <>
+      {model && <ModelCard crop={model} farmCrop={crop} img={img} />}
+      <ModelCard crop="pest" farmCrop={crop} img={img} />
+    </>
+  );
+}
+
+function ModelCard({ crop, farmCrop, img }) {
+  const { s, T, L } = useStore();
+  const lang = s.lang;
+  const rec = MODELS[crop];
+  const [st, setSt] = useState(null); // { img, phase: running | done | error, res }
+  if (!rec || !img) return null;
+  const now = st?.img === img ? st : null; // a result belongs to the photo it was run on
+  const pct = (x) => (lang === 'bn' ? num(Math.round(x * 100), 'bn') : Math.round(x * 100));
+
+  const run = async () => {
+    if (now?.phase === 'running') return;
+    setSt({ img, phase: 'running' });
+    try {
+      const { checkCropPhoto } = await import('../../ai/tomatoDoctor');
+      // a photo too dark, blurred or small to read is not guessed at: the farmer is told how to retake it
+      const quality = await qualityOf(img).catch(() => null);
+      if (quality?.verdict === 'retake') { setSt((cur) => (cur?.img === img ? { img, phase: 'done', quality } : cur)); return; }
+      // the crop check next (when installed): no disease is named on a photo of something else
+      const gate = MODELS.gate
+        ? gateVerdict(crop, await checkCropPhoto(img, 'gate', { cut: MODELS.gate.cut ?? Infinity, names: GATE_NAMES }))
+        : null;
+      if (gate && !gate.ok) { setSt((cur) => (cur?.img === img ? { img, phase: 'done', gate } : cur)); return; }
+      const res = await checkCropPhoto(img, crop, { cut: rec.cut ?? Infinity, names: namesFor(crop, rec.classes) });
+      setSt((cur) => (cur?.img === img ? { img, phase: 'done', res, gate } : cur));
+    } catch {
+      setSt((cur) => (cur?.img === img ? { img, phase: 'error' } : cur));
+    }
+  };
+
+  return (
+    <div className="mt-4 rounded-xl border border-primary-200 bg-primary-50/70 p-3 text-[12.5px] leading-5 text-primary-950 shadow-2xs">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="flex items-center gap-1.5 font-bold text-primary-900">
+          <Smartphone size={15} className="text-primary-700" />
+          {crop === 'pest'
+            ? T('কোন পোকা? ফোনের মডেলে চিনুন · ইন্টারনেট লাগে না', 'Which insect? Phone model · no internet needed')
+            : T('এই ফোনেই ছবির মডেল · ইন্টারনেট লাগে না', 'Photo model on this phone · no internet needed')}
+        </span>
+        <Tags list={['MODEL']} />
+      </div>
+      <p className="mt-1 text-primary-900/90">
+        {rec.cut != null
+          ? T(
+            `আলাদা রাখা ${bnDigits(rec.n)}টি পরীক্ষার ছবিতে (একই ডেটাসেট, অন্য খামার নয়): সব ধরলে ${pct(rec.accuracy)}% ঠিক; নিশ্চিত হয়ে উত্তর দিয়েছে ${bnDigits(rec.answered)}টিতে, তার ${bnDigits(rec.right)}টি ঠিক। ${CROP_MODEL_LIMITS[crop]?.bn ?? ''} ছবি ফোনের বাইরে যায় না।`,
+            `On ${rec.n} held-back test photos (same dataset, not other farms): ${pct(rec.accuracy)}% right over all; it was sure on ${rec.answered} and right on ${rec.right} of those. ${CROP_MODEL_LIMITS[crop]?.en ?? ''} The photo stays on the phone.`,
+          )
+          : T(
+            `আলাদা রাখা ${bnDigits(rec.n)}টি পরীক্ষার ছবিতে ${pct(rec.accuracy)}% ঠিক, কিন্তু যাচাইয়ের ছবিতে কোনো স্তরেই ${pct(rec.target)}% নিশ্চিত-ঠিক হয়নি, তাই এটি নাম বলে না, শুধু কাছাকাছি অনুমান দেখায়। ${CROP_MODEL_LIMITS[crop]?.bn ?? ''}`,
+            `${pct(rec.accuracy)}% right on ${rec.n} held-back test photos, but on validation photos it never reached ${pct(rec.target)}% when sure, so it names nothing and shows only its closest guesses. ${CROP_MODEL_LIMITS[crop]?.en ?? ''}`,
+          )}
+      </p>
+      {rec.field?.map((f) => (
+        <p key={f.source} className="mt-1 text-[12px] text-primary-900/80">
+          {T(`মাঠ যাচাই: অন্য উৎসের ${bnDigits(f.n)}টি ছবিতে (${f.source}, এই মডেল এগুলো থেকে শেখেনি) ${pct(f.accuracy)}% ঠিক।`,
+            `Field check: ${pct(f.accuracy)}% right on ${f.n} photos from another source (${f.source}) it never trained on.`)}
+        </p>
+      ))}
+      {!now || now.phase === 'error' ? (
+        <>
+          {now?.phase === 'error' && <Note tone="warn" className="mt-2">{T('এই যন্ত্রে মডেলটি চালু হলো না। অনলাইন ডাক্তার বা কর্মকর্তাকে দেখান।', 'The model could not start on this device. Use the online doctor or show your officer.')}</Note>}
+          <Button variant="secondary" className="mt-2.5" onClick={run}>
+            <Smartphone size={16} />{T('ফোনের মডেলে দেখুন (প্রথমবার মডেলটি নামবে, ~৩০ এমবি)', 'Check on this phone (first time downloads the model, ~30 MB)')}
+          </Button>
+        </>
+      ) : now.phase === 'running' ? (
+        <p className="mt-2.5 flex items-center gap-1.5 font-semibold"><Loader2 size={15} className="animate-spin" />{T('মডেল ছবিটা দেখছে…', 'The model is looking at the photo…')}</p>
+      ) : now.quality ? (
+        <Note tone="warn" className="mt-2.5">
+          <b>{T('ছবিটি আবার তুলুন: ', 'Please take the photo again: ')}</b>
+          {now.quality.reasons.filter((r) => r.id).map((r) => L(r)).join(' ')}
+        </Note>
+      ) : now.gate && !now.gate.ok ? (
+        <Note tone="warn" className="mt-2.5">
+          {crop === 'pest'
+            ? T('ছবিতে কোনো গাছ বা পোকা দেখা যাচ্ছে না। ফসলের পাতা বা পোকার কাছ থেকে পরিষ্কার ছবি তুলুন।', 'This photo does not show a plant or an insect. Take a clear close-up of the crop leaf or the insect.')
+            : T(`এটি ${GATE_NAMES[crop]?.bn ?? crop}-এর ছবি মনে হচ্ছে না (দেখে মনে হচ্ছে: ${GATE_NAMES[now.gate.seen]?.bn ?? now.gate.seen}), তাই কোনো রোগের নাম বলা হলো না। ${now.gate.insect ? 'পোকা হলে নিচের পোকার মডেলে দেখুন। ' : ''}ঠিক ফসল বেছে নিন বা আক্রান্ত পাতার কাছ থেকে ছবি তুলুন।`,
+              `This does not look like a ${GATE_NAMES[crop]?.en ?? crop} photo (it looks like ${GATE_NAMES[now.gate.seen]?.en ?? now.gate.seen}), so no disease is named. ${now.gate.insect ? 'For an insect, use the insect model below. ' : ''}Choose the right crop or take a close-up of the affected leaf.`)}
+        </Note>
+      ) : (
+        <div className="mt-2.5 rounded-lg border border-primary-200/80 bg-white/80 p-2.5">
+          {now.gate?.unsure && (
+            <p className="mb-1 text-[12px] text-amber-800">{T('ফসল যাচাই নিশ্চিত নয় যে এটি এই ফসলের ছবি; উত্তরটি সাবধানে দেখুন।', 'The crop check is not sure this photo shows this crop; read the answer with care.')}</p>
+          )}
+          <p className="text-[14px] font-bold text-ink">
+            {now.res.sure
+              ? T(`সম্ভবত: ${now.res.top.bn} (${pct(now.res.top.prob)}%)`, `Likely: ${now.res.top.en} (${pct(now.res.top.prob)}%)`)
+              : rec.cut != null ? T('মডেল নিশ্চিত নয়', 'The model is not sure') : T('মডেল নাম বলবে না, শুধু অনুমান', 'No name from this model, only guesses')}
+          </p>
+          <p className="mt-0.5 text-muted">{T('কাছাকাছি: ', 'Closest: ')}{now.res.ranked.map((x) => `${L(x)} ${pct(x.prob)}%`).join(' · ')}</p>
+          <p className="mt-1 text-[12px] text-primary-900/80">
+            {now.res.sure
+              ? T('এটি মডেলের অনুমান, রোগ নির্ণয় নয়। ওষুধ দেওয়ার আগে কৃষি কর্মকর্তাকে দেখান।', 'This is the model’s estimate, not a diagnosis. Show your agriculture officer before any spray.')
+              : T('ছবিটি কর্মকর্তাকে দেখান বা অনলাইন ডাক্তারে পাঠান।', 'Show the photo to your officer or send it to the online doctor.')}
+          </p>
+          {now.res.sure && !now.res.healthy && <Treatment cure={treatmentFor(farmCrop, now.res.top)} T={T} />}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** DAE's own words for the named problem (quoted, with the page), or a plain "no DAE entry" when there is none. */
+function Treatment({ cure, T }) {
+  if (!cure) {
+    return (
+      <p className="mt-2 rounded-md bg-amber-50 px-2 py-1.5 text-[12px] text-amber-900">
+        {T('এই সমস্যার জন্য কৃষি সম্প্রসারণ অধিদপ্তরের (DAE) লেখা কোনো দমন-পরামর্শ অ্যাপে নেই। কী করবেন, উপসহকারী কৃষি কর্মকর্তাকে জিজ্ঞেস করুন।',
+          'The app has no written DAE control advice for this problem. Ask your Sub-Assistant Agriculture Officer what to do.')}
+      </p>
+    );
+  }
+  return (
+    <div className="mt-2 rounded-md border border-emerald-200 bg-emerald-50/70 p-2 text-[12px] leading-5 text-emerald-950">
+      <div className="flex flex-wrap items-center justify-between gap-1">
+        <b>{T(`প্রতিকার (DAE): ${cure.name}`, `Treatment (DAE): ${cure.name}`)}</b>
+        <Tags list={cure.tags} />
+      </div>
+      <ul className="mt-1 list-disc pl-4">
+        {cure.control.map((c, i) => (
+          <li key={i}>{c.text}{c.trade ? <span className="text-emerald-900/70">{T(' (বাজারের নাম: ', ' (trade names: ')}{c.trade})</span> : null}</li>
+        ))}
+      </ul>
+      <p className="mt-1 text-emerald-900/80">
+        {T('কৃষি সম্প্রসারণ অধিদপ্তরের BAMIS পাতা থেকে হুবহু', 'Quoted from the DAE BAMIS page')}{' · '}
+        <a className="underline" href={cure.url} target="_blank" rel="noreferrer">{T('উৎস', 'source')}</a>
+        {!cure.reviewedBy && T(' · কোনো ব্যক্তি এখনো পাতার সাথে মিলিয়ে দেখেননি', ' · not yet checked against the page by a person')}
+        {T('। স্প্রে করার আগে কৃষি কর্মকর্তাকে দেখান; লেবেলের মাত্রা ও নিরাপত্তা মেনে চলুন।', '. Show your officer before any spray; follow the label dose and safety rules.')}
+      </p>
+    </div>
+  );
+}

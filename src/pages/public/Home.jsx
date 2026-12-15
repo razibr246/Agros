@@ -109,8 +109,8 @@ export default function Home() {
 
               {/* Description */}
               <p className="mt-4 max-w-[34rem] rounded-2xl bg-white/70 px-3.5 py-2.5 text-[17px] leading-[1.68] tracking-[-0.005em] text-ink/90 backdrop-blur-[2px] sm:bg-white/55 sm:text-[19px]">
-                {T(<>{PROJECT_NAME} আপনার জমি পড়ে <span className="font-semibold text-ink">২৫ মৌসুমের নাসার আবহাওয়া</span> (দেশের আবহাওয়া স্টেশনের সঙ্গে মিলিয়ে) আর জমির মাটি দিয়ে। বলে দেয় <span className="font-semibold text-ink">কী বুনবেন, কোন সপ্তাহে, আর আগামী দুই সপ্তাহে কবে সেচ দেবেন</span>; <span className="font-semibold text-primary-800">গরম বা নদীর পানি বাড়ার আগেই</span> জানায়। ফসল উঠলে <span className="font-semibold text-ink">ফসলসেতু</span>: সমিতিতে এক লট, হিমাগার, ট্রাক আর টাকা, আপনার উপজেলা অফিসের যাচাই করা অ্যাকাউন্টে।</>,
-                  <>{PROJECT_NAME} reads your field against <span className="font-semibold text-ink">25 seasons of NASA weather</span>, matched to Bangladesh’s own weather stations, and the soil under it. It tells you <span className="font-semibold text-ink">what to sow, which week, and which days to water</span> over the next two weeks, and warns you <span className="font-semibold text-primary-800">before heat or a rising river</span>. When the harvest is in, <span className="font-semibold text-ink">FosolSetu</span> pools it with your co-op, books cold storage and a truck, and tracks the money, on accounts your upazila office has checked.</>)}
+                {T(<>{PROJECT_NAME} আপনার জমি পড়ে <span className="font-semibold text-ink">২৫ মৌসুমের নাসার আবহাওয়া</span> (দেশের আবহাওয়া স্টেশনের সঙ্গে মিলিয়ে) আর জমির মাটি দিয়ে। বলে দেয় <span className="font-semibold text-ink">কী বুনবেন, কোন সপ্তাহে, আর আগামী ১৬ দিনে কবে সেচ দেবেন</span>; <span className="font-semibold text-primary-800">তাপপ্রবাহ বা নদীর পানি বাড়ার আগেই</span> সতর্ক করে। ফসল উঠলে সরাসরি <span className="font-semibold text-ink">ক্রেতা বাজার</span>, হিমাগার ও যৌথ পরিবহন—উপজেলা অফিসের যাচাই করা পাতায়।</>,
+                  <>{PROJECT_NAME} reads your field against <span className="font-semibold text-ink">25 seasons of NASA weather</span>, matched to Bangladesh’s weather stations, and local soil. It tells you <span className="font-semibold text-ink">what to sow, which week, and when to irrigate</span> over the next 16 days, and warns you <span className="font-semibold text-primary-800">before heatwaves or a rising river</span>. After harvest, connect to the <span className="font-semibold text-ink">Direct Buyer Market</span>, cold storage, and pooled transport—all linked to your upazila office.</>)}
               </p>
 
               {/* Primary Action Buttons with .kx-shine, .btn-rim-spin & rotating arrow */}
@@ -120,9 +120,9 @@ export default function Home() {
                   <span>{T('আমার জমির পরিকল্পনা', 'Plan my field')}</span>
                   <ArrowRight size={16} className="-rotate-45 transition-transform duration-300 ease-[var(--ag-ease)] group-hover:rotate-0" />
                 </Button>
-                <Button to="/desk/deals" variant="ghost" className="glass-pill group !rounded-full px-6 py-3.5 text-[15.5px]">
+                <Button to="/buyer" variant="ghost" className="glass-pill group !rounded-full px-6 py-3.5 text-[15.5px]">
                   <Wheat size={18} className="text-amber-600" />
-                  <span>{T('ফসলসেতু: বিক্রি ও পরিবহন', 'FosolSetu: sell & move')}</span>
+                  <span>{T('সরাসরি ক্রেতা বাজার', 'Direct Buyer Market')}</span>
                   <ArrowRight size={15} className="-rotate-45 text-muted transition-transform duration-300 group-hover:rotate-0 group-hover:text-ink" />
                 </Button>
                 <Button to="/officer" variant="ghost" className="glass-pill group !rounded-full px-6 py-3.5 text-[15.5px]">
@@ -138,12 +138,14 @@ export default function Home() {
                   <Compass size={13} className="text-coral-400" />
                   {T('দ্রুত নেভিগেশন', 'QUICK JUMP')}
                 </span>
-                <Link to="/farmer" state={{ chakra: true }} title={T('চক্র এজেন্ট: কৃষকের পাতায় খুলবে', 'Chakra Agent: opens on the farmer page')} className="glass-pill rounded-full px-3.5 py-1.5 text-ink hover:text-primary-800 hover:border-primary-300 hover:shadow-xs transition-all flex items-center gap-1.5 active:scale-95"><ChakraLogo size={15} />{T('চক্র এজেন্ট', 'Chakra Agent')}</Link>
-                <Link to="/farmer/plan" className="glass-pill rounded-full px-3.5 py-1.5 text-ink hover:text-primary-800 hover:border-primary-300 hover:shadow-xs transition-all flex items-center gap-1.5 active:scale-95"><Sprout size={13.5} className="text-primary-600" />{T('পরিকল্পনা', 'Plan')}</Link>
-                <Link to="/farmer/doctor" className="glass-pill rounded-full px-3.5 py-1.5 text-ink hover:text-coral-600 hover:border-coral-300 hover:shadow-xs transition-all flex items-center gap-1.5 active:scale-95"><ScanLine size={13.5} className="text-coral-500" />{T('ফসলের ডাক্তার', 'Crop Doctor')}</Link>
-                <Link to="/farmer/future" className="glass-pill rounded-full px-3.5 py-1.5 text-ink hover:text-quantum-600 hover:border-quantum-300 hover:shadow-xs transition-all flex items-center gap-1.5 active:scale-95"><Layers size={13.5} className="text-quantum-500" />{T('জমির ভবিষ্যৎ', 'Field Future')}</Link>
-                <Link to="/officer/radar" className="glass-pill rounded-full px-3.5 py-1.5 text-ink hover:text-sky-700 hover:border-sky-300 hover:shadow-xs transition-all flex items-center gap-1.5 active:scale-95"><RadarIcon size={13.5} className="text-azure-500" />{T('রোপণ রাডার', 'Radar')}</Link>
-                <Link to="/buyer" className="glass-pill rounded-full px-3.5 py-1.5 text-ink hover:text-emerald-800 hover:border-emerald-300 hover:shadow-xs transition-all flex items-center gap-1.5 active:scale-95"><Wheat size={13.5} className="text-emerald-600" />{T('ক্রেতা বাজার', 'Buyer Market')}</Link>
+                <Link to="/farmer" state={{ chakra: true }} title={T('চক্র এজেন্ট: কৃষকের পাতায় এআই সহকারী খুলবে', 'Chakra Agent: opens AI assistant on the farmer page')} className="glass-pill rounded-full px-3.5 py-1.5 text-ink hover:text-primary-800 hover:border-primary-300 hover:shadow-xs transition-all flex items-center gap-1.5 active:scale-95"><ChakraLogo size={15} />{T('চক্র এজেন্ট', 'Chakra Agent')}</Link>
+                <Link to="/farmer/plan" title={T('মৌসুমের ফসল ও সেচ পরিকল্পনা', 'Season crop & irrigation plan')} className="glass-pill rounded-full px-3.5 py-1.5 text-ink hover:text-primary-800 hover:border-primary-300 hover:shadow-xs transition-all flex items-center gap-1.5 active:scale-95"><Sprout size={13.5} className="text-primary-600" />{T('মৌসুম পরিকল্পনা', 'Season Plan')}</Link>
+                <Link to="/farmer/doctor" title={T('পাতার ছবি তুলে রোগ শনাক্ত করুন', 'Diagnose leaf disease from a photo')} className="glass-pill rounded-full px-3.5 py-1.5 text-ink hover:text-coral-600 hover:border-coral-300 hover:shadow-xs transition-all flex items-center gap-1.5 active:scale-95"><ScanLine size={13.5} className="text-coral-500" />{T('ফসলের ডাক্তার', 'Crop Doctor')}</Link>
+                <Link to="/farmer/hatbazar" title={T('প্রতিদিনের হাট-বাজারের দাম ও অভিযোগ', 'Daily Hat-Bazar prices & complaints')} className="glass-pill rounded-full px-3.5 py-1.5 text-ink hover:text-amber-700 hover:border-amber-300 hover:shadow-xs transition-all flex items-center gap-1.5 active:scale-95"><Wheat size={13.5} className="text-amber-600" />{T('হাট-বাজার', 'Hat-Bazar')}</Link>
+                <Link to="/farmer/field3d" title={T('আপনার জমির ৩ডি মডেল ও গাছের দূরত্ব', '3D twin of your field & plant spacing')} className="glass-pill rounded-full px-3.5 py-1.5 text-ink hover:text-quantum-600 hover:border-quantum-300 hover:shadow-xs transition-all flex items-center gap-1.5 active:scale-95"><Layers size={13.5} className="text-quantum-500" />{T('৩ডি জমি', '3D Field')}</Link>
+                <Link to="/farmer/voice" title={T('বাংলা ও ইংরেজিতে কথা বলে প্রশ্ন করুন', 'Ask questions by voice in Bangla or English')} className="glass-pill rounded-full px-3.5 py-1.5 text-ink hover:text-primary-800 hover:border-primary-300 hover:shadow-xs transition-all flex items-center gap-1.5 active:scale-95"><Mic size={13.5} className="text-primary-600" />{T('ভয়েস জিজ্ঞাসা', 'Voice Ask')}</Link>
+                <Link to="/officer/radar" title={T('উপজেলা ভিত্তিক আমন রোপণ রাডার', 'Upazila-level Aman planting radar')} className="glass-pill rounded-full px-3.5 py-1.5 text-ink hover:text-sky-700 hover:border-sky-300 hover:shadow-xs transition-all flex items-center gap-1.5 active:scale-95"><RadarIcon size={13.5} className="text-azure-500" />{T('রোপণ রাডার', 'Ropon Radar')}</Link>
+                <Link to="/buyer" title={T('সরাসরি ক্রেতা বাজার ও লট', 'Direct buyer market & co-op lots')} className="glass-pill rounded-full px-3.5 py-1.5 text-ink hover:text-emerald-800 hover:border-emerald-300 hover:shadow-xs transition-all flex items-center gap-1.5 active:scale-95"><Sparkles size={13.5} className="text-emerald-600" />{T('ক্রেতা বাজার', 'Buyer Market')}</Link>
               </div>
             </div>
 
@@ -155,22 +157,22 @@ export default function Home() {
         {/* Scroll-revealed section: 4 key-number cards (one palette: field green numbers, paddy-gold labels) + gallery pill + dual marquee ticker */}
         <div className="page-shell pb-10 pt-2">
           <div className="spotlight-grid grid grid-cols-2 gap-3 sm:grid-cols-4 stagger-grid max-w-[920px]">
-            <div className="glass surface-card spotlight-card rounded-2xl px-4 py-3.5 text-center transition-all hover:bg-white/95 hover:-translate-y-1 hover:shadow-md" title={T('বিবিএস কৃষি শুমারি ২০১৯, চূড়ান্ত প্রতিবেদন', 'BBS Agriculture Census 2019, final report')}>
+            <div className="glass surface-card spotlight-card ag-card-sheen rounded-2xl px-4 py-3.5 text-center transition-all hover:bg-white/95 hover:-translate-y-1 hover:shadow-md" title={T('বিবিএস কৃষি শুমারি ২০১৯, চূড়ান্ত প্রতিবেদন', 'BBS Agriculture Census 2019, final report')}>
               <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-paddy-700">BBS · 2019</span>
               <span className="font-display mt-0.5 block text-[24px] font-bold leading-tight text-primary-900 tabular">{T(`${num(census.bangladesh.farmHouseholds / 1e7, 'bn', { dp: 2 })} কোটি`, `${num(census.bangladesh.farmHouseholds / 1e6, 'en', { dp: 1 })} million`)}</span>
               <span className="mt-1 block text-[12px] font-medium leading-snug text-muted">{T('কৃষক পরিবার (কৃষি শুমারি)', 'farm households (Census)')}</span>
             </div>
-            <div className="glass surface-card spotlight-card rounded-2xl px-4 py-3.5 text-center transition-all hover:bg-white/95 hover:-translate-y-1 hover:shadow-md">
+            <div className="glass surface-card spotlight-card ag-card-sheen rounded-2xl px-4 py-3.5 text-center transition-all hover:bg-white/95 hover:-translate-y-1 hover:shadow-md">
               <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-paddy-700">{T('উৎসের তালিকা', 'PROVENANCE')}</span>
               <span className="font-display mt-0.5 block text-[24px] font-bold leading-tight text-primary-900 tabular">{num(DATASETS.filter((x) => x.kind !== 'DEMO' && x.id !== 'soiltest').length, lang)}</span>
               <span className="mt-1 block text-[12px] font-medium leading-snug text-muted">{T('আসল তথ্যের উৎস, নাসাসহ', 'real data sources, NASA included')}</span>
             </div>
-            <div className="glass surface-card spotlight-card rounded-2xl px-4 py-3.5 text-center transition-all hover:bg-white/95 hover:-translate-y-1 hover:shadow-md">
+            <div className="glass surface-card spotlight-card ag-card-sheen rounded-2xl px-4 py-3.5 text-center transition-all hover:bg-white/95 hover:-translate-y-1 hover:shadow-md">
               <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-paddy-700">NASA POWER</span>
               <span className="font-display mt-0.5 block text-[24px] font-bold leading-tight text-primary-900 tabular">{T('২৫ বছর', '25 years')}</span>
               <span className="mt-1 block text-[12px] font-medium leading-snug text-muted">{T('নাসার আবহাওয়া, ২০০১–২০২৫', 'of NASA weather, 2001–2025')}</span>
             </div>
-            <div className="glass surface-card spotlight-card rounded-2xl px-4 py-3.5 text-center transition-all hover:bg-white/95 hover:-translate-y-1 hover:shadow-md">
+            <div className="glass surface-card spotlight-card ag-card-sheen rounded-2xl px-4 py-3.5 text-center transition-all hover:bg-white/95 hover:-translate-y-1 hover:shadow-md">
               <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-paddy-700">ICBM + CMIP6</span>
               <span className="font-display mt-0.5 block text-[24px] font-bold leading-tight text-primary-900 tabular">{T('১০ বছর', '10 years')}</span>
               <span className="mt-1 block text-[12px] font-medium leading-snug text-muted">{T('ফসলচক্র আগে থেকে হিসাব', 'of crop rotation, worked out ahead')}</span>
@@ -381,15 +383,40 @@ export default function Home() {
       <AiEvalsSection />
       <BentoEcosystemFaq />
 
-      <section id="education-extras" className="border-t border-border/60 bg-canvas py-8">
-        <div className="page-shell flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <div className="font-mono-label text-primary-700">{T('শিক্ষা ও ৩ডি/ভিআর অভিজ্ঞতা', 'EDUCATION & INTERACTIVE EXTRAS')}</div>
-            <p className="mt-1 text-[14px] text-muted">{T('শিক্ষার্থী ও নতুন কৃষকদের জন্য ৩ডি ও ভিআর কৃষি-শিক্ষা গেম।', 'Interactive 3D & WebXR learning experiences for students and young farmers.')}</p>
+      <section id="education-extras" className="border-t border-border/60 bg-canvas py-12 sm:py-14">
+        <div className="page-shell space-y-6">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <div className="font-mono-label text-primary-700">{T('সকল মূল টুলস ও ৩ডি অভিজ্ঞতা', 'ALL CORE TOOLS & 3D EXPERIENCES')}</div>
+              <h2 className="mt-1 text-[24px] font-bold text-ink sm:text-[28px]">{T('মাঠ থেকে বাজার—প্রতিটি টুল এক ক্লিকে', 'Every field, market, and learning tool in one place')}</h2>
+            </div>
+            <div className="flex flex-wrap gap-2.5">
+              <Link to="/farm" className="glass-pill rounded-full px-4 py-2 text-[13.5px] font-semibold text-ink hover:border-emerald-400 hover:text-emerald-800 transition flex items-center gap-1.5"><Glasses size={15} className="text-emerald-600" />{T('৩ডি ও ভিআর খামার', '3D & VR Farm')}</Link>
+              <Link to="/kids?section=dream3d" className="glass-pill rounded-full px-4 py-2 text-[13.5px] font-semibold text-ink hover:border-rose-300 hover:text-rose-700 transition flex items-center gap-1.5"><Baby size={15} className="text-rose-500" />{T('ছোটদের ভিআর খেলা', 'Kids VR Game')}</Link>
+            </div>
           </div>
-          <div className="flex flex-wrap gap-2.5">
-            <Link to="/farm" className="glass-pill rounded-full px-4 py-2 text-[13.5px] font-semibold text-ink hover:border-emerald-400 hover:text-emerald-800 transition flex items-center gap-1.5"><Glasses size={15} className="text-emerald-600" />{T('৩ডি ও ভিআর খামার', '3D & VR Farm')}</Link>
-            <Link to="/kids?section=dream3d" className="glass-pill rounded-full px-4 py-2 text-[13.5px] font-semibold text-ink hover:border-rose-300 hover:text-rose-700 transition flex items-center gap-1.5"><Baby size={15} className="text-rose-500" />{T('ছোটদের ভিআর খেলা', 'Kids VR Game')}</Link>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              [ScanLine, 'text-coral-500', '/farmer/doctor', T('ফসলের ডাক্তার (অন-ডিভাইস AI)', 'Crop Doctor (On-Device AI)'), T('টমেটো ও ফসলের পাতার ছবি তুলে তাৎক্ষণিক রোগ শনাক্ত ও নিরাপদ পরামর্শ পান।', 'Snap a leaf photo for instant on-device diagnosis and safe escalation to an officer.')],
+              [Wheat, 'text-amber-600', '/farmer/hatbazar', T('হাট-বাজারের দৈনিক দাম', 'Hat-Bazar Daily Prices'), T('দৈনিক ফসলের বাজারদর আপডেট করুন এবং সরাসরি উপজেলা অফিসে বাজার অভিযোগ জানান।', 'Update daily crop prices and submit market complaints directly to your upazila officer.')],
+              [Layers, 'text-quantum-500', '/farmer/field3d', T('৩ডি জমি ও চারা রোপণ', '3D Field Twin'), T('আপনার জমির আসল সীমানায় সারি ও গাছের দূরত্ব ৩ডি-তে দেখুন।', 'Inspect your field’s real boundary, plant spacing, and seasonal sun angle in 3D.')],
+              [Mic, 'text-primary-600', '/farmer/sms', T('ভয়েস ও ৭০-অক্ষর এসএমএস', 'Voice & 70-Char SMS Mode'), T('ইন্টারনেট বা স্মার্টফোন ছাড়াও বাটন ফোনে বাংলা এসএমএসে পরামর্শ পান।', 'Receive concise Bangla guidance via 70-character Unicode SMS on basic phones.')],
+              [LifeBuoy, 'text-sky-600', '/farmer/support', T('সরকারি সহায়তা ও ভর্তুকি', 'Government Support Finder'), T('জমি, ফসল ও এলাকা অনুযায়ী চালু সরকারি ভর্তুকি ও কৃষি সহায়তা খুঁজুন।', 'Match your plot, crop, and upazila against verified government subsidy programs.')],
+              [ShieldCheck, 'text-emerald-600', '/verify', T('ডিজিটাল পরামর্শ যাচাই', 'Verify Signed Advice'), T('কৃষি অফিসের পাঠানো প্রতিটি ডিজিটাল পরামর্শ রসিদ কিউআর বা কোড দিয়ে যাচাই করুন।', 'Verify any signed upazila advisory receipt independently with W3C VC 2.0 proof.')],
+            ].map(([Icon, tone, to, title, desc]) => (
+              <Link key={to} to={to} className="group flex flex-col justify-between rounded-2xl border border-border/80 bg-white/85 p-4 transition hover:-translate-y-0.5 hover:border-primary-300 hover:shadow-md">
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-2 text-[15.5px] font-bold text-ink group-hover:text-primary-800">
+                      <Icon size={17} className={tone} />
+                      {title}
+                    </span>
+                    <ArrowRight size={15} className="text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-primary-700" />
+                  </div>
+                  <p className="mt-1.5 text-[13.5px] leading-6 text-muted">{desc}</p>
+                </div>
+              </Link>
+            ))}
           </div>
         </div>
       </section>
@@ -451,6 +478,8 @@ export default function Home() {
             <a href="https://www.linkedin.com/in/razibr246" target="_blank" rel="noopener noreferrer" className="ag-foot-link font-semibold text-white">
               {PROJECT_TEAM}
             </a>
+            {' · '}
+            <Link to="/credits" className="ag-foot-link font-semibold text-white">{T('ছবির কৃতজ্ঞতা', 'Photo credits')}</Link>
           </p>
           <button
             type="button"
@@ -604,7 +633,7 @@ const SLIDES = [
   // `screen`: sized to the first screen instead of the whole (much taller) hero, so what matters in the lower half of
   // the photo sits above the weather card rather than under it.
   { name: 'bullockCart', screen: true, bn: 'গরুর গাড়িতে ধান নিয়ে বাড়ি ফেরা', en: 'Taking the paddy home by bullock cart', from: 'scale(1.05) translate3d(-1%, 0, 0)', to: 'scale(1.01) translate3d(1%, .5%, 0)' },
-  { name: 'riceHarvest', screen: true, bn: 'সোনালি ধান কাটা ও মাড়াই', en: 'Cutting and threshing golden paddy', from: 'scale(1.02) translate3d(1%, .5%, 0)', to: 'scale(1.06) translate3d(-1.5%, -1%, 0)' },
+  { name: 'goldenPaddy', screen: true, bn: 'পেকে ওঠা সোনালি ধান, কাটার অপেক্ষায়', en: 'Golden paddy ripening, nearly ready to cut', from: 'scale(1.02) translate3d(1%, .5%, 0)', to: 'scale(1.06) translate3d(-1.5%, -1%, 0)' },
   { name: 'dhamraiBridge', screen: true, bn: 'ধামরাইয়ে বালিয়া-চৌহাট সেতু', en: 'Balia–Chauhat bridge, Dhamrai', from: 'scale(1.02) translate3d(-1%, .5%, 0)', to: 'scale(1.06) translate3d(1.5%, -1%, 0)' },
   { name: 'guavaBoat', screen: true, bn: 'নৌকাভরা পেয়ারা, বরিশাল অঞ্চলের খালে', en: 'A boat full of guavas on a Barishal canal', from: 'scale(1.01) translate3d(0, .5%, 0)', to: 'scale(1.05) translate3d(-1.5%, -.5%, 0)' },
   { name: 'rajshahiMango', screen: true, bn: 'রাজশাহীর বিখ্যাত ও সুস্বাদু আম', en: 'Rajshahi’s famous, delicious mangoes', from: 'scale(1.06) translate3d(-1%, -.5%, 0)', to: 'scale(1.02) translate3d(1%, .5%, 0)' },
@@ -633,7 +662,7 @@ const SLIDE_MS = 7000;
 const dhakaHour = () => +new Intl.DateTimeFormat('en-US', { hour: 'numeric', hour12: false, timeZone: 'Asia/Dhaka' }).format(new Date()) % 24;
 const slideForNow = () => {
   const h = dhakaHour();
-  const name = h >= 4 && h < 8 ? 'seedlings' : h >= 8 && h < 15 ? 'bullockCart' : h >= 15 && h < 19 ? 'riceHarvest' : 'satellite';
+  const name = h >= 4 && h < 8 ? 'seedlings' : h >= 8 && h < 15 ? 'bullockCart' : h >= 15 && h < 19 ? 'goldenPaddy' : 'satellite';
   return Math.max(0, SLIDES.findIndex((sl) => sl.name === name));
 };
 
@@ -780,15 +809,7 @@ function HeroGalleryPill({ gallery }) {
         </button>
       )}
     </div>
-    {/* Photos from Wikimedia Commons carry their author and licence, as the licence asks. */}
-    {/* The line keeps its height when a photo has no credit, so the weather card below does not jump. */}
-    <div className="mt-2 h-6">
-    {IMAGES[SLIDES[gallery.i].name]?.credit && (() => { const c = IMAGES[SLIDES[gallery.i].name].credit; return (
-      <a key={gallery.i} href={c.page} target="_blank" rel="noopener noreferrer" className="caption-in block w-fit max-w-full truncate rounded-full bg-white/55 px-3 py-1 text-[11.5px] font-semibold text-ink/65 backdrop-blur hover:text-ink">
-        {T('ছবি', 'Photo')}: {c.artist} · {c.license} · Wikimedia Commons
-      </a>
-    ); })()}
-    </div>
+    {/* No credit line under the photo (clean images, 14 Dec 2026): authors and licences are on /credits, linked in the footer. */}
     </>
   );
 }

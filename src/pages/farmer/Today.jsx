@@ -144,7 +144,7 @@ function FieldNow({ parcel, crop, dToday }) {
 }
 
 export default function Today() {
-  const { s, dispatch, T, L, toast, chosen, farmer, today, weather, liveWeather, water, soil, srdiUnion, activeParcel, thermal, myPaniPipeLogs } = useStore();
+  const { s, dispatch, T, L, toast, chosen, farmer, today, weather, liveWeather, water, soil, srdiUnion, activeParcel, thermal, myPaniPipeLogs, activeFieldIot } = useStore();
   const lang = s.lang;
   const crop = chosen.crop;
   const fw = water.fw;
@@ -327,6 +327,18 @@ export default function Today() {
             </div>
           )}
           {water.color === 'RED' && <div className="mt-3 rounded-xl bg-white/20 p-3 text-[14.5px] font-semibold">{T('আপনার ইউনিয়নের কৃষি কর্মকর্তাকে নিজে থেকেই জানানো হয়েছে।', 'Your union’s agriculture officer has been told automatically.')}</div>}
+          {activeFieldIot?.snap?.values && (
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white/20 px-3.5 py-2.5 text-[13px] font-semibold text-white">
+              <span>
+                {T(`IoT সেন্সর (${activeFieldIot.deviceId})`, `IoT Sensor (${activeFieldIot.deviceId})`)}
+                {activeFieldIot.snap.values.vwc?.v != null ? ` · ${T('আর্দ্রতা', 'VWC')} ${num(activeFieldIot.snap.values.vwc.v, lang, { dp: 1 })}%` : ''}
+                {activeFieldIot.snap.values.ec?.v != null ? ` · EC ${num(activeFieldIot.snap.values.ec.v, lang, { dp: 2 })} dS/m` : ''}
+              </span>
+              <span className="rounded-full bg-white/25 px-2 py-0.5 text-[11px] font-bold">
+                {activeFieldIot.sourceMode === 'stream' ? 'DEMO' : 'LIVE'}
+              </span>
+            </div>
+          )}
 
           {/* Boro AWD 15cm Pani-Pipe Input & Virtual Soil-Water State Estimator */}
           <div className="mt-5 rounded-2xl bg-white/15 p-3.5 text-white">

@@ -1,6 +1,6 @@
-// World-class precision agricultural GIS map: individual parcel polygons, intelligent boundaries,
-// live weather telemetry bar, crop development stages (BBCH), Sentinel-2 NDVI crop intelligence,
-// variable application rate recommendations, switchable geospatial layers, and mobile-adaptive HUD.
+// The fields map: each field's real outline (or its pin), coloured in the NDVI and moisture layers by that field's own
+// latest Sentinel-2 pass (grey when there is none), the live forecast in a strip over the map, and under it the
+// field's status cards (FieldStatusCards, from engine/fieldCards.js). No number here is a stand-in.
 import { useMemo, useState } from 'react';
 import L from 'leaflet';
 import { Marker, Polygon, Tooltip } from 'react-leaflet';
@@ -8,21 +8,16 @@ import {
   Maximize,
   Layers,
   CloudSun,
-  Sprout,
-  Activity,
   Droplets,
-  Calendar,
   Mountain,
   Eye,
   EyeOff,
   Sparkles,
-  ArrowUpRight,
-  ShieldCheck,
-  CheckCircle2,
-  ChevronRight,
-  Info,
 } from 'lucide-react';
 import { LEVEL_LOOK } from './look';
+import FieldStatusCards, { ndviColor } from './FieldStatusCards';
+import { seriesNow } from './useFieldWatch';
+import { fieldCards } from '../../engine/fieldCards';
 import { useStore } from '../../store';
 import MapFrame from '../map/MapFrame';
 import { Recenter } from '../map/MapView';
@@ -75,15 +70,13 @@ export default function FieldsMap({
   height = 480,
   upazila,
 }) {
-  const { s, T, L: tr, weather, chosen } = useStore();
+  const { s, T, L: tr, weather, chosen, activeParcel } = useStore();
   const lang = s.lang;
 
   // Active layer mode: 'satellite' | 'ndvi' | 'terrain' | 'moisture'
   const [mapMode, setMapMode] = useState('satellite');
   // HUD cards visibility toggle
   const [showHud, setShowHud] = useState(true);
-  // Active HUD tab on compact/mobile screens: 'bbch' | 'vra' | 'ndvi' | 'tasks'
-  const [activeMobileHud, setActiveMobileHud] = useState('ndvi');
 
   // Each field's real boundary, or null: a field without one is shown by its pin only, never as a made-up shape.
   const shapes = useMemo(
@@ -104,21 +97,20 @@ export default function FieldsMap({
 
   const centerCoord = parcels[0] ? [parcels[0].lat, parcels[0].lon] : [24, 90];
 
-  // Derived agronomic telemetry for selected parcel
-  const parcelVigor = levels[sel?.id] ?? 'normal';
-  const ndviValue = parcelVigor === 'vigorous' ? 0.78 : parcelVigor === 'normal' ? 0.68 : 0.44;
-
-  // Weather telemetry readings (truthful from live weather or regional normal)
-  const tempC = weather?.tmax ? Math.round(weather.tmax) : 23;
-  const rainMm = weather?.rainNext3 != null ? Number(weather.rainNext3) : 0;
-  const humidityPct = 58;
-  const windSpeedKmh = 2.4;
+  // Every field's own satellite reading (saved passes plus any fetched in this browser); the chosen field also gets
+  // the forecast and its next crop, for the cards under the map.
+  const reads = useMemo(() => Object.fromEntries(parcels.map((p) => [p.id, fieldCards({ series: seriesNow(p), parcel: p })])), [parcels]);
+  const card = useMemo(() => (sel ? fieldCards({ series: seriesNow(sel), parcel: sel, weather, nextCrop: sel.id === activeParcel?.id ? chosen?.crop?.id : null }) : null), [sel, weather, activeParcel?.id, chosen?.crop?.id]);
+  const wx = card?.weather ?? null;
+  const ndmiColor = (v) => (v == null ? '#94a3b8' : v < -0.1 ? '#d97706' : v < 0.1 ? '#fcd34d' : v < 0.25 ? '#38bdf8' : '#0369a1');
+  const layerColor = (p) => (mapMode === 'ndvi' ? ndviColor(reads[p.id]?.ndvi?.value) : mapMode === 'moisture' ? ndmiColor(reads[p.id]?.ndvi?.ndmi) : null);
+  const latestPass = Object.values(reads).map((r) => r.date).filter(Boolean).sort().at(-1);
 
   // Dynamic polygon styles based on active layer mode
   const getPolygonStyle = (p, isSelected) => {
     const look = LEVEL_LOOK[levels[p.id] ?? 'none'];
     if (mapMode === 'ndvi') {
-      const fill = parcelVigor === 'vigorous' ? '#10b981' : parcelVigor === 'normal' ? '#84cc16' : '#f59e0b';
+      const fill = layerColor(p);
       return {
         color: isSelected ? '#ffffff' : '#a7f3d0',
         weight: isSelected ? 3.5 : 2,
@@ -138,9 +130,9 @@ export default function FieldsMap({
     }
     if (mapMode === 'moisture') {
       return {
-        color: isSelected ? '#38bdf8' : '#0284c7',
+        color: isSelected ? '#ffffff' : '#7dd3fc',
         weight: isSelected ? 3.5 : 2,
-        fillColor: '#0369a1',
+        fillColor: layerColor(p),
         fillOpacity: isSelected ? 0.55 : 0.38,
         dashArray: p.pending ? '6 5' : undefined,
       };
@@ -156,6 +148,7 @@ export default function FieldsMap({
   };
 
   return (
+    <div className="space-y-3">
     <div className="relative isolate w-full overflow-hidden rounded-2xl border border-white/80 bg-slate-900 shadow-xl transition-all duration-300">
       <MapFrame
         center={centerCoord}
@@ -186,10 +179,10 @@ export default function FieldsMap({
                     ? 'border-primary-400 bg-primary-950/90 text-white shadow-primary-950/30'
                     : 'border-white/60 bg-white/95 text-ink hover:bg-white'
                 }`}
-                title={T('টেলিমেট্রি কার্ড প্রদর্শন চালু বা বন্ধ করুন', 'Toggle GIS telemetry cards')}
+                title={T('আবহাওয়ার পট্টি দেখান বা লুকান', 'Show or hide the weather strip')}
               >
                 {showHud ? <Eye size={14} className="text-paddy-300" /> : <EyeOff size={14} />}
-                <span>{showHud ? T('HUD চালু', 'HUD On') : T('HUD বন্ধ', 'HUD Off')}</span>
+                <span>{T('আবহাওয়া', 'Weather')}</span>
               </button>
             </div>
 
@@ -224,7 +217,7 @@ export default function FieldsMap({
         }
       >
         {bounds && <Recenter center={centerCoord} bounds={bounds} />}
-        {upazila && <UpazilaBoundary upazila={upazila} mask={false} />}
+        {upazila && <UpazilaBoundary upazila={upazila} mask={false} look="soft" />}
 
         {/* Polygons with custom GIS styling */}
         {parcels.map((p, i) => {
@@ -247,10 +240,13 @@ export default function FieldsMap({
                   <div className="text-[11.5px] text-slate-600">
                     {T(`${num(p.area_dec, 'bn')} শতক (${num(p.area_dec / 33, 'bn', { dp: 1 })} বিঘা)`, `${num(p.area_dec, 'en')} decimals (${num(p.area_dec / 33, 'en', { dp: 1 })} bigha)`)}
                   </div>
-                  {chosen?.crop && (
+                  {reads[p.id]?.stage && (
                     <div className="mt-0.5 text-[11px] font-semibold text-primary-700">
-                      {tr(chosen.crop.name)}
+                      {tr(reads[p.id].stage.name)} · {tr(reads[p.id].stage)}
                     </div>
+                  )}
+                  {reads[p.id]?.ndvi && (
+                    <div className="text-[11px] text-slate-600">NDVI {num(reads[p.id].ndvi.value, lang, { dp: 2 })}</div>
                   )}
                 </div>
               </Tooltip>
@@ -265,7 +261,7 @@ export default function FieldsMap({
             position={shapes[p.id]?.label ?? [p.lat, p.lon]}
             icon={numIcon(
               i + 1,
-              LEVEL_LOOK[levels[p.id] ?? 'none'].color,
+              layerColor(p) ?? LEVEL_LOOK[levels[p.id] ?? 'none'].color,
               p.id === sel?.id,
               lang,
               sel && p.id === sel.id ? tr(sel.name) : undefined,
@@ -279,240 +275,70 @@ export default function FieldsMap({
         ))}
       </MapFrame>
 
-      {/* Mode-specific Legend Bar */}
+      {/* The forecast strip over the map (the HUD button hides it) */}
+      {showHud && (
+        <div className="pointer-events-none absolute inset-0 z-[400] flex flex-col justify-between p-3">
+          {/* The live 16-day forecast at the farm (Open-Meteo): today's high and low, evaporation, rain in 3 days */}
+          <div className="flex justify-center">
+            <div className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-white/30 bg-[#163020]/92 px-4 py-2 text-white shadow-xl backdrop-blur-xl motion-safe:animate-[fsIn_.4s_ease-out_both]">
+              {wx ? (
+                <>
+                  <div className="flex items-center gap-2 border-r border-white/20 pr-3">
+                    <CloudSun size={20} className="text-paddy-300" />
+                    <span className="text-[15px] font-black tabular">{num(Math.round(wx.tmax), lang)}°</span>
+                    <span className="text-[12px] text-white/60 tabular">/ {num(Math.round(wx.tmin), lang)}°C</span>
+                  </div>
+                  <div className="flex items-center gap-3 text-[12px] font-semibold">
+                    <div><span className="mr-1 text-white/60">{T('৩ দিনে বৃষ্টি', 'Rain 3 d')}</span><span className="tabular">{num(wx.rainNext3 ?? 0, lang, { dp: 0 })} {T('মিমি', 'mm')}</span></div>
+                    <div className="hidden sm:block"><span className="mr-1 text-white/60">{T('বাষ্পীভবন', 'ET₀')}</span><span className="tabular">{num(wx.et0, lang, { dp: 1 })} {T('মিমি/দিন', 'mm/d')}</span></div>
+                    <span className="hidden md:inline rounded-full bg-white/10 px-2 py-0.5 text-[10.5px] text-white/75">{wx.saved ? T('সংরক্ষিত পূর্বাভাস', 'Saved forecast') : T('আজকের পূর্বাভাস', 'Today’s forecast')}</span>
+                  </div>
+                </>
+              ) : (
+                <span className="flex items-center gap-2 text-[12.5px] text-white/80"><CloudSun size={18} className="text-paddy-300" />{weather?.loading ? T('পূর্বাভাস আসছে…', 'Loading the forecast…') : T('পূর্বাভাস এখন পাওয়া যাচ্ছে না', 'Forecast not available right now')}</span>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+      {/* Under the map (so it never covers the map's buttons): the colour scale each field is painted on, and its source */}
       {mapMode !== 'satellite' && (
-        <div className="pointer-events-none absolute bottom-3 left-3 z-[401]">
-          <div className="pointer-events-auto rounded-xl border border-white/20 bg-[#163020]/90 px-3 py-1.5 text-white shadow-lg backdrop-blur-md text-[11.5px]">
+        <div>
+          <div className="rounded-xl border border-white/20 bg-[#163020] px-3 py-2 text-[11.5px] text-white shadow-md motion-safe:animate-[fsIn_.3s_ease-out_both]">
             {mapMode === 'ndvi' && (
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-emerald-300">NDVI:</span>
-                <span className="flex items-center gap-1">
-                  <span className="h-2.5 w-4 rounded-sm bg-amber-500" />
-                  <span className="tabular text-[10.5px]">{num(0.3, lang, { dp: 1 })} ({T('কম', 'Low')})</span>
-                </span>
-                <span className="flex items-center gap-1">
-                  <span className="h-2.5 w-4 rounded-sm bg-lime-500" />
-                  <span className="tabular text-[10.5px]">{num(0.6, lang, { dp: 1 })} ({T('মধ্যম', 'Mid')})</span>
-                </span>
-                <span className="flex items-center gap-1">
-                  <span className="h-2.5 w-4 rounded-sm bg-emerald-500" />
-                  <span className="tabular text-[10.5px]">{num(0.8, lang, { dp: 1 })}+ ({T('চমৎকার', 'High')})</span>
-                </span>
-              </div>
+              <>
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className="font-bold text-emerald-300">NDVI</span>
+                  {[[0.2, T('খালি/কাটা', 'Bare/cut')], [0.35, T('কম', 'Low')], [0.5, T('মাঝারি', 'Mid')], [0.65, T('ভালো', 'Good')], [0.8, T('ঘন', 'Dense')]].map(([v, l]) => (
+                    <span key={v} className="flex items-center gap-1"><span className="h-2.5 w-4 rounded-sm" style={{ background: ndviColor(v) }} /><span className="text-[10.5px]">{l}</span></span>
+                  ))}
+                </div>
+                <p className="mt-1 text-[10.5px] text-white/65">{T('প্রতিটি জমি তার নিজের শেষ সেন্টিনেল-২ ছবি দিয়ে রং করা; ধূসর = ছবি নেই', 'Each field coloured by its own latest Sentinel-2 pass; grey = no reading')}{latestPass ? ` · ${latestPass}` : ''}</p>
+              </>
+            )}
+            {mapMode === 'moisture' && (
+              <>
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className="font-bold text-sky-300">NDMI</span>
+                  {[[-0.2, T('শুকনো', 'Dry')], [0, T('কম', 'Low')], [0.15, T('ভেজা', 'Moist')], [0.3, T('খুব ভেজা', 'Wet')]].map(([v, l]) => (
+                    <span key={v} className="flex items-center gap-1"><span className="h-2.5 w-4 rounded-sm" style={{ background: v < -0.1 ? '#d97706' : v < 0.1 ? '#fcd34d' : v < 0.25 ? '#38bdf8' : '#0369a1' }} /><span className="text-[10.5px]">{l}</span></span>
+                  ))}
+                </div>
+                <p className="mt-1 text-[10.5px] text-white/65">{T('পাতা ও মাটির আর্দ্রতার সূচক, শেষ সেন্টিনেল-২ ছবি থেকে; মাটির ভেতরের পানির মাপ নয়', 'Leaf and surface moisture index from the latest Sentinel-2 pass; not a root-zone measurement')}</p>
+              </>
             )}
             {mapMode === 'terrain' && (
               <div className="flex items-center gap-2">
-                <span className="font-bold text-amber-300">{T('ভূমিরূপ:', 'Terrain:')}</span>
-                <span>{T('ঢাল ও পানি নামার দিক নির্ধারিত', 'Slope & drainage mapped')}</span>
-              </div>
-            )}
-            {mapMode === 'moisture' && (
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-sky-300">{T('আর্দ্রতা:', 'Moisture:')}</span>
-                <span>{T('শিকড় অঞ্চলের পানি সন্তোষজনক', 'Root zone moisture adequate')}</span>
+                <span className="font-bold text-amber-300">{T('ভূমিরূপ', 'Terrain')}</span>
+                <span>{T('উচ্চতার রেখা ও ছায়া: OpenTopoMap (SRTM)', 'Contours and hill shading: OpenTopoMap (SRTM)')}</span>
               </div>
             )}
           </div>
         </div>
       )}
 
-      {/* Floating HUD Cockpit Overlays (Matching user image 3 recommendations) */}
-      {showHud && (
-        <div className="pointer-events-none absolute inset-0 z-[400] flex flex-col justify-between p-3">
-          {/* Top Floating Weather Telemetry Bar */}
-          <div className="flex justify-center">
-            <div className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-white/30 bg-[#163020]/92 px-4 py-2 text-white shadow-xl backdrop-blur-xl transition-all duration-300">
-              <div className="flex items-center gap-2 border-r border-white/20 pr-3">
-                <CloudSun size={20} className="text-paddy-300" />
-                <span className="text-[15px] font-black tabular">
-                  {num(tempC, lang)}°C
-                </span>
-                <span className="text-[12px] text-primary-100 font-medium hidden sm:inline">
-                  {T('আংশিক মেঘলা', 'Partly cloudy')}
-                </span>
-              </div>
-              <div className="flex items-center gap-3 text-[12px] font-semibold">
-                <div className="hidden xs:block">
-                  <span className="text-white/60 mr-1">{T('বৃষ্টিপাত:', 'Rain:')}</span>
-                  <span className="tabular text-white">{num(rainMm, lang, { dp: 1, min: 1 })} {T('মিমি', 'mm')}</span>
-                </div>
-                <div className="hidden md:block">
-                  <span className="text-white/60 mr-1">{T('আর্দ্রতা:', 'Humidity:')}</span>
-                  <span className="tabular text-white">{num(humidityPct, lang)}%</span>
-                </div>
-                <div>
-                  <span className="text-white/60 mr-1">{T('বাতাস:', 'Wind:')}</span>
-                  <span className="tabular text-white">{num(windSpeedKmh, lang, { dp: 1 })} {T('মি/সে', 'm/s')}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Mobile HUD Tab Selector (for compact screens < sm) */}
-          <div className="pointer-events-auto flex justify-center gap-1 sm:hidden">
-            {[
-              { id: 'bbch', label: T('BBCH', 'BBCH'), icon: Sprout },
-              { id: 'vra', label: T('সার', 'Dose'), icon: Droplets },
-              { id: 'ndvi', label: T('NDVI', 'NDVI'), icon: Activity },
-              { id: 'tasks', label: T('কাজ', 'Tasks'), icon: Calendar },
-            ].map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setActiveMobileHud(t.id)}
-                className={`flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold shadow-md backdrop-blur-md transition-all ${
-                  activeMobileHud === t.id
-                    ? 'border border-primary-300 bg-primary-800 text-white'
-                    : 'border border-white/20 bg-[#163020]/80 text-white/70'
-                }`}
-              >
-                <t.icon size={12} />
-                <span>{t.label}</span>
-              </button>
-            ))}
-          </div>
-
-          {/* Bottom Floating Telemetry Cards Grid */}
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-            {/* Card 1: BBCH Growth Stage */}
-            <div className={`pointer-events-auto rounded-2xl border border-white/25 bg-[#163020]/92 p-3 text-white shadow-xl backdrop-blur-xl ${activeMobileHud !== 'bbch' ? 'hidden sm:block' : 'block'}`}>
-              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[12px] font-bold leading-snug text-paddy-300">
-                <span className="flex items-center gap-1.5 whitespace-nowrap">
-                  <Sprout size={14} />
-                  {T('বৃদ্ধির ধাপ (BBCH)', 'Crop Stage (BBCH)')}
-                </span>
-                <span className="whitespace-nowrap rounded-full bg-white/10 px-2 py-0.5 text-[10.5px] text-white">
-                  BBCH {num(41, lang)}–{num(50, lang)}
-                </span>
-              </div>
-              <p className="mt-2 text-[13.5px] font-bold leading-snug">
-                {T('ফুল ও উদ্ভিজ্জ বিকাশ পর্যায়', 'Vegetative development')}
-              </p>
-              <div className="mt-2 flex items-center gap-1">
-                {[1, 2, 3, 4, 5, 6].map((step, idx) => (
-                  <div
-                    key={step}
-                    className={`h-1.5 flex-1 rounded-full ${
-                      idx < 4 ? 'bg-paddy-300' : 'bg-white/20'
-                    }`}
-                  />
-                ))}
-              </div>
-              <div className="mt-1.5 flex justify-between gap-2 whitespace-nowrap text-[11px] text-white/70">
-                <span>{T('রোপণ সম্পন্ন', 'Planted')}</span>
-                <span>{T('তোলার অপেক্ষা', 'Harvest soon')}</span>
-              </div>
-            </div>
-
-            {/* Card 2: Precision Nutrient Dosage (Application Rates) */}
-            <div className={`pointer-events-auto rounded-2xl border border-white/25 bg-[#163020]/92 p-3 text-white shadow-xl backdrop-blur-xl ${activeMobileHud !== 'vra' ? 'hidden sm:block' : 'block'}`}>
-              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[12px] font-bold leading-snug text-sky-300">
-                <span className="flex items-center gap-1.5 whitespace-nowrap">
-                  <Droplets size={14} />
-                  {T('সারের প্রয়োগ মাত্রা', 'Application Rates')}
-                </span>
-                <span className="whitespace-nowrap text-[10.5px] text-white/70">N-P-K</span>
-              </div>
-              <div className="mt-2 space-y-1.5 text-[12px] leading-snug">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="flex min-w-0 items-center gap-1.5 text-white/80">
-                    <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-400" />
-                    {T('জোরালো অংশ', 'Strong patch')}
-                  </span>
-                  <span className="shrink-0 whitespace-nowrap font-bold tabular text-white">
-                    {num(70, lang)} {T('কেজি/হে.', 'kg/ha')}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="flex min-w-0 items-center gap-1.5 text-white/80">
-                    <span className="h-2 w-2 shrink-0 rounded-full bg-amber-400" />
-                    {T('মাঝারি অংশ', 'Medium patch')}
-                  </span>
-                  <span className="shrink-0 whitespace-nowrap font-bold tabular text-white">
-                    {num(80, lang)} {T('কেজি/হে.', 'kg/ha')}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="flex min-w-0 items-center gap-1.5 text-white/80">
-                    <span className="h-2 w-2 shrink-0 rounded-full bg-red-400" />
-                    {T('দুর্বল অংশ', 'Weak patch')}
-                  </span>
-                  <span className="shrink-0 whitespace-nowrap font-bold tabular text-white">
-                    {num(20, lang)} {T('কেজি/হে.', 'kg/ha')}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Card 3: NDVI Vegetation Intelligence */}
-            <div className={`pointer-events-auto rounded-2xl border border-white/25 bg-[#163020]/92 p-3 text-white shadow-xl backdrop-blur-xl ${activeMobileHud !== 'ndvi' ? 'hidden sm:block' : 'block'}`}>
-              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[12px] font-bold leading-snug text-emerald-300">
-                <span className="flex items-center gap-1.5 whitespace-nowrap">
-                  <Activity size={14} />
-                  {T('NDVI সূচক ও স্বাস্থ্য', 'NDVI & Crop Health')}
-                </span>
-                <span className="whitespace-nowrap rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10.5px] text-emerald-300">
-                  {T('সেন্টিনেল-২', 'Sentinel-2')}
-                </span>
-              </div>
-              <div className="mt-1 flex flex-wrap items-baseline gap-x-2">
-                <span className="font-display text-[26px] font-black text-emerald-400 tabular">
-                  {num(ndviValue, lang, { dp: 2 })}
-                </span>
-                <span className="whitespace-nowrap text-[12.5px] font-bold text-emerald-200">
-                  {parcelVigor === 'vigorous'
-                    ? T('চমৎকার স্বাস্থ্য', 'High vigour')
-                    : parcelVigor === 'normal'
-                    ? T('স্বাভাবিক স্বাস্থ্য', 'Normal vigour')
-                    : T('তদারকি প্রয়োজন', 'Stress observed')}
-                </span>
-              </div>
-              <div className="mt-1.5 flex h-1.5 w-full overflow-hidden rounded-full bg-white/20">
-                <div className="bg-emerald-500" style={{ width: '65%' }} />
-                <div className="bg-amber-400" style={{ width: '25%' }} />
-                <div className="bg-red-500" style={{ width: '10%' }} />
-              </div>
-              <div className="mt-1.5 flex flex-wrap justify-between gap-x-2 text-[11px] text-white/65">
-                <span className="whitespace-nowrap">{T('রেজোলিউশন ১০ মি.', 'Res. 10m')}</span>
-                <span className="whitespace-nowrap tabular">{T('মেঘ <৫%', 'Cloud <5%')}</span>
-              </div>
-            </div>
-
-            {/* Card 4: Scheduled Field Activities */}
-            <div className={`pointer-events-auto rounded-2xl border border-white/25 bg-[#163020]/92 p-3 text-white shadow-xl backdrop-blur-xl ${activeMobileHud !== 'tasks' ? 'hidden sm:block' : 'block'}`}>
-              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[12px] font-bold leading-snug text-amber-300">
-                <span className="flex items-center gap-1.5 whitespace-nowrap">
-                  <Calendar size={14} />
-                  {T('আসন্ন মাঠের কাজ', 'Scheduled Work')}
-                </span>
-                <span className="max-w-full truncate whitespace-nowrap text-[10.5px] text-white/70">
-                  {sel ? tr(sel.name) : ''}
-                </span>
-              </div>
-              <div className="mt-2 space-y-1.5 text-[12px] leading-snug">
-                <div className="flex items-start gap-2">
-                  <CheckCircle2 size={13} className="mt-0.5 shrink-0 text-emerald-400" />
-                  <span className="min-w-0 text-white/90">
-                    {T('সেচ প্রয়োগ (কাল সকালে)', 'Irrigation (Tomorrow AM)')}
-                  </span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <ShieldCheck size={13} className="mt-0.5 shrink-0 text-sky-300" />
-                  <span className="min-w-0 text-white/90">
-                    {T('আগাছা দমন ও তদারকি', 'Weeding & Scouting')}
-                  </span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <ArrowUpRight size={13} className="mt-0.5 shrink-0 text-paddy-300" />
-                  <span className="min-w-0 text-white/90">
-                    {T('টপ ড্রেসিং সার প্রয়োগ', 'Top dressing dosage')}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      <FieldStatusCards card={card} parcel={sel} />
     </div>
   );
 }

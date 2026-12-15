@@ -17,12 +17,15 @@ const ALIASES = {
     bacterial_leaf_blight: 'ব্যাকটেরিয়াজনিত পোড়া', brown_spot: 'বাদামী দাগ', leaf_blast: 'ব্লাস্ট', blast: 'ব্লাস্ট',
     neck_blast: 'ব্লাস্ট', sheath_blight: 'খোল পোড়া', sheath_rot: 'খোল পচা', bacterial_blight: 'ব্যাকটেরিয়াজনিত পোড়া', tungro: 'টুংরো', false_smut: 'লক্ষীর গু',
     foot_rot: 'গোড়া পচা', bakanae: 'বাকানি',
+    // the insect model's IP102 names for the same pests
+    whitebacked_planthopper: 'সাদা-পিঠ গাছফড়িং', rice_gall_midge: 'নলিমাছি বা গলমাছি', rice_leaf_roller: 'পাতামোড়ানো পোকা',
+    green_leafhopper: 'সবুজ ঘাস ফড়িং',
   },
   wheat: {
     aphid: 'এফিড বা জাব পোকা', rodent: 'ইদুর', rat: 'ইদুর', stem_borer: 'মাজরা পোকা',
     blast: 'ব্লাস্ট', wheat_blast: 'ব্লাস্ট', leaf_rust: 'পাতার মরিচা দাগ', brown_rust: 'পাতার মরিচা দাগ', rust: 'পাতার মরিচা দাগ',
     leaf_blight: 'পাতা ঝলসানো', spot_blotch: 'পাতা ঝলসানো', brown_spot: 'বাদামী দাগ', powdery_mildew: 'পাউডারী মিলডিউ',
-    loose_smut: 'আলগা ঝুল', root_rot: 'গোড়া পচা', foot_rot: 'গোড়া পচা',
+    loose_smut: 'আলগা ঝুল', mildew: 'পাউডারী মিলডিউ', root_rot: 'গোড়া পচা', foot_rot: 'গোড়া পচা',
   },
   maize: {
     fall_armyworm: 'ফল আর্মি ওয়ার্ম', cutworm: 'কালো কাটুই পোকা', jassid: 'জেসিড', leafhopper: 'পাতা ফড়িং', leaf_blight: 'পাতা ঝলসানো', northern_leaf_blight: 'পাতা ঝলসানো', stalk_rot: 'কান্ড পচা', stem_rot: 'কান্ড পচা' },

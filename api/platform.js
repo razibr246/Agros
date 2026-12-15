@@ -14,6 +14,7 @@ import n8nHandler from './_n8n.js';
 import zapierHandler from './_zapier.js';
 import sensorsHandler from './_sensors.js';
 import srdiHandler from './_srdi.js';
+import agentsHandler from './_agents.js';
 import { setSecurityHeaders, sendErr } from './_platform.js';
 
 const ROUTES = {
@@ -30,6 +31,7 @@ const ROUTES = {
   zapier: zapierHandler,
   sensors: sensorsHandler,
   srdi: srdiHandler,
+  agents: agentsHandler,
 };
 
 export default async function handler(req, res) {

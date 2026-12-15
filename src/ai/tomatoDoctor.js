@@ -52,3 +52,37 @@ export async function checkTomatoLeaf(dataUrl, { cut } = {}) {
   const logits = out[s.outputNames[0]].data;
   return { ...readOut(logits, labels.classes, cut === undefined ? {} : { cut }), model: labels.model };
 }
+
+// Other crops' phone models (wheat, mustard: notebooks/local/run_doctor_crops.py): <crop>_doctor.onnx + <crop>_labels.json
+// in the same folder, one session per crop, loaded the same way. Class names come from src/engine/cropModels.js.
+const cropReady = {};
+async function cropSession(crop) {
+  if (!cropReady[crop]) {
+    cropReady[crop] = (async () => {
+      const cdn = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_VERSION}/dist/`;
+      const [ort, labels] = await Promise.all([
+        import(/* @vite-ignore */ `${cdn}ort.wasm.min.mjs`),
+        fetch(`${BASE}${crop}_labels.json`).then((r) => { if (!r.ok) throw new Error('labels'); return r.json(); }),
+      ]);
+      ort.env.wasm.wasmPaths = cdn;
+      return { ort, labels, s: await ort.InferenceSession.create(`${BASE}${crop}_doctor.onnx`, { executionProviders: ['wasm'] }) };
+    })();
+    cropReady[crop].catch(() => { delete cropReady[crop]; });
+  }
+  return cropReady[crop];
+}
+
+/** Run one crop's phone model on a photo (data URL); `names` from cropModels.namesFor(). Returns readOut()'s answer. */
+export async function checkCropPhoto(dataUrl, crop, { cut, names } = {}) {
+  const { ort, labels, s } = await cropSession(crop);
+  const im = await loadImage(dataUrl);
+  const size = labels.size ?? 224;
+  const { sx, sy, sw, sh } = centreCrop(im.naturalWidth, im.naturalHeight);
+  const c = document.createElement('canvas');
+  c.width = size; c.height = size;
+  const ctx = c.getContext('2d');
+  ctx.drawImage(im, sx, sy, sw, sh, 0, 0, size, size);
+  const data = toTensor(ctx.getImageData(0, 0, size, size).data, size, labels.mean, labels.std);
+  const out = await s.run({ [s.inputNames[0]]: new ort.Tensor('float32', data, [1, 3, size, size]) });
+  return { ...readOut(out[s.outputNames[0]].data, labels.classes, { cut: cut ?? Infinity, names }), model: labels.model };
+}

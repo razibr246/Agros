@@ -1,0 +1,49 @@
+{
+ "crop": "pest",
+ "classes": [
+  "aphid",
+  "armyworm",
+  "beet_armyworm",
+  "brown_planthopper",
+  "cabbage_armyworm",
+  "cabbage_butterfly",
+  "corn_borer",
+  "cutworm",
+  "flea_beetle",
+  "fruit_fly",
+  "green_leafhopper",
+  "leafhopper",
+  "mole_cricket",
+  "paddy_stem_maggot",
+  "red_spider_mite",
+  "rice_gall_midge",
+  "rice_hispa_or_shell_pest",
+  "rice_leaf_caterpillar",
+  "rice_leaf_roller",
+  "rice_stemfly",
+  "rice_water_weevil",
+  "small_brown_planthopper",
+  "spodoptera_litura",
+  "stem_borer",
+  "thrips",
+  "whitebacked_planthopper",
+  "whitefly"
+ ],
+ "size": 224,
+ "mean": [
+  0.485,
+  0.456,
+  0.406
+ ],
+ "std": [
+  0.229,
+  0.224,
+  0.225
+ ],
+ "model": "MobileNetV3-Large \u00b7 pest",
+ "cut": 0.78,
+ "test_accuracy": 0.7321253672869735,
+ "sources": [
+  "rtlmhjbn/ip02-dataset (IP102, Wu et al. 2019)"
+ ]
+}

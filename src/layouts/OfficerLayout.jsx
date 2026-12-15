@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { PageOutlet, ScrollProgress, useScrollOnNavigate } from '../components/Motion';
 import { BackToTop } from '../components/SectionNav';
 import OfficerTour, { startOfficerTour } from '../components/tour/OfficerTour';
-import { Bell, Compass, Menu, Search, X, LayoutDashboard, LifeBuoy, UsersRound, Map as MapIcon, BellRing, CalendarRange, Building2, Truck, UserRound, Mic, PhoneCall, FileText, FileSignature, Radar as RadarIcon, ListOrdered, Landmark, BarChart3, UserCheck } from 'lucide-react';
+import { Bell, Compass, Menu, Search, X, LayoutDashboard, LifeBuoy, UsersRound, Map as MapIcon, BellRing, CalendarRange, Building2, Truck, UserRound, Mic, PhoneCall, FileText, FileSignature, Radar as RadarIcon, ListOrdered, Landmark, BarChart3, UserCheck, ShieldCheck, Snowflake, Banknote, Cpu } from 'lucide-react';
 import BrandMark from '../components/brand/BrandMark';
 import OfficerAtmosphere from '../components/brand/OfficerAtmosphere';
 import { LangToggle, PlaceholderBanner, DataStatusChips, ResetDemo, BackButton, SkipToMain } from '../components/chrome';
@@ -58,11 +58,15 @@ function Sidebar({ onNavigate }) {
       { to: '/officer/brief', icon: FileText, label: T('সাপ্তাহিক সারসংক্ষেপ', 'Weekly brief') },
       { to: '/officer/land', icon: FileSignature, label: T('জমির আবেদন', 'Land applications') },
       { to: '/officer/accounts', icon: UserCheck, label: T('নতুন অ্যাকাউন্ট যাচাই', 'Account checks') },
-      { to: '/bazar?tab=office', icon: UsersRound, label: T('বাজারের লেনদেন', 'Bazar trade') },
+      { to: '/officer/bazar', icon: UsersRound, label: T('বাজারের লেনদেন', 'Bazar trade') },
+      { to: '/officer/receipts', icon: ShieldCheck, label: T('বার্তার রসিদ', 'Message receipts') },
     ] },
     { title: T('আমার এলাকা', 'My area'), items: [
       { to: '/officer/farmers', icon: UsersRound, label: T('কৃষক ও জমি', 'Farmers and fields') },
+      { to: '/officer/iot', icon: Cpu, label: T('মাঠের IoT সেন্সর', 'Field IoT sensors') },
       { to: '/officer/map', icon: MapIcon, label: T('এলাকার মানচিত্র', 'Area map') },
+      { to: '/officer/himagar', icon: Snowflake, label: T('হিমাগার', 'Cold stores') },
+      { to: '/officer/finance', icon: Banknote, label: T('লেনদেন ও ব্যাংক', 'Money and banks') },
     ] },
     { title: T('মৌসুমের পরিকল্পনা', 'Season planning'), items: [
       { to: '/officer/radar', icon: RadarIcon, label: T('রোপণ রাডার', 'Ropon Radar') },

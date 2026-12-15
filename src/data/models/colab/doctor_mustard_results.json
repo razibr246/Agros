@@ -1,0 +1,275 @@
+{
+ "status": "MODEL",
+ "generated": "2026-12-13T18:53:40Z",
+ "ran_on": "11b04bf6e247 x86_64, cuda (Tesla T4)",
+ "seconds": 1122,
+ "crop": "mustard",
+ "name": {
+  "bn": "\u09b8\u09b0\u09bf\u09b7\u09be",
+  "en": "Mustard"
+ },
+ "data": {
+  "sources": [
+   {
+    "source": "ruhul20/mustard-flea-beetle-dataset",
+    "licence": "MIT"
+   },
+   {
+    "source": "rtlmhjbn/ip02-dataset (IP102, Wu et al. 2019)",
+    "licence": "research use (copyright authors)"
+   }
+  ],
+  "photos_in_source": {
+   "healthy": 32432,
+   "flea_beetle": 3516,
+   "aphid": 6547
+  },
+  "used": 7500,
+  "unreadable": 0,
+  "copies_grouped": 26,
+  "max_per_class": 2500,
+  "split": {
+   "train": 5250,
+   "val": 1127,
+   "test": 1123
+  },
+  "split_rule": "70/15/15 by difference-hash group, seed 7; test from the same dataset as training (not other farms)"
+ },
+ "classes": [
+  "aphid",
+  "flea_beetle",
+  "healthy"
+ ],
+ "model": "EfficientNet-B2",
+ "image_size": 260,
+ "epochs": {
+  "head": 3,
+  "fine": 20
+ },
+ "history": [
+  {
+   "stage": "head",
+   "epoch": 1,
+   "val": 0.90150842945874
+  },
+  {
+   "stage": "head",
+   "epoch": 2,
+   "val": 0.9094942324755989
+  },
+  {
+   "stage": "head",
+   "epoch": 3,
+   "val": 0.9148181011535049
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 1,
+   "val": 0.929902395740905
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 2,
+   "val": 0.9423247559893523
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 3,
+   "val": 0.9432120674356699
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 4,
+   "val": 0.9485359361135759
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 5,
+   "val": 0.9370008873114463
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 6,
+   "val": 0.9503105590062112
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 7,
+   "val": 0.9565217391304348
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 8,
+   "val": 0.9503105590062112
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 9,
+   "val": 0.935226264418811
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 10,
+   "val": 0.9556344276841171
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 11,
+   "val": 0.9582963620230701
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 12,
+   "val": 0.9494232475598935
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 13,
+   "val": 0.9591836734693877
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 14,
+   "val": 0.9574090505767524
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 15,
+   "val": 0.9609582963620231
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 16,
+   "val": 0.9600709849157054
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 17,
+   "val": 0.9618456078083407
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 18,
+   "val": 0.9609582963620231
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 19,
+   "val": 0.9600709849157054
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 20,
+   "val": 0.9609582963620231
+  }
+ ],
+ "target": 0.95,
+ "cut_from_validation": 0.3,
+ "results": {
+  "EfficientNet-B2": {
+   "test": {
+    "accuracy": 0.956366874443455,
+    "ci95": [
+     0.9427826146063347,
+     0.9668394653736732
+    ],
+    "n": 1123,
+    "selective": [
+     {
+      "cut": 0.5,
+      "coverage": 0.9991095280498664,
+      "answered": 1122,
+      "right": 1074,
+      "accuracy": 0.9572192513368984
+     },
+     {
+      "cut": 0.6,
+      "coverage": 0.9902048085485308,
+      "answered": 1112,
+      "right": 1069,
+      "accuracy": 0.9613309352517986
+     },
+     {
+      "cut": 0.7,
+      "coverage": 0.9777382012466608,
+      "answered": 1098,
+      "right": 1065,
+      "accuracy": 0.9699453551912568
+     },
+     {
+      "cut": 0.8,
+      "coverage": 0.9643811219946572,
+      "answered": 1083,
+      "right": 1056,
+      "accuracy": 0.9750692520775623
+     },
+     {
+      "cut": 0.85,
+      "coverage": 0.9492430988423864,
+      "answered": 1066,
+      "right": 1042,
+      "accuracy": 0.9774859287054409
+     },
+     {
+      "cut": 0.9,
+      "coverage": 0.8975957257346393,
+      "answered": 1008,
+      "right": 991,
+      "accuracy": 0.9831349206349206
+     },
+     {
+      "cut": 0.95,
+      "coverage": 0.029385574354407838,
+      "answered": 33,
+      "right": 33,
+      "accuracy": 1.0
+     }
+    ],
+    "at_cut": {
+     "cut": 0.3,
+     "coverage": 1.0,
+     "answered": 1123,
+     "right": 1074,
+     "accuracy": 0.956366874443455
+    },
+    "at_cut_ci95": [
+     0.9427826146063347,
+     0.9668394653736732
+    ],
+    "confusion": [
+     [
+      384,
+      0,
+      0
+     ],
+     [
+      0,
+      340,
+      24
+     ],
+     [
+      0,
+      25,
+      350
+     ]
+    ],
+    "per_class": {
+     "aphid": {
+      "n": 384,
+      "right": 384
+     },
+     "flea_beetle": {
+      "n": 364,
+      "right": 340
+     },
+     "healthy": {
+      "n": 375,
+      "right": 350
+     }
+    }
+   }
+  }
+ },
+ "best": "EfficientNet-B2",
+ "note": "Epoch and cut-off chosen on validation photos only; test photos scored once after training."
+}

@@ -55,7 +55,9 @@ import { PRIORITIES } from '../../engine/decision';
 import deltas from '../../data/climate/cmip6_deltas.json';
 import RiskLights from './RiskLights';
 import ActionCards from './ActionCards';
+import SellCropCard from './SellCropCard';
 import TriangleLoopCard from '../triangle/TriangleLoopCard';
+import CropPicture from '../CropPicture';
 
 const FERT_EN = {
   'ইউরিয়া': 'Urea', 'ইউরিয়া': 'Urea', 'টিএসপি': 'TSP', 'ডিএপি': 'DAP',
@@ -353,6 +355,7 @@ export default function SimpleFarmerDashboard() {
 
       <RiskLights />
       <ActionCards />
+      <SellCropCard simple />
       <TriangleLoopCard role="farmer" />
 
       {/* NASA Space Apps Feature 1: NASA Earth Observation Shield */}
@@ -714,9 +717,8 @@ export default function SimpleFarmerDashboard() {
         <div className="overflow-hidden rounded-3xl border border-border bg-white p-6 sm:p-8 shadow-sm">
           <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
             <div className="flex items-start gap-4 sm:gap-5">
-              <div className="grid h-16 w-16 sm:h-20 sm:w-20 shrink-0 place-items-center rounded-3xl bg-primary-100 text-primary-900 shadow-sm text-[32px] sm:text-[38px]">
-                🌾
-              </div>
+              <CropPicture crop={chosen.crop.id} alt={L(chosen.crop.name)} credit={false} sizes="80px" className="h-16 w-16 sm:h-20 sm:w-20 shrink-0 rounded-3xl shadow-sm"
+                fallback={<div className="grid h-16 w-16 sm:h-20 sm:w-20 shrink-0 place-items-center rounded-3xl bg-primary-100 text-primary-900 shadow-sm text-[32px] sm:text-[38px]">🌾</div>} />
               <div className="space-y-1">
                 <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-0.5 text-[12px] font-bold text-emerald-800">
                   <Check size={14} />

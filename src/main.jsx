@@ -3,10 +3,12 @@ import { createRoot } from 'react-dom/client';
 import { HashRouter } from 'react-router-dom';
 import App from './App';
 import AppError from './components/AppError';
+import { initSentry } from './lib/sentry';
 import { StoreProvider, bootClimate } from './store';
 import { AppAuthProvider } from './auth/AuthProvider';
 import { PostHarvestProvider } from './context/PostHarvestContext';
 import { AccountsProvider } from './accounts/AccountsProvider';
+import { SupplyProvider } from './supply/SupplyProvider';
 // Self-hosted fonts: Schibsted Grotesk, DM Serif Display, Instrument Serif italic, JetBrains Mono,
 // Hind Siliguri, Noto Serif Bengali, Inter, and Noto Sans Bengali (offline-ready; only used alphabets download).
 import '@fontsource-variable/inter/opsz.css';
@@ -24,6 +26,8 @@ import '@fontsource/noto-serif-bengali/700.css';
 import '@fontsource-variable/noto-sans-bengali/index.css';
 import './index.css';
 
+initSentry();
+
 // Hash routing works on any static host (and offline from a single file) without server rewrites.
 // The default farmer's NASA climate (Godagari) arrives first; other upazilas load when they are needed.
 const render = () => createRoot(document.getElementById('root')).render(
@@ -34,7 +38,9 @@ const render = () => createRoot(document.getElementById('root')).render(
           <StoreProvider>
             <PostHarvestProvider>
               <AccountsProvider>
-                <App />
+                <SupplyProvider>
+                  <App />
+                </SupplyProvider>
               </AccountsProvider>
             </PostHarvestProvider>
           </StoreProvider>

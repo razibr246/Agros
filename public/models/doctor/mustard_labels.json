@@ -1,0 +1,26 @@
+{
+ "crop": "mustard",
+ "classes": [
+  "aphid",
+  "flea_beetle",
+  "healthy"
+ ],
+ "size": 260,
+ "mean": [
+  0.485,
+  0.456,
+  0.406
+ ],
+ "std": [
+  0.229,
+  0.224,
+  0.225
+ ],
+ "model": "EfficientNet-B2 \u00b7 mustard",
+ "cut": 0.3,
+ "test_accuracy": 0.956366874443455,
+ "sources": [
+  "ruhul20/mustard-flea-beetle-dataset",
+  "rtlmhjbn/ip02-dataset (IP102, Wu et al. 2019)"
+ ]
+}

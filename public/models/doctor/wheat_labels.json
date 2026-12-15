@@ -1,0 +1,38 @@
+{
+ "crop": "wheat",
+ "classes": [
+  "aphid",
+  "black_rust",
+  "blast",
+  "blast_test",
+  "brown_rust",
+  "common_root_rot",
+  "fusarium_head_blight",
+  "healthy",
+  "leaf_blight",
+  "mildew",
+  "mite",
+  "septoria",
+  "smut",
+  "stem_fly",
+  "tan_spot",
+  "yellow_rust"
+ ],
+ "size": 320,
+ "mean": [
+  0.485,
+  0.456,
+  0.406
+ ],
+ "std": [
+  0.229,
+  0.224,
+  0.225
+ ],
+ "model": "EfficientNet-B2 \u00b7 wheat",
+ "cut": 0.785,
+ "test_accuracy": 0.863066538090646,
+ "sources": [
+  "kushagra3204/wheat-plant-diseases"
+ ]
+}

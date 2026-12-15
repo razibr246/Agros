@@ -1,9 +1,8 @@
 import { Fragment, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ChevronRight, Building2, ShieldCheck, UserRound, Info, MapPinned, UserPlus, ShoppingBag, Landmark } from 'lucide-react';
+import { ChevronRight, Building2, ShieldCheck, UserRound, Info, MapPinned, UserPlus, ShoppingBag, Landmark, Snowflake, Truck } from 'lucide-react';
 import BrandMark from '../../components/brand/BrandMark';
 import Photo from '../../components/Photo';
-import { Segmented } from '../../components/ui';
 import { LangToggle, BackButton } from '../../components/chrome';
 import { useStore, demo } from '../../store';
 import { UPAZILAS, placeLine } from '../../data/upazilas';
@@ -17,6 +16,7 @@ import FarmerAvatar from '../../components/brand/FarmerAvatar';
 import Auth0LoginCard from '../../components/auth/Auth0LoginCard';
 import CreateAccount from '../../components/land/CreateAccount';
 import PasswordSignIn from '../../components/accounts/PasswordSignIn';
+import SupplySamples from '../../components/supply/SupplySamples';
 import { usePostHarvest } from '../../context/PostHarvestContext';
 import { useAuth } from '../../auth/AuthProvider';
 
@@ -65,13 +65,8 @@ export default function Login() {
           <h1 className="text-[32px] font-bold">{T(`${PROJECT_NAME} খুলুন`, `Open ${PROJECT_NAME}`)}</h1>
           <p className="mt-2 text-[16px] leading-7 text-muted">{T('আপনার মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে সাইন ইন করুন। অ্যাকাউন্ট না থাকলে এক মিনিটে খুলুন।', 'Sign in with your mobile number and password. No account yet? Making one takes a minute.')}</p>
           <div className="mt-5"><PasswordSignIn /></div>
-          <Link to="/join" className="mt-3 flex items-center gap-3 rounded-2xl border border-primary-200 bg-primary-50 p-3.5 text-left transition hover:border-primary-400">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary-700 text-white"><UserPlus size={20} /></span>
-            <span className="min-w-0 flex-1"><span className="block text-[16px] font-bold text-ink">{T('নতুন অ্যাকাউন্ট খুলুন', 'Create an account')}</span><span className="block text-[13.5px] leading-5 text-muted">{T('কৃষক, ক্রেতা, সমিতি, হিমাগার, ট্রাক চালক বা ব্যাংক শাখা; কৃষক ছাড়া বাকিদের উপজেলা অফিস যাচাই করে।', 'Farmer, buyer, co-op, cold store, truck driver or bank branch; the upazila office checks every account except a farmer’s.')}</span></span>
-            <ChevronRight size={20} className="text-primary-600" />
-          </Link>
           {auth0On && <div className="mt-4"><Auth0LoginCard role="farmer" /></div>}
-          <details className="group mt-8 rounded-2xl border border-border bg-white p-4 open:pb-5">
+          <details open className="group mt-8 rounded-2xl border border-border bg-white p-4 open:pb-5">
             <summary className="flex cursor-pointer list-none items-center gap-2 text-[15px] font-bold text-ink"><MapPinned size={18} className="text-primary-700" />{T('অ্যাকাউন্ট ছাড়া ঘুরে দেখুন', 'Look around without an account')}<span className="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-900">{T('নমুনা মানুষ', 'Sample people')}</span><ChevronRight size={18} className="ml-auto transition group-open:rotate-90" /></summary>
             <p className="mt-2 text-[13.5px] leading-6 text-muted">{T('এখানকার কৃষক, ক্রেতা ও তাদের জমি বানানো নমুনা; আবহাওয়া, মাটি, দাম ও ফলনের তথ্য আসল। নিজের কাজ নিজের অ্যাকাউন্টে করুন।', 'The farmers, buyers and their fields here are invented samples; the weather, soil, price and yield data are real. Do your own work on your own account.')}</p>
           <div className="mt-3 rounded-2xl border border-emerald-200 bg-emerald-50/80 p-3.5">
@@ -98,12 +93,24 @@ export default function Login() {
               </button>
             </div>
           </div>
-          <Segmented className="mt-4 grid w-full grid-cols-3" value={role} onChange={setRole}
-            options={[
+          {/* Six roles in a 3 × 2 grid (2 columns on a narrow phone). Cold storage, truck driver and bank each have their
+              own page (/coldstore, /driver, /bank); the other three sign in here. */}
+          <div role="tablist" aria-label={T('আপনি কে', 'Who are you')} className="mt-4 grid w-full grid-cols-2 gap-1.5 rounded-2xl bg-black/[.05] p-1.5 shadow-inner sm:grid-cols-3">
+            {[
               { value: 'farmer', icon: UserRound, label: T('আমি কৃষক', 'I am a farmer') },
               { value: 'officer', icon: ShieldCheck, label: T('কৃষি কর্মকর্তা', 'Officer') },
               { value: 'buyer', icon: ShoppingBag, label: T('আমি ক্রেতা', 'Customer / Buyer') },
-            ]} />
+              { value: 'coldstore', icon: Snowflake, label: T('হিমাগার', 'Cold storage'), page: '/coldstore' },
+              { value: 'driver', icon: Truck, label: T('ট্রাক চালক', 'Truck driver'), page: '/driver' },
+              { value: 'bank', icon: Landmark, label: T('ব্যাংক', 'Bank'), page: '/bank' },
+            ].map((o) => (
+              <button key={o.value} type="button" role="tab" aria-selected={role === o.value}
+                onClick={() => setRole(o.value)}
+                className={`flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-center text-[14px] font-semibold leading-tight transition-all duration-200 active:scale-[0.97] motion-reduce:transition-none ${role === o.value ? 'bg-white text-primary-800 shadow-sm ring-1 ring-black/5' : 'text-muted hover:bg-white/60 hover:text-ink'}`}>
+                <o.icon size={16} className="shrink-0" />{o.label}
+              </button>
+            ))}
+          </div>
           {role === 'farmer' && (
             <div className="mt-4 rounded-2xl border border-primary-200 bg-white p-4">
               <button type="button" onClick={() => setSignup(!signup)} aria-expanded={signup} className="flex w-full items-center gap-2 text-left text-[16px] font-bold text-primary-900"><UserPlus size={19} />{T('নতুন? নিজের অ্যাকাউন্ট খুলুন', 'New here? Create your own account')}<ChevronRight size={18} className={`ml-auto transition ${signup ? 'rotate-90' : ''}`} /></button>
@@ -147,7 +154,7 @@ export default function Login() {
                 </button>
               ))}
             </div>
-          ) : (
+          ) : role === 'buyer' ? (
             <div className="mt-5 space-y-3">
               <div className="rounded-2xl border border-primary-200 bg-white p-4">
                 <button type="button" onClick={() => setSignup(!signup)} aria-expanded={signup} className="flex w-full items-center gap-2 text-left text-[16px] font-bold text-primary-900">
@@ -185,6 +192,15 @@ export default function Login() {
                   <ChevronRight size={20} className="text-primary-600" />
                 </button>
               ))}
+            </div>
+          ) : (
+            <div className="mt-4 space-y-3">
+              <Link to={`/${role}`} className="group flex items-center gap-3 rounded-2xl border border-primary-200 bg-white p-4 transition hover:border-primary-400 hover:shadow-md">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary-700 text-white">{role === 'coldstore' ? <Snowflake size={20} /> : role === 'driver' ? <Truck size={20} /> : <Landmark size={20} />}</span>
+                <span className="min-w-0 flex-1"><span className="block text-[16px] font-bold text-primary-900">{role === 'coldstore' ? T('হিমাগারের পাতায় যান: সাইন ইন বা অ্যাকাউন্ট খুলুন', 'Go to the cold storage page: sign in or open an account') : role === 'driver' ? T('ট্রাক চালকের পাতায় যান: সাইন ইন বা অ্যাকাউন্ট খুলুন', 'Go to the truck driver page: sign in or open an account') : T('ব্যাংকের পাতায় যান: সাইন ইন বা অ্যাকাউন্ট খুলুন', 'Go to the bank page: sign in or open an account')}</span><span className="block text-[13px] text-muted">{T('নিজের অ্যাপ: ডেস্ক, কাগজপত্র ও যাচাই, নমুনা', 'Its own app: desk, papers and checks, samples')}</span></span>
+                <ChevronRight size={20} className="text-primary-700 transition group-hover:translate-x-0.5" />
+              </Link>
+              <SupplySamples role={role} per={6} />
             </div>
           )}
           </details>

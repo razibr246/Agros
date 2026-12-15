@@ -1,7 +1,6 @@
 // ফসলসেতু · FosolSetu, the harvest bridge: one desk per role that moves a harvest after the field. Every desk starts
 // empty and holds only the signed-in account's own records (useDeskRecords: the server when it is live, otherwise this
-// browser). Nothing on these pages is invented; numbers a person types wear the OWN label, numbers the engines work out
-// from them wear RULE.
+// browser). Numbers a person types wear the OWN label, numbers the engines work out from them wear RULE.
 //   /desk/coop       co-op (samity): pool members' crop, sell as one lot, pay each member by grade and weight
 //   /desk/coldstore  cold storage (himagar): free space, hold space, check in by the scale, sealed receipts
 //   /desk/driver     trucks: pool small lots going the same way, share the fare, deliver by code
@@ -9,7 +8,7 @@
 //   /desk/deals      a lot for sale: bids received, price holds, disputes for the upazila office
 // Rules: engine/coop.js, coldStore.js, truckPool.js, payments.js, bids.js; record checks: engine/deskRecords.js.
 import { useMemo, useState } from 'react';
-import { NavLink, useParams, Navigate, Link } from 'react-router-dom';
+import { NavLink, useParams, useSearchParams, Navigate, Link } from 'react-router-dom';
 import { Users, Snowflake, Truck, Landmark, Gavel, Scale, Lock, ReceiptText, CheckCircle2, Clock3, Route, KeyRound, Banknote, ShieldCheck, ArrowRight, Plus, Trash2, Save, LogIn, UserPlus, Server, HardDrive, Inbox, LogOut as CheckOutIcon } from 'lucide-react';
 import { useStore } from '../../store';
 import { Card, Button, Input, Select, Note, PageHeader, Tags, StatCard, ProgressBar, EmptyState } from '../../components/ui';
@@ -23,6 +22,13 @@ import { poolTrucks, shareFare, poolSaving, newJob, advanceJob, deliveryCode, JO
 import { suggestRails, railAllows, RAILS, RAIL_FACTS, CHECKED, holdEscrow, moveEscrow } from '../../engine/payments';
 import { placeBid, rankBids, acceptBid, holdLot, holdState, endHold, openDispute, DISPUTE_REASONS, MAX_HOLD_H, DEPOSIT_SHARE } from '../../engine/bids';
 import { num, bnDigits } from '../../engine/dates';
+import StoreDesk from '../../components/supply/StoreDesk';
+import DriverDesk from '../../components/supply/DriverDesk';
+import BankDesk from '../../components/supply/BankDesk';
+import SupplyRolePanel from '../../components/supply/SupplyRolePanel';
+
+// The supply network's desks (himagar, truck, bank): a sample one opens with ?sample=<id> without an account (DEMO).
+const SUPPLY_DESK = { coldstore: StoreDesk, driver: DriverDesk, bank: BankDesk };
 
 export const HUB_NAME = { bn: 'ফসলসেতু', en: 'FosolSetu' };
 
@@ -36,6 +42,12 @@ const TABS = [
 // The desk each role lands on.
 export const DESK_OF = { coop: 'coop', coldstore: 'coldstore', driver: 'driver', bank: 'bank', buyer: 'bank', farmer: 'deals' };
 
+// Words for the states the engines keep in English ids.
+const STATE_WORD = {
+  held: { bn: 'আটকে আছে', en: 'held' }, released: { bn: 'ছাড়া হয়েছে', en: 'released' }, disputed: { bn: 'বিরোধে', en: 'in dispute' },
+  refunded: { bn: 'ফেরত', en: 'refunded' }, split: { bn: 'অফিসের ভাগ', en: 'split by the office' },
+  open: { bn: 'খোলা', en: 'open' }, sold: { bn: 'বিক্রি হয়েছে', en: 'sold' }, withdrawn: { bn: 'তুলে নেওয়া', en: 'withdrawn' },
+};
 const rid = (p) => `${p}${Date.now().toString(36)}${Math.floor(Math.random() * 1e4).toString(36)}`;
 const nowIso = () => new Date().toISOString();
 const useN = () => { const { s } = useStore(); return (x, dp = 0) => num(x, s.lang, { dp }); };
@@ -45,11 +57,14 @@ export default function Desk() {
   const { role } = useParams();
   const { T, L } = useStore();
   const { me, mode } = useAccounts();
+  const [params] = useSearchParams();
+  const sample = params.get('sample');
   const tab = TABS.find((t) => t.k === role);
+  const Supply = SUPPLY_DESK[tab?.k];
   if (!tab) return <Navigate to="/desk/coop" replace />;
   const allowed = me && canKeep(me.role, tab.kind);
   return (
-    <div className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6">
+    <div className="mx-auto max-w-6xl space-y-5 px-4 pb-10 pt-[calc(var(--ag-bar-h,0px)+104px)] sm:px-6 sm:pt-[calc(var(--ag-bar-h,0px)+116px)]">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-[12.5px] font-bold uppercase tracking-[0.14em] text-primary-700">{T('ফসল মাঠ থেকে বাজারে', 'From the field to the market')}</p>
@@ -64,7 +79,7 @@ export default function Desk() {
           </NavLink>
         ))}
       </nav>
-      {mode === 'checking' ? <Card className="p-5 text-[14px] text-muted">{T('অ্যাকাউন্ট দেখা হচ্ছে…', 'Checking your account…')}</Card> : !me ? <SignInFirst tab={tab} /> : (
+      {sample && Supply ? <Supply sampleId={sample} /> : mode === 'checking' ? <Card className="p-5 text-[14px] text-muted">{T('অ্যাকাউন্ট দেখা হচ্ছে…', 'Checking your account…')}</Card> : !me ? <SignInFirst tab={tab} /> : (
         <>
           <Note tone={me.status === 'active' ? 'ok' : 'gold'}>
             {T(`${me.name} (${ROLES[me.role]?.bn ?? me.role}) · ${STATUS[me.status]?.bn ?? ''}`, `${me.name} (${ROLES[me.role]?.en ?? me.role}) · ${STATUS[me.status]?.en ?? ''}`)}
@@ -72,6 +87,7 @@ export default function Desk() {
             {' '}<WhereNote mode={mode} />
           </Note>
           {tab.k === 'bank' && <RailFinder />}
+          {Supply && me.role === tab.k && <Supply me={me} />}
           {allowed ? (
             <>
               {tab.k === 'coop' && <CoopPanel />}
@@ -110,6 +126,7 @@ function SignInFirst({ tab }) {
       {tab.k === 'bank' && <RailFinder />}
       <EmptyState icon={tab.icon} title={T(`${L(tab)} ডেস্ক আপনার নিজের অ্যাকাউন্টে চলে`, `The ${L(tab)} desk runs on your own account`)} text={what}
         action={<div className="flex flex-wrap justify-center gap-2"><Button to="/login"><LogIn size={16} />{T('সাইন ইন', 'Sign in')}</Button><Button to="/join" variant="secondary"><UserPlus size={16} />{T('অ্যাকাউন্ট খুলুন', 'Create an account')}</Button></div>} />
+      {SUPPLY_DESK[tab.k] && <div className="mx-auto max-w-2xl"><SupplyRolePanel role={tab.k} /></div>}
     </>
   );
 }
@@ -451,11 +468,11 @@ function EscrowPanel() {
       {p.err && <Note tone="warn">{p.err}</Note>}
       {!p.loading && !p.records.length ? <EmptyState icon={Inbox} title={T('এখনো কোনো এসক্রো নেই', 'No escrows yet')} /> : (
         <>
-          <RecordPicker records={p.records} sel={p.rec?.id} onSel={p.setSel} label={(r) => `${r.data.orderId} · ${tk(n, r.data.amountBdt)} · ${r.data.state}`} canWrite={false} />
+          <RecordPicker records={p.records} sel={p.rec?.id} onSel={p.setSel} label={(r) => `${r.data.orderId} · ${tk(n, r.data.amountBdt)} · ${L(STATE_WORD[r.data.state] ?? { bn: r.data.state, en: r.data.state })}`} canWrite={false} />
           {d && (
             <Card className="p-5">
               <p className="text-[16px] font-bold">{d.orderId} · {tk(n, d.amountBdt)} · {L(RAILS[d.payRail] ?? { bn: d.payRail, en: d.payRail })}</p>
-              <ol className="mt-2 space-y-1 text-[13.5px]">{d.history.map((h, i) => <li key={i} className="flex items-center gap-2"><ArrowRight size={13} />{h.to} · {new Date(h.at).toLocaleString()}{h.to === 'split' && ` (${T('বিক্রেতা', 'seller')} ${tk(n, d.releasedBdt)} · ${T('ক্রেতা', 'buyer')} ${tk(n, d.refundedBdt)})`}</li>)}</ol>
+              <ol className="mt-2 space-y-1 text-[13.5px]">{d.history.map((h, i) => <li key={i} className="flex items-center gap-2"><ArrowRight size={13} />{L(STATE_WORD[h.to] ?? { bn: h.to, en: h.to })} · {new Date(h.at).toLocaleString()}{h.to === 'split' && ` (${T('বিক্রেতা', 'seller')} ${tk(n, d.releasedBdt)} · ${T('ক্রেতা', 'buyer')} ${tk(n, d.refundedBdt)})`}</li>)}</ol>
               {p.canWrite && d.state === 'held' && (
                 <div className="mt-3 space-y-2">
                   <label className="flex items-center gap-2 text-[14px]"><input type="checkbox" className="h-4 w-4 accent-primary-700" checked={confirmDelivered} onChange={(e) => setConfirmDelivered(e.target.checked)} />{T('ট্রাকের কাজে গ্রহীতার কোড মিলেছে (ডেলিভারি নিশ্চিত)', 'The truck job shows the receiver’s code matched (delivered)')}</label>
@@ -493,7 +510,7 @@ function DealsPanel() {
   return (
     <>
       <PageHeader eyebrow={T('বিক্রি, দর, দর আটকানো, বিরোধ', 'Sales, bids, holds, disputes')} title={d ? T(`${d.crop}: ${n(d.qtyKg)} kg, চাওয়া ৳${n(d.askBdtPerKg)}/kg`, `${d.crop}: ${d.qtyKg} kg, asking ৳${d.askBdtPerKg}/kg`) : T('আপনার বিক্রির লট', 'Your lots for sale')} subtitle={T(`দর বাছেন আপনি, অ্যাপ নয়। ক্রেতা জমা (${n(DEPOSIT_SHARE * 100)}%) দিয়ে সর্বোচ্চ ${n(MAX_HOLD_H)} ঘণ্টা লট আটকাতে পারেন; সময় পেরোলে জমা আপনার। বিরোধের সিদ্ধান্ত লটের উপজেলা অফিসের।`, `You pick the bid, not the app. A buyer can hold the lot for up to ${MAX_HOLD_H} hours with a ${DEPOSIT_SHARE * 100}% deposit; if time runs out the deposit is yours. Disputes are decided by the lot’s upazila office.`)} tags={['OWN', 'RULE']} />
-      <RecordPicker records={p.records} sel={p.rec?.id} onSel={p.setSel} label={(r) => `${r.data.crop} · ${n(r.data.qtyKg)} kg · ${r.data.status}`} onNew={() => setCreating(true)} newLabel={T('নতুন লট', 'New lot')} canWrite={p.canWrite} />
+      <RecordPicker records={p.records} sel={p.rec?.id} onSel={p.setSel} label={(r) => `${r.data.crop} · ${n(r.data.qtyKg)} kg · ${L(STATE_WORD[r.data.status] ?? { bn: r.data.status, en: r.data.status })}`} onNew={() => setCreating(true)} newLabel={T('নতুন লট', 'New lot')} canWrite={p.canWrite} />
       {(creating || (!p.loading && !p.records.length)) && (p.canWrite ? (
         <Card className="p-5">
           <h2 className="text-[17px] font-bold">{T('বিক্রির জন্য লট', 'A lot for sale')}</h2>

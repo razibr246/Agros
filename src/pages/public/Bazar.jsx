@@ -13,20 +13,7 @@ import { canPost, OFFER_ROLES, UNITS, POST_ROLES } from '../../engine/bazar';
 import { ROLES } from '../../engine/accounts';
 import { upazilaName } from '../../engine/upazilaIds';
 import { num } from '../../engine/dates';
-
-// Shrink a photo in the browser to a small JPEG (longest side 900 px, then 640) so it fits the post (under 150 000
-// characters as a data URL). Nothing is uploaded anywhere else.
-async function shrinkPhoto(file) {
-  const img = await createImageBitmap(file);
-  for (const side of [900, 640, 480]) {
-    const k = Math.min(1, side / Math.max(img.width, img.height));
-    const c = document.createElement('canvas');
-    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    for (const q of [0.78, 0.66, 0.55, 0.45]) { const d = c.toDataURL('image/jpeg', q); if (d.length < 150000) return d; }
-  }
-  throw new Error('photo too large');
-}
+import { shrinkPhoto } from '../../components/photoShrink';
 
 const STATUS = {
   pending: { bn: 'উত্তরের অপেক্ষায়', en: 'Waiting for an answer', c: 'bg-amber-100 text-amber-900' },
@@ -237,7 +224,7 @@ function MyOffers({ bz }) {
   );
 }
 
-function Office() {
+export function Office() {
   const { T, s } = useStore();
   const [d, setD] = useState(null);
   useEffect(() => { const load = () => fetch('/api/bazar?op=office', { credentials: 'same-origin', cache: 'no-store' }).then((r) => (r.ok && (r.headers.get('content-type') || '').includes('json') ? r.json() : { posts: [], offers: [] })).then(setD).catch(() => setD({ posts: [], offers: [] })); load(); const t = setInterval(load, 30000); return () => clearInterval(t); }, []);

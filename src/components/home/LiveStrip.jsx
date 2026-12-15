@@ -70,7 +70,7 @@ export default function LiveStrip() {
         <a className="underline underline-offset-2" href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo {T('পূর্বাভাস', 'forecast')}<ExternalLink size={10} className="ml-0.5 inline" aria-hidden /></a>
         {' · '}<a className="underline underline-offset-2" href="https://www.globalfloods.eu/" target="_blank" rel="noreferrer">GloFAS v4 {T('নদীর প্রবাহ', 'river flow')}<ExternalLink size={10} className="ml-0.5 inline" aria-hidden /></a>
         {' · '}{T('বাংলাদেশ আবহাওয়া অধিদপ্তরের ভারী বৃষ্টি ও তাপপ্রবাহের সীমা', 'BMD heavy-rain and heatwave limits')}
-        {' · '}{T('ফসলের তাপ-সীমা: docs/THRESHOLDS.md', 'crop heat limits: docs/THRESHOLDS.md')}
+        {' · '}{T('ফসলের তাপ-সীমা: BRRI / FAO-56 মানদণ্ড', 'crop heat limits: BRRI / FAO-56 standards')}
       </p>
     </section>
   );

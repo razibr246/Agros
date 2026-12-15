@@ -25,6 +25,7 @@ import harvestModel from '../../data/models/harvest_model.json';
 import { harvestBrief } from '../../engine/harvestRecords';
 import { fieldRecord, fieldGate } from '../../engine/doctorModel';
 import doctorResults from '../../data/models/colab/doctor_colab_results.json';
+import PhoneCropModel from '../../components/doctor/PhoneCropModel';
 import { photoCoverage } from '../../engine/photoCoverage';
 import cropSets95 from '../../data/models/colab/crop_disease_results.json';
 import { dispatchZapierEvent } from '../../engine/zapierBridge';
@@ -302,7 +303,8 @@ export default function CropDoctor() {
 
     const targetImg = imgOverride || img;
     let visionReport = null;
-    if (targetImg) {
+    // a picked sample is a drawing: its colours say nothing about a field, so it is matched on its symptoms only
+    if (targetImg && !selectedSample) {
       try {
         const pixels = await extractCanvasPixels(targetImg);
         if (pixels) {
@@ -351,7 +353,8 @@ export default function CropDoctor() {
   const tmNow = crop === 'tomato' && img && !selectedSample && tm?.img === img ? tm : null; // a result belongs to the photo it was run on
 
   const check = async () => {
-    if (!img || !cloudConsent || st.phase === 'checking') return;
+    // the samples are drawn illustrations: the cloud doctor can only answer "not a crop photo" for them
+    if (!img || !cloudConsent || selectedSample || st.phase === 'checking') return;
     const id = invalidateWork();
     const controller = new AbortController();
     requestRef.current = controller;
@@ -402,7 +405,9 @@ export default function CropDoctor() {
         croppedImageB64: lesionCrop?.b64 ?? null,
         metrics: spectralStats ?? rep.vision_metrics ?? null,
       });
-      return { ...rep, ...guarded, abstained: true, spray_blocked: true, treatment_note: '' };
+      // keep the symptom-list match for the heading ("Text symptom match: …", tagged RULE): the guard empties findings,
+      // but this result stays abstained and spray-blocked whatever it names
+      return { ...rep, ...guarded, findings: rep.findings?.length ? rep.findings : guarded.findings, abstained: true, spray_blocked: true, treatment_note: '' };
     }
     return enforceDoctorSafety({
       report: rep,
@@ -680,7 +685,12 @@ export default function CropDoctor() {
                   </div>
                 )}
 
-                {(st.phase !== 'done' || st.offlineFallback) && (
+                {selectedSample && st.phase !== 'checking' && (
+                  <p className="mx-auto mt-3 max-w-xl rounded-xl border border-amber-200 bg-amber-50 p-3 text-left text-[12.5px] leading-5 text-amber-900">
+                    {T('এটি আঁকা নমুনা ছবি, মাঠের ছবি নয়। তাই এটি শুধু লক্ষণ-তালিকার সঙ্গে মেলানো হয়; AI ডাক্তার ও ফোনের মডেল শুধু আসল ছবি দেখে।', 'This is a drawn sample, not a field photo, so it is only matched against the symptom list. The AI doctor and the phone model look at real photos only.')}
+                  </p>
+                )}
+                {(st.phase !== 'done' || st.offlineFallback) && !selectedSample && (
                   <label className="mx-auto mt-3 flex min-h-11 max-w-xl cursor-pointer items-start gap-2 rounded-xl border border-border bg-white/80 p-3 text-left text-[12.5px] leading-5 text-ink/80">
                     <input
                       type="checkbox"
@@ -694,8 +704,8 @@ export default function CropDoctor() {
                 <div className="mt-4 flex flex-wrap justify-center gap-2.5">
                   {st.phase !== 'checking' && (st.phase !== 'done' || st.offlineFallback) && (
                     <>
-                      <Button disabled={!cloudConsent} onClick={check} className="btn-gloss min-h-[48px] shadow-sm"><ScanLine size={17} />{T('ক্লাউড AI-তে দেখান', 'Ask cloud AI')}</Button>
-                      <Button variant="secondary" onClick={() => runOfflineAssessment()} className="min-h-[48px]"><Sparkles size={16} />{T('অফলাইনে দেখুন', 'Check offline')}</Button>
+                      {!selectedSample && <Button disabled={!cloudConsent} onClick={check} className="btn-gloss min-h-[48px] shadow-sm"><ScanLine size={17} />{T('ক্লাউড AI-তে দেখান', 'Ask cloud AI')}</Button>}
+                      <Button variant={selectedSample ? 'primary' : 'secondary'} onClick={() => runOfflineAssessment()} className="min-h-[48px]"><Sparkles size={16} />{T('অফলাইনে দেখুন', 'Check offline')}</Button>
                     </>
                   )}
                   {st.phase === 'checking' && (
@@ -808,6 +818,10 @@ export default function CropDoctor() {
               )}
             </div>
           )}
+
+          {/* the crop's own phone model (rice, wheat, mustard, lentil) and the insect model, each shown once a Kaggle or
+              Colab run has written its results (a real photo only) */}
+          {!selectedSample && <PhoneCropModel crop={crop} img={img} />}
 
           <label className="mt-4 block" htmlFor="cd-note">
             <span className="text-[14px] font-semibold text-ink">
@@ -928,10 +942,13 @@ export default function CropDoctor() {
                   </div>
                   <div className="flex shrink-0 flex-col items-end gap-1.5">
                     <Tags list={st.offlineFallback ? ['RULE'] : ['AI']} />
-                    <Badge tone={URGENCY[safeRep.urgency ?? 'low'].tone} dot={safeRep.urgency === 'high'}>
-                      {safeRep.urgency === 'high' && <AlertTriangle size={12} />}
-                      {L(URGENCY[safeRep.urgency ?? 'low'])}
-                    </Badge>
+                    {/* no urgency for a photo the doctor could not read: there is nothing to act on yet */}
+                    {(st.offlineFallback || safeRep.is_crop_photo !== false) && (
+                      <Badge tone={URGENCY[safeRep.urgency ?? 'low'].tone} dot={safeRep.urgency === 'high'}>
+                        {safeRep.urgency === 'high' && <AlertTriangle size={12} />}
+                        {L(URGENCY[safeRep.urgency ?? 'low'])}
+                      </Badge>
+                    )}
                   </div>
                 </div>
 

@@ -33,7 +33,7 @@ const CROP_VISUALS = {
     bg1: '#3f6212',
     bg2: '#eab308',
     accent: '#fef9c3',
-    badge: 'Dry Grain · <13% Moisture',
+    badge: 'Dry Grain · &lt;13% Moisture',
     bn: 'ভুট্টা',
     en: 'Hybrid Maize',
     icon: '<ellipse cx="160" cy="106" rx="24" ry="48" fill="#facc15"/><path d="M136 116 Q160 156 184 116 L176 150 Q160 162 144 150 Z" fill="#15803d"/>',

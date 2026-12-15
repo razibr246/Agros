@@ -1,12 +1,13 @@
 // A real photo of the crop growing, from Wikimedia Commons, fetched live with its author and licence (Commons'
 // licences require the credit, so it is always shown). Each crop has a hand-picked file (data/crop_photos.js); a crop
 // without one is looked up on Commons by name. Until the picture arrives, or with no internet, the bundled field
-// photo stands in. Answers are kept for a week in the browser so the page does not ask Commons every time.
+// photo of the crop (data/cropPhotos.js) stands in. Answers are kept for a week in the browser so the page does not ask Commons every time.
 import { useEffect, useState } from 'react';
 import Photo from './Photo';
 import { useStore } from '../store';
 import { CROP_PHOTOS } from '../data/crop_photos';
 import { STORAGE_PREFIX } from '../config/brand';
+import { cropPhotoFor } from '../data/cropPhotos';
 
 const API = 'https://commons.wikimedia.org/w/api.php';
 const WEEK = 7 * 864e5;
@@ -59,7 +60,9 @@ export default function CropPhoto({ crop, width = 800, fallback = 'seedlings', s
   }, [crop.id, width]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className={`absolute inset-0 overflow-hidden ${className}`}>
-      {!shown && <Photo name={fallback} fill sizes={sizes} decorative />}
+      {!shown && (cropPhotoFor(crop.id)
+        ? <img src={cropPhotoFor(crop.id).src} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" />
+        : <Photo name={fallback} fill sizes={sizes} decorative />)}
       {img && (
         <>
           <img key={img.src} src={img.src} alt={T(`খেতে ${L(crop.name)}`, `${L(crop.name)} growing in the field`)} loading="lazy" decoding="async" referrerPolicy="no-referrer"
@@ -71,10 +74,11 @@ export default function CropPhoto({ crop, width = 800, fallback = 'seedlings', s
               aria-label={T(`${L(crop.name)}-এর ছবির উৎস`, `Source of the ${L(crop.name)} photo`)} />
           )}
           {shown && !thumb && (
+            // No text on the picture: a small "i" links to the photo's Commons page, its tooltip names the author.
             <Credit link={linkCredit} href={img.page}
-              className={`absolute inset-x-0 px-3 text-[11px] leading-4 text-white/90 hover:text-white ${creditTop ? 'top-0 bg-gradient-to-b from-black/60 to-transparent pb-6 pt-2' : 'bottom-0 bg-gradient-to-t from-black/70 to-transparent pb-2 pt-6'}`}>
-              <span className="font-semibold">{L(crop.name)}</span>{img.where ? `, ${L(img.where)}` : ''}
-              <span className="block truncate text-white/75">{T('ছবি', 'Photo')}: {img.artist}{img.license ? ` · ${img.license}` : ''} · {T('উইকিমিডিয়া কমন্স', 'Wikimedia Commons')}</span>
+              className={`absolute right-2 grid size-5 place-items-center rounded-full bg-black/35 text-[11px] font-semibold italic text-white/85 backdrop-blur hover:bg-black/60 ${creditTop ? 'top-2' : 'bottom-2'}`}
+              title={`${L(crop.name)}${img.where ? `, ${L(img.where)}` : ''} · ${T('ছবি', 'Photo')}: ${img.artist}${img.license ? ` · ${img.license}` : ''} · Wikimedia Commons`}>
+              i
             </Credit>
           )}
         </>
@@ -83,6 +87,6 @@ export default function CropPhoto({ crop, width = 800, fallback = 'seedlings', s
   );
 }
 
-const Credit = ({ link, href, className, children }) => (link
-  ? <a href={href} target="_blank" rel="noopener noreferrer" className={className}>{children}</a>
-  : <span className={className}>{children}</span>);
+const Credit = ({ link, href, className, title, children }) => (link
+  ? <a href={href} target="_blank" rel="noopener noreferrer" className={className} title={title} aria-label={title}>{children}</a>
+  : <span className={className} title={title} aria-label={title}>{children}</span>);

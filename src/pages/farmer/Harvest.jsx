@@ -17,6 +17,11 @@ import { DECIMAL_HA, MAUND_KG } from '../../engine/crops';
 import { num, fmtDate, fmtRange, fmtBangla, daysBetween, bnDigits, parseISO } from '../../engine/dates';
 import { bnOf } from '../../engine/text';
 import { postHarvestLoss } from '../../engine/postHarvest';
+import GrainDryCheck from '../../components/fields/GrainDryCheck';
+import SafeHarvestPassport from '../../components/fields/SafeHarvestPassport';
+import StrawValue from '../../components/fields/StrawValue';
+
+const RICE = new Set(['boro', 'aman', 'aus']);
 
 // When a crop is ready to cut, and how dry it must be to keep (BRRI, BARI and DAE post-harvest guidance).
 const RIPE = {
@@ -208,6 +213,12 @@ export default function Harvest() {
           )}
         </Card>
       )}
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+        {RICE.has(crop.id) && farmer.lat != null && <GrainDryCheck lat={farmer.lat} lon={farmer.lon} />}
+        {RICE.has(crop.id) && <StrawValue grainT={myT} />}
+        <SafeHarvestPassport fieldId={activeParcel?.id ?? farmer.id} fieldName={fieldName} cropName={L(crop.name)} today={new Date(today).toISOString().slice(0, 10)} />
+      </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1.25fr_.75fr]">
         <div className="space-y-6">

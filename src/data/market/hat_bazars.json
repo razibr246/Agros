@@ -1,0 +1,4333 @@
+{
+ "provenance": {
+  "status": "REAL",
+  "dataset": "Hat-bazar (হাট-বাজার) lists on the upazila and union portals of the Bangladesh national portal (bangladesh.gov.bd)",
+  "note": "Names as each portal spells them; a union is set only when the source places the market there. Union portals are kept by each union parishad and many are years old or empty.",
+  "retrieved": "2026-12-14"
+ },
+ "upazilas": {
+  "dhamrai": {
+   "portal": "dhamrai.dhaka.gov.bd",
+   "sources": [
+    {
+     "url": "https://dhamrai.dhaka.gov.bd/pages/hatbazar",
+     "level": "upazila",
+     "rows": 4
+    },
+    {
+     "url": "https://chauhatup.dhaka.gov.bd/pages/static-pages/6995949435ce18e1c0782a02",
+     "level": "union",
+     "union": "Chauhat",
+     "rows": 6,
+     "updated": null
+    },
+    {
+     "url": "https://baliaup.dhaka.gov.bd/pages/static-pages/6995bee835ce18e1c079fcae",
+     "level": "union",
+     "union": "Balia",
+     "rows": 2,
+     "updated": null
+    },
+    {
+     "url": "https://jadabpurup.dhaka.gov.bd/pages/static-pages/6995bee935ce18e1c079fd2d",
+     "level": "union",
+     "union": "Jadabpur",
+     "rows": 3,
+     "updated": null
+    },
+    {
+     "url": "https://kushuraup.dhaka.gov.bd/pages/static-pages/6995beec35ce18e1c079fe4b",
+     "level": "union",
+     "union": "Kushura",
+     "rows": 4,
+     "updated": null
+    },
+    {
+     "url": "https://sanoraup.dhaka.gov.bd/pages/static-pages/6995beee35ce18e1c079ff44",
+     "level": "union",
+     "union": "Sanora",
+     "rows": 6,
+     "updated": null
+    },
+    {
+     "url": "https://sutiparaup.dhaka.gov.bd/pages/static-pages/6995beef35ce18e1c079ffb7",
+     "level": "union",
+     "union": "Suti Para",
+     "rows": 6,
+     "updated": null
+    },
+    {
+     "url": "https://suapurup.dhaka.gov.bd/pages/static-pages/6995d7bf35ce18e1c07ac333",
+     "level": "union",
+     "union": "Suapur",
+     "rows": 4,
+     "updated": null
+    },
+    {
+     "url": "https://nannarup.dhaka.gov.bd/pages/static-pages/6995bef735ce18e1c07a02fb",
+     "level": "union",
+     "union": "Nannar",
+     "rows": 2,
+     "updated": null
+    },
+    {
+     "url": "https://sombhagup.dhaka.gov.bd/pages/static-pages/6995bef035ce18e1c07a0039",
+     "level": "union",
+     "union": "Sombhag",
+     "rows": 5,
+     "updated": null
+    },
+    {
+     "url": "https://kullaup.dhaka.gov.bd/pages/static-pages/6995bef435ce18e1c07a01a3",
+     "level": "union",
+     "union": "Kulla",
+     "rows": 6,
+     "updated": null
+    },
+    {
+     "url": "https://rowailup.dhaka.gov.bd/pages/static-pages/6995bef535ce18e1c07a0216",
+     "level": "union",
+     "union": "Rowail",
+     "rows": 4,
+     "updated": null
+    }
+   ],
+   "unions": {
+    "Chauhat": {
+     "status": "listed",
+     "portal": "chauhatup.dhaka.gov.bd",
+     "count": 6
+    },
+    "Amta": {
+     "status": "listed",
+     "portal": "amtaup.dhaka.gov.bd",
+     "count": 1
+    },
+    "Balia": {
+     "status": "listed",
+     "portal": "baliaup.dhaka.gov.bd",
+     "count": 4
+    },
+    "Gangutia": {
+     "status": "listed",
+     "portal": "gangutiaup.dhaka.gov.bd",
+     "count": 2
+    },
+    "Jadabpur": {
+     "status": "listed",
+     "portal": "jadabpurup.dhaka.gov.bd",
+     "count": 4
+    },
+    "Baisakanda": {
+     "status": "listed",
+     "portal": "baisakandaup.dhaka.gov.bd",
+     "count": 3
+    },
+    "Kushura": {
+     "status": "listed",
+     "portal": "kushuraup.dhaka.gov.bd",
+     "count": 4
+    },
+    "Sanora": {
+     "status": "listed",
+     "portal": "sanoraup.dhaka.gov.bd",
+     "count": 6
+    },
+    "Suti Para": {
+     "status": "listed",
+     "portal": "sutiparaup.dhaka.gov.bd",
+     "count": 8
+    },
+    "Suapur": {
+     "status": "listed",
+     "portal": "suapurup.dhaka.gov.bd",
+     "count": 8
+    },
+    "Nannar": {
+     "status": "listed",
+     "portal": "nannarup.dhaka.gov.bd",
+     "count": 2
+    },
+    "Bhararia": {
+     "status": "no-portal"
+    },
+    "Sombhag": {
+     "status": "listed",
+     "portal": "sombhagup.dhaka.gov.bd",
+     "count": 8
+    },
+    "Dhamrai": {
+     "status": "listed",
+     "portal": "dhamraiup.dhaka.gov.bd",
+     "count": 1
+    },
+    "Kulla": {
+     "status": "listed",
+     "portal": "kullaup.dhaka.gov.bd",
+     "count": 6
+    },
+    "Rowail": {
+     "status": "listed",
+     "portal": "rowailup.dhaka.gov.bd",
+     "count": 5
+    }
+   },
+   "markets": [
+    {
+     "id": "dhamrai-1",
+     "name": "কাওয়ালীপাড়া নবগ্রাম হাট",
+     "unionId": null,
+     "unionText": null,
+     "address": "কাওয়ালীপাড়া-নবগ্রাম",
+     "lease": "৪,৯৫,০০০",
+     "area": "১২০০",
+     "managedBy": "উপজেলা প্রশাসন, ধামরাই, ঢাকা।",
+     "stalls": "১০",
+     "sources": [
+      "https://dhamrai.dhaka.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "dhamrai-2",
+     "name": "কালামপুর হাট",
+     "unionId": null,
+     "unionText": null,
+     "address": "কালামপুর, ধামরাই, ঢাকা।",
+     "lease": "১০০০০০ (এক লক্ষ টাকা মাত্র)",
+     "area": "১২০০ (বার হাজার)",
+     "managedBy": "সকল হাটবাজার উপজেলা প্রশাসন ধামরাই কর্তৃক পরিচালিত হয়।",
+     "stalls": "৫০০০ (পাঁচ হাজার টাকা মাত্র)",
+     "sources": [
+      "https://dhamrai.dhaka.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "dhamrai-3",
+     "name": "বালিয়া হাট",
+     "unionId": null,
+     "unionText": null,
+     "address": "বালিয়া, ধামরাই, ঢাকা।",
+     "lease": "6,71,551",
+     "area": null,
+     "managedBy": "উপজেলা প্রশাসন, ধামরাই, ঢাকা।",
+     "stalls": null,
+     "sources": [
+      "https://dhamrai.dhaka.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "dhamrai-4",
+     "name": "আমতা বাজার",
+     "unionId": "Amta",
+     "unionText": "আমতা ইউনিয়ন",
+     "address": "আমতা, ধামরাই, ঢাকা।",
+     "lease": "নাই",
+     "sources": [
+      "https://amtaup.dhaka.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "dhamrai-5",
+     "name": "বাইশাকান্দা বাজার",
+     "unionId": "Baisakanda",
+     "unionText": "বাইশাকান্দা ইউনিয়ন",
+     "address": null,
+     "lease": null,
+     "sources": [
+      "https://baisakandaup.dhaka.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "dhamrai-6",
+     "name": "বি এম পি বাজার",
+     "unionId": "Baisakanda",
+     "unionText": "বাইশাকান্দা ইউনিয়ন",
+     "address": "বিএমপি, ধামরাই, ঢাকা।",
+     "lease": null,
+     "sources": [
+      "https://baisakandaup.dhaka.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "dhamrai-7",
+     "name": "সিংশ্রী বাজার",
+     "unionId": "Baisakanda",
+     "unionText": "বাইশাকান্দা ইউনিয়ন",
+     "address": null,
+     "lease": null,
+     "sources": [
+      "https://baisakandaup.dhaka.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "dhamrai-8",
+     "name": "বালিয়া কালীঘাট বাজার",
+     "unionId": "Balia",
+     "unionText": "বালিয়া ইউনিয়ন",
+     "address": "বালিয়া, ধামরাই, ঢাকা।",
+     "lease": null,
+     "sources": [
+      "https://baliaup.dhaka.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "dhamrai-9",
+     "name": "বালিয়া বাজার এবং হাট",
+     "unionId": "Balia",
+     "unionText": "বালিয়া ইউনিয়ন",
+     "sources": [
+      "https://baliaup.dhaka.gov.bd/pages/static-pages/6995bee835ce18e1c079fcae"
+     ]
+    },
+    {
+     "id": "dhamrai-10",
+     "name": "বাস্তা বাজার",
+     "unionId": "Balia",
+     "unionText": "বালিয়া ইউনিয়ন",
+     "address": "বাস্তা ধামরাই, ঢাকা।",
+     "lease": null,
+     "sources": [
+      "https://baliaup.dhaka.gov.bd/pages/hatbazar",
+      "https://baliaup.dhaka.gov.bd/pages/static-pages/6995bee835ce18e1c079fcae"
+     ]
+    },
+    {
+     "id": "dhamrai-11",
+     "name": "আতুল্লা বাজার",
+     "unionId": "Chauhat",
+     "unionText": "চৌহাট ইউনিয়ন",
+     "sources": [
+      "https://chauhatup.dhaka.gov.bd/pages/static-pages/6995949435ce18e1c0782a02"
+     ]
+    },
+    {
+     "id": "dhamrai-12",
+     "name": "চৌহাট বাজার",
+     "unionId": "Chauhat",
+     "unionText": "চৌহাট ইউনিয়ন",
+     "sources": [
+      "https://chauhatup.dhaka.gov.bd/pages/static-pages/6995949435ce18e1c0782a02"
+     ]
+    },
+    {
+     "id": "dhamrai-13",
+     "name": "দ্বিমুখা বাজার",
+     "unionId": "Chauhat",
+     "unionText": "চৌহাট ইউনিয়ন",
+     "sources": [
+      "https://chauhatup.dhaka.gov.bd/pages/static-pages/6995949435ce18e1c0782a02"
+     ]
+    },
+    {
+     "id": "dhamrai-14",
+     "name": "বারিন্দা বাজার",
+     "unionId": "Chauhat",
+     "unionText": "চৌহাট ইউনিয়ন",
+     "sources": [
+      "https://chauhatup.dhaka.gov.bd/pages/static-pages/6995949435ce18e1c0782a02"
+     ]
+    },
+    {
+     "id": "dhamrai-15",
+     "name": "মুস্নীচর বাজার",
+     "unionId": "Chauhat",
+     "unionText": "চৌহাট ইউনিয়ন",
+     "sources": [
+      "https://chauhatup.dhaka.gov.bd/pages/static-pages/6995949435ce18e1c0782a02"
+     ]
+    },
+    {
+     "id": "dhamrai-16",
+     "name": "রাজাপুর বাজার",
+     "unionId": "Chauhat",
+     "unionText": "চৌহাট ইউনিয়ন",
+     "sources": [
+      "https://chauhatup.dhaka.gov.bd/pages/static-pages/6995949435ce18e1c0782a02"
+     ]
+    },
+    {
+     "id": "dhamrai-17",
+     "name": "শরীফবাগ বাজার",
+     "unionId": "Dhamrai",
+     "unionText": "ধামরাই ইউনিয়ন",
+     "address": "শরীফবাগ, ধামরাই,ঢাকা",
+     "lease": "নাই",
+     "sources": [
+      "https://dhamraiup.dhaka.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "dhamrai-18",
+     "name": "কাওয়ালীপাড়া বাজার",
+     "unionId": "Gangutia",
+     "unionText": "গাংগুটিয়া ইউনিয়ন",
+     "address": "কাওয়ালীপাড়া, ধামরাই, ঢাকা।",
+     "lease": null,
+     "sources": [
+      "https://gangutiaup.dhaka.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "dhamrai-19",
+     "name": "বারবাড়িয়া হাট",
+     "unionId": "Gangutia",
+     "unionText": "গাংগুটিয়া ইউনিয়ন",
+     "address": "বারবাড়িয়া, ইউনিয়ন: গাংগুটিয়া, ধামরাই, ঢাকা।",
+     "lease": null,
+     "sources": [
+      "https://gangutiaup.dhaka.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "dhamrai-20",
+     "name": "গোমগ্রাম বাজার",
+     "unionId": "Jadabpur",
+     "unionText": "যাদবপুর ইউনিয়ন",
+     "sources": [
+      "https://jadabpurup.dhaka.gov.bd/pages/static-pages/6995bee935ce18e1c079fd2d"
+     ]
+    },
+    {
+     "id": "dhamrai-21",
+     "name": "ধানতারা হাট ও বাজার",
+     "unionId": "Jadabpur",
+     "unionText": "যাদবপুর ইউনিয়ন",
+     "address": "গ্রাম-ধানতারা, ইউনিয়ন-যাদবপুর, ডাকঘর-যাদবপুর, উপজেলা-ধামরাই, জেলা-ঢাকা।",
+     "lease": "১৮০০০০০",
+     "sources": [
+      "https://jadabpurup.dhaka.gov.bd/pages/hatbazar",
+      "https://jadabpurup.dhaka.gov.bd/pages/static-pages/6995bee935ce18e1c079fd2d"
+     ]
+    },
+    {
+     "id": "dhamrai-22",
+     "name": "রামভদ্রপাড়া শ্রমিক বাজার",
+     "unionId": "Jadabpur",
+     "unionText": "যাদবপুর ইউনিয়ন",
+     "sources": [
+      "https://jadabpurup.dhaka.gov.bd/pages/static-pages/6995bee935ce18e1c079fd2d"
+     ]
+    },
+    {
+     "id": "dhamrai-23",
+     "name": "আড়ালিয়া বাজার",
+     "unionId": "Kulla",
+     "unionText": "কুল্লা ইউনিয়ন",
+     "sources": [
+      "https://kullaup.dhaka.gov.bd/pages/static-pages/6995bef435ce18e1c07a01a3"
+     ]
+    },
+    {
+     "id": "dhamrai-24",
+     "name": "ঢলিভিটা বাজার",
+     "unionId": "Kulla",
+     "unionText": "কুল্লা ইউনিয়ন",
+     "sources": [
+      "https://kullaup.dhaka.gov.bd/pages/static-pages/6995bef435ce18e1c07a01a3"
+     ]
+    },
+    {
+     "id": "dhamrai-25",
+     "name": "বউবাজার",
+     "unionId": "Kulla",
+     "unionText": "কুল্লা ইউনিয়ন",
+     "sources": [
+      "https://kullaup.dhaka.gov.bd/pages/static-pages/6995bef435ce18e1c07a01a3"
+     ]
+    },
+    {
+     "id": "dhamrai-26",
+     "name": "বাড়ীগাঁও বাজার",
+     "unionId": "Kulla",
+     "unionText": "কুল্লা ইউনিয়ন",
+     "sources": [
+      "https://kullaup.dhaka.gov.bd/pages/static-pages/6995bef435ce18e1c07a01a3"
+     ]
+    },
+    {
+     "id": "dhamrai-27",
+     "name": "লাড়ুয়াকুন্ডু বাজার",
+     "unionId": "Kulla",
+     "unionText": "কুল্লা ইউনিয়ন",
+     "sources": [
+      "https://kullaup.dhaka.gov.bd/pages/static-pages/6995bef435ce18e1c07a01a3"
+     ]
+    },
+    {
+     "id": "dhamrai-28",
+     "name": "কুশুরা বাজার",
+     "unionId": "Kushura",
+     "unionText": "কুশুরা ইউনিয়ন",
+     "sources": [
+      "https://kushuraup.dhaka.gov.bd/pages/static-pages/6995beec35ce18e1c079fe4b"
+     ]
+    },
+    {
+     "id": "dhamrai-29",
+     "name": "নবগ্রাম বাজার",
+     "unionId": "Kushura",
+     "unionText": "কুশুরা ইউনিয়ন",
+     "sources": [
+      "https://kushuraup.dhaka.gov.bd/pages/static-pages/6995beec35ce18e1c079fe4b"
+     ]
+    },
+    {
+     "id": "dhamrai-30",
+     "name": "বান্নাখোলা বাজার",
+     "unionId": "Kushura",
+     "unionText": "কুশুরা ইউনিয়ন",
+     "sources": [
+      "https://kushuraup.dhaka.gov.bd/pages/static-pages/6995beec35ce18e1c079fe4b"
+     ]
+    },
+    {
+     "id": "dhamrai-31",
+     "name": "বৈন্যা বাজার",
+     "unionId": "Kushura",
+     "unionText": "কুশুরা ইউনিয়ন",
+     "sources": [
+      "https://kushuraup.dhaka.gov.bd/pages/static-pages/6995beec35ce18e1c079fe4b"
+     ]
+    },
+    {
+     "id": "dhamrai-32",
+     "name": "জলসীন বাজার",
+     "unionId": "Nannar",
+     "unionText": "নান্নার ইউনিয়ন",
+     "sources": [
+      "https://nannarup.dhaka.gov.bd/pages/static-pages/6995bef735ce18e1c07a02fb"
+     ]
+    },
+    {
+     "id": "dhamrai-33",
+     "name": "নান্নার বাজার",
+     "unionId": "Nannar",
+     "unionText": "নান্নার ইউনিয়ন",
+     "sources": [
+      "https://nannarup.dhaka.gov.bd/pages/static-pages/6995bef735ce18e1c07a02fb"
+     ]
+    },
+    {
+     "id": "dhamrai-34",
+     "name": "খড়ার চর বাজার",
+     "unionId": "Rowail",
+     "unionText": "রোয়াইল ইউনিয়ন",
+     "address": "খড়ার চর বাজার, নান্নার, ধামরাই, ঢাকা।",
+     "lease": "1,00,000",
+     "area": null,
+     "managedBy": "উপজেলা প্রশাসন, ধামরাই, ঢাকা।",
+     "stalls": null,
+     "sources": [
+      "https://dhamrai.dhaka.gov.bd/pages/hatbazar",
+      "https://rowailup.dhaka.gov.bd/pages/static-pages/6995bef535ce18e1c07a0216"
+     ]
+    },
+    {
+     "id": "dhamrai-35",
+     "name": "চর সুঙ্গর বাজার",
+     "unionId": "Rowail",
+     "unionText": "রোয়াইল ইউনিয়ন",
+     "address": null,
+     "lease": null,
+     "sources": [
+      "https://rowailup.dhaka.gov.bd/pages/hatbazar",
+      "https://rowailup.dhaka.gov.bd/pages/static-pages/6995bef535ce18e1c07a0216"
+     ]
+    },
+    {
+     "id": "dhamrai-36",
+     "name": "রোয়াইল বাজার",
+     "unionId": "Rowail",
+     "unionText": "রোয়াইল ইউনিয়ন",
+     "sources": [
+      "https://rowailup.dhaka.gov.bd/pages/static-pages/6995bef535ce18e1c07a0216"
+     ]
+    },
+    {
+     "id": "dhamrai-37",
+     "name": "সুঙ্গর বাজার",
+     "unionId": "Rowail",
+     "unionText": "রোয়াইল ইউনিয়ন",
+     "sources": [
+      "https://rowailup.dhaka.gov.bd/pages/static-pages/6995bef535ce18e1c07a0216"
+     ]
+    },
+    {
+     "id": "dhamrai-38",
+     "name": "কালামপুর বাজার হাট",
+     "unionId": "Sanora",
+     "unionText": "সানোড়া ইউনিয়ন",
+     "sources": [
+      "https://sanoraup.dhaka.gov.bd/pages/static-pages/6995beee35ce18e1c079ff44"
+     ]
+    },
+    {
+     "id": "dhamrai-39",
+     "name": "দেওনাই বাজার",
+     "unionId": "Sanora",
+     "unionText": "সানোড়া ইউনিয়ন",
+     "sources": [
+      "https://sanoraup.dhaka.gov.bd/pages/static-pages/6995beee35ce18e1c079ff44"
+     ]
+    },
+    {
+     "id": "dhamrai-40",
+     "name": "বাসনা বাজার",
+     "unionId": "Sanora",
+     "unionText": "সানোড়া ইউনিয়ন",
+     "sources": [
+      "https://sanoraup.dhaka.gov.bd/pages/static-pages/6995beee35ce18e1c079ff44"
+     ]
+    },
+    {
+     "id": "dhamrai-41",
+     "name": "মহিশাষী বাজার",
+     "unionId": "Sanora",
+     "unionText": "সানোড়া ইউনিয়ন",
+     "sources": [
+      "https://sanoraup.dhaka.gov.bd/pages/static-pages/6995beee35ce18e1c079ff44"
+     ]
+    },
+    {
+     "id": "dhamrai-42",
+     "name": "চাপিল বাজার",
+     "unionId": "Sombhag",
+     "unionText": "সোমভাগ ইউনিয়ন",
+     "sources": [
+      "https://sombhagup.dhaka.gov.bd/pages/static-pages/6995bef035ce18e1c07a0039"
+     ]
+    },
+    {
+     "id": "dhamrai-43",
+     "name": "জয়পুরা বাজার",
+     "unionId": "Sombhag",
+     "unionText": "সোমভাগ ইউনিয়ন",
+     "address": null,
+     "lease": null,
+     "sources": [
+      "https://sombhagup.dhaka.gov.bd/pages/hatbazar",
+      "https://sombhagup.dhaka.gov.bd/pages/static-pages/6995bef035ce18e1c07a0039",
+      "https://kullaup.dhaka.gov.bd/pages/static-pages/6995bef435ce18e1c07a01a3"
+     ]
+    },
+    {
+     "id": "dhamrai-44",
+     "name": "দেপাশাই আমতলি বাজার",
+     "unionId": "Sombhag",
+     "unionText": "সোমভাগ ইউনিয়ন",
+     "address": null,
+     "lease": null,
+     "sources": [
+      "https://sombhagup.dhaka.gov.bd/pages/hatbazar",
+      "https://sombhagup.dhaka.gov.bd/pages/static-pages/6995bef035ce18e1c07a0039"
+     ]
+    },
+    {
+     "id": "dhamrai-45",
+     "name": "দেপাশাই কাউন্সিল বাজার",
+     "unionId": "Sombhag",
+     "unionText": "সোমভাগ ইউনিয়ন",
+     "address": null,
+     "lease": null,
+     "sources": [
+      "https://sombhagup.dhaka.gov.bd/pages/hatbazar",
+      "https://sombhagup.dhaka.gov.bd/pages/static-pages/6995bef035ce18e1c07a0039"
+     ]
+    },
+    {
+     "id": "dhamrai-46",
+     "name": "শৈলান বাজার",
+     "unionId": "Sombhag",
+     "unionText": "সোমভাগ ইউনিয়ন",
+     "sources": [
+      "https://sombhagup.dhaka.gov.bd/pages/static-pages/6995bef035ce18e1c07a0039"
+     ]
+    },
+    {
+     "id": "dhamrai-47",
+     "name": "আনন্দনগর হাট",
+     "unionId": "Suapur",
+     "unionText": "সূয়াপুর ইউনিয়ন",
+     "sources": [
+      "https://suapurup.dhaka.gov.bd/pages/static-pages/6995d7bf35ce18e1c07ac333"
+     ]
+    },
+    {
+     "id": "dhamrai-48",
+     "name": "করিমকাইমতারা হাট",
+     "unionId": "Suapur",
+     "unionText": "সূয়াপুর ইউনিয়ন",
+     "sources": [
+      "https://suapurup.dhaka.gov.bd/pages/static-pages/6995d7bf35ce18e1c07ac333"
+     ]
+    },
+    {
+     "id": "dhamrai-49",
+     "name": "পাকিস্থান হাট",
+     "unionId": "Suapur",
+     "unionText": "সূয়াপুর ইউনিয়ন",
+     "address": "গ্রামঃ করিম কাইম তারা, পাকিস্থান, ইউনিয়নঃ সূয়াপুর, উপজেলাঃ ধামরাই, জেলাঃ ঢাকা ।",
+     "lease": null,
+     "sources": [
+      "https://suapurup.dhaka.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "dhamrai-50",
+     "name": "ফুলতলা বাজার",
+     "unionId": "Suapur",
+     "unionText": "সূয়াপুর ইউনিয়ন",
+     "address": "রৌহা,সুয়াপুর, ধামরাই, ঢাকা।",
+     "lease": null,
+     "sources": [
+      "https://suapurup.dhaka.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "dhamrai-51",
+     "name": "রাজ নগর হাট",
+     "unionId": "Suapur",
+     "unionText": "সূয়াপুর ইউনিয়ন",
+     "address": "গ্রামঃ আনন্দ নগর, পোঃ দেলধা, ইউনিয়নঃ সূয়াপুর, উপজেলাঃ ধামরাই, জেলাঃ ঢাকা ।",
+     "lease": null,
+     "sources": [
+      "https://suapurup.dhaka.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "dhamrai-52",
+     "name": "রৌহা ফুলতলা বাজার",
+     "unionId": "Suapur",
+     "unionText": "সূয়াপুর ইউনিয়ন",
+     "sources": [
+      "https://suapurup.dhaka.gov.bd/pages/static-pages/6995d7bf35ce18e1c07ac333"
+     ]
+    },
+    {
+     "id": "dhamrai-53",
+     "name": "সুয়াপুর বাজার",
+     "unionId": "Suapur",
+     "unionText": "সূয়াপুর ইউনিয়ন",
+     "address": "সুয়াপুর, ধামরাই , ঢাকা।",
+     "lease": null,
+     "sources": [
+      "https://suapurup.dhaka.gov.bd/pages/hatbazar",
+      "https://suapurup.dhaka.gov.bd/pages/static-pages/6995d7bf35ce18e1c07ac333"
+     ]
+    },
+    {
+     "id": "dhamrai-54",
+     "name": "কালামপুর বাজার",
+     "unionId": "Suti Para",
+     "unionText": "সূতিপাড়া ইউনিয়ন",
+     "sources": [
+      "https://sutiparaup.dhaka.gov.bd/pages/static-pages/6995beef35ce18e1c079ffb7"
+     ]
+    },
+    {
+     "id": "dhamrai-55",
+     "name": "নওগাঁও বাজার",
+     "unionId": "Suti Para",
+     "unionText": "সূতিপাড়া ইউনিয়ন",
+     "address": "গ্রামঃ নওগাঁও, ডাকঘরঃ নওগাঁও বাজার, পোস্ট কোডঃ ১৮০০(ভায়া মানিকগঞ্জ), ইউনিয়নঃ সূতিপাড়া, উপজেলাঃ ধামরাই, জেলাঃ ঢাকা, বাংলাদেশ।",
+     "lease": "১০,০০০.০০ হাজার টাকা।",
+     "sources": [
+      "https://sutiparaup.dhaka.gov.bd/pages/hatbazar",
+      "https://sutiparaup.dhaka.gov.bd/pages/static-pages/6995beef35ce18e1c079ffb7"
+     ]
+    },
+    {
+     "id": "dhamrai-56",
+     "name": "বাথুলী কাঁচা বাজার",
+     "unionId": "Suti Para",
+     "unionText": "সূতিপাড়া ইউনিয়ন",
+     "sources": [
+      "https://sutiparaup.dhaka.gov.bd/pages/static-pages/6995beef35ce18e1c079ffb7"
+     ]
+    },
+    {
+     "id": "dhamrai-57",
+     "name": "বাথুলী গরুর হাট",
+     "unionId": "Suti Para",
+     "unionText": "সূতিপাড়া ইউনিয়ন",
+     "sources": [
+      "https://sutiparaup.dhaka.gov.bd/pages/static-pages/6995beef35ce18e1c079ffb7"
+     ]
+    },
+    {
+     "id": "dhamrai-58",
+     "name": "বেলীশ্বর বাজার",
+     "unionId": "Suti Para",
+     "unionText": "সূতিপাড়া ইউনিয়ন",
+     "sources": [
+      "https://sutiparaup.dhaka.gov.bd/pages/static-pages/6995beef35ce18e1c079ffb7"
+     ]
+    },
+    {
+     "id": "dhamrai-59",
+     "name": "শ্রীরামপুর বাজার",
+     "unionId": "Suti Para",
+     "unionText": "সূতিপাড়া ইউনিয়ন",
+     "sources": [
+      "https://sutiparaup.dhaka.gov.bd/pages/static-pages/6995beef35ce18e1c079ffb7"
+     ]
+    }
+   ]
+  },
+  "godagari": {
+   "portal": "godagari.rajshahi.gov.bd",
+   "sources": [
+    {
+     "url": "https://godagari.rajshahi.gov.bd/pages/hatbazar",
+     "level": "upazila",
+     "rows": 0
+    },
+    {
+     "url": "https://godagari.rajshahi.gov.bd/pages/static-pages/697f6e0535ce18e1c06b3909",
+     "level": "upazila",
+     "rows": 10,
+     "updated": null
+    },
+    {
+     "url": "https://pakriup.rajshahi.gov.bd/pages/static-pages/697ff42a35ce18e1c06dcdf0",
+     "level": "union",
+     "union": "Pakri",
+     "rows": 2,
+     "updated": null
+    },
+    {
+     "url": "https://gogramup.rajshahi.gov.bd/pages/static-pages/697ffd5635ce18e1c06df594",
+     "level": "union",
+     "union": "Gogram",
+     "rows": 3,
+     "updated": null
+    }
+   ],
+   "unions": {
+    "Deopara": {
+     "status": "no-portal"
+    },
+    "Pakri": {
+     "status": "listed",
+     "portal": "pakriup.rajshahi.gov.bd",
+     "count": 3
+    },
+    "Rishikul": {
+     "status": "unverified",
+     "portal": "risikulup.rajshahi.gov.bd"
+    },
+    "Char Ashariadaha": {
+     "status": "unverified",
+     "portal": "asariadahaup.rajshahi.gov.bd"
+    },
+    "Mohanpur": {
+     "status": "listed",
+     "portal": "mohonpurup.rajshahi.gov.bd",
+     "count": 2
+    },
+    "Gogram": {
+     "status": "listed",
+     "portal": "gogramup.rajshahi.gov.bd",
+     "count": 5
+    },
+    "Matikata": {
+     "status": "listed",
+     "portal": "matikataup.rajshahi.gov.bd",
+     "count": 2
+    },
+    "Godagari": {
+     "status": "listed",
+     "portal": "godagariup.rajshahi.gov.bd",
+     "count": 2
+    },
+    "Basudebpur": {
+     "status": "listed",
+     "portal": "basudebpurup.rajshahi.gov.bd",
+     "count": 3
+    }
+   },
+   "markets": [
+    {
+     "id": "godagari-1",
+     "name": "কদমশহর হাট",
+     "unionId": null,
+     "unionText": null,
+     "address": "কদমশহর, গদাগাড়ী",
+     "lease": "৯০,০০০/-",
+     "area": "২.৫০ একর",
+     "managedBy": "উপজেলা নির্বাহী অফিসার, গোদাগাড়ী",
+     "stalls": "-",
+     "sources": [
+      "https://godagari.rajshahi.gov.bd/pages/static-pages/697f6e0535ce18e1c06b3909"
+     ]
+    },
+    {
+     "id": "godagari-2",
+     "name": "বাসুদেবপুর হাট",
+     "unionId": null,
+     "unionText": null,
+     "address": "বাসুদেবপুর, সুইচগেট, গদাগাড়ী",
+     "lease": "১,০৭,০০০ /-",
+     "area": "০.৬৬ একর",
+     "managedBy": "উপজেলা নির্বাহী অফিসার, গোদাগাড়ী",
+     "stalls": "-",
+     "sources": [
+      "https://godagari.rajshahi.gov.bd/pages/static-pages/697f6e0535ce18e1c06b3909"
+     ]
+    },
+    {
+     "id": "godagari-3",
+     "name": "রাজাবাড়ী হাট",
+     "unionId": null,
+     "unionText": null,
+     "address": "রাজাবাড়ী, গদাগাড়ী",
+     "lease": "১১,৯২,৫০০/-",
+     "area": "৩.৩৪ একর",
+     "managedBy": "উপজেলা নির্বাহী অফিসার, গোদাগাড়ী",
+     "stalls": "-",
+     "sources": [
+      "https://godagari.rajshahi.gov.bd/pages/static-pages/697f6e0535ce18e1c06b3909"
+     ]
+    },
+    {
+     "id": "godagari-4",
+     "name": "অভয়া/কামারপাড়া হাট",
+     "unionId": "Basudebpur",
+     "unionText": "বাসুদেবপুর ইউনিয়ন",
+     "address": "গ্রাম: অভয়া/ কামারপাড়া, ডাকঘর: বাসুদেবপুর, উপজেলা: গোদাগাড়ী, জেলা: রাজশাহী।",
+     "lease": "১০০০০০-/ টাকা",
+     "sources": [
+      "https://basudebpurup.rajshahi.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "godagari-5",
+     "name": "বালিয়াঘাট্টা হাট",
+     "unionId": "Basudebpur",
+     "unionText": "বাসুদেবপুর ইউনিয়ন",
+     "address": "বালিয়াঘাট্টা, গদাগাড়ী",
+     "lease": "১,০১,০২০/-",
+     "area": "০.১৪ একর",
+     "managedBy": "উপজেলা নির্বাহী অফিসার, গোদাগাড়ী",
+     "stalls": "-",
+     "sources": [
+      "https://godagari.rajshahi.gov.bd/pages/static-pages/697f6e0535ce18e1c06b3909",
+      "https://basudebpurup.rajshahi.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "godagari-6",
+     "name": "বাসুদেবপুর স্লুইজ গেট হাট",
+     "unionId": "Basudebpur",
+     "unionText": "বাসুদেবপুর ইউনিয়ন",
+     "address": "গ্রাম: বাসুদেবপু, ডাকঘর: বাসুদেবপুর, উপজেলা: গোদাগাড়ী, জেলা: রাজশাহী",
+     "lease": "৭৫০০০-/ টাকা",
+     "sources": [
+      "https://basudebpurup.rajshahi.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "godagari-7",
+     "name": "আইহাই বাজার",
+     "unionId": "Godagari",
+     "unionText": "গোদাগাড়ী ইউনিয়ন",
+     "address": "গ্রাম: আইহাই ডাকঘর: পানিহার-৬০০০, উপজেলা: গোদাগাড়ী, জেলা: রাজশাহী।",
+     "lease": null,
+     "sources": [
+      "https://godagariup.rajshahi.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "godagari-8",
+     "name": "সাধুরমোড় বাজার",
+     "unionId": "Godagari",
+     "unionText": "গোদাগাড়ী ইউনিয়ন",
+     "address": "গ্রাম: সাধুরমোড় ডাকঘর: ঘনশ্যামপুর-৬৩০০, উপজেলা: গোদাগাড়ী জেলা: রাজশাহী।",
+     "lease": null,
+     "sources": [
+      "https://godagariup.rajshahi.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "godagari-9",
+     "name": "কাকনহাট",
+     "unionId": "Godagari Municipality",
+     "unionText": "গোদাগাড়ী পৌরসভা",
+     "address": "কাকনহাট, গদাগাড়ী",
+     "lease": "১,১৬,৫০,০০০/-",
+     "area": "২.২৯ একর",
+     "managedBy": "মেয়র, কাকনহাট পৌরসভা",
+     "stalls": "৯৭টি",
+     "sources": [
+      "https://godagari.rajshahi.gov.bd/pages/static-pages/697f6e0535ce18e1c06b3909"
+     ]
+    },
+    {
+     "id": "godagari-10",
+     "name": "গোদাগাড়ী রেলবাজার",
+     "unionId": "Godagari Municipality",
+     "unionText": "গোদাগাড়ী পৌরসভা",
+     "address": "রেলবাজার, গদাগাড়ী",
+     "lease": "৩,৫১,৭০০/-",
+     "area": "০.২৪ একর",
+     "managedBy": "মেয়র, গোদাগাড়ী পৌরসভা",
+     "stalls": "-",
+     "sources": [
+      "https://godagari.rajshahi.gov.bd/pages/static-pages/697f6e0535ce18e1c06b3909"
+     ]
+    },
+    {
+     "id": "godagari-11",
+     "name": "ভগন্তপুর হাট",
+     "unionId": "Godagari Municipality",
+     "unionText": "গোদাগাড়ী পৌরসভা",
+     "address": "ভগন্তপুর, গদাগাড়ী",
+     "lease": "খাস আদায়",
+     "area": "০.৫৫ একর",
+     "managedBy": "মেয়র, গোদাগাড়ী পৌরসভা",
+     "stalls": "-",
+     "sources": [
+      "https://godagari.rajshahi.gov.bd/pages/static-pages/697f6e0535ce18e1c06b3909"
+     ]
+    },
+    {
+     "id": "godagari-12",
+     "name": "মহিশালবাড়ী হাট",
+     "unionId": "Godagari Municipality",
+     "unionText": "গোদাগাড়ী পৌরসভা",
+     "address": "মহিশালবাড়ী, গদাগাড়ী",
+     "lease": "১৭,২১,০০০/-",
+     "area": "০.৫২ একর",
+     "managedBy": "মেয়র, গোদাগাড়ী পৌরসভা",
+     "stalls": "-",
+     "sources": [
+      "https://godagari.rajshahi.gov.bd/pages/static-pages/697f6e0535ce18e1c06b3909"
+     ]
+    },
+    {
+     "id": "godagari-13",
+     "name": "গোগ্রাম হাট",
+     "unionId": "Gogram",
+     "unionText": "গোগ্রাম ইউনিয়ন",
+     "address": "গোগ্রাম, গদাগাড়ী",
+     "lease": "৮৮,০০০/-",
+     "area": "০.৩৪ একর",
+     "managedBy": "উপজেলা নির্বাহী অফিসার, গোদাগাড়ী",
+     "stalls": "-",
+     "sources": [
+      "https://godagari.rajshahi.gov.bd/pages/static-pages/697f6e0535ce18e1c06b3909",
+      "https://gogramup.rajshahi.gov.bd/pages/hatbazar",
+      "https://gogramup.rajshahi.gov.bd/pages/static-pages/697ffd5635ce18e1c06df594"
+     ]
+    },
+    {
+     "id": "godagari-14",
+     "name": "হুজরাপুর হাট",
+     "unionId": "Gogram",
+     "unionText": "গোগ্রাম ইউনিয়ন",
+     "address": "গ্রাম:হুজরাপুর,ডাকঘর:গোগ্রাম,উপজেলা:গোদাগাড়ী,জেলা:রাজশাহী।",
+     "lease": "ইজারা হয়নি",
+     "sources": [
+      "https://gogramup.rajshahi.gov.bd/pages/hatbazar",
+      "https://gogramup.rajshahi.gov.bd/pages/static-pages/697ffd5635ce18e1c06df594"
+     ]
+    },
+    {
+     "id": "godagari-15",
+     "name": "কদম হাজ্বীর মোড়ের হাট",
+     "unionId": "Matikata",
+     "unionText": "মাটিকাটা ইউনিয়ন",
+     "address": "স্থানঃ কদম হাজ্বীর মোড়, গ্রামঃ ভাটোপাড়া, ডাকঘরঃ ভাটোপাড়া-৬২৯০, উপজেলাঃ গোদাগাড়ী, জেলাঃ রাজশাহী।",
+     "lease": null,
+     "sources": [
+      "https://matikataup.rajshahi.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "godagari-16",
+     "name": "বিদিরপুর হাট",
+     "unionId": "Matikata",
+     "unionText": "মাটিকাটা ইউনিয়ন",
+     "address": "বিদিরপুর, গদাগাড়ী",
+     "lease": "৩,৩৫,০০০/-",
+     "area": "০.৬৬ একর",
+     "managedBy": "উপজেলা নির্বাহী অফিসার, গোদাগাড়ী",
+     "stalls": "-",
+     "sources": [
+      "https://godagari.rajshahi.gov.bd/pages/static-pages/697f6e0535ce18e1c06b3909",
+      "https://matikataup.rajshahi.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "godagari-17",
+     "name": "কাজিপাড়া হাট",
+     "unionId": "Mohanpur",
+     "unionText": "মোহনপুর ইউনিয়ন",
+     "address": "গ্রাম: কাজিপাড়া, ডাকঘর: দিগরাম, উপজেলা: গোদাগাড়ী, জেলা: রাজশাহী ।",
+     "lease": null,
+     "sources": [
+      "https://mohonpurup.rajshahi.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "godagari-18",
+     "name": "বিশ্বনাথপুর হাট",
+     "unionId": "Mohanpur",
+     "unionText": "মোহনপুর ইউনিয়ন",
+     "address": "বিশ্বনাথপুর, ডাকঘর: দিরগাম, উপজেলা: গোদাগাড়ী, জেলা: রাজশাহী ।",
+     "lease": null,
+     "sources": [
+      "https://mohonpurup.rajshahi.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "godagari-19",
+     "name": "ঝিনা বাজার",
+     "unionId": "Pakri",
+     "unionText": "পাকড়ী ইউনিয়ন",
+     "sources": [
+      "https://pakriup.rajshahi.gov.bd/pages/static-pages/697ff42a35ce18e1c06dcdf0"
+     ]
+    },
+    {
+     "id": "godagari-20",
+     "name": "ললিতনগর বাজার",
+     "unionId": "Pakri",
+     "unionText": "পাকড়ী ইউনিয়ন",
+     "address": "গ্রামঃ ললিতনগর, ডাকঃ ললিতনগর, উপজেলাঃ গোদাগাড়ী, জেলাঃ রাজশাহী।",
+     "lease": null,
+     "sources": [
+      "https://pakriup.rajshahi.gov.bd/pages/hatbazar",
+      "https://pakriup.rajshahi.gov.bd/pages/static-pages/697ff42a35ce18e1c06dcdf0"
+     ]
+    }
+   ]
+  },
+  "sitakunda": {
+   "portal": "sitakunda.chittagong.gov.bd",
+   "sources": [
+    {
+     "url": "https://sitakunda.chittagong.gov.bd/pages/hatbazar",
+     "level": "upazila",
+     "rows": 9
+    },
+    {
+     "url": "https://banshbariaup.chittagong.gov.bd/pages/static-pages/69912e53516a96d4de40a6cc",
+     "level": "union",
+     "union": "Banshbaria",
+     "rows": 2,
+     "updated": null
+    },
+    {
+     "url": "https://bhatiariup.chittagong.gov.bd/pages/static-pages/6990cf4835ce18e1c071aaa7",
+     "level": "union",
+     "union": "Bhatiari",
+     "rows": 5,
+     "updated": null
+    },
+    {
+     "url": "https://bhatiariup.chittagong.gov.bd/pages/static-pages/69912e28516a96d4de409376",
+     "level": "union",
+     "union": "Bhatiari",
+     "rows": 4,
+     "updated": null
+    },
+    {
+     "url": "https://kumiraup.chittagong.gov.bd/pages/static-pages/69912e27516a96d4de4092ca",
+     "level": "union",
+     "union": "Kumira",
+     "rows": 3,
+     "updated": null
+    },
+    {
+     "url": "https://syedpurup.chittagong.gov.bd/pages/static-pages/69910a7735ce18e1c07370a1",
+     "level": "union",
+     "union": "Saidpur",
+     "rows": 4,
+     "updated": null
+    },
+    {
+     "url": "https://salimpurup.chittagong.gov.bd/pages/static-pages/69910a7835ce18e1c0737145",
+     "level": "union",
+     "union": "Salimpur",
+     "rows": 5,
+     "updated": null
+    },
+    {
+     "url": "https://sonaichhariup.chittagong.gov.bd/pages/static-pages/6991040535ce18e1c0736460",
+     "level": "union",
+     "union": "Sonaichhari",
+     "rows": 4,
+     "updated": null
+    }
+   ],
+   "unions": {
+    "Banshbaria": {
+     "status": "listed",
+     "portal": "banshbariaup.chittagong.gov.bd",
+     "count": 2
+    },
+    "Barabkunda": {
+     "status": "listed",
+     "portal": "barabkundaup.chittagong.gov.bd",
+     "count": 2
+    },
+    "Bariadyala": {
+     "status": "listed",
+     "portal": "baraiyadhalaup.chittagong.gov.bd",
+     "count": 2
+    },
+    "Bhatiari": {
+     "status": "listed",
+     "portal": "bhatiariup.chittagong.gov.bd",
+     "count": 16
+    },
+    "Kumira": {
+     "status": "listed",
+     "portal": "kumiraup.chittagong.gov.bd",
+     "count": 5
+    },
+    "Muradpur": {
+     "status": "listed",
+     "portal": "muradpurup.chittagong.gov.bd",
+     "count": 1
+    },
+    "Saidpur": {
+     "status": "listed",
+     "portal": "syedpurup.chittagong.gov.bd",
+     "count": 6
+    },
+    "Salimpur": {
+     "status": "listed",
+     "portal": "salimpurup.chittagong.gov.bd",
+     "count": 9
+    },
+    "Sonaichhari": {
+     "status": "listed",
+     "portal": "sonaichhariup.chittagong.gov.bd",
+     "count": 7
+    }
+   },
+   "markets": [
+    {
+     "id": "sitakunda-1",
+     "name": "বাঁশবাড়িয়া বাজার",
+     "unionId": "Banshbaria",
+     "unionText": "বাঁশবাড়িয়া ইউনিয়ন",
+     "address": null,
+     "lease": null,
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://sitakunda.chittagong.gov.bd/pages/hatbazar",
+      "https://banshbariaup.chittagong.gov.bd/pages/static-pages/69912e53516a96d4de40a6cc"
+     ]
+    },
+    {
+     "id": "sitakunda-2",
+     "name": "বাঁশবাড়ীয়া কোট্টা বাজার",
+     "unionId": "Banshbaria",
+     "unionText": "বাঁশবাড়িয়া ইউনিয়ন",
+     "sources": [
+      "https://banshbariaup.chittagong.gov.bd/pages/static-pages/69912e53516a96d4de40a6cc"
+     ]
+    },
+    {
+     "id": "sitakunda-3",
+     "name": "আলী আকবর চৌধুরী হাট",
+     "unionId": "Barabkunda",
+     "unionText": "বাড়বকুন্ড ইউনিয়ন",
+     "address": null,
+     "lease": null,
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://sitakunda.chittagong.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "sitakunda-4",
+     "name": "বাড়বকুন্ড বাজার",
+     "unionId": "Barabkunda",
+     "unionText": "বাড়বকুন্ড ইউনিয়ন",
+     "address": "ঢাকা - চট্টগ্রাম ট্রাঙ্ক রোডের পূর্ব-পশ্চিমে অবস্থিত",
+     "lease": "২,৯১,০০০/-",
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://sitakunda.chittagong.gov.bd/pages/hatbazar",
+      "https://barabkundaup.chittagong.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "sitakunda-5",
+     "name": "শুকলাল হাট বাজার",
+     "unionId": "Barabkunda",
+     "unionText": "বাড়বকুণ্ড ইউনিয়ন",
+     "address": "শুকলাল হাট, বাড়বকুণ্ড।",
+     "lease": null,
+     "sources": [
+      "https://barabkundaup.chittagong.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "sitakunda-6",
+     "name": "ছোটদারোগারহাট",
+     "unionId": "Bariadyala",
+     "unionText": "বারৈয়াঢালা ইউনিয়ন",
+     "address": "সীতাকুন্ড উপজেলাধীন ২ নং বারৈয়াঢালা ইউনিয়ন এর ঢাকা - চট্টগ্রাম ট্রাঙ্ক রোডের পূর্ব - পশ্চিমে অবস্থিত।",
+     "lease": "৯৬,৬৫০",
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://sitakunda.chittagong.gov.bd/pages/hatbazar",
+      "https://baraiyadhalaup.chittagong.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "sitakunda-7",
+     "name": "জয় গোপাল হাট",
+     "unionId": "Bariadyala",
+     "unionText": "বারৈয়াঢালা ইউনিয়ন",
+     "address": null,
+     "lease": null,
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://sitakunda.chittagong.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "sitakunda-8",
+     "name": "বড়দারোগারহাট",
+     "unionId": "Bariadyala",
+     "unionText": "বারৈয়াঢালা ইউনিয়ন",
+     "address": "সীতাকুন্ড উপজেলাধীন ২ নং বারৈয়াঢালা ইউনিয়ন এর বড়দাগারোগারহাটে (ইউনিয়ন পরিষদের উত্তর পার্শ্বে অবস্থিত।",
+     "lease": "৪২,৮০,৪৬৫/-",
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://sitakunda.chittagong.gov.bd/pages/hatbazar",
+      "https://baraiyadhalaup.chittagong.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "sitakunda-9",
+     "name": "কদমরসুল বাজার",
+     "unionId": "Bhatiari",
+     "unionText": "ভাটিয়ারী ইউনিয়ন",
+     "address": "ওয়ার্ড় নং-০১",
+     "lease": "১,২৯,২০০",
+     "sources": [
+      "https://bhatiariup.chittagong.gov.bd/pages/hatbazar",
+      "https://bhatiariup.chittagong.gov.bd/pages/static-pages/6990cf4835ce18e1c071aaa7",
+      "https://bhatiariup.chittagong.gov.bd/pages/static-pages/69912e28516a96d4de409376"
+     ]
+    },
+    {
+     "id": "sitakunda-10",
+     "name": "বানু বাজার",
+     "unionId": "Bhatiari",
+     "unionText": "ভাটিয়ারী ইউনিয়ন",
+     "address": "ভাটিয়ারী সীতাকুন্ড,চট্টগ্রাম",
+     "lease": "১৫,৭৫০",
+     "sources": [
+      "https://bhatiariup.chittagong.gov.bd/pages/hatbazar",
+      "https://bhatiariup.chittagong.gov.bd/pages/static-pages/6990cf4835ce18e1c071aaa7",
+      "https://bhatiariup.chittagong.gov.bd/pages/static-pages/69912e28516a96d4de409376"
+     ]
+    },
+    {
+     "id": "sitakunda-11",
+     "name": "বি এম. এ বাজার",
+     "unionId": "Bhatiari",
+     "unionText": "ভাটিয়ারী ইউনিয়ন",
+     "sources": [
+      "https://bhatiariup.chittagong.gov.bd/pages/static-pages/6990cf4835ce18e1c071aaa7"
+     ]
+    },
+    {
+     "id": "sitakunda-12",
+     "name": "ভাটিয়ারী উওর বাজার",
+     "unionId": "Bhatiari",
+     "unionText": "ভাটিয়ারী ইউনিয়ন",
+     "address": null,
+     "lease": null,
+     "sources": [
+      "https://bhatiariup.chittagong.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "sitakunda-13",
+     "name": "ভাটিয়ারী উত্তর/দক্ষিন বাজার",
+     "unionId": "Bhatiari",
+     "unionText": "ভাটিয়ারী ইউনিয়ন",
+     "sources": [
+      "https://bhatiariup.chittagong.gov.bd/pages/static-pages/6990cf4835ce18e1c071aaa7",
+      "https://bhatiariup.chittagong.gov.bd/pages/static-pages/69912e28516a96d4de409376"
+     ]
+    },
+    {
+     "id": "sitakunda-14",
+     "name": "ভাটিয়ারী বাজার",
+     "unionId": "Bhatiari",
+     "unionText": "ভাটিয়ারী ইউনিয়ন",
+     "address": "ভাটিয়ারী, সীতাকুন্ড, চট্টগ্রাম।",
+     "lease": "১০,০০,০০০/-",
+     "sources": [
+      "https://bhatiariup.chittagong.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "sitakunda-15",
+     "name": "মাদাম বিবি হাট বাজার",
+     "unionId": "Bhatiari",
+     "unionText": "ভাটিয়ারী ইউনিয়ন",
+     "sources": [
+      "https://bhatiariup.chittagong.gov.bd/pages/static-pages/69912e28516a96d4de409376"
+     ]
+    },
+    {
+     "id": "sitakunda-16",
+     "name": "মাদামবিবির হাট",
+     "unionId": "Bhatiari",
+     "unionText": "ভাটিয়ারী ইউনিয়ন",
+     "address": "ওয়ার্ড় নং-০২",
+     "lease": null,
+     "sources": [
+      "https://bhatiariup.chittagong.gov.bd/pages/hatbazar",
+      "https://bhatiariup.chittagong.gov.bd/pages/static-pages/6990cf4835ce18e1c071aaa7"
+     ]
+    },
+    {
+     "id": "sitakunda-17",
+     "name": "কুমিরা দৈনিক বাজার",
+     "unionId": "Kumira",
+     "unionText": "কুমিরা ইউনিয়ন",
+     "address": null,
+     "lease": null,
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://sitakunda.chittagong.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "sitakunda-18",
+     "name": "কুমিরাহাট",
+     "unionId": "Kumira",
+     "unionText": "কুমিরা ইউনিয়ন",
+     "address": "বড় কুমিরা, কুমিরা, সীতাকুন্ড, জেলাঃ চট্টগ্রাম",
+     "lease": "২২,৭০,৮০০/-",
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://sitakunda.chittagong.gov.bd/pages/hatbazar",
+      "https://kumiraup.chittagong.gov.bd/pages/hatbazar",
+      "https://kumiraup.chittagong.gov.bd/pages/static-pages/69912e27516a96d4de4092ca"
+     ]
+    },
+    {
+     "id": "sitakunda-19",
+     "name": "ছোট কুমিরা মছজিদ্দা বাজার",
+     "unionId": "Kumira",
+     "unionText": "কুমিরা ইউনিয়ন",
+     "sources": [
+      "https://kumiraup.chittagong.gov.bd/pages/static-pages/69912e27516a96d4de4092ca"
+     ]
+    },
+    {
+     "id": "sitakunda-20",
+     "name": "বড় কুমিরা হাট",
+     "unionId": "Kumira",
+     "unionText": "কুমিরা ইউনিয়ন",
+     "sources": [
+      "https://kumiraup.chittagong.gov.bd/pages/static-pages/69912e27516a96d4de4092ca"
+     ]
+    },
+    {
+     "id": "sitakunda-21",
+     "name": "মছজিদ্দা বাজার",
+     "unionId": "Kumira",
+     "unionText": "কুমিরা ইউনিয়ন",
+     "address": "ছোট কুমিরা, মছজিদ্দা, সীতাকুন্ড, চট্টগ্রাম",
+     "lease": "৪,৮৪,৫০০/-",
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://sitakunda.chittagong.gov.bd/pages/hatbazar",
+      "https://kumiraup.chittagong.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "sitakunda-22",
+     "name": "বাংলাবাজার",
+     "unionId": "Muradpur",
+     "unionText": "মুরাদপুর ইউনিয়ন",
+     "address": "মুরাদপুর বাংলাবাজার",
+     "lease": "৫৮০০/=",
+     "sources": [
+      "https://muradpurup.chittagong.gov.bd/pages/hatbazar",
+      "https://salimpurup.chittagong.gov.bd/pages/hatbazar",
+      "https://salimpurup.chittagong.gov.bd/pages/static-pages/69910a7835ce18e1c0737145"
+     ]
+    },
+    {
+     "id": "sitakunda-23",
+     "name": "মুরাদপুর বাংলা বাজার",
+     "unionId": "Muradpur",
+     "unionText": "মুরাদপুর ইউনিয়ন",
+     "address": null,
+     "lease": null,
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://sitakunda.chittagong.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "sitakunda-24",
+     "name": "তোহারহাট",
+     "unionId": "Saidpur",
+     "unionText": "সৈয়দপুর ইউনিয়ন",
+     "address": null,
+     "lease": null,
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://sitakunda.chittagong.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "sitakunda-25",
+     "name": "মিয়াজান ভূঁয়াহাট",
+     "unionId": "Saidpur",
+     "unionText": "সৈয়দপুর ইউনিয়ন",
+     "address": null,
+     "lease": null,
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://sitakunda.chittagong.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "sitakunda-26",
+     "name": "মিরেরহাট",
+     "unionId": "Saidpur",
+     "unionText": "সৈয়দপুর ইউনিয়ন",
+     "address": "জাফর নগর, ডাক-জাফরনগর, ওয়ার্ড নং-০৭, সীতাকুন্ড, চট্টগ্রাম।",
+     "lease": "৬৯,৫০০/-",
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://sitakunda.chittagong.gov.bd/pages/hatbazar",
+      "https://syedpurup.chittagong.gov.bd/pages/hatbazar",
+      "https://syedpurup.chittagong.gov.bd/pages/static-pages/69910a7735ce18e1c07370a1"
+     ]
+    },
+    {
+     "id": "sitakunda-27",
+     "name": "শেখেরহাট",
+     "unionId": "Saidpur",
+     "unionText": "সৈয়দপুর ইউনিয়ন",
+     "address": "শেখের হাট স্কুলের পাশে পূর্ব বাকখালী গ্রাম, ওয়ার্ড নং-৪",
+     "lease": "৯৮,৩৫০/-",
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://sitakunda.chittagong.gov.bd/pages/hatbazar",
+      "https://syedpurup.chittagong.gov.bd/pages/hatbazar",
+      "https://syedpurup.chittagong.gov.bd/pages/static-pages/69910a7735ce18e1c07370a1"
+     ]
+    },
+    {
+     "id": "sitakunda-28",
+     "name": "জলিল বাজার",
+     "unionId": "Salimpur",
+     "unionText": "সলিমপুর ইউনিয়ন",
+     "sources": [
+      "https://salimpurup.chittagong.gov.bd/pages/static-pages/69910a7835ce18e1c0737145"
+     ]
+    },
+    {
+     "id": "sitakunda-29",
+     "name": "পাক্কা রাস্তার মাথা চিকেন বাজার",
+     "unionId": "Salimpur",
+     "unionText": "সলিমপুর ইউনিয়ন",
+     "address": "দক্ষিন সলিমপুর, পাক্কার মাথা, ওয়ার্ড-৭, জাফরাবাদ, সীতাকুন্ড, চট্টগ্রাম।",
+     "lease": null,
+     "sources": [
+      "https://salimpurup.chittagong.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "sitakunda-30",
+     "name": "পাক্কার মাথা কিচেন বাজার",
+     "unionId": "Salimpur",
+     "unionText": "সলিমপুর ইউনিয়ন",
+     "sources": [
+      "https://salimpurup.chittagong.gov.bd/pages/static-pages/69910a7835ce18e1c0737145"
+     ]
+    },
+    {
+     "id": "sitakunda-31",
+     "name": "ফকিরহাট বাজার",
+     "unionId": "Salimpur",
+     "unionText": "সলিমপুর ইউনিয়ন",
+     "address": "দক্ষিন সলিমপুর, ওয়ার্ড-৬, জাফরাবাদ, সীতাকুন্ড, চট্টগ্রাম।",
+     "lease": null,
+     "sources": [
+      "https://salimpurup.chittagong.gov.bd/pages/hatbazar",
+      "https://salimpurup.chittagong.gov.bd/pages/static-pages/69910a7835ce18e1c0737145"
+     ]
+    },
+    {
+     "id": "sitakunda-32",
+     "name": "ফৌজদারহাট বাজার",
+     "unionId": "Salimpur",
+     "unionText": "সলিমপুর ইউনিয়ন",
+     "address": "দক্ষিন সলিমপুর, ওয়ার্ড-৬, জাফরাবাদ, সীতাকুন্ড, চট্টগ্রাম।",
+     "lease": "১৯২০",
+     "sources": [
+      "https://salimpurup.chittagong.gov.bd/pages/hatbazar",
+      "https://salimpurup.chittagong.gov.bd/pages/static-pages/69910a7835ce18e1c0737145"
+     ]
+    },
+    {
+     "id": "sitakunda-33",
+     "name": "ফকির হাট",
+     "unionId": "Sitakunda Municipality",
+     "unionText": "সীতাকুণ্ড পৌরসভা",
+     "address": null,
+     "lease": null,
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://sitakunda.chittagong.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "sitakunda-34",
+     "name": "সীতাকুন্ড মহন্তের হাট",
+     "unionId": "Sitakunda Municipality",
+     "unionText": "সীতাকুণ্ড পৌরসভা",
+     "address": null,
+     "lease": null,
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://sitakunda.chittagong.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "sitakunda-35",
+     "name": "জোড়ামতল বাজার",
+     "unionId": "Sonaichhari",
+     "unionText": "সোনাইছড়ি ইউনিয়ন",
+     "address": "৮নং সোনাইছড়ি ইউনিয়নের ২ নং ওয়ার্ড মধ্যম ঘোড়ামরা গ্রামে এর অবস্থান।",
+     "lease": null,
+     "sources": [
+      "https://sonaichhariup.chittagong.gov.bd/pages/hatbazar",
+      "https://sonaichhariup.chittagong.gov.bd/pages/static-pages/6991040535ce18e1c0736460"
+     ]
+    },
+    {
+     "id": "sitakunda-36",
+     "name": "ফুলততলা বাজার",
+     "unionId": "Sonaichhari",
+     "unionText": "সোনাইছড়ি ইউনিয়ন",
+     "address": "৮ নং সোনাইছড়ি ইউনিয়নের দঃ সোনাইছড়ি গ্রামে এর অবস্থান।",
+     "lease": "২,৫৩,৭০০০/-",
+     "sources": [
+      "https://sonaichhariup.chittagong.gov.bd/pages/hatbazar",
+      "https://sonaichhariup.chittagong.gov.bd/pages/static-pages/6991040535ce18e1c0736460"
+     ]
+    },
+    {
+     "id": "sitakunda-37",
+     "name": "মদন হাট বাজার",
+     "unionId": "Sonaichhari",
+     "unionText": "সোনাইছড়ি ইউনিয়ন",
+     "address": "সোনাইছড়ি ইউনিয়নের শীতলপুর গ্রামে এটি অবস্থিত",
+     "lease": "২,৬২,৫০০/-",
+     "sources": [
+      "https://sonaichhariup.chittagong.gov.bd/pages/hatbazar",
+      "https://sonaichhariup.chittagong.gov.bd/pages/static-pages/6991040535ce18e1c0736460"
+     ]
+    }
+   ]
+  },
+  "dacope": {
+   "portal": "dacope.khulna.gov.bd",
+   "sources": [
+    {
+     "url": "https://dacope.khulna.gov.bd/pages/hatbazar",
+     "level": "upazila",
+     "rows": 0
+    },
+    {
+     "url": "https://sutarkhaliup.khulna.gov.bd/pages/static-pages/69812dd635ce18e1c06f8e3d",
+     "level": "union",
+     "union": "Sutarkhali",
+     "rows": 5,
+     "updated": null
+    }
+   ],
+   "unions": {
+    "Bajua": {
+     "status": "empty",
+     "portal": "bajuaup.khulna.gov.bd",
+     "count": 0
+    },
+    "Banishanta": {
+     "status": "empty",
+     "portal": "banishantaup.khulna.gov.bd",
+     "count": 0
+    },
+    "Dacope": {
+     "status": "no-portal"
+    },
+    "Kailasganj": {
+     "status": "no-portal"
+    },
+    "Kamarkhola": {
+     "status": "listed",
+     "portal": "kamarkholaup.khulna.gov.bd",
+     "count": 2
+    },
+    "Laudubi": {
+     "status": "no-portal"
+    },
+    "Pankhali": {
+     "status": "empty",
+     "portal": "pankhaliup.khulna.gov.bd",
+     "count": 0
+    },
+    "Sutarkhali": {
+     "status": "listed",
+     "portal": "sutarkhaliup.khulna.gov.bd",
+     "count": 5
+    },
+    "Tildanga": {
+     "status": "listed",
+     "portal": "tildangaup.khulna.gov.bd",
+     "count": 2
+    }
+   },
+   "markets": [
+    {
+     "id": "dacope-1",
+     "name": "কালিনগর বাজার",
+     "unionId": "Kamarkhola",
+     "unionText": "কামারখোলা ইউনিয়ন",
+     "address": "৬নং কামারখোলা ইউনিয়ন।",
+     "lease": "কালিনগর বাজারের ইজারা মূল্য-৯৮ হাজার টাকা এবং জয়নগর বাজারের ইজারা মূল্য-৮ হাজার টাকা।",
+     "sources": [
+      "https://kamarkholaup.khulna.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "dacope-2",
+     "name": "জয়নগর বাজার",
+     "unionId": "Kamarkhola",
+     "unionText": "কামারখোলা ইউনিয়ন",
+     "address": "৬নং কামারখোলা ইউনিয়ন।",
+     "lease": "কালিনগর বাজারের ইজারা মূল্য-৯৮ হাজার টাকা এবং জয়নগর বাজারের ইজারা মূল্য-৮ হাজার টাকা।",
+     "sources": [
+      "https://kamarkholaup.khulna.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "dacope-3",
+     "name": "কালাবগী গুরুর কোনা বাজার",
+     "unionId": "Sutarkhali",
+     "unionText": "সুতারখালী ইউনিয়ন",
+     "sources": [
+      "https://sutarkhaliup.khulna.gov.bd/pages/static-pages/69812dd635ce18e1c06f8e3d"
+     ]
+    },
+    {
+     "id": "dacope-4",
+     "name": "কালাবগী বাজার",
+     "unionId": "Sutarkhali",
+     "unionText": "সুতারখালী ইউনিয়ন",
+     "sources": [
+      "https://sutarkhaliup.khulna.gov.bd/pages/static-pages/69812dd635ce18e1c06f8e3d"
+     ]
+    },
+    {
+     "id": "dacope-5",
+     "name": "কেওড়াতলা বাজার",
+     "unionId": "Sutarkhali",
+     "unionText": "সুতারখালী ইউনিয়ন",
+     "sources": [
+      "https://sutarkhaliup.khulna.gov.bd/pages/static-pages/69812dd635ce18e1c06f8e3d"
+     ]
+    },
+    {
+     "id": "dacope-6",
+     "name": "নলিয়ান বাজার",
+     "unionId": "Sutarkhali",
+     "unionText": "সুতারখালী ইউনিয়ন",
+     "sources": [
+      "https://sutarkhaliup.khulna.gov.bd/pages/static-pages/69812dd635ce18e1c06f8e3d"
+     ]
+    },
+    {
+     "id": "dacope-7",
+     "name": "সুতারখালী তেলীরকোনা বাজার",
+     "unionId": "Sutarkhali",
+     "unionText": "সুতারখালী ইউনিয়ন",
+     "sources": [
+      "https://sutarkhaliup.khulna.gov.bd/pages/static-pages/69812dd635ce18e1c06f8e3d"
+     ]
+    },
+    {
+     "id": "dacope-8",
+     "name": "বটবুনিয়া বাজার",
+     "unionId": "Tildanga",
+     "unionText": "তিলডাঙ্গা ইউনিয়ন",
+     "address": "বটবুনিয়া বাজার,দাকোপ,খুলনা।",
+     "lease": null,
+     "sources": [
+      "https://tildangaup.khulna.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "dacope-9",
+     "name": "মোজামনগর বাজার",
+     "unionId": "Tildanga",
+     "unionText": "তিলডাঙ্গা ইউনিয়ন",
+     "address": "মোজামনগর বাজার,দাকোপ,খুলনা।",
+     "lease": null,
+     "sources": [
+      "https://tildangaup.khulna.gov.bd/pages/hatbazar"
+     ]
+    }
+   ]
+  },
+  "bakerganj": {
+   "portal": "bakerganj.barisal.gov.bd",
+   "sources": [
+    {
+     "url": "https://bakerganj.barisal.gov.bd/pages/hatbazar",
+     "level": "upazila",
+     "rows": 40
+    },
+    {
+     "url": "https://charamaddiup.barisal.gov.bd/pages/hatbazar/6978737335ce18e1c0661ca4",
+     "level": "union",
+     "union": "Char Amaddi",
+     "rows": 3,
+     "updated": null
+    },
+    {
+     "url": "https://charamaddiup.barisal.gov.bd/pages/static-pages/6978a33535ce18e1c0672c4e",
+     "level": "union",
+     "union": "Char Amaddi",
+     "rows": 3,
+     "updated": null
+    },
+    {
+     "url": "https://garuriaup.barisal.gov.bd/pages/static-pages/6978879e35ce18e1c0661e1a",
+     "level": "union",
+     "union": "Garuria",
+     "rows": 3,
+     "updated": null
+    },
+    {
+     "url": "https://kabaiup.barisal.gov.bd/pages/static-pages/6978a33a35ce18e1c0672eac",
+     "level": "union",
+     "union": "Kabai",
+     "rows": 5,
+     "updated": null
+    },
+    {
+     "url": "https://niamotiup.barisal.gov.bd/pages/static-pages/697887a335ce18e1c0662030",
+     "level": "union",
+     "union": "Niamati",
+     "rows": 4,
+     "updated": null
+    },
+    {
+     "url": "https://padreeshibpurup.barisal.gov.bd/pages/static-pages/697887a235ce18e1c0661fce",
+     "level": "union",
+     "union": "Padri Shibpur",
+     "rows": 12,
+     "updated": null
+    }
+   ],
+   "unions": {
+    "Bhar Pasha": {
+     "status": "empty",
+     "portal": "bharpashaup.barisal.gov.bd",
+     "count": 0
+    },
+    "Char Amaddi": {
+     "status": "listed",
+     "portal": "charamaddiup.barisal.gov.bd",
+     "count": 6
+    },
+    "Charadi": {
+     "status": "no-portal"
+    },
+    "Darial": {
+     "status": "empty",
+     "portal": "darialup.barisal.gov.bd",
+     "count": 0
+    },
+    "Dudhal": {
+     "status": "listed",
+     "portal": "dudhalup.barisal.gov.bd",
+     "count": 1
+    },
+    "Faridpur": {
+     "status": "listed",
+     "portal": "faridpurup.barisal.gov.bd",
+     "count": 1
+    },
+    "Garuria": {
+     "status": "listed",
+     "portal": "garuriaup.barisal.gov.bd",
+     "count": 6
+    },
+    "Kabai": {
+     "status": "listed",
+     "portal": "kabaiup.barisal.gov.bd",
+     "count": 6
+    },
+    "Kalaskati": {
+     "status": "no-portal"
+    },
+    "Nalua": {
+     "status": "empty",
+     "portal": "naluaup.barisal.gov.bd",
+     "count": 0
+    },
+    "Niamati": {
+     "status": "listed",
+     "portal": "niamotiup.barisal.gov.bd",
+     "count": 4
+    },
+    "Padri Shibpur": {
+     "status": "listed",
+     "portal": "padreeshibpurup.barisal.gov.bd",
+     "count": 12
+    },
+    "Rangasree": {
+     "status": "listed",
+     "portal": "rangasreeup.barisal.gov.bd",
+     "count": 4
+    }
+   },
+   "markets": [
+    {
+     "id": "bakerganj-1",
+     "name": "গোবিন্দপুর হাট",
+     "unionId": null,
+     "unionText": "দূর্গাপাশা ইউনিয়ন",
+     "address": "দূর্গাপাশা ইউনিয়ন",
+     "lease": "২৫,৫০১",
+     "area": null,
+     "managedBy": "মোঃ হারুন তালুকদার, পিতা-মৃতঃ মোঃ আলাউদ্দিন তালুকদার, গ্রাম-গোবিন্দপুর,ডাকঘর-লক্ষ্মীবর্ধন।",
+     "stalls": null,
+     "sources": [
+      "https://bakerganj.barisal.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "bakerganj-2",
+     "name": "সেনের হাট",
+     "unionId": null,
+     "unionText": "দূর্গাপাশা ইউনিয়ন",
+     "address": "দূর্গাপাশা ইউনিয়ন",
+     "lease": "১২,৫৫২",
+     "area": null,
+     "managedBy": "সহিদ হাওলাদার, পিতা-মৃতঃ মোঃ সয়জদ্দিন হাওলাদার, গ্রাম-চর লক্ষ্মীবর্ধন, ডাকঘর-লক্ষ্মীবর্ধন।",
+     "stalls": null,
+     "sources": [
+      "https://bakerganj.barisal.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "bakerganj-3",
+     "name": "কাটাদিয়া বাজার",
+     "unionId": "Char Amaddi",
+     "unionText": "চরামদ্দি ইউনিয়ন",
+     "sources": [
+      "https://charamaddiup.barisal.gov.bd/pages/hatbazar/6978737335ce18e1c0661ca4"
+     ]
+    },
+    {
+     "id": "bakerganj-4",
+     "name": "কাটাদিয়া হাট",
+     "unionId": "Char Amaddi",
+     "unionText": "চরামদ্দি ইউনিয়ন",
+     "address": "চরামদ্দি ইউনিয়ন",
+     "lease": "৪,৪৩১",
+     "area": null,
+     "managedBy": "মোঃ সালাম মৃধা পিতা-মৃত মোহাম্মদ মৃধা গ্রাম- কাটাদিয়া, ডাকঘর-চরামদ্দি।",
+     "stalls": null,
+     "sources": [
+      "https://bakerganj.barisal.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "bakerganj-5",
+     "name": "চরামদ্দি গো হাট",
+     "unionId": "Char Amaddi",
+     "unionText": "চরামদ্দি ইউনিয়ন",
+     "address": "চরামদ্দি ইউনিয়ন",
+     "lease": "৩১,১০০",
+     "area": null,
+     "managedBy": "মোঃ আশ্রাব আলী খান পিতা-মৃত নজর আলী খান, গ্রাম-চরামদ্দি (মাঝগ্রাম), ডাকঘরঃ চরামদ্দি।",
+     "stalls": null,
+     "sources": [
+      "https://bakerganj.barisal.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "bakerganj-6",
+     "name": "চরামদ্দি মিয়াবাড়ি বাজার",
+     "unionId": "Char Amaddi",
+     "unionText": "চরামদ্দি ইউনিয়ন",
+     "sources": [
+      "https://charamaddiup.barisal.gov.bd/pages/hatbazar/6978737335ce18e1c0661ca4"
+     ]
+    },
+    {
+     "id": "bakerganj-7",
+     "name": "চরামদ্দি হাট",
+     "unionId": "Char Amaddi",
+     "unionText": "চরামদ্দি ইউনিয়ন",
+     "address": "চরামদ্দি ইউনিয়ন",
+     "lease": "১৯,৫০০",
+     "area": null,
+     "managedBy": "বি,এম,সাইদুর রহমান পিতা-মৃত আঃ হালিম ভূঁইয়া, গ্রাম-চরামদ্দি (মাঝগ্রাম), ডাকঘরঃ চরামদ্দি।",
+     "stalls": null,
+     "sources": [
+      "https://bakerganj.barisal.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "bakerganj-8",
+     "name": "ঢাপরকাঠী হাট ও বাজার",
+     "unionId": "Char Amaddi",
+     "unionText": "চরামদ্দি ইউনিয়ন",
+     "sources": [
+      "https://charamaddiup.barisal.gov.bd/pages/static-pages/6978a33535ce18e1c0672c4e"
+     ]
+    },
+    {
+     "id": "bakerganj-9",
+     "name": "পশ্চিম চরামদ্দি বাজার",
+     "unionId": "Char Amaddi",
+     "unionText": "চরামদ্দি ইউনিয়ন",
+     "sources": [
+      "https://charamaddiup.barisal.gov.bd/pages/hatbazar/6978737335ce18e1c0661ca4"
+     ]
+    },
+    {
+     "id": "bakerganj-10",
+     "name": "মুইনখালী বাজার",
+     "unionId": "Char Amaddi",
+     "unionText": "চরামদ্দি ইউনিয়ন",
+     "sources": [
+      "https://charamaddiup.barisal.gov.bd/pages/static-pages/6978a33535ce18e1c0672c4e"
+     ]
+    },
+    {
+     "id": "bakerganj-11",
+     "name": "মুদীঘাট বাজার",
+     "unionId": "Char Amaddi",
+     "unionText": "চরামদ্দি ইউনিয়ন",
+     "sources": [
+      "https://charamaddiup.barisal.gov.bd/pages/static-pages/6978a33535ce18e1c0672c4e"
+     ]
+    },
+    {
+     "id": "bakerganj-12",
+     "name": "রানীর হাট",
+     "unionId": "Charadi",
+     "unionText": "চরাদী ইউনিয়ন",
+     "address": "চরাদী ইউনিয়ন",
+     "lease": "৩৩,০০০",
+     "area": null,
+     "managedBy": "এ,এফ,এম আনোয়ারুল হক সাব্বির, পিতা- মৃত আলহাজ্ব আজিজুল হক, গ্রাম-চরাদী, ডাকঘর- রানীর হাট।",
+     "stalls": null,
+     "sources": [
+      "https://bakerganj.barisal.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "bakerganj-13",
+     "name": "হলতা হাট-বাজার",
+     "unionId": "Charadi",
+     "unionText": "-বাজার চরাদী ইউনিয়ন",
+     "address": "চরাদী ইউনিয়ন",
+     "lease": "১,৮০,৮৭৬",
+     "area": null,
+     "managedBy": "এ,এম, রহমান (সেন্টু মিয়া), পিতা- আবদুল ওহাব হাওলাদার, গ্রাম- চরাদী, ডাকঘরঃ চরাদী(হলতা বন্দর)",
+     "stalls": null,
+     "sources": [
+      "https://bakerganj.barisal.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "bakerganj-14",
+     "name": "উত্তমপুর হাট",
+     "unionId": "Darial",
+     "unionText": "দাড়িয়াল ইউনিয়ন",
+     "address": "দাড়িয়াল ইউনিয়ন",
+     "lease": "৮,৬২০",
+     "area": null,
+     "managedBy": "আঃ রাজ্জাক খান, পিতা মৃত হাচন আলী খান, গ্রাম ও ডাকঘরঃ উত্তমপুর।",
+     "stalls": null,
+     "sources": [
+      "https://bakerganj.barisal.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "bakerganj-15",
+     "name": "কামারখালী গো হাট-বাজার",
+     "unionId": "Darial",
+     "unionText": "-বাজার দাড়িয়াল ইউনিয়ন",
+     "address": "দাড়িয়াল ইউনিয়ন",
+     "lease": "৪,৮১,৫৭৫",
+     "area": null,
+     "managedBy": "মোঃ জালাল মৃধা, পিতা- মৃত নওয়াব আলী মৃধা, গ্রাম-বামনীকাঠী, ডাকঘর- কামারখালী",
+     "stalls": null,
+     "sources": [
+      "https://bakerganj.barisal.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "bakerganj-16",
+     "name": "কামারখালী হাট-বাজার",
+     "unionId": "Darial",
+     "unionText": "-বাজার দাড়িয়াল ইউনিয়ন",
+     "address": "দাড়িয়াল ইউনিয়ন",
+     "lease": "১,৯৫,৫০০",
+     "area": null,
+     "managedBy": "মোঃ ফারুকুল ইসলাম, পিতা- মোঃ ইউনুচ মিয়া, গ্রাম-উত্তর কাজলাকাঠী, ডাকঘর- কামারখালী",
+     "stalls": null,
+     "sources": [
+      "https://bakerganj.barisal.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "bakerganj-17",
+     "name": "তালুকদারের হাট",
+     "unionId": "Darial",
+     "unionText": "দাড়িয়াল ইউনিয়ন",
+     "address": "দাড়িয়াল ইউনিয়ন",
+     "lease": "৩,৫৫০",
+     "area": null,
+     "managedBy": "আঃ রশিদ হাওলাদার, পিতা- হযরত আলী হাওলাদার, গ্রাম ও ডাকঘরঃ কাজলাকাঠী।",
+     "stalls": null,
+     "sources": [
+      "https://bakerganj.barisal.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "bakerganj-18",
+     "name": "বালিয়ার হাট",
+     "unionId": "Darial",
+     "unionText": "দাড়িয়াল ইউনিয়ন",
+     "address": "দাড়িয়াল ইউনিয়ন",
+     "lease": "২,৩০০",
+     "area": null,
+     "managedBy": "মোঃ মোশারেফ হোসেন খান, পিতা মৃত আলী আজিম খান, গ্রাম- উত্তর কাজলাকাঠী, ডাকঘর-কাজলাকাঠী।",
+     "stalls": null,
+     "sources": [
+      "https://bakerganj.barisal.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "bakerganj-19",
+     "name": "মাতুব্বরের হাট",
+     "unionId": "Darial",
+     "unionText": "দাড়িয়াল ইউনিয়ন",
+     "address": "দাড়িয়াল ইউনিয়ন",
+     "lease": "৩২৪",
+     "area": null,
+     "managedBy": "মোঃ দেলোয়ার হোসেন, পিতা- মৃত আঃ মোতালেব হাওলাদার, গ্রাম- দঃ কাজলাকাঠী, ডাকঃ মাতুব্বরের হাট।",
+     "stalls": null,
+     "sources": [
+      "https://bakerganj.barisal.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "bakerganj-20",
+     "name": "মিয়ার হাট",
+     "unionId": "Darial",
+     "unionText": "দাড়িয়াল ইউনিয়ন",
+     "address": "দাড়িয়াল ইউনিয়ন",
+     "lease": "৪,৩৫০",
+     "area": null,
+     "managedBy": "মোঃ জামাল হাওলাদার, পিতা-মৃত আজাহার হাওলাদার, গ্রাম ও ডাকঘরঃ দাড়িয়াল।",
+     "stalls": null,
+     "sources": [
+      "https://bakerganj.barisal.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "bakerganj-21",
+     "name": "ডিকেপি স্কুলের হাট",
+     "unionId": "Dudhal",
+     "unionText": "দুধল ইউনিয়ন",
+     "address": "দুধল ইউনিয়ন",
+     "lease": "৩,১১৫",
+     "area": null,
+     "managedBy": "মোঃ দেলোয়ার হাওলাদার, পিতা-মেনাজ উদ্দিন হাওলাদার, গ্রাম ও ডাকঘরঃ দুধল।",
+     "stalls": null,
+     "sources": [
+      "https://bakerganj.barisal.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "bakerganj-22",
+     "name": "বান্দের হাট",
+     "unionId": "Dudhal",
+     "unionText": "দুধল ইউনিয়ন",
+     "address": "দুধল ইউনিয়ন",
+     "lease": "১১,১১১",
+     "area": null,
+     "managedBy": "মোঃ দেলোয়ার হোসেন হাওলাদার, পিতা-মৃত নাজেম উদ্দিন হাওলাদার, গ্রাম- পূর্ব দুধল, ডাকঘর- দুধল মাদ্রাসা ।",
+     "stalls": null,
+     "sources": [
+      "https://bakerganj.barisal.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "bakerganj-23",
+     "name": "শতরাজ রতনা আমিন হাট",
+     "unionId": "Dudhal",
+     "unionText": "দুধল ইউনিয়ন",
+     "address": "দুধল ইউনিয়ন",
+     "lease": "১,৮৩,৫০০",
+     "area": null,
+     "managedBy": "বজলুর রহমান সিকদার, পিতা-আঃ জব্বার সিকদার, গ্রাম-দুধল, ডাকঘর-দুধল মাদ্রাসা ।",
+     "stalls": null,
+     "sources": [
+      "https://bakerganj.barisal.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "bakerganj-24",
+     "name": "সতরাজ বাজার",
+     "unionId": "Dudhal",
+     "unionText": "দুধল ইউনিয়ন",
+     "address": "দুধল বাকেরগঞ্জ,জেলাঃবরিশাল",
+     "lease": "২০০০০০০",
+     "sources": [
+      "https://dudhalup.barisal.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "bakerganj-25",
+     "name": "সুন্দরকাঠী গো হাট",
+     "unionId": "Dudhal",
+     "unionText": "দুধল ইউনিয়ন",
+     "address": "দুধল ইউনিয়ন",
+     "lease": "১,৮১,৬০০",
+     "area": null,
+     "managedBy": "মোঃ ফিরোজ আলম, পিতা আবদুস সোবহান মাঝি, ৫ নং ওয়ার্ড, বাকেরগঞ্জ পৌরসভা।",
+     "stalls": null,
+     "sources": [
+      "https://bakerganj.barisal.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "bakerganj-26",
+     "name": "সুন্দরকাঠী ছাদের হোসেন হাট",
+     "unionId": "Dudhal",
+     "unionText": "দুধল ইউনিয়ন",
+     "address": "দুধল ইউনিয়ন",
+     "lease": "৩,১৫০",
+     "area": null,
+     "managedBy": "জহিরুল ইসলামা মোল্লা, পিতা- হাজী আঃ রশিদ মোল্লা, গ্রাম- সুন্দরকাঠী, ডাকঘর- সুন্দরকাঠী।",
+     "stalls": null,
+     "sources": [
+      "https://bakerganj.barisal.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "bakerganj-27",
+     "name": "গাজী তলা হাট",
+     "unionId": "Faridpur",
+     "unionText": "ফরিদপুর ইউনিয়ন",
+     "address": "ফরিদপুর ইউনিয়ন",
+     "lease": "খাস কালেকশান",
+     "area": null,
+     "managedBy": "কোন দরপত্র দাখিল না হওয়ায় ইজারা বন্দোবস্ত দেয়া হয়নি",
+     "stalls": null,
+     "sources": [
+      "https://bakerganj.barisal.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "bakerganj-28",
+     "name": "জনতা হাট",
+     "unionId": "Faridpur",
+     "unionText": "ফরিদপুর ইউনিয়ন",
+     "address": "ফরিদপুর ইউনিয়ন",
+     "lease": "খাস কালেকশান",
+     "area": null,
+     "managedBy": "কোন দরপত্র দাখিল না হওয়ায় ইজারা বন্দোবস্ত দেয়া হয়নি",
+     "stalls": null,
+     "sources": [
+      "https://bakerganj.barisal.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "bakerganj-29",
+     "name": "জনতার হাট",
+     "unionId": "Faridpur",
+     "unionText": "ফরিদপুর ইউনিয়ন",
+     "address": null,
+     "lease": null,
+     "sources": [
+      "https://faridpurup.barisal.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "bakerganj-30",
+     "name": "ওয়াহেদপুর বাজার",
+     "unionId": "Garuria",
+     "unionText": "গারুড়িয়া ইউনিয়ন",
+     "sources": [
+      "https://garuriaup.barisal.gov.bd/pages/static-pages/6978879e35ce18e1c0661e1a"
+     ]
+    },
+    {
+     "id": "bakerganj-31",
+     "name": "খয়রাবাদ হাট",
+     "unionId": "Garuria",
+     "unionText": "গারুরীয়া ইউনিয়ন",
+     "address": "গারুরীয়া ইউনিয়ন",
+     "lease": "৪৭,৩৩৩",
+     "area": null,
+     "managedBy": "মোঃ শাহজাহান মল্লিক, পিতা মৃতঃ রমজান মল্লিক, গ্রাম ও ডাকঘরঃ খয়রাবাদ।",
+     "stalls": null,
+     "sources": [
+      "https://bakerganj.barisal.gov.bd/pages/hatbazar",
+      "https://garuriaup.barisal.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "bakerganj-32",
+     "name": "ডিংগারহাট",
+     "unionId": "Garuria",
+     "unionText": "গারুড়িয়া ইউনিয়ন",
+     "address": "ডিংগারহাট, বাকেরগঞ্জ, বরিশাল।",
+     "lease": null,
+     "sources": [
+      "https://garuriaup.barisal.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "bakerganj-33",
+     "name": "নীলগঞ্জ হাট",
+     "unionId": "Garuria",
+     "unionText": "গারুরীয়া ইউনিয়ন",
+     "address": "গারুরীয়া ইউনিয়ন",
+     "lease": "১৮,০০০",
+     "area": null,
+     "managedBy": "মোঃ ইব্রাহিম হাওলাদার, পিতা-মৃতঃ মোত্তুার আলী হাওলাদার, গ্রাম-সুখী নীলগঞ্জ, ডাকঘরঃ কাঠীপাড়া।",
+     "stalls": null,
+     "sources": [
+      "https://bakerganj.barisal.gov.bd/pages/hatbazar",
+      "https://garuriaup.barisal.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "bakerganj-34",
+     "name": "বুড়িরপাড় বাজার",
+     "unionId": "Garuria",
+     "unionText": "গারুড়িয়া ইউনিয়ন",
+     "sources": [
+      "https://garuriaup.barisal.gov.bd/pages/static-pages/6978879e35ce18e1c0661e1a"
+     ]
+    },
+    {
+     "id": "bakerganj-35",
+     "name": "সুবিল বাজার",
+     "unionId": "Garuria",
+     "unionText": "গারুড়িয়া ইউনিয়ন",
+     "sources": [
+      "https://garuriaup.barisal.gov.bd/pages/static-pages/6978879e35ce18e1c0661e1a"
+     ]
+    },
+    {
+     "id": "bakerganj-36",
+     "name": "উত্তর কবাই হাট",
+     "unionId": "Kabai",
+     "unionText": "কবাই ইউনিয়ন",
+     "address": "কবাই ইউনিয়ন",
+     "lease": "২১,৯৫০",
+     "area": null,
+     "managedBy": "মোঃ মাসুদ গাজী, পিতা-মোঃ ইউনুছ গাজী, গ্রাম-উত্তর কবাই, ডাকঘরঃ চুনাখালী।",
+     "stalls": null,
+     "sources": [
+      "https://bakerganj.barisal.gov.bd/pages/hatbazar",
+      "https://kabaiup.barisal.gov.bd/pages/static-pages/6978a33a35ce18e1c0672eac"
+     ]
+    },
+    {
+     "id": "bakerganj-37",
+     "name": "পূর্ব লক্ষ্মীপাশা হাট",
+     "unionId": "Kabai",
+     "unionText": "কবাই ইউনিয়ন",
+     "address": "কবাই ইউনিয়ন",
+     "lease": "খাস কালেকশান",
+     "area": null,
+     "managedBy": "কোন দরপত্র দাখিল না হওয়ায় ইজারা বন্দোবস্ত দেয়া হয়নি",
+     "stalls": null,
+     "sources": [
+      "https://bakerganj.barisal.gov.bd/pages/hatbazar",
+      "https://kabaiup.barisal.gov.bd/pages/static-pages/6978a33a35ce18e1c0672eac"
+     ]
+    },
+    {
+     "id": "bakerganj-38",
+     "name": "পেয়ারপুর বাজার",
+     "unionId": "Kabai",
+     "unionText": "কবাই ইউনিয়ন",
+     "address": "পেয়ারপুর বাজার",
+     "lease": "100000",
+     "sources": [
+      "https://kabaiup.barisal.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "bakerganj-39",
+     "name": "পেয়ারপুর হাট",
+     "unionId": "Kabai",
+     "unionText": "কবাই ইউনিয়ন",
+     "address": "কবাই ইউনিয়ন",
+     "lease": "খাস কালেকশান",
+     "area": null,
+     "managedBy": "কোন দরপত্র দাখিল না হওয়ায় ইজারা বন্দোবস্ত দেয়া হয়নি",
+     "stalls": null,
+     "sources": [
+      "https://bakerganj.barisal.gov.bd/pages/hatbazar",
+      "https://kabaiup.barisal.gov.bd/pages/static-pages/6978a33a35ce18e1c0672eac"
+     ]
+    },
+    {
+     "id": "bakerganj-40",
+     "name": "শিয়ালঘূনী বাজার",
+     "unionId": "Kabai",
+     "unionText": "কবাই ইউনিয়ন",
+     "sources": [
+      "https://kabaiup.barisal.gov.bd/pages/static-pages/6978a33a35ce18e1c0672eac"
+     ]
+    },
+    {
+     "id": "bakerganj-41",
+     "name": "হানুয়া বাজার",
+     "unionId": "Kabai",
+     "unionText": "কবাই ইউনিয়ন",
+     "sources": [
+      "https://kabaiup.barisal.gov.bd/pages/static-pages/6978a33a35ce18e1c0672eac"
+     ]
+    },
+    {
+     "id": "bakerganj-42",
+     "name": "কলসকাঠী হাট",
+     "unionId": "Kalaskati",
+     "unionText": "কলসকাঠী ইউনিয়ন",
+     "address": "কলসকাঠী ইউনিয়ন",
+     "lease": "৭,০০,১০০",
+     "area": null,
+     "managedBy": "মোঃ সোহরাব হোসেন খান, পিতা মৃত আদম আলী খান, গ্রাম ও ডাকঘরঃ কলসকাঠী।",
+     "stalls": null,
+     "sources": [
+      "https://bakerganj.barisal.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "bakerganj-43",
+     "name": "শিমুলতলা হাট",
+     "unionId": "Nalua",
+     "unionText": "নলুয়া ইউনিয়ন",
+     "address": "নলুয়া ইউনিয়ন",
+     "lease": "৬০,১০০",
+     "area": null,
+     "managedBy": "মোঃ আল মামুন, পিতা-মৃত আলহাজ্ব তাবারক হোসেন, গ্রাম ও ডাকঘরঃ মধ্য নলুয়া।",
+     "stalls": null,
+     "sources": [
+      "https://bakerganj.barisal.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "bakerganj-44",
+     "name": "চামটা গো হাট",
+     "unionId": "Niamati",
+     "unionText": "নিয়ামতি ইউনিয়ন",
+     "address": "নিয়ামতি ইউনিয়ন",
+     "lease": "১,৬৭,০০০",
+     "area": null,
+     "managedBy": "মিঠুন কুমার দে, পিতা-তপন কুমার দে, ৫ নং ওয়ার্ড, বাকেরগঞ্জ পৌরসভা।",
+     "stalls": null,
+     "sources": [
+      "https://bakerganj.barisal.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "bakerganj-45",
+     "name": "চামটা বাজার",
+     "unionId": "Niamati",
+     "unionText": "নিয়ামতি ইউনিয়ন",
+     "sources": [
+      "https://niamotiup.barisal.gov.bd/pages/static-pages/697887a335ce18e1c0662030"
+     ]
+    },
+    {
+     "id": "bakerganj-46",
+     "name": "নিয়ামতি বাজার",
+     "unionId": "Niamati",
+     "unionText": "নিয়ামতি ইউনিয়ন",
+     "sources": [
+      "https://niamotiup.barisal.gov.bd/pages/static-pages/697887a335ce18e1c0662030"
+     ]
+    },
+    {
+     "id": "bakerganj-47",
+     "name": "নিয়ামতি হাট-বাজার",
+     "unionId": "Niamati",
+     "unionText": "-বাজার নিয়ামতি ইউনিয়ন",
+     "address": "নিয়ামতি ইউনিয়ন",
+     "lease": "৩,৪০,১০০",
+     "area": null,
+     "managedBy": "মোঃ আনোয়ার হোসেন, পিতা-আবদুল করিম হাওলাদার, গ্রাম ও ডাকঘরঃ নিয়ামতি।",
+     "stalls": null,
+     "sources": [
+      "https://bakerganj.barisal.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "bakerganj-48",
+     "name": "বাংলা বাজার হাট",
+     "unionId": "Niamati",
+     "unionText": "নিয়ামতি ইউনিয়ন",
+     "address": "নিয়ামতি ইউনিয়ন",
+     "lease": "৭৩,০০০",
+     "area": null,
+     "managedBy": "বিপ্লব চন্দ্র দাস, পিতা-মৃতঃ নরেন চন্দ্র দাস,০৫ নং ওয়ার্ড, বাকেরগঞ্জ পৌরসভা।",
+     "stalls": null,
+     "sources": [
+      "https://bakerganj.barisal.gov.bd/pages/hatbazar",
+      "https://niamotiup.barisal.gov.bd/pages/static-pages/697887a335ce18e1c0662030"
+     ]
+    },
+    {
+     "id": "bakerganj-49",
+     "name": "মহেশপুর বাজার",
+     "unionId": "Niamati",
+     "unionText": "নিয়ামতি ইউনিয়ন",
+     "sources": [
+      "https://niamotiup.barisal.gov.bd/pages/static-pages/697887a335ce18e1c0662030"
+     ]
+    },
+    {
+     "id": "bakerganj-50",
+     "name": "মহেশপুর হাট",
+     "unionId": "Niamati",
+     "unionText": "নিয়ামতি ইউনিয়ন",
+     "address": "নিয়ামতি ইউনিয়ন",
+     "lease": "২৯,১০০",
+     "area": null,
+     "managedBy": "বিপ্লব চন্দ্র দাস, পিতা-মৃতঃ নরেন চন্দ্র দাস,০৫ নং ওয়ার্ড, বাকেরগঞ্জ পৌরসভা।",
+     "stalls": null,
+     "sources": [
+      "https://bakerganj.barisal.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "bakerganj-51",
+     "name": "আমুয়ার সোপ বাজার",
+     "unionId": "Padri Shibpur",
+     "unionText": "পাদ্রি শিবপুর ইউনিয়ন",
+     "sources": [
+      "https://padreeshibpurup.barisal.gov.bd/pages/static-pages/697887a235ce18e1c0661fce"
+     ]
+    },
+    {
+     "id": "bakerganj-52",
+     "name": "এম পি হাট",
+     "unionId": "Padri Shibpur",
+     "unionText": "পাদ্রি শিবপুর ইউনিয়ন",
+     "sources": [
+      "https://padreeshibpurup.barisal.gov.bd/pages/static-pages/697887a235ce18e1c0661fce"
+     ]
+    },
+    {
+     "id": "bakerganj-53",
+     "name": "কানকি হাট",
+     "unionId": "Padri Shibpur",
+     "unionText": "পাদ্রীশিবপুর ইউনিয়ন",
+     "address": "পাদ্রীশিবপুর ইউনিয়ন",
+     "lease": "২৩,৬৫০",
+     "area": null,
+     "managedBy": "পনু খলিফা, পিতা-মৃতঃ আমিন খলিফা, গ্রাম ও ডাকঘরঃ পাদ্রীশিবপুর।",
+     "stalls": null,
+     "sources": [
+      "https://bakerganj.barisal.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "bakerganj-54",
+     "name": "কানকী বাজার",
+     "unionId": "Padri Shibpur",
+     "unionText": "পাদ্রি শিবপুর ইউনিয়ন",
+     "sources": [
+      "https://padreeshibpurup.barisal.gov.bd/pages/static-pages/697887a235ce18e1c0661fce"
+     ]
+    },
+    {
+     "id": "bakerganj-55",
+     "name": "গাজির হাট",
+     "unionId": "Padri Shibpur",
+     "unionText": "পাদ্রি শিবপুর ইউনিয়ন",
+     "sources": [
+      "https://padreeshibpurup.barisal.gov.bd/pages/static-pages/697887a235ce18e1c0661fce"
+     ]
+    },
+    {
+     "id": "bakerganj-56",
+     "name": "চেয়ারম্যান গো হাট",
+     "unionId": "Padri Shibpur",
+     "unionText": "পাদ্রীশিবপুর ইউনিয়ন",
+     "address": "পাদ্রীশিবপুর ইউনিয়ন",
+     "lease": "৮৭,০০০",
+     "area": null,
+     "managedBy": "জাহান আরা পারভীন, স্বামীঃ এম,এ বাসার, গ্রাম ও ডাকঘরঃ পাদ্রীশিবপুর।",
+     "stalls": null,
+     "sources": [
+      "https://bakerganj.barisal.gov.bd/pages/hatbazar",
+      "https://padreeshibpurup.barisal.gov.bd/pages/static-pages/697887a235ce18e1c0661fce"
+     ]
+    },
+    {
+     "id": "bakerganj-57",
+     "name": "জনতা বাজার",
+     "unionId": "Padri Shibpur",
+     "unionText": "পাদ্রি শিবপুর ইউনিয়ন",
+     "sources": [
+      "https://padreeshibpurup.barisal.gov.bd/pages/static-pages/697887a235ce18e1c0661fce"
+     ]
+    },
+    {
+     "id": "bakerganj-58",
+     "name": "দূর্গাপুর সুলিচ গেট বাজার",
+     "unionId": "Padri Shibpur",
+     "unionText": "পাদ্রি শিবপুর ইউনিয়ন",
+     "sources": [
+      "https://padreeshibpurup.barisal.gov.bd/pages/static-pages/697887a235ce18e1c0661fce"
+     ]
+    },
+    {
+     "id": "bakerganj-59",
+     "name": "নুরনগর বাজার",
+     "unionId": "Padri Shibpur",
+     "unionText": "পাদ্রি শিবপুর ইউনিয়ন",
+     "sources": [
+      "https://padreeshibpurup.barisal.gov.bd/pages/static-pages/697887a235ce18e1c0661fce"
+     ]
+    },
+    {
+     "id": "bakerganj-60",
+     "name": "বিসমিল্লাহ বাজার",
+     "unionId": "Padri Shibpur",
+     "unionText": "পাদ্রি শিবপুর ইউনিয়ন",
+     "sources": [
+      "https://padreeshibpurup.barisal.gov.bd/pages/static-pages/697887a235ce18e1c0661fce"
+     ]
+    },
+    {
+     "id": "bakerganj-61",
+     "name": "বিসমিল্লাহ হাট-বাজার",
+     "unionId": "Padri Shibpur",
+     "unionText": "-বাজার পাদ্রীশিবপুর ইউনিয়ন",
+     "address": "পাদ্রীশিবপুর ইউনিয়ন",
+     "lease": "২৬,০০০",
+     "area": null,
+     "managedBy": "সুনীল চন্দ্র বেপারী, পিতা-সুরেন্দ্র নাথ বেপারী, গ্রাম ও ডাকঘরঃ পাদ্রীশিবপুর।",
+     "stalls": null,
+     "sources": [
+      "https://bakerganj.barisal.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "bakerganj-62",
+     "name": "ভবানীপুর বাজার",
+     "unionId": "Padri Shibpur",
+     "unionText": "পাদ্রি শিবপুর ইউনিয়ন",
+     "sources": [
+      "https://padreeshibpurup.barisal.gov.bd/pages/static-pages/697887a235ce18e1c0661fce"
+     ]
+    },
+    {
+     "id": "bakerganj-63",
+     "name": "কালিগঞ্জ বাজার",
+     "unionId": "Rangasree",
+     "unionText": "রঙ্গশ্রী ইউনিয়ন",
+     "address": "কালিগঞ্জ বাজার , বাকেরগঞ্জ , বরিশাল",
+     "lease": "৩,৬০.৫৫০",
+     "sources": [
+      "https://rangasreeup.barisal.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "bakerganj-64",
+     "name": "কালিগঞ্জ হাট-বাজার",
+     "unionId": "Rangasree",
+     "unionText": "-বাজার রঙ্গশ্রী ইউনিয়ন",
+     "address": "রঙ্গশ্রী ইউনিয়ন",
+     "lease": "৩,২৫,১০০",
+     "area": null,
+     "managedBy": "মোঃ হাবিবুর রহমান জোমাদ্দার, পিতা-মৃতঃ আলহাজ্ব হাসেম আলী জোমাদ্দার, গ্রাম- ফলাঘর, ডাকঘরঃ কালীগঞ্জ।",
+     "stalls": null,
+     "sources": [
+      "https://bakerganj.barisal.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "bakerganj-65",
+     "name": "বাহাদুরপুর গো হাট",
+     "unionId": "Rangasree",
+     "unionText": "রঙ্গশ্রী ইউনিয়ন",
+     "address": "রঙ্গশ্রী ইউনিয়ন",
+     "lease": "১৬,৫১,০০০",
+     "area": null,
+     "managedBy": "মোঃ হেলাল উদ্দিন মোল্লা, পিতা-মৃতঃ হাতেম আলী মোল্লা, গ্রাম - বাহাদুরপুর, ডাকঘরঃ বোয়ালিয়া ।",
+     "stalls": null,
+     "sources": [
+      "https://bakerganj.barisal.gov.bd/pages/hatbazar",
+      "https://rangasreeup.barisal.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "bakerganj-66",
+     "name": "বোতরার হাট",
+     "unionId": "Rangasree",
+     "unionText": "রঙ্গশ্রী ইউনিয়ন",
+     "address": "রঙ্গশ্রী ইউনিয়ন",
+     "lease": "১৪,৭৮৯",
+     "area": null,
+     "managedBy": "মোঃ মাসুদ খান, পিতা-মৃতঃ তাজেম আলী, গ্রাম-বিরংগল, ডাকঘরঃ শ্যামপুর।",
+     "stalls": null,
+     "sources": [
+      "https://bakerganj.barisal.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "bakerganj-67",
+     "name": "বোয়ালিয়া হাট-বাজার",
+     "unionId": "Rangasree",
+     "unionText": "-বাজার রঙ্গশ্রী ইউনিয়ন",
+     "address": "রঙ্গশ্রী ইউনিয়ন",
+     "lease": "৮,৫৭,০০০",
+     "area": null,
+     "managedBy": "হারুন অর রশিদ সিকদার, পিতা-মৃতঃ ইসমাইল সিকদার, গ্রাম- নন্দপাড়া, ডাকঘরঃ বোয়ালিয়া বাজার।",
+     "stalls": null,
+     "sources": [
+      "https://bakerganj.barisal.gov.bd/pages/hatbazar",
+      "https://rangasreeup.barisal.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "bakerganj-68",
+     "name": "শ্যামপুর হাট",
+     "unionId": "Rangasree",
+     "unionText": "রঙ্গশ্রী ইউনিয়ন",
+     "address": "রঙ্গশ্রী ইউনিয়ন",
+     "lease": "৩১,২০০",
+     "area": null,
+     "managedBy": "মোঃ মেহেদী হাসান শামীম, পিতা-মৃতঃ কাঞ্চন আলী ফকির, গ্রাম ও ডাকঘরঃ শ্যামপুর।",
+     "stalls": null,
+     "sources": [
+      "https://bakerganj.barisal.gov.bd/pages/hatbazar",
+      "https://rangasreeup.barisal.gov.bd/pages/hatbazar"
+     ]
+    }
+   ]
+  },
+  "gangachara": {
+   "portal": "gangachara.rangpur.gov.bd",
+   "sources": [
+    {
+     "url": "https://gangachara.rangpur.gov.bd/pages/hatbazar",
+     "level": "upazila",
+     "rows": 3
+    },
+    {
+     "url": "https://gangachara.rangpur.gov.bd/pages/static-pages/69773757c4774958d7c0eadd",
+     "level": "upazila",
+     "rows": 18,
+     "updated": null
+    },
+    {
+     "url": "https://alambiditorup.rangpur.gov.bd/pages/hatbazar/697700b3a31054345f17c97d",
+     "level": "union",
+     "union": "Alam Biditar",
+     "rows": 1,
+     "updated": null
+    },
+    {
+     "url": "https://betgariup.rangpur.gov.bd/pages/static-pages/69770c91c4774958d7c02778",
+     "level": "union",
+     "union": "Betgari",
+     "rows": 4,
+     "updated": null
+    },
+    {
+     "url": "https://gojoghontaup.rangpur.gov.bd/pages/static-pages/69770c92c4774958d7c02803",
+     "level": "union",
+     "union": "Gajaghanta",
+     "rows": 12,
+     "updated": null
+    },
+    {
+     "url": "https://gojoghontaup.rangpur.gov.bd/pages/static-pages/697759ebc4774958d7c1e1ac",
+     "level": "union",
+     "union": "Gajaghanta",
+     "rows": 8,
+     "updated": null
+    },
+    {
+     "url": "https://kolcondoup.rangpur.gov.bd/pages/static-pages/69770c94c4774958d7c028b6",
+     "level": "union",
+     "union": "Kolkanda",
+     "rows": 6,
+     "updated": null
+    },
+    {
+     "url": "https://lakkhitariup.rangpur.gov.bd/pages/static-pages/69772b89c4774958d7c0aaac",
+     "level": "union",
+     "union": "Lakshmitari",
+     "rows": 7,
+     "updated": null
+    },
+    {
+     "url": "https://lakkhitariup.rangpur.gov.bd/pages/static-pages/697759c4c4774958d7c1ceeb",
+     "level": "union",
+     "union": "Lakshmitari",
+     "rows": 7,
+     "updated": null
+    },
+    {
+     "url": "https://morneyaup.rangpur.gov.bd/pages/static-pages/69770c95c4774958d7c028ec",
+     "level": "union",
+     "union": "Marania",
+     "rows": 9,
+     "updated": null
+    },
+    {
+     "url": "https://morneyaup.rangpur.gov.bd/pages/static-pages/69775a00c4774958d7c1eb64",
+     "level": "union",
+     "union": "Marania",
+     "rows": 9,
+     "updated": null
+    }
+   ],
+   "unions": {
+    "Alam Biditar": {
+     "status": "listed",
+     "portal": "alambiditorup.rangpur.gov.bd",
+     "count": 6
+    },
+    "Barabil": {
+     "status": "listed",
+     "portal": "borobilup.rangpur.gov.bd",
+     "count": 5
+    },
+    "Betgari": {
+     "status": "listed",
+     "portal": "betgariup.rangpur.gov.bd",
+     "count": 14
+    },
+    "Gajaghanta": {
+     "status": "listed",
+     "portal": "gojoghontaup.rangpur.gov.bd",
+     "count": 21
+    },
+    "Gangachara": {
+     "status": "listed",
+     "portal": "gongachoraup.rangpur.gov.bd",
+     "count": 4
+    },
+    "Khaleya": {
+     "status": "no-portal"
+    },
+    "Kolkanda": {
+     "status": "listed",
+     "portal": "kolcondoup.rangpur.gov.bd",
+     "count": 6
+    },
+    "Lakshmitari": {
+     "status": "listed",
+     "portal": "lakkhitariup.rangpur.gov.bd",
+     "count": 20
+    },
+    "Marania": {
+     "status": "listed",
+     "portal": "morneyaup.rangpur.gov.bd",
+     "count": 20
+    },
+    "Nohali": {
+     "status": "empty",
+     "portal": "nohaliup.rangpur.gov.bd",
+     "count": 0
+    }
+   },
+   "markets": [
+    {
+     "id": "gangachara-1",
+     "name": "আলদাদপুর হাট",
+     "unionId": null,
+     "unionText": null,
+     "area": "০.৭০ একর",
+     "sources": [
+      "https://gangachara.rangpur.gov.bd/pages/static-pages/69773757c4774958d7c0eadd"
+     ]
+    },
+    {
+     "id": "gangachara-2",
+     "name": "কচুয়া হাট",
+     "unionId": null,
+     "unionText": null,
+     "area": "০.৩৮ একর",
+     "sources": [
+      "https://gangachara.rangpur.gov.bd/pages/static-pages/69773757c4774958d7c0eadd"
+     ]
+    },
+    {
+     "id": "gangachara-3",
+     "name": "খলেয়াগঞ্জিপুর হাট",
+     "unionId": null,
+     "unionText": null,
+     "area": "০.৪৬ একর",
+     "sources": [
+      "https://gangachara.rangpur.gov.bd/pages/static-pages/69773757c4774958d7c0eadd"
+     ]
+    },
+    {
+     "id": "gangachara-4",
+     "name": "গংগাচড়া হাট",
+     "unionId": null,
+     "unionText": null,
+     "area": "১.০০ ১ / ২ একর",
+     "sources": [
+      "https://gangachara.rangpur.gov.bd/pages/static-pages/69773757c4774958d7c0eadd"
+     ]
+    },
+    {
+     "id": "gangachara-5",
+     "name": "গোডাউনের হাট",
+     "unionId": null,
+     "unionText": null,
+     "area": "০.৩৪ একর",
+     "sources": [
+      "https://gangachara.rangpur.gov.bd/pages/static-pages/69773757c4774958d7c0eadd"
+     ]
+    },
+    {
+     "id": "gangachara-6",
+     "name": "তুলশী বৈরাগীর হাট",
+     "unionId": null,
+     "unionText": null,
+     "area": "০.১৯একর",
+     "sources": [
+      "https://gangachara.rangpur.gov.bd/pages/static-pages/69773757c4774958d7c0eadd"
+     ]
+    },
+    {
+     "id": "gangachara-7",
+     "name": "বকশিগঞ্জ হাট",
+     "unionId": null,
+     "unionText": null,
+     "area": "০.৪০ একর",
+     "sources": [
+      "https://gangachara.rangpur.gov.bd/pages/static-pages/69773757c4774958d7c0eadd"
+     ]
+    },
+    {
+     "id": "gangachara-8",
+     "name": "মন্থনা হাট",
+     "unionId": null,
+     "unionText": null,
+     "area": "১.৮৪ একর",
+     "sources": [
+      "https://gangachara.rangpur.gov.bd/pages/static-pages/69773757c4774958d7c0eadd"
+     ]
+    },
+    {
+     "id": "gangachara-9",
+     "name": "মালিফের বাজার",
+     "unionId": null,
+     "unionText": null,
+     "area": "১.০২ একর",
+     "sources": [
+      "https://gangachara.rangpur.gov.bd/pages/static-pages/69773757c4774958d7c0eadd"
+     ]
+    },
+    {
+     "id": "gangachara-10",
+     "name": "সয়রাবাড়ী হাট",
+     "unionId": null,
+     "unionText": null,
+     "area": "১.২৪ একর",
+     "sources": [
+      "https://gangachara.rangpur.gov.bd/pages/static-pages/69773757c4774958d7c0eadd"
+     ]
+    },
+    {
+     "id": "gangachara-11",
+     "name": "কুতুবপীরেরহাট",
+     "unionId": "Alam Biditar",
+     "unionText": "আলমবিদিতর ইউনিয়ন",
+     "area": "০.২৬ ১ / ২ একর",
+     "sources": [
+      "https://gangachara.rangpur.gov.bd/pages/static-pages/69773757c4774958d7c0eadd",
+      "https://alambiditorup.rangpur.gov.bd/pages/hatbazar",
+      "https://alambiditorup.rangpur.gov.bd/pages/hatbazar/697700b3a31054345f17c97d"
+     ],
+     "address": "কুতুব ০২নং ওয়ার্ড, আলমবিদিতর, গংগাচড়া, রংপুর।",
+     "lease": "১,৬০০ হাজার টাকা মাত্র"
+    },
+    {
+     "id": "gangachara-12",
+     "name": "বকসিগঞ্জ হাট ও বাজার",
+     "unionId": "Alam Biditar",
+     "unionText": "আলমবিদিতর ইউনিয়ন",
+     "address": "তালুক ভূবন ০৯ নং ওয়ার্ড, বকসিগঞ্জ, আলমবিদিতর, গংগাচড়া, রংপুর।",
+     "lease": "৯৯,০০০ হাজার টাকা মাত্র",
+     "sources": [
+      "https://alambiditorup.rangpur.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gangachara-13",
+     "name": "বড়াইবাড়ী হাট",
+     "unionId": "Alam Biditar",
+     "unionText": "আলমবিদিতর ইউনিয়ন",
+     "area": "০.৮০ একর",
+     "sources": [
+      "https://gangachara.rangpur.gov.bd/pages/static-pages/69773757c4774958d7c0eadd",
+      "https://alambiditorup.rangpur.gov.bd/pages/hatbazar"
+     ],
+     "address": "আলমবিদিতর, গংগাচড়া, রংপুর"
+    },
+    {
+     "id": "gangachara-14",
+     "name": "সয়ড়াবাড়ী হাট ও বাজার",
+     "unionId": "Alam Biditar",
+     "unionText": "আলমবিদিতর ইউনিয়ন",
+     "address": "সয়ড়াবাড়ী, আলমবিদিতর, গংগাচড়া, রংপুর।",
+     "lease": "২,০০,০০০/-",
+     "sources": [
+      "https://alambiditorup.rangpur.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gangachara-15",
+     "name": "উত্তর পানাপুকুর মালিপ এর বাজার হাট",
+     "unionId": "Barabil",
+     "unionText": "বড়বিল ইউনিয়ন",
+     "address": "উত্তর পানাপুকুর, গংগাচড়া, রংপুর",
+     "lease": null,
+     "sources": [
+      "https://borobilup.rangpur.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gangachara-16",
+     "name": "ঠাকুরাদহ গোডাউনের হাট",
+     "unionId": "Barabil",
+     "unionText": "বড়বিল ইউনিয়ন",
+     "address": "ঠাকুরাদহ, গংগাচড়া, রংপুর",
+     "lease": null,
+     "sources": [
+      "https://borobilup.rangpur.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gangachara-17",
+     "name": "দক্ষিন পানাপুকুর চৌধুরীর হাট",
+     "unionId": "Barabil",
+     "unionText": "বড়বিল ইউনিয়ন",
+     "address": "দক্ষিন পানাপুকুর, গংগাচড়া, রংপুর",
+     "lease": null,
+     "sources": [
+      "https://borobilup.rangpur.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gangachara-18",
+     "name": "পাকুড়িয়া শরীফ পাল্লার হাট",
+     "unionId": "Barabil",
+     "unionText": "বড়বিল ইউনিয়ন",
+     "address": "পাকুড়িয়া শরীফ, গংগাচড়া, রংপুর",
+     "lease": null,
+     "sources": [
+      "https://borobilup.rangpur.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gangachara-19",
+     "name": "বড়বিল মন্থনা বাজার",
+     "unionId": "Barabil",
+     "unionText": "বড়বিল ইউনিয়ন",
+     "address": "গ্রাম+ডাকঘরঃ বড়বিল, উপজেলাঃ গংগাচড়া, জেলাঃ রংপুর",
+     "lease": null,
+     "sources": [
+      "https://borobilup.rangpur.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gangachara-20",
+     "name": "আলদাদপুর খিঁলালগঞ্জ বাজার",
+     "unionId": "Betgari",
+     "unionText": "বেতগাড়ী ইউনিয়ন",
+     "sources": [
+      "https://betgariup.rangpur.gov.bd/pages/static-pages/69770c91c4774958d7c02778"
+     ]
+    },
+    {
+     "id": "gangachara-21",
+     "name": "আলদাদপুর-চন্দনের হাট",
+     "unionId": "Betgari",
+     "unionText": "বেতগাড়ী ইউনিয়ন",
+     "address": "গংগাচড়া উপজেলা থেকে প্রায় ১২ কি: মি: পশ্চিমে বেতগাড়ী ইউনিয়নের ৪নং ও৬নং ওয়ার্ডে অবস্থিত।",
+     "lease": "৫৫০০০/-",
+     "sources": [
+      "https://betgariup.rangpur.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gangachara-22",
+     "name": "খাপড়ীখাল ডাঙ্গার হাট",
+     "unionId": "Betgari",
+     "unionText": "বেতগাড়ী ইউনিয়ন",
+     "address": "গংগাচড়া উপজেলা থেকে প্রায় ১২ কি: মি: পশ্চিমে বেতগাড়ী ইউনিয়নের ৪নং ও৬নং ওয়ার্ডে অবস্থিত।",
+     "lease": "২৮০০০/-",
+     "sources": [
+      "https://betgariup.rangpur.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gangachara-23",
+     "name": "খাপড়ীখাল বাজার",
+     "unionId": "Betgari",
+     "unionText": "বেতগাড়ী ইউনিয়ন",
+     "sources": [
+      "https://betgariup.rangpur.gov.bd/pages/static-pages/69770c91c4774958d7c02778"
+     ]
+    },
+    {
+     "id": "gangachara-24",
+     "name": "চন্দনের হাট",
+     "unionId": "Betgari",
+     "unionText": "বেতগাড়ী ইউনিয়ন",
+     "sources": [
+      "https://betgariup.rangpur.gov.bd/pages/static-pages/69770c91c4774958d7c02778"
+     ]
+    },
+    {
+     "id": "gangachara-25",
+     "name": "দোন্দড়া ক্লাব বাজার",
+     "unionId": "Betgari",
+     "unionText": "বেতগাড়ী ইউনিয়ন",
+     "address": "গংগাচড়া উপজেলা থেকে প্রায় ১২ কি: মি: পশ্চিমে বেতগাড়ী ইউনিয়নের ৪নং ও৬নং ওয়ার্ডে অবস্থিত।",
+     "lease": "১০০০০/-",
+     "sources": [
+      "https://betgariup.rangpur.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gangachara-26",
+     "name": "ধনতোলা বাজার",
+     "unionId": "Betgari",
+     "unionText": "বেতগাড়ী ইউনিয়ন",
+     "address": "গংগাচড়া উপজেলা থেকে প্রায় ১২ কি: মি: পশ্চিমে বেতগাড়ী ইউনিয়নের ৪নং ও৬নং ওয়ার্ডে অবস্থিত।",
+     "lease": "৫০০০০/-",
+     "sources": [
+      "https://betgariup.rangpur.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gangachara-27",
+     "name": "বেতগাড়ী হাট",
+     "unionId": "Betgari",
+     "unionText": "বেতগাড়ী ইউনিয়ন",
+     "address": "বেতগাড়ী,গংগাচড়া",
+     "lease": "৫৪,১০,০০০/-",
+     "area": "২.১৫ একর",
+     "managedBy": "বেতগাড় হাট বাজার ব্যবস্থাপনা কমিটি",
+     "stalls": "৮০০",
+     "sources": [
+      "https://gangachara.rangpur.gov.bd/pages/hatbazar",
+      "https://gangachara.rangpur.gov.bd/pages/static-pages/69773757c4774958d7c0eadd",
+      "https://betgariup.rangpur.gov.bd/pages/hatbazar",
+      "https://betgariup.rangpur.gov.bd/pages/static-pages/69770c91c4774958d7c02778"
+     ]
+    },
+    {
+     "id": "gangachara-28",
+     "name": "বেতগাড়ী হাট-বাজার",
+     "unionId": "Betgari",
+     "unionText": "বেতগাড়ী ইউনিয়ন",
+     "address": "গংগাচড়া উপজেলা থেকে প্রায় ১২ কি: মি: পশ্চিমে বেতগাড়ী ইউনিয়নের ৪নং ও৬নং ওয়ার্ডে অবস্থিত।",
+     "lease": "২,০৫০০০০০/-",
+     "sources": [
+      "https://betgariup.rangpur.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gangachara-29",
+     "name": "উমরবাজার",
+     "unionId": "Gajaghanta",
+     "unionText": "গজঘণ্টা ইউনিয়ন",
+     "sources": [
+      "https://gojoghontaup.rangpur.gov.bd/pages/static-pages/69770c92c4774958d7c02803"
+     ]
+    },
+    {
+     "id": "gangachara-30",
+     "name": "ওমর বাজার",
+     "unionId": "Gajaghanta",
+     "unionText": "গজঘণ্টা ইউনিয়ন",
+     "sources": [
+      "https://gojoghontaup.rangpur.gov.bd/pages/static-pages/697759ebc4774958d7c1e1ac"
+     ]
+    },
+    {
+     "id": "gangachara-31",
+     "name": "কিশামত বাবু বাজার",
+     "unionId": "Gajaghanta",
+     "unionText": "গজঘণ্টা ইউনিয়ন",
+     "sources": [
+      "https://gojoghontaup.rangpur.gov.bd/pages/static-pages/697759ebc4774958d7c1e1ac"
+     ]
+    },
+    {
+     "id": "gangachara-32",
+     "name": "কিশামতহাবু মাদ্রাসা বাজার",
+     "unionId": "Gajaghanta",
+     "unionText": "গজঘণ্টা ইউনিয়ন",
+     "sources": [
+      "https://gojoghontaup.rangpur.gov.bd/pages/static-pages/69770c92c4774958d7c02803"
+     ]
+    },
+    {
+     "id": "gangachara-33",
+     "name": "গজঘন্টা বাজার/হাট",
+     "unionId": "Gajaghanta",
+     "unionText": "গজঘণ্টা ইউনিয়ন",
+     "sources": [
+      "https://gojoghontaup.rangpur.gov.bd/pages/static-pages/697759ebc4774958d7c1e1ac"
+     ]
+    },
+    {
+     "id": "gangachara-34",
+     "name": "গজঘন্টা হাট",
+     "unionId": "Gajaghanta",
+     "unionText": "গজঘণ্টা ইউনিয়ন",
+     "area": "০.৫৫ একর",
+     "sources": [
+      "https://gangachara.rangpur.gov.bd/pages/static-pages/69773757c4774958d7c0eadd",
+      "https://gojoghontaup.rangpur.gov.bd/pages/static-pages/69770c92c4774958d7c02803"
+     ]
+    },
+    {
+     "id": "gangachara-35",
+     "name": "গজঘন্টা হাট বাজার",
+     "unionId": "Gajaghanta",
+     "unionText": "গজঘণ্টা ইউনিয়ন",
+     "address": "গজঘন্টা, গংগাচড়া, রংপুর।",
+     "lease": "২,৭৩,০০০/=",
+     "sources": [
+      "https://gojoghontaup.rangpur.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gangachara-36",
+     "name": "গাওছিয়া বাজার",
+     "unionId": "Gajaghanta",
+     "unionText": "গজঘণ্টা ইউনিয়ন",
+     "sources": [
+      "https://gojoghontaup.rangpur.gov.bd/pages/static-pages/697759ebc4774958d7c1e1ac"
+     ]
+    },
+    {
+     "id": "gangachara-37",
+     "name": "জয়দেব একতা বাজার",
+     "unionId": "Gajaghanta",
+     "unionText": "গজঘণ্টা ইউনিয়ন",
+     "sources": [
+      "https://gojoghontaup.rangpur.gov.bd/pages/static-pages/69770c92c4774958d7c02803"
+     ]
+    },
+    {
+     "id": "gangachara-38",
+     "name": "জয়দেব জেদের বাজার",
+     "unionId": "Gajaghanta",
+     "unionText": "গজঘণ্টা ইউনিয়ন",
+     "sources": [
+      "https://gojoghontaup.rangpur.gov.bd/pages/static-pages/69770c92c4774958d7c02803"
+     ]
+    },
+    {
+     "id": "gangachara-39",
+     "name": "জয়দেব ভরসার বাজার",
+     "unionId": "Gajaghanta",
+     "unionText": "গজঘণ্টা ইউনিয়ন",
+     "sources": [
+      "https://gojoghontaup.rangpur.gov.bd/pages/static-pages/69770c92c4774958d7c02803"
+     ]
+    },
+    {
+     "id": "gangachara-40",
+     "name": "তালুক হাবু পাচ মাথা বাজার",
+     "unionId": "Gajaghanta",
+     "unionText": "গজঘণ্টা ইউনিয়ন",
+     "sources": [
+      "https://gojoghontaup.rangpur.gov.bd/pages/static-pages/697759ebc4774958d7c1e1ac"
+     ]
+    },
+    {
+     "id": "gangachara-41",
+     "name": "ভরসার বাজার",
+     "unionId": "Gajaghanta",
+     "unionText": "গজঘণ্টা ইউনিয়ন",
+     "sources": [
+      "https://gojoghontaup.rangpur.gov.bd/pages/static-pages/697759ebc4774958d7c1e1ac"
+     ]
+    },
+    {
+     "id": "gangachara-42",
+     "name": "মতলেব বাজার",
+     "unionId": "Gajaghanta",
+     "unionText": "গজঘণ্টা ইউনিয়ন",
+     "sources": [
+      "https://gojoghontaup.rangpur.gov.bd/pages/static-pages/697759ebc4774958d7c1e1ac"
+     ]
+    },
+    {
+     "id": "gangachara-43",
+     "name": "মহিষাশুর গাউছিয়া বাজার",
+     "unionId": "Gajaghanta",
+     "unionText": "গজঘণ্টা ইউনিয়ন",
+     "sources": [
+      "https://gojoghontaup.rangpur.gov.bd/pages/static-pages/69770c92c4774958d7c02803"
+     ]
+    },
+    {
+     "id": "gangachara-44",
+     "name": "রাজবল্লভ বাজার",
+     "unionId": "Gajaghanta",
+     "unionText": "গজঘণ্টা ইউনিয়ন",
+     "sources": [
+      "https://gojoghontaup.rangpur.gov.bd/pages/static-pages/697759ebc4774958d7c1e1ac"
+     ]
+    },
+    {
+     "id": "gangachara-45",
+     "name": "রাজবল্লভ হাট",
+     "unionId": "Gajaghanta",
+     "unionText": "গজঘণ্টা ইউনিয়ন",
+     "area": "০.৩৮ একর",
+     "sources": [
+      "https://gangachara.rangpur.gov.bd/pages/static-pages/69773757c4774958d7c0eadd",
+      "https://gojoghontaup.rangpur.gov.bd/pages/static-pages/69770c92c4774958d7c02803"
+     ]
+    },
+    {
+     "id": "gangachara-46",
+     "name": "হাবু কাষ্টমবাজার",
+     "unionId": "Gajaghanta",
+     "unionText": "গজঘণ্টা ইউনিয়ন",
+     "sources": [
+      "https://gojoghontaup.rangpur.gov.bd/pages/static-pages/69770c92c4774958d7c02803"
+     ]
+    },
+    {
+     "id": "gangachara-47",
+     "name": "হাবু পাচমাথা বাজার",
+     "unionId": "Gajaghanta",
+     "unionText": "গজঘণ্টা ইউনিয়ন",
+     "sources": [
+      "https://gojoghontaup.rangpur.gov.bd/pages/static-pages/69770c92c4774958d7c02803"
+     ]
+    },
+    {
+     "id": "gangachara-48",
+     "name": "হাবু বালারঘাট বাজার",
+     "unionId": "Gajaghanta",
+     "unionText": "গজঘণ্টা ইউনিয়ন",
+     "sources": [
+      "https://gojoghontaup.rangpur.gov.bd/pages/static-pages/69770c92c4774958d7c02803"
+     ]
+    },
+    {
+     "id": "gangachara-49",
+     "name": "গংগাচড়া হাট বাজার",
+     "unionId": "Gangachara",
+     "unionText": "গংগাচড়া ইউনিয়ন",
+     "address": "ডাকঘর- গংগাচড়া, উপজেলা- গংগাচড়া, জেলা- রংপুর",
+     "lease": "৭,৪১,৭৭০/- (সাত লক্ষ এক চল্লিশ হাজার সাতশত সত্তর টাকা)",
+     "sources": [
+      "https://gongachoraup.rangpur.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gangachara-50",
+     "name": "চেংমারী বাজার",
+     "unionId": "Gangachara",
+     "unionText": "গংগাচড়া ইউনিয়ন",
+     "address": "ডাকঘর- চেংমারী, উপজেলা- গংগাচড়া, জেলা- রংপুর",
+     "lease": "ইজারা ভূক্ত নয়",
+     "sources": [
+      "https://gongachoraup.rangpur.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gangachara-51",
+     "name": "মাঠের পাড় বাজার",
+     "unionId": "Gangachara",
+     "unionText": "গংগাচড়া ইউনিয়ন",
+     "address": "ডাকঘর- গংগাচড়া, উপজেলা- গংগাচড়া, জেলা- রংপুর",
+     "lease": "ইজারা ভূক্ত নয়",
+     "sources": [
+      "https://gongachoraup.rangpur.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gangachara-52",
+     "name": "মৌলভীর বাজার",
+     "unionId": "Gangachara",
+     "unionText": "গংগাচড়া ইউনিয়ন",
+     "address": "ডাকঘর- বুড়িরহাট ফার্ম, উপজেলা- গংগাচড়া, জেলা- রংপুর",
+     "lease": "ইজারা ভূক্ত নয়",
+     "sources": [
+      "https://gongachoraup.rangpur.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gangachara-53",
+     "name": "আউলিয়ার হাট-বাজার",
+     "unionId": "Kolkanda",
+     "unionText": "কোলকোন্দ ইউনিয়ন",
+     "sources": [
+      "https://kolcondoup.rangpur.gov.bd/pages/static-pages/69770c94c4774958d7c028b6"
+     ]
+    },
+    {
+     "id": "gangachara-54",
+     "name": "এসকেএস(মটুকপুর)হাট-বাজার",
+     "unionId": "Kolkanda",
+     "unionText": "কোলকোন্দ ইউনিয়ন",
+     "sources": [
+      "https://kolcondoup.rangpur.gov.bd/pages/static-pages/69770c94c4774958d7c028b6"
+     ]
+    },
+    {
+     "id": "gangachara-55",
+     "name": "কোলকোন্দ গোডাউনের হাট-বাজার",
+     "unionId": "Kolkanda",
+     "unionText": "কোলকোন্দ ইউনিয়ন",
+     "sources": [
+      "https://kolcondoup.rangpur.gov.bd/pages/static-pages/69770c94c4774958d7c028b6"
+     ]
+    },
+    {
+     "id": "gangachara-56",
+     "name": "পীরের হাট-বাজার",
+     "unionId": "Kolkanda",
+     "unionText": "কোলকোন্দ ইউনিয়ন",
+     "sources": [
+      "https://kolcondoup.rangpur.gov.bd/pages/static-pages/69770c94c4774958d7c028b6"
+     ]
+    },
+    {
+     "id": "gangachara-57",
+     "name": "শখের হাট (মটুকপুর)",
+     "unionId": "Kolkanda",
+     "unionText": "কোলকোন্দ ইউনিয়ন",
+     "sources": [
+      "https://kolcondoup.rangpur.gov.bd/pages/static-pages/69770c94c4774958d7c028b6"
+     ]
+    },
+    {
+     "id": "gangachara-58",
+     "name": "আনুর বাজার",
+     "unionId": "Lakshmitari",
+     "unionText": "লক্ষীটারী ইউনিয়ন",
+     "address": "গ্রাম- সরকার টারী, ডাকঘর- মহিপুর, উপজেলা- গংগাচড়া, জেলা- রংপুর",
+     "lease": "ইজারা ভূক্ত নয়",
+     "sources": [
+      "https://lakkhitariup.rangpur.gov.bd/pages/hatbazar",
+      "https://lakkhitariup.rangpur.gov.bd/pages/static-pages/69772b89c4774958d7c0aaac",
+      "https://lakkhitariup.rangpur.gov.bd/pages/static-pages/697759c4c4774958d7c1ceeb"
+     ]
+    },
+    {
+     "id": "gangachara-59",
+     "name": "এসকেএস বাজার",
+     "unionId": "Lakshmitari",
+     "unionText": "লক্ষীটারী ইউনিয়ন",
+     "address": "গ্রামঃ পুর্ব ইচলী, ডাকঘরঃ মহিপুর, উপজেলাঃ গংগাচড়া, জেলাঃ রংপুর।",
+     "lease": null,
+     "sources": [
+      "https://lakkhitariup.rangpur.gov.bd/pages/hatbazar",
+      "https://lakkhitariup.rangpur.gov.bd/pages/static-pages/69772b89c4774958d7c0aaac",
+      "https://lakkhitariup.rangpur.gov.bd/pages/static-pages/697759c4c4774958d7c1ceeb"
+     ]
+    },
+    {
+     "id": "gangachara-60",
+     "name": "কাশিয়াবাড়ী হাট",
+     "unionId": "Lakshmitari",
+     "unionText": "লক্ষীটারী ইউনিয়ন",
+     "area": "১.৪৯ একর",
+     "sources": [
+      "https://gangachara.rangpur.gov.bd/pages/static-pages/69773757c4774958d7c0eadd",
+      "https://lakkhitariup.rangpur.gov.bd/pages/hatbazar",
+      "https://lakkhitariup.rangpur.gov.bd/pages/static-pages/69772b89c4774958d7c0aaac",
+      "https://lakkhitariup.rangpur.gov.bd/pages/static-pages/697759c4c4774958d7c1ceeb"
+     ]
+    },
+    {
+     "id": "gangachara-61",
+     "name": "পশ্চিম ইচলী (বাগেরহাট)",
+     "unionId": "Lakshmitari",
+     "unionText": "লক্ষীটারী ইউনিয়ন",
+     "sources": [
+      "https://lakkhitariup.rangpur.gov.bd/pages/static-pages/69772b89c4774958d7c0aaac",
+      "https://lakkhitariup.rangpur.gov.bd/pages/static-pages/697759c4c4774958d7c1ceeb"
+     ]
+    },
+    {
+     "id": "gangachara-62",
+     "name": "বাগেরহাট",
+     "unionId": "Lakshmitari",
+     "unionText": "লক্ষীটারী ইউনিয়ন",
+     "address": "গ্রামঃ পশ্চিম ইচলী, ডাকঘরঃ মহিপুর, উপজেলাঃ গঙ্গাচড়া, জেলাঃ রংপুর।",
+     "lease": null,
+     "sources": [
+      "https://lakkhitariup.rangpur.gov.bd/pages/hatbazar",
+      "https://lakkhitariup.rangpur.gov.bd/pages/static-pages/69772b89c4774958d7c0aaac",
+      "https://lakkhitariup.rangpur.gov.bd/pages/static-pages/697759c4c4774958d7c1ceeb"
+     ]
+    },
+    {
+     "id": "gangachara-63",
+     "name": "মহিপুর হাট",
+     "unionId": "Lakshmitari",
+     "unionText": "লক্ষীটারী ইউনিয়ন",
+     "area": "পূর্বেছিল ১.৬৫ একর, বর্তমানে ০.১৫ একর",
+     "sources": [
+      "https://gangachara.rangpur.gov.bd/pages/static-pages/69773757c4774958d7c0eadd",
+      "https://lakkhitariup.rangpur.gov.bd/pages/hatbazar",
+      "https://lakkhitariup.rangpur.gov.bd/pages/static-pages/69772b89c4774958d7c0aaac",
+      "https://lakkhitariup.rangpur.gov.bd/pages/static-pages/697759c4c4774958d7c1ceeb"
+     ],
+     "address": "ংরামঃ মহিপুর, পোঃ মহিপুর, উপজেলাঃ গঙ্গাচড়া, জেলাঃ রংপুর।",
+     "lease": "৬০০০০"
+    },
+    {
+     "id": "gangachara-64",
+     "name": "আলাল হাট",
+     "unionId": "Marania",
+     "unionText": "মর্নেয়া ইউনিয়ন",
+     "sources": [
+      "https://morneyaup.rangpur.gov.bd/pages/static-pages/69775a00c4774958d7c1eb64"
+     ]
+    },
+    {
+     "id": "gangachara-65",
+     "name": "আলেমার বাজার",
+     "unionId": "Marania",
+     "unionText": "মর্নেয়া ইউনিয়ন",
+     "address": null,
+     "lease": null,
+     "sources": [
+      "https://morneyaup.rangpur.gov.bd/pages/hatbazar",
+      "https://morneyaup.rangpur.gov.bd/pages/static-pages/69770c95c4774958d7c028ec",
+      "https://morneyaup.rangpur.gov.bd/pages/static-pages/69775a00c4774958d7c1eb64"
+     ]
+    },
+    {
+     "id": "gangachara-66",
+     "name": "একতা বাজার",
+     "unionId": "Marania",
+     "unionText": "মর্নেয়া ইউনিয়ন",
+     "sources": [
+      "https://morneyaup.rangpur.gov.bd/pages/static-pages/69775a00c4774958d7c1eb64"
+     ]
+    },
+    {
+     "id": "gangachara-67",
+     "name": "একতার বাজার",
+     "unionId": "Marania",
+     "unionText": "মর্নেয়া ইউনিয়ন",
+     "sources": [
+      "https://morneyaup.rangpur.gov.bd/pages/static-pages/69770c95c4774958d7c028ec"
+     ]
+    },
+    {
+     "id": "gangachara-68",
+     "name": "কামদেব বাজার",
+     "unionId": "Marania",
+     "unionText": "মর্নেয়া ইউনিয়ন",
+     "sources": [
+      "https://morneyaup.rangpur.gov.bd/pages/static-pages/69770c95c4774958d7c028ec"
+     ]
+    },
+    {
+     "id": "gangachara-69",
+     "name": "খলিফার বাজার",
+     "unionId": "Marania",
+     "unionText": "মর্নেয়া ইউনিয়ন",
+     "sources": [
+      "https://morneyaup.rangpur.gov.bd/pages/static-pages/69770c95c4774958d7c028ec",
+      "https://morneyaup.rangpur.gov.bd/pages/static-pages/69775a00c4774958d7c1eb64"
+     ]
+    },
+    {
+     "id": "gangachara-70",
+     "name": "চৌদ্দোমাতা বাজার",
+     "unionId": "Marania",
+     "unionText": "মর্নেয়া ইউনিয়ন",
+     "sources": [
+      "https://morneyaup.rangpur.gov.bd/pages/static-pages/69770c95c4774958d7c028ec",
+      "https://morneyaup.rangpur.gov.bd/pages/static-pages/69775a00c4774958d7c1eb64"
+     ]
+    },
+    {
+     "id": "gangachara-71",
+     "name": "জমচওরার বাজার",
+     "unionId": "Marania",
+     "unionText": "মর্নেয়া ইউনিয়ন",
+     "sources": [
+      "https://morneyaup.rangpur.gov.bd/pages/static-pages/69770c95c4774958d7c028ec"
+     ]
+    },
+    {
+     "id": "gangachara-72",
+     "name": "নরসিং বাজার",
+     "unionId": "Marania",
+     "unionText": "মর্নেয়া ইউনিয়ন",
+     "sources": [
+      "https://morneyaup.rangpur.gov.bd/pages/static-pages/69770c95c4774958d7c028ec"
+     ]
+    },
+    {
+     "id": "gangachara-73",
+     "name": "ভাংগাগড়াবাজার",
+     "unionId": "Marania",
+     "unionText": "মর্নেয়া ইউনিয়ন",
+     "sources": [
+      "https://morneyaup.rangpur.gov.bd/pages/static-pages/69775a00c4774958d7c1eb64"
+     ]
+    },
+    {
+     "id": "gangachara-74",
+     "name": "ভাঙ্গাগড়া হাট",
+     "unionId": "Marania",
+     "unionText": "মর্নেয়া ইউনিয়ন",
+     "area": "১.০০ একর",
+     "sources": [
+      "https://gangachara.rangpur.gov.bd/pages/static-pages/69773757c4774958d7c0eadd",
+      "https://morneyaup.rangpur.gov.bd/pages/static-pages/69775a00c4774958d7c1eb64"
+     ]
+    },
+    {
+     "id": "gangachara-75",
+     "name": "শেখপাড়া বাজার",
+     "unionId": "Marania",
+     "unionText": "মর্নেয়া ইউনিয়ন",
+     "sources": [
+      "https://morneyaup.rangpur.gov.bd/pages/static-pages/69770c95c4774958d7c028ec"
+     ]
+    },
+    {
+     "id": "gangachara-76",
+     "name": "হাজির বাজার",
+     "unionId": "Marania",
+     "unionText": "মর্নেয়া ইউনিয়ন",
+     "sources": [
+      "https://morneyaup.rangpur.gov.bd/pages/static-pages/69770c95c4774958d7c028ec",
+      "https://morneyaup.rangpur.gov.bd/pages/static-pages/69775a00c4774958d7c1eb64"
+     ]
+    }
+   ]
+  },
+  "gowainghat": {
+   "portal": "gowainghat.sylhet.gov.bd",
+   "sources": [
+    {
+     "url": "https://gowainghat.sylhet.gov.bd/pages/hatbazar",
+     "level": "upazila",
+     "rows": 35
+    },
+    {
+     "url": "https://nandirgaonup.sylhet.gov.bd/pages/hatbazar/696cbd34c4774958d7babff0",
+     "level": "union",
+     "union": "Nandirgaon",
+     "rows": 1,
+     "updated": null
+    },
+    {
+     "url": "https://towakulup.sylhet.gov.bd/pages/static-pages/696cafbbc4774958d7b9e75d",
+     "level": "union",
+     "union": "Towakul",
+     "rows": 2,
+     "updated": null
+    },
+    {
+     "url": "https://towakulup.sylhet.gov.bd/pages/static-pages/696cafcdc4774958d7b9efb3",
+     "level": "union",
+     "union": "Towakul",
+     "rows": 2,
+     "updated": null
+    }
+   ],
+   "unions": {
+    "Alirgaon": {
+     "status": "listed",
+     "portal": "alirgaonup.sylhet.gov.bd",
+     "count": 4
+    },
+    "Fatehpur": {
+     "status": "no-portal"
+    },
+    "Lengura": {
+     "status": "listed",
+     "portal": "lenguraup.sylhet.gov.bd",
+     "count": 1
+    },
+    "Nandirgaon": {
+     "status": "listed",
+     "portal": "nandirgaonup.sylhet.gov.bd",
+     "count": 3
+    },
+    "Paschim Jaflong": {
+     "status": "listed",
+     "portal": "paschimjaflongup.sylhet.gov.bd",
+     "count": 5
+    },
+    "Purba Jaflong": {
+     "status": "listed",
+     "portal": "purbajaflongup.sylhet.gov.bd",
+     "count": 4
+    },
+    "Rustampur": {
+     "status": "listed",
+     "portal": "rustampurup.sylhet.gov.bd",
+     "count": 3
+    },
+    "Towakul": {
+     "status": "listed",
+     "portal": "towakulup.sylhet.gov.bd",
+     "count": 6
+    }
+   },
+   "markets": [
+    {
+     "id": "gowainghat-1",
+     "name": "নিহাইন বাজার",
+     "unionId": null,
+     "unionText": "ডৌবাড়ী ইউনিয়ন",
+     "address": "০৯ নং ডৌবাড়ী ইউনিয়ন",
+     "lease": null,
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://gowainghat.sylhet.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gowainghat-2",
+     "name": "মানিকগঞ্জ বাজার",
+     "unionId": null,
+     "unionText": "ডৌবাড়ী ইউনিয়ন",
+     "address": "০৯ নং ডৌবাড়ী ইউনিয়ন",
+     "lease": null,
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://gowainghat.sylhet.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gowainghat-3",
+     "name": "লাউরকুনি বাজার",
+     "unionId": null,
+     "unionText": "ডৌবাড়ী ইউনিয়ন",
+     "address": "০৯ নং ডৌবাড়ী ইউনিয়ন",
+     "lease": null,
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://gowainghat.sylhet.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gowainghat-4",
+     "name": "হাকুর বাজার",
+     "unionId": null,
+     "unionText": "ডৌবাড়ী ইউনিয়ন",
+     "address": "০৯ নং ডৌবাড়ী ইউনিয়ন",
+     "lease": null,
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://gowainghat.sylhet.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gowainghat-5",
+     "name": "কোওর বাজার",
+     "unionId": "Alirgaon",
+     "unionText": "আলীরগাঁও ইউনিয়ন",
+     "address": "০৫ নং আলীরগাঁও ইউনিয়ন",
+     "lease": null,
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://gowainghat.sylhet.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gowainghat-6",
+     "name": "পাঁচসেউতি বাজার",
+     "unionId": "Alirgaon",
+     "unionText": "আলীরগাঁও ইউনিয়ন",
+     "address": "০৫ নং আলীরগাঁও ইউনিয়ন",
+     "lease": null,
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://gowainghat.sylhet.gov.bd/pages/hatbazar",
+      "https://alirgaonup.sylhet.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gowainghat-7",
+     "name": "বাঘের সড়ক বাজার",
+     "unionId": "Alirgaon",
+     "unionText": "আলীরগাঁও ইউনিয়ন",
+     "address": "০৫ নং আলীরগাঁও ইউনিয়ন",
+     "lease": null,
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://gowainghat.sylhet.gov.bd/pages/hatbazar",
+      "https://alirgaonup.sylhet.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gowainghat-8",
+     "name": "বারহাল বাজার",
+     "unionId": "Alirgaon",
+     "unionText": "আলীরগাঁও ইউনিয়ন",
+     "address": "০৫ নং আলীরগাঁও ইউনিয়ন",
+     "lease": null,
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://gowainghat.sylhet.gov.bd/pages/hatbazar",
+      "https://alirgaonup.sylhet.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gowainghat-9",
+     "name": "লাফনাউট বাজার",
+     "unionId": "Alirgaon",
+     "unionText": "আলীরগাঁও ইউনিয়ন",
+     "address": "০৫ নং আলীরগাঁও ইউনিয়ন",
+     "lease": "১৬০০০০",
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://gowainghat.sylhet.gov.bd/pages/hatbazar",
+      "https://alirgaonup.sylhet.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gowainghat-10",
+     "name": "গুলনী বাজার",
+     "unionId": "Fatehpur",
+     "unionText": "ফতেপুর ইউনিয়ন",
+     "address": "০৬ নং ফতেপুর ইউনিয়ন",
+     "lease": null,
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://gowainghat.sylhet.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gowainghat-11",
+     "name": "ফতেপুর বাজার",
+     "unionId": "Fatehpur",
+     "unionText": "ফতেপুর ইউনিয়ন",
+     "address": "০৬ নং ফতেপুর ইউনিয়ন",
+     "lease": null,
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://gowainghat.sylhet.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gowainghat-12",
+     "name": "বিন্নাকান্দি বাজার",
+     "unionId": "Fatehpur",
+     "unionText": "ফতেপুর ইউনিয়ন",
+     "address": "০৬ নং ফতেপুর ইউনিয়ন",
+     "lease": null,
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://gowainghat.sylhet.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gowainghat-13",
+     "name": "মহিষখেড় বাজার",
+     "unionId": "Fatehpur",
+     "unionText": "ফতেপুর ইউনিয়ন",
+     "address": "০৬ নং ফতেপুর ইউনিয়ন",
+     "lease": null,
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://gowainghat.sylhet.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gowainghat-14",
+     "name": "গুরুকচি বাজার",
+     "unionId": "Lengura",
+     "unionText": "লেঙ্গুড়া ইউনিয়ন",
+     "address": "০৪ নং লেঙ্গুড়া ইউনিয়ন",
+     "lease": "২,৫০০/-",
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://gowainghat.sylhet.gov.bd/pages/hatbazar",
+      "https://lenguraup.sylhet.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gowainghat-15",
+     "name": "নিয়াগুল বাজার",
+     "unionId": "Lengura",
+     "unionText": "লেঙ্গুড়া ইউনিয়ন",
+     "address": "০৪ নং লেঙ্গুড়া ইউনিয়ন",
+     "lease": null,
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://gowainghat.sylhet.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gowainghat-16",
+     "name": "জলুরমুখ বাজার",
+     "unionId": "Nandirgaon",
+     "unionText": "নন্দিরগাঁও ইউনিয়ন",
+     "address": "০৭ নং নন্দিরগাঁও ইউনিয়ন",
+     "lease": null,
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://gowainghat.sylhet.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gowainghat-17",
+     "name": "সালিুটিকর বাজার",
+     "unionId": "Nandirgaon",
+     "unionText": "নন্দিরগাঁও ইউনিয়ন",
+     "address": "০৭ নং নন্দিরগাঁও ইউনিয়ন",
+     "lease": null,
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://gowainghat.sylhet.gov.bd/pages/hatbazar",
+      "https://nandirgaonup.sylhet.gov.bd/pages/hatbazar",
+      "https://nandirgaonup.sylhet.gov.bd/pages/hatbazar/696cbd34c4774958d7babff0"
+     ]
+    },
+    {
+     "id": "gowainghat-18",
+     "name": "আদর্শ বাজার (মনাইকান্দি)",
+     "unionId": "Paschim Jaflong",
+     "unionText": "পশ্চিম জাফলং ইউনিয়ন",
+     "address": null,
+     "lease": null,
+     "sources": [
+      "https://paschimjaflongup.sylhet.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gowainghat-19",
+     "name": "আহারকান্দি বাজার",
+     "unionId": "Paschim Jaflong",
+     "unionText": "পশ্চিম জাফলং ইউনিয়ন",
+     "address": "০২ নং পশ্চিম জাফলং ইউনিয়ন",
+     "lease": null,
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://gowainghat.sylhet.gov.bd/pages/hatbazar",
+      "https://paschimjaflongup.sylhet.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gowainghat-20",
+     "name": "কালীজুরী বাজার",
+     "unionId": "Paschim Jaflong",
+     "unionText": "পশ্চিম জাফলং ইউনিয়ন",
+     "address": "০২ নং পশ্চিম জাফলং ইউনিয়ন",
+     "lease": null,
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://gowainghat.sylhet.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gowainghat-21",
+     "name": "গোয়াইন বাজার",
+     "unionId": "Paschim Jaflong",
+     "unionText": "পশ্চিম জাফলং ইউনিয়ন",
+     "address": "০২ নং পশ্চিম জাফলং ইউনিয়ন",
+     "lease": null,
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://gowainghat.sylhet.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gowainghat-22",
+     "name": "পরগণা বাজার",
+     "unionId": "Paschim Jaflong",
+     "unionText": "পশ্চিম জাফলং ইউনিয়ন",
+     "address": "০২ নং পশ্চিম জাফলং ইউনিয়ন",
+     "lease": null,
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://gowainghat.sylhet.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gowainghat-23",
+     "name": "মনোরতল বাজার",
+     "unionId": "Paschim Jaflong",
+     "unionText": "পশ্চিম জাফলং ইউনিয়ন",
+     "address": "০২ নং পশ্চিম জাফলং ইউনিয়ন",
+     "lease": null,
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://gowainghat.sylhet.gov.bd/pages/hatbazar",
+      "https://paschimjaflongup.sylhet.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gowainghat-24",
+     "name": "মাতুরতল বাজার",
+     "unionId": "Paschim Jaflong",
+     "unionText": "পশ্চিম জাফলং ইউনিয়ন",
+     "address": "০২ নং পশ্চিম জাফলং ইউনিয়ন",
+     "lease": null,
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://gowainghat.sylhet.gov.bd/pages/hatbazar",
+      "https://paschimjaflongup.sylhet.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gowainghat-25",
+     "name": "হাজীপুর বাজার",
+     "unionId": "Paschim Jaflong",
+     "unionText": "পশ্চিম জাফলং ইউনিয়ন",
+     "address": null,
+     "lease": null,
+     "sources": [
+      "https://paschimjaflongup.sylhet.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gowainghat-26",
+     "name": "জাফলং বাজার",
+     "unionId": "Purba Jaflong",
+     "unionText": "পূর্ব জাফলং ইউনিয়ন",
+     "address": "০৩ নং পূর্ব জাফলং ইউনিয়ন",
+     "lease": "৬০,০০০(ষাট হাজার) টাকা",
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://gowainghat.sylhet.gov.bd/pages/hatbazar",
+      "https://purbajaflongup.sylhet.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gowainghat-27",
+     "name": "নলজুরী বাজার",
+     "unionId": "Purba Jaflong",
+     "unionText": "পূর্ব জাফলং ইউনিয়ন",
+     "address": "নলজুরী জাফলং, গেয়ায়াইনঘাট, সিলেট।",
+     "lease": "৪৫,০০০/-",
+     "sources": [
+      "https://purbajaflongup.sylhet.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gowainghat-28",
+     "name": "বল্লাঘাট বাজার",
+     "unionId": "Purba Jaflong",
+     "unionText": "পূর্ব জাফলং ইউনিয়ন",
+     "address": "০৩ নং পূর্ব জাফলং ইউনিয়ন",
+     "lease": null,
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://gowainghat.sylhet.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gowainghat-29",
+     "name": "বাংলা বাজার",
+     "unionId": "Purba Jaflong",
+     "unionText": "পূর্ব জাফলং ইউনিয়ন",
+     "address": "০৩ নং পূর্ব জাফলং ইউনিয়ন",
+     "lease": "৪০০০০/-",
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://gowainghat.sylhet.gov.bd/pages/hatbazar",
+      "https://purbajaflongup.sylhet.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gowainghat-30",
+     "name": "মামার দোকান বাজার",
+     "unionId": "Purba Jaflong",
+     "unionText": "পূর্ব জাফলং ইউনিয়ন",
+     "address": "০৩ নং পূর্ব জাফলং ইউনিয়ন",
+     "lease": null,
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://gowainghat.sylhet.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gowainghat-31",
+     "name": "রাধানগর বাজার",
+     "unionId": "Purba Jaflong",
+     "unionText": "পূর্ব জাফলং ইউনিয়ন",
+     "address": "০৩ নং পূর্ব জাফলং ইউনিয়ন",
+     "lease": null,
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://gowainghat.sylhet.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gowainghat-32",
+     "name": "সানকিভাঙ্গা বাজার",
+     "unionId": "Purba Jaflong",
+     "unionText": "পূর্ব জাফলং ইউনিয়ন",
+     "address": "০৩ নং পূর্ব জাফলং ইউনিয়ন",
+     "lease": null,
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://gowainghat.sylhet.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gowainghat-33",
+     "name": "সানকীভাঙ্গা নতুন বাজার",
+     "unionId": "Purba Jaflong",
+     "unionText": "পূর্ব জাফলং ইউনিয়ন",
+     "address": "জাফলং, গোয়াইনঘাট, সিলেট।",
+     "lease": "৩০০০ (তিন হাজার টাকা)",
+     "sources": [
+      "https://purbajaflongup.sylhet.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gowainghat-34",
+     "name": "কুপার বাজার",
+     "unionId": "Rustampur",
+     "unionText": "রুস্তুমপুর ইউনিয়ন",
+     "address": "০১ নং রুস্তুমপুর ইউনিয়ন, গোয়াইনঘাট, সিলেট",
+     "lease": "খাস আদায়",
+     "area": "২.৫ একর",
+     "managedBy": "ইউনিয়ন ভূমি সহকারী কর্মকর্তা, তোয়াকুল",
+     "stalls": "০",
+     "sources": [
+      "https://gowainghat.sylhet.gov.bd/pages/hatbazar",
+      "https://rustampurup.sylhet.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gowainghat-35",
+     "name": "চৌধুরী বাজার",
+     "unionId": "Rustampur",
+     "unionText": "রুস্তুমপুর ইউনিয়ন",
+     "address": "০১ নং রুস্তুমপুর ইউনিয়ন",
+     "lease": "0000",
+     "area": "--",
+     "managedBy": "ইউনিয়ন ভূমি সহকারী কর্মকর্তা",
+     "stalls": "--",
+     "sources": [
+      "https://gowainghat.sylhet.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gowainghat-36",
+     "name": "পীরের বাজার",
+     "unionId": "Rustampur",
+     "unionText": "রুস্তুমপুর ইউনিয়ন",
+     "address": "০১ নং রুস্তুমপুর ইউনিয়ন",
+     "lease": null,
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://gowainghat.sylhet.gov.bd/pages/hatbazar",
+      "https://rustampurup.sylhet.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gowainghat-37",
+     "name": "হাদারপার বাজার",
+     "unionId": "Rustampur",
+     "unionText": "রুস্তুমপুর ইউনিয়ন",
+     "address": "০১ নং রুস্তুমপুর ইউনিয়ন, গোয়াইনঘাট, সিলেট",
+     "lease": "মামলাধীন",
+     "area": "0",
+     "managedBy": "ইউনিয়ন ভূমি সহকারী কর্মকর্তা, তোয়াকুল",
+     "stalls": "0",
+     "sources": [
+      "https://gowainghat.sylhet.gov.bd/pages/hatbazar",
+      "https://rustampurup.sylhet.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gowainghat-38",
+     "name": "তোয়াকুল বাজার",
+     "unionId": "Towakul",
+     "unionText": "তোয়াকুল ইউনিয়ন",
+     "address": "০৮ নং তোয়াকুল ইউনিয়ন",
+     "lease": "২,৬০০০।= টাকা মাত্র",
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://gowainghat.sylhet.gov.bd/pages/hatbazar",
+      "https://towakulup.sylhet.gov.bd/pages/hatbazar",
+      "https://towakulup.sylhet.gov.bd/pages/static-pages/696cafbbc4774958d7b9e75d",
+      "https://towakulup.sylhet.gov.bd/pages/static-pages/696cafcdc4774958d7b9efb3"
+     ]
+    },
+    {
+     "id": "gowainghat-39",
+     "name": "মনতলা (মোতাইর) বাজার",
+     "unionId": "Towakul",
+     "unionText": "তোয়াকুল ইউনিয়ন",
+     "address": "০৮ নং তোয়াকুল ইউনিয়ন",
+     "lease": null,
+     "area": null,
+     "managedBy": null,
+     "stalls": null,
+     "sources": [
+      "https://gowainghat.sylhet.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gowainghat-40",
+     "name": "মনতলা বাজার",
+     "unionId": "Towakul",
+     "unionText": "তোয়াকুল ইউনিয়ন",
+     "address": null,
+     "lease": null,
+     "sources": [
+      "https://towakulup.sylhet.gov.bd/pages/hatbazar"
+     ]
+    },
+    {
+     "id": "gowainghat-41",
+     "name": "মন্তলার বাজার",
+     "unionId": "Towakul",
+     "unionText": "তোয়াকুল ইউনিয়ন",
+     "sources": [
+      "https://towakulup.sylhet.gov.bd/pages/static-pages/696cafbbc4774958d7b9e75d",
+      "https://towakulup.sylhet.gov.bd/pages/static-pages/696cafcdc4774958d7b9efb3"
+     ]
+    }
+   ]
+  }
+ }
+}

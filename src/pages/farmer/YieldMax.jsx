@@ -4,12 +4,12 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ResponsiveContainer, ComposedChart, Line, Area, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
-import { TrendingUp, CalendarRange, History } from 'lucide-react';
+import { TrendingUp, CalendarRange, History, Sparkles, ArrowRight, Droplets, CheckCircle2, Sprout, Mic } from 'lucide-react';
 import { useStore } from '../../store';
 import { Card, Note, PageHeader, Tags, WhyButton } from '../../components/ui';
 import { RABI_CROPS } from '../../engine/crops';
 import { yieldForecast, sowingScenarios, hindcastAdvice, MODELS, RECORD_OF, SHIFTS } from '../../engine/yieldMax';
-import { num, bnDigits } from '../../engine/dates';
+import { num, bnDigits, ymd, addDays, fmtDate, fmtBangla } from '../../engine/dates';
 import records from '../../data/harvest/harvest_records.json';
 
 const CROPS = ['boro', 'wheat', 'mustard', 'lentil', 'tomato'];
@@ -35,22 +35,96 @@ export default function YieldMax() {
   const pct = (v) => `${num(v * 100, lang, { dp: 1 })}%`;
   const shiftLabel = (d) => (d === 0 ? T('সাধারণ দিন', 'Usual day') : d < 0 ? T(`${bnDigits(-d)} দিন আগে`, `${-d} days earlier`) : T(`${bnDigits(d)} দিন পরে`, `${d} days later`));
   const bestRow = scen ? [...scen.rows].sort((a, b) => b.all.safe - a.all.safe || Math.abs(a.shift) - Math.abs(b.shift))[0] : null;
+  const usualRow = scen ? scen.rows.find((r) => r.shift === 0) ?? null : null;
+  const [pickedShift, setPickedShift] = useState(null);
+  const activeRow = scen ? (scen.rows.find((r) => r.shift === pickedShift) ?? bestRow) : null;
+  const baseDate = ymd(c.plant.prevYear ? 2026 : 2027, c.plant.m, c.plant.d);
+  const bestDate = bestRow ? addDays(baseDate, bestRow.shift) : baseDate;
+  const activeDate = activeRow ? addDays(baseDate, activeRow.shift) : baseDate;
+  const harvestDate = addDays(bestDate, c.days);
   const chart = fc ? [...fc.history.map((r) => ({ year: r.year, actual: r.actual, pred: r.pred })), { year: fc.forecast.year, pred: fc.forecast.yieldTHa, band: [fc.forecast.low, fc.forecast.high] }] : [];
 
   return (
     <div className="space-y-5">
-      <PageHeader eyebrow={T('ফলন, মৌসুমে মৌসুমে', 'Yield across seasons')} title="YieldMax"
-        subtitle={T('আগামী বছরের ফলন কেমন হতে পারে, কোন দিনে বুনলে আবহাওয়ার ঝুঁকি কম, আর পরামর্শ মানলে আগের মৌসুমগুলোতে কী হতো: সব হিসাব আসল পুরোনো তথ্যে যাচাই করা।', 'How next year’s yield may go, which sowing day keeps the weather risk down, and what following the advice would have done in past seasons: each checked on real past data.')}
+      <PageHeader eyebrow={T('মৌসুমি সিদ্ধান্ত সহায়ক · IRRI ও FAO ধাঁচ', 'Season decision support · IRRI & FAO style')} title={T('সঠিক বপন ও ফলন', 'Sowing & Yield')}
+        subtitle={T('কোন তারিখে বুনলে আবহাওয়ার ঝুঁকি সবচেয়ে কম, আগামী মৌসুমে সম্ভাব্য ফলন কেমন, এবং আগের ২৫ মৌসুমে এই পরামর্শ মানলে কী হতো—সব আসল তথ্যে যাচাই করা।', 'Which sowing date keeps weather risk lowest, what next season’s yield may look like, and what following this advice would have done across 25 past seasons—checked on real records.')}
         tags={['RECORD', 'MODEL', 'RULE']} />
 
       <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={T('ফসল', 'Crop')}>
         {CROPS.map((id) => (
-          <button key={id} type="button" role="radio" aria-checked={crop === id} onClick={() => setCrop(id)}
-            className={`min-h-11 rounded-2xl px-4 text-[15px] font-bold ring-1 transition ${crop === id ? 'bg-primary-800 text-white ring-primary-800' : 'bg-white text-ink ring-line hover:bg-primary-50'}`}>
+          <button key={id} type="button" role="radio" aria-checked={crop === id} onClick={() => { setCrop(id); setPickedShift(null); }}
+            className={`min-h-11 rounded-2xl px-4 text-[15px] font-bold ring-1 transition cursor-pointer ${crop === id ? 'bg-primary-800 text-white ring-primary-800' : 'bg-white text-ink ring-line hover:bg-primary-50'}`}>
             {L(RABI_CROPS[id].name)}
           </button>
         ))}
       </div>
+
+      {scen && bestRow && (
+        <Card className="p-5 border-primary-200/80">
+          <div className="grid gap-5 lg:grid-cols-[1.25fr_.75fr] lg:items-center">
+            <div>
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-primary-100 px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-primary-900">
+                <Sparkles size={13} className="text-primary-700" aria-hidden />
+                {T(`${place}-এর জন্য সেরা বপন সময়`, `Best sowing window for ${place}`)}
+              </div>
+              <h2 className="mt-2.5 text-[22px] font-bold leading-snug text-ink sm:text-[26px]">
+                {L(c.name)}: <span className="text-primary-800">{fmtDate(bestDate, lang)}</span>{' '}
+                <span className="text-[15px] font-semibold text-muted">({shiftLabel(bestRow.shift)})</span>
+              </h2>
+              <p className="mt-1.5 text-[14.5px] leading-6 text-muted">
+                {usualRow && bestRow.all.safe > usualRow.all.safe
+                  ? T(
+                    `সাধারণ তারিখের (${fmtDate(baseDate, 'bn')}, নিরাপদ ${dg(usualRow.all.safe)}/${dg(usualRow.all.n)} মৌসুম) চেয়ে এই দিনে বুনলে আবহাওয়ার ঝুঁকি কম—${dg(bestRow.all.safe)}/${dg(bestRow.all.n)} মৌসুমে ফসল নিরাপদ সীমায় থাকে। সম্ভাব্য ফসল তোলার সময়: ${fmtBangla(harvestDate, 'bn')}।`,
+                    `Sowing on this date keeps weather risk lower than the usual date (${fmtDate(baseDate, 'en')}, ${usualRow.all.safe}/${usualRow.all.n} safe seasons)—safe in ${bestRow.all.safe}/${bestRow.all.n} seasons. Expected harvest: ${fmtDate(harvestDate, 'en')}.`
+                  )
+                  : T(
+                    `২৫ মৌসুমের নাসার আবহাওয়ায় ${dg(bestRow.all.safe)}/${dg(bestRow.all.n)} মৌসুমে ফসল নিরাপদ সীমায় থাকে। সম্ভাব্য ফসল তোলার সময়: ${fmtBangla(harvestDate, 'bn')}।`,
+                    `Safe under weather limits in ${bestRow.all.safe}/${bestRow.all.n} of 25 NASA seasons. Expected harvest: ${fmtDate(harvestDate, 'en')}.`
+                  )}
+              </p>
+              <div className="mt-4 flex flex-wrap gap-2.5">
+                <Link to="/farmer/plan" className="btn-gloss inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 py-2 text-[14px] font-semibold text-white">
+                  <Sprout size={15} aria-hidden />
+                  {T('পরিকল্পনায় এই তারিখ দেখুন', 'Apply in My Plan')}
+                  <ArrowRight size={14} aria-hidden />
+                </Link>
+                <Link to="/farmer/today" className="glass-pill inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 py-2 text-[14px] font-semibold text-ink">
+                  <Droplets size={15} className="text-sky-600" aria-hidden />
+                  {T('১৬ দিনের সেচ তালিকা', '16-day irrigation plan')}
+                </Link>
+                <Link to="/farmer/voice" className="glass-pill inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 py-2 text-[14px] font-semibold text-ink">
+                  <Mic size={15} className="text-primary-700" aria-hidden />
+                  {T('বাংলায় শুনুন', 'Ask by voice')}
+                </Link>
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-primary-200/70 bg-white/80 p-4 space-y-2.5">
+              <div className="text-[12px] font-bold uppercase tracking-wider text-primary-800">
+                {T('মাঠ প্রস্তুতির ৩টি ধাপ (IRRI/FAO)', '3-Step Field Readiness (IRRI/FAO)')}
+              </div>
+              <div className="flex items-start gap-2 text-[13.5px] leading-5">
+                <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-primary-700" aria-hidden />
+                <span>{bestRow.shift < 0
+                  ? T('আমন ধান কাটার পরপরই জমি তৈরি করে নিন যাতে নির্ধারিত তারিখে বোনা যায়।', 'Clear and prep the plot right after Aman harvest to hit the earlier date.')
+                  : T('সাধারণ সময়ের সাথে মিলিয়ে জমির জো অবস্থা দেখে বপন শুরু করুন।', 'Check soil tilth and moisture around your usual sowing window.')}</span>
+              </div>
+              <div className="flex items-start gap-2 text-[13.5px] leading-5">
+                <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-sky-600" aria-hidden />
+                <span>{c.water === 'High'
+                  ? T('পানি সাশ্রয়ে পর্যায়ক্রমিক ভেজানো ও শুকানো (AWD) পদ্ধতি অনুসরণ করুন।', 'Use Alternate Wetting & Drying (AWD) to cut irrigation cost and methane.')
+                  : T('মাটির আর্দ্রতা দেখে শুধু প্রয়োজনের দিনে হালকা সেচ দিন।', 'Irrigate only on stress days based on your 16-day soil moisture balance.')}</span>
+              </div>
+              <div className="flex items-start gap-2 text-[13.5px] leading-5">
+                <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-paddy-700" aria-hidden />
+                <span>{bestRow.topRule
+                  ? T(`মূল আবহাওয়া ঝুঁকি: ${L(bestRow.topRule.rule)} — ফুল আসার সময় সতর্ক থাকুন।`, `Top weather risk: ${L(bestRow.topRule.rule)} — watch flowering stage.`)
+                  : T('প্রতি সপ্তাহে মাঠের সংকেত ও রোগের ছবি যাচাই করুন।', 'Monitor weekly satellite signals and leaf health.')}</span>
+              </div>
+            </div>
+          </div>
+        </Card>
+      )}
 
       <div className="grid gap-5 xl:grid-cols-2">
         {fc && (
@@ -104,20 +178,29 @@ export default function YieldMax() {
             <p className="mt-1 text-[13px] text-muted">{T(`প্রতিটি দিন ২০০১–২০২৫-এর ${bnDigits(scen.rows[0].all.n)}টি মৌসুমের আসল আবহাওয়ায় চালানো হয়েছে।`, `Each day replayed through ${scen.rows[0].all.n} seasons of real weather, 2001–2025.`)}</p>
             <div className="mt-3 grid grid-cols-5 gap-2">
               {scen.rows.map((r) => {
-                const share = r.all.n ? r.all.safe / r.all.n : 0, top = r === bestRow;
+                const share = r.all.n ? r.all.safe / r.all.n : 0, top = r === bestRow, selected = r === activeRow;
                 return (
-                  <div key={r.shift} className={`rounded-xl p-2 text-center ${top ? 'bg-primary-50 ring-2 ring-primary-500' : 'bg-canvas'}`}>
+                  <button key={r.shift} type="button" onClick={() => setPickedShift(r.shift)}
+                    className={`rounded-xl p-2 text-center transition cursor-pointer ${selected ? 'bg-primary-50 ring-2 ring-primary-600 shadow-xs' : top ? 'bg-primary-50/60 ring-1 ring-primary-300' : 'bg-canvas hover:bg-white'}`}>
                     <div className="text-[11.5px] font-semibold text-muted">{shiftLabel(r.shift)}</div>
                     <div className="mx-auto mt-2 flex h-24 w-8 items-end overflow-hidden rounded-lg bg-white ring-1 ring-line">
-                      <div className="w-full rounded-t-md" style={{ height: `${Math.max(3, share * 100)}%`, background: share >= 0.7 ? '#16a34a' : share >= 0.4 ? '#f59e0b' : '#dc2626' }} />
+                      <div className="w-full rounded-t-md transition-all" style={{ height: `${Math.max(3, share * 100)}%`, background: share >= 0.7 ? '#16a34a' : share >= 0.4 ? '#f59e0b' : '#dc2626' }} />
                     </div>
                     <div className="font-display mt-1 text-[17px] font-bold tabular">{dg(r.all.safe)}/{dg(r.all.n)}</div>
-                  </div>
+                  </button>
                 );
               })}
             </div>
-            <p className="mt-2 text-[13px] text-muted">{T('সংখ্যা: কত মৌসুমে ফসল তার আবহাওয়ার সীমার নিচে ছিল।', 'Number: seasons the crop stayed under its weather limits.')}</p>
-            {bestRow?.topRule && <p className="mt-2 text-[14px]">{T('সবচেয়ে বেশি পার হওয়া সীমা:', 'Limit crossed most often:')} <b>{L(bestRow.topRule.rule)}</b></p>}
+            {activeRow && (
+              <div className="mt-3 rounded-xl border border-border bg-white/80 px-3.5 py-2.5 text-[13.5px]">
+                <span className="font-bold text-ink">{shiftLabel(activeRow.shift)} ({fmtDate(activeDate, lang)}):</span>{' '}
+                <span className="text-muted">
+                  {T(`${dg(activeRow.all.safe)}/${dg(activeRow.all.n)} মৌসুমে নিরাপদ`, `Safe in ${activeRow.all.safe}/${activeRow.all.n} seasons`)}
+                  {activeRow.topRule ? T(` · প্রধান সীমা: ${L(activeRow.topRule.rule)}`, ` · Top limit: ${L(activeRow.topRule.rule)}`) : ''}
+                </span>
+              </div>
+            )}
+            <p className="mt-2 text-[13px] text-muted">{T('যেকোনো বারে ট্যাপ করে সেই তারিখের ঝুঁকি দেখুন। সংখ্যা: কত মৌসুমে ফসল আবহাওয়ার সীমার নিচে ছিল।', 'Tap any bar to inspect that date. Number: seasons the crop stayed under its weather limits.')}</p>
             <Note tone="gold">{T('শুধু আবহাওয়ার সীমা দেখা হয়েছে। আগে বুনতে হলে জমি খালি থাকতে হবে (যেমন আমন কাটা শেষ), আর বীজ, শ্রমিক ও সেচ লাগবে; সেগুলো এখানে ধরা হয়নি।', 'Only the weather limits are checked. Sowing earlier needs the land free (the Aman cut), and seed, labour and water; none of that is counted here.')}</Note>
           </Card>
         )}

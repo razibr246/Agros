@@ -1,0 +1,19 @@
+{
+ "id": "razibr246/agros-doctor-phone",
+ "title": "agros-doctor-phone",
+ "code_file": "agros_doctor_phone.py",
+ "language": "python",
+ "kernel_type": "script",
+ "is_private": true,
+ "enable_gpu": true,
+ "enable_tpu": false,
+ "enable_internet": true,
+ "dataset_sources": [
+  "kushagra3204/wheat-plant-diseases",
+  "ruhul20/mustard-flea-beetle-dataset",
+  "rtlmhjbn/ip02-dataset"
+ ],
+ "competition_sources": [],
+ "kernel_sources": [],
+ "model_sources": []
+}

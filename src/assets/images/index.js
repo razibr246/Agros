@@ -44,6 +44,10 @@ import dhamraiBridge1600 from './dhamrai-bridge-1600.webp';
 import dhamraiBridge900 from './dhamrai-bridge-900.webp';
 import dhamraiBridge2400 from './dhamrai-bridge-2400.webp';
 import dhamraiBridge3200 from './dhamrai-bridge-3200.webp';
+import goldenPaddy900 from './golden-paddy-900.webp';
+import goldenPaddy1600 from './golden-paddy-1600.webp';
+import goldenPaddy2400 from './golden-paddy-2400.webp';
+import goldenPaddy3200 from './golden-paddy-3200.webp';
 import riceHarvest1600 from './rice-harvest-1600.webp';
 import riceHarvest900 from './rice-harvest-900.webp';
 import riceHarvest2400 from './rice-harvest-2400.webp';
@@ -194,6 +198,13 @@ export const IMAGES = {
   dhamraiBridge: {
     src: dhamraiBridge1600, srcSet: import.meta.env.MODE === 'single' ? `${dhamraiBridge900} 900w, ${dhamraiBridge1600} 1600w` : `${dhamraiBridge900} 900w, ${dhamraiBridge1600} 1600w, ${dhamraiBridge2400} 2400w, ${dhamraiBridge3200} 3200w`, width: 1600, height: 903, focus: '58% 60%',
     alt: { bn: 'ধামরাইয়ে বালিয়া-চৌহাট সেতু: নদীর ওপর সেতু, দুই পাশে সবুজ ধানক্ষেত আর গাছপালা', en: 'The Balia–Chauhat bridge in Dhamrai: a bridge over the river with green paddy fields and trees on both banks' },
+  },
+  // Ripening golden paddy with no people in it (scripts/photos/golden_paddy.mjs). Taken in Sri Lanka, so no caption
+  // names a place in Bangladesh. Replaced riceHarvest (farmers at work) in the public gallery and on /join.
+  goldenPaddy: {
+    src: goldenPaddy1600, srcSet: import.meta.env.MODE === 'single' ? `${goldenPaddy900} 900w, ${goldenPaddy1600} 1600w` : `${goldenPaddy900} 900w, ${goldenPaddy1600} 1600w, ${goldenPaddy2400} 2400w, ${goldenPaddy3200} 3200w`, width: 3200, height: 1800, focus: '50% 62%',
+    alt: { bn: 'পেকে ওঠা সোনালি ধানের খেত, শিষগুলো দানায় ভরা, পেছনে সবুজ গাছের সারি', en: 'A field of ripening golden paddy, the panicles heavy with grain, a line of green trees behind' },
+    credit: { artist: 'G.Kiruthikan', license: 'CC BY-SA 4.0', page: 'https://commons.wikimedia.org/wiki/File:Ripened_paddy.jpg' },
   },
   // Golden paddy being cut and threshed with a pedal thresher, a village and river behind.
   riceHarvest: {

@@ -1,0 +1,928 @@
+{
+ "intro": {
+  "seconds": 18.39,
+  "text": "Hello, judges. We are Team Doom from Bangladesh, and this is Agros: climate-smart farming for Bangladeshi smallholders, the agriculture officers who serve them, and everyone who carries their harvest to market. It is our entry to the AgriSphere AI domain, for the Climate Smart Farming challenge.",
+  "captions": [
+   {
+    "start": 0.0,
+    "end": 0.929,
+    "text": "Hello, judges."
+   },
+   {
+    "start": 1.173,
+    "end": 12.643,
+    "text": "We are Team Doom from Bangladesh, and this is Agros: climate-smart farming for Bangladeshi smallholders, the agriculture officers who serve them, and everyone who carries their harvest to market."
+   },
+   {
+    "start": 13.084,
+    "end": 18.39,
+    "text": "It is our entry to the AgriSphere AI domain, for the Climate Smart Farming challenge."
+   }
+  ]
+ },
+ "problem": {
+  "seconds": 32.229,
+  "text": "Meet Rahim, a farmer in Dhamrai. Every season he makes big decisions with little information. When will the monsoon really start? Will a heat wave hit his rice at flowering? Is it safe to spray today, or will rain wash it away? At harvest, everyone sells in the same week, prices fall, trucks are hard to find, and cold storage is far away. And one agriculture officer has thousands of farms to look after. We asked farmers like Rahim first, and this is what they told us.",
+  "captions": [
+   {
+    "start": 0.0,
+    "end": 2.496,
+    "text": "Meet Rahim, a farmer in Dhamrai."
+   },
+   {
+    "start": 3.007,
+    "end": 6.293,
+    "text": "Every season he makes big decisions with little information."
+   },
+   {
+    "start": 6.734,
+    "end": 8.707,
+    "text": "When will the monsoon really start?"
+   },
+   {
+    "start": 9.311,
+    "end": 11.645,
+    "text": "Will a heat wave hit his rice at flowering?"
+   },
+   {
+    "start": 12.156,
+    "end": 15.453,
+    "text": "Is it safe to spray today, or will rain wash it away?"
+   },
+   {
+    "start": 15.964,
+    "end": 23.661,
+    "text": "At harvest, everyone sells in the same week, prices fall, trucks are hard to find, and cold storage is far away."
+   },
+   {
+    "start": 24.102,
+    "end": 27.841,
+    "text": "And one agriculture officer has thousands of farms to look after."
+   },
+   {
+    "start": 28.282,
+    "end": 32.229,
+    "text": "We asked farmers like Rahim first, and this is what they told us."
+   }
+  ]
+ },
+ "solution": {
+  "seconds": 23.081,
+  "text": "So we built Agros: one app, in Bangla and English, for six people. The farmer, the agriculture officer, the truck driver, the cold store owner, the buyer and the bank. Real data drives it: NASA weather, satellite rain and radar, soil maps, river forecasts and government market prices. Every number on screen carries a tag that says where it came from.",
+  "captions": [
+   {
+    "start": 0.0,
+    "end": 4.319,
+    "text": "So we built Agros: one app, in Bangla and English, for six people."
+   },
+   {
+    "start": 4.644,
+    "end": 10.635,
+    "text": "The farmer, the agriculture officer, the truck driver, the cold store owner, the buyer and the bank."
+   },
+   {
+    "start": 11.146,
+    "end": 18.89,
+    "text": "Real data drives it: NASA weather, satellite rain and radar, soil maps, river forecasts and government market prices."
+   },
+   {
+    "start": 19.331,
+    "end": 23.081,
+    "text": "Every number on screen carries a tag that says where it came from."
+   }
+  ]
+ },
+ "pre": {
+  "seconds": 28.328,
+  "text": "Now the farmer's journey, in season order. Before sowing, the Season Plan walks Rahim through seven steps, from his field to the price check, and replays his choice through twenty-five real seasons. Sowing and Yield finds the best sowing window. Field Future compares ten-year rotations on water, soil carbon and heat risk. Government Support matches him to programmes he qualifies for. And Land Application sends his field details to the office.",
+  "captions": [
+   {
+    "start": 0.0,
+    "end": 2.45,
+    "text": "Now the farmer's journey, in season order."
+   },
+   {
+    "start": 2.891,
+    "end": 12.063,
+    "text": "Before sowing, the Season Plan walks Rahim through seven steps, from his field to the price check, and replays his choice through twenty-five real seasons."
+   },
+   {
+    "start": 12.759,
+    "end": 15.395,
+    "text": "Sowing and Yield finds the best sowing window."
+   },
+   {
+    "start": 15.906,
+    "end": 20.875,
+    "text": "Field Future compares ten-year rotations on water, soil carbon and heat risk."
+   },
+   {
+    "start": 21.316,
+    "end": 24.52,
+    "text": "Government Support matches him to programmes he qualifies for."
+   },
+   {
+    "start": 24.903,
+    "end": 28.328,
+    "text": "And Land Application sends his field details to the office."
+   }
+  ]
+ },
+ "daily": {
+  "seconds": 22.43,
+  "text": "Every day, the home screen shows risk lights and the two most urgent jobs. Today gives a two-week watering plan from the FAO-56 water balance. It checks rain before a urea top-dress, warns of heat, and runs a spray check against the forecast. My Field draws Rahim's real field boundary, coloured by satellite greenness and moisture.",
+  "captions": [
+   {
+    "start": 0.0,
+    "end": 4.447,
+    "text": "Every day, the home screen shows risk lights and the two most urgent jobs."
+   },
+   {
+    "start": 4.957,
+    "end": 9.659,
+    "text": "Today gives a two-week watering plan from the FAO-56 water balance."
+   },
+   {
+    "start": 10.101,
+    "end": 16.231,
+    "text": "It checks rain before a urea top-dress, warns of heat, and runs a spray check against the forecast."
+   },
+   {
+    "start": 16.835,
+    "end": 22.431,
+    "text": "My Field draws Rahim's real field boundary, coloured by satellite greenness and moisture."
+   }
+  ]
+ },
+ "grow": {
+  "seconds": 22.57,
+  "text": "While the crop grows, the Crop Doctor reads a leaf photo, and the tomato model runs on the phone itself. Crop Guardian checks the photo first. Field Signals watches satellite greenness against the normal curve. Farmer's Update is a four-tap report from the field. And Field in 3D shows his own field, his plant spacing, and the real sun for his place and hour.",
+  "captions": [
+   {
+    "start": 0.0,
+    "end": 5.933,
+    "text": "While the crop grows, the Crop Doctor reads a leaf photo, and the tomato model runs on the phone itself."
+   },
+   {
+    "start": 6.374,
+    "end": 8.487,
+    "text": "Crop Guardian checks the photo first."
+   },
+   {
+    "start": 8.928,
+    "end": 12.539,
+    "text": "Field Signals watches satellite greenness against the normal curve."
+   },
+   {
+    "start": 12.98,
+    "end": 15.918,
+    "text": "Farmer's Update is a four-tap report from the field."
+   },
+   {
+    "start": 16.243,
+    "end": 22.57,
+    "text": "And Field in 3D shows his own field, his plant spacing, and the real sun for his place and hour."
+   }
+  ]
+ },
+ "sell": {
+  "seconds": 22.709,
+  "text": "At harvest, the Harvest page asks: will cut paddy dry this week? It also seals a safe-harvest passport and shows what the straw is worth. Hire a Machine estimates costs from cited studies. Sell My Crop shows the district's official daily prices. The price check warns when too many neighbours plan to harvest in the same week. Then Rahim can book a truck.",
+  "captions": [
+   {
+    "start": 0.0,
+    "end": 4.168,
+    "text": "At harvest, the Harvest page asks: will cut paddy dry this week?"
+   },
+   {
+    "start": 4.609,
+    "end": 8.742,
+    "text": "It also seals a safe-harvest passport and shows what the straw is worth."
+   },
+   {
+    "start": 9.346,
+    "end": 12.469,
+    "text": "Hire a Machine estimates costs from cited studies."
+   },
+   {
+    "start": 13.073,
+    "end": 16.312,
+    "text": "Sell My Crop shows the district's official daily prices."
+   },
+   {
+    "start": 16.753,
+    "end": 20.538,
+    "text": "The price check warns when too many neighbours plan to harvest in the same week."
+   },
+   {
+    "start": 20.921,
+    "end": 22.709,
+    "text": "Then Rahim can book a truck."
+   }
+  ]
+ },
+ "truck": {
+  "seconds": 29.629,
+  "text": "The fare comes from a cited per-kilometre rate on the real road network. Drivers can accept or counter-offer, and the payment waits in escrow until a delivery code is given. During the trip, the customer sees live tracking on the road, an arrival time with a range, and alerts if the truck stops or goes off route. Customer and driver can message each other, but the app refuses any message with the delivery code. The driver's own app shows nearby requests, trips, directions and earnings.",
+  "captions": [
+   {
+    "start": 0.0,
+    "end": 4.005,
+    "text": "The fare comes from a cited per-kilometre rate on the real road network."
+   },
+   {
+    "start": 4.516,
+    "end": 10.344,
+    "text": "Drivers can accept or counter-offer, and the payment waits in escrow until a delivery code is given."
+   },
+   {
+    "start": 10.948,
+    "end": 18.553,
+    "text": "During the trip, the customer sees live tracking on the road, an arrival time with a range, and alerts if the truck stops or goes off route."
+   },
+   {
+    "start": 19.249,
+    "end": 24.311,
+    "text": "Customer and driver can message each other, but the app refuses any message with the delivery code."
+   },
+   {
+    "start": 25.008,
+    "end": 29.629,
+    "text": "The driver's own app shows nearby requests, trips, directions and earnings."
+   }
+  ]
+ },
+ "more": {
+  "seconds": 23.044,
+  "text": "And help is always there. Help finds the nearest agriculture extension office. Rahim can ask by voice or by SMS, talk with neighbours, ask the Chakra agents, and see his own impact.",
+  "captions": [
+   {
+    "start": 0.0,
+    "end": 1.614,
+    "text": "And help is always there."
+   },
+   {
+    "start": 1.997,
+    "end": 4.899,
+    "text": "Help finds the nearest agriculture extension office."
+   },
+   {
+    "start": 5.341,
+    "end": 12.864,
+    "text": "Rahim can ask by voice or by SMS, talk with neighbours, ask the Chakra agents, and see his own impact."
+   },
+   {
+    "start": 13.364,
+    "end": 16.884,
+    "text": "চক্র: রহিম ভাই, মাটিতে এখন প্রায় ৭৬ শতাংশ পানি আছে।  (Rahim, the soil holds about 76% water now.)"
+   },
+   {
+    "start": 17.044,
+    "end": 23.044,
+    "text": "আগামী ৭ দিনেও পানির টান পড়বে না, তাই এখন সেচ না দিয়ে জমি নজরে রাখুন।  (No water shortage in the next 7 days, so don't irrigate now.)"
+   }
+  ]
+ },
+ "officer1": {
+  "seconds": 26.517,
+  "text": "Now meet Nusrat, the agriculture officer. Her overview shows the whole area today. Area Alerts and Which Farms First run every planned farm through its union's forecast, worst first. A farm with no plan is shown as not checked, never as safe. SMS drafts are counted in Bangla message parts, and nothing is sent until she approves. A visit planner picks the week's visits, solved on the phone.",
+  "captions": [
+   {
+    "start": 0.0,
+    "end": 2.728,
+    "text": "Now meet Nusrat, the agriculture officer."
+   },
+   {
+    "start": 3.17,
+    "end": 5.619,
+    "text": "Her overview shows the whole area today."
+   },
+   {
+    "start": 6.06,
+    "end": 12.516,
+    "text": "Area Alerts and Which Farms First run every planned farm through its union's forecast, worst first."
+   },
+   {
+    "start": 13.119,
+    "end": 16.835,
+    "text": "A farm with no plan is shown as not checked, never as safe."
+   },
+   {
+    "start": 17.531,
+    "end": 22.721,
+    "text": "SMS drafts are counted in Bangla message parts, and nothing is sent until she approves."
+   },
+   {
+    "start": 23.162,
+    "end": 26.517,
+    "text": "A visit planner picks the week's visits, solved on the phone."
+   }
+  ]
+ },
+ "officer2": {
+  "seconds": 24.845,
+  "text": "Call Notes record only after the farmer's consent, keep an amount only if it was really said, and seal the note. The Weekly Brief is drafted by an AI agent that must cite a fact for every number, and stays a draft until she approves. Land applications and new accounts are checked against the papers the office has seen. Every message she sends is signed, so anyone can check it, or see that it was recalled.",
+  "captions": [
+   {
+    "start": 0.0,
+    "end": 6.571,
+    "text": "Call Notes record only after the farmer's consent, keep an amount only if it was really said, and seal the note."
+   },
+   {
+    "start": 7.082,
+    "end": 14.199,
+    "text": "The Weekly Brief is drafted by an AI agent that must cite a fact for every number, and stays a draft until she approves."
+   },
+   {
+    "start": 14.71,
+    "end": 18.901,
+    "text": "Land applications and new accounts are checked against the papers the office has seen."
+   },
+   {
+    "start": 19.714,
+    "end": 24.845,
+    "text": "Every message she sends is signed, so anyone can check it, or see that it was recalled."
+   }
+  ]
+ },
+ "officer3": {
+  "seconds": 23.174,
+  "text": "For the bigger picture, Ropon Radar compares satellite rain onset with radar-detected transplanting. Planting and Prices, and Harvest Timing, show when crops will reach the market. Cold Stores, and Money and Banks, show storage and finance. And the National Exchange routes surplus between all five hundred and seven upazilas on the road network, clearly marked as a simulation.",
+  "captions": [
+   {
+    "start": 0.0,
+    "end": 6.06,
+    "text": "For the bigger picture, Ropon Radar compares satellite rain onset with radar-detected transplanting."
+   },
+   {
+    "start": 6.444,
+    "end": 10.89,
+    "text": "Planting and Prices, and Harvest Timing, show when crops will reach the market."
+   },
+   {
+    "start": 11.331,
+    "end": 15.093,
+    "text": "Cold Stores, and Money and Banks, show storage and finance."
+   },
+   {
+    "start": 15.337,
+    "end": 23.174,
+    "text": "And the National Exchange routes surplus between all five hundred and seven upazilas on the road network, clearly marked as a simulation."
+   }
+  ]
+ },
+ "coldstore": {
+  "seconds": 12.399,
+  "text": "The cold store owner has his own app: stock in by crop and by farmer, lots, licences and shortages. A stock record goes stale after twenty-four hours, so the office always knows what is current.",
+  "captions": [
+   {
+    "start": 0.0,
+    "end": 6.676,
+    "text": "The cold store owner has his own app: stock in by crop and by farmer, lots, licences and shortages."
+   },
+   {
+    "start": 7.117,
+    "end": 12.399,
+    "text": "A stock record goes stale after twenty-four hours, so the office always knows what is current."
+   }
+  ]
+ },
+ "buyerbank": {
+  "seconds": 11.238,
+  "text": "Buyers browse the market, and can book a truck too. The bank sees payments held in escrow, lends against a cold store receipt it can verify, and keeps a ledger by upazila and month.",
+  "captions": [
+   {
+    "start": 0.0,
+    "end": 2.926,
+    "text": "Buyers browse the market, and can book a truck too."
+   },
+   {
+    "start": 3.367,
+    "end": 11.238,
+    "text": "The bank sees payments held in escrow, lends against a cold store receipt it can verify, and keeps a ledger by upazila and month."
+   }
+  ]
+ },
+ "ai": {
+  "seconds": 43.932,
+  "text": "Behind it all is Chakra, our own AI. We trained our own models on Kaggle and Colab GPUs, over about two hundred and ten gigabytes of public data: three hundred and sixty-seven thousand crop photos in seventy-five sets, plus Bangla and English speech. They power the crop doctor and our own speech recognition. The Chakra agent runs Agros's own Gemma model, with Gemini and Claude by API as a backup, and open-source models like Qwen, Llama and DeepSeek. It uses RAG over our checked knowledge base. And a LangChain and LangGraph check compares every answer with the app's own data, asks once more if it fails, and repairs it before it reaches the farmer.",
+  "captions": [
+   {
+    "start": 0.0,
+    "end": 2.891,
+    "text": "Behind it all is Chakra, our own AI."
+   },
+   {
+    "start": 3.332,
+    "end": 17.136,
+    "text": "We trained our own models on Kaggle and Colab GPUs, over about two hundred and ten gigabytes of public data: three hundred and sixty-seven thousand crop photos in seventy-five sets, plus Bangla and English speech."
+   },
+   {
+    "start": 17.577,
+    "end": 20.781,
+    "text": "They power the crop doctor and our own speech recognition."
+   },
+   {
+    "start": 21.165,
+    "end": 31.254,
+    "text": "The Chakra agent runs Agros's own Gemma model, with Gemini and Claude by API as a backup, and open-source models like Qwen, Llama and DeepSeek."
+   },
+   {
+    "start": 31.764,
+    "end": 34.377,
+    "text": "It uses RAG over our checked knowledge base."
+   },
+   {
+    "start": 34.62,
+    "end": 43.932,
+    "text": "And a LangChain and LangGraph check compares every answer with the app's own data, asks once more if it fails, and repairs it before it reaches the farmer."
+   }
+  ]
+ },
+ "stack": {
+  "seconds": 38.917,
+  "text": "Here is how we built it. The data is real: NASA POWER weather for twenty-five seasons, corrected to BMD stations, GPM rainfall, Sentinel radar and greenness, SoilGrids, GloFAS river forecasts and DAM prices. The engine is pure JavaScript in the farmer's own browser, with the FAO-56 water balance and crop rules from BRRI, BARI and DAE. It is built with React, Vite, Leaflet and three.js, and ships as an offline web app and an Android app, with Vercel, Neon Postgres and Auth0 on the server.",
+  "captions": [
+   {
+    "start": 0.0,
+    "end": 1.3,
+    "text": "Here is how we built it."
+   },
+   {
+    "start": 1.741,
+    "end": 15.836,
+    "text": "The data is real: NASA POWER weather for twenty-five seasons, corrected to BMD stations, GPM rainfall, Sentinel radar and greenness, SoilGrids, GloFAS river forecasts and DAM prices."
+   },
+   {
+    "start": 16.44,
+    "end": 27.318,
+    "text": "The engine is pure JavaScript in the farmer's own browser, with the FAO-56 water balance and crop rules from BRRI, BARI and DAE."
+   },
+   {
+    "start": 27.922,
+    "end": 38.916,
+    "text": "It is built with React, Vite, Leaflet and three.js, and ships as an offline web app and an Android app, with Vercel, Neon Postgres and Auth0 on the server."
+   }
+  ]
+ },
+ "field": {
+  "seconds": 24.66,
+  "text": "Then we went back with the solution. We met the agriculture officers at the Dhamrai Upazila Agriculture Office, who received our letter. Four agronomy faculty reviewed the app on their phones: Professor Doctor M A Rahim, Uswatun Hasana Hashi, Mohammad Muhasin Ali and Mohammad Towkir Ahmed. And farmers used the real, working app and the web version themselves, in their own fields.",
+  "captions": [
+   {
+    "start": 0.0,
+    "end": 1.718,
+    "text": "Then we went back with the solution."
+   },
+   {
+    "start": 2.415,
+    "end": 7.872,
+    "text": "We met the agriculture officers at the Dhamrai Upazila Agriculture Office, who received our letter."
+   },
+   {
+    "start": 8.382,
+    "end": 18.796,
+    "text": "Four agronomy faculty reviewed the app on their phones: Professor Doctor M A Rahim, Uswatun Hasana Hashi, Mohammad Muhasin Ali and Mohammad Towkir Ahmed."
+   },
+   {
+    "start": 19.307,
+    "end": 24.659,
+    "text": "And farmers used the real, working app and the web version themselves, in their own fields."
+   }
+  ]
+ },
+ "proof": {
+  "seconds": 22.43,
+  "text": "Here is our proof. We field-tested Agros in real life with farmers, officers, buyers, a banker and cold store owners, and improved the app from what each of them told us. In code, one thousand three hundred and sixty-four automated tests pass, with zero failures. And the live Chakra agent answered all twenty-four of our fixed test questions.",
+  "captions": [
+   {
+    "start": 0.0,
+    "end": 1.161,
+    "text": "Here is our proof."
+   },
+   {
+    "start": 1.602,
+    "end": 11.111,
+    "text": "We field-tested Agros in real life with farmers, officers, buyers, a banker and cold store owners, and improved the app from what each of them told us."
+   },
+   {
+    "start": 11.552,
+    "end": 17.461,
+    "text": "In code, one thousand three hundred and sixty-four automated tests pass, with zero failures."
+   },
+   {
+    "start": 17.705,
+    "end": 22.43,
+    "text": "And the live Chakra agent answered all twenty-four of our fixed test questions."
+   }
+  ]
+ },
+ "ethics": {
+  "seconds": 19.551,
+  "text": "Responsible AI is built in. The AI may only propose; a person approves anything sent in the office's name. It never gives a chemical dose. Consent comes before any recording. Small groups of farms are kept private. And a red-team suite attacks the live agent, to make sure the guardrails hold.",
+  "captions": [
+   {
+    "start": 0.0,
+    "end": 1.916,
+    "text": "Responsible AI is built in."
+   },
+   {
+    "start": 2.299,
+    "end": 7.291,
+    "text": "The AI may only propose; a person approves anything sent in the office's name."
+   },
+   {
+    "start": 7.674,
+    "end": 9.358,
+    "text": "It never gives a chemical dose."
+   },
+   {
+    "start": 9.799,
+    "end": 11.889,
+    "text": "Consent comes before any recording."
+   },
+   {
+    "start": 12.399,
+    "end": 14.605,
+    "text": "Small groups of farms are kept private."
+   },
+   {
+    "start": 14.988,
+    "end": 19.551,
+    "text": "And a red-team suite attacks the live agent, to make sure the guardrails hold."
+   }
+  ]
+ },
+ "team": {
+  "seconds": 32.276,
+  "text": "Agros is built by Team Doom. Razib Miah leads the team, as developer and AI engineer. Mohammad Rakibul Islam is our researcher for IoT, and project lead. Lamia Akter Sharifa is our product and UX designer, and a presenter. Anika Anzum Autoshie is our presenter and video editor. Mir Toufiq Ahmed is our domain expert, who took the work to the farmers. And Mohammad Muddaser Fayaz Minhaj, our NRB member in London, works with us as a researcher and developer.",
+  "captions": [
+   {
+    "start": 0.0,
+    "end": 1.939,
+    "text": "Agros is built by Team Doom."
+   },
+   {
+    "start": 2.322,
+    "end": 6.316,
+    "text": "Razib Miah leads the team, as developer and AI engineer."
+   },
+   {
+    "start": 6.827,
+    "end": 11.447,
+    "text": "Mohammad Rakibul Islam is our researcher for IoT, and project lead."
+   },
+   {
+    "start": 12.051,
+    "end": 16.428,
+    "text": "Lamia Akter Sharifa is our product and UX designer, and a presenter."
+   },
+   {
+    "start": 16.869,
+    "end": 20.329,
+    "text": "Anika Anzum Autoshie is our presenter and video editor."
+   },
+   {
+    "start": 20.77,
+    "end": 24.961,
+    "text": "Mir Toufiq Ahmed is our domain expert, who took the work to the farmers."
+   },
+   {
+    "start": 25.402,
+    "end": 32.276,
+    "text": "And Mohammad Muddaser Fayaz Minhaj, our NRB member in London, works with us as a researcher and developer."
+   }
+  ]
+ },
+ "business": {
+  "seconds": 16.904,
+  "text": "Agros is free for farmers, always. Agriculture offices and development programmes pay for licences and support, and lenders can use a consent-gated risk service. Because the data is global, a new upazila, or a new country, is a data run, not a rewrite.",
+  "captions": [
+   {
+    "start": 0.0,
+    "end": 2.368,
+    "text": "Agros is free for farmers, always."
+   },
+   {
+    "start": 2.879,
+    "end": 10.205,
+    "text": "Agriculture offices and development programmes pay for licences and support, and lenders can use a consent-gated risk service."
+   },
+   {
+    "start": 10.646,
+    "end": 16.904,
+    "text": "Because the data is global, a new upazila, or a new country, is a data run, not a rewrite."
+   }
+  ]
+ },
+ "roadmap": {
+  "seconds": 21.873,
+  "text": "What comes next? Live tracking and messages between phones, through a server route. An SMS gateway for codes and alerts. Field boundaries stored in PostGIS. A real register of machine owners and cold stores. More upazilas. And a full-season pilot with the agriculture office, to measure real use and real cost.",
+  "captions": [
+   {
+    "start": 0.0,
+    "end": 1.08,
+    "text": "What comes next?"
+   },
+   {
+    "start": 1.521,
+    "end": 5.132,
+    "text": "Live tracking and messages between phones, through a server route."
+   },
+   {
+    "start": 5.573,
+    "end": 8.15,
+    "text": "An SMS gateway for codes and alerts."
+   },
+   {
+    "start": 8.591,
+    "end": 11.18,
+    "text": "Field boundaries stored in PostGIS."
+   },
+   {
+    "start": 11.622,
+    "end": 14.373,
+    "text": "A real register of machine owners and cold stores."
+   },
+   {
+    "start": 14.884,
+    "end": 16.149,
+    "text": "More upazilas."
+   },
+   {
+    "start": 16.846,
+    "end": 21.874,
+    "text": "And a full-season pilot with the agriculture office, to measure real use and real cost."
+   }
+  ]
+ },
+ "outro": {
+  "seconds": 9.102,
+  "text": "Agros: right seed, fair price, from the field to the market. Try it at agros congress dot vercel dot app. Thank you, from Team Doom.",
+  "captions": [
+   {
+    "start": 0.0,
+    "end": 3.715,
+    "text": "Agros: right seed, fair price, from the field to the market."
+   },
+   {
+    "start": 3.924,
+    "end": 6.954,
+    "text": "Try it at agros congress dot vercel dot app."
+   },
+   {
+    "start": 7.396,
+    "end": 9.102,
+    "text": "Thank you, from Team Doom."
+   }
+  ]
+ },
+ "p-problem": {
+  "seconds": 23.623,
+  "text": "Meet Rahim, a rice farmer in Godagari, Rajshahi. Every season he decides when to sow, water, spray and sell, with almost no information. Late monsoons, heat waves and floods hit Bangladesh's smallholders harder every year, and one agriculture officer looks after thousands of farms. The same is true for small farmers across the world. Rahim does not need more data. He needs one clear answer, in Bangla, today.",
+  "captions": [
+   {
+    "start": 0.0,
+    "end": 3.178,
+    "text": "Meet Rahim, a rice farmer in Godagari, Rajshahi."
+   },
+   {
+    "start": 3.69,
+    "end": 8.236,
+    "text": "Every season he decides when to sow, water, spray and sell, with almost no information."
+   },
+   {
+    "start": 8.668,
+    "end": 16.342,
+    "text": "Late monsoons, heat waves and floods hit Bangladesh's smallholders harder every year, and one agriculture officer looks after thousands of farms."
+   },
+   {
+    "start": 16.549,
+    "end": 18.871,
+    "text": "The same is true for small farmers across the world."
+   },
+   {
+    "start": 19.196,
+    "end": 20.731,
+    "text": "Rahim does not need more data."
+   },
+   {
+    "start": 20.967,
+    "end": 23.614,
+    "text": "He needs one clear answer, in Bangla, today."
+   }
+  ]
+ },
+ "p-solution": {
+  "seconds": 22.678,
+  "text": "Agros is that answer. It is an AI farm assistant that turns real satellite, weather, soil and market data into one decision for one field, in Bangla, by voice, text or SMS. Farmers get advice, officers see which farms need a visit first, and buyers, truck drivers, cold stores and banks join the same chain. Unlike a chatbot, every answer is checked against the data before it reaches the farmer.",
+  "captions": [
+   {
+    "start": 0.0,
+    "end": 1.191,
+    "text": "Agros is that answer."
+   },
+   {
+    "start": 1.397,
+    "end": 10.537,
+    "text": "It is an AI farm assistant that turns real satellite, weather, soil and market data into one decision for one field, in Bangla, by voice, text or SMS."
+   },
+   {
+    "start": 11.049,
+    "end": 17.966,
+    "text": "Farmers get advice, officers see which farms need a visit first, and buyers, truck drivers, cold stores and banks join the same chain."
+   },
+   {
+    "start": 18.399,
+    "end": 22.669,
+    "text": "Unlike a chatbot, every answer is checked against the data before it reaches the farmer."
+   }
+  ]
+ },
+ "p-demo1": {
+  "seconds": 22.032,
+  "text": "Here it is, working. Rahim opens his home screen: risk lights and his two most urgent jobs, from the live forecast. Then he asks Chakra, our AI agent, in Bangla: do I need to water today?",
+  "captions": [
+   {
+    "start": 0.0,
+    "end": 1.249,
+    "text": "Here it is, working."
+   },
+   {
+    "start": 1.938,
+    "end": 7.025,
+    "text": "Rahim opens his home screen: risk lights and his two most urgent jobs, from the live forecast."
+   },
+   {
+    "start": 7.301,
+    "end": 11.846,
+    "text": "Then he asks Chakra, our AI agent, in Bangla: do I need to water today?"
+   },
+   {
+    "start": 12.346,
+    "end": 15.866,
+    "text": "চক্র: রহিম ভাই, মাটিতে এখন প্রায় ৭৬ শতাংশ পানি আছে।  (Rahim, the soil holds about 76% water now.)"
+   },
+   {
+    "start": 16.026,
+    "end": 22.026,
+    "text": "আগামী ৭ দিনেও পানির টান পড়বে না, তাই এখন সেচ না দিয়ে জমি নজরে রাখুন।  (No water shortage in the next 7 days, so don't irrigate now.)"
+   }
+  ]
+ },
+ "p-demo2": {
+  "seconds": 17.95,
+  "text": "That answer came from his own field's soil water and the seven-day forecast, not from a guess. A leaf looks sick? The Crop Doctor checks a photo, even offline. For the agriculture officer, Agros ranks every farm by risk, so visits go where they matter. And at harvest, Rahim books a truck at a cited fare and tracks it live.",
+  "captions": [
+   {
+    "start": 0.0,
+    "end": 4.546,
+    "text": "That answer came from his own field's soil water and the seven-day forecast, not from a guess."
+   },
+   {
+    "start": 4.87,
+    "end": 5.795,
+    "text": "A leaf looks sick?"
+   },
+   {
+    "start": 6.228,
+    "end": 8.481,
+    "text": "The Crop Doctor checks a photo, even offline."
+   },
+   {
+    "start": 8.658,
+    "end": 13.41,
+    "text": "For the agriculture officer, Agros ranks every farm by risk, so visits go where they matter."
+   },
+   {
+    "start": 13.843,
+    "end": 17.947,
+    "text": "And at harvest, Rahim books a truck at a cited fare and tracks it live."
+   }
+  ]
+ },
+ "p-more": {
+  "seconds": 15.706,
+  "text": "Agros covers the whole season. A step-by-step season plan, his own field in 3D, satellite radar that shows when the rains really start, official daily market prices, cold-store stock, and bank loans on a checked store receipt. One app, in Bangla and English, that works offline.",
+  "captions": [
+   {
+    "start": 0.0,
+    "end": 1.505,
+    "text": "Agros covers the whole season."
+   },
+   {
+    "start": 1.712,
+    "end": 12.466,
+    "text": "A step-by-step season plan, his own field in 3D, satellite radar that shows when the rains really start, official daily market prices, cold-store stock, and bank loans on a checked store receipt."
+   },
+   {
+    "start": 12.84,
+    "end": 15.703,
+    "text": "One app, in Bangla and English, that works offline."
+   }
+  ]
+ },
+ "p-ai": {
+  "seconds": 25.123,
+  "text": "Under the hood: input, AI, output. The input is the farmer's voice or text in Bangla, a leaf photo, and live satellite and weather data. The AI retrieves checked facts with RAG, runs our own models trained on about two hundred and ten gigabytes of public data, and asks our own Gemma model, with Gemini and Claude as backup. A LangGraph check rejects any number that is not in the data. The output is a short Bangla answer, with its source.",
+  "captions": [
+   {
+    "start": 0.0,
+    "end": 2.401,
+    "text": "Under the hood: input, AI, output."
+   },
+   {
+    "start": 2.913,
+    "end": 7.98,
+    "text": "The input is the farmer's voice or text in Bangla, a leaf photo, and live satellite and weather data."
+   },
+   {
+    "start": 8.413,
+    "end": 18.38,
+    "text": "The AI retrieves checked facts with RAG, runs our own models trained on about two hundred and ten gigabytes of public data, and asks our own Gemma model, with Gemini and Claude as backup."
+   },
+   {
+    "start": 18.891,
+    "end": 21.853,
+    "text": "A LangGraph check rejects any number that is not in the data."
+   },
+   {
+    "start": 22.226,
+    "end": 25.109,
+    "text": "The output is a short Bangla answer, with its source."
+   }
+  ]
+ },
+ "p-impact": {
+  "seconds": 22.402,
+  "text": "We have already tested Agros with farmers, officers, agronomy faculty, buyers and cold stores. Our live agent answers all twenty-four of our test questions, and one thousand three hundred and sixty-four automated tests pass. Next is a one-season pilot in one union with the agriculture office. We will measure weekly farmer use, officer time saved, actions farmers take, and AI cost per farmer.",
+  "captions": [
+   {
+    "start": 0.0,
+    "end": 5.165,
+    "text": "We have already tested Agros with farmers, officers, agronomy faculty, buyers and cold stores."
+   },
+   {
+    "start": 5.677,
+    "end": 11.935,
+    "text": "Our live agent answers all twenty-four of our test questions, and one thousand three hundred and sixty-four automated tests pass."
+   },
+   {
+    "start": 12.447,
+    "end": 15.959,
+    "text": "Next is a one-season pilot in one union with the agriculture office."
+   },
+   {
+    "start": 16.284,
+    "end": 22.266,
+    "text": "We will measure weekly farmer use, officer time saved, actions farmers take, and AI cost per farmer."
+   }
+  ]
+ },
+ "p-team": {
+  "seconds": 21.966,
+  "text": "We are Team Doom. Razib Miah leads the team and builds the AI. Rakibul Islam leads research and IoT. Lamia Akter Sharifa designs the screens. Anika Anzum Autoshie is our presenter and video editor. Mir Toufiq Ahmed, an agriculture student, took Agros to agronomists and farmers. Muddaser Fayaz Minhaj develops with us from London. We can build this, and scale it.",
+  "captions": [
+   {
+    "start": 0.0,
+    "end": 1.082,
+    "text": "We are Team Doom."
+   },
+   {
+    "start": 1.259,
+    "end": 3.62,
+    "text": "Razib Miah leads the team and builds the AI."
+   },
+   {
+    "start": 3.995,
+    "end": 6.494,
+    "text": "Rakibul Islam leads research and IoT."
+   },
+   {
+    "start": 6.543,
+    "end": 8.943,
+    "text": "Lamia Akter Sharifa designs the screens."
+   },
+   {
+    "start": 9.455,
+    "end": 12.495,
+    "text": "Anika Anzum Autoshie is our presenter and video editor."
+   },
+   {
+    "start": 12.82,
+    "end": 17.13,
+    "text": "Mir Toufiq Ahmed, an agriculture student, took Agros to agronomists and farmers."
+   },
+   {
+    "start": 17.365,
+    "end": 19.904,
+    "text": "Muddaser Fayaz Minhaj develops with us from London."
+   },
+   {
+    "start": 20.278,
+    "end": 21.96,
+    "text": "We can build this, and scale it."
+   }
+  ]
+ }
+}

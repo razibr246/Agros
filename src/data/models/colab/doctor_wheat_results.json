@@ -1,0 +1,672 @@
+{
+ "status": "MODEL",
+ "generated": "2026-12-13T19:58:29Z",
+ "ran_on": "11b04bf6e247 x86_64, cuda (Tesla T4)",
+ "seconds": 3880,
+ "crop": "wheat",
+ "name": {
+  "bn": "\u0997\u09ae",
+  "en": "Wheat"
+ },
+ "data": {
+  "sources": [
+   {
+    "source": "kushagra3204/wheat-plant-diseases",
+    "licence": "CC0-1.0"
+   }
+  ],
+  "photos_in_source": {
+   "aphid": 973,
+   "black_rust": 646,
+   "blast": 697,
+   "brown_rust": 1341,
+   "common_root_rot": 684,
+   "fusarium_head_blight": 681,
+   "healthy": 1070,
+   "leaf_blight": 912,
+   "mildew": 1151,
+   "mite": 870,
+   "septoria": 1214,
+   "smut": 1380,
+   "stem_fly": 304,
+   "tan_spot": 840,
+   "yellow_rust": 1371,
+   "blast_test": 20
+  },
+  "used": 14154,
+  "unreadable": 0,
+  "copies_grouped": 3847,
+  "max_per_class": 2500,
+  "split": {
+   "train": 9967,
+   "val": 2113,
+   "test": 2074
+  },
+  "split_rule": "70/15/15 by difference-hash group, seed 7; test from the same dataset as training (not other farms)"
+ },
+ "classes": [
+  "aphid",
+  "black_rust",
+  "blast",
+  "blast_test",
+  "brown_rust",
+  "common_root_rot",
+  "fusarium_head_blight",
+  "healthy",
+  "leaf_blight",
+  "mildew",
+  "mite",
+  "septoria",
+  "smut",
+  "stem_fly",
+  "tan_spot",
+  "yellow_rust"
+ ],
+ "model": "EfficientNet-B2",
+ "image_size": 320,
+ "epochs": {
+  "head": 3,
+  "fine": 30
+ },
+ "history": [
+  {
+   "stage": "head",
+   "epoch": 1,
+   "val": 0.6374822527212494
+  },
+  {
+   "stage": "head",
+   "epoch": 2,
+   "val": 0.6786559394226218
+  },
+  {
+   "stage": "head",
+   "epoch": 3,
+   "val": 0.6772361571225746
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 1,
+   "val": 0.7321344060577378
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 2,
+   "val": 0.7756743965925225
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 3,
+   "val": 0.8163748225272125
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 4,
+   "val": 0.8310459062943681
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 5,
+   "val": 0.8409843823946995
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 6,
+   "val": 0.840511121628017
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 7,
+   "val": 0.83719829626124
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 8,
+   "val": 0.83719829626124
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 9,
+   "val": 0.8381448177946048
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 10,
+   "val": 0.8428774254614293
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 11,
+   "val": 0.8395646000946522
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 12,
+   "val": 0.8476100331282537
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 13,
+   "val": 0.8566019876952201
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 14,
+   "val": 0.8580217699952674
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 15,
+   "val": 0.8570752484619025
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 16,
+   "val": 0.8547089446284903
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 17,
+   "val": 0.8632276384287743
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 18,
+   "val": 0.8561287269285376
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 19,
+   "val": 0.8684335068622812
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 20,
+   "val": 0.8551822053951728
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 21,
+   "val": 0.8684335068622812
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 22,
+   "val": 0.8674869853289162
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 23,
+   "val": 0.8580217699952674
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 24,
+   "val": 0.8594415522953147
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 25,
+   "val": 0.8637008991954567
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 26,
+   "val": 0.8603880738286797
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 27,
+   "val": 0.8594415522953147
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 28,
+   "val": 0.8608613345953621
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 29,
+   "val": 0.8580217699952674
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 30,
+   "val": 0.8599148130619971
+  }
+ ],
+ "target": 0.95,
+ "cut_from_validation": 0.785,
+ "results": {
+  "EfficientNet-B2": {
+   "test": {
+    "accuracy": 0.863066538090646,
+    "ci95": [
+     0.8475982705904914,
+     0.8771923005483286
+    ],
+    "n": 2074,
+    "selective": [
+     {
+      "cut": 0.5,
+      "coverage": 0.9146576663452266,
+      "answered": 1897,
+      "right": 1722,
+      "accuracy": 0.9077490774907749
+     },
+     {
+      "cut": 0.6,
+      "coverage": 0.8702989392478303,
+      "answered": 1805,
+      "right": 1669,
+      "accuracy": 0.9246537396121883
+     },
+     {
+      "cut": 0.7,
+      "coverage": 0.8288331726133076,
+      "answered": 1719,
+      "right": 1618,
+      "accuracy": 0.9412449098312973
+     },
+     {
+      "cut": 0.8,
+      "coverage": 0.7704918032786885,
+      "answered": 1598,
+      "right": 1532,
+      "accuracy": 0.9586983729662077
+     },
+     {
+      "cut": 0.85,
+      "coverage": 0.6798457087753134,
+      "answered": 1410,
+      "right": 1370,
+      "accuracy": 0.9716312056737588
+     },
+     {
+      "cut": 0.9,
+      "coverage": 0.4262295081967213,
+      "answered": 884,
+      "right": 867,
+      "accuracy": 0.9807692307692307
+     },
+     {
+      "cut": 0.95,
+      "coverage": 0.012054001928640309,
+      "answered": 25,
+      "right": 25,
+      "accuracy": 1.0
+     }
+    ],
+    "at_cut": {
+     "cut": 0.785,
+     "coverage": 0.7859209257473481,
+     "answered": 1630,
+     "right": 1554,
+     "accuracy": 0.9533742331288344
+    },
+    "at_cut_ci95": [
+     0.9420293918567054,
+     0.962587065454701
+    ],
+    "confusion": [
+     [
+      129,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2,
+      5,
+      0,
+      11,
+      0,
+      1,
+      4,
+      5,
+      0
+     ],
+     [
+      0,
+      51,
+      1,
+      0,
+      39,
+      0,
+      0,
+      1,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      18,
+      0
+     ],
+     [
+      1,
+      0,
+      100,
+      0,
+      0,
+      0,
+      1,
+      0,
+      3,
+      1,
+      1,
+      0,
+      1,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      4,
+      0,
+      0,
+      193,
+      0,
+      0,
+      1,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      4,
+      2
+     ],
+     [
+      0,
+      0,
+      4,
+      0,
+      1,
+      81,
+      2,
+      0,
+      2,
+      0,
+      2,
+      0,
+      1,
+      0,
+      5,
+      0
+     ],
+     [
+      0,
+      0,
+      5,
+      0,
+      0,
+      0,
+      102,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0
+     ],
+     [
+      0,
+      0,
+      1,
+      0,
+      2,
+      0,
+      0,
+      153,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1
+     ],
+     [
+      7,
+      1,
+      2,
+      0,
+      3,
+      2,
+      0,
+      0,
+      71,
+      1,
+      1,
+      8,
+      3,
+      0,
+      10,
+      1
+     ],
+     [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2,
+      1,
+      163,
+      2,
+      0,
+      0,
+      0,
+      1,
+      0
+     ],
+     [
+      5,
+      2,
+      0,
+      0,
+      0,
+      6,
+      1,
+      0,
+      0,
+      1,
+      98,
+      0,
+      5,
+      0,
+      1,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      7,
+      0,
+      0,
+      169,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      1,
+      0,
+      3,
+      0,
+      5,
+      0,
+      0,
+      0,
+      3,
+      0,
+      171,
+      3,
+      3,
+      0
+     ],
+     [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      3,
+      0,
+      0,
+      40,
+      0,
+      0
+     ],
+     [
+      1,
+      2,
+      3,
+      0,
+      3,
+      8,
+      1,
+      2,
+      19,
+      0,
+      6,
+      0,
+      2,
+      0,
+      71,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      198
+     ]
+    ],
+    "per_class": {
+     "aphid": {
+      "n": 157,
+      "right": 129
+     },
+     "black_rust": {
+      "n": 112,
+      "right": 51
+     },
+     "blast": {
+      "n": 108,
+      "right": 100
+     },
+     "blast_test": {
+      "n": 0,
+      "right": 0
+     },
+     "brown_rust": {
+      "n": 206,
+      "right": 193
+     },
+     "common_root_rot": {
+      "n": 98,
+      "right": 81
+     },
+     "fusarium_head_blight": {
+      "n": 108,
+      "right": 102
+     },
+     "healthy": {
+      "n": 159,
+      "right": 153
+     },
+     "leaf_blight": {
+      "n": 110,
+      "right": 71
+     },
+     "mildew": {
+      "n": 170,
+      "right": 163
+     },
+     "mite": {
+      "n": 119,
+      "right": 98
+     },
+     "septoria": {
+      "n": 177,
+      "right": 169
+     },
+     "smut": {
+      "n": 189,
+      "right": 171
+     },
+     "stem_fly": {
+      "n": 44,
+      "right": 40
+     },
+     "tan_spot": {
+      "n": 118,
+      "right": 71
+     },
+     "yellow_rust": {
+      "n": 199,
+      "right": 198
+     }
+    }
+   }
+  }
+ },
+ "best": "EfficientNet-B2",
+ "note": "Epoch and cut-off chosen on validation photos only; test photos scored once after training."
+}

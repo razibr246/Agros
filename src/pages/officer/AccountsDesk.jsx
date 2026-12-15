@@ -1,12 +1,12 @@
-// The upazila office's account desk: new buyers, co-ops, cold stores, drivers and bank branches who signed up in this
+// The upazila office's account desk: new buyers, cold stores, drivers and bank branches who signed up in this
 // upazila wait here until an officer checks them (engine/accounts.js). Oldest first. Every decision needs a reason
 // when it is a no, and goes into the chained log, which this page checks.
 import { useEffect, useMemo, useState } from 'react';
-import { UserCheck, UserX, PauseCircle, PlayCircle, ShieldCheck, ShieldAlert, Inbox, History, Phone } from 'lucide-react';
+import { UserCheck, UserX, PauseCircle, PlayCircle, ShieldCheck, ShieldAlert, Inbox, History, Phone, CheckCircle2, AlertTriangle, CircleDashed, QrCode, MapPin, IdCard } from 'lucide-react';
 import { useStore } from '../../store';
 import { Card, Button, Textarea, Note, PageHeader, Tags, Segmented, StatCard, EmptyState } from '../../components/ui';
 import { useAccounts } from '../../accounts/AccountsProvider';
-import { ROLES, STATUS, FIELD_RULES } from '../../engine/accounts';
+import { ROLES, STATUS, FIELD_RULES, GENDERS, PAPER_LABEL, approvalNote } from '../../engine/accounts';
 import { canonicalUpazila } from '../../engine/upazilaIds';
 import { ROLE_ICON } from '../public/Join';
 import { bnDigits } from '../../engine/dates';
@@ -21,6 +21,7 @@ export default function AccountsDesk() {
   const [queue, setQueue] = useState([]);
   const [tab, setTab] = useState('queue');
   const [note, setNote] = useState({});
+  const [seen, setSeen] = useState({});
   const [msg, setMsg] = useState(null);
   const [tick, setTick] = useState(0);
 
@@ -31,7 +32,9 @@ export default function AccountsDesk() {
   const ageDays = (iso) => Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 864e5));
 
   const decide = async (a, decision) => {
-    const r = await acc.review(a.id, decision, note[a.id] ?? '', reviewer);
+    // An approval records which original papers the officer saw, so "checked" in the log says what was checked.
+    const text = decision === 'approve' && a.papers ? approvalNote(a.papers, seen[a.id] ?? {}, note[a.id]) : (note[a.id] ?? '');
+    const r = await acc.review(a.id, decision, text, reviewer);
     setMsg(r.ok ? { tone: 'ok', text: T('সিদ্ধান্ত সংরক্ষিত ও লগে যুক্ত হয়েছে', 'Decision saved and added to the log') } : { tone: 'warn', text: L(r.message ?? { bn: 'হয়নি', en: 'Did not work' }) });
     setTick((x) => x + 1);
   };
@@ -41,7 +44,7 @@ export default function AccountsDesk() {
   return (
     <div className="space-y-5">
       <PageHeader eyebrow={T('অ্যাকাউন্ট যাচাই', 'Account checks')} title={T(`${officerUpazila.name.bn} উপজেলার নতুন অ্যাকাউন্ট`, `New accounts in ${officerUpazila.name.en} upazila`)}
-        subtitle={T('ক্রেতা, সমিতি, হিমাগার, চালক ও ব্যাংক শাখা এই উপজেলায় নিবন্ধন করলে এখানে আসে। যাচাই মানে আপনি দেওয়া তথ্য দেখেছেন; অন্য সংস্থার রেকর্ডের সঙ্গে মেলানো নয়।', 'Buyers, co-ops, cold stores, drivers and bank branches who sign up in this upazila come here. A check means you looked at what they gave; it is not a match against another agency’s records.')}
+        subtitle={T('ক্রেতা, হিমাগার, চালক ও ব্যাংক শাখা এই উপজেলায় নিবন্ধন করলে এখানে আসে। যাচাই মানে আপনি দেওয়া তথ্য দেখেছেন; অন্য সংস্থার রেকর্ডের সঙ্গে মেলানো নয়।', 'Buyers, cold stores, drivers and bank branches who sign up in this upazila come here. A check means you looked at what they gave; it is not a match against another agency’s records.')}
         tags={acc.mode === 'live' ? ['RULE'] : ['RULE', 'DEMO']} />
       {liveNoOfficer && <Note tone="warn">{T('এই পাতা দেখতে কর্মকর্তা অ্যাকাউন্টে সাইন ইন করুন। কর্মকর্তা অ্যাকাউন্ট মন্ত্রণালয় তৈরি করে, নিবন্ধনে নয়।', 'Sign in with an officer account to use this page. Officer accounts are made by the ministry, never by sign-up.')}</Note>}
       <div className="grid gap-3 sm:grid-cols-3">
@@ -65,14 +68,48 @@ export default function AccountsDesk() {
                     <p className="text-[13.5px] text-muted">{L(ROLES[a.role])} · <span className="inline-flex items-center gap-1"><Phone size={12} />{a.phone}</span> · {T(`${n(ageDays(a.createdAt))} দিন অপেক্ষা`, `waiting ${ageDays(a.createdAt)} days`)}</p>
                   </div>
                 </div>
-                <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-[13.5px]">
+                {a.memberCode && <p className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-primary-50 px-2 py-1 font-mono text-[12.5px] font-bold text-primary-900 ring-1 ring-primary-200"><QrCode size={13} />{a.memberCode}</p>}
+                {a.profile && (
+                  <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-[13.5px]">
+                    <div><dt className="text-muted">{T('ইংরেজিতে নাম', 'Name in English')}</dt><dd className="font-semibold">{a.profile.nameEn}</dd></div>
+                    <div><dt className="text-muted">{T('পিতা / স্বামী', 'Father / husband')}</dt><dd className="font-semibold">{a.profile.guardian}</dd></div>
+                    <div><dt className="text-muted">{T('জন্মতারিখ', 'Born')}</dt><dd className="font-semibold">{a.profile.dob}{a.profile.age != null ? T(` (${n(a.profile.age)} বছর)`, ` (${a.profile.age} y)`) : ''}</dd></div>
+                    <div><dt className="text-muted">{T('লিঙ্গ', 'Gender')}</dt><dd className="font-semibold">{GENDERS[a.profile.gender] ? L(GENDERS[a.profile.gender]) : '—'}</dd></div>
+                    <div><dt className="flex items-center gap-1 text-muted"><IdCard size={12} />{T('এনআইডি', 'NID')}</dt><dd className="font-mono font-semibold">{a.nidTail ? T(`${n(a.nidLength)} অঙ্ক, শেষ ${a.nidTail}`, `${a.nidLength} digits, ends ${a.nidTail}`) : T('দেওয়া হয়নি', 'Not given')}</dd></div>
+                    {a.profile.email && <div><dt className="text-muted">{T('ইমেইল', 'Email')}</dt><dd className="truncate font-semibold">{a.profile.email}</dd></div>}
+                    <div className="col-span-2"><dt className="flex items-center gap-1 text-muted"><MapPin size={12} />{T('ঠিকানা', 'Address')}</dt><dd className="font-semibold">{a.profile.address}, {a.profile.union} {a.profile.postCode}</dd></div>
+                  </dl>
+                )}
+                <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1.5 border-t border-border pt-2 text-[13.5px]">
                   {Object.entries(a.details ?? {}).map(([k, v]) => <div key={k}><dt className="text-muted">{L(FIELD_RULES[k] ?? { bn: k, en: k })}</dt><dd className="font-semibold">{String(v)}</dd></div>)}
-                  <div><dt className="text-muted">{T('এনআইডি', 'NID')}</dt><dd className="font-semibold">{a.hasNid ? T('দেওয়া হয়েছে (দেখানো হয় না)', 'Given (not shown)') : T('দেওয়া হয়নি', 'Not given')}</dd></div>
+                  {!a.profile && <div><dt className="text-muted">{T('এনআইডি', 'NID')}</dt><dd className="font-semibold">{a.hasNid ? T('দেওয়া হয়েছে (দেখানো হয় না)', 'Given (not shown)') : T('দেওয়া হয়নি', 'Not given')}</dd></div>}
                   <div><dt className="text-muted">{T('অ্যাকাউন্ট নম্বর', 'Account no.')}</dt><dd className="font-mono font-semibold">{a.id}</dd></div>
                 </dl>
+                {a.checks?.length > 0 && (
+                  <ul className="mt-3 flex flex-wrap gap-1.5">
+                    {a.checks.map((c) => (
+                      <li key={c.id} className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-semibold ${c.state === 'ok' ? 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200' : c.state === 'bad' ? 'bg-red-50 text-red-800 ring-1 ring-red-200' : 'bg-amber-50 text-amber-900 ring-1 ring-amber-200'}`}>
+                        {c.state === 'ok' ? <CheckCircle2 size={12} /> : c.state === 'bad' ? <AlertTriangle size={12} /> : <CircleDashed size={12} />}{L(c)}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {a.papers && (
+                  <fieldset className="mt-3 rounded-xl bg-paper p-3 ring-1 ring-border">
+                    <legend className="px-1 text-[12.5px] font-bold text-ink">{T('আসল কাগজ দেখেছি', 'Original papers I have seen')}</legend>
+                    <div className="grid gap-1.5 sm:grid-cols-2">
+                      {a.papers.map((k) => (
+                        <label key={k} className="flex items-center gap-2 text-[13.5px]">
+                          <input type="checkbox" className="h-4 w-4 accent-primary-700" checked={!!seen[a.id]?.[k]} onChange={(e) => setSeen((p) => ({ ...p, [a.id]: { ...(p[a.id] ?? {}), [k]: e.target.checked } }))} />
+                          {L(PAPER_LABEL[k] ?? { bn: k, en: k })}
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+                )}
                 <Textarea className="mt-3" rows={2} value={note[a.id] ?? ''} onChange={(e) => setNote((p) => ({ ...p, [a.id]: e.target.value }))} placeholder={T('ফেরত দিলে কারণ লিখুন (যেমন: ট্রেড লাইসেন্সের মেয়াদ শেষ)', 'If you send it back, say why (e.g. trade licence expired)')} />
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <Button onClick={() => decide(a, 'approve')} disabled={liveNoOfficer}><UserCheck size={16} />{T('চালু করুন', 'Approve')}</Button>
+                  <Button onClick={() => decide(a, 'approve')} disabled={liveNoOfficer || (a.papers ?? []).some((k) => !seen[a.id]?.[k]) || (a.checks ?? []).some((c) => c.state === 'bad')} title={T('সব কাগজ দেখা হলে ও কোনো লাল সমস্যা না থাকলে চালু করা যায়', 'Approve once every paper is seen and nothing is red')}><UserCheck size={16} />{T('চালু করুন', 'Approve')}</Button>
                   <Button variant="secondary" onClick={() => decide(a, 'reject')} disabled={liveNoOfficer || (note[a.id] ?? '').trim().length < 5}><UserX size={16} />{T('কারণসহ ফেরত', 'Send back with reason')}</Button>
                 </div>
               </Card>

@@ -1,0 +1,720 @@
+[
+ {
+  "id": "intro",
+  "type": "title",
+  "cast": [
+   "farmer",
+   "officer",
+   "driver",
+   "coldstore",
+   "buyer",
+   "bank"
+  ],
+  "kicker": "International AI Builders Congress · AgriSphere AI · Climate Smart Farming",
+  "title": "Agros",
+  "subtitle": "Right seed, fair price. From the field to the market.",
+  "text": "Hello, judges. We are Team Doom from Bangladesh, and this is Agros: a climate-smart farming platform for Bangladeshi smallholders, the agriculture officers who serve them, and everyone who carries their harvest to market. Agros is our entry to the International AI Builders Congress, in the AgriSphere AI domain, for the Climate Smart Farming challenge."
+ },
+ {
+  "id": "problem",
+  "type": "problem",
+  "cast": [
+   "farmer"
+  ],
+  "kicker": "The problem",
+  "title": "Big decisions, little information",
+  "cards": [
+   "When will the monsoon really start?",
+   "Will heat hit the rice at flowering?",
+   "Is it safe to spray today?",
+   "Prices fall when everyone sells at once",
+   "Trucks and cold storage are hard to find",
+   "One officer, thousands of farms"
+  ],
+  "text": "Meet Rahim, a farmer in Dhamrai. Every season he makes big decisions with very little information. When will the monsoon really start? Will a heat wave hit his rice at flowering? Is it safe to spray today, or will rain wash it away? At harvest, prices fall because everyone sells in the same week, trucks are hard to find, and cold storage is far away. And the upazila agriculture officer has thousands of farms, and only a few hours to visit them."
+ },
+ {
+  "id": "solution",
+  "type": "people",
+  "cast": [
+   "farmer",
+   "officer",
+   "driver",
+   "coldstore",
+   "buyer",
+   "bank"
+  ],
+  "kicker": "The solution",
+  "title": "One app, six people, real data",
+  "shots": [
+   {
+    "file": "home",
+    "label": "Agros home"
+   }
+  ],
+  "text": "Agros brings all of this into one app, in Bangla and English. It serves six people: the farmer, the agriculture officer, the truck driver, the cold store owner, the buyer and the bank. Real data drives it: NASA weather, satellite rain and radar, soil maps, river forecasts and government market prices. Sample farmers are always marked as samples, and every number on screen carries a tag that says where it came from: satellite, station, model, record, rule, AI or demo."
+ },
+ {
+  "id": "stack",
+  "type": "stack",
+  "cast": [],
+  "kicker": "How we built it",
+  "title": "Input, engine, output",
+  "columns": [
+   {
+    "head": "Real data in",
+    "items": [
+     "NASA POWER, 25 seasons",
+     "BMD station normals",
+     "GPM IMERG rain",
+     "Sentinel-1 radar, Sentinel-2 NDVI",
+     "SoilGrids soil",
+     "GloFAS river forecast",
+     "Open-Meteo 16-day forecast",
+     "DAM market prices"
+    ]
+   },
+   {
+    "head": "Engine on the phone",
+    "items": [
+     "Pure JavaScript engine in the browser",
+     "FAO-56 water balance",
+     "ICBM soil carbon",
+     "BRRI, BARI and DAE crop rules",
+     "React 19, Vite, Tailwind",
+     "Leaflet, MapLibre, three.js"
+    ]
+   },
+   {
+    "head": "Out to people",
+    "items": [
+     "Offline web app (PWA)",
+     "Android APK",
+     "Bangla voice and SMS",
+     "Vercel functions",
+     "Neon Postgres, Upstash, Auth0"
+    ]
+   }
+  ],
+  "text": "Here is how we built it. The inputs are real: NASA POWER weather for twenty-five seasons, corrected to Bangladesh Meteorological Department station normals; GPM IMERG rainfall; Sentinel-1 radar and Sentinel-2 greenness; SoilGrids; GloFAS river forecasts; Open-Meteo sixteen-day forecasts; and the Department of Agricultural Marketing's prices. The engine is pure JavaScript that runs in the farmer's own browser, with the FAO-56 water balance, the ICBM soil carbon model, and crop rules from BRRI, BARI and DAE. The app is React 19 with Vite and Tailwind, with Leaflet, MapLibre and three.js for maps and 3D. It ships as an offline web app and an Android app, with Vercel functions, Neon Postgres, Upstash and Auth0 on the server."
+ },
+ {
+  "id": "ai",
+  "type": "stack",
+  "cast": [],
+  "kicker": "The AI layer",
+  "title": "Chakra: our own AI, checked",
+  "columns": [
+   {
+    "head": "Our own models",
+    "items": [
+     "Trained on Kaggle and Colab GPUs",
+     "About 210 GB of public data",
+     "367,000 crop photos, 75 sets",
+     "Crop doctor: tomato, rice, wheat, pests",
+     "Own Bangla and English speech model"
+    ]
+   },
+   {
+    "head": "Chakra agent",
+    "items": [
+     "Agros's own Gemma model, run locally",
+     "Gemini and Claude by API as backup",
+     "Open models: Qwen, Llama, DeepSeek",
+     "RAG over our checked knowledge base",
+     "LangChain and LangGraph answer check"
+    ]
+   },
+   {
+    "head": "Guardrails",
+    "items": [
+     "Answer checked against app data",
+     "One retry, then repair",
+     "Every number cites a fact",
+     "AI proposes, people approve",
+     "Red-team test suite"
+    ]
+   }
+  ],
+  "shots": [
+   {
+    "file": "agents",
+    "label": "Chakra team"
+   }
+  ],
+  "text": "Our AI layer is called Chakra, and much of it is our own. We trained our own models on Kaggle and Colab GPUs, over about two hundred and ten gigabytes of public data: three hundred and sixty-seven thousand crop photos in seventy-five sets, plus Bangla and English speech. They power the crop doctor for tomato, rice, wheat, pests and more, and our own speech recognition. The Chakra agent runs Agros's own Gemma model locally, with Gemini and Claude by API as a backup, and open-source models such as Qwen, Llama and DeepSeek. It uses retrieval, or RAG, over our checked knowledge base, and a LangChain and LangGraph answer check: every answer is compared with the app's own data, asked for once more if it fails, and repaired before it reaches the farmer. A Deep Agents workflow drafts the officer's weekly brief and must cite a fact for every number, and we serve our tools to other agents through MCP."
+ },
+ {
+  "id": "pre",
+  "type": "features",
+  "cast": [
+   "farmer"
+  ],
+  "kicker": "Farmer · before sowing",
+  "title": "Plan the season",
+  "shots": [
+   {
+    "file": "plan",
+    "label": "Season plan in seven steps",
+    "cue": "Season Plan"
+   },
+   {
+    "file": "yieldmax",
+    "label": "Sowing & Yield",
+    "cue": "Sowing and Yield"
+   },
+   {
+    "file": "future",
+    "label": "Field future: ten-year rotations",
+    "cue": "Field Future"
+   },
+   {
+    "file": "support",
+    "label": "Government support finder",
+    "cue": "Government Support"
+   },
+   {
+    "file": "land",
+    "label": "Land application",
+    "cue": "Land Application"
+   }
+  ],
+  "text": "Now, the farmer's journey, in season order. Before sowing, the Season Plan walks Rahim through seven steps: field, weather, soil, priorities, recommendation, next crop and price check. It replays his choice through twenty-five seasons of real weather. Sowing and Yield finds the best sowing window. Field Future compares ten-year rotations on water, soil carbon and heat risk. Government Support matches him to the programmes he qualifies for, and never shows a pilot or an ended programme as a plain yes. And Land Application lets him send his field details to the office."
+ },
+ {
+  "id": "daily",
+  "type": "features",
+  "cast": [
+   "farmer"
+  ],
+  "kicker": "Farmer · every day",
+  "title": "What to do today",
+  "shots": [
+   {
+    "file": "farmer-home",
+    "label": "Home: risk lights and urgent jobs",
+    "cue": "home screen"
+   },
+   {
+    "file": "today",
+    "label": "Today: two-week water and heat plan",
+    "cue": "Today gives"
+   },
+   {
+    "file": "myfield",
+    "label": "My field: real boundary, satellite layers",
+    "cue": "My Field"
+   }
+  ],
+  "text": "Every day, the home screen shows risk lights and the two most urgent jobs. Today gives a two-week watering plan, chosen by stochastic dynamic programming on the FAO-56 water balance. It checks for rain before a urea top-dress, warns of heat for the crop's stage, and runs a spray check against the forecast. My Field draws Rahim's real field boundary, coloured by satellite greenness and moisture."
+ },
+ {
+  "id": "grow",
+  "type": "features",
+  "cast": [
+   "farmer"
+  ],
+  "kicker": "Farmer · while it grows",
+  "title": "Watch the crop",
+  "shots": [
+   {
+    "file": "doctor",
+    "label": "Crop doctor from a photo",
+    "cue": "Crop Doctor"
+   },
+   {
+    "file": "guardian",
+    "label": "Crop guardian: photo check",
+    "cue": "Crop Guardian"
+   },
+   {
+    "file": "signals",
+    "label": "Field signals from satellite",
+    "cue": "Field Signals"
+   },
+   {
+    "file": "update",
+    "label": "Farmer's four-tap update",
+    "cue": "Farmer's Update"
+   },
+   {
+    "file": "field3d",
+    "label": "Field in 3D",
+    "cue": "Field in 3D"
+   }
+  ],
+  "text": "While the crop grows, the Crop Doctor reads a photo of a leaf. For tomato, the model runs on the phone itself, and names a disease only above its confidence cut. Crop Guardian checks the photo first. Field Signals watches satellite greenness against the normal curve. Farmer's Update is a four-tap report from the field. And Field in 3D shows his own field, his plant spacing, and the real sun for his place and hour."
+ },
+ {
+  "id": "sell",
+  "type": "features",
+  "cast": [
+   "farmer",
+   "buyer"
+  ],
+  "kicker": "Farmer · harvest and sell",
+  "title": "Harvest and sell well",
+  "shots": [
+   {
+    "file": "harvest",
+    "label": "Harvest: drying check, safe-harvest passport",
+    "cue": "Harvest page"
+   },
+   {
+    "file": "machines",
+    "label": "Hire a machine",
+    "cue": "Hire a Machine"
+   },
+   {
+    "file": "sell",
+    "label": "Sell my crop",
+    "cue": "Sell My Crop"
+   },
+   {
+    "file": "hatbazar",
+    "label": "Hat-Bazar: official daily prices",
+    "cue": "price check"
+   },
+   {
+    "file": "truck",
+    "label": "Book a truck",
+    "cue": "book a truck"
+   }
+  ],
+  "text": "At harvest, the Harvest page asks: will cut paddy dry this week? It reads the hourly forecast, issues a sealed safe-harvest passport with the spray date, and shows what the straw is worth. Hire a Machine estimates costs from cited studies. Sell My Crop and Hat-Bazar show the district's official daily prices, and the price check warns when too many neighbours plan to harvest in the same week. Then Rahim can book a truck."
+ },
+ {
+  "id": "truck",
+  "type": "features",
+  "cast": [
+   "driver",
+   "farmer"
+  ],
+  "kicker": "Truck driver · live tracking",
+  "title": "Book, track and talk",
+  "shots": [
+   {
+    "file": "truck-live",
+    "label": "Book: cited fare on the real road route",
+    "cue": "The fare"
+   },
+   {
+    "file": "truck-chat",
+    "label": "Live tracking + messages with the driver",
+    "cue": "During the trip"
+   },
+   {
+    "file": "driver-trips",
+    "label": "Driver: trips, GPS sharing, directions",
+    "cue": "message each other"
+   },
+   {
+    "file": "driver",
+    "label": "Driver: overview and earnings",
+    "cue": "driver's own app"
+   }
+  ],
+  "text": "The fare comes from a cited per-kilometre rate on the real road network. Drivers can accept or make a counter-offer, the payment waits in escrow, and the goods are released only with a delivery code. During the trip the driver chooses to share GPS, and the customer sees live tracking: the truck snapped to the road, an arrival time with a range, and alerts for halfway, near, stopped or off route. Customer and driver can message each other, but the app refuses any message that contains the delivery code. The driver's own app shows nearby requests, trips, directions and earnings."
+ },
+ {
+  "id": "more",
+  "type": "features",
+  "cast": [
+   "farmer"
+  ],
+  "kicker": "Farmer · help and more",
+  "title": "Always there",
+  "shots": [
+   {
+    "file": "help",
+    "label": "Help: nearest agriculture office",
+    "cue": "Help finds"
+   },
+   {
+    "file": "voice",
+    "label": "Ask by voice",
+    "cue": "by voice"
+   },
+   {
+    "file": "sms",
+    "label": "Ask by SMS",
+    "cue": "by voice"
+   },
+   {
+    "file": "community",
+    "label": "Community",
+    "cue": "by voice"
+   },
+   {
+    "file": "impact",
+    "label": "Your impact",
+    "cue": "by voice"
+   }
+  ],
+  "text": "And it is always there. Help finds the nearest Department of Agricultural Extension office. Rahim can ask by voice or by SMS, talk with neighbours in the community, ask the Chakra team of agents, and see his impact: the actions he reported, and the hazards the app warned him about."
+ },
+ {
+  "id": "officer1",
+  "type": "features",
+  "cast": [
+   "officer"
+  ],
+  "kicker": "Agriculture officer",
+  "title": "Which farms first",
+  "shots": [
+   {
+    "file": "off-overview",
+    "label": "Overview of the area",
+    "cue": "Her overview"
+   },
+   {
+    "file": "off-alerts",
+    "label": "Area alerts",
+    "cue": "Area Alerts"
+   },
+   {
+    "file": "off-triage",
+    "label": "Which farms first + visit planner",
+    "cue": "not checked"
+   },
+   {
+    "file": "off-requests",
+    "label": "Farmer requests",
+    "cue": "SMS drafts"
+   },
+   {
+    "file": "off-analytics",
+    "label": "Live analytics",
+    "cue": "visit planner"
+   }
+  ],
+  "text": "Now meet Nusrat, the agriculture officer. Her overview shows the area today. Area Alerts and Which Farms First run every planned farm through its union's forecast, worst first. A farm with no plan is shown as not checked, never as safe. SMS drafts are counted in Bangla message parts, and nothing is sent until she approves. A visit planner picks the week's visits as an optimisation problem, solved on the phone."
+ },
+ {
+  "id": "officer2",
+  "type": "features",
+  "cast": [
+   "officer"
+  ],
+  "kicker": "Agriculture officer",
+  "title": "Trusted records",
+  "shots": [
+   {
+    "file": "off-calls",
+    "label": "Call notes, with consent",
+    "cue": "Call Notes"
+   },
+   {
+    "file": "off-brief",
+    "label": "Weekly brief, AI draft",
+    "cue": "Weekly Brief"
+   },
+   {
+    "file": "off-land",
+    "label": "Land applications",
+    "cue": "Land applications"
+   },
+   {
+    "file": "off-accounts",
+    "label": "Account checks",
+    "cue": "Land applications"
+   },
+   {
+    "file": "off-receipts",
+    "label": "Signed message receipts",
+    "cue": "is signed"
+   },
+   {
+    "file": "verify",
+    "label": "Anyone can verify",
+    "cue": "is signed"
+   }
+  ],
+  "text": "Call Notes record a call only after the farmer's consent, transcribe it, keep an amount only if its words are really in the transcript, and then seal the note. The Weekly Brief is drafted by an AI agent that must cite a fact for every number, and it stays a draft until the officer approves. Land applications and new accounts are checked against the papers the office has seen. Every message she sends is signed, so anyone can check it on the Verify page, or see that it was recalled."
+ },
+ {
+  "id": "officer3",
+  "type": "features",
+  "cast": [
+   "officer"
+  ],
+  "kicker": "Agriculture officer",
+  "title": "The bigger picture",
+  "shots": [
+   {
+    "file": "off-radar",
+    "label": "Ropon radar: rain onset vs transplanting",
+    "cue": "Ropon Radar"
+   },
+   {
+    "file": "off-planting",
+    "label": "Planting and prices",
+    "cue": "Planting and Prices"
+   },
+   {
+    "file": "off-supply",
+    "label": "Harvest timing",
+    "cue": "Planting and Prices"
+   },
+   {
+    "file": "off-himagar",
+    "label": "Cold stores",
+    "cue": "Cold Stores, and Money"
+   },
+   {
+    "file": "off-finance",
+    "label": "Money and banks",
+    "cue": "Cold Stores, and Money"
+   },
+   {
+    "file": "off-exchange",
+    "label": "National exchange (simulation)",
+    "cue": "National Exchange"
+   }
+  ],
+  "text": "For the bigger picture, Ropon Radar compares satellite rain onset with radar-detected transplanting. Planting and Prices, and Harvest Timing, show when crops will reach the market. Cold Stores, and Money and Banks, show storage and finance. And the National Exchange routes surplus between all five hundred and seven upazilas and city corporations on the road network, with a minimum-cost flow plan, clearly marked as a simulation."
+ },
+ {
+  "id": "coldstore",
+  "type": "features",
+  "cast": [
+   "coldstore"
+  ],
+  "kicker": "Cold store owner",
+  "title": "Stock you can trust",
+  "shots": [
+   {
+    "file": "cold",
+    "label": "Cold store overview",
+    "cue": "own app"
+   },
+   {
+    "file": "cold-stockin",
+    "label": "Stock in",
+    "cue": "own app"
+   },
+   {
+    "file": "cold-lots",
+    "label": "Lots by crop and farmer",
+    "cue": "own app"
+   },
+   {
+    "file": "cold-loans",
+    "label": "Loans on store receipts",
+    "cue": "goes stale"
+   }
+  ],
+  "text": "The cold store owner has his own app: stock in by crop and by farmer, lots, licence status and shortages. A stock record goes stale after twenty-four hours, so the office always knows what is current."
+ },
+ {
+  "id": "buyerbank",
+  "type": "features",
+  "cast": [
+   "buyer",
+   "bank"
+  ],
+  "kicker": "Buyer and bank",
+  "title": "Fair trade, safe money",
+  "shots": [
+   {
+    "file": "buyer",
+    "label": "Buyer market",
+    "cue": "Buyers browse"
+   },
+   {
+    "file": "bank-escrow",
+    "label": "Bank: escrow",
+    "cue": "The bank sees"
+   },
+   {
+    "file": "bank-loans",
+    "label": "Bank: loans on a checked receipt",
+    "cue": "The bank sees"
+   },
+   {
+    "file": "bank-ledger",
+    "label": "Bank: ledger by upazila and month",
+    "cue": "The bank sees"
+   }
+  ],
+  "text": "Buyers browse the market, and can book a truck too. The bank sees payments held in escrow, gives loans against a cold store receipt whose hash it can check, and keeps a ledger by upazila, union and month."
+ },
+ {
+  "id": "ethics",
+  "type": "list",
+  "cast": [
+   "officer",
+   "farmer"
+  ],
+  "kicker": "Responsible AI",
+  "title": "People stay in charge",
+  "cards": [
+   "AI proposes, a person approves",
+   "The AI never gives a chemical dose",
+   "Consent before any recording",
+   "Small groups stay private",
+   "Every number shows its source",
+   "Red team attacks the live agent"
+  ],
+  "text": "Responsible AI is built in. The AI may only propose; a person approves anything sent in the office's name. The AI never gives a chemical dose. Consent comes before any recording. Reports about small groups of farms are suppressed, to protect privacy. And a red-team suite attacks the live agent, to make sure the guardrails hold."
+ },
+ {
+  "id": "proof",
+  "type": "stats",
+  "cast": [],
+  "kicker": "What we measured",
+  "title": "Tested in the field, measured in code",
+  "stats": [
+   {
+    "big": "1,364",
+    "small": "automated tests pass, 0 fail"
+   },
+   {
+    "big": "24 / 24",
+    "small": "questions answered by the live agent"
+   },
+   {
+    "big": "210 GB",
+    "small": "public data our own models trained on"
+   },
+   {
+    "big": "Field-tested",
+    "small": "farmers, officers, buyers, a banker, cold stores"
+   }
+  ],
+  "text": "Here is our proof. We field-tested Agros in real life: farmers in Dhamrai used the working app and the web version, the agriculture officer and a sub-assistant officer checked it, and we took it to buyers, a banker and cold-store owners. We improved the app from what each of them told us. In code, one thousand three hundred and sixty-four automated tests pass, with zero failures. On twenty-four fixed questions, the live Chakra agent answered all twenty-four: twenty-three passed the check the first time, and one after a single retry."
+ },
+ {
+  "id": "team",
+  "type": "team",
+  "cast": [],
+  "kicker": "Team Doom · the people behind Agros",
+  "title": "The team",
+  "members": [
+   {
+    "photo": "lead",
+    "name": "Razib Miah",
+    "roles": "Team leader · Developer · AI/ML engineer",
+    "work": "Leads the team; builds the app and the Chakra AI",
+    "cue": "Razib"
+   },
+   {
+    "photo": "rakibul",
+    "name": "Md. Rakibul Islam",
+    "roles": "Researcher & IoT · Project lead",
+    "work": "Leads research and IoT",
+    "cue": "Rakibul"
+   },
+   {
+    "photo": "lamia",
+    "name": "Lamia Akter Sharifa",
+    "roles": "Product / UX designer · Presenter",
+    "work": "Designs the farmer and officer screens; presents Agros",
+    "cue": "Lamia"
+   },
+   {
+    "photo": "toufiq",
+    "name": "Mir Toufiq Ahmed",
+    "roles": "Domain expert",
+    "work": "Took the work to the ground, with the farmers",
+    "cue": "Toufiq"
+   },
+   {
+    "photo": "nrb-london",
+    "name": "NRB member, London",
+    "roles": "Researcher & developer · London",
+    "work": "Research and development from abroad: our NRB collaboration",
+    "cue": "London"
+   }
+  ],
+  "text": "Agros is built by Team Doom. Razib Miah leads the team, as developer and AI and ML engineer. Mohammad Rakibul Islam is our researcher for IoT, and project lead. Lamia Akter Sharifa is our product and UX designer. Mir Toufiq Ahmed is our domain expert, who took the work to the farmers. And our non-resident Bangladeshi member in London works with us as a researcher and developer."
+ },
+ {
+  "id": "field",
+  "type": "photos",
+  "cast": [],
+  "kicker": "Ask first, build, then go back with the solution",
+  "title": "In the field",
+  "photos": [
+   {
+    "photo": "dhamrai-office",
+    "caption": "Meeting the agriculture officers: Dhamrai Upazila Agriculture Office"
+   },
+   {
+    "photo": "hashi",
+    "caption": "Agronomy faculty review: checking Agros on a phone"
+   },
+   {
+    "photo": "farmer-1",
+    "caption": "A farmer using the real Agros app (name awaits permission)"
+   },
+   {
+    "photo": "farmer-2",
+    "caption": "A farmer with Mir Toufiq Ahmed, using Agros"
+   }
+  ],
+  "steps": [
+   "Ask farmers the problem",
+   "Listen along the chain",
+   "Build the solution",
+   "Go back with it",
+   "Farmers use the real app"
+  ],
+  "text": "We started in the field, not at a keyboard. First, we went to farmers and asked them what goes wrong. Then we listened to the agriculture office, the cold stores and others along the chain. We built Agros from what we heard. Then we went back with the solution. We met the agriculture officers at the Dhamrai Upazila Agriculture Office, who received our letter. An agronomy assistant professor checked the app with us on a phone. And farmers used the real, working app and the web version themselves, for two or three days. Their names will appear only with their permission."
+ },
+ {
+  "id": "business",
+  "type": "list",
+  "cast": [
+   "farmer",
+   "officer",
+   "bank"
+  ],
+  "kicker": "Business model and scale",
+  "title": "Free for farmers, always",
+  "cards": [
+   "Farmers: free, always",
+   "Agriculture offices: per-upazila licence (to test)",
+   "Programmes and NGOs: deployment contracts (to test)",
+   "Lenders and insurers: consent-gated risk API (to test)",
+   "New upazila or country = a data run",
+   "Language is a layer"
+  ],
+  "text": "Agros is free for farmers, always. We plan to test a per-upazila licence or a project-funded deployment for agriculture offices, support contracts for development programmes, and a consent-gated risk API for lenders and insurers. Because the data is global, a new upazila, or a new country, is a data run, not a rewrite. Language is a layer, and the engine runs on the phone, so costs stay low."
+ },
+ {
+  "id": "roadmap",
+  "type": "roadmap",
+  "cast": [
+   "driver",
+   "officer"
+  ],
+  "kicker": "What comes next",
+  "title": "Roadmap",
+  "cards": [
+   "Server route: tracking and messages between phones",
+   "SMS gateway for codes and alerts",
+   "Field boundaries stored in PostGIS",
+   "Real register of machine owners and cold stores",
+   "More upazilas",
+   "Wider pilot: more unions, a full season"
+  ],
+  "text": "What comes next? Today, live tracking and trip messages travel between tabs of one browser. Next, we add a server route, so they work between phones. We will connect an SMS gateway for one-time codes and alerts, store field boundaries in PostGIS, add a real register of machine owners and cold stores, extend Agros to more upazilas, and widen our field tests into a full-season pilot across more unions with the agriculture office, to measure real use and real cost."
+ },
+ {
+  "id": "outro",
+  "type": "title",
+  "cast": [
+   "farmer",
+   "officer",
+   "driver",
+   "coldstore",
+   "buyer",
+   "bank"
+  ],
+  "kicker": "Team Doom · Bangladesh",
+  "title": "Agros",
+  "subtitle": "agroscongress.vercel.app · github.com/razibr246/Agros",
+  "text": "Agros: right seed, fair price, from the field to the market. Try it at agros congress dot vercel dot app, and read the code on GitHub. Thank you, from Team Doom."
+ }
+]

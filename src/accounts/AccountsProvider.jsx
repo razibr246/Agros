@@ -6,12 +6,13 @@
 //   (310,000 rounds, a random salt per account). Every screen in demo mode says so.
 // No invented people: an office's queue holds only the accounts real people made.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { accountsReduce, emptyAccounts, reviewQueue, accountsIntact, publicAccount, accountId, ROLES } from '../engine/accounts';
+import { accountsReduce, validateSignup, reviewAccount, emptyAccounts, reviewQueue, accountsIntact, publicAccount, accountId, ROLES } from '../engine/accounts';
 import { canonicalUpazila, knownUpazila } from '../engine/upazilaIds';
 import { STORAGE_PREFIX } from '../config/brand';
 
 const KEY = `${STORAGE_PREFIX}:accounts:v1`;
 const ME_KEY = `${STORAGE_PREFIX}:accounts:me`;
+export const deskKey = (id) => `${STORAGE_PREFIX}:desk:${id}`;
 const ROUNDS = 310000;
 const opts = { knownUpazila, canonical: canonicalUpazila };
 
@@ -61,7 +62,8 @@ export function AccountsProvider({ children }) {
         if (j?.mode === 'live' || j?.mode === 'dev-memory') { // dev-memory: the dev server's own store, for local testing
           setMode('live');
           const m = await fetch('/api/accounts', { credentials: 'same-origin', cache: 'no-store' });
-          if (!off && m.ok) setMe((await m.json()).account);
+          const real = !off && m.ok ? (await m.json()).account : null;
+          if (!off) setMe(real);
           return;
         }
       } catch { /* no server: demo */ }
@@ -82,7 +84,11 @@ export function AccountsProvider({ children }) {
       return r.ok ? { ok: true, account: j.account, next: j.next } : { ok: false, errors: j.fields ?? {}, message: j.error };
     }
     const at = new Date().toISOString();
-    const next = accountsReduce(state, { type: 'signup', input, at, passwordHash: await hashPw(input.password) }, opts);
+    // In this browser the sign-up page ran the one-time codes itself, so its phone/email "verified" flags are kept.
+    const o = { ...opts, trustVerified: true };
+    const v = validateSignup(input, o);
+    if (!v.ok) return { ok: false, errors: v.errors };
+    const next = accountsReduce(state, { type: 'signup', input, at, passwordHash: await hashPw(input.password) }, o);
     if (next.error) {
       if (next.error.code === 'E_EXISTS') return { ok: false, errors: { phone: 'exists' } };
       return { ok: false, errors: Object.fromEntries(next.error.en.split(',').map((k) => [k, k])) };
@@ -115,7 +121,7 @@ export function AccountsProvider({ children }) {
     if (mode === 'live') await fetch('/api/accounts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ op: 'logout' }) }).catch(() => {});
     localStorage.removeItem(ME_KEY);
     setMe(null);
-  }, [mode]);
+  }, [mode, me]);
 
   // The office's side. In demo the reviewer is the sample officer the app is signed in as (store officerUpazila).
   const queueFor = useCallback(async (reviewer) => {
@@ -123,7 +129,7 @@ export function AccountsProvider({ children }) {
       const r = await fetch('/api/accounts?op=queue', { credentials: 'same-origin', cache: 'no-store' });
       return r.ok ? (await r.json()).queue : [];
     }
-    return reviewQueue(state, reviewer).map(publicAccount);
+    return reviewQueue(state, reviewer).map((a) => reviewAccount(a));
   }, [mode, state]);
 
   const review = useCallback(async (id, decision, note, reviewer) => {

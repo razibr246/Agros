@@ -1,0 +1,379 @@
+{
+ "status": "MODEL",
+ "generated": "2026-12-14T05:39:07Z",
+ "ran_on": "9e63a169f7b1 x86_64, cuda (Tesla T4)",
+ "seconds": 2399,
+ "crop": "gate",
+ "name": {
+  "bn": "\u09ab\u09b8\u09b2 \u09af\u09be\u099a\u09be\u0987",
+  "en": "Crop check"
+ },
+ "data": {
+  "sources": [
+   {
+    "source": "huggingface.co/datasets/Project-AgML/rice_disease_classification_bangladesh",
+    "licence": "CC-BY-4.0"
+   },
+   {
+    "source": "huggingface.co/datasets/Project-AgML/rice_leaf_disease_classification_bd",
+    "licence": "CC-BY-4.0"
+   },
+   {
+    "source": "huggingface.co/datasets/Project-AgML/Dhan-Shomadhan_rice_leaf_disease_classification",
+    "licence": "CC-BY-4.0"
+   },
+   {
+    "source": "imbikramsaha/paddy-doctor (Paddy Doctor, Petchiammal et al. 2023)",
+    "licence": "CC0-1.0 (as published on Kaggle)"
+   },
+   {
+    "source": "raihan150146/rice-leaf-diseases-dataset (Bangladesh, 2023)",
+    "licence": "as published on Kaggle"
+   },
+   {
+    "source": "kushagra3204/wheat-plant-diseases",
+    "licence": "CC0-1.0"
+   },
+   {
+    "source": "shadabhussain/cgiar-computer-vision-for-crop-disease (CGIAR / Zindi, Ethiopia)",
+    "licence": "as published on Kaggle"
+   },
+   {
+    "source": "salmaneunus/wheat-blast-new-dataset-train-val-test (Bangladesh)",
+    "licence": "as published on Kaggle"
+   },
+   {
+    "source": "yasserhessein/wheat-disease-dataset-small",
+    "licence": "as published on Kaggle"
+   },
+   {
+    "source": "jocelyndumlao/wheat-nitrogen-deficiency-and-leaf-rust-image (Mendeley)",
+    "licence": "CC-BY-4.0"
+   },
+   {
+    "source": "huggingface.co/datasets/Project-AgML/lentil_disease_classification",
+    "licence": "CC-BY-4.0"
+   },
+   {
+    "source": "ruhul20/mustard-flea-beetle-dataset",
+    "licence": "MIT"
+   },
+   {
+    "source": "rtlmhjbn/ip02-dataset (IP102, Wu et al. 2019)",
+    "licence": "research use (copyright authors)"
+   },
+   {
+    "source": "emmarex/plantdisease (PlantVillage: tomato, pepper, potato)",
+    "licence": "as published on Kaggle"
+   },
+   {
+    "source": "jessicali9530/caltech256 (Caltech-256, Griffin et al. 2007)",
+    "licence": "research use"
+   }
+  ],
+  "photos_in_source": {
+   "rice": 16266,
+   "wheat": 18172,
+   "lentil": 5349,
+   "mustard": 35948,
+   "insect": 34506,
+   "other_plant": 9254,
+   "tomato": 32022,
+   "not_plant": 56486
+  },
+  "used": 19926,
+  "unreadable": 74,
+  "copies_grouped": 823,
+  "max_per_class": 2500,
+  "split": {
+   "train": 13965,
+   "val": 2974,
+   "test": 2987
+  },
+  "split_rule": "70/15/15 by difference-hash group, seed 7; test from the same dataset as training (not other farms)"
+ },
+ "classes": [
+  "insect",
+  "lentil",
+  "mustard",
+  "not_plant",
+  "other_plant",
+  "rice",
+  "tomato",
+  "wheat"
+ ],
+ "model": "MobileNetV3-Large",
+ "image_size": 224,
+ "epochs": {
+  "head": 2,
+  "fine": 12
+ },
+ "history": [
+  {
+   "stage": "head",
+   "epoch": 1,
+   "val": 0.9283792871553463
+  },
+  {
+   "stage": "head",
+   "epoch": 2,
+   "val": 0.9300605245460659
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 1,
+   "val": 0.9431741761936785
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 2,
+   "val": 0.9546065904505716
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 3,
+   "val": 0.9603227975790182
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 4,
+   "val": 0.9616677874915938
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 5,
+   "val": 0.9630127774041695
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 6,
+   "val": 0.956960322797579
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 7,
+   "val": 0.968728984532616
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 8,
+   "val": 0.9697377269670477
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 9,
+   "val": 0.9680564895763282
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 10,
+   "val": 0.9710827168796234
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 11,
+   "val": 0.9734364492266308
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 12,
+   "val": 0.972763954270343
+  }
+ ],
+ "target": 0.95,
+ "cut_from_validation": 0.3,
+ "results": {
+  "MobileNetV3-Large": {
+   "test": {
+    "accuracy": 0.9671911617007031,
+    "ci95": [
+     0.9601786698710202,
+     0.9730034819353477
+    ],
+    "n": 2987,
+    "selective": [
+     {
+      "cut": 0.5,
+      "coverage": 0.9852695011717443,
+      "answered": 2943,
+      "right": 2862,
+      "accuracy": 0.9724770642201835
+     },
+     {
+      "cut": 0.6,
+      "coverage": 0.9725477067291597,
+      "answered": 2905,
+      "right": 2838,
+      "accuracy": 0.9769363166953529
+     },
+     {
+      "cut": 0.7,
+      "coverage": 0.9517910947438902,
+      "answered": 2843,
+      "right": 2795,
+      "accuracy": 0.9831164263102357
+     },
+     {
+      "cut": 0.8,
+      "coverage": 0.9233344492802142,
+      "answered": 2758,
+      "right": 2726,
+      "accuracy": 0.9883973894126178
+     },
+     {
+      "cut": 0.85,
+      "coverage": 0.883495145631068,
+      "answered": 2639,
+      "right": 2619,
+      "accuracy": 0.9924213717317165
+     },
+     {
+      "cut": 0.9,
+      "coverage": 0.67659859390693,
+      "answered": 2021,
+      "right": 2012,
+      "accuracy": 0.9955467590301831
+     },
+     {
+      "cut": 0.95,
+      "coverage": 0.04352192835621024,
+      "answered": 130,
+      "right": 129,
+      "accuracy": 0.9923076923076923
+     }
+    ],
+    "at_cut": {
+     "cut": 0.3,
+     "coverage": 0.9993304318714429,
+     "answered": 2985,
+     "right": 2887,
+     "accuracy": 0.9671691792294808
+    },
+    "at_cut_ci95": [
+     0.9601520953950244,
+     0.9729853448761496
+    ],
+    "confusion": [
+     [
+      367,
+      0,
+      0,
+      7,
+      0,
+      4,
+      0,
+      24
+     ],
+     [
+      0,
+      337,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      368,
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      11,
+      0,
+      0,
+      372,
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      2,
+      0,
+      0,
+      0,
+      370,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      387,
+      0,
+      1
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      381,
+      0
+     ],
+     [
+      39,
+      0,
+      0,
+      4,
+      0,
+      3,
+      0,
+      307
+     ]
+    ],
+    "per_class": {
+     "insect": {
+      "n": 402,
+      "right": 367
+     },
+     "lentil": {
+      "n": 337,
+      "right": 337
+     },
+     "mustard": {
+      "n": 369,
+      "right": 368
+     },
+     "not_plant": {
+      "n": 384,
+      "right": 372
+     },
+     "other_plant": {
+      "n": 372,
+      "right": 370
+     },
+     "rice": {
+      "n": 388,
+      "right": 387
+     },
+     "tomato": {
+      "n": 382,
+      "right": 381
+     },
+     "wheat": {
+      "n": 353,
+      "right": 307
+     }
+    }
+   }
+  }
+ },
+ "best": "MobileNetV3-Large",
+ "augmentation": "field",
+ "field_check": [],
+ "note": "Epoch and cut-off chosen on validation photos only; test photos scored once after training."
+}

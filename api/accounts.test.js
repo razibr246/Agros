@@ -14,7 +14,7 @@ function mockRes() {
 const call = async (h, req) => { const r = mockRes(); await h({ headers: {}, query: {}, ...req }, r); return r.out; };
 const cookieFrom = (out) => String(out.headers['Set-Cookie'] ?? '').split(';')[0];
 
-const signup = { op: 'signup', role: 'coldstore', name: 'Dhamrai Himagar', phone: '01811223344', upazila: 'dhamrai', password: 'potatoes keep cold here', consent: true, orgName: 'Dhamrai Himagar Ltd', licenceNo: 'CS-2026-114', capacityT: 3000 };
+const signup = { nameEn: 'Abdul Halim', guardian: 'Rahim Mia', dob: '1985-04-12', gender: 'male', nid: '19852612345678901', union: 'Kulla', address: 'Kulla village, house 4', postCode: '1350', licenceExpiry: '2099-06-30', op: 'signup', role: 'coldstore', name: 'Dhamrai Himagar', phone: '01811223344', upazila: 'dhamrai', password: 'potatoes keep cold here', consent: true, orgName: 'Dhamrai Himagar Ltd', licenceNo: 'CS-2026-114', capacityT: 3000 };
 
 describe('api/accounts', () => {
   it('fails closed when hosted without a database or session secret', async () => {

@@ -31,6 +31,7 @@ step water     node scripts/fetch/gibs-water.mjs
 step glofas    node scripts/fetch/glofas.mjs
 step prices    "$PY" scripts/build/build_market_prices.py
 step seasons   "$PY" scripts/build/build_price_seasons.py
+step dam-prices node scripts/fetch/dam-district-prices.mjs
 step fields    "$PY" scripts/build/build_field_watch.py
 step aman      bash -c 'node scripts/build/build_aman_radar.mjs && node scripts/build/build_aman_hazards.mjs'
 step onset     node scripts/onset/onset.mjs godagari dhamrai sitakunda dacope bakerganj gangachara gowainghat
@@ -40,6 +41,8 @@ if [ -n "${EARTHDATA_TOKEN:-}" ]; then step giovanni node scripts/fetch/giovanni
 if [ "${1:-}" = full ]; then
   step fields-ndvi  node scripts/fetch/modis-fields.mjs
   step trend-fields node scripts/fetch/trend-fields.mjs
+  step hats         node scripts/fetch/hat-bazars.mjs
+  step offices      node scripts/fetch/dae-offices.mjs
 fi
 step harvest      "$PY" scripts/build/build_harvest_records.py
 step train-stress node scripts/build/train_stress_model.mjs

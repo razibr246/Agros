@@ -1,0 +1,26 @@
+{
+ "crop": "lentil",
+ "classes": [
+  "ascochyta_blight",
+  "healthy",
+  "powdery_mildew",
+  "rust"
+ ],
+ "size": 260,
+ "mean": [
+  0.485,
+  0.456,
+  0.406
+ ],
+ "std": [
+  0.229,
+  0.224,
+  0.225
+ ],
+ "model": "EfficientNet-B2 \u00b7 lentil",
+ "cut": 0.83,
+ "test_accuracy": 0.8952618453865336,
+ "sources": [
+  "huggingface.co/datasets/Project-AgML/lentil_disease_classification"
+ ]
+}

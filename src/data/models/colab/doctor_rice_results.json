@@ -1,0 +1,688 @@
+{
+ "status": "MODEL",
+ "generated": "2026-12-14T02:24:21Z",
+ "ran_on": "ee016715ae47 x86_64, cuda (Tesla T4)",
+ "seconds": 4018,
+ "crop": "rice",
+ "name": {
+  "bn": "\u09a7\u09be\u09a8",
+  "en": "Rice"
+ },
+ "data": {
+  "sources": [
+   {
+    "source": "huggingface.co/datasets/Project-AgML/rice_disease_classification_bangladesh",
+    "licence": "CC-BY-4.0"
+   },
+   {
+    "source": "huggingface.co/datasets/Project-AgML/rice_leaf_disease_classification_bd",
+    "licence": "CC-BY-4.0"
+   },
+   {
+    "source": "huggingface.co/datasets/Project-AgML/Dhan-Shomadhan_rice_leaf_disease_classification",
+    "licence": "CC-BY-4.0"
+   },
+   {
+    "source": "imbikramsaha/paddy-doctor (Paddy Doctor, Petchiammal et al. 2023)",
+    "licence": "CC0-1.0 (as published on Kaggle)"
+   },
+   {
+    "source": "raihan150146/rice-leaf-diseases-dataset (Bangladesh, 2023)",
+    "licence": "as published on Kaggle"
+   }
+  ],
+  "photos_in_source": {
+   "blast": 3087,
+   "healthy": 2627,
+   "leaf_folder": 247,
+   "leaf_scald": 930,
+   "stripe_virus": 266,
+   "tungro": 1522,
+   "bacterial_leaf_blight": 761,
+   "brown_spot": 1513,
+   "narrow_brown_spot": 247,
+   "sheath_blight": 513,
+   "bacterial_leaf_streak": 380,
+   "bacterial_panicle_blight": 337,
+   "dead_heart": 1442,
+   "downy_mildew": 620,
+   "hispa": 1774
+  },
+  "used": 15552,
+  "unreadable": 0,
+  "copies_grouped": 925,
+  "max_per_class": 2500,
+  "split": {
+   "train": 10806,
+   "val": 2300,
+   "test": 2446
+  },
+  "split_rule": "70/15/15 by difference-hash group, seed 7; test from the same dataset as training (not other farms)"
+ },
+ "classes": [
+  "bacterial_leaf_blight",
+  "bacterial_leaf_streak",
+  "bacterial_panicle_blight",
+  "blast",
+  "brown_spot",
+  "dead_heart",
+  "downy_mildew",
+  "healthy",
+  "hispa",
+  "leaf_folder",
+  "leaf_scald",
+  "narrow_brown_spot",
+  "sheath_blight",
+  "stripe_virus",
+  "tungro"
+ ],
+ "model": "ConvNeXt-Tiny",
+ "image_size": 288,
+ "epochs": {
+  "head": 2,
+  "fine": 25
+ },
+ "history": [
+  {
+   "stage": "head",
+   "epoch": 1,
+   "val": 0.47
+  },
+  {
+   "stage": "head",
+   "epoch": 2,
+   "val": 0.5213043478260869
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 1,
+   "val": 0.6465217391304348
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 2,
+   "val": 0.7256521739130435
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 3,
+   "val": 0.7534782608695653
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 4,
+   "val": 0.8152173913043478
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 5,
+   "val": 0.8334782608695652
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 6,
+   "val": 0.8517391304347826
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 7,
+   "val": 0.8417391304347827
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 8,
+   "val": 0.8708695652173913
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 9,
+   "val": 0.8660869565217392
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 10,
+   "val": 0.8669565217391304
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 11,
+   "val": 0.8834782608695653
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 12,
+   "val": 0.8839130434782608
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 13,
+   "val": 0.8952173913043479
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 14,
+   "val": 0.9091304347826087
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 15,
+   "val": 0.908695652173913
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 16,
+   "val": 0.9078260869565218
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 17,
+   "val": 0.9147826086956522
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 18,
+   "val": 0.9208695652173913
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 19,
+   "val": 0.9239130434782609
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 20,
+   "val": 0.921304347826087
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 21,
+   "val": 0.9260869565217391
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 22,
+   "val": 0.9247826086956522
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 23,
+   "val": 0.9265217391304348
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 24,
+   "val": 0.9269565217391305
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 25,
+   "val": 0.9260869565217391
+  }
+ ],
+ "target": 0.95,
+ "cut_from_validation": 0.495,
+ "results": {
+  "ConvNeXt-Tiny": {
+   "test": {
+    "accuracy": 0.9157808667211774,
+    "ci95": [
+     0.9041122155903211,
+     0.9261455447481434
+    ],
+    "n": 2446,
+    "selective": [
+     {
+      "cut": 0.5,
+      "coverage": 0.9668847097301717,
+      "answered": 2365,
+      "right": 2203,
+      "accuracy": 0.9315010570824525
+     },
+     {
+      "cut": 0.6,
+      "coverage": 0.9313164349959117,
+      "answered": 2278,
+      "right": 2153,
+      "accuracy": 0.9451273046532046
+     },
+     {
+      "cut": 0.7,
+      "coverage": 0.8875715453802125,
+      "answered": 2171,
+      "right": 2091,
+      "accuracy": 0.9631506218332566
+     },
+     {
+      "cut": 0.8,
+      "coverage": 0.8352412101390024,
+      "answered": 2043,
+      "right": 1997,
+      "accuracy": 0.977484092021537
+     },
+     {
+      "cut": 0.85,
+      "coverage": 0.7927228127555193,
+      "answered": 1939,
+      "right": 1911,
+      "accuracy": 0.9855595667870036
+     },
+     {
+      "cut": 0.9,
+      "coverage": 0.5756336876533116,
+      "answered": 1408,
+      "right": 1400,
+      "accuracy": 0.9943181818181818
+     },
+     {
+      "cut": 0.95,
+      "coverage": 0.032706459525756335,
+      "answered": 80,
+      "right": 79,
+      "accuracy": 0.9875
+     }
+    ],
+    "at_cut": {
+     "cut": 0.495,
+     "coverage": 0.9701553556827474,
+     "answered": 2373,
+     "right": 2209,
+     "accuracy": 0.9308891698272229
+    },
+    "at_cut_ci95": [
+     0.9199718546375625,
+     0.9404136249837972
+    ],
+    "confusion": [
+     [
+      122,
+      1,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      2,
+      0,
+      1,
+      0,
+      0
+     ],
+     [
+      0,
+      56,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      48,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      344,
+      4,
+      0,
+      1,
+      8,
+      2,
+      1,
+      3,
+      3,
+      0,
+      2,
+      7
+     ],
+     [
+      0,
+      1,
+      0,
+      7,
+      203,
+      0,
+      1,
+      0,
+      0,
+      0,
+      5,
+      2,
+      2,
+      0,
+      5
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      227,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      3,
+      2,
+      0,
+      90,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      0,
+      0,
+      2,
+      8,
+      0,
+      0,
+      0,
+      363,
+      6,
+      2,
+      1,
+      0,
+      0,
+      2,
+      6
+     ],
+     [
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      1,
+      4,
+      280,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      42,
+      2,
+      0,
+      0,
+      3,
+      0
+     ],
+     [
+      2,
+      0,
+      0,
+      10,
+      4,
+      0,
+      0,
+      0,
+      0,
+      3,
+      109,
+      1,
+      1,
+      6,
+      2
+     ],
+     [
+      0,
+      0,
+      0,
+      1,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      3,
+      28,
+      0,
+      0,
+      0
+     ],
+     [
+      2,
+      0,
+      0,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      74,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      3,
+      0,
+      0,
+      0,
+      2,
+      0,
+      7,
+      3,
+      0,
+      0,
+      26,
+      4
+     ],
+     [
+      0,
+      0,
+      0,
+      7,
+      1,
+      0,
+      4,
+      10,
+      2,
+      0,
+      7,
+      0,
+      0,
+      6,
+      228
+     ]
+    ],
+    "per_class": {
+     "bacterial_leaf_blight": {
+      "n": 129,
+      "right": 122
+     },
+     "bacterial_leaf_streak": {
+      "n": 57,
+      "right": 56
+     },
+     "bacterial_panicle_blight": {
+      "n": 48,
+      "right": 48
+     },
+     "blast": {
+      "n": 375,
+      "right": 344
+     },
+     "brown_spot": {
+      "n": 226,
+      "right": 203
+     },
+     "dead_heart": {
+      "n": 227,
+      "right": 227
+     },
+     "downy_mildew": {
+      "n": 97,
+      "right": 90
+     },
+     "healthy": {
+      "n": 390,
+      "right": 363
+     },
+     "hispa": {
+      "n": 287,
+      "right": 280
+     },
+     "leaf_folder": {
+      "n": 49,
+      "right": 42
+     },
+     "leaf_scald": {
+      "n": 138,
+      "right": 109
+     },
+     "narrow_brown_spot": {
+      "n": 34,
+      "right": 28
+     },
+     "sheath_blight": {
+      "n": 79,
+      "right": 74
+     },
+     "stripe_virus": {
+      "n": 45,
+      "right": 26
+     },
+     "tungro": {
+      "n": 265,
+      "right": 228
+     }
+    }
+   }
+  }
+ },
+ "best": "ConvNeXt-Tiny",
+ "augmentation": "field",
+ "field_check": [
+  {
+   "source": "vbookshelf/rice-leaf-diseases (UCI, India)",
+   "photos": 110,
+   "near_copies_of_training_left_out": 10,
+   "own_classes": 71,
+   "accuracy": 0.1267605633802817,
+   "sure": 52,
+   "sure_right": 7,
+   "unknown_problem": 39,
+   "false_alarms": 26,
+   "per_class": {
+    "bacterial_leaf_blight": {
+     "n": 34,
+     "right": 1
+    },
+    "brown_spot": {
+     "n": 37,
+     "right": 8
+    }
+   }
+  },
+  {
+   "source": "raihan150146/rice-leaf-diseases-dataset, Testing folder only (Bangladesh, 2023)",
+   "photos": 257,
+   "near_copies_of_training_left_out": 121,
+   "own_classes": 257,
+   "accuracy": 0.8249027237354085,
+   "sure": 231,
+   "sure_right": 201,
+   "unknown_problem": 0,
+   "false_alarms": 0,
+   "per_class": {
+    "bacterial_leaf_blight": {
+     "n": 23,
+     "right": 17
+    },
+    "blast": {
+     "n": 43,
+     "right": 35
+    },
+    "brown_spot": {
+     "n": 37,
+     "right": 24
+    },
+    "healthy": {
+     "n": 28,
+     "right": 28
+    },
+    "hispa": {
+     "n": 36,
+     "right": 35
+    },
+    "leaf_scald": {
+     "n": 24,
+     "right": 19
+    },
+    "narrow_brown_spot": {
+     "n": 18,
+     "right": 11
+    },
+    "sheath_blight": {
+     "n": 48,
+     "right": 43
+    }
+   }
+  }
+ ],
+ "note": "Epoch and cut-off chosen on validation photos only; test photos scored once after training."
+}

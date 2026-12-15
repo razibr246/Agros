@@ -63,6 +63,9 @@ The live forecast and the Sentinel-2 pictures on the Today page are fetched in t
 | `fetch:earth` | `fetch/earth-globe.mjs` | NASA Blue Marble, VIIRS Black Marble and one day of VIIRS true-colour clouds through NASA GIBS, for the Science page globe: `public/textures/earth/` (pass a date to pick the cloud day) |
 | `fetch:sedac` | `fetch/sedac.mjs` | NASA SEDAC density, low coast, cropland per upazila, `src/data/region/sedac.json` |
 | `fetch:giovanni` | `fetch/giovanni.mjs` | NASA Giovanni IMERG monthly rain check, `src/data/climate/giovanni.json` (needs `EARTHDATA_TOKEN` in `.env.local`) |
+| `fetch:hats` | `fetch/hat-bazars.mjs` | Every hat and bazar of the seven upazilas, union by union, from the upazila and union pages of the national portal (bangladesh.gov.bd), with lease, area and source URL: `src/data/market/hat_bazars.json`. Keeps an upazila's previous list when a portal returns under 70% of it. Weekly in `refresh-data.sh full` |
+| `fetch:offices` | `fetch/dae-offices.mjs` | Every upazila agriculture office (507): the head officer, title and phones exactly as the DAE upazila page publishes them (email only if .gov.bd; no other staff, no photos), placed at the upazila headquarters: `src/data/region/agri_offices.json`. Keeps an office's earlier reading when its page fails. Weekly in `refresh-data.sh full` |
+| `fetch:dam-prices` | `fetch/dam-district-prices.mjs` | Daily farm-product retail prices (low–high, trend) from the price ticker on each district DAM office portal (dam.<district>.gov.bd): `src/data/market/dam_district_prices.json`. Keeps a district's last list, marked `stale`, when its portal fails |
 | `data:build` | `build/build_godagari_*.py`, `build/build_bangladesh_crops.py` | Boundaries, places, land use, national crop map, `src/data/geo/` |
 | `data:soil` | `build/build_soil.py` | ISRIC SoilGrids per union and field, `src/data/soil/` |
 | `data:field-shapes` | `build/sample_field_shapes.mjs` | Sample outlines for the demo fields: a real field's edge in the Esri photo near each pin (found by `src/engine/fielddetect.js`, or hand-traced in `build/sample_field_traces.json`), `src/data/fields/sample_shapes.json`. `--debug <dir>` writes each photo with the outline and a pixel grid |
@@ -76,6 +79,8 @@ The live forecast and the Sentinel-2 pictures on the Today page are fetched in t
 | `data:smap-check` | `build/check_smap_power.mjs` | SMAP L4 against POWER root-zone wetness, per upazila (prints r; writes nothing) |
 | `data:events` | `build/check_events.mjs` | Documented Boro disasters against the app's NASA signals at the nearest upazila, `src/data/climate/event_check.json` |
 | `photos:nasa` | `photos/nasa_images.py` | NASA Image and Video Library photos, `src/assets/images/nasa/`, `src/data/media/nasa_images.json` |
+| `photos:crops` | `photos/crop_photos.mjs` | One credited Wikimedia Commons photo per crop, `public/crops/*.webp`, `src/data/media/crop_photos.json` |
+| `photos:paddy` | `photos/golden_paddy.mjs` | the home gallery's golden paddy photo (no people) from Wikimedia Commons, 900–3200 px WebP |
 | `photos:cards` | `photos/game_cards.py` | The two real game-card pictures on the play hub: a CC BY-SA farmer photo from Wikimedia Commons and NASA Terra MODIS true colour of Bangladesh (GIBS), `src/assets/images/{season-showdown,seven-fields}-*.webp` |
 | — | `photos/enhance_public_gallery.py` | Rebuilds all 10 public-home carousel photos with 4× Real-ESRGAN and high-quality WebP variants |
 | `sync:voice` | `sync-voice.mjs` | The voice brain, into `services/voice-agent/` |

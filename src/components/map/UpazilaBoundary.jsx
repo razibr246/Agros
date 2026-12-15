@@ -25,15 +25,16 @@ export function insideUpazila(lat, lon, id = 'godagari') {
   return c;
 }
 
-export default function UpazilaBoundary({ upazila = 'godagari', mask = true }) {
+// look 'soft': a thin gold line on a faint dark halo, for busy satellite maps where the heavy dashes look like a road.
+export default function UpazilaBoundary({ upazila = 'godagari', mask = true, look = 'dashed' }) {
   const { T, s } = useStore();
   const B = GEO[upazila].boundary;
   return (
     <>
       {mask && <Polygon positions={[WORLD, B.ring]} interactive={false} pathOptions={{ stroke: false, fillColor: '#0d2614', fillOpacity: 0.2 }} />}
-      {/* A soft white halo under the dashes keeps the line readable on both the street map and the satellite photo. */}
-      <Polygon positions={B.ring} interactive={false} pathOptions={{ color: '#ffffff', weight: 6, opacity: 0.7, fill: false, lineJoin: 'round' }} />
-      <Polygon positions={B.ring} pathOptions={{ color: '#13261b', weight: 2.5, dashArray: '10 8', fill: false, lineCap: 'round', lineJoin: 'round' }}>
+      {/* A soft halo under the line keeps it readable on both the street map and the satellite photo. */}
+      <Polygon positions={B.ring} interactive={false} pathOptions={look === 'soft' ? { color: '#0d2614', weight: 5, opacity: 0.35, fill: false, lineJoin: 'round', smoothFactor: 1.5 } : { color: '#ffffff', weight: 6, opacity: 0.7, fill: false, lineJoin: 'round' }} />
+      <Polygon positions={B.ring} pathOptions={look === 'soft' ? { color: '#edc067', weight: 1.8, opacity: 0.95, fill: false, lineCap: 'round', lineJoin: 'round', smoothFactor: 1.5 } : { color: '#13261b', weight: 2.5, dashArray: '10 8', fill: false, lineCap: 'round', lineJoin: 'round' }}>
         <Tooltip sticky>
           {T(`${B.name.bn} উপজেলার সীমানা · আয়তন ${num(B.areaOfficialKm2, s.lang, { dp: 2 })} বর্গ কিমি (সরকারি)`, `${B.name.en} upazila boundary · ${B.areaOfficialKm2} km² (official)`)}
         </Tooltip>

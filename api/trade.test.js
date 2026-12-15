@@ -19,13 +19,14 @@ async function setup() {
   const A = makeAccountsHandler({ env: DEV, store: accts, rateLimit: okLimit });
   const T = makeTradeHandler({ env: DEV, store: memoryTradeStore(async (id) => (await accts.get(id))?.status ?? null) });
   const mk = async (role, phone, extra) => {
-    await call(A, { method: 'POST', body: { op: 'signup', role, name: `Test ${role}`, phone, upazila: 'dhamrai', password: 'a long enough pass phrase', consent: true, ...extra } });
+    await call(A, { method: 'POST', body: { op: 'signup', role, name: `Test ${role}`, nameEn: `Test ${role}`, guardian: 'Rahim Mia', dob: '1985-04-12', gender: 'male', nid: '19852612345678901', union: 'Kulla', address: 'Kulla village, house 4', postCode: '1350', licenceExpiry: '2099-06-30', phone, upazila: 'dhamrai', password: 'a long enough pass phrase', consent: true, ...extra } });
     await accts.update(accountId(phone, role), { status: 'active' });
     const login = await call(A, { method: 'POST', body: { op: 'login', role, phone, password: 'a long enough pass phrase' } });
     return { cookie: cookieFrom(login), id: accountId(phone, role) };
   };
   return { accts, A, T, mk };
 }
+const storeRec = { name: 'Dhamrai Himagar', capacityKg: 300000, rentBdtPerKgSeason: 4, bookings: [] };
 const pool = { name: 'Dhamrai potato lot', crop: 'potato', members: [{ memberId: 'm1', name: 'Member one', kg: 200, grade: 'A' }], prices: { A: 22 }, costs: [], feeShare: 0.02 };
 
 describe('api/trade', () => {
@@ -37,19 +38,19 @@ describe('api/trade', () => {
 
   it('saves, lists and deletes only the owner’s records', async () => {
     const { T, mk } = await setup();
-    const coop = await mk('coop', '01711000201', { orgName: 'Dhamrai Samity', regNo: 'DHK-SAM-1' });
-    const other = await mk('coop', '01711000202', { orgName: 'Other Samity', regNo: 'DHK-SAM-2' });
-    const saved = await call(T, { method: 'POST', headers: { cookie: coop.cookie }, body: { op: 'save', kind: 'pool', data: pool } });
+    const cs1 = await mk('coldstore', '01711000201', { orgName: 'Dhamrai Himagar Ltd', licenceNo: 'CS-2026-101', capacityT: 300 });
+    const other = await mk('coldstore', '01711000202', { orgName: 'Other Himagar Ltd', licenceNo: 'CS-2026-102', capacityT: 300 });
+    const saved = await call(T, { method: 'POST', headers: { cookie: cs1.cookie }, body: { op: 'save', kind: 'store', data: storeRec } });
     assert.equal(saved.statusCode, 200);
     const id = saved.body.record.id;
-    assert.equal((await call(T, { method: 'GET', headers: { cookie: coop.cookie } })).body.records.length, 1);
+    assert.equal((await call(T, { method: 'GET', headers: { cookie: cs1.cookie } })).body.records.length, 1);
     assert.equal((await call(T, { method: 'GET', headers: { cookie: other.cookie } })).body.records.length, 0, 'another account sees nothing');
-    const steal = await call(T, { method: 'POST', headers: { cookie: other.cookie }, body: { op: 'save', kind: 'pool', id, data: { ...pool, name: 'Taken over' } } });
+    const steal = await call(T, { method: 'POST', headers: { cookie: other.cookie }, body: { op: 'save', kind: 'store', id, data: { ...storeRec, name: 'Taken over' } } });
     assert.equal(steal.statusCode, 404, 'cannot overwrite another account’s record');
     assert.equal((await call(T, { method: 'POST', headers: { cookie: other.cookie }, body: { op: 'delete', id } })).statusCode, 404);
-    const upd = await call(T, { method: 'POST', headers: { cookie: coop.cookie }, body: { op: 'save', kind: 'pool', id, data: { ...pool, name: 'Renamed lot' } } });
-    assert.equal(upd.body.record.data.name, 'Renamed lot');
-    assert.equal((await call(T, { method: 'POST', headers: { cookie: coop.cookie }, body: { op: 'delete', id } })).statusCode, 200);
+    const upd = await call(T, { method: 'POST', headers: { cookie: cs1.cookie }, body: { op: 'save', kind: 'store', id, data: { ...storeRec, name: 'Renamed store' } } });
+    assert.equal(upd.body.record.data.name, 'Renamed store');
+    assert.equal((await call(T, { method: 'POST', headers: { cookie: cs1.cookie }, body: { op: 'delete', id } })).statusCode, 200);
   });
 
   it('checks role, account status and the record’s shape', async () => {

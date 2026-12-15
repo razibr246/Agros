@@ -133,7 +133,7 @@ export function CongressDemoTrigger({ className = '', dark = false }) {
     <button
       type="button"
       onClick={openCongressDemo}
-      className={`inline-flex h-9 sm:h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 sm:px-3 text-[12.5px] font-bold transition cursor-pointer active:scale-95 ${
+      className={`inline-flex h-9 sm:h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-[12.5px] font-bold transition cursor-pointer active:scale-95 ${
         dark
           ? 'border-paddy-300/40 bg-paddy-400/15 text-paddy-200 hover:bg-paddy-400/25'
           : offlineFailover
@@ -144,8 +144,7 @@ export function CongressDemoTrigger({ className = '', dark = false }) {
       aria-label={T('১৮০-সেকেন্ডের কংগ্রেস বিচারক ডেমো ও অফলাইন ফেইলওভার', '180s Congress Judge Demo & Offline Failover')}
     >
       {offlineFailover ? <WifiOff size={14} className="text-amber-700" /> : <Sparkles size={14} />}
-      <span className="hidden md:inline">{T('কংগ্রেস ডেমো (১৮০সে)', 'Judge Demo (180s)')}</span>
-      <span className="hidden sm:inline md:hidden">{T('ডেমো', 'Demo')}</span>
+      <span className="hidden sm:inline">{T('ডেমো', 'Demo')}</span>
     </button>
   );
 }

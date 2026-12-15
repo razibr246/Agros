@@ -11,6 +11,7 @@
 // with another agency.
 import { sha256Hex } from './ledgers.js';
 import { normalisePhone } from './officerRegistry.js';
+import { memberCode, nextSerial } from './memberCode.js';
 
 export { normalisePhone };
 
@@ -32,14 +33,14 @@ export const ROLES = {
     fields: ['orgName', 'regNo'],
   },
   coldstore: {
-    bn: 'হিমাগার', en: 'Cold storage (himagar)', approval: 'office',
+    bn: 'হিমাগার মালিক', en: 'Cold storage owner', approval: 'office',
     does: { bn: 'জায়গা বুক ও আটকে রাখা, রসিদ', en: 'Books and holds space, issues receipts' },
-    fields: ['orgName', 'licenceNo', 'capacityT'],
+    fields: ['orgName', 'licenceNo', 'licenceExpiry', 'capacityT'],
   },
   driver: {
     bn: 'ট্রাক চালক', en: 'Truck driver', approval: 'office',
     does: { bn: 'একসাথে কয়েকটি লট বহন, ডেলিভারি কোড', en: 'Carries pooled lots, confirms delivery by code' },
-    fields: ['licenceNo', 'vehicleReg', 'capacityT'],
+    fields: ['licenceNo', 'licenceExpiry', 'vehicleReg', 'capacityT'],
   },
   bank: {
     bn: 'ব্যাংক / এমএফএস শাখা', en: 'Bank / MFS branch', approval: 'office',
@@ -47,7 +48,9 @@ export const ROLES = {
     fields: ['orgName', 'routingNo'],
   },
 };
-export const SIGNUP_ROLES = Object.keys(ROLES);
+// The five kinds of account a person can open, in the order the sign-up page shows them. Co-ops (samity) are no longer
+// opened here (removed on request, 14 Dec 2026); the entry above stays so older records still have a label.
+export const SIGNUP_ROLES = ['farmer', 'coldstore', 'buyer', 'driver', 'bank'];
 // Roles that are appointed, never signed up.
 export const APPOINTED_ROLES = ['officer', 'admin'];
 
@@ -72,6 +75,54 @@ export const FIELD_RULES = {
   vehicleReg: { bn: 'গাড়ির নিবন্ধন নম্বর', en: 'Vehicle registration', check: (v) => /^[\p{L}\p{N} .-]{5,30}$/u.test(clean(v)) },
   capacityT: { bn: 'ধারণক্ষমতা (টন)', en: 'Capacity (tonnes)', check: (v) => Number(v) > 0 && Number(v) <= 100000 },
   routingNo: { bn: 'শাখার রাউটিং নম্বর', en: 'Branch routing no.', check: (v) => /^\d{9}$/.test(clean(v)) },
+  // A licence must still be in date on the day of sign-up (DAM cold-store licence, BRTA driving licence).
+  licenceExpiry: { bn: 'লাইসেন্সের মেয়াদ শেষের তারিখ', en: 'Licence expiry date', check: (v, ctx = {}) => isDate(v) && v > dayOf(ctx.now) },
+};
+
+// ---- Identity, contact and address: what a government sign-up form asks of everyone -------------------------------
+const isDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v ?? '')) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`)) && new Date(`${v}T00:00:00Z`).toISOString().slice(0, 10) === v;
+const dayOf = (now) => new Date(now ?? Date.now()).toISOString().slice(0, 10);
+export function ageOn(dob, now) {
+  if (!isDate(dob)) return null;
+  const [y, m, d] = dob.split('-').map(Number);
+  const t = new Date(now ?? Date.now());
+  let a = t.getUTCFullYear() - y;
+  if (t.getUTCMonth() + 1 < m || (t.getUTCMonth() + 1 === m && t.getUTCDate() < d)) a -= 1;
+  return a;
+}
+export const GENDERS = {
+  female: { bn: 'নারী', en: 'Female' },
+  male: { bn: 'পুরুষ', en: 'Male' },
+  third: { bn: 'তৃতীয় লিঙ্গ', en: 'Third gender' },
+};
+// Email: an ordinary address check; a Gmail address must also follow Gmail's own rule (6–30 letters, digits or
+// dots, not starting or ending with a dot, no two dots together). Lower-cased; never required.
+export function normaliseEmail(v) {
+  const e = String(v ?? '').trim().toLowerCase();
+  if (!e) return { ok: true, value: null };
+  if (e.length > 120 || !/^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(e) || e.includes('..')) return { ok: false, code: 'email' };
+  const [local, domain] = e.split('@');
+  if (domain === 'gmail.com' || domain === 'googlemail.com') {
+    const plain = local.split('+')[0];
+    if (!/^[a-z0-9.]{6,30}$/.test(plain) || plain.startsWith('.') || plain.endsWith('.')) return { ok: false, code: 'gmail' };
+  }
+  return { ok: true, value: e };
+}
+// A 17-digit NID begins with the holder's birth year, so the two must agree. This is a format check only: whether
+// the NID is real is for the office (or, once connected, the Election Commission's verification service).
+export function nidMatchesBirth(nid, dob) {
+  if (!nid || nid.length !== 17 || !isDate(dob)) return true;
+  return nid.slice(0, 4) === dob.slice(0, 4);
+}
+export const ID_FIELDS = {
+  nameEn: { bn: 'নাম (ইংরেজিতে, এনআইডি অনুযায়ী)', en: 'Name in English (as on the NID)' },
+  guardian: { bn: 'পিতা / স্বামীর নাম', en: 'Father’s / husband’s name' },
+  dob: { bn: 'জন্মতারিখ', en: 'Date of birth' },
+  gender: { bn: 'লিঙ্গ', en: 'Gender' },
+  email: { bn: 'ইমেইল / জিমেইল (ঐচ্ছিক)', en: 'Email / Gmail (optional)' },
+  union: { bn: 'ইউনিয়ন / পৌরসভা / ওয়ার্ড', en: 'Union / pourashava / ward' },
+  address: { bn: 'গ্রাম / মহল্লা, বাড়ি ও রাস্তা', en: 'Village / area, house and road' },
+  postCode: { bn: 'পোস্ট কোড', en: 'Post code' },
 };
 
 // How the person is paid (optional at sign-up): a mobile wallet on a BD mobile number, or a bank account number.
@@ -128,7 +179,8 @@ export const PASSWORD_PROBLEM = {
 
 // Check a sign-up. knownUpazila(id) says whether the upazila exists (the 495 + city corporations list).
 // canonical(id) turns any upazila id into the one stored (engine/upazilaIds.js); without it the id is kept as given.
-export function validateSignup(input = {}, { knownUpazila = () => true, canonical = (x) => x } = {}) {
+export function validateSignup(input = {}, opts = {}) {
+  const { knownUpazila = () => true, canonical = (x) => x } = opts;
   const errors = {};
   const role = SIGNUP_ROLES.includes(input.role) ? input.role : null;
   if (!role) errors.role = APPOINTED_ROLES.includes(input.role) ? 'appointed' : 'role';
@@ -139,14 +191,33 @@ export function validateSignup(input = {}, { knownUpazila = () => true, canonica
   const rawUpz = clean(input.upazila, 60);
   const upazila = rawUpz && knownUpazila(rawUpz) ? canonical(rawUpz) : null;
   if (!upazila) errors.upazila = 'upazila';
-  const nid = input.nid ? normaliseNid(input.nid) : null;
-  if (input.nid && !nid) errors.nid = 'nid';
+  const nameEn = clean(input.nameEn, 80);
+  if (!/^[A-Za-z][A-Za-z .'-]{1,79}$/.test(nameEn)) errors.nameEn = 'nameEn';
+  const guardian = clean(input.guardian, 80);
+  if ([...guardian].length < 2) errors.guardian = 'guardian';
+  const dob = clean(input.dob, 10);
+  const age = ageOn(dob, opts.now);
+  if (age == null) errors.dob = 'dob';
+  else if (age < 18 || age > 110) errors.dob = 'age';
+  const gender = GENDERS[input.gender] ? input.gender : null;
+  if (!gender) errors.gender = 'gender';
+  const nid = normaliseNid(input.nid);
+  if (!nid) errors.nid = 'nid';
+  else if (!errors.dob && !nidMatchesBirth(nid, dob)) errors.nid = 'nidYear';
+  const em = normaliseEmail(input.email);
+  if (!em.ok) errors.email = em.code;
+  const union = clean(input.union, 60);
+  if ([...union].length < 2) errors.union = 'union';
+  const address = clean(input.address, 160);
+  if ([...address].length < 3) errors.address = 'address';
+  const postCode = clean(input.postCode, 4);
+  if (!/^\d{4}$/.test(postCode)) errors.postCode = 'postCode';
   const pw = passwordCheck(input.password, { phone, name });
   if (!pw.ok) errors.password = pw.problems[0];
   const details = {};
   for (const f of role ? ROLES[role].fields : []) {
     const v = f === 'capacityT' ? Number(input[f]) : clean(input[f], 60);
-    if (!FIELD_RULES[f].check(v)) errors[f] = f;
+    if (!FIELD_RULES[f].check(v, opts)) errors[f] = f;
     else details[f] = v;
   }
   let payout = null;
@@ -158,7 +229,13 @@ export function validateSignup(input = {}, { knownUpazila = () => true, canonica
   return {
     ok: Object.keys(errors).length === 0,
     errors,
-    value: role ? { role, name, phone, upazila, nid, details, payout } : null,
+    // Phone and email are "verified" only where the caller vouches for it (opts.trustVerified: the browser demo, after
+    // its one-time code); a server that cannot send a code itself records them as unverified.
+    value: role ? {
+      role, name, phone, upazila, nid, details, payout,
+      profile: { nameEn, guardian, dob, gender, email: em.value, union, address, postCode },
+      verified: { phone: !!(opts.trustVerified && input.verified?.phone), email: !!(opts.trustVerified && em.value && input.verified?.email) },
+    } : null,
   };
 }
 
@@ -208,7 +285,9 @@ export function accountsReduce(s, a, opts = {}) {
     const id = accountId(v.value.phone, v.value.role);
     if (st.accounts[id]) return fail(st, 'E_EXISTS', 'an account with this mobile number and role already exists');
     const status = ROLES[v.value.role].approval === 'none' ? 'active' : 'pending';
-    const account = { id, ...v.value, status, createdAt: a.at, passwordHash: a.passwordHash, reviewedBy: null, reviewNote: null };
+    const serial = nextSerial(Object.values(st.accounts).map((x) => x.memberCode), v.value.role, v.value.upazila);
+    const code = memberCode({ role: v.value.role, upazila: v.value.upazila, name: v.value.details.orgName || v.value.details.businessName || v.value.profile.nameEn, serial });
+    const account = { id, ...v.value, memberCode: code, status, createdAt: a.at, passwordHash: a.passwordHash, reviewedBy: null, reviewNote: null };
     return {
       accounts: { ...st.accounts, [id]: account },
       log: appendLog(st.log, { at: a.at, by: id, byRole: v.value.role, action: status === 'active' ? 'signup_active' : 'signup', account: id, upazila: v.value.upazila }),
@@ -247,6 +326,77 @@ export function canTrade(account) { return !!account && account.status === 'acti
 // Never hand the hash or the full phone/NID to a page that does not need them.
 export function publicAccount(a) {
   if (!a) return null;
-  const { passwordHash, nid, payout, ...rest } = a;
-  return { ...rest, phone: a.phone ? `${a.phone.slice(0, 3)}•••••${a.phone.slice(-3)}` : null, hasNid: !!nid, payout: payout ? { kind: payout.kind, account: maskAccount(payout.account) } : null };
+  const { passwordHash, nid, payout, profile, ...rest } = a;
+  const pr = profile ?? {};
+  const email = pr.email ? pr.email.replace(/^(.)(.*)(@.*)$/, (_, f, m, d) => `${f}${'•'.repeat(Math.min(6, m.length))}${d}`) : null;
+  return { ...rest, profile: profile ? { nameEn: pr.nameEn, union: pr.union, email } : null, phone: a.phone ? `${a.phone.slice(0, 3)}•••••${a.phone.slice(-3)}` : null, hasNid: !!nid, payout: payout ? { kind: payout.kind, account: maskAccount(payout.account) } : null };
+}
+
+// ---- One-time codes for the phone and email --------------------------------------------------------------------------
+// A 6-digit code lives 5 minutes and allows 5 tries. The code is made by the caller (crypto.getRandomValues), so this
+// stays pure. Without an SMS or email gateway the browser demo shows the code on screen, marked DEMO.
+export const OTP_TTL_MS = 5 * 60 * 1000;
+export const OTP_TRIES = 5;
+export function otpCheck(sent, typed, now = Date.now()) {
+  if (!sent?.code) return { ok: false, reason: 'none', sent };
+  if (sent.tries >= OTP_TRIES) return { ok: false, reason: 'locked', sent };
+  if (now - sent.at > OTP_TTL_MS) return { ok: false, reason: 'expired', sent };
+  const t = String(typed ?? '').replace(/\D/g, '');
+  if (t !== sent.code) return { ok: false, reason: 'wrong', sent: { ...sent, tries: (sent.tries ?? 0) + 1 } };
+  return { ok: true, sent };
+}
+
+// ---- What the upazila office sees when it checks a new account ---------------------------------------------------
+// More than publicAccount (the officer must compare the details with the papers in front of them) but still not the
+// whole NID: its last 4 digits are enough to match the card. The checks are the rules already run at sign-up plus the
+// things only the office can do; "todo" means the office still has to do it, never that something is wrong.
+export const PAPERS_TO_SEE = {
+  farmer: ['nidCard'],
+  coldstore: ['nidCard', 'damLicence', 'tradeLicenceCard'],
+  buyer: ['nidCard', 'tradeLicenceCard'],
+  driver: ['nidCard', 'drivingLicence', 'blueBook', 'fitness'],
+  bank: ['nidCard', 'branchLetter'],
+};
+export const PAPER_LABEL = {
+  nidCard: { bn: 'আসল এনআইডি কার্ড', en: 'Original NID card' },
+  damLicence: { bn: 'ডিএএম হিমাগার লাইসেন্স', en: 'DAM cold-store licence' },
+  tradeLicenceCard: { bn: 'ট্রেড লাইসেন্স', en: 'Trade licence' },
+  drivingLicence: { bn: 'বিআরটিএ ড্রাইভিং লাইসেন্স', en: 'BRTA driving licence' },
+  blueBook: { bn: 'গাড়ির নিবন্ধন (ব্লু বুক)', en: 'Vehicle registration (blue book)' },
+  fitness: { bn: 'ফিটনেস সনদ', en: 'Fitness certificate' },
+  branchLetter: { bn: 'শাখার নিয়োগ / অনুমোদন পত্র', en: 'Branch appointment / authority letter' },
+};
+export function signupChecks(a, now) {
+  if (!a) return [];
+  const p = a.profile ?? {};
+  const out = [];
+  const add = (id, state, bn, en) => out.push({ id, state, bn, en });
+  add('nid', normaliseNid(a.nid) ? 'ok' : 'bad', 'এনআইডির গঠন ঠিক', 'NID has a valid form');
+  if (a.nid?.length === 17 && p.dob) add('nidYear', nidMatchesBirth(a.nid, p.dob) ? 'ok' : 'bad', 'এনআইডির সাল আর জন্মসাল মেলে', 'NID year matches the birth year');
+  const age = ageOn(p.dob, now);
+  if (age != null) add('age', age >= 18 ? 'ok' : 'bad', `বয়স ${age}`, `Age ${age}`);
+  add('phone', a.verified?.phone ? 'ok' : 'todo', a.verified?.phone ? 'মোবাইল কোডে যাচাই' : 'মোবাইল: ফোন করে নিশ্চিত করুন', a.verified?.phone ? 'Mobile confirmed by code' : 'Mobile: call to confirm');
+  if (a.details?.licenceExpiry) {
+    const days = Math.floor((Date.parse(`${a.details.licenceExpiry}T00:00:00Z`) - new Date(now ?? Date.now()).getTime()) / 864e5);
+    add('licence', days < 0 ? 'bad' : days < 30 ? 'todo' : 'ok', days < 0 ? 'লাইসেন্সের মেয়াদ শেষ' : `লাইসেন্সের মেয়াদ আর ${days} দিন`, days < 0 ? 'Licence has expired' : `Licence valid ${days} more days`);
+  }
+  add('papers', 'todo', 'আসল কাগজ দেখুন', 'See the original papers');
+  return out;
+}
+export function reviewAccount(a, now) {
+  if (!a) return null;
+  const p = a.profile ?? {};
+  return {
+    ...publicAccount(a),
+    profile: a.profile ? { nameEn: p.nameEn, guardian: p.guardian, dob: p.dob, age: ageOn(p.dob, now), gender: p.gender, union: p.union, address: p.address, postCode: p.postCode, email: p.email ?? null } : null,
+    nidTail: a.nid ? a.nid.slice(-4) : null,
+    nidLength: a.nid ? a.nid.length : 0,
+    checks: signupChecks(a, now),
+    papers: PAPERS_TO_SEE[a.role] ?? ['nidCard'],
+  };
+}
+// The officer's note on an approval says which papers they saw, so the log records what "checked" meant.
+export function approvalNote(papers = [], seen = {}, extra = '') {
+  const list = papers.filter((k) => seen[k]).map((k) => PAPER_LABEL[k]?.en ?? k);
+  return [list.length ? `Seen: ${list.join(', ')}` : '', String(extra ?? '').trim()].filter(Boolean).join('. ');
 }

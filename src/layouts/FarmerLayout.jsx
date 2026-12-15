@@ -1,9 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState, useCallback } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, useCallback } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { PageOutlet, ScrollProgress, useScrollOnNavigate } from '../components/Motion';
 import { ScrollNavigator } from '../components/SectionNav';
 import { Bell, Compass, ChevronDown, ChevronLeft, ChevronRight, Home, ScanLine, Sprout, Droplets, LifeBuoy, HandCoins, Wheat, Telescope, MapPinned, Ellipsis, X, Mic, UserRound, LogOut, MessageSquareText, Satellite, Search, TrendingUp } from 'lucide-react';
-import { Store } from 'lucide-react';
+import { Store, Truck, Tractor, Landmark } from 'lucide-react';
 import { Leaf, ClipboardCheck, Box, FileSignature, ShieldCheck, Bot, Users } from 'lucide-react';
 import BrandMark from '../components/brand/BrandMark';
 import SavedCopyBadge from '../components/farmer/SavedCopyBadge';
@@ -21,6 +21,15 @@ import FarmerAtmosphere from '../components/brand/FarmerAtmosphere';
 import { MacNavPills, MacPortalToggle, MacPortalDock } from '../components/MacOSPortalChrome';
 import { useLiquidNav } from '../components/useLiquidNav';
 
+// The season stages the full menu is grouped by (see useFarmerNav).
+export const NAV_STAGES = {
+  daily: { bn: 'প্রতিদিন', en: 'Every day' },
+  pre: { bn: 'চাষের আগে', en: 'Before sowing' },
+  grow: { bn: 'ফসল বাড়ার সময়', en: 'While it grows' },
+  sell: { bn: 'ফসল তোলা ও বিক্রি', en: 'Harvest and sell' },
+  more: { bn: 'সাহায্য ও আরও', en: 'Help and more' },
+};
+
 export function useFarmerNav() {
   const { T, s } = useStore();
   if (s.farmerMode === 'simple') {
@@ -29,34 +38,41 @@ export function useFarmerNav() {
       { to: '/farmer/today', icon: Droplets, label: T('আজ সেচ লাগবে?', 'Water today?'), mid: T('সেচ ও আবহাওয়া', 'Water & Weather'), short: T('সেচ', 'Water') },
       { to: '/farmer/plan', icon: Sprout, label: T('কী ফসল লাগাব?', 'What to plant?'), mid: T('ফসল বাছাই', 'Planting'), short: T('ফসল', 'Crop') },
       { to: '/farmer/doctor', icon: ScanLine, label: T('ফসলের ডাক্তার', 'Crop doctor'), mid: T('ডাক্তার', 'Doctor'), short: T('ডাক্তার', 'Doctor') },
-      { to: '/bazar?tab=sell', icon: Store, label: T('ফসল বিক্রি করুন', 'Sell my crop'), mid: T('বিক্রি', 'Sell'), short: T('বিক্রি', 'Sell') },
+      { to: '/farmer/sell', icon: Store, label: T('ফসল বিক্রি করুন', 'Sell my crop'), mid: T('বিক্রি', 'Sell'), short: T('বিক্রি', 'Sell') },
+      { to: '/farmer/truck', icon: Truck, label: T('ট্রাক ডাকুন', 'Book a truck'), mid: T('ট্রাক', 'Truck'), short: T('ট্রাক', 'Truck') },
+      { to: '/farmer/machines', icon: Tractor, label: T('যন্ত্র ভাড়া', 'Hire a machine'), mid: T('যন্ত্র', 'Machines'), short: T('যন্ত্র', 'Machine') },
       { to: '/farmer/voice', icon: Mic, label: T('কথা বলে জানুন', 'Ask by voice'), mid: T('ভয়েস সহকারী', 'Voice Agent'), short: T('ভয়েস', 'Voice') },
       { to: '/farmer/help', icon: LifeBuoy, label: T('সাহায্য ও বার্তা', 'Help & Messages'), mid: T('সাহায্য', 'Help'), short: T('সাহায্য', 'Help') },
       { to: '/farmer/community', icon: Users, label: T('কৃষি চাতাল', 'Community'), mid: T('কৃষি চাতাল', 'Community'), short: T('চাতাল', 'Chatal') },
     ];
   }
+  // In the order a season runs: the daily pages, then before sowing, while the crop grows, harvest and selling, and
+  // the help and extra tools last. `stage` draws the small divider label in the menu row and groups the More sheet.
   return [
-    { to: '/farmer', end: true, icon: Home, label: T('হোম', 'Home') },
-    { to: '/bazar?tab=sell', icon: Store, label: T('ফসল বিক্রি', 'Sell my crop'), short: T('বিক্রি', 'Sell') },
-    { to: '/farmer/farm', icon: MapPinned, label: T('আমার জমি', 'My field') },
-    { to: '/farmer/plan', icon: Sprout, label: T('মৌসুমের পরিকল্পনা', 'Season plan'), mid: T('পরিকল্পনা', 'Season plan'), short: T('পরিকল্পনা', 'Plan') },
-    { to: '/farmer/future', icon: Telescope, label: T('জমির ভবিষ্যৎ', 'Field future'), short: T('ভবিষ্যৎ', 'Future') },
-    { to: '/farmer/today', icon: Droplets, label: T('আজকের কাজ', 'Today'), short: T('আজ', 'Today') },
-    { to: '/farmer/voice', icon: Mic, label: T('কথা বলে জানুন', 'Ask by voice'), short: T('ভয়েস', 'Voice') },
-    { to: '/farmer/sms', icon: MessageSquareText, label: T('এসএমএসে', 'By SMS'), short: T('এসএমএস', 'SMS') },
-    { to: '/farmer/doctor', icon: ScanLine, label: T('ফসলের ডাক্তার', 'Crop doctor'), short: T('ডাক্তার', 'Doctor') },
-    { to: '/farmer/help', icon: LifeBuoy, label: T('সাহায্য', 'Help') },
-    { to: '/farmer/support', icon: HandCoins, label: T('সরকারি সহায়তা', 'Govt support'), short: T('সহায়তা', 'Support') },
-    { to: '/farmer/harvest', icon: Wheat, label: T('ফসল তোলা ও বিক্রি', 'Harvest'), mid: T('ফসল তোলা', 'Harvest'), short: T('ফসল তোলা', 'Harvest') },
-    { to: '/farmer/community', icon: Users, label: T('কৃষি চাতাল (কমিউনিটি)', 'Community (Krishi Chatal)'), short: T('চাতাল', 'Community') },
-    { to: '/farmer/signals', icon: Satellite, label: T('মাঠের সংকেত', 'Field signals'), short: T('সংকেত', 'Signals') },
-    { to: '/farmer/field3d', icon: Box, label: T('মাঠ ত্রিমাত্রিক', 'Field in 3D'), short: T('৩ডি মাঠ', '3D field') },
-    { to: '/farmer/yieldmax', icon: TrendingUp, label: T('ফলন সর্বোচ্চ (YieldMax)', 'YieldMax'), short: T('ফলন', 'Yield') },
-    { to: '/farmer/guardian', icon: ShieldCheck, label: T('ফসল প্রহরী', 'Crop Guardian'), short: T('প্রহরী', 'Guardian') },
-    { to: '/farmer/agents', icon: Bot, label: T('চক্র দল (নিজস্ব এআই)', 'Chakra team (own AI)'), short: T('দল', 'Team') },
-    { to: '/farmer/land', icon: FileSignature, label: T('জমির আবেদন', 'Land application'), short: T('আবেদন', 'Apply') },
-    { to: '/farmer/update', icon: ClipboardCheck, label: T('খামারির হালনাগাদ', 'Farmer’s update'), short: T('হালনাগাদ', 'Update') },
-    { to: '/farmer/impact', icon: Leaf, label: T('আপনার প্রভাব', 'Your impact'), short: T('প্রভাব', 'Impact') },
+    { to: '/farmer', end: true, icon: Home, label: T('হোম', 'Home'), stage: 'daily' },
+    { to: '/farmer/today', icon: Droplets, label: T('আজকের কাজ', 'Today'), short: T('আজ', 'Today'), stage: 'daily' },
+    { to: '/farmer/farm', icon: MapPinned, label: T('আমার জমি', 'My field'), stage: 'daily' },
+    { to: '/farmer/plan', icon: Sprout, label: T('মৌসুমের পরিকল্পনা', 'Season plan'), mid: T('পরিকল্পনা', 'Season plan'), short: T('পরিকল্পনা', 'Plan'), stage: 'pre' },
+    { to: '/farmer/yieldmax', icon: TrendingUp, label: T('সঠিক বপন ও ফলন', 'Sowing & Yield'), short: T('বপন ও ফলন', 'Sowing'), stage: 'pre' },
+    { to: '/farmer/future', icon: Telescope, label: T('জমির ভবিষ্যৎ', 'Field future'), short: T('ভবিষ্যৎ', 'Future'), stage: 'pre' },
+    { to: '/farmer/support', icon: HandCoins, label: T('সরকারি সহায়তা', 'Govt support'), short: T('সহায়তা', 'Support'), stage: 'pre' },
+    { to: '/farmer/land', icon: FileSignature, label: T('জমির আবেদন', 'Land application'), short: T('আবেদন', 'Apply'), stage: 'pre' },
+    { to: '/farmer/doctor', icon: ScanLine, label: T('ফসলের ডাক্তার', 'Crop doctor'), short: T('ডাক্তার', 'Doctor'), stage: 'grow' },
+    { to: '/farmer/guardian', icon: ShieldCheck, label: T('ফসল প্রহরী', 'Crop Guardian'), short: T('প্রহরী', 'Guardian'), stage: 'grow' },
+    { to: '/farmer/signals', icon: Satellite, label: T('মাঠের সংকেত', 'Field signals'), short: T('সংকেত', 'Signals'), stage: 'grow' },
+    { to: '/farmer/update', icon: ClipboardCheck, label: T('খামারির হালনাগাদ', 'Farmer’s update'), short: T('হালনাগাদ', 'Update'), stage: 'grow' },
+    { to: '/farmer/field3d', icon: Box, label: T('মাঠ ত্রিমাত্রিক', 'Field in 3D'), short: T('৩ডি মাঠ', '3D field'), stage: 'grow' },
+    { to: '/farmer/harvest', icon: Wheat, label: T('ফসল তোলা', 'Harvest'), short: T('ফসল তোলা', 'Harvest'), stage: 'sell' },
+    { to: '/farmer/machines', icon: Tractor, label: T('যন্ত্র ভাড়া', 'Hire a machine'), short: T('যন্ত্র', 'Machine'), stage: 'sell' },
+    { to: '/farmer/sell', icon: Store, label: T('ফসল বিক্রি', 'Sell my crop'), short: T('বিক্রি', 'Sell'), stage: 'sell' },
+    { to: '/farmer/hatbazar', icon: Landmark, label: T('হাট-বাজার ও দর', 'Hat-Bazar'), short: T('হাট-বাজার', 'Hat-Bazar'), stage: 'sell' },
+    { to: '/farmer/truck', icon: Truck, label: T('ট্রাক ডাকুন', 'Book a truck'), short: T('ট্রাক', 'Truck'), stage: 'sell' },
+    { to: '/farmer/help', icon: LifeBuoy, label: T('সাহায্য ও বার্তা', 'Help & messages'), short: T('সাহায্য', 'Help'), stage: 'more' },
+    { to: '/farmer/voice', icon: Mic, label: T('কথা বলে জানুন', 'Ask by voice'), short: T('ভয়েস', 'Voice'), stage: 'more' },
+    { to: '/farmer/sms', icon: MessageSquareText, label: T('এসএমএসে', 'By SMS'), short: T('এসএমএস', 'SMS'), stage: 'more' },
+    { to: '/farmer/community', icon: Users, label: T('কৃষি চাতাল (কমিউনিটি)', 'Community (Krishi Chatal)'), short: T('চাতাল', 'Community'), stage: 'more' },
+    { to: '/farmer/agents', icon: Bot, label: T('চক্র দল (নিজস্ব এআই)', 'Chakra team (own AI)'), short: T('দল', 'Team'), stage: 'more' },
+    { to: '/farmer/impact', icon: Leaf, label: T('আপনার প্রভাব', 'Your impact'), short: T('প্রভাব', 'Impact'), stage: 'more' },
   ];
 }
 
@@ -123,7 +139,7 @@ function AccountMenu() {
 }
 
 function MoreSheet({ items, onClose }) {
-  const { T } = useStore();
+  const { T, L } = useStore();
   const panel = useRef(null);
   const closeButton = useRef(null);
   const onCloseRef = useRef(onClose);
@@ -164,8 +180,11 @@ function MoreSheet({ items, onClose }) {
             <span className="text-[13px] font-bold text-ink">{T('মোড বাছাই (সহজ বনাম উন্নত):', 'Select Mode (Simple vs Advanced):')}</span>
             <FarmerModeSwitch />
           </div>
-          {items.map((n) => (
-            <NavLink key={n.to} to={n.to} end={n.end} onClick={onClose} className={({ isActive }) => `flex items-center gap-2.5 rounded-xl border px-3 py-3 text-[15px] font-semibold ${isActive ? 'border-primary-300 bg-primary-50 text-primary-800' : 'border-border'}`}><n.icon size={19} />{n.label}</NavLink>
+          {items.map((n, i) => (
+            <Fragment key={n.to}>
+              {n.stage && n.stage !== items[i - 1]?.stage && <p className="col-span-2 mt-1.5 text-[12.5px] font-bold text-primary-800/70">{L(NAV_STAGES[n.stage])}</p>}
+              <NavLink to={n.to} end={n.end} onClick={onClose} className={({ isActive }) => `flex items-center gap-2.5 rounded-xl border px-3 py-3 text-[15px] font-semibold ${isActive ? 'border-primary-300 bg-primary-50 text-primary-800' : 'border-border'}`}><n.icon size={19} />{n.label}</NavLink>
+            </Fragment>
           ))}
           <button type="button" onClick={() => { onClose(); startFarmerTour(); }} className="col-span-2 flex items-center gap-2.5 rounded-xl border border-primary-200 bg-primary-50 px-3 py-3 text-[15px] font-semibold text-primary-900"><Compass size={19} />{T('অ্যাপের পুরো সফর', 'Tour of the whole app')}</button>
           <Link to="/farmer/profile" onClick={onClose} className="col-span-2 flex items-center gap-2.5 rounded-xl bg-primary-950 px-3 py-3 text-[15px] font-semibold text-white"><UserRound size={19} />{T('আমার প্রোফাইল', 'My profile')}</Link>
@@ -243,14 +262,17 @@ export default function FarmerLayout() {
   }, [checkNavScroll]);
 
   useEffect(() => { setMore(false); }, [loc.pathname]);
+  // Picked by page, not by position, so reordering the menu never moves the bottom bar or the dock.
+  const pick = (...paths) => paths.map((p) => nav.find((n) => n.to === p)).filter(Boolean);
   const bottom = s.farmerMode === 'simple'
-    ? [nav[0], nav[1], nav[2], nav[3]]
-    : [nav[0], nav[2], nav[3], nav[4]];
+    ? pick('/farmer', '/farmer/today', '/farmer/plan', '/farmer/doctor')
+    : pick('/farmer', '/farmer/today', '/farmer/doctor', '/farmer/sell');
   const rest = nav.filter((n) => !bottom.some((b) => b.to === n.to));
   const restActive = rest.some((n) => loc.pathname.startsWith(n.to));
+  const help = pick('/farmer/help').map((n) => ({ ...n, badge: unreadAdvisories }));
   const dockItems = s.farmerMode === 'simple'
-    ? [nav[0], nav[1], nav[2], nav[3], nav[5] ? { ...nav[5], badge: unreadAdvisories } : null].filter(Boolean)
-    : [nav[0], nav[1], nav[2], nav[4], nav[8] ? { ...nav[8], badge: unreadAdvisories } : null].filter(Boolean);
+    ? [...pick('/farmer', '/farmer/today', '/farmer/plan', '/farmer/doctor'), ...help]
+    : [...pick('/farmer', '/farmer/plan', '/farmer/doctor', '/farmer/sell'), ...help];
   return (
     <div data-macos-portal={macosPortal ? 'true' : 'false'} className="farmer-experience relative min-h-screen">
       <FarmerAtmosphere />
@@ -324,11 +346,17 @@ export default function FarmerLayout() {
                 <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-8 bg-gradient-to-r from-canvas via-canvas/80 to-transparent z-10" />
               </>
             )}
-            <div ref={tabs} className="hide-scrollbar relative flex gap-1 overflow-x-auto py-1 scroll-smooth">
+            <div ref={tabs} className="hide-scrollbar relative flex gap-1 overflow-x-auto py-1.5 scroll-smooth">
               <span ref={hoverRef} aria-hidden="true" className="nav-hover-ind !rounded-xl opacity-0" />
               <span ref={pillRef} aria-hidden="true" className="nav-pill-liquid !rounded-xl opacity-0" />
-              {nav.map((n) => (
-                <NavLink key={n.to} to={n.to} end={n.end}
+              {nav.map((n, i) => (
+                <Fragment key={n.to}>
+                {n.stage && n.stage !== nav[i - 1]?.stage && i > 0 && (
+                  <span aria-hidden="true" className="flex shrink-0 select-none items-center gap-1.5 self-center pl-2 pr-1 text-[11.5px] font-semibold text-primary-800/75">
+                    <span className="h-4 w-px bg-primary-800/15" />{L(NAV_STAGES[n.stage])}
+                  </span>
+                )}
+                <NavLink to={n.to} end={n.end}
                   className={({ isActive }) => `group relative z-[2] isolate flex items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2 text-[14px] font-semibold transition-[color,transform] duration-200 active:scale-[.98] ${isActive ? 'text-white' : 'text-ink/70 hover:text-primary-800'}`}>
                   {({ isActive }) => (
                     <>
@@ -339,6 +367,7 @@ export default function FarmerLayout() {
                     </>
                   )}
                 </NavLink>
+                </Fragment>
               ))}
             </div>
             {navCanScrollRight && (

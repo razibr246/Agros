@@ -1,0 +1,286 @@
+{
+ "status": "MODEL",
+ "generated": "2026-12-13T17:21:57Z",
+ "ran_on": "3ac31677e93b x86_64, cuda (Tesla T4)",
+ "seconds": 3400,
+ "crop": "lentil",
+ "name": {
+  "bn": "\u09ae\u09b8\u09c1\u09b0",
+  "en": "Lentil"
+ },
+ "data": {
+  "sources": [
+   {
+    "source": "huggingface.co/datasets/Project-AgML/lentil_disease_classification",
+    "licence": "CC-BY-4.0"
+   }
+  ],
+  "photos_in_source": {
+   "ascochyta_blight": 1229,
+   "healthy": 1569,
+   "powdery_mildew": 1303,
+   "rust": 1248
+  },
+  "used": 5349,
+  "unreadable": 0,
+  "copies_grouped": 0,
+  "max_per_class": 2500,
+  "split": {
+   "train": 3745,
+   "val": 802,
+   "test": 802
+  },
+  "split_rule": "70/15/15 by difference-hash group, seed 7; test from the same dataset as training (not other farms)"
+ },
+ "classes": [
+  "ascochyta_blight",
+  "healthy",
+  "powdery_mildew",
+  "rust"
+ ],
+ "model": "EfficientNet-B2",
+ "image_size": 260,
+ "epochs": {
+  "head": 3,
+  "fine": 20
+ },
+ "history": [
+  {
+   "stage": "head",
+   "epoch": 1,
+   "val": 0.6109725685785536
+  },
+  {
+   "stage": "head",
+   "epoch": 2,
+   "val": 0.6645885286783042
+  },
+  {
+   "stage": "head",
+   "epoch": 3,
+   "val": 0.672069825436409
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 1,
+   "val": 0.726932668329177
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 2,
+   "val": 0.7992518703241895
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 3,
+   "val": 0.8491271820448878
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 4,
+   "val": 0.85785536159601
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 5,
+   "val": 0.8628428927680798
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 6,
+   "val": 0.8653366583541147
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 7,
+   "val": 0.8703241895261845
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 8,
+   "val": 0.8877805486284289
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 9,
+   "val": 0.8840399002493765
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 10,
+   "val": 0.8965087281795511
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 11,
+   "val": 0.8915211970074813
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 12,
+   "val": 0.8915211970074813
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 13,
+   "val": 0.899002493765586
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 14,
+   "val": 0.8952618453865336
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 15,
+   "val": 0.899002493765586
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 16,
+   "val": 0.9039900249376559
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 17,
+   "val": 0.9039900249376559
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 18,
+   "val": 0.9052369077306733
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 19,
+   "val": 0.9077306733167082
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 20,
+   "val": 0.9064837905236908
+  }
+ ],
+ "target": 0.95,
+ "cut_from_validation": 0.83,
+ "results": {
+  "EfficientNet-B2": {
+   "test": {
+    "accuracy": 0.8952618453865336,
+    "ci95": [
+     0.8721511404438355,
+     0.9146039737125943
+    ],
+    "n": 802,
+    "selective": [
+     {
+      "cut": 0.5,
+      "coverage": 0.9875311720698254,
+      "answered": 792,
+      "right": 713,
+      "accuracy": 0.9002525252525253
+     },
+     {
+      "cut": 0.6,
+      "coverage": 0.9551122194513716,
+      "answered": 766,
+      "right": 698,
+      "accuracy": 0.9112271540469974
+     },
+     {
+      "cut": 0.7,
+      "coverage": 0.9139650872817955,
+      "answered": 733,
+      "right": 683,
+      "accuracy": 0.931787175989086
+     },
+     {
+      "cut": 0.8,
+      "coverage": 0.8603491271820449,
+      "answered": 690,
+      "right": 651,
+      "accuracy": 0.9434782608695652
+     },
+     {
+      "cut": 0.85,
+      "coverage": 0.8104738154613467,
+      "answered": 650,
+      "right": 620,
+      "accuracy": 0.9538461538461539
+     },
+     {
+      "cut": 0.9,
+      "coverage": 0.6583541147132169,
+      "answered": 528,
+      "right": 511,
+      "accuracy": 0.9678030303030303
+     },
+     {
+      "cut": 0.95,
+      "coverage": 0.10099750623441396,
+      "answered": 81,
+      "right": 77,
+      "accuracy": 0.9506172839506173
+     }
+    ],
+    "at_cut": {
+     "cut": 0.83,
+     "coverage": 0.830423940149626,
+     "answered": 666,
+     "right": 632,
+     "accuracy": 0.948948948948949
+    },
+    "at_cut_ci95": [
+     0.9295081036712506,
+     0.9632402714669911
+    ],
+    "confusion": [
+     [
+      151,
+      22,
+      1,
+      4
+     ],
+     [
+      9,
+      201,
+      27,
+      7
+     ],
+     [
+      0,
+      7,
+      185,
+      1
+     ],
+     [
+      0,
+      3,
+      3,
+      181
+     ]
+    ],
+    "per_class": {
+     "ascochyta_blight": {
+      "n": 178,
+      "right": 151
+     },
+     "healthy": {
+      "n": 244,
+      "right": 201
+     },
+     "powdery_mildew": {
+      "n": 193,
+      "right": 185
+     },
+     "rust": {
+      "n": 187,
+      "right": 181
+     }
+    }
+   }
+  }
+ },
+ "best": "EfficientNet-B2",
+ "note": "Epoch and cut-off chosen on validation photos only; test photos scored once after training."
+}

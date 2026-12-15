@@ -1,7 +1,7 @@
 // Ask the upazila agriculture office for help. The farmer names the problem in their own crop's terms (with what to
 // look for on the plant), says how much of the field and since when, and the request carries the field's real
 // evidence with it: crop stage, today's soil water, the latest satellite reading and the local weather.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Camera, MapPin, Send, UserRoundCheck, MessageSquareText, Clock, X, Bug, Leaf, Droplets, HelpCircle, Phone, ScanLine, Satellite, CloudRain, Sprout, CheckCircle2 } from 'lucide-react';
 import { useStore, demo } from '../../store';
@@ -13,6 +13,8 @@ import { readField } from '../../engine/fieldwatch';
 import { WATER_COLORS } from '../../engine/water';
 import { fmtDate, daysBetween, num, bnDigits, parseISO } from '../../engine/dates';
 import { bnOf, bnIn } from '../../engine/text';
+const OfficerFinder = lazy(() => import('../../components/farmer/OfficerFinder'));
+const ReceiptBadge = lazy(() => import('../../components/receipts/ReceiptBadge'));
 
 const TYPES = {
   disease: { icon: Leaf, bn: 'রোগ বা পাতায় দাগ', en: 'Disease or leaf spots', symptom: 'leaf_spot', priority: 'Medium', kinds: ['disease', 'other'] },
@@ -107,6 +109,7 @@ export default function Help() {
       <PageHeader eyebrow={T('সাহায্য', 'Help')} title={T('কৃষি কর্মকর্তার কাছে জানান', 'Ask your agriculture officer')}
         subtitle={T(`সমস্যাটা বেছে নিন; আপনার জমি, ${bnOf(crop.name.bn)} অবস্থা, উপগ্রহের ছবি আর আবহাওয়া নিজে থেকেই সঙ্গে যাবে।`, `Pick the problem; your field, the state of your ${crop.name.en.toLowerCase()}, the satellite reading and the weather go with it.`)} />
       <Note tone="gold" className="mb-4">{T('ডেমো: অনুরোধটি এই ব্রাউজারে সংরক্ষিত হবে; কৃষি কর্মকর্তার কাছে যাবে না।', 'Demo only: this request is saved in this browser and will not reach an agriculture officer.')}</Note>
+      <Suspense fallback={null}><div className="mb-6"><OfficerFinder upazila={upazila.id} /></div></Suspense>
       <div className="grid gap-6 lg:grid-cols-[1.05fr_.95fr]">
         <Card data-tour="help-form" className="p-5 sm:p-6">
           <form onSubmit={submit} noValidate>
@@ -207,6 +210,7 @@ export default function Help() {
                 <div key={a.id} className="rounded-xl bg-primary-50 p-3.5">
                   <div className="text-[12.5px] font-semibold text-primary-700">{a.upazila ? T('উপজেলা কৃষি অফিস থেকে', 'From the upazila agriculture office') : T('আপনার এলাকার সবার জন্য পরামর্শ', 'Advice for everyone in your area')}, {fmtDate(a.at, lang)}</div>
                   <div className="mt-1 whitespace-pre-line text-[15px] leading-7">{a.text}</div>
+                  {a.receipt?.packed && <Suspense fallback={null}><ReceiptBadge receipt={a.receipt} /></Suspense>}
                 </div>
               ))}
             </div>
@@ -251,6 +255,7 @@ export default function Help() {
                         <div key={a.id} className="mt-3 rounded-xl border border-primary-200/80 bg-primary-50/80 p-3.5 shadow-2xs">
                           <div className="flex items-center gap-1.5 text-[12.5px] font-bold text-primary-800"><CheckCircle2 size={14} className="text-primary-700" />{T('কর্মকর্তার উত্তর', 'Officer’s reply')} · <span className="font-normal text-muted">{fmtDate(a.at, lang)}</span></div>
                           <div className="mt-1.5 whitespace-pre-line text-[14.5px] leading-6 text-ink/90">{a.text}</div>
+                          {a.receipt?.packed && <Suspense fallback={null}><ReceiptBadge receipt={a.receipt} /></Suspense>}
                         </div>
                       ))}
                     </li>

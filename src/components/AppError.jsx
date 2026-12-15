@@ -6,6 +6,7 @@
 import { Component } from 'react';
 import { STORAGE_PREFIX } from '../config/brand';
 import { isStaleCodeError, shouldAutoReload, errorSummary, AUTO_RELOAD_KEY } from '../engine/staleCode';
+import { captureAppError } from '../lib/sentry';
 
 function activeLang() {
   try {
@@ -39,6 +40,7 @@ export default class AppError extends Component {
   static getDerivedStateFromError(error) { return { failed: true, error }; }
   componentDidCatch(err, info) {
     console.error('Agros stopped:', err, info?.componentStack); // eslint-disable-line no-console
+    captureAppError(err, { componentStack: info?.componentStack });
     if (!isStaleCodeError(err)) return;
     let last = null;
     try { last = sessionStorage.getItem(AUTO_RELOAD_KEY); } catch { /* storage unavailable */ }

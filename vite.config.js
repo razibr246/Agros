@@ -96,7 +96,7 @@ const devDoctorApi = (env) => ({
   name: 'dev-doctor-api',
   apply: 'serve',
   configureServer(server) {
-    for (const k of ['GEMINI_API_KEY', 'GEMINI_API_KEYS', 'GEMINI_MODEL', 'GEMINI_AGENT_MODEL', 'GEMINI_DEEP_MODEL', 'GEMINI_TTS_MODEL', 'GEMINI_TTS_VOICE', 'GEMINI_TTS_VOICES_BN', 'GEMINI_TTS_VOICE_BN', 'GEMINI_TTS_VOICE_EN', 'ANTHROPIC_API_KEY', 'ANTHROPIC_DEEP_MODEL', 'GROQ_API_KEY', 'HF_TOKEN', 'HF_AGENT_MODEL', 'META_API_KEYS', 'META_AGENT_MODEL', 'AGENT_PROVIDER_HEDGE_MS']) if (env[k] && !process.env[k]) process.env[k] = env[k];
+    for (const k of ['GEMINI_API_KEY', 'GEMINI_API_KEYS', 'GEMINI_MODEL', 'GEMINI_AGENT_MODEL', 'GEMINI_DEEP_MODEL', 'GEMINI_TTS_MODEL', 'GEMINI_TTS_VOICE', 'GEMINI_TTS_VOICES_BN', 'GEMINI_TTS_VOICE_BN', 'GEMINI_TTS_VOICE_EN', 'ANTHROPIC_API_KEY', 'ANTHROPIC_DEEP_MODEL', 'GROQ_API_KEY', 'HF_TOKEN', 'HF_AGENT_MODEL', 'META_API_KEYS', 'META_AGENT_MODEL', 'AGENT_PROVIDER_HEDGE_MS', 'HF_AGENT_MODELS', 'CHAKRA_COUNCIL', 'CHAKRA_MEMBERS', 'AGROS_LLM_URL', 'AGROS_LLM_MODEL', 'AGROS_LLM_KEY']) if (env[k] && !process.env[k]) process.env[k] = env[k];
     // api/agent.js (Chakra Agent), api/tts.js (its natural voice) and api/transcribe.js (call notes, also GROQ_API_KEY)
     // are served the same way, with the same keys.
     for (const name of ['doctor', 'agent', 'tts', 'transcribe', 'mcp', 'mcp-gateway', 'brief']) server.middlewares.use(`/api/${name}`, async (req, res) => {
@@ -119,7 +119,7 @@ const devAccountsApi = (env) => ({
   configureServer(server) {
     for (const k of ['DATABASE_URL', 'AGROS_SESSION_SECRET']) if (env[k] && !process.env[k]) process.env[k] = env[k];
     // /api/accounts and /api/trade share one in-memory store in dev (api/_accounts.js devStore), so records see accounts.
-    for (const [route, file] of [['/api/accounts', './api/_accounts.js'], ['/api/trade', './api/_trade.js'], ['/api/bazar', './api/_bazar.js']]) {
+    for (const [route, file] of [['/api/accounts', './api/_accounts.js'], ['/api/trade', './api/_trade.js'], ['/api/bazar', './api/_bazar.js'], ['/api/agents', './api/_agents.js']]) {
       server.middlewares.use(route, async (req, res) => {
         // Resolve from this config's own folder: Vite runs a bundled copy from node_modules/.vite-temp, where a bare
         // './api/...' would point at the wrong place (ERR_MODULE_NOT_FOUND). Vite keeps import.meta.url as the original file.

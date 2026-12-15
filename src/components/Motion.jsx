@@ -139,6 +139,9 @@ const PREFETCH_MAP = {
   '/farmer/doctor': () => import('../pages/farmer/CropDoctor'),
   '/farmer/help': () => import('../pages/farmer/Help'),
   '/farmer/support': () => import('../pages/farmer/Support'),
+  '/farmer/truck': () => import('../pages/farmer/Truck'),
+  '/officer/himagar': () => import('../pages/officer/Himagar'),
+  '/officer/finance': () => import('../pages/officer/Finance'),
   '/farmer/profile': () => import('../pages/farmer/Profile'),
   '/farmer/harvest': () => import('../pages/farmer/Harvest'),
   '/farmer/signals': () => import('../pages/farmer/Signals'),
@@ -380,16 +383,16 @@ export function PageOutlet() {
   );
 }
 
-// A thin progress line under the header showing how far down the page you are.
-// Scroll-driven CSS where the browser supports it (runs off the main thread), otherwise follows the scroll.
+// A thin progress line at the top edge showing how far down the page you are.
 export function ScrollProgress() {
   useEffect(() => {
-    if (CSS.supports?.('animation-timeline: scroll()')) return undefined;
     const bar = document.querySelector('.scroll-progress');
-    return onScroll((y) => {
+    const sync = (y) => {
       const max = document.documentElement.scrollHeight - window.innerHeight;
-      if (bar) bar.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
-    });
+      if (bar) bar.style.transform = `scaleX(${max > 0 ? Math.max(0, Math.min(1, y / max)) : 0})`;
+    };
+    sync(window.scrollY);
+    return onScroll(sync);
   }, []);
   return <div className="scroll-progress" aria-hidden="true" />;
 }

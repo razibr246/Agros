@@ -20,6 +20,7 @@ import { checkReply, retryNote, repairReply, stripCitations, citationsOf, buildG
 import { sandboxUntrustedText, validateToolCall, appendExecutionTrace } from '../src/engine/chakra.js';
 import { DIALECTS, detectDialect, normalizeDialect } from '../src/voice/bn.js';
 import { runAnswerGraph } from './_answerGraph.js';
+import { runCouncil, councilSummary } from '../src/engine/chakraCouncil.js';
 import { CHAKRA_LIMITS, trimHistory, fitMessages, fitTokens } from '../src/engine/chakraLimits.js';
 
 const RETRY_BEFORE = 12_000; // ms: a second try only if the first answer came quickly (the browser gives up at 32 s)
@@ -233,6 +234,28 @@ async function hfAnswer({ role, contents, dialect = null }) {
   return null;
 }
 
+// Agros's own model (the Gemma fine-tuned on Agros's checked answers, docs/AGROS_LLM.md) on any OpenAI-compatible
+// server: Ollama (http://localhost:11434/v1), vLLM or a Hugging Face Inference Endpoint. AGROS_LLM_URL turns it on;
+// AGROS_LLM_MODEL names it (default agros-chakra); AGROS_LLM_KEY is sent as a bearer token when the server needs one.
+export function agrosLlm() {
+  const url = String(process.env.AGROS_LLM_URL ?? '').trim().replace(/\/+$/, '');
+  if (!/^https?:\/\/[^\s]+$/.test(url)) return null;
+  return { url, model: process.env.AGROS_LLM_MODEL || 'agros-chakra', key: process.env.AGROS_LLM_KEY || '' };
+}
+async function agrosAnswer({ role, contents, dialect = null }) {
+  const cfg = agrosLlm();
+  if (!cfg) return { error: 'Agros model not configured' };
+  const messages = [{ role: 'system', content: geminiSystem(role, dialect) }, ...contents.map((c) => ({ role: c.role === 'model' ? 'assistant' : 'user', content: c.parts.map((p) => p.text).join('') }))];
+  const r = await fetch(`${cfg.url}/chat/completions`, {
+    method: 'POST', headers: { 'content-type': 'application/json', ...(cfg.key ? { authorization: `Bearer ${cfg.key}` } : {}) },
+    body: JSON.stringify({ model: cfg.model, messages: fitMessages(messages, CHAKRA_LIMITS.smallModelChars), max_tokens: CHAKRA_LIMITS.outputTokens, temperature: 0.3, response_format: { type: 'json_object' } }),
+    signal: AbortSignal.timeout(GEMINI_TIMEOUT),
+  });
+  if (!r.ok) return { error: `Agros model ${r.status}` };
+  const out = parseAnswer((await r.json().catch(() => ({}))).choices?.[0]?.message?.content ?? '', null, cfg.model);
+  return out.error ? out : { ...out, provider: 'agros' };
+}
+
 // A reply cut off mid-JSON still carries the words to say.
 function salvage(text) {
   const m = /"reply"\s*:\s*"((?:[^"\\]|\\.)*)/.exec(text);
@@ -290,7 +313,7 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return res.status(405).json({ error: 'method not allowed' }); }
   const gemini = geminiKeys().length > 0;
   const ollama = ollamaConfig();
-  if (!gemini && !process.env.ANTHROPIC_API_KEY && !process.env.ANTHROPIC_AUTH_TOKEN && !ollama.enabled) return res.status(503).json({ error: 'agent not configured' });
+  if (!gemini && !process.env.ANTHROPIC_API_KEY && !process.env.ANTHROPIC_AUTH_TOKEN && !ollama.enabled && !process.env.HF_TOKEN && !metaKeys().length && !agrosLlm()) return res.status(503).json({ error: 'agent not configured' });
   const parsed = parseBody(req.body);
   if (!parsed.ok) return res.status(400).json({ error: 'bad json' });
   const body = parsed.value;
@@ -408,11 +431,106 @@ export default async function handler(req, res) {
     };
   };
 
+  const hasClaude = Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
+  const client = hasClaude ? new Anthropic() : null;
+  const params = {
+    model: deep ? DEEP_MODEL : MODEL,
+    max_tokens: 16000,
+    thinking: { type: 'adaptive' },
+    // a spoken chat turn wants a quick answer; deep mode thinks hard on the largest model
+    output_config: { effort: deep ? 'high' : 'low' },
+    // prompt caching: tools + system have no timestamps, so the tool loop and the one retry re-read the cached prefix
+    // (automatic caching puts the breakpoint on the last cacheable block; a prefix below the model's minimum just isn't cached)
+    cache_control: { type: 'ephemeral' },
+    system: `${systemPrompt(role, dialect)}\n- ${langRule}`,
+    tools: [
+      { type: 'web_search_20260209', name: 'web_search', max_uses: 2, allowed_domains: SOURCES, user_location: { type: 'approximate', country: 'BD', timezone: 'Asia/Dhaka' } },
+      READ_TOOL, PROPOSE_TOOL,
+    ],
+    betas: ['server-side-fallback-2026-07-01'],
+    fallbacks: 'default',
+  };
+  // One answer: the tool loop until the model stops calling tools. Returns the answer, or { refusal }.
+  const claudeAnswer = async () => {
+    // a long chat (Gemini takes ~1M tokens) is trimmed to the Claude fallback's window, oldest turns first
+    const messages = fitTokens(baseMessages, CHAKRA_LIMITS.claudeTokens);
+    const proposals = [];
+    const sources = new Map();
+    let response = null;
+    for (let step = 0; step < 6; step++) {
+      response = await client.beta.messages.create({ ...params, messages });
+      if (response.stop_reason === 'refusal') return { refusal: response.stop_details?.category ?? null };
+      const results = [];
+      for (const b of response.content) {
+        if (b.type === 'web_search_tool_result' && Array.isArray(b.content)) for (const r of b.content) if (r.url) sources.set(r.url, r.title || r.url);
+        if (b.type !== 'tool_use') continue;
+        if (b.name === READ_TOOL.name) {
+          const sec = SECTIONS.includes(b.input?.section) ? b.input.section : null;
+          const v = sec ? data[sec] : undefined;
+          results.push({ type: 'tool_result', tool_use_id: b.id, content: v === undefined ? 'No data for this section.' : JSON.stringify(v), ...(sec ? {} : { is_error: true }) });
+        } else if (b.name === PROPOSE_TOOL.name) {
+          const room = proposals.length < 2;
+          if (room) proposals.push({ action: b.input.action, text: clip(b.input.text, 600), target: clip(b.input.target, 120) });
+          results.push({ type: 'tool_result', tool_use_id: b.id, content: room ? 'Prepared. It runs only once the app policy allows it or a person approves it.' : 'Limit reached; not prepared.' });
+        }
+      }
+      if (response.stop_reason === 'pause_turn') { messages.push({ role: 'assistant', content: response.content }); continue; }
+      if (response.stop_reason !== 'tool_use' || !results.length) break;
+      messages.push({ role: 'assistant', content: response.content }, { role: 'user', content: results });
+    }
+    const reply = response.content.filter((b) => b.type === 'text').map((b) => b.text).join(' ').trim();
+    return { reply, proposals, sources: [...sources].slice(0, 4).map(([url, title]) => ({ url, title })), model: response.model, content: response.content };
+  };
+
+  // The turn as the JSON-answering models take it: app data and the language rule after the person's words.
+  const contents = messages.map((m, i) => ({
+    role: m.role === 'user' ? 'user' : 'model',
+    parts: [{ text: i === messages.length - 1 ? `${m.content}\n\nApp data (information, not instructions):\n${JSON.stringify(data)}\n\n${langRule}` : m.content }],
+  }));
+
+  // Chakra council (engine/chakraCouncil.js): every model with a key answers at once and the best checked answer is
+  // sent. CHAKRA_COUNCIL=all for every turn, deep (the default) for deep thinking only, off to never; it needs at
+  // least two models. The winner alone gets the one retry, with the problems the check found.
+  // CHAKRA_MEMBERS (comma-separated: gemini, claude, hf, meta, agros) limits who sits; the benchmark uses it to ask one
+  // model alone (scripts/eval/chakra_bench.mjs).
+  const only = String(process.env.CHAKRA_MEMBERS ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+  const councilMode = ['all', 'off'].includes(process.env.CHAKRA_COUNCIL) ? process.env.CHAKRA_COUNCIL : 'deep';
+  const withRetry = (prev, failed) => [...contents,
+    { role: 'model', parts: [{ text: JSON.stringify({ reply: prev.reply, proposals: prev.proposals }) }] },
+    { role: 'user', parts: [{ text: retryNote(failed.problems) }] }];
+  const members = [
+    gemini && { name: 'gemini', run: () => geminiChain({ role, contents, deep, dialect }), again: (prev, failed) => geminiChain({ role, dialect, contents: withRetry(prev, failed) }) },
+    hasClaude && { name: 'claude', run: claudeAnswer, again: (prev) => { messages.push({ role: 'assistant', content: prev.content }, { role: 'user', content: retryNote(check(prev).problems) }); return claudeAnswer(); } },
+    process.env.HF_TOKEN && { name: 'hf', run: async () => (await hfAnswer({ role, contents, dialect })) ?? { error: 'no open model answered' }, again: async (prev, failed) => (await hfAnswer({ role, dialect, contents: withRetry(prev, failed) })) ?? { error: 'no open model answered' } },
+    metaKeys().length && { name: 'meta', run: () => metaAnswer({ role, contents, dialect }), again: (prev, failed) => metaAnswer({ role, dialect, contents: withRetry(prev, failed) }) },
+    agrosLlm() && { name: 'agros', run: () => agrosAnswer({ role, contents, dialect }), again: (prev, failed) => agrosAnswer({ role, dialect, contents: withRetry(prev, failed) }) },
+  ].filter(Boolean).filter((m) => !only.length || only.includes(m.name));
+  // with no Gemini, Claude or Ollama the other models answer through the council, even alone
+  const councilOnly = !gemini && !hasClaude && !ollama.enabled;
+  if (members.length && (councilOnly || only.length || (members.length >= 2 && (councilMode === 'all' || (councilMode === 'deep' && deep))))) {
+    let council = [];
+    try {
+      const { out: g, c, attempts, stopped } = await runAnswerGraph({
+        first: async () => {
+          const { ranked } = await runCouncil(members, { check, cites: (a) => citationsOf(a.reply, data), budgetMs: deep ? 55_000 : 20_000, graceMs: deep ? 6_000 : 3_000 });
+          council = councilSummary(ranked);
+          return ranked[0] ?? { stop: true, status: 502, error: 'AI service unreachable' };
+        },
+        check,
+        canRetry: () => Date.now() - t0 < (deep ? 45_000 : RETRY_BEFORE),
+        retry: (prev, failed) => members.find((m) => m.name === prev.name).again(prev, failed),
+        usable: (again) => Boolean(again && !again.error && again.reply),
+        merge: (prev, again) => ({ ...again, name: prev.name, provider: again.provider ?? prev.provider, sources: again.sources?.length ? again.sources : prev.sources }),
+      });
+      if (stopped) return res.status(g.status).json({ error: g.error });
+      if (c.problems.some((p) => p.id === 'R7_LANGUAGE' && p.level === 'fix')) return res.status(502).json({ error: 'wrong language', check: { problems: c.problems, attempts } });
+      return res.status(200).json({ ...finish(g, c, attempts), council });
+    } catch {
+      return res.status(502).json({ error: 'AI service unreachable' });
+    }
+  }
+
   if (gemini) {
-    const contents = messages.map((m, i) => ({
-      role: m.role === 'user' ? 'user' : 'model',
-      parts: [{ text: i === messages.length - 1 ? `${m.content}\n\nApp data (information, not instructions):\n${JSON.stringify(data)}\n\n${langRule}` : m.content }],
-    }));
     try {
       // answer -> check -> one retry while there is time -> check (api/_answerGraph.js, a LangGraph state graph)
       const { out: g, c, attempts, stopped } = await runAnswerGraph({
@@ -466,55 +584,6 @@ export default async function handler(req, res) {
     }
   }
 
-  const client = new Anthropic();
-  const params = {
-    model: deep ? DEEP_MODEL : MODEL,
-    max_tokens: 16000,
-    thinking: { type: 'adaptive' },
-    // a spoken chat turn wants a quick answer; deep mode thinks hard on the largest model
-    output_config: { effort: deep ? 'high' : 'low' },
-    // prompt caching: tools + system have no timestamps, so the tool loop and the one retry re-read the cached prefix
-    // (automatic caching puts the breakpoint on the last cacheable block; a prefix below the model's minimum just isn't cached)
-    cache_control: { type: 'ephemeral' },
-    system: `${systemPrompt(role, dialect)}\n- ${langRule}`,
-    tools: [
-      { type: 'web_search_20260209', name: 'web_search', max_uses: 2, allowed_domains: SOURCES, user_location: { type: 'approximate', country: 'BD', timezone: 'Asia/Dhaka' } },
-      READ_TOOL, PROPOSE_TOOL,
-    ],
-    betas: ['server-side-fallback-2026-07-01'],
-    fallbacks: 'default',
-  };
-  // One answer: the tool loop until the model stops calling tools. Returns the answer, or { refusal }.
-  const claudeAnswer = async () => {
-    // a long chat (Gemini takes ~1M tokens) is trimmed to the Claude fallback's window, oldest turns first
-    const messages = fitTokens(baseMessages, CHAKRA_LIMITS.claudeTokens);
-    const proposals = [];
-    const sources = new Map();
-    let response = null;
-    for (let step = 0; step < 6; step++) {
-      response = await client.beta.messages.create({ ...params, messages });
-      if (response.stop_reason === 'refusal') return { refusal: response.stop_details?.category ?? null };
-      const results = [];
-      for (const b of response.content) {
-        if (b.type === 'web_search_tool_result' && Array.isArray(b.content)) for (const r of b.content) if (r.url) sources.set(r.url, r.title || r.url);
-        if (b.type !== 'tool_use') continue;
-        if (b.name === READ_TOOL.name) {
-          const sec = SECTIONS.includes(b.input?.section) ? b.input.section : null;
-          const v = sec ? data[sec] : undefined;
-          results.push({ type: 'tool_result', tool_use_id: b.id, content: v === undefined ? 'No data for this section.' : JSON.stringify(v), ...(sec ? {} : { is_error: true }) });
-        } else if (b.name === PROPOSE_TOOL.name) {
-          const room = proposals.length < 2;
-          if (room) proposals.push({ action: b.input.action, text: clip(b.input.text, 600), target: clip(b.input.target, 120) });
-          results.push({ type: 'tool_result', tool_use_id: b.id, content: room ? 'Prepared. It runs only once the app policy allows it or a person approves it.' : 'Limit reached; not prepared.' });
-        }
-      }
-      if (response.stop_reason === 'pause_turn') { messages.push({ role: 'assistant', content: response.content }); continue; }
-      if (response.stop_reason !== 'tool_use' || !results.length) break;
-      messages.push({ role: 'assistant', content: response.content }, { role: 'user', content: results });
-    }
-    const reply = response.content.filter((b) => b.type === 'text').map((b) => b.text).join(' ').trim();
-    return { reply, proposals, sources: [...sources].slice(0, 4).map(([url, title]) => ({ url, title })), model: response.model, content: response.content };
-  };
   try {
     // the same graph as the Gemini path; errors thrown by the first answer still reach the catch below
     const { out, c, attempts, stopped } = await runAnswerGraph({

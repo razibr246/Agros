@@ -21,7 +21,8 @@ import { parseBody } from './_body.js';
 import { consumeRateLimit, clientIp } from './_rateLimit.js';
 import { isHostedRuntime } from './_runtime.js';
 import { sqlClient, appendAuditLog, setSecurityHeaders, sendErr, sha256Hex } from './_platform.js';
-import { validateSignup, accountId, ROLES, canReview, publicAccount, passwordCheck, normalisePhone } from '../src/engine/accounts.js';
+import { validateSignup, accountId, ROLES, canReview, publicAccount, reviewAccount, passwordCheck, normalisePhone } from '../src/engine/accounts.js';
+import { memberCode, nextSerial } from '../src/engine/memberCode.js';
 import { canonicalUpazila, knownUpazila } from '../src/engine/upazilaIds.js';
 
 const SCRYPT = { N: 2 ** 15, r: 8, p: 1, keyLen: 64, maxmem: 64 * 1024 * 1024 };
@@ -64,6 +65,7 @@ export function memoryStore() {
     async get(id) { return rows.get(id) ?? null; },
     async insert(row) { if (rows.has(row.id)) return false; rows.set(row.id, { ...row }); return true; },
     async update(id, patch) { const r = rows.get(id); if (!r) return null; const n = { ...r, ...patch }; rows.set(id, n); return n; },
+    async codes(upazila, role) { return [...rows.values()].filter((r) => r.upazila === upazila && r.role === role).map((r) => r.details?.memberCode); },
     async pending(upazila) { return [...rows.values()].filter((r) => r.status === 'pending' && (!upazila || r.upazila === upazila)).sort((a, b) => String(a.created_at).localeCompare(String(b.created_at))); },
     async audit() {},
   };
@@ -89,6 +91,10 @@ export function sqlStore(sql) {
       const [r] = await sql(`UPDATE agros_accounts SET ${sets} WHERE id = $1 RETURNING *`, [id, ...cols.map((c) => p[c])]);
       return row(r);
     },
+    async codes(upazila, role) {
+      const rs = await sql("SELECT details->>'memberCode' AS code FROM agros_accounts WHERE upazila = $1 AND role = $2", [upazila, role]);
+      return rs.map((r) => r.code);
+    },
     async pending(upazila) {
       const rs = upazila
         ? await sql("SELECT * FROM agros_accounts WHERE status = 'pending' AND upazila = $1 ORDER BY created_at LIMIT 200", [upazila])
@@ -103,7 +109,8 @@ export function sqlStore(sql) {
 const UPDATABLE = new Set(['status', 'failed_count', 'locked_until', 'reviewed_by', 'review_note', 'reviewed_at', 'password_hash']);
 const safePatch = (p) => Object.fromEntries(Object.entries(p).filter(([k]) => UPDATABLE.has(k)));
 
-const toAccount = (r) => r && ({ id: r.id, role: r.role, name: r.name, phone: r.phone, upazila: r.upazila, nid: r.nid, details: r.details, payout: r.payout ?? null, status: r.status, createdAt: r.created_at, reviewedBy: r.reviewed_by ?? null, reviewNote: r.review_note ?? null });
+// Profile, verification flags and the member code live inside the details jsonb (no schema change needed).
+const toAccount = (r) => r && ({ id: r.id, role: r.role, name: r.name, phone: r.phone, upazila: r.upazila, nid: r.nid, details: Object.fromEntries(Object.entries(r.details ?? {}).filter(([k]) => !['profile', 'verified', 'memberCode'].includes(k))), profile: r.details?.profile ?? null, verified: r.details?.verified ?? null, memberCode: r.details?.memberCode ?? null, payout: r.payout ?? null, status: r.status, createdAt: r.created_at, reviewedBy: r.reviewed_by ?? null, reviewNote: r.review_note ?? null });
 
 function cookieOf(req) {
   const raw = String(req.headers?.cookie ?? '');
@@ -190,7 +197,7 @@ export function makeAccountsHandler({ env = process.env, store: storeIn, rateLim
       if (req.query?.op === 'queue') {
         if (!['officer', 'admin'].includes(me.role)) return sendErr(res, 403, 'Only the upazila office sees this.', 'শুধু উপজেলা অফিস দেখতে পারে।');
         const rows = await store.pending(me.role === 'admin' ? null : me.upazila);
-        return res.status(200).json({ queue: rows.map(toAccount).filter((a) => canReview(me, a)).map(publicAccount) });
+        return res.status(200).json({ queue: rows.map(toAccount).filter((a) => canReview(me, a)).map((a) => reviewAccount(a, now())) });
       }
       const acc = toAccount(await store.get(me.id));
       if (!acc) return sendErr(res, 401, 'Not signed in.', 'সাইন ইন করা নেই।');
@@ -211,7 +218,10 @@ export function makeAccountsHandler({ env = process.env, store: storeIn, rateLim
       if (!v.ok) return res.status(422).json({ error: { en: 'Some details need fixing.', bn: 'কিছু তথ্য ঠিক করতে হবে।' }, fields: v.errors });
       const id = accountId(v.value.phone, v.value.role);
       const status = ROLES[v.value.role].approval === 'none' ? 'active' : 'pending';
-      const ok = await store.insert({ id, ...v.value, status, password_hash: await hashPassword(body.password), created_at: at });
+      const { profile, verified, ...core } = v.value;
+      const serial = nextSerial(await store.codes(v.value.upazila, v.value.role), v.value.role, v.value.upazila);
+      const code = memberCode({ role: v.value.role, upazila: v.value.upazila, name: core.details.orgName || core.details.businessName || profile.nameEn, serial });
+      const ok = await store.insert({ id, ...core, details: { ...core.details, profile, verified, memberCode: code }, status, password_hash: await hashPassword(body.password), created_at: at });
       if (!ok) return res.status(409).json({ error: { en: 'This mobile number already has an account for that role. Sign in instead.', bn: 'এই নম্বরে এই ধরনের অ্যাকাউন্ট আগেই আছে। সাইন ইন করুন।' } });
       await store.audit({ entityType: 'account', entityId: id, actorSub: id, actorRole: v.value.role, action: status === 'active' ? 'signup_active' : 'signup', payload: { role: v.value.role, upazila: v.value.upazila, at } });
       return res.status(201).json({ account: publicAccount(toAccount(await store.get(id))), next: status === 'active' ? 'signin' : 'wait_for_office' });

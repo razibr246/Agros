@@ -308,10 +308,34 @@ export default function Field3D({ embed = false, initialMode = 'year' }) {
                 </div>
               </div>
             )}
-            <div className="absolute bottom-3 left-3 flex max-w-[calc(100%-1.5rem)] flex-wrap gap-1.5 text-[11.5px]">
-              {sample && <span className="rounded-full bg-amber-100 px-2 py-0.5 font-bold text-amber-900">{T('নমুনা সীমানা (ডেমো)', 'Sample boundary (demo)')}</span>}
-              <span className="rounded-full bg-white/90 px-2 py-0.5 font-semibold text-muted ring-1 ring-line">{T(`গভীরতা ${bnDigits(Math.round(sceneRef.current?.exag ?? 6))} গুণ বড় করে আঁকা`, `Depth drawn ×${Math.round(sceneRef.current?.exag ?? 6)} for reading`)}</span>
-              {drawLayout && drawLayout.stride > 1 && <span className="rounded-full bg-white/90 px-2 py-0.5 font-semibold text-muted ring-1 ring-line">{T(`প্রতি ${bnDigits(drawLayout.stride)}টি সারি ও গাছের একটি আঁকা`, `One in ${drawLayout.stride} rows and plants drawn`)}</span>}
+            <div className="pointer-events-none absolute inset-x-3 bottom-3 flex flex-wrap items-end justify-between gap-2">
+              <div className="flex flex-wrap gap-1.5 text-[11.5px]">
+                {sample && <span className="rounded-full bg-amber-100 px-2 py-0.5 font-bold text-amber-900">{T('নমুনা সীমানা (ডেমো)', 'Sample boundary (demo)')}</span>}
+                <span className="rounded-full bg-white/90 px-2 py-0.5 font-semibold text-muted ring-1 ring-line">{T(`গভীরতা ${bnDigits(Math.round(sceneRef.current?.exag ?? 6))} গুণ বড় করে আঁকা`, `Depth drawn ×${Math.round(sceneRef.current?.exag ?? 6)} for reading`)}</span>
+                {drawLayout && drawLayout.stride > 1 && <span className="rounded-full bg-white/90 px-2 py-0.5 font-semibold text-muted ring-1 ring-line">{T(`প্রতি ${bnDigits(drawLayout.stride)}টি সারি ও গাছের একটি আঁকা`, `One in ${drawLayout.stride} rows and plants drawn`)}</span>}
+              </div>
+              {/* BrandMotion 3D-inspired synchronized lighting & atmosphere swatch pill */}
+              <div className="pointer-events-auto hidden shrink-0 items-center gap-1 rounded-full bg-primary-950/75 p-1 text-[11px] font-semibold text-white shadow-lg ring-1 ring-white/20 backdrop-blur-md sm:flex" role="group" aria-label={T('আলোর ধরন', 'Atmosphere presets')}>
+                {[
+                  { id: 'dawn', h: 6.5, color: '#f48fb1', bn: 'ভোর', en: 'Dawn' },
+                  { id: 'noon', h: 12.5, color: '#4ddb99', bn: 'দুপুর', en: 'Noon' },
+                  { id: 'gold', h: 17.25, color: '#edc067', bn: 'সোনালি', en: 'Golden' },
+                  { id: 'dusk', h: 18.25, color: '#649bff', bn: 'সন্ধ্যা', en: 'Dusk' },
+                ].map((p) => {
+                  const active = Math.abs(hour - p.h) < 0.75;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => { setDayPlay(false); setHour(p.h); }}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 transition cursor-pointer ${active ? 'bg-white text-primary-950 shadow-xs' : 'text-white/85 hover:bg-white/15'}`}
+                    >
+                      <span className="h-2 w-2 rounded-full" style={{ backgroundColor: p.color }} />
+                      <span>{T(p.bn, p.en)}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </Viewer>
 

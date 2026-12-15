@@ -28,7 +28,11 @@ export function cleanAdv(a) {
   if (!ID.test(id) || !text || text.length > MAX_TEXT || !to.length || to.length > MAX_TO) return null;
   const at = Number(a.at);
   const opt = (k) => (a[k] != null && ID.test(String(a[k])) ? String(a[k]) : undefined);
-  return { id, text, to, at: Number.isFinite(at) ? at : Date.now(), sent: Date.now(), request: opt('request'), cluster: opt('cluster'), upazila: opt('upazila'), weather: opt('weather'), from: a.from ? String(a.from).slice(0, 120) : undefined };
+  // A signed receipt travels with the message as packed text; the farmer's phone checks the signature itself.
+  const r = a.receipt;
+  const receipt = r && typeof r.packed === 'string' && /^[A-Za-z0-9_-]{40,4000}$/.test(r.packed) && /^[A-Z0-9]{5}-[A-Z0-9]{5}$/.test(String(r.code))
+    ? { packed: r.packed, code: String(r.code), demo: r.demo === true } : undefined;
+  return { id, text, to, at: Number.isFinite(at) ? at : Date.now(), sent: Date.now(), request: opt('request'), cluster: opt('cluster'), upazila: opt('upazila'), weather: opt('weather'), from: a.from ? String(a.from).slice(0, 120) : undefined, receipt };
 }
 
 export default async function handler(req, res) {

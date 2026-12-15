@@ -37,6 +37,7 @@ import { findHotspots } from './engine/cluster.js';
 import { daysBetween, todayDhaka, iso, bnDigits as bnDigitsOf } from './engine/dates.js';
 import { STORAGE_PREFIX } from './config/brand.js';
 import { srdiUnionOf, has } from './engine/soil.js';
+import { deriveFieldPatchFromIot } from './engine/iotFieldSync.js';
 // each upazila's usual Aman transplanting day (Sentinel-1); the full radar data loads only on the radar pages
 import amanNormals from './data/radar/aman_normals.json';
 import { loadSharedPlans, sendSharedPlan } from './engine/sharedPlans.js';
@@ -94,6 +95,7 @@ const SAVED_KEYS = [
   'soilTests', 'callNotes', 'farmerMode', 'macosPortal', 'hazardLog', 'actionLog', 'farmerFeedback',
   'paniPipeLogs', 'pdpaConsent', 'rectifications', 'erasureReceipts', 'executionTraces', 'traceRetentionDays',
   'ledgers', 'dmrvLedger', 'offlineFailover', 'ffwcOfflineSim', 'dialect', 'lowBandwidth2g', 'art14Approvals',
+  'iotNodes',
 ];
 const safeStorage = () => { try { return window.localStorage; } catch { return null; } };
 const readJSON = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
@@ -168,6 +170,7 @@ const fresh = () => ({
   // Offline failover & FFWC telemetry fallback simulation toggles (Congress Day & resilient demo)
   offlineFailover: false,
   ffwcOfflineSim: false,
+  iotNodes: {}, // fieldId (parcelId or farmerId) -> live/officer IoT field telemetry node (engine/iotFieldSync.js)
   dialect: 'dhaka',
   lowBandwidth2g: false,
   // EU AI Act Art. 14 human-oversight approval gates
@@ -233,6 +236,7 @@ function reducer(s, a) {
     case 'addRequest': return { ...s, requests: [a.req, ...s.requests.filter((r) => r.id !== a.req.id)] };
     case 'updateRequest': return { ...s, requests: s.requests.map((r) => (a.ids.includes(r.id) ? { ...r, ...a.patch } : r)) };
     case 'addAdvisory': return { ...s, advisories: [a.adv, ...s.advisories.filter((x) => x.id !== a.adv.id)] };
+    case 'setAdvisoryReceipt': return { ...s, advisories: s.advisories.map((x) => (x.id === a.id ? { ...x, receipt: a.receipt } : x)) };
     case 'escalate': return { ...s, escalations: [a.esc, ...s.escalations.filter((e) => e.id !== a.esc.id)] };
     case 'addCallNote': return { ...s, callNotes: [a.note, ...s.callNotes.filter((n) => n.id !== a.note.id)].slice(0, 50) };
     case 'linkCallNote': return { ...s, callNotes: s.callNotes.map((n) => (n.id === a.id ? { ...n, requestId: a.requestId } : n)) };
@@ -343,6 +347,36 @@ function reducer(s, a) {
       const { [a.key]: _gone, ...restArt14 } = s.art14Approvals ?? {};
       return { ...s, art14Approvals: restArt14 };
     }
+    case 'deployIotNode':
+    case 'pushIotReading': {
+      const node = a.node;
+      if (!node?.fieldId) return s;
+      const fid = node.farmerId ?? node.fieldId;
+      const nextNodes = { ...(s.iotNodes ?? {}), [node.fieldId]: node };
+      const patch = deriveFieldPatchFromIot({
+        node,
+        existingSoilTest: s.soilTests?.[node.fieldId],
+        todayIso: a.todayIso ?? iso(todayDhaka()),
+      });
+      const curField = s.fields?.[fid] ?? {};
+      const nextFields = patch?.fieldPatch
+        ? { ...s.fields, [fid]: { ...curField, ...patch.fieldPatch } }
+        : s.fields;
+      const shouldSyncSoil = a.syncSoil ?? (a.type === 'pushIotReading');
+      const nextSoilTests = shouldSyncSoil && patch?.soilTestPatch
+        ? { ...(s.soilTests ?? {}), [node.fieldId]: patch.soilTestPatch }
+        : s.soilTests;
+      return {
+        ...s,
+        iotNodes: nextNodes,
+        fields: nextFields,
+        soilTests: nextSoilTests,
+      };
+    }
+    case 'removeIotNode': {
+      const { [a.fieldId]: _goneIot, ...restIot } = s.iotNodes ?? {};
+      return { ...s, iotNodes: restIot };
+    }
     case 'toast': return { ...s, toast: a.toast ? { ...a.toast, at: Date.now() } : null };
     case 'reset': return { ...fresh(), lang: s.lang, live: s.live, toast: { bn: 'নমুনা তথ্য শুরুর অবস্থায় ফেরানো হয়েছে', en: 'Demo data reset to the start', at: Date.now() } };
     default: return s;
@@ -441,10 +475,22 @@ export function StoreProvider({ children }) {
   const hotspots = useMemo(() => findHotspots(s.requests), [s.requests]);
 
   // Every message an officer sends from this browser goes to the message store, so it reaches the farmer's own phone.
+  // Each message the officer sends is signed first (a demo key on this device, src/receipts/demoIssuer.js), so the
+  // farmer can check it later; a browser that cannot sign marks it and sends it unsigned.
+  const signing = useRef(new Set());
+  useEffect(() => {
+    for (const a of s.advisories) if (!a.receipt && !signing.current.has(a.id)) {
+      signing.current.add(a.id);
+      import('./receipts/demoIssuer.js').then(async ({ signAdvisory, packReceipt }) => {
+        const r = await signAdvisory(a, UPAZILAS[a.upazila] ?? UPAZILAS[s.officerUpazila]);
+        dispatch({ type: 'setAdvisoryReceipt', id: a.id, receipt: r ? { packed: await packReceipt(r.cred), code: r.code, index: r.index, demo: true } : { none: true } });
+      }).catch(() => dispatch({ type: 'setAdvisoryReceipt', id: a.id, receipt: { none: true } }));
+    }
+  }, [s.advisories]); // eslint-disable-line react-hooks/exhaustive-deps
   const synced = useRef(null);
   useEffect(() => {
     if (!synced.current) { synced.current = new Set(s.advisories.map((a) => a.id)); return; } // what was there at start is not resent
-    for (const a of s.advisories) if (!synced.current.has(a.id)) {
+    for (const a of s.advisories) if (!synced.current.has(a.id) && a.receipt) {
       synced.current.add(a.id);
       try {
         if (typeof BroadcastChannel !== 'undefined') {
@@ -657,6 +703,8 @@ export function StoreProvider({ children }) {
     erasureReceipts: s.erasureReceipts ?? [], executionTraces: s.executionTraces ?? [], traceRetentionDays: s.traceRetentionDays ?? TRACE_RETENTION_DAYS,
     ledgers: s.ledgers, dmrvLedger: s.dmrvLedger ?? [], offlineFailover: !!s.offlineFailover, ffwcOfflineSim: !!s.ffwcOfflineSim,
     dialect: s.dialect ?? 'dhaka', lowBandwidth2g: !!s.lowBandwidth2g, art14Approvals: s.art14Approvals ?? {},
+    iotNodes: s.iotNodes ?? {},
+    activeFieldIot: (s.iotNodes ?? {})[activeParcel?.id ?? farmer.id] ?? (s.iotNodes ?? {})[farmer.id] ?? null,
   }), [
     s, dispatch, T, L, toast, farmer, farmers, farmerOf, soil, union, unions, unionsAll, decision, decisionBase, decisionArgs, chosen, rotation, hotspots, excludeAll,
     profile, upazila, fclim, officerUpazila, officerClim, upazilaFarmers,

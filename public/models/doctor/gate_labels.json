@@ -1,0 +1,45 @@
+{
+ "crop": "gate",
+ "classes": [
+  "insect",
+  "lentil",
+  "mustard",
+  "not_plant",
+  "other_plant",
+  "rice",
+  "tomato",
+  "wheat"
+ ],
+ "size": 224,
+ "mean": [
+  0.485,
+  0.456,
+  0.406
+ ],
+ "std": [
+  0.229,
+  0.224,
+  0.225
+ ],
+ "model": "MobileNetV3-Large \u00b7 gate",
+ "cut": 0.3,
+ "test_accuracy": 0.9675259457649816,
+ "sources": [
+  "huggingface.co/datasets/Project-AgML/rice_disease_classification_bangladesh",
+  "huggingface.co/datasets/Project-AgML/rice_leaf_disease_classification_bd",
+  "huggingface.co/datasets/Project-AgML/Dhan-Shomadhan_rice_leaf_disease_classification",
+  "imbikramsaha/paddy-doctor (Paddy Doctor, Petchiammal et al. 2023)",
+  "raihan150146/rice-leaf-diseases-dataset (Bangladesh, 2023)",
+  "kushagra3204/wheat-plant-diseases",
+  "shadabhussain/cgiar-computer-vision-for-crop-disease (CGIAR / Zindi, Ethiopia)",
+  "salmaneunus/wheat-blast-new-dataset-train-val-test (Bangladesh)",
+  "yasserhessein/wheat-disease-dataset-small",
+  "jocelyndumlao/wheat-nitrogen-deficiency-and-leaf-rust-image (Mendeley)",
+  "huggingface.co/datasets/Project-AgML/lentil_disease_classification",
+  "ruhul20/mustard-flea-beetle-dataset",
+  "rtlmhjbn/ip02-dataset (IP102, Wu et al. 2019)",
+  "emmarex/plantdisease (PlantVillage: tomato, pepper, potato)",
+  "jessicali9530/caltech256 (Caltech-256, Griffin et al. 2007)"
+ ],
+ "int8": true
+}

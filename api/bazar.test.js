@@ -15,7 +15,7 @@ async function world() {
   const A = makeAccountsHandler({ env: DEV, store: accts, rateLimit: okLimit });
   const B = makeBazarHandler({ env: DEV, store: memoryBazarStore((id) => accts.get(id)), rateLimit: okLimit });
   const mk = async (role, phone, extra = {}) => {
-    await call(A, { method: 'POST', body: { op: 'signup', role, name: `Test ${role}`, phone, upazila: 'dhamrai', password: 'a long enough pass phrase', consent: true, ...extra } });
+    await call(A, { method: 'POST', body: { op: 'signup', role, name: `Test ${role}`, nameEn: `Test ${role}`, guardian: 'Rahim Mia', dob: '1985-04-12', gender: 'male', nid: '19852612345678901', union: 'Kulla', address: 'Kulla village, house 4', postCode: '1350', licenceExpiry: '2099-06-30', phone, upazila: 'dhamrai', password: 'a long enough pass phrase', consent: true, ...extra } });
     await accts.update(accountId(phone, role), { status: 'active' });
     const r = await call(A, { method: 'POST', body: { op: 'login', role, phone, password: 'a long enough pass phrase' } });
     return { headers: { cookie: cookie(r) }, id: accountId(phone, role) };

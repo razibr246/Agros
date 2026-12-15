@@ -32,10 +32,10 @@ export function softmax(logits) {
  * logits: the network's 10 outputs; classes: labels.json `classes` (same order). Returns the top three with their
  * probabilities, and `sure` only when the top one reaches `cut`.
  */
-export function readOut(logits, classes, { cut = CUT } = {}) {
+export function readOut(logits, classes, { cut = CUT, names = CLASSES } = {}) {
   if (!logits?.length || logits.length !== classes?.length) return null;
   const p = softmax(Array.from(logits));
-  const ranked = p.map((prob, i) => ({ id: classes[i], prob, ...(CLASSES[classes[i]] ?? { bn: classes[i], en: classes[i] }) }))
+  const ranked = p.map((prob, i) => ({ id: classes[i], prob, ...(names[classes[i]] ?? { bn: classes[i], en: classes[i] }) }))
     .sort((a, b) => b.prob - a.prob);
   const top = ranked[0];
   return {
@@ -43,7 +43,7 @@ export function readOut(logits, classes, { cut = CUT } = {}) {
     top: top.prob >= cut ? top : null,
     ranked: ranked.slice(0, 3),
     cut,
-    healthy: top.prob >= cut && top.id === 'Tomato___healthy',
+    healthy: top.prob >= cut && /healthy$/i.test(top.id),
     tags: ['MODEL'],
   };
 }

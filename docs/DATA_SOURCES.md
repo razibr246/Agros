@@ -77,6 +77,9 @@ a tag: **NASA/real data**, **rule** (our calculation or threshold), **AI**, or *
 | `src/data/support/bd_support.js`: government support programmes (input aid, credit, insurance, machinery, procurement price, soil tests, advice) for Bangladesh (13), each with who it is for, documents, where to apply and its status (running, pilot, announced, check) | Real (published notices and news; hand-entered, one URL per programme) | Bangladesh: DAE, Bangladesh Bank, Ministry of Agriculture, Directorate General of Food, Sadharan Bima Corporation, SRDI, IDCOL, AIS, via The Business Standard, Financial Express, ADB and BSS reports. India: pmkisan.gov.in, pmfby.gov.in, soilhealth.dac.gov.in, pmksy.gov.in, agriwelfare.gov.in, MSP notice | each entry's `src` | 2026-11-04 (`CHECKED`) | `/farmer/support` and the India help tab, matched by `src/engine/support.js`. Amounts and dates change by season; the page says to confirm with the officer or bank. The idea of a scheme advisor comes from AgriAgent AI; the content is our own |
 | Chakra reference library (`src/data/knowledge/krishigyan_bn.json`, `node scripts/fetch/krishigyan.mjs`; vectors `node scripts/build/library_embed.mjs`) | **AI-drafted text** (AI tag): answers written by an AI model (Claude Sonnet 4.5, per the card) from named Bangladeshi sources and reviewed; a 200-entry human check found 96.5% accurate. 2,992 grounded entries kept; 2,094 `synthetic`, 6 marked inaccurate and 437 filler/under-80-character answers left out. Background for search only, never cited | KrishiGyan (কৃষিজ্ঞান), AROY76, CC BY 4.0, pinned revision b2fb5a7 | https://huggingface.co/datasets/AROY76/KrishiGyan | 2026-12-05 | Chakra agent (sent as `type: library`, not citable); search measured in `src/engine/library.test.js` |
 | Disease and pest control, DAE (`src/data/knowledge/bamis_diseases.json`, `bamis_pests.json`; `node scripts/fetch/bamis.mjs`) | **Official record** (RECORD tag): each disease's or pest's favouring weather, control measures (common name, dose, trade name) and attacked crop stages, copied word for word from the page. 66 diseases with text from 30 crop pages and 68 pests from 32; 61 diseases and 62 pests give only a picture and are listed in `imageOnly` with no text. `reviewedBy` empty until a person checks an entry | Bangladesh Agro-Meteorological Information System (BAMIS), Department of Agricultural Extension | https://www.bamis.gov.bd/en/diseases, https://www.bamis.gov.bd/en/pests | 2026-12-10 | Crop doctor (`engine/diseaseControl.js` `controlFor`, `engine/cropDoctor.js` `daeControl`); tests in `src/engine/diseaseControl.test.js` |
+| Hats and bazars of the seven upazilas (`src/data/market/hat_bazars.json`, `npm run fetch:hats`) | Real (RECORD): names, address, lease value, area, managing office and stalls as each portal writes them; a union only where the source names it, otherwise "union not stated" | Upazila hat-bazar lists (`<upazila>.<district>.gov.bd/pages/hatbazar`) and the হাটবাজারের তালিকা pages of union portals on the national portal. Some unions have no portal or list none; the page shows that status | one per upazila and union; every market keeps its own source URLs | 2026-12-14 | Officer page `/officer/bazar` ("Bazar trade" in the officer menu); `engine/hatBazar.js`. Markets an officer adds and prices an officer notes are OWN and stay on that device |
+| District farm-product prices (`src/data/market/dam_district_prices.json`, `npm run fetch:dam-prices`, daily) | Real (RECORD): retail low–high per item and the office's trend, for the district, not any one hat | Price ticker on each district office portal of the Department of Agricultural Marketing (dam.dhaka, dam.rajshahi, dam.chittagong, dam.khulna, dam.barisal, dam.rangpur, dam.sylhet .gov.bd). market.dam.gov.bd's daily report returned empty tables and is not used | https://dam.rajshahi.gov.bd/ | 2026-12-14 | Same page; it shows the list's date and warns when it is over a week old (Sylhet's was 2026-11-26) |
+| Upazila agriculture offices and their head officers (`src/data/region/agri_offices.json`, `npm run fetch:offices`) | Real (RECORD): name, title, office phone and work mobile of the Upazila Agriculture Officer as each page publishes them; 482 of 507 offices named (2026-12-14); city corporations have no upazila office | Department of Agricultural Extension upazila pages on the national portal (`dae.<upazila>.<district>.gov.bd/pages/officers`); office point = upazila headquarters (`upazilas_bd.json`), approximate | https://dae.gov.bd/ | 2026-12-14 | "Find your agriculture officer" on `/farmer/help` (`components/farmer/OfficerFinder.jsx`, `engine/agriOffices.js`). Idea from KrishiLoop (Apache-2.0), rebuilt |
 
 ## Speech recognition benchmark
 
@@ -124,3 +127,50 @@ a tag: **NASA/real data**, **rule** (our calculation or threshold), **AI**, or *
   cadastral (mouza / dag) GIS data is bundled: DLRS mouza maps are not openly available as GIS files, so surveyed
   boundaries need the land office or a surveyor. Boundaries live in this browser's demo state until a database is
   connected (schema in `db/postgis/parcels.sql`).
+
+## Supply network papers (cold store, truck driver) — hand-entered, checked 14 Dec 2026
+
+`src/data/support/verification_docs.js` lists the papers the upazila office checks, each with its source URL:
+Agricultural Marketing Act 2018 s.6(1) (DAM licence for a cold store, leap.unep.org), the 2021 Business Post report on
+DAM licence fees, the DHL Bangladesh trade-licence page, the BRTA Service Portal (bsp.brta.gov.bd) and the Daily Star
+report on Road Transport Act 2018 fines for lapsed papers. No official BRTA checklist of goods-vehicle papers was found;
+papers asked for by Agros alone (insurance, selfie, store photo, NID) are marked `rule`, not law. Re-check before relying
+on them. Truck fares use the cited rate already in `src/engine/exchange.js`. Stores, drivers, branches, trips and loans
+in `src/data/support/sample_supply.js` are invented samples (DEMO).
+
+## Rough rice equilibrium moisture (grain drying)
+
+- University of Arkansas Cooperative Extension, FSA-1074 "Grain Drying Tools: Equilibrium Moisture Content Tables and
+  Psychrometric Charts", Table D (long-grain rice EMC by °F and RH) and Table 1 (safe storage moisture):
+  https://www.uaex.uada.edu/publications/pdf/FSA-1074.pdf. Copied by hand into `src/data/harvest/rice_emc.js`
+  (checked 14 Dec 2026); read with the live Open-Meteo hourly forecast by `engine/grainDrying.js`.
+
+## Harvest machine costs (`/farmer/machines`)
+
+- Nath BC et al. (2022), Agricultural Sciences 13, Tables 7 and 9 (BRRI field trial, Gazipur, Boro 2016-18): total
+  harvesting cost and labour per hectare by hand, reaper + thresher and combine.
+  https://www.scirp.org/journal/paperinformation?paperid=115219
+- Islam & Kabir (2017), Bangladesh Rice Journal: rental charges per bigha paid in 2017 (reaper, thresher, hired hand
+  cutting). https://banglajol.info/index.php/BRJ/article/view/37376/25300
+- Bakhtiar et al. (2025), CGIAR Climate Change x Agriculture Working Paper 001: labour cost fell BDT 10,357/ha (38%)
+  where many combines were allotted.
+- Copied by hand into `src/data/support/machine_hire.js` (checked 14 Dec 2026). No register of machine owners exists in
+  the app; bookings are the farmer's own records (OWN).
+
+## Rice straw nutrients (Harvest page)
+
+- Linquist (2020) UC Davis fact sheet 1, Table 1 (concentrations from Dobermann & Fairhurst 2000, IRRI): straw N 0.65%,
+  P 0.1%, K 1.4%, S 0.075%; straw about equal to grain yield; burning loses most N and S. Fertiliser prices: the
+  `fert_price` record in `src/data/support/bd_support.js`. In `src/data/harvest/straw_nutrients.js`.
+
+## Crop photos
+
+- One Wikimedia Commons photo per crop (CC0, public domain, CC BY or CC BY-SA), hand-picked to show the crop and no
+  people; `npm run photos:crops` (`scripts/photos/crop_photos.mjs`) fetches the files, author and licence and writes
+  `public/crops/*.webp` and `src/data/media/crop_photos.json`. The credit is shown on every picture.
+
+### Golden paddy gallery photo
+
+`npm run photos:paddy` (`scripts/photos/golden_paddy.mjs`) fetches *Ripened paddy.jpg* by G.Kiruthikan (CC BY-SA 4.0,
+https://commons.wikimedia.org/wiki/File:Ripened_paddy.jpg; taken in Sri Lanka) and writes `src/assets/images/golden-paddy-*.webp`.
+It replaced the harvest scene with farmers on the home gallery and /join (14 Dec 2026). Credited on `/credits` and in the image tooltip.

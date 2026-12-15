@@ -1,0 +1,201 @@
+// Phone-sized crop doctor models beyond tomato (wheat, mustard), trained by notebooks/local/run_doctor_crops.py on
+// Kaggle and exported to public/models/doctor/<crop>_doctor.onnx + <crop>_labels.json. Pure (no ONNX, no DOM), so Node
+// tests run it; src/ai/tomatoDoctor.js runs the network. [MODEL]
+// Each model's record comes from src/data/models/colab/doctor_<crop>_results.json: its confidence cut-off was chosen
+// on validation photos and its score measured once on held-back test photos from the same dataset (same places and
+// cameras as training), so the page calls it a held-back test, never a field trial.
+
+import { controlFor } from './diseaseControl.js';
+
+// Class folder (as run_doctor_crops.py names it) -> name shown, and the app's problem key (src/data/crop_problems.js)
+// where one exists. A class missing here is shown by its folder name.
+export const CROP_CLASS_NAMES = {
+  wheat: {
+    healthy: { bn: 'সুস্থ গম', en: 'Healthy wheat' },
+    blast: { bn: 'গমের ব্লাস্ট', en: 'Wheat blast', key: 'wheat_blast' },
+    brown_rust: { bn: 'পাতার মরিচা (বাদামি)', en: 'Leaf rust (brown rust)', key: 'leaf_rust' },
+    yellow_rust: { bn: 'হলুদ মরিচা', en: 'Yellow (stripe) rust' },
+    black_rust: { bn: 'কালো মরিচা (কাণ্ডের)', en: 'Black (stem) rust' },
+    leaf_blight: { bn: 'পাতা ঝলসানো (বাইপোলারিস)', en: 'Leaf blight (Helminthosporium)', key: 'spot_blotch' },
+    spot_blotch: { bn: 'পাতা ঝলসানো', en: 'Spot blotch', key: 'spot_blotch' },
+    tan_spot: { bn: 'ট্যান দাগ', en: 'Tan spot' },
+    septoria: { bn: 'সেপ্টোরিয়া পাতার দাগ', en: 'Septoria leaf blotch' },
+    mildew: { bn: 'পাউডারি মিলডিউ', en: 'Powdery mildew' },
+    powdery_mildew: { bn: 'পাউডারি মিলডিউ', en: 'Powdery mildew' },
+    fusarium_head_blight: { bn: 'শিষ পচা (ফিউজেরিয়াম)', en: 'Fusarium head blight' },
+    smut: { bn: 'আলগা ঝুল', en: 'Smut' },
+    common_root_rot: { bn: 'গোড়া পচা', en: 'Common root rot' },
+    aphid: { bn: 'জাব পোকা', en: 'Aphids' },
+    mite: { bn: 'মাকড়', en: 'Mites' },
+    stem_fly: { bn: 'কাণ্ডের মাছি', en: 'Stem fly' },
+  },
+  mustard: {
+    healthy: { bn: 'সুস্থ সরিষা', en: 'Healthy mustard' },
+    flea_beetle: { bn: 'ফ্লি বিটলের ক্ষতি', en: 'Flea beetle damage' },
+    mild: { bn: 'ফ্লি বিটলের হালকা ক্ষতি', en: 'Flea beetle damage, mild' },
+    moderate: { bn: 'ফ্লি বিটলের মাঝারি ক্ষতি', en: 'Flea beetle damage, moderate' },
+    severe: { bn: 'ফ্লি বিটলের তীব্র ক্ষতি', en: 'Flea beetle damage, severe' },
+    aphid: { bn: 'জাব পোকা', en: 'Aphids', key: 'aphid' },
+    // learned only once someone adds real photos (AGROS_EXTRA_MUSTARD in run_doctor_crops.py): no open set has them
+    white_rust: { bn: 'সাদা মরিচা', en: 'White rust', key: 'white_rust' },
+    alternaria: { bn: 'পাতা ঝলসানো (অল্টারনারিয়া)', en: 'Alternaria blight', key: 'alternaria' },
+  },
+  lentil: {
+    healthy: { bn: 'সুস্থ মসুর', en: 'Healthy lentil' },
+    rust: { bn: 'মরিচা রোগ', en: 'Rust', key: 'lentil_rust' },
+    ascochyta_blight: { bn: 'অ্যাসকোকাইটা ব্লাইট', en: 'Ascochyta blight' },
+    powdery_mildew: { bn: 'পাউডারি মিলডিউ', en: 'Powdery mildew' },
+  },
+  rice: {
+    healthy: { bn: 'সুস্থ ধান', en: 'Healthy rice' },
+    blast: { bn: 'ব্লাস্ট', en: 'Blast', key: 'blast' },
+    brown_spot: { bn: 'বাদামি দাগ', en: 'Brown spot' },
+    narrow_brown_spot: { bn: 'সরু বাদামি দাগ', en: 'Narrow brown spot' },
+    bacterial_leaf_blight: { bn: 'পাতা পোড়া (ব্যাকটেরিয়া)', en: 'Bacterial leaf blight' },
+    leaf_scald: { bn: 'পাতার ফোসকা (লিফ স্ক্যাল্ড)', en: 'Leaf scald' },
+    sheath_blight: { bn: 'খোল পোড়া', en: 'Sheath blight', key: 'sheath_blight' },
+    tungro: { bn: 'টুংরো', en: 'Tungro' },
+    leaf_folder: { bn: 'পাতা মোড়ানো পোকা', en: 'Leaf folder' },
+    stripe_virus: { bn: 'স্ট্রাইপ ভাইরাস', en: 'Stripe virus' },
+    // from Paddy Doctor (Tamil Nadu field photos)
+    bacterial_leaf_streak: { bn: 'ব্যাকটেরিয়াজনিত পাতায় দাগ (লিফ স্ট্রিক)', en: 'Bacterial leaf streak' },
+    bacterial_panicle_blight: { bn: 'ব্যাকটেরিয়াজনিত শীষ ঝলসানো', en: 'Bacterial panicle blight' },
+    dead_heart: { bn: 'মরা ডিগ (মাজরা পোকার ক্ষতি)', en: 'Dead heart (stem borer damage)', key: 'stem_borer' },
+    downy_mildew: { bn: 'ডাউনি মিলডিউ', en: 'Downy mildew' },
+    hispa: { bn: 'পামরি পোকা', en: 'Rice hispa' },
+  },
+  pest: {
+    rice_leaf_roller: { bn: 'পাতা মোড়ানো পোকা', en: 'Rice leaf roller' },
+    rice_leaf_caterpillar: { bn: 'ধানের পাতা খাওয়া লেদা', en: 'Rice leaf caterpillar' },
+    paddy_stem_maggot: { bn: 'ধানের কাণ্ডের মাছি', en: 'Paddy stem maggot' },
+    stem_borer: { bn: 'মাজরা পোকা', en: 'Stem borer', key: 'stem_borer' },
+    rice_gall_midge: { bn: 'গল মাছি', en: 'Rice gall midge' },
+    rice_stemfly: { bn: 'কাণ্ডের মাছি', en: 'Rice stem fly' },
+    brown_planthopper: { bn: 'বাদামি গাছফড়িং (কারেন্ট পোকা)', en: 'Brown planthopper', key: 'bph' },
+    whitebacked_planthopper: { bn: 'সাদা-পিঠ গাছফড়িং', en: 'White-backed planthopper' },
+    small_brown_planthopper: { bn: 'ছোট বাদামি গাছফড়িং', en: 'Small brown planthopper' },
+    rice_water_weevil: { bn: 'পানির উইভিল', en: 'Rice water weevil' },
+    green_leafhopper: { bn: 'সবুজ পাতাফড়িং', en: 'Green leafhopper' },
+    thrips: { bn: 'থ্রিপস', en: 'Thrips' },
+    rice_hispa_or_shell_pest: { bn: 'ধানের খোলস পোকা', en: 'Rice shell pest' },
+    mole_cricket: { bn: 'উচ্চিংড়া', en: 'Mole cricket' },
+    cutworm: { bn: 'কাটুই পোকা', en: 'Cutworm' },
+    red_spider_mite: { bn: 'লাল মাকড়', en: 'Red spider mite' },
+    corn_borer: { bn: 'ভুট্টার মাজরা', en: 'Corn borer' },
+    armyworm: { bn: 'লেদা পোকা (আর্মিওয়ার্ম)', en: 'Armyworm' },
+    aphid: { bn: 'জাব পোকা', en: 'Aphids', key: 'aphid' },
+    flea_beetle: { bn: 'ফ্লি বিটল', en: 'Flea beetle' },
+    cabbage_armyworm: { bn: 'বাঁধাকপির লেদা', en: 'Cabbage armyworm' },
+    beet_armyworm: { bn: 'বিট আর্মিওয়ার্ম', en: 'Beet armyworm' },
+    cabbage_butterfly: { bn: 'বাঁধাকপির প্রজাপতি (শুঁয়োপোকা)', en: 'Cabbage white butterfly' },
+    whitefly: { bn: 'সাদা মাছি', en: 'Whitefly', key: 'whitefly' },
+    fruit_fly: { bn: 'ফলের মাছি', en: 'Fruit fly' },
+    spodoptera_litura: { bn: 'তামাকের লেদা পোকা', en: 'Tobacco cutworm (Spodoptera)' },
+    leafhopper: { bn: 'পাতাফড়িং', en: 'Leafhopper' },
+  },
+};
+
+// The app's crops -> the phone model that covers them (rice covers all three rice seasons).
+export const MODEL_FOR = { boro: 'rice', aman: 'rice', aus: 'rice', rice: 'rice', wheat: 'wheat', mustard: 'mustard', lentil: 'lentil' };
+
+// What each model cannot see, said beside every answer.
+export const CROP_MODEL_LIMITS = {
+  wheat: { bn: 'শুধু গমের রোগ-পোকার ছবি চেনে।', en: 'It knows wheat diseases and pests only.' },
+  mustard: {
+    bn: 'ফ্লি বিটলের ক্ষতি আর জাব পোকা চেনে; জাব পোকার ছবি সরিষার নয়, অন্য গাছের (IP102)। অল্টারনারিয়া বা সাদা মরিচা চেনে না: এদের খোলা ছবির সেট নেই; লক্ষণ লিখে জানালে লক্ষণ মিলিয়ে দেখা হয়।',
+    en: 'It knows flea beetle damage and aphids; the aphid photos are from other host plants (IP102), not mustard. It does not know Alternaria or white rust: no open photo set of them on mustard exists; describe the symptom in words and the symptom match checks it.',
+  },
+  lentil: { bn: 'মসুরের চারটি অবস্থা চেনে।', en: 'It knows four lentil leaf conditions.' },
+  rice: { bn: 'বাংলাদেশের ধানক্ষেতের ছবিতে শেখা; ধানের পাতার রোগ চেনে, পোকা নয়।', en: 'Trained on Bangladeshi rice field photos; it knows rice leaf diseases, not insects.' },
+  pest: { bn: 'পোকাটির কাছের ছবি দিন; বাংলাদেশের মাঠ-ফসলের প্রধান পোকা চেনে (IP102)।', en: 'Use a close-up of the insect; it knows the main pests of Bangladesh field crops (IP102).' },
+};
+
+/** Fallback name for a class not in the table: "brown_rust" -> "Brown rust". */
+export function prettyClass(id) {
+  const s = String(id ?? '').replace(/[_-]+/g, ' ').trim();
+  return s ? s[0].toUpperCase() + s.slice(1) : '';
+}
+
+/** The class-name map readOut() needs for one crop's labels: known names first, folder names for the rest. */
+export function namesFor(crop, classes = []) {
+  const known = CROP_CLASS_NAMES[crop] ?? {};
+  // A folder kept from a dataset's own split ("blast_test") is the same problem as its base class.
+  const base = (c) => c.replace(/_(train|test|valid|val|training|testing)\d*$/, '');
+  return Object.fromEntries(classes.map((c) => [c, known[c] ?? known[base(c)] ?? { bn: prettyClass(c), en: prettyClass(c) }]));
+}
+
+/**
+ * A model's measured record from doctor_<crop>_results.json: the held-back test at the cut-off validation chose.
+ * Returns null when the file is missing or malformed. `cut` null means no cut-off reached the target on validation,
+ * so the model must name nothing and show only its closest guesses.
+ */
+export function heldOutRecord(results) {
+  const run = results?.results?.[results?.best];
+  const t = run?.test;
+  if (!t || !Number.isFinite(t.n) || !Number.isFinite(t.accuracy)) return null;
+  const cut = Number.isFinite(results.cut_from_validation) ? results.cut_from_validation : null;
+  const at = cut != null ? t.at_cut : null;
+  return {
+    crop: results.crop, n: t.n, accuracy: t.accuracy, ci95: t.ci95 ?? null, cut, target: results.target ?? 0.95,
+    answered: at?.answered ?? 0, right: at?.right ?? 0, coverage: at?.coverage ?? 0,
+    // photos from another source (other farms and cameras) the model never trained on; only sets with photos it knows
+    field: (results.field_check ?? []).filter((f) => Number.isFinite(f.accuracy) && f.own_classes > 0)
+      .map((f) => ({ source: f.source, n: f.own_classes, accuracy: f.accuracy, sure: f.sure ?? 0, sureRight: f.sure_right ?? 0,
+        unknown: f.unknown_problem ?? 0, falseAlarms: f.false_alarms ?? 0 })),
+    classes: results.classes ?? [], sources: results.data?.sources ?? (results.data?.source ? [{ source: results.data.source, licence: results.data.licence }] : []),
+  };
+}
+
+/** The phone models whose results file is present, keyed by crop (input: { path: json } from import.meta.glob). */
+export function phoneModels(files) {
+  const out = {};
+  for (const [path, mod] of Object.entries(files ?? {})) {
+    const m = /doctor_([a-z]+)_results\.json$/.exec(path);
+    const rec = m && m[1] !== 'colab' ? heldOutRecord(mod?.default ?? mod) : null;
+    if (rec) out[m[1]] = rec;
+  }
+  return out;
+}
+
+/**
+ * What DAE (BAMIS) says to do about the problem a phone model named, quoted with its page, or null when DAE has no written
+ * entry for it (the page then says to ask the officer; nothing here writes advice). `farmCrop` is the farmer's crop
+ * (a rice season picks that season's page); `top` is readOut()'s answer ({ id, key? }). The insect model serves every
+ * crop, so its answer is looked up on the farmer's crop page.
+ */
+export function treatmentFor(farmCrop, top) {
+  if (!top || /healthy$/i.test(top.id ?? '')) return null;
+  const crop = MODEL_FOR[farmCrop] ?? farmCrop;
+  const season = crop === 'rice' && farmCrop !== 'rice' ? farmCrop : undefined;
+  for (const label of [top.id, top.key]) {
+    const r = label ? controlFor(crop, label, { season }) : null;
+    if (r) return r;
+  }
+  return null;
+}
+
+// The crop check (run_doctor_crops.py "gate"): what the photo shows, before any disease is named.
+export const GATE_NAMES = {
+  rice: { bn: 'ধান', en: 'rice' }, wheat: { bn: 'গম', en: 'wheat' }, lentil: { bn: 'মসুর', en: 'lentil' },
+  mustard: { bn: 'সরিষা', en: 'mustard' }, tomato: { bn: 'টমেটো', en: 'tomato' }, insect: { bn: 'পোকা', en: 'an insect' },
+  other_plant: { bn: 'অন্য কোনো গাছ', en: 'another plant' }, not_plant: { bn: 'গাছ বা ফসল নয়', en: 'not a plant' },
+};
+
+/**
+ * May this model name a problem on this photo? `res` is readOut() of the crop check. A crop model is stopped when the
+ * check is sure the photo shows something else (another crop, an insect, another plant, no plant); the insect model, which
+ * serves every crop, only when it is sure there is no plant or insect at all. An unsure check stops nothing, and says so.
+ */
+// A photo is stopped only when the check gives the other answer at least GATE_STOP. Its own validation cut (0.3) names
+// the crop right 97% of the time on held-back photos, but on independent field photos it wrongly stopped 14% of real rice
+// (UCI, India) and 2% of real wheat (Ethiopia); at 0.85 it wrongly stopped 0-1.7% and still caught 62-82% of photos of
+// the wrong crop (scripts/eval/doctor_field_check.mjs). Turning a farmer's real photo away costs more than a missed check.
+export const GATE_STOP = 0.85;
+
+export function gateVerdict(modelCrop, res) {
+  if (!res?.ranked?.length) return { ok: true, checked: false };
+  const seen = res.ranked[0].id;
+  if (!res.sure || !(res.ranked[0].prob >= GATE_STOP)) return { ok: true, checked: true, unsure: true, seen };
+  if (modelCrop === 'pest') return { ok: seen !== 'not_plant', checked: true, seen };
+  return { ok: seen === modelCrop, checked: true, seen, insect: seen === 'insect' };
+}

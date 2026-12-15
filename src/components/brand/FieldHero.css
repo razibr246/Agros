@@ -1,0 +1,58 @@
+/* FieldHero: colours are the brand mark's (brand/mark.js COLORS); keep them in step. */
+.fh {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.72fr);
+  align-items: end;
+  overflow: hidden;
+  border-radius: 28px;
+  background: linear-gradient(160deg, #00412f 0%, #002a1f 78%);
+  color: #fff7e6;
+  isolation: isolate;
+}
+.fh-text { padding: clamp(1.5rem, 4vw, 3rem); padding-right: 0; align-self: center; position: relative; z-index: 1; }
+.fh-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2rem, 4.6vw, 3.4rem);
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+  color: #fff7e6;
+  max-width: 16ch;
+}
+:lang(bn) .fh-title, [lang='bn'] .fh-title { line-height: 1.22; }
+.fh-sub { margin-top: 0.9rem; max-width: 46ch; font-size: 1rem; line-height: 1.6; color: #d9e8dd; }
+.fh-actions { margin-top: 1.4rem; display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.fh-aside { margin-top: 1.2rem; display: flex; flex-wrap: wrap; gap: 1.6rem; }
+.fh-art { width: 100%; height: 100%; min-height: 220px; display: block;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 30%); mask-image: linear-gradient(to right, transparent 0%, #000 30%); }
+
+/* Buttons used inside the hero: a gold primary on the green, a quiet outline beside it */
+.fh-btn {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  border-radius: 999px; padding: 0.7rem 1.15rem;
+  font-weight: 700; font-size: 0.95rem; line-height: 1.2;
+  transition: background-color .15s, color .15s, transform .15s;
+}
+.fh-btn:active { transform: scale(.98); }
+.fh-btn:focus-visible { outline: 3px solid #ffe38f; outline-offset: 3px; }
+.fh-btn-gold { background: #f6c445; color: #002a1f; }
+.fh-btn-gold:hover { background: #ffe38f; }
+.fh-btn-line { border: 1.5px solid rgb(255 247 230 / .45); color: #fff7e6; }
+.fh-btn-line:hover { background: rgb(255 247 230 / .1); }
+.fh-btn small { font-weight: 500; font-size: 0.78rem; opacity: .8; }
+.fh-btn[disabled] { opacity: .6; }
+
+/* A figure in the aside: the number large, its meaning plain beneath */
+.fh-stat b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 2rem; line-height: 1; color: #f6c445; }
+.fh-stat span { font-size: 0.82rem; color: #d9e8dd; }
+
+.fh-sun { transform-box: fill-box; transform-origin: center; animation: fh-rise 1.4s cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes fh-rise { from { transform: translateY(38%); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .fh-sun { animation: none; } }
+
+@media (max-width: 640px) {
+  .fh { grid-template-columns: 1fr; border-radius: 22px; }
+  .fh-text { padding: 1.5rem 1.4rem 0.4rem; }
+  .fh-art { min-height: 0; height: 168px; -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%); mask-image: linear-gradient(to bottom, transparent 0%, #000 22%); }
+}

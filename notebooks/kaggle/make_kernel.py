@@ -50,6 +50,36 @@ print('outputs:', os.listdir('/kaggle/working'))
         'kernel_type': 'script', 'is_private': True, 'enable_gpu': True, 'enable_tpu': False, 'enable_internet': True,
         'dataset_sources': [], 'competition_sources': [], 'kernel_sources': [], 'model_sources': []}, indent=1))
     print('built', JOB, 'for', user); sys.exit(0)
+if MODE == 'phone':   # phone-sized ONNX models for crops with no on-phone model (notebooks/local/run_doctor_crops.py)
+    sfx = os.environ.get('JOB_SUFFIX'); JOB = HERE / ('job_phone' + ('_' + sfx if sfx else '')); JOB.mkdir(exist_ok=True)
+    src = (LOCAL / 'run_doctor_crops.py').read_text()
+    crops = sys.argv[3:] or ['wheat', 'mustard']
+    # training settings set here (AGROS_ARCH, AGROS_IMG, AGROS_EPOCHS_*, AGROS_LR_FINE, AGROS_BATCH, AGROS_MAX_PER_CLASS) go into the job
+    tune = {k: v for k, v in os.environ.items() if k in ('AGROS_ARCH', 'AGROS_IMG', 'AGROS_EPOCHS_HEAD', 'AGROS_EPOCHS_FINE',
+                                                         'AGROS_LR_FINE', 'AGROS_BATCH', 'AGROS_MAX_PER_CLASS', 'AGROS_AUG', 'AGROS_WHEAT_MORE')}
+    (JOB / 'agros_doctor_phone.py').write_text(f'''# Agros phone crop doctor models on Kaggle (built by notebooks/kaggle/make_kernel.py phone; edit run_doctor_crops.py, not this).
+import os, subprocess, sys, pathlib
+ROOT = pathlib.Path('/kaggle/tmp/agros'); ROOT.mkdir(parents=True, exist_ok=True)
+CODE = pathlib.Path('/kaggle/tmp/code'); CODE.mkdir(parents=True, exist_ok=True)
+(CODE / 'run_doctor_crops.py').write_text({json.dumps(src)})
+env = dict(os.environ, AGROS_ROOT=str(ROOT), AGROS_COPY_TO='/kaggle/working', PYTHONUNBUFFERED='1', **{tune!r})
+subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'onnx', 'onnxruntime', 'huggingface_hub', 'pyarrow'])
+r = subprocess.run([sys.executable, 'run_doctor_crops.py', *{crops!r}], cwd=CODE, env=env)
+print('exit', r.returncode, 'outputs:', os.listdir('/kaggle/working'), flush=True)
+''')
+    (JOB / 'kernel-metadata.json').write_text(json.dumps({
+        'id': f'{user}/agros-doctor-phone' + ('-' + sfx if sfx else ''), 'title': 'agros-doctor-phone' + ('-' + sfx if sfx else ''), 'code_file': 'agros_doctor_phone.py', 'language': 'python',
+        'kernel_type': 'script', 'is_private': True, 'enable_gpu': True, 'enable_tpu': False, 'enable_internet': True,
+        'dataset_sources': ['kushagra3204/wheat-plant-diseases', 'ruhul20/mustard-flea-beetle-dataset', 'rtlmhjbn/ip02-dataset', 'imbikramsaha/paddy-doctor',
+                            # field check (never trained on) and the crop check's plants and everyday things
+                            'vbookshelf/rice-leaf-diseases', 'raihan150146/rice-leaf-diseases-dataset', 'olyadgetch/wheat-leaf-dataset',
+                            'emmarex/plantdisease', 'jessicali9530/caltech256',
+                            # more wheat sources for training (the Ethiopian olyadgetch set stays the field check)
+                            'shadabhussain/cgiar-computer-vision-for-crop-disease', 'salmaneunus/wheat-blast-new-dataset-train-val-test',
+                            'yasserhessein/wheat-disease-dataset-small', 'jocelyndumlao/wheat-nitrogen-deficiency-and-leaf-rust-image',
+                            'shayanriyaz/riceleafs'],
+        'competition_sources': [], 'kernel_sources': [], 'model_sources': []}, indent=1))
+    print('built', JOB, 'for', user); sys.exit(0)
 SMALL, FT = MODE == 'small', MODE == 'ft'
 CROPS = {'small': tuple(sys.argv[3:]) or ('jute', 'tea', 'potato', 'lentil', 'chili', 'onion', 'blackgram', 'cotton', 'groundnut', 'lemon', 'betel'),
          'ft': tuple(sys.argv[3:]) or ('papaya', 'guava', 'ashgourd', 'malabar'),

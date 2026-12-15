@@ -102,7 +102,7 @@ export default function OfficerAnalytics() {
             <div className="font-bold text-ink">
               {liveData
                 ? T('সংযুক্ত: লাইভ Neon PostgreSQL + Auth0 + Redis ব্যাকএন্ড', 'Connected: Live Neon PostgreSQL + Auth0 + Redis Backend')
-                : T('বর্তমান মোড: ব্রাউজার ডেমো ডেটা (লাইভ ডাটাবেস সংযোগের জন্য প্রস্তুত)', 'Current Mode: Browser Demo Data (Ready for Live Postgres)')}
+                : T('বর্তমান মোড: লোকাল ব্রাউজার সেশন (ক্লাউড ডাটাবেস সিঙ্ক প্রস্তুত)', 'Current Mode: Local Browser Session (Cloud Postgres Sync Ready)')}
             </div>
             <div className="text-[12px] text-muted">
               {liveData

@@ -12,7 +12,9 @@ import json, pathlib, sys
 job = pathlib.Path(sys.argv[1]).resolve()
 script = next(p for p in sorted(job.glob('*.py')))
 name = sys.argv[2] if len(sys.argv) > 2 else job.name.replace('job_', 'agros_') + '_colab'
-src = script.read_text().replace('/kaggle/tmp', '/content/tmp').replace('/kaggle/working', '/content/out')
+# optional third argument: the Kaggle sets to fetch, comma-separated (owner/slug), e.g. for a wheat job
+KAGGLE_SETS = [h for h in (sys.argv[3] if len(sys.argv) > 3 else '').split(',') if h]
+src = script.read_text().replace('/kaggle/tmp', '/content/tmp').replace('/kaggle/working', '/content/out').replace('/kaggle/input', '/content/input')  # Colab has no attached Kaggle sets
 assert '/kaggle/' not in src.replace('/kaggle/make_kernel.py', ''), 'job still refers to a Kaggle folder'
 
 def md(text): return dict(cell_type='markdown', metadata={}, source=text)
@@ -27,6 +29,14 @@ cells = [
          "gpu = torch.cuda.get_device_name(0); print(gpu)\n"
          "os.environ['AGROS_RAN_ON'] = 'colab ' + gpu.replace('Tesla ', '').replace('NVIDIA ', '')\n"
          "pathlib.Path('/content/out').mkdir(parents=True, exist_ok=True)"),
+    *([code("# Kaggle sets this job reads (Colab has none attached): public, so kagglehub needs no key\n"
+            "import os, pathlib, subprocess, sys\n"
+            "subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'kagglehub'])\n"
+            "import kagglehub\n"
+            "pathlib.Path('/content/input').mkdir(parents=True, exist_ok=True)\n"
+            f"for h in {KAGGLE_SETS!r}:\n"
+            "    p = kagglehub.dataset_download(h); link = pathlib.Path('/content/input') / h.split('/')[1]\n"
+            "    link.exists() or link.symlink_to(p); print(h, '->', p)")] if KAGGLE_SETS else []),
     code('%%writefile /content/agros_job.py\n' + src),
     code('!python /content/agros_job.py'),
     code("import shutil\nfrom google.colab import files\n"

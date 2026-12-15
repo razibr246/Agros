@@ -323,7 +323,7 @@ export function officerTasks(ctx) {
     const age = Math.floor((ctx.today - r.created) / DAY);
     out.push({ id: `reply-${r.id}`, kind: 'reply', request: r.id, risk: r.priority === 'High' ? 'high' : 'medium', tags: ['RULE'],
       title: both(`${name.bn}-কে উত্তর`, `Reply to ${name.en}`), body: reply, look,
-      why: both(`${bn(age)} দিনের পুরোনো অনুরোধ, অগ্রাধিকার ${r.priority === 'High' ? 'জরুরি' : r.priority === 'Low' ? 'কম' : 'মাঝারি'}`, `Request ${age} days old, ${r.priority.toLowerCase()} priority`),
+      why: both(`${bn(age)} দিনের পুরোনো অনুরোধ, অগ্রাধিকার ${r.priority === 'High' ? 'জরুরি' : r.priority === 'Low' ? 'কম' : 'মাঝারি'}`, `Request ${age} days old, ${(r.priority || 'Medium').toLowerCase()} priority`),
       nav: `/officer/requests/${r.id}`,
       effects: [
         { type: 'addAdvisory', adv: { id: `CK-ADV-${r.id}`, text: reply[lang] ?? reply.en ?? reply.bn, to: [r.farmerId], at: ctx.today, request: r.id, via: 'chakra' } },

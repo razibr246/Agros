@@ -1,0 +1,15 @@
+{
+ "id": "razib/agros-crop-doctor-ft-dec11b1",
+ "title": "agros-crop-doctor-ft-dec11b1",
+ "code_file": "agros_crop_doctor.py",
+ "language": "python",
+ "kernel_type": "script",
+ "is_private": true,
+ "enable_gpu": true,
+ "enable_tpu": false,
+ "enable_internet": true,
+ "dataset_sources": [],
+ "competition_sources": [],
+ "kernel_sources": [],
+ "model_sources": []
+}

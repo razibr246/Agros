@@ -3,7 +3,7 @@
 // owner's escrow and sale-lot records (engine/deskRecords.js moneySummary); the app itself moves no money yet.
 import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
-import { UserRound, Phone, MapPin, Wallet, ShieldCheck, Clock3, LogOut, Banknote, Lock, Undo2, Gavel, ArrowRight, LogIn, UserPlus, IdCard } from 'lucide-react';
+import { UserRound, Phone, MapPin, Wallet, ShieldCheck, Clock3, LogOut, Banknote, Lock, Undo2, Gavel, ArrowRight, LogIn, UserPlus, IdCard, QrCode } from 'lucide-react';
 import { useStore } from '../../store';
 import { Card, Button, Note, PageHeader, StatCard, EmptyState, Tags } from '../../components/ui';
 import { useAccounts } from '../../accounts/AccountsProvider';
@@ -48,6 +48,8 @@ export default function Me() {
             <p className="flex flex-wrap items-center gap-2"><b className="text-[17px]">{L(ROLES[me.role] ?? { bn: me.role, en: me.role })}</b><span className={`rounded-full px-2.5 py-0.5 text-[12px] font-bold ${TONE[me.status] ?? ''}`}>{L(STATUS[me.status] ?? { bn: me.status, en: me.status })}</span></p>
             <p className="flex items-center gap-2 text-muted"><Phone size={15} />{me.phone}</p>
             {me.upazila && <p className="flex items-center gap-2 text-muted"><MapPin size={15} />{upazilaName(me.upazila, s.lang)}</p>}
+            {me.memberCode && <p className="flex items-center gap-2"><QrCode size={15} className="text-primary-700" />{T('সদস্য কোড', 'Member code')} <span className="font-mono font-bold tracking-wide text-primary-900">{me.memberCode}</span></p>}
+            {me.verified && <p className="flex items-center gap-2 text-muted"><ShieldCheck size={15} />{T('মোবাইল', 'Mobile')}: {me.verified.phone ? T('কোডে যাচাই', 'confirmed by code') : T('অফিস নিশ্চিত করবে', 'office will confirm')}{me.profile?.email ? ` · ${me.profile.email}: ${me.verified.email ? T('যাচাই', 'confirmed') : T('যাচাই হয়নি', 'not confirmed')}` : ''}</p>}
             <p className="flex items-center gap-2 text-muted"><IdCard size={15} />{me.hasNid ? T('এনআইডি দেওয়া আছে (দেখানো হয় না)', 'NID on file (not shown)') : T('এনআইডি দেওয়া নেই', 'No NID given')}</p>
             {me.createdAt && <p className="flex items-center gap-2 text-muted"><Clock3 size={15} />{T('অ্যাকাউন্ট খোলা', 'Opened')} {new Date(me.createdAt).toLocaleDateString()}</p>}
           </div>
@@ -83,7 +85,7 @@ export default function Me() {
         </div>
         <p className="text-[12.5px] text-muted">{T('এই হিসাব শুধু আপনার নিজের লেখা রেকর্ড থেকে। মার্চেন্ট অ্যাকাউন্ট যুক্ত না হওয়া পর্যন্ত অ্যাপ নিজে টাকা ধরে রাখে না বা পাঠায় না।', 'These sums come only from records you wrote yourself. Until a merchant account is connected, the app itself neither holds nor sends money.')}</p>
         {Object.keys(money.counts).length > 0 && <p className="text-[13.5px]">{Object.entries(money.counts).map(([k, c]) => `${L(KINDS[k])}: ${n(c)}`).join(' · ')}</p>}
-        <div className="flex flex-wrap gap-4"><Link to={['farmer', 'coop'].includes(me.role) ? '/bazar?tab=sell' : ['officer', 'admin'].includes(me.role) ? '/bazar?tab=office' : '/bazar?tab=offers'} className="inline-flex items-center gap-1.5 text-[14.5px] font-bold text-primary-800 underline">{T('বাজারে আমার বেচা-কেনা', 'My bazar trade')}{bz.unseenTotal > 0 && <span className="rounded-full bg-coral-500 px-2 text-[12px] text-white">{n(bz.unseenTotal)}</span>}<ArrowRight size={15} /></Link>
+        <div className="flex flex-wrap gap-4"><Link to={['farmer', 'coop'].includes(me.role) ? '/bazar?tab=sell' : ['officer', 'admin'].includes(me.role) ? '/officer/bazar?tab=trade' : '/bazar?tab=offers'} className="inline-flex items-center gap-1.5 text-[14.5px] font-bold text-primary-800 underline">{T('বাজারে আমার বেচা-কেনা', 'My bazar trade')}{bz.unseenTotal > 0 && <span className="rounded-full bg-coral-500 px-2 text-[12px] text-white">{n(bz.unseenTotal)}</span>}<ArrowRight size={15} /></Link>
         {desk && <Link to={`/desk/${desk}`} className="inline-flex items-center gap-1.5 text-[14.5px] font-bold text-primary-800 underline">{T('ফসলসেতুতে আমার ডেস্ক', 'My FosolSetu desk')}<ArrowRight size={15} /></Link>}</div>
       </section>
     </div>

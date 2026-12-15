@@ -1,0 +1,42 @@
+{
+ "crop": "rice",
+ "classes": [
+  "bacterial_leaf_blight",
+  "bacterial_leaf_streak",
+  "bacterial_panicle_blight",
+  "blast",
+  "brown_spot",
+  "dead_heart",
+  "downy_mildew",
+  "healthy",
+  "hispa",
+  "leaf_folder",
+  "leaf_scald",
+  "narrow_brown_spot",
+  "sheath_blight",
+  "stripe_virus",
+  "tungro"
+ ],
+ "size": 288,
+ "mean": [
+  0.485,
+  0.456,
+  0.406
+ ],
+ "std": [
+  0.229,
+  0.224,
+  0.225
+ ],
+ "model": "ConvNeXt-Tiny \u00b7 rice",
+ "cut": 0.495,
+ "test_accuracy": 0.9145543744889616,
+ "sources": [
+  "huggingface.co/datasets/Project-AgML/rice_disease_classification_bangladesh",
+  "huggingface.co/datasets/Project-AgML/rice_leaf_disease_classification_bd",
+  "huggingface.co/datasets/Project-AgML/Dhan-Shomadhan_rice_leaf_disease_classification",
+  "imbikramsaha/paddy-doctor (Paddy Doctor, Petchiammal et al. 2023)",
+  "raihan150146/rice-leaf-diseases-dataset (Bangladesh, 2023)"
+ ],
+ "int8": true
+}

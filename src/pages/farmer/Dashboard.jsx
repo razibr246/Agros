@@ -16,6 +16,7 @@ import { readField } from '../../engine/fieldwatch';
 import SimpleFarmerDashboard from '../../components/farmer/SimpleFarmerDashboard';
 import RiskLights from '../../components/farmer/RiskLights';
 import ActionCards from '../../components/farmer/ActionCards';
+import SellCropCard from '../../components/farmer/SellCropCard';
 import TriangleLoopCard from '../../components/triangle/TriangleLoopCard';
 
 export default function Dashboard() {
@@ -67,25 +68,25 @@ export default function Dashboard() {
               )}
             </div>
 
-            {/* Real-time Agro-Climatic HUD Strip */}
+            {/* Real-time Agro-Climatic HUD Strip (mixed theme colors: coral/gold heat, emerald water, river-teal root moisture, paddy-gold harvest) */}
             <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4 max-w-xl">
-              <div className="rounded-xl border border-white/20 bg-[#0b1612]/72 p-2.5 backdrop-blur-md transition-all hover:bg-[#0b1612]/82">
-                <div className="text-[11px] font-medium text-white/80">{T('আজ সর্বোচ্চ', 'Max today')}</div>
+              <div className="rounded-xl border border-coral-400/35 bg-[linear-gradient(145deg,rgba(242,105,74,.16),rgba(11,22,18,.78))] p-2.5 backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-coral-400/60">
+                <div className="text-[11px] font-medium text-coral-200">{T('আজ সর্বোচ্চ', 'Max today')}</div>
                 <div className="mt-0.5 text-[16px] font-bold text-white tabular">{weather?.tmax != null ? `${num(Math.round(weather.tmax), lang)}°C` : '–'}</div>
-                <div className="text-[10.5px] font-medium text-emerald-200">{T('পূর্বাভাস (Open-Meteo)', 'Forecast (Open-Meteo)')}</div>
+                <div className="text-[10.5px] font-medium text-paddy-200">{T('পূর্বাভাস (Open-Meteo)', 'Forecast (Open-Meteo)')}</div>
               </div>
-              <div className="rounded-xl border border-white/20 bg-[#0b1612]/72 p-2.5 backdrop-blur-md transition-all hover:bg-[#0b1612]/82">
-                <div className="text-[11px] font-medium text-white/80">{T('সেচ সংকেত', 'Water Status')}</div>
+              <div className="rounded-xl border border-mint-400/35 bg-[linear-gradient(145deg,rgba(77,219,153,.16),rgba(11,22,18,.78))] p-2.5 backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-mint-400/60">
+                <div className="text-[11px] font-medium text-mint-300">{T('সেচ সংকেত', 'Water Status')}</div>
                 <div className="mt-0.5 text-[14.5px] leading-snug font-bold text-emerald-200 break-words">{L(WATER_COLORS[water.color])}</div>
                 <div className="text-[10.5px] text-white/75">{L(stage)}</div>
               </div>
-              <div className="rounded-xl border border-white/20 bg-[#0b1612]/72 p-2.5 backdrop-blur-md transition-all hover:bg-[#0b1612]/82">
-                <div className="text-[11px] font-medium text-white/80">{T('শিকড়ের মাটির পানি', 'Root-zone water')}</div>
+              <div className="rounded-xl border border-sky-300/35 bg-[linear-gradient(145deg,rgba(47,138,143,.22),rgba(11,22,18,.78))] p-2.5 backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-sky-300/60">
+                <div className="text-[11px] font-medium text-sky-200">{T('শিকড়ের মাটির পানি', 'Root-zone water')}</div>
                 <div className="mt-0.5 text-[16px] font-bold text-white tabular">{water.fw?.now ? `${num(Math.round(Math.max(0, water.fw.now.TAW - water.fw.now.Dr)), lang)} ${T('মিমি', 'mm')}` : '–'}</div>
                 <div className="text-[10.5px] font-medium text-sky-200">{water.fw?.now ? T(`সর্বোচ্চ ${num(Math.round(water.fw.now.TAW), 'bn')} মিমি · FAO-56 মডেল`, `of ${Math.round(water.fw.now.TAW)} mm · FAO-56 model`) : T('হিসাব নেই', 'Not worked out')}</div>
               </div>
-              <div className="rounded-xl border border-white/20 bg-[#0b1612]/72 p-2.5 backdrop-blur-md transition-all hover:bg-[#0b1612]/82">
-                <div className="text-[11px] font-medium text-white/80">{T('ফসল তোলার বাকি', 'Days to Harvest')}</div>
+              <div className="rounded-xl border border-paddy-300/40 bg-[linear-gradient(145deg,rgba(237,192,103,.18),rgba(11,22,18,.78))] p-2.5 backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-paddy-300/65">
+                <div className="text-[11px] font-medium text-paddy-200">{T('ফসল তোলার বাকি', 'Days to Harvest')}</div>
                 <div className="mt-0.5 text-[16px] font-bold text-amber-200 tabular">{daysTo > 0 ? num(daysTo, lang) : num(0, lang)} {T('দিন', 'days')}</div>
                 <div className="text-[10.5px] text-white/75">{fmtDate(chosen.hw.start, lang)}</div>
               </div>
@@ -93,7 +94,7 @@ export default function Dashboard() {
           </div>
           <div data-tour="dash-next" className="keep-solid glass rounded-[24px] !bg-white/95 p-5 text-ink shadow-[0_12px_36px_rgba(0,0,0,0.18)] border border-white/90 backdrop-blur-xl transition-all duration-300 hover:shadow-2xl hover:-translate-y-0.5">
             <div className="flex items-start gap-3.5">
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-primary-100 to-primary-200 text-primary-800 shadow-sm transition-transform duration-300 hover:scale-105"><next.icon size={24} /></span>
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-primary-100 via-sky-100 to-paddy-100 text-primary-800 ring-1 ring-primary-200/70 shadow-sm transition-transform duration-300 hover:scale-105"><next.icon size={24} /></span>
               <div className="min-w-0">
                 <div className="text-[12px] font-bold uppercase tracking-wider text-primary-700 flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full bg-primary-600 animate-pulse" />
@@ -114,7 +115,7 @@ export default function Dashboard() {
               </div>
               <div role="progressbar" aria-label={T('পরিকল্পনার অগ্রগতি', 'Plan progress')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(planProgress)}
                 className="h-2.5 overflow-hidden rounded-full bg-primary-100 shadow-inner">
-                <div className="plan-progress-fill h-full rounded-full bg-gradient-to-r from-primary-500 via-primary-600 to-paddy-500 shadow-sm transition-all duration-500" style={{ width: `${planProgress}%` }} />
+                <div className="plan-progress-fill h-full rounded-full bg-gradient-to-r from-primary-500 via-sky-500 to-paddy-500 shadow-sm transition-all duration-500" style={{ width: `${planProgress}%` }} />
               </div>
               {!landConfirmed && <p className="mt-1.5 text-[11.5px] text-muted">{T('জমি বাছাই করলেই পরিকল্পনার ধাপ শুরু হবে।', 'Choose your field to begin the plan steps.')}</p>}
             </div>
@@ -125,6 +126,7 @@ export default function Dashboard() {
 
       <RiskLights />
       <ActionCards />
+      <SellCropCard />
       <TriangleLoopCard role="farmer" />
 
       <QuickPath />

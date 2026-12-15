@@ -13,6 +13,7 @@ import { isFetchError, isStaleCodeError, shouldAutoReload, AUTO_RELOAD_KEY } fro
 
 // Every page except Home loads on first visit, so the landing page does not download the whole app. The service
 // worker caches each route's assets when that route is first opened instead of downloading every page up front.
+import { FEATURES as SUPPLY_FEATURES } from './supply/features';
 const load = (f, pick) => lazy(() => f().then((m) => (pick ? { default: m[pick] } : m)));
 // the farmer and officer shells too: the landing page needs none of them (or their charts)
 const FarmerLayout = load(() => import('./layouts/FarmerLayout'));
@@ -27,6 +28,9 @@ const Games = load(() => import('./pages/public/Games'));
 const Play = load(() => import('./pages/public/Play'));
 const TestKit = load(() => import('./pages/public/TestKit'));
 const Whitepaper = load(() => import('./pages/public/Whitepaper'));
+const Docs = load(() => import('./pages/public/Docs'));
+const TeamProof = load(() => import('./pages/public/TeamProof'));
+const Credits = load(() => import('./pages/public/Credits'));
 const BuyerMarket = load(() => import('./pages/buyer/BuyerMarket'));
 const FarmGame = load(() => import('./pages/public/FarmGame'));
 const FarmerDashboard = load(() => import('./pages/farmer/Dashboard'));
@@ -37,10 +41,22 @@ const Help = load(() => import('./pages/farmer/Help'));
 const Support = load(() => import('./pages/farmer/Support'));
 const Profile = load(() => import('./pages/farmer/Profile'));
 const Harvest = load(() => import('./pages/farmer/Harvest'));
+const SellCrop = load(() => import('./pages/farmer/SellCrop'));
 const Impact = load(() => import('./pages/farmer/Impact'));
+const RolePortal = load(() => import('./pages/public/RolePortal'));
+const RolePapers = load(() => import('./pages/public/RolePortal'), 'RolePapers');
+const RoleSamples = load(() => import('./pages/public/RolePortal'), 'RoleSamples');
+const RoleSample = load(() => import('./pages/public/RolePortal'), 'RoleSample');
+const RoleFeature = load(() => import('./pages/public/RolePortal'), 'RoleFeature');
+const SupplyLayout = load(() => import('./layouts/SupplyLayout'));
+const FarmerTruck = load(() => import('./pages/farmer/Truck'));
+const FarmerMachines = load(() => import('./pages/farmer/Machines'));
+const OfficerHimagar = load(() => import('./pages/officer/Himagar'));
+const OfficerFinance = load(() => import('./pages/officer/Finance'));
 const FieldUpdate = load(() => import('./pages/farmer/FieldUpdate'));
 const Field3D = load(() => import('./pages/farmer/Field3D'));
 const YieldMax = load(() => import('./pages/farmer/YieldMax'));
+const FarmerHatBazar = load(() => import('./pages/farmer/HatBazar'));
 const CropGuardian = load(() => import('./pages/farmer/CropGuardian'));
 const AgentTeam = load(() => import('./pages/farmer/AgentTeam'));
 const LandApply = load(() => import('./pages/farmer/LandApply'));
@@ -54,6 +70,7 @@ const SmsMode = load(() => import('./pages/farmer/SmsMode'));
 const OfficerVoice = load(() => import('./pages/officer/Voice'));
 const CallNotes = load(() => import('./pages/officer/CallNotes'));
 const OfficerBrief = load(() => import('./pages/officer/Brief'));
+const OfficerBazar = load(() => import('./pages/officer/Bazar'));
 const Radar = load(() => import('./pages/officer/Radar'));
 const RadarOriginal = load(() => import('./pages/officer/RadarOriginal'));
 const OfficerDashboard = load(() => import('./pages/officer/Dashboard'));
@@ -62,7 +79,10 @@ const RequestDetail = load(() => import('./pages/officer/RequestDetail'));
 const Farmers = load(() => import('./pages/officer/Farmers'));
 const FarmDetail = load(() => import('./pages/officer/Farmers'), 'FarmDetail');
 const AreaMap = load(() => import('./pages/officer/AreaMap'));
+const IotSensors = load(() => import('./pages/officer/IotSensors'));
 const Alerts = load(() => import('./pages/officer/Alerts'));
+const OfficerReceipts = load(() => import('./pages/officer/Receipts'));
+const Verify = load(() => import('./pages/public/Verify'));
 const Triage = load(() => import('./pages/officer/Triage'));
 const Planting = load(() => import('./pages/officer/Planting'));
 const Upazila = load(() => import('./pages/officer/UpazilaSupply'), 'Upazila');
@@ -147,7 +167,16 @@ export default function App() {
   return (
     <>
       <Routes>
-        <Route element={<PublicLayout />}><Route path="/" element={<Home />} /><Route path="/games" element={page(<Games />)} /><Route path="/play" element={page(<Play />)} /><Route path="/farm" element={page(<FarmGame />)} /><Route path="/kids" element={page(<KidsDream />)} /><Route path="/testkit" element={page(<TestKit />)} /><Route path="/whitepaper" element={page(<Whitepaper />)} /><Route path="/buyer" element={page(<BuyerMarket />)} /><Route path="/desk" element={<Navigate to="/desk/coop" replace />} /><Route path="/desk/:role" element={page(<Desk />)} /><Route path="/me" element={page(<Me />)} /><Route path="/bazar" element={page(<Bazar />)} /></Route>
+        <Route element={<PublicLayout />}><Route path="/" element={<Home />} /><Route path="/games" element={page(<Games />)} /><Route path="/play" element={page(<Play />)} /><Route path="/farm" element={page(<FarmGame />)} /><Route path="/kids" element={page(<KidsDream />)} /><Route path="/testkit" element={page(<TestKit />)} /><Route path="/whitepaper" element={page(<Whitepaper />)} /><Route path="/docs" element={page(<Docs />)} /><Route path="/buyer" element={page(<BuyerMarket />)} /><Route path="/desk" element={<Navigate to="/desk/coop" replace />} /><Route path="/desk/:role" element={page(<Desk />)} /><Route path="/me" element={page(<Me />)} /><Route path="/bazar" element={page(<Bazar />)} /><Route path="/verify" element={page(<Verify />)} /><Route path="/credits" element={page(<Credits />)} /><Route path="/team" element={page(<TeamProof />)} /></Route>
+        {['coldstore', 'driver', 'bank'].map((r) => (
+          <Route key={r} path={`/${r}`} element={page(<SupplyLayout role={r} />)}>
+            <Route index element={page(<RolePortal role={r} />)} />
+            {SUPPLY_FEATURES[r].map((x) => <Route key={x.path} path={x.path} element={page(<RoleFeature role={r} section={x.section} />)} />)}
+            <Route path="papers" element={page(<RolePapers role={r} />)} />
+            <Route path="samples" element={page(<RoleSamples role={r} />)} />
+            <Route path="sample/:id" element={page(<RoleSample role={r} />)} />
+          </Route>
+        ))}
         <Route path="/login" element={page(<Login />)} />
         <Route path="/join" element={page(<Join />)} />
         <Route path="/farmer" element={page(<FarmerLayout />)}>
@@ -159,10 +188,14 @@ export default function App() {
           <Route path="support" element={page(<Support />)} />
           <Route path="profile" element={page(<Profile />)} />
           <Route path="harvest" element={page(<Harvest />)} />
+          <Route path="sell" element={page(<SellCrop />)} />
           <Route path="impact" element={page(<Impact />)} />
+          <Route path="truck" element={page(<FarmerTruck />)} />
+          <Route path="machines" element={page(<FarmerMachines />)} />
           <Route path="update" element={page(<FieldUpdate />)} />
           <Route path="field3d" element={page(<Field3D />)} />
           <Route path="yieldmax" element={page(<YieldMax />)} />
+          <Route path="hatbazar" element={page(<FarmerHatBazar />)} />
           <Route path="guardian" element={page(<CropGuardian />)} />
           <Route path="agents" element={page(<AgentTeam />)} />
           <Route path="land" element={page(<LandApply />)} />
@@ -180,8 +213,12 @@ export default function App() {
           <Route path="farmers" element={page(<Farmers />)} />
           <Route path="farmers/:id" element={page(<FarmDetail />)} />
           <Route path="map" element={page(<AreaMap />)} />
+          <Route path="iot" element={page(<IotSensors />)} />
           <Route path="alerts" element={page(<Alerts />)} />
+          <Route path="receipts" element={page(<OfficerReceipts />)} />
           <Route path="triage" element={page(<Triage />)} />
+          <Route path="himagar" element={page(<OfficerHimagar />)} />
+          <Route path="finance" element={page(<OfficerFinance />)} />
           <Route path="planting" element={page(<Planting />)} />
           <Route path="supply" element={page(<Supply />)} />
           <Route path="upazila" element={page(<Upazila />)} />
@@ -192,6 +229,7 @@ export default function App() {
           <Route path="voice" element={page(<OfficerVoice />)} />
           <Route path="calls" element={page(<CallNotes />)} />
           <Route path="brief" element={page(<OfficerBrief />)} />
+          <Route path="bazar" element={page(<OfficerBazar />)} />
           <Route path="land" element={page(<LandDesk />)} />
           <Route path="accounts" element={page(<AccountsDesk />)} />
           <Route path="radar" element={page(<Radar />)} />

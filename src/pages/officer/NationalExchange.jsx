@@ -3,7 +3,7 @@
 // roads, the measured 2-year comparison of the three versions, and a quote for any pair of upazilas from the cited
 // truck rate and speed. Calculations live in engine/exchange.js; this page only draws them.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Play, Pause, RotateCcw, Truck, MapPin, Route as RouteIcon, Gauge, PackageCheck, AlertTriangle, Layers } from 'lucide-react';
+import { Play, Pause, RotateCcw, Truck, MapPin, Route as RouteIcon, Gauge, PackageCheck, AlertTriangle, Layers, Cpu } from 'lucide-react';
 import { useStore } from '../../store';
 import { PageHeader, Card, Badge, Button, Tags, Note, Select, Input, Segmented } from '../../components/ui';
 import { num } from '../../engine/dates';
@@ -11,7 +11,7 @@ import {
   buildGraph, routeTree, routeBetween, routeShape, quoteTransfer, pointAlong, HOUR, DAY,
   RATE_USD_PER_TKM, RATE_USD_RANGE, TK_PER_USD, TRUCK_KMH, TRUCK_TONS, KEEPS_HOURS,
 } from '../../engine/exchange';
-import { signColdStorageReceipt } from '../../engine/coldChain';
+import { signColdStorageReceipt, q10ShelfLife, spotVsStorageCircuitBreaker, rankBuyerHubBids } from '../../engine/coldChain';
 import { dispatchZapierEvent } from '../../engine/zapierBridge';
 import { dispatchN8nEvent } from '../../engine/n8nBridge';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
@@ -583,6 +583,8 @@ export default function NationalExchange() {
         </Card>
       </div>
 
+      <AgentColdChainCard T={T} n={n} crop={crop} />
+
       <Note>
         <span className="inline-flex items-center gap-1.5 font-semibold"><PackageCheck size={16} />{T('কীভাবে কাজ করে', 'How it works')}</span>{' '}
         {T('ঘাটতির অফিস অনুরোধ পাঠালে টন সংরক্ষিত হয়, তাই একই মাল দুজন নিতে পারে না। উদ্বৃত্তের অফিস গুদাম দেখে গ্রহণ করে, ট্রাক ছাড়ে; চালকের স্লিপের ৬ অঙ্কের কোড দিয়ে প্রাপক নিশ্চিত করে। পচনশীল মাল গ্রহণ ও ছাড়ার সময় আবার যাচাই হয়। প্রতিদিন সকালে জাতীয় পরিকল্পনা সব উদ্বৃত্ত আর ঘাটতি একসাথে মিলিয়ে সবচেয়ে বেশি টন সরানোর পথ খোঁজে (min-cost max-flow)।',
@@ -590,6 +592,79 @@ export default function NationalExchange() {
         {' '}<AlertTriangle size={14} className="inline" /> {T('ফেরি ও দ্বীপ (ভোলা, হাতিয়া, সন্দ্বীপ, মনপুরা) এখনো হিসাবে নেই।', 'Ferries and islands (Bhola, Hatiya, Sandwip, Monpura) are not worked out yet.')}
       </Note>
     </div>
+  );
+}
+
+function AgentColdChainCard({ T, n, crop }) {
+  const [res, setRes] = useState(null);
+  const [busy, setBusy] = useState(false);
+
+  const runAdvisor = async () => {
+    setBusy(true);
+    const payload = { upazila: 'Godagari', cropId: crop || 'tomato', quantityKg: 1000, tempC: 30, tripHours: 12 };
+    try {
+      const r = await fetch('/api/agents', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (r.ok) {
+        const data = await r.json();
+        if (data?.ok) { setRes(data); setBusy(false); return; }
+      }
+    } catch {
+      /* offline deterministic fallback below */
+    }
+    const q10 = q10ShelfLife(payload);
+    const circuit = spotVsStorageCircuitBreaker({ quantityKg: 1000, costFloorTk: 22, spotOfferTk: 18, expectedPostStorageTk: 36 });
+    const hubs = rankBuyerHubBids(payload);
+    setRes({
+      ok: true,
+      offline: true,
+      frameworks: ['Google ADK (@google/adk)', 'Mastra (@mastra/core)'],
+      adk: { q10, circuit, topHubs: hubs.slice(0, 3) },
+      mastra: { topHub: hubs[0] },
+    });
+    setBusy(false);
+  };
+
+  return (
+    <Card className="mb-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 className="flex items-center gap-2 text-[17px] font-bold">
+            <Cpu size={18} />
+            {T('Google ADK + Mastra কোল্ড-চেইন ও মার্কেট এজেন্ট', 'Google ADK + Mastra Cold-Chain & Market Agent')}
+          </h2>
+          <p className="mt-0.5 text-[13.5px] text-muted">
+            {T('নির্বাচিত ফসলের জন্য Q10 পচনশীলতা, স্পট বনাম হিমাগার সার্কিট ব্রেকার এবং সেরা ক্রেতা হাব যাচাই করুন।',
+              'Evaluate Q10 spoilage risk, spot-vs-storage arbitrage, and top B2B buyer hubs for the selected crop.')}
+          </p>
+        </div>
+        <Button onClick={runAdvisor} disabled={busy}>
+          {busy ? T('হিসাব চলছে...', 'Running...') : T('এজেন্ট বিশ্লেষণ চালান', 'Run ADK + Mastra Analysis')}
+        </Button>
+      </div>
+      {res && (
+        <dl className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <Stat
+            label={T('বাকি শেলফ-লাইফ (Q10)', 'Remaining Shelf Life (Q10)')}
+            value={`${n(res.adk?.q10?.remainingHours ?? 0, 1)} h`}
+            note={res.offline ? T('অফলাইন ডিটারমিনিস্টিক ইঞ্জিন', 'Offline deterministic engine') : 'Google ADK + Mastra'}
+          />
+          <Stat
+            label={T('সংরক্ষণ বনাম স্পট লাভ', 'Storage vs. Spot Gain')}
+            value={`৳${n(res.adk?.circuit?.deltaPiVsSpotTk ?? 0)}`}
+            note={res.adk?.circuit?.recommendHold ? T('হিমাগারে রাখা লাভজনক', 'Hold in storage') : T('দ্রুত বিক্রি করুন', 'Dispatch now')}
+          />
+          <Stat
+            label={T('সেরা ক্রেতা হাব', 'Top Buyer Hub')}
+            value={res.mastra?.topHub?.name ?? res.adk?.topHubs?.[0]?.name ?? '—'}
+            note={`৳${n(res.mastra?.topHub?.netTkPerKg ?? res.adk?.topHubs?.[0]?.netTkPerKg ?? 0, 1)}/kg`}
+          />
+        </dl>
+      )}
+    </Card>
   );
 }
 

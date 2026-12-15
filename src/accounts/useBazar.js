@@ -17,11 +17,12 @@ export function useBazar() {
   const { me, mode } = useAccounts();
   const [mine, setMine] = useState({ myPosts: [], offersOnMine: [], myOffers: [], unseen: { newOffers: 0, answers: 0, sold: 0 } });
   const [error, setError] = useState(null);
-  const live = mode === 'live'; // the board is shared, so it needs the server (a static host has none)
+  // the board is shared, so it needs the server (a static host has none); a sample account never reaches it
+  const live = mode === 'live' && !me?.sample;
   const timer = useRef(null);
 
   const load = useCallback(async () => {
-    if (!me) return;
+    if (!me || me.sample) return;
     try {
       const since = localStorage.getItem(seenKey(me.id)) ?? '';
       const r = await fetch(`/api/bazar?op=mine${since ? `&since=${encodeURIComponent(since)}` : ''}`, { credentials: 'same-origin', cache: 'no-store' });

@@ -26,7 +26,7 @@ export const scrollToId = (id) => {
   }
 };
 
-const SECTIONS = ['how', 'land', 'data', 'officer', 'faq'].filter((id) => PUBLIC_SHOW_DATA || id !== 'data');
+const SECTIONS = ['how', 'land', 'try', 'data', 'officer', 'voice-radar', 'faq'].filter((id) => PUBLIC_SHOW_DATA || id !== 'data');
 const GAME_PATHS = ['/games', '/play', '/farm', '/kids'];
 const SPY_LINE = 150;
 
@@ -124,24 +124,28 @@ export default function PublicLayout() {
   const nav = [
     ['how', T('কীভাবে কাজ করে', 'How it works')],
     ['land', T('জমি বাছাই', 'Your field')],
+    ['try', T('লাইভ হিসাব', 'Live tools')],
     ...(PUBLIC_SHOW_DATA ? [['data', T('তথ্যের উৎস', 'Data')]] : []),
-    ['officer', T('কৃষি কর্মকর্তা', 'Officers')],
-    ['bazar', T('বাজার', 'Bazar')],
-    ['desk', T('ফসলসেতু', 'FosolSetu')],
+    ['officer', T('কর্মকর্তা', 'Officers')],
+    ['buyer', T('বাজার', 'Market')],
     ['faq', T('জিজ্ঞাসা', 'FAQ')],
     ['whitepaper', T('হোয়াইটপেপার', 'Whitepaper')],
+    ['docs', T('ডকস', 'Docs')],
+    ['team', T('দল', 'Team')],
   ];
   const onGames = GAME_PATHS.some((p) => loc.pathname === p || loc.pathname.startsWith(`${p}/`));
   const onScience = loc.pathname === '/science' || loc.pathname.startsWith('/science/');
   const onWhitepaper = loc.pathname === '/whitepaper';
+  const onDocs = loc.pathname === '/docs';
+  const onTeam = loc.pathname === '/team';
+  const onBuyer = loc.pathname === '/buyer';
   const onDesk = loc.pathname.startsWith('/desk') || loc.pathname === '/me';
-  const onBazar = loc.pathname.startsWith('/bazar');
-  const active = onGames ? 'games' : onBazar ? 'bazar' : onDesk ? 'desk' : onWhitepaper ? 'whitepaper' : onScience ? 'science' : loc.pathname === '/' && !ctaActive ? spy : null;
+  const active = onGames ? 'games' : onDesk ? 'desk' : onBuyer ? 'buyer' : onWhitepaper ? 'whitepaper' : onDocs ? 'docs' : onTeam ? 'team' : onScience ? 'science' : loc.pathname === '/' && !ctaActive ? spy : null;
 
   const go = (id) => {
     setOpen(false);
-    if (id === 'whitepaper' || id === 'desk' || id === 'bazar') {
-      navigate(id === 'desk' ? '/desk/coop' : id === 'bazar' ? '/bazar' : '/whitepaper');
+    if (id === 'whitepaper' || id === 'desk' || id === 'team' || id === 'docs' || id === 'buyer') {
+      navigate(id === 'desk' ? '/desk/coop' : id === 'team' ? '/team' : id === 'docs' ? '/docs' : id === 'buyer' ? '/buyer' : '/whitepaper');
       return;
     }
     setSpy(id);
@@ -227,7 +231,9 @@ export default function PublicLayout() {
       onClick={() => setOpen(false)}
       className={`${cls} ${lit ? '!text-white !bg-transparent !ring-transparent' : onGames ? (slide ? '!bg-transparent !ring-transparent' : 'bg-primary-700 !text-white shadow-[inset_0_1px_0_rgba(255,255,255,.3)]') : ''}`}
     >
-      <Swords size={15} />{T('খেলে শিখুন', 'Learn by playing')}
+      <Swords size={14} />
+      <span className="2xl:hidden">{T('গেমস', 'Games')}</span>
+      <span className="hidden 2xl:inline">{T('খেলে শিখুন', 'Learn by playing')}</span>
     </NavLink>
   );
 
@@ -259,7 +265,7 @@ export default function PublicLayout() {
                   'Rabi 2026–27 · 25 seasons of NASA weather, today’s forecast and river flow'
                 )}
               </p>
-              {PUBLIC_SHOW_DATA && (
+              {PUBLIC_SHOW_DATA ? (
       <button
                 type="button"
                 onClick={() => go('data')}
@@ -268,7 +274,16 @@ export default function PublicLayout() {
                 {T('তথ্য দেখুন', 'Explore data')}
                 <ArrowRight size={12} className="-rotate-45 transition-transform duration-300 group-hover:rotate-0" />
               </button>
-      )}
+              ) : (
+      <button
+                type="button"
+                onClick={() => go('try')}
+                className="group hidden shrink-0 items-center gap-1 font-mono text-[11px] font-semibold text-mint-400 transition hover:text-white sm:inline-flex cursor-pointer"
+              >
+                {T('লাইভ হিসাব দেখুন', 'Try live tools')}
+                <ArrowRight size={12} className="-rotate-45 transition-transform duration-300 group-hover:rotate-0" />
+              </button>
+              )}
             </div>
             <button
               type="button"
@@ -289,13 +304,13 @@ export default function PublicLayout() {
             ref={barRef}
             onPointerMove={glide}
             onPointerLeave={unglide}
-            className={`lg-bar flex h-[64px] w-full max-w-full items-center justify-between gap-1.5 overflow-hidden rounded-[26px] pl-2.5 pr-2 sm:pl-3 2xl:gap-3 ${solid || open ? 'is-solid' : ''} ${busy ? 'is-busy' : ''}`}
+            className={`lg-bar flex h-[64px] w-full max-w-full items-center justify-between gap-1.5 overflow-x-clip rounded-[26px] pl-2.5 pr-2 sm:pl-3 2xl:gap-3 ${solid || open ? 'is-solid' : ''} ${busy ? 'is-busy' : ''}`}
           >
             <Link to="/" aria-label={T('প্রথম পাতা', 'Home')} onClick={toTop} className="flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-2xl">
               <BrandMark size={38} />
             </Link>
 
-            <nav ref={navRef} className="relative hidden min-w-0 items-center whitespace-nowrap xl:flex" aria-label={T('প্রধান', 'Main')}>
+            <nav ref={navRef} className="relative hidden shrink-0 items-center whitespace-nowrap xl:flex" aria-label={T('প্রধান', 'Main')}>
               {/* Ghost hover pill */}
               <span ref={hoverRef} aria-hidden="true" className="nav-hover-ind opacity-0" />
               {/* Liquid droplet active pill */}
@@ -310,36 +325,36 @@ export default function PublicLayout() {
                     data-nav={id}
                     onClick={() => go(id)}
                     aria-current={active === id ? 'true' : undefined}
-                    className="relative rounded-full px-1.5 py-1.5 text-[12.5px] font-semibold text-ink/75 transition-colors duration-200 hover:text-primary-900 cursor-pointer 2xl:px-3 2xl:py-2 2xl:text-[14px]"
+                    className="relative rounded-full px-1.5 py-1.5 text-[12px] font-semibold text-ink/75 transition-colors duration-200 hover:text-primary-900 cursor-pointer 2xl:px-2.5 2xl:py-2 2xl:text-[13.5px]"
                   >
                     {label}
                   </button>
                 ))}
-                {playLink('relative ml-0.5 inline-flex min-h-9 items-center gap-1 rounded-full bg-primary-600/10 px-2 py-1.5 text-[12.5px] font-semibold text-primary-800 ring-1 ring-primary-600/20 transition-colors duration-200 hover:bg-primary-600/15 2xl:ml-1 2xl:min-h-10 2xl:gap-1.5 2xl:px-3.5 2xl:py-2 2xl:text-[14px]', true, false)}
+                {playLink('relative ml-0.5 inline-flex min-h-9 items-center gap-1 rounded-full bg-primary-600/10 px-2 py-1.5 text-[12px] font-semibold text-primary-800 ring-1 ring-primary-600/20 transition-colors duration-200 hover:bg-primary-600/15 2xl:ml-1 2xl:min-h-10 2xl:gap-1.5 2xl:px-3 2xl:py-2 2xl:text-[13.5px]', true, false)}
               </div>
 
               {/* Zero-fringe inverted white text layer clipped to exact pill bounds */}
               <div ref={litLayerRef} aria-hidden="true" className="nav-links-lit" style={{ clipPath: 'inset(0 100% 0 0)' }}>
                 {nav.map(([id, label]) => (
-                  <span key={id} className="rounded-full px-1.5 py-1.5 text-[12.5px] font-semibold text-white 2xl:px-3 2xl:py-2 2xl:text-[14px]">
+                  <span key={id} className="rounded-full px-1.5 py-1.5 text-[12px] font-semibold text-white 2xl:px-2.5 2xl:py-2 2xl:text-[13.5px]">
                     {label}
                   </span>
                 ))}
-                {playLink('relative ml-0.5 inline-flex min-h-9 items-center gap-1 rounded-full px-2 py-1.5 text-[12.5px] font-semibold text-white 2xl:ml-1 2xl:min-h-10 2xl:gap-1.5 2xl:px-3.5 2xl:py-2 2xl:text-[14px]', true, true)}
+                {playLink('relative ml-0.5 inline-flex min-h-9 items-center gap-1 rounded-full px-2 py-1.5 text-[12px] font-semibold text-white 2xl:ml-1 2xl:min-h-10 2xl:gap-1.5 2xl:px-3 2xl:py-2 2xl:text-[13.5px]', true, true)}
               </div>
             </nav>
 
-            <div className="ml-auto hidden shrink-0 items-center gap-1.5 whitespace-nowrap sm:flex xl:ml-0 2xl:gap-2">
+            <div className="ml-auto hidden shrink-0 items-center gap-1 whitespace-nowrap sm:flex xl:ml-0 2xl:gap-1.5">
               <span className="hidden lg:inline xl:hidden">{playLink('inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary-600/10 px-3.5 py-2 text-[15px] font-semibold text-primary-800 ring-1 ring-primary-600/20 transition hover:bg-primary-600/20')}</span>
               <button
                 type="button"
                 onClick={openCommandPalette}
-                className="glass-pill inline-flex h-11 items-center gap-2 rounded-full px-3 text-[14px] font-semibold text-ink/80 transition-all hover:bg-white/80 hover:text-ink hover:scale-105 active:scale-95 shadow-2xs cursor-pointer"
+                className="glass-pill inline-flex h-9 items-center gap-1.5 rounded-full px-2.5 text-[12.5px] font-semibold text-ink/85 transition-all hover:bg-white/85 hover:text-ink hover:scale-105 active:scale-95 shadow-2xs cursor-pointer 2xl:h-10 2xl:gap-2 2xl:px-3.5 2xl:text-[13.5px]"
                 aria-label={T('খুঁজুন (Cmd+K)', 'Search (Cmd+K)')}
               >
-                <Search size={16} className="text-primary-700" />
-                <span className="hidden md:inline xl:hidden text-muted font-normal text-[13px]">{T('খুঁজুন', 'Search')}</span>
-                <kbd className="hidden lg:inline-flex xl:hidden items-center rounded border border-border/70 bg-black/[0.04] px-1.5 py-0.5 font-mono text-[10px] font-bold text-muted">
+                <Search size={14} className="text-primary-700" />
+                <span className="hidden sm:inline">{T('খুঁজুন', 'Search')}</span>
+                <kbd className="hidden 2xl:inline-flex items-center rounded border border-border/70 bg-black/[0.04] px-1.5 py-0.5 font-mono text-[10px] font-bold text-muted">
                   ⌘K
                 </kbd>
               </button>

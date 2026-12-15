@@ -76,8 +76,8 @@ in that the Congress uses the same rubric, and change this table if it does not.
 
 | Criterion (BuildFest 2026 wording) | Points | Our proof | Honest gap |
 | --- | --- | --- | --- |
-| Innovation | 20 | Rotation replayed through 25 seasons of NASA weather; radar rain-onset vs transplanting; visit plan as a QUBO; every AI answer checked against the app's own data (`replyCheck.js`) | Ideas are combined in a new way, not new science |
-| Technical Execution | 20 | 997 Node tests passing at the last run (`npm test`; count in `EVIDENCE.md` via `npm run evidence -- --tests`), measured results in `EVIDENCE.md`, offline-first PWA and Android APK, Bangla voice and SMS | Live AI needs keys on Vercel (`npm run check:deploy`) |
+| Innovation | 20 | Rotation replayed through 25 seasons of NASA weather; radar rain-onset vs transplanting; visit plan as a QUBO; every AI answer checked against the app's own data (`replyCheck.js`); IRRI/FAO-style Sowing & Yield DST + bidirectional Farmer ↔ Officer Hat-Bazar daily price & complaint sync | Ideas are combined in a new way, not new science |
+| Technical Execution | 20 | 1,341 Node tests passing across 63 suites with 0 failures (`npm test`; count in `EVIDENCE.md` via `npm run evidence -- --tests`), measured results in `EVIDENCE.md`, offline-first PWA and Android APK (`com.agros.app` v2.0.0), Bangla voice and SMS | Live AI needs keys on Vercel (`npm run check:deploy`) |
 | Business Model (+ Global Readiness) | 20 | [BUSINESS_MODEL.md](BUSINESS_MODEL.md): free for farmers; office, programme and consent-gated API customers *to test*; global data sources | No paying customer or measured cost per farmer yet |
 | Real-World Impact (+ Ethical AI Compliance) | 20 | Climate-smart table above; officer review (`REVIEW_LOG.md`); [ETHICAL_AI.md](ETHICAL_AI.md): human approval, consent, no AI doses, "not sure" gate, privacy suppression | No field trial with farmers yet |
 | Scalability (+ NRB Collaboration) | 10 | New upazila = a data run; language is a layer; engine runs in the browser | NRB member's contribution: **write it in, in their own words** (the team page lists one NRB member) |

@@ -46,7 +46,7 @@ function splitSqlStatements(sqlText) {
   return out;
 }
 
-const files = ['db/postgres/land.sql', 'db/postgres/agros_platform.sql'];
+const files = ['db/postgres/land.sql', 'db/postgres/agros_platform.sql', 'db/postgres/agros_vector_rag.sql'];
 for (const file of files) {
   const stmts = splitSqlStatements(readFileSync(file, 'utf8'));
   console.log(`Applying ${file} (${stmts.length} statements)...`);

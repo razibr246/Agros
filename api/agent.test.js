@@ -280,3 +280,51 @@ test('the Claude path asks for prompt caching on a stable prefix', async () => {
     globalThis.fetch = saved.f;
   }
 });
+
+// Chakra council (src/engine/chakraCouncil.js): with CHAKRA_COUNCIL=all and two models, both answer at once and the
+// better checked answer is sent, whichever came first; the summary says who answered without their texts.
+async function withCouncil(geminiOut, agrosOut, run, mode = 'all') {
+  const saved = { key: process.env.GEMINI_API_KEY, url: process.env.AGROS_LLM_URL, mode: process.env.CHAKRA_COUNCIL, fetch: globalThis.fetch };
+  process.env.GEMINI_API_KEY = 'test'; process.env.AGROS_LLM_URL = 'http://agros.test/v1'; process.env.CHAKRA_COUNCIL = mode;
+  const calls = [];
+  globalThis.fetch = async (url) => {
+    calls.push(String(url));
+    if (String(url).startsWith('http://agros.test/v1/chat/completions')) return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(agrosOut) } }] }), { status: 200 });
+    return sse(geminiOut);
+  };
+  const restore = (k, v) => { if (v === undefined) delete process.env[k]; else process.env[k] = v; };
+  try { return await run(calls); } finally {
+    restore('GEMINI_API_KEY', saved.key); restore('AGROS_LLM_URL', saved.url); restore('CHAKRA_COUNCIL', saved.mode);
+    globalThis.fetch = saved.fetch;
+  }
+}
+
+test('the council sends the best checked answer, not the first, and names who answered', () => withCouncil(
+  { reply: 'আজই সেচ দিন, মাটিতে ৪০ মিমি ঘাটতি।', proposals: [] },
+  { reply: 'আজ সেচ দেবেন না, আগামী ৩ দিনে ১২ মিমি বৃষ্টি আসছে।', proposals: [] },
+  async (calls) => {
+    const res = response();
+    await ask(res);
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.reply, 'আজ সেচ দেবেন না, আগামী ৩ দিনে ১২ মিমি বৃষ্টি আসছে।');
+    assert.equal(res.body.provider, 'agros');
+    assert.equal(res.body.check.ok, true);
+    assert.deepEqual(res.body.council.map((c) => c.provider), ['agros', 'gemini']);
+    assert.equal(res.body.council[0].ok, true);
+    assert.ok(res.body.council[1].problems.includes('R1_RAIN_OFFSET'));
+    assert.ok(!JSON.stringify(res.body.council).includes('৪০ মিমি'));
+    assert.ok(calls.some((u) => u.includes('generativelanguage')) && calls.some((u) => u.startsWith('http://agros.test')));
+  },
+));
+
+test('by default the council meets only for deep thinking; a normal turn takes the usual path', () => withCouncil(
+  { reply: 'আজ সেচ দেবেন না, আগামী ৩ দিনে ১২ মিমি বৃষ্টি আসছে।', proposals: [] },
+  { reply: 'unused', proposals: [] },
+  async (calls) => {
+    const res = response();
+    await ask(res);
+    assert.equal(res.body.council, undefined);
+    assert.ok(!calls.some((u) => u.startsWith('http://agros.test')));
+  },
+  'deep',
+));
