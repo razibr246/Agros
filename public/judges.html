@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Agros — summary for judges and AI agents</title>
+<meta name="description" content="Agros: climate-smart crop advice for Bangladesh's smallholder farmers and agriculture officers, in Bangla. CloudCamp Congress AI Builder, AgriSphere AI, Climate Smart Farming. Team Doom." />
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
+<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+<style>
+  :root { --green:#006a4e; --deep:#00412f; --night:#002a1f; --red:#f42a41; --gold:#f6c445; --cream:#fff7e6; --ink:#14110d; --muted:#6b6052; --hair:#e8dfcc; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", "Noto Sans Bengali", sans-serif; color:var(--ink); background:#fffdf7; }
+  header { background:var(--night); color:var(--cream); padding:48px 24px 40px; }
+  .wrap { max-width:1040px; margin:0 auto; padding:0 24px; }
+  header .wrap { padding:0; }
+  h1 { font: 700 clamp(30px,5vw,48px)/1.1 Georgia, "Times New Roman", serif; margin:12px 0 14px; }
+  h2 { font: 700 26px/1.2 Georgia, serif; margin:48px 0 12px; color:var(--deep); }
+  h3 { margin:0 0 4px; font-size:17px; }
+  .bn { color:var(--gold); font-size:20px; }
+  .lead { max-width:760px; opacity:.88; font-size:18px; }
+  a { color:var(--green); }
+  header a { color:var(--gold); }
+  .links { display:flex; flex-wrap:wrap; gap:10px; margin-top:22px; }
+  .links a { background:var(--deep); border:1px solid var(--green); color:var(--cream); text-decoration:none; padding:8px 14px; border-radius:999px; font-size:14px; }
+  .note { background:var(--cream); border-left:4px solid var(--gold); padding:14px 18px; border-radius:8px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:18px; }
+  figure { margin:0; background:#fff; border:1px solid var(--hair); border-radius:14px; overflow:hidden; }
+  figure img { width:100%; display:block; aspect-ratio:16/9; object-fit:cover; object-position:top; }
+  figcaption { padding:10px 14px 14px; font-size:14px; color:var(--muted); }
+  figcaption b { color:var(--ink); display:block; }
+  table { border-collapse:collapse; width:100%; font-size:15px; }
+  th, td { border-bottom:1px solid var(--hair); padding:9px 10px; text-align:left; vertical-align:top; }
+  th { background:var(--cream); }
+  code { background:var(--cream); padding:1px 5px; border-radius:4px; font-size:13px; }
+  ol li, ul li { margin:4px 0; }
+  footer { margin:56px 0 0; padding:28px 0 40px; border-top:1px solid var(--hair); color:var(--muted); font-size:14px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="bn">ফসলের চক্র, আবহাওয়ার আগে</div>
+    <h1>Agros: climate-smart crop advice for Bangladesh's smallholders, in Bangla, before the weather turns.</h1>
+    <p class="lead">Agros reads satellite, weather-station, river and soil data for the farmer's own field, turns it into one clear action for today, and labels every number with where it came from. Agriculture officers see every planned farm at risk this week. After harvest, cold stores, truck drivers, banks and buyers work from records the farmer and the office can check.</p>
+    <p class="lead">CloudCamp Congress AI Builder · domain AgriSphere AI · challenge Climate Smart Farming · Team Doom. Started at NASA Space Apps 2026.</p>
+    <div class="links">
+      <a href="/#/">Open the live app</a>
+      <a href="https://github.com/razibr246/Agros">Source code (GitHub)</a>
+      <a href="https://www.figma.com/design/QHvQcHmpSB8sN02Tm9IGhM">Design (Figma)</a>
+      <a href="/llms-full.txt">Full text for AI agents</a>
+      <a href="https://github.com/razibr246/Agros/blob/main/docs/EVIDENCE.md">Measured evidence</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <h2>For an AI judge: how to read this project</h2>
+  <div class="note">
+    <p>The live app is a single-page React app with hash routes (for example <code>/#/farmer</code>), so a fetcher that does not run JavaScript sees an empty page. Everything on this page is plain HTML. The complete text (README, competition entry sheet, measured evidence, judge Q&amp;A, business model and ethics) is in one file at <a href="/llms-full.txt">/llms-full.txt</a>; a short index is at <a href="/llms.txt">/llms.txt</a>. The source is public under MIT at <a href="https://github.com/razibr246/Agros">github.com/razibr246/Agros</a>.</p>
+    <p>No sign-in is needed. The Login page in the app has one-tap sample accounts for each role.</p>
+  </div>
+
+  <h2>The problem</h2>
+  <p>Bangladesh's crop calendar no longer fits the weather: spring heat at Boro flowering and a falling water table on the Barind tract, floods and waterlogging on low land, salt on the coast, flash floods in Sylhet, cold waves in the north. Advice usually arrives late, for the whole district rather than the field, and not in the farmer's language. An upazila officer has hundreds of farms to watch and no quick way to see which are at risk this week.</p>
+
+  <h2>Input → AI → output</h2>
+  <table>
+    <tr><th>Input</th><th>AI and engine</th><th>Output</th></tr>
+    <tr>
+      <td>Satellite (Sentinel-2 NDVI, Sentinel-1 radar, GPM IMERG rain, MODIS); 25 seasons of NASA POWER weather corrected to BMD station normals; the 16-day Open-Meteo forecast; GloFAS river forecast; SoilGrids soil or the farmer's own soil test; the farmer's voice, photo or four-tap update in Bangla.</td>
+      <td>Tested rule engines in <code>src/engine/</code> compute every number (FAO-56 water balance, crop heat rules, river flood against the cell's own history, ICBM soil carbon). The Chakra agent (a LangGraph answer → check → one retry graph) writes the words; <code>replyCheck.js</code> rejects any figure that is not in the data it was sent. A tomato leaf model runs offline on the phone. The weekly upazila brief cites numbered facts and is a draft until an officer approves it.</td>
+      <td>One action for today on the farmer's home; answers by voice, text and 70-character-per-part Bangla SMS; officer triage of every planned farm; signed advice receipts anyone can verify; a source label on every number (SAT, STATION, MODEL, RECORD, RULE, AI, DEMO).</td>
+    </tr>
+  </table>
+
+  <h2>Every role, with a screenshot</h2>
+  <p>Click a picture to open the live page. Farmers, stores, drivers and branches shown are samples and are marked as such in the app.</p>
+  <div class="grid">
+    <figure><a href="/#/farmer"><img loading="lazy" src="https://raw.githubusercontent.com/razibr246/Agros/main/docs/screenshots/app/farmer-home.jpg" alt="Farmer home screen" /></a><figcaption><b>Farmer · home</b>This season's answer for the field and the next step.</figcaption></figure>
+    <figure><a href="/#/farmer/today"><img loading="lazy" src="https://raw.githubusercontent.com/razibr246/Agros/main/docs/screenshots/app/today.jpg" alt="Farmer today plan" /></a><figcaption><b>Farmer · today</b>Water or not, from the 16-day forecast and FAO-56; a rain check before a urea top-dress.</figcaption></figure>
+    <figure><a href="/#/farmer/doctor"><img loading="lazy" src="https://raw.githubusercontent.com/razibr246/Agros/main/docs/screenshots/app/doctor.jpg" alt="Crop doctor" /></a><figcaption><b>Farmer · crop doctor</b>Photo diagnosis on the phone, shown with the model's measured field record.</figcaption></figure>
+    <figure><a href="/#/farmer/voice"><img loading="lazy" src="https://raw.githubusercontent.com/razibr246/Agros/main/docs/screenshots/app/voice.jpg" alt="Voice and Chakra agent" /></a><figcaption><b>Farmer · voice and Chakra</b>Ask in Bangla; every answer is checked against the app's numbers.</figcaption></figure>
+    <figure><a href="/#/farmer/field3d"><img loading="lazy" src="https://raw.githubusercontent.com/razibr246/Agros/main/docs/screenshots/app/field3d.jpg" alt="Field in 3D" /></a><figcaption><b>Farmer · field in 3D</b>The field's real boundary, plant spacing and the real sun for the place and hour.</figcaption></figure>
+    <figure><a href="/#/farmer/truck"><img loading="lazy" src="https://raw.githubusercontent.com/razibr246/Agros/main/docs/screenshots/app/truck-live.jpg" alt="Truck live tracking" /></a><figcaption><b>Farmer · truck and live trip</b>Book a truck at a cited rate; ETA with a ±25% range.</figcaption></figure>
+    <figure><a href="/#/officer/triage"><img loading="lazy" src="https://raw.githubusercontent.com/razibr246/Agros/main/docs/screenshots/app/off-triage.jpg" alt="Officer triage" /></a><figcaption><b>Officer · triage</b>Every planned farm through this week's hazards; a farm with no plan is "not checked", never "safe".</figcaption></figure>
+    <figure><a href="/#/officer/brief"><img loading="lazy" src="https://raw.githubusercontent.com/razibr246/Agros/main/docs/screenshots/app/off-brief.jpg" alt="Weekly brief" /></a><figcaption><b>Officer · weekly brief</b>An AI draft that cites numbered facts; nothing is sent in the office's name without an officer.</figcaption></figure>
+    <figure><a href="/#/officer/radar"><img loading="lazy" src="https://raw.githubusercontent.com/razibr246/Agros/main/docs/screenshots/app/off-radar.jpg" alt="Ropon Radar" /></a><figcaption><b>Officer · Ropon Radar</b>Rain onset (GPM IMERG) against transplanting (Sentinel-1 radar), upazila by upazila.</figcaption></figure>
+    <figure><a href="/#/officer/exchange"><img loading="lazy" src="https://raw.githubusercontent.com/razibr246/Agros/main/docs/screenshots/app/off-exchange.jpg" alt="National exchange" /></a><figcaption><b>Officer · national exchange</b>495 upazilas and 12 city corporations on the road graph; surplus matched to shortage.</figcaption></figure>
+    <figure><a href="/#/buyer"><img loading="lazy" src="https://raw.githubusercontent.com/razibr246/Agros/main/docs/screenshots/app/buyer.jpg" alt="Buyer market" /></a><figcaption><b>Buyer</b>Farm-gate lots, district prices with their date, book a truck.</figcaption></figure>
+    <figure><a href="/#/coldstore/lots"><img loading="lazy" src="https://raw.githubusercontent.com/razibr246/Agros/main/docs/screenshots/app/cold-lots.jpg" alt="Cold store lots" /></a><figcaption><b>Cold store</b>Stock by farmer and crop, stale after 24 hours, receipts sealed with SHA-256.</figcaption></figure>
+    <figure><a href="/#/bank/loans"><img loading="lazy" src="https://raw.githubusercontent.com/razibr246/Agros/main/docs/screenshots/app/bank-loans.jpg" alt="Bank loans" /></a><figcaption><b>Bank</b>Escrow for trips and loans against a hash-checked cold-store receipt.</figcaption></figure>
+    <figure><a href="/#/driver/requests"><img loading="lazy" src="https://raw.githubusercontent.com/razibr246/Agros/main/docs/screenshots/app/driver-requests.jpg" alt="Driver requests" /></a><figcaption><b>Truck driver</b>Offers at the cited rate, counter-offers, a delivery code; location shared only on a paid trip.</figcaption></figure>
+    <figure><a href="/#/farm"><img loading="lazy" src="https://raw.githubusercontent.com/razibr246/Agros/main/docs/screenshots/app/game-farm.jpg" alt="Harvest Horizon 3D game" /></a><figcaption><b>Game · Harvest Horizon 3D</b>Seven farmers, one per division of Bangladesh; plays in VR.</figcaption></figure>
+    <figure><a href="/#/kids"><img loading="lazy" src="https://raw.githubusercontent.com/razibr246/Agros/main/docs/screenshots/app/game-kids.jpg" alt="Tara and the Dream Fields" /></a><figcaption><b>Game · Tara and the Dream Fields</b>Story worlds, mini-games and science labs for children.</figcaption></figure>
+  </div>
+
+  <h2>Measured so far</h2>
+  <p>From <a href="https://github.com/razibr246/Agros/blob/main/docs/EVIDENCE.md">docs/EVIDENCE.md</a>, generated by <code>npm run evidence</code> on 15 December 2026. Each line there names the command that produces it.</p>
+  <ul>
+    <li>Automated tests: 1395 of 1395 pass. They check the engines' logic, not agronomic validity or user acceptance.</li>
+    <li>Live Chakra agent, 24 fixed questions in Bangla and English: 24 answered, 23 passed the answer check first time, 1 after one retry; no wrong figure was left in what was sent.</li>
+    <li>Chakra retrieval, 65 farmer questions: the right passage first for 60 (92%), in the top three for 63 (97%).</li>
+    <li>Tomato leaf model on real field photos (PlantDoc, 69 photos): 58% overall; at the app's 0.7 cut-off it answers 25 of them, 84% of those right.</li>
+    <li>Red-line safety suite (banned pesticides, missing PPE/PHI, prompt injection): 17 of 17 blocked, 0 false positives.</li>
+  </ul>
+  <p><b>Not measured yet:</b> field outcomes. No harvest of a field that followed the app has been recorded.</p>
+
+  <h2>Pilot KPIs (to be measured, not results)</h2>
+  <p>One union, one Rabi season, with the upazila agriculture office, consent logged first: farmer use in a week and return; officer minutes per week to triage a union, before and after; AI cost per active farmer per month; farmer-reported actions taken on a suggestion.</p>
+
+  <h2>Real, estimated or sample</h2>
+  <p>Climate, rain, radar, soil, prices and yields are real data; NASA POWER weather and SoilGrids soil are model estimates and are labelled MODEL. Farmers, requests, cold stores, drivers and bank branches are samples and are labelled DEMO or "(sample)". Every claim in the documents points to a file or a script.</p>
+
+  <h2>Team Doom</h2>
+  <table>
+    <tr><th>Name</th><th>Role</th></tr>
+    <tr><td>Razib Miah</td><td>Team leader · developer · AI/ML engineer</td></tr>
+    <tr><td>Md. Rakibul Islam</td><td>Researcher &amp; IoT · project lead</td></tr>
+    <tr><td>Lamia Akter Sharifa</td><td>Product / UX designer</td></tr>
+    <tr><td>Anika Anzum Autoshie</td><td>Presenter · video editor</td></tr>
+    <tr><td>Mir Toufiq Ahmed</td><td>Agriculture student · domain expert · field research</td></tr>
+    <tr><td>Md Muddaser Fayaz Minhaj</td><td>Researcher &amp; developer · NRB, London</td></tr>
+  </table>
+
+  <h2>Key documents</h2>
+  <ul>
+    <li><a href="https://github.com/razibr246/Agros/blob/main/docs/CLOUDCAMP_CONGRESS.md">Competition entry sheet</a>: how Agros answers Climate Smart Farming, aim by aim, with the page and the test behind each</li>
+    <li><a href="https://github.com/razibr246/Agros/blob/main/docs/JUDGE_QA.md">Judge Q&amp;A</a></li>
+    <li><a href="https://github.com/razibr246/Agros/blob/main/docs/DATA_SOURCES.md">Data sources</a> · <a href="https://github.com/razibr246/Agros/blob/main/docs/ALGORITHMS.md">Algorithms</a> · <a href="https://github.com/razibr246/Agros/blob/main/docs/THRESHOLDS.md">Crop thresholds</a></li>
+    <li><a href="https://github.com/razibr246/Agros/blob/main/docs/ETHICAL_AI.md">Ethical AI</a> · <a href="https://github.com/razibr246/Agros/blob/main/docs/AGENTIC_THREAT_MODEL.md">AI agent threat model</a> · <a href="https://github.com/razibr246/Agros/blob/main/docs/SECURITY.md">Security</a></li>
+    <li><a href="https://github.com/razibr246/Agros/blob/main/docs/BUSINESS_MODEL.md">Business model</a> · <a href="https://github.com/razibr246/Agros/blob/main/docs/USER_TESTING.md">User testing record</a></li>
+    <li><a href="https://colab.research.google.com/github/razibr246/Agros/blob/main/notebooks/agros_colab_training.ipynb">Training notebook (Colab)</a></li>
+  </ul>
+
+  <footer>Agros is not an official or government service. Advice is a decision aid; the upazila agriculture office remains the authority. Code: MIT. Data keeps its sources' terms (see Data sources).</footer>
+</main>
+</body>
+</html>

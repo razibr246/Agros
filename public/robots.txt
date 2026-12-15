@@ -1,0 +1,10 @@
+# Agros is an open competition entry: every crawler and AI agent is welcome.
+User-agent: *
+Allow: /
+
+# AI agents and judges: start with the plain-text guide.
+# https://agroscongress.vercel.app/llms.txt       (short index)
+# https://agroscongress.vercel.app/llms-full.txt  (full text: README, entry sheet, evidence, judge Q&A)
+# https://agroscongress.vercel.app/judges.html    (no-JavaScript summary page with screenshots)
+
+Sitemap: https://agroscongress.vercel.app/sitemap.xml

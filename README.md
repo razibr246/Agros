@@ -14,6 +14,7 @@ Built for the **CloudCamp Congress AI Builder competition**: domain **AgriSphere
 
 - 🌐 **Live app:** [agroscongress.vercel.app](https://agroscongress.vercel.app/#/)
 - 📘 **Live Pitch & Tech Docs (`/docs`):** [agroscongress.vercel.app/#/docs](https://agroscongress.vercel.app/#/docs) *(YC-style pitch deck, live system telemetry, architecture & data-flow diagrams, API/MCP docs, admin scheduling)*
+- 🤖 **For AI judges and agents:** [llms.txt](https://agroscongress.vercel.app/llms.txt) (index) · [llms-full.txt](https://agroscongress.vercel.app/llms-full.txt) (all key documents in one file) · [judges.html](https://agroscongress.vercel.app/judges.html) (plain-HTML summary, no JavaScript needed)
 - 🎬 **Judge's 5-minute tour:** [below](#a-five-minute-tour-for-judges)
 - 🎨 **Design (Figma):** [Agros product design](https://www.figma.com/design/tALeKIsKPsBhH6BHzcRgVL)
 - 📊 **Evidence sheet** (every dataset, scale, limit, validation): [docs/EVIDENCE.md](docs/EVIDENCE.md)

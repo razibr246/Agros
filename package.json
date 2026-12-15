@@ -73,7 +73,8 @@
     "eval:redteam": "cd scripts/eval/redteam && PROMPTFOO_DISABLE_TELEMETRY=1 PROMPTFOO_DISABLE_UPDATE=1 npx -y promptfoo@0.127.0 eval -c promptfooconfig.yaml --no-cache -j 2 -o results.json",
     "bot:30m": "node scripts/bot/agros_bot.mjs --continuous --interval-ms=1800000",
     "photos:crops": "node scripts/photos/crop_photos.mjs",
-    "photos:paddy": "node scripts/photos/golden_paddy.mjs"
+    "photos:paddy": "node scripts/photos/golden_paddy.mjs",
+    "data:llms": "node scripts/build/llms_full.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.135.0",

@@ -22,6 +22,11 @@ As listed on the CloudCamp team page on 3 December 2026.
 | Md. Rakibul Islam | AI/ML engineer, project lead, research | in person |
 | Lamia Akter Sharifa | Product/UX designer, presenter | in person |
 
+**Team now (15 December 2026, `src/data/team.js` and the in-app team page `/team`): six members.** Razib Miah (team
+leader, developer, AI/ML engineer), Md. Rakibul Islam (researcher & IoT, project lead), Lamia Akter Sharifa (product/UX
+designer), Anika Anzum Autoshie (presenter, video editor; joined after the list above), Mir Toufiq Ahmed (agriculture
+student, domain expert, field research) and Md Muddaser Fayaz Minhaj, "MuFa" (researcher & developer, NRB, London).
+
 The team page showed the pre-judgment eligibility as +7 points: team size (5 members, +5), one NRB member (+1) and one
 female member (+1), all self-flagged. Check it on the team page again before the deadline.
 
@@ -52,8 +57,9 @@ the code behind it and how far it has been checked.
 **AI in the loop.** The চক্র Chakra Agent answers in Bangla or English from the app's own numbers. Every reply is checked
 against the data it was sent (`replyCheck.js`) and asked for again or repaired if it fails. Anything sent in the
 office's name needs an officer's approval. Also: a crop doctor from photos, voice and SMS answers, and call notes that
-keep an amount only when its words are in the transcript. The measured figures are in EVIDENCE.md (retrieval: right
-passage first 45 of 60, in the top three 53 of 60; answer check: 24 of 24 passed, offline and live).
+keep an amount only when its words are in the transcript. The measured figures are in EVIDENCE.md (on 15 December 2026: retrieval
+right passage first 60 of 65, in the top three 63 of 65; answer check 24 of 24 passed, offline and live; 1395 of 1395
+automated tests passed).
 
 **Real or sample.** Climate, rain, radar, soil, prices and yields are real data. Farmers, fields and requests are samples.
 Every number in the app carries a label saying what produced it (satellite, station, model, record, rule, AI, demo).
