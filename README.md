@@ -13,6 +13,7 @@ Built for the **CloudCamp Congress AI Builder competition**: domain **AgriSphere
 
 - 🌐 **Live app:** [agroscongress.vercel.app](https://agroscongress.vercel.app/#/)
 - 🎬 **Judge's 5-minute tour:** [below](#a-five-minute-tour-for-judges)
+- 🎨 **Design (Figma):** [Agros product design](https://www.figma.com/design/QHvQcHmpSB8sN02Tm9IGhM)
 - 📊 **Evidence sheet** (every dataset, scale, limit, validation): [docs/EVIDENCE.md](docs/EVIDENCE.md)
 - 📝 **Submission kit** (project description, challenge mapping): [docs/SUBMISSION.md](docs/SUBMISSION.md)
 - 🔁 **Data register:** [src/engine/provenance.js](src/engine/provenance.js) and [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md) *(the home page's Data section is switched off with `PUBLIC_SHOW_DATA` in `src/config/brand.js`)*
@@ -23,7 +24,7 @@ Built for the **CloudCamp Congress AI Builder competition**: domain **AgriSphere
 
 1. [The problem](#the-problem)
 2. [What Agros does](#what-agros-does)
-3. [A look inside](#a-look-inside)
+3. [A look inside, role by role](#a-look-inside-role-by-role)
 4. [A five-minute tour for judges](#a-five-minute-tour-for-judges)
 5. [NASA and partner data](#nasa-and-partner-data)
 6. [Challenge statement, line by line](#challenge-statement-line-by-line)
@@ -59,6 +60,14 @@ A farmer needs to know what to plant *this* Rabi season **and** what sequence of
 - Upazila dashboard, farmer register, pest-report hotspots, planting progress, supply planning, modelled scenarios for a share of Boro farmers switching crops (water, greenhouse gas and soil-carbon change), and **consent-first call notes** sealed with SHA-256.
 - **চক্র এজেন্ট (Chakra Agent)**: an AI assistant whose every answer is checked against the app's own numbers before it is shown; anything sent in the office's name needs an officer's approval.
 
+**After harvest** (`/buyer`, `/coldstore`, `/driver`, `/bank`)
+
+- **Buyer**: farm-gate lots, the district DAM price with its date, and "Book a truck".
+- **Cold store** (হিমাগার): stock in, lots by farmer and crop, licence state, shortages; every receipt sealed with SHA-256.
+- **Truck driver**: offers priced from a cited truck rate, counter-offers, escrow, a delivery code; live GPS shared only while a paid trip is on the road, and trip messages between its two sides.
+- **Bank**: escrow for trips, loans against a hash-checked store receipt, money by upazila, union and month.
+- Each has its own app with the same Bangla-first look. Their state lives in the browser today; a server route between phones is not built yet.
+
 **For everyone** (`/`, `/farm`, `/kids`)
 
 - `/`: live forecasts for three demo places run through each sample farmer's risk rules (with a SIMULATED April-heat switch), 25 seasons of change, and the decision sandbox. The Data section (every dataset with its scale and limit) is hidden for now; the register is in `src/engine/provenance.js`. (The Science, Stories and games-hub pages were removed on 27 November 2026.)
@@ -66,42 +75,33 @@ A farmer needs to know what to plant *this* Rabi season **and** what sequence of
 
 Seven upazilas, one in each division of Bangladesh, are covered by the full engine: Godagari, Dhamrai, Sitakunda, Dacope, Bakerganj, Gangachara and Gowainghat.
 
-## A look inside
+## A look inside, role by role
 
-Every page below is live at [agroscongress.vercel.app](https://agroscongress.vercel.app/#/); click a picture to open it. The farmers shown are sample accounts.
+Every picture is a live page at [agroscongress.vercel.app](https://agroscongress.vercel.app/#/); click one to open it. The **Login** page has one-tap sample accounts for each role. Farmers, stores, drivers and branches shown are samples, marked as such in the app.
+
+### 🌾 Farmer · `/farmer`
 
 <table>
-<tr>
-<td width="50%" valign="top">
-<a href="https://agroscongress.vercel.app/#/farmer"><img src="docs/screenshots/farmer-home.jpg" alt="Farmer home: this season's answer, KEEP / ADJUST / SHIFT, with the next step" /></a>
-<p align="center"><b>Farmer · home</b><br /><sub>This season's answer for the field (<i>Shift to another crop: lentil, sow 19 Nov</i>), today's weather and soil water, and the plan's next step. Every number carries its kind: model estimate, rule, station.</sub></p>
-</td>
-<td width="50%" valign="top">
-<a href="https://agroscongress.vercel.app/#/farmer/signals"><img src="docs/screenshots/farmer-future.jpg" alt="Ten years of rotation for one field (screenshot of the earlier Field Future page)" /></a>
-<p align="center"><b>Farmer · rotations over ten years</b><br /><sub>Every feasible rotation run for ten years on the field's SoilGrids soil and 25 seasons of NASA weather, re-ranked by the farmer's priorities. The picture is the earlier Field Future page (removed 27 Nov 2026); the comparison now lives on <code>/farmer/signals</code>.</sub></p>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-<a href="https://agroscongress.vercel.app/#/officer/radar"><img src="docs/screenshots/officer-radar.jpg" alt="Officer: Ropon Radar, rain onset and transplanting by upazila" /></a>
-<p align="center"><b>Officer · Ropon Radar</b><br /><sub>When the monsoon rain set in (GPM IMERG) and when Aman was actually transplanted (Sentinel-1 radar through the cloud), upazila by upazila, with what to tell the farmers this season.</sub></p>
-</td>
-<td width="50%" valign="top">
-<a href="https://agroscongress.vercel.app/#/farm"><img src="docs/screenshots/farm-game.jpg" alt="Harvest Horizon: a 3D farmer built with MakeHuman" /></a>
-<p align="center"><b>Harvest Horizon · 3D farm game</b><br /><sub>Seven farmers, one per division of Bangladesh, each a rigged MakeHuman model on their own land with their own crops and the hazard they fear most; walk the field, plant, manage water and pests, and live with the season. Plays in VR.</sub></p>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-<a href="https://agroscongress.vercel.app/#/kids"><img src="docs/screenshots/kids-game.jpg" alt="Tara and the Dream Fields: the children's game" /></a>
-<p align="center"><b>Tara and the Dream Fields · for children</b><br /><sub>Four story worlds with Tara, a little NASA satellite, as the guide: crops and living soil, satellites and NDVI, farm maths and farm money, with mini-games, science labs, a 3D dream in VR and badges.</sub></p>
-</td>
-<td width="50%" valign="top">
-<a href="https://agroscongress.vercel.app/#/"><img src="docs/screenshots/home.jpg" alt="The home page" /></a>
-<p align="center"><b>Public · home</b><br /><sub>The decision in one line, live weather for Godagari, 25 seasons of change, the officer loop acted out, and a judge's demo button. Bangla and English, one tap apart.</sub></p>
-</td>
-</tr>
+<tr><td width="33%" valign="top"><a href="https://agroscongress.vercel.app/#/farmer"><img src="docs/screenshots/app/farmer-home.jpg" alt="Home" /></a><p align="center"><b>Home</b><br /><sub>This season's answer for the field and the next step</sub></p></td><td width="33%" valign="top"><a href="https://agroscongress.vercel.app/#/farmer/today"><img src="docs/screenshots/app/today.jpg" alt="Today" /></a><p align="center"><b>Today</b><br /><sub>Water or not, from the 16-day forecast and FAO-56</sub></p></td><td width="33%" valign="top"><a href="https://agroscongress.vercel.app/#/farmer/doctor"><img src="docs/screenshots/app/doctor.jpg" alt="Crop doctor" /></a><p align="center"><b>Crop doctor</b><br /><sub>Photo diagnosis on the phone, with the model's field record</sub></p></td></tr>
+<tr><td width="33%" valign="top"><a href="https://agroscongress.vercel.app/#/farmer/field3d"><img src="docs/screenshots/app/field3d.jpg" alt="Field in 3D" /></a><p align="center"><b>Field in 3D</b><br /><sub>The real boundary, plant spacing and the real sun</sub></p></td><td width="33%" valign="top"><a href="https://agroscongress.vercel.app/#/farmer/voice"><img src="docs/screenshots/app/voice.jpg" alt="Voice & Chakra" /></a><p align="center"><b>Voice & Chakra</b><br /><sub>Ask in Bangla; answers checked against the app's numbers</sub></p></td><td width="33%" valign="top"><a href="https://agroscongress.vercel.app/#/farmer/sell"><img src="docs/screenshots/app/sell.jpg" alt="Sell" /></a><p align="center"><b>Sell</b><br /><sub>District prices with their date, and where to sell</sub></p></td></tr>
+<tr><td width="33%" valign="top"><a href="https://agroscongress.vercel.app/#/farmer/hatbazar"><img src="docs/screenshots/app/hatbazar.jpg" alt="Hat-bazar" /></a><p align="center"><b>Hat-bazar</b><br /><sub>Markets from government portals, DAM district prices</sub></p></td><td width="33%" valign="top"><a href="https://agroscongress.vercel.app/#/farmer/truck"><img src="docs/screenshots/app/truck-live.jpg" alt="Truck & live trip" /></a><p align="center"><b>Truck & live trip</b><br /><sub>Book a truck, track it, ETA with a ±25% range</sub></p></td><td width="33%" valign="top"><a href="https://agroscongress.vercel.app/#/"><img src="docs/screenshots/app/home.jpg" alt="Public home" /></a><p align="center"><b>Public home</b><br /><sub>Live weather, 25 seasons of change, the demo button</sub></p></td></tr>
 </table>
+
+### 🏛️ Agriculture officer · `/officer`
+
+<table>
+<tr><td width="33%" valign="top"><a href="https://agroscongress.vercel.app/#/officer/triage"><img src="docs/screenshots/app/off-triage.jpg" alt="Triage" /></a><p align="center"><b>Triage</b><br /><sub>Every planned farm through this week's hazards; no plan = not checked</sub></p></td><td width="33%" valign="top"><a href="https://agroscongress.vercel.app/#/officer/brief"><img src="docs/screenshots/app/off-brief.jpg" alt="Weekly brief" /></a><p align="center"><b>Weekly brief</b><br /><sub>AI draft citing numbered facts; an officer approves before sending</sub></p></td><td width="33%" valign="top"><a href="https://agroscongress.vercel.app/#/officer/radar"><img src="docs/screenshots/app/off-radar.jpg" alt="Ropon Radar" /></a><p align="center"><b>Ropon Radar</b><br /><sub>Rain onset (GPM IMERG) vs transplanting (Sentinel-1)</sub></p></td></tr>
+<tr><td width="33%" valign="top"><a href="https://agroscongress.vercel.app/#/officer/exchange"><img src="docs/screenshots/app/off-exchange.jpg" alt="National exchange" /></a><p align="center"><b>National exchange</b><br /><sub>495 upazilas + 12 city corporations on the road graph; surplus to shortage</sub></p></td><td width="33%" valign="top"><a href="https://agroscongress.vercel.app/#/officer/himagar"><img src="docs/screenshots/app/off-himagar.jpg" alt="Cold stores" /></a><p align="center"><b>Cold stores</b><br /><sub>Stock by crop and upazila, licence state, paper review queue</sub></p></td><td width="33%" valign="top"><a href="https://agroscongress.vercel.app/#/verify"><img src="docs/screenshots/app/verify.jpg" alt="Verify advice" /></a><p align="center"><b>Verify advice</b><br /><sub>Signed advice receipts (W3C VC); anyone can check one</sub></p></td></tr>
+</table>
+
+### 🛒 Buyer · ❄️ Cold store · 🏦 Bank · 🚚 Truck driver
+
+<table>
+<tr><td width="33%" valign="top"><a href="https://agroscongress.vercel.app/#/buyer"><img src="docs/screenshots/app/buyer.jpg" alt="Buyer · market" /></a><p align="center"><b>Buyer · market</b><br /><sub>Farm-gate lots, district prices, book a truck</sub></p></td><td width="33%" valign="top"><a href="https://agroscongress.vercel.app/#/coldstore/lots"><img src="docs/screenshots/app/cold-lots.jpg" alt="Cold store · lots" /></a><p align="center"><b>Cold store · lots</b><br /><sub>Stock by farmer, stale after 24 h</sub></p></td><td width="33%" valign="top"><a href="https://agroscongress.vercel.app/#/coldstore/stock-in"><img src="docs/screenshots/app/cold-stockin.jpg" alt="Cold store · stock in" /></a><p align="center"><b>Cold store · stock in</b><br /><sub>Log a lot from a photo of the paper</sub></p></td></tr>
+<tr><td width="33%" valign="top"><a href="https://agroscongress.vercel.app/#/bank/escrow"><img src="docs/screenshots/app/bank-escrow.jpg" alt="Bank · escrow" /></a><p align="center"><b>Bank · escrow</b><br /><sub>Trip money held until the delivery code</sub></p></td><td width="33%" valign="top"><a href="https://agroscongress.vercel.app/#/bank/loans"><img src="docs/screenshots/app/bank-loans.jpg" alt="Bank · loans" /></a><p align="center"><b>Bank · loans</b><br /><sub>Loans on a hash-checked cold-store receipt</sub></p></td><td width="33%" valign="top"><a href="https://agroscongress.vercel.app/#/driver/requests"><img src="docs/screenshots/app/driver-requests.jpg" alt="Driver · requests" /></a><p align="center"><b>Driver · requests</b><br /><sub>Offers at the cited rate, counter-offers</sub></p></td></tr>
+<tr><td width="33%" valign="top"><a href="https://agroscongress.vercel.app/#/driver/trips"><img src="docs/screenshots/app/driver-trips-chat.jpg" alt="Driver · trip chat" /></a><p align="center"><b>Driver · trip chat</b><br /><sub>Messages between the trip's two sides only; never the delivery code</sub></p></td><td width="33%" valign="top"><a href="https://agroscongress.vercel.app/#/farm"><img src="docs/screenshots/app/game-farm.jpg" alt="🎮 Harvest Horizon 3D" /></a><p align="center"><b>🎮 Harvest Horizon 3D</b><br /><sub>Seven farmers, one per division; plant, water, live the season; plays in VR</sub></p></td><td width="33%" valign="top"><a href="https://agroscongress.vercel.app/#/kids"><img src="docs/screenshots/app/game-kids.jpg" alt="🎮 Tara and the Dream Fields" /></a><p align="center"><b>🎮 Tara and the Dream Fields</b><br /><sub>Story worlds, mini-games, science labs and a 3D dream for children</sub></p></td></tr>
+</table>
+
 
 ## A five-minute tour for judges
 
@@ -196,7 +196,7 @@ Nothing is invented to look better: [docs/USER_TESTING.md](docs/USER_TESTING.md)
 ## Verification
 
 ```bash
-npm test          # 1007 tests, 0 failures (Node's test runner; the suites are listed in package.json)
+npm test          # 1395 tests, 0 failures on 15 Dec 2026 (Node's test runner; the suites are listed in package.json)
 npm run build     # production build, chunk sizes reported
 ```
 
@@ -264,12 +264,20 @@ Said plainly, because the app says it too:
 
 ## Contributors
 
-- **Razib Miah** ([@razibr246](https://github.com/razibr246)) — Team Doom
-- **Md. Rakibul Islam** ([@Rakibul-Rakib1](https://github.com/Rakibul-Rakib1)) — Team Doom
+Team Doom ([team page](https://agroscongress.vercel.app/#/team)):
+
+| | Name | Role |
+| --- | --- | --- |
+| <img src="public/team/lead.webp" width="64" /> | **Razib Miah** ([@razibr246](https://github.com/razibr246)) | Team leader · developer · AI/ML engineer |
+| <img src="public/team/rakibul.webp" width="64" /> | **Md. Rakibul Islam** ([@Rakibul-Rakib1](https://github.com/Rakibul-Rakib1)) | Researcher & IoT · project lead |
+| <img src="public/team/lamia.webp" width="64" /> | **Lamia Akter Sharifa** | Product / UX designer |
+| <img src="public/team/anika.webp" width="64" /> | **Anika Anzum Autoshie** | Presenter · video editor |
+| <img src="public/team/toufiq.webp" width="64" /> | **Mir Toufiq Ahmed** | Agriculture student · domain expert · field research |
+| <img src="public/team/nrb-london.webp" width="64" /> | **Md Muddaser Fayaz Minhaj** | Researcher & developer · NRB, London |
 
 ## Licence and attribution
 
 - Application code: [MIT](LICENSE). Ropon Radar prototype in `public/radar/`: [Apache-2.0](public/radar/LICENSE). Rigged people in `public/models/people/`: CC0 ([LICENSE.md](public/models/people/LICENSE.md)); the MakeHuman-built farmers in `public/models/folk/` carry their own [LICENSE.md](public/models/folk/LICENSE.md).
 - NASA data courtesy of NASA Earth Science, NASA POWER, NASA GIBS and Earthdata; contains modified Copernicus Sentinel data (2017–2026); soil from ISRIC – World Soil Information (SoilGrids 2.0); yields from FAOSTAT; Bangladesh records from BMD, SRDI, DAM and BBS. Each dataset keeps its own terms; see [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).
 
-<div align="center"><sub>Built for the NASA International Space Apps Challenge 2026 by Team Doom, for the farmers who feed Bangladesh.</sub></div>
+<div align="center"><sub>Started at NASA Space Apps 2026, built for the CloudCamp Congress AI Builder competition by Team Doom, for the farmers who feed Bangladesh.</sub></div>
