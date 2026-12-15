@@ -253,6 +253,16 @@ npm test               # all Node suites
 npm run build          # dist/: hash routing, works on any static host
 npm run preview
 npm run build:single   # dist-single/index.html with the app JS/CSS inlined
+
+# Standalone stdio MCP servers (MCP 2025-06-18 / JSON-RPC 2.0)
+npm run mcp:stdio      # agros-mcp (10 agronomy, DAE BAMIS, DAM price & Q10 tools)
+npm run mcp:ops        # agros-field-ops-mcp (6 post-harvest/credit tools, 3 resources, 2 prompts)
+npm run mcp:rag        # agros-climate-rag-mcp (6 RAG, OCR, Iceberg, Neo4j, Vega-Lite & PDF tools)
+npm run mcp:weather    # agros-weather-flood-mcp (solar & Bangladesh 8-division/upazila tools)
+npm run mcp:exchange   # agros-escrow-exchange-mcp (Bangla SMS split, hub bids & /docs access)
+
+# Optional local dev tunneling
+npm run tunnel:localtunnel
 ```
 
 Optional features (AI doctor and agent, voice, call transcription, Auth0 sign-in, map keys) read `.env.local`; see [.env.example](.env.example). Nothing in the core app needs a key, and secrets are never committed.
@@ -270,8 +280,10 @@ Refreshing data: `npm run` lists the `fetch:*`, `data:*`, `photos:*` and `train:
 | [src/game/](src/game/) | Harvest Horizon and Tara and the Dream Fields (pure simulations plus three.js scenes) |
 | [src/voice/](src/voice/) | the voice and SMS brain, answering from the same engine numbers |
 | [scripts/](scripts/) | fetch, build, onset, photo and training scripts; [scripts/README.md](scripts/README.md) |
-| [api/](api/) | Vercel functions (AI endpoints with key pool and rate limits; demo boards guarded in production) |
-| [docs/](docs/) | [EVIDENCE](docs/EVIDENCE.md) · [DATA_SOURCES](docs/DATA_SOURCES.md) · [THRESHOLDS](docs/THRESHOLDS.md) · [RADAR](docs/RADAR.md) · [VOICE](docs/VOICE.md) · [SECURITY](docs/SECURITY.md) · [REVIEW_LOG](docs/REVIEW_LOG.md) · [USER_TESTING](docs/USER_TESTING.md) · [SUBMISSION](docs/SUBMISSION.md) · [DEMO_SCRIPT](docs/DEMO_SCRIPT.md) · [CHANGELOG](docs/CHANGELOG.md) |
+| [api/](api/) | Vercel functions (AI endpoints with key pool and rate limits, LangGraph, Deep Agents, Google ADK, Mastra, R2/S3 object storage, MCP Streamable HTTP) |
+| [db/](db/) | SQL & graph schemas: `postgres/` (`agros_platform.sql`, `agros_vector_rag.sql` pgvector HNSW + GIN), `postgis/`, `neo4j/`, `warehouse/` (DuckDB/BigQuery views), `lakehouse/` (Apache Iceberg v2) |
+| [specs/](specs/) | GitHub Spec-Kit artifacts (`specs/seed-to-sale-os/spec.md`, `plan.md`, `tasks.md`) |
+| [docs/](docs/) | [EVIDENCE](docs/EVIDENCE.md) · [DATA_SOURCES](docs/DATA_SOURCES.md) · [THRESHOLDS](docs/THRESHOLDS.md) · [RADAR](docs/RADAR.md) · [VOICE](docs/VOICE.md) · [SECURITY](docs/SECURITY.md) · [MEMORY_BANK](docs/MEMORY_BANK.md) · [REVIEW_LOG](docs/REVIEW_LOG.md) · [USER_TESTING](docs/USER_TESTING.md) · [SUBMISSION](docs/SUBMISSION.md) · [DEMO_SCRIPT](docs/DEMO_SCRIPT.md) · [CHANGELOG](docs/CHANGELOG.md) |
 | [public/radar/](public/radar/) | the original Ropon Radar prototype (Apache-2.0) |
 
 ## Limits and what is still missing
