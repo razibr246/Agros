@@ -1,7 +1,7 @@
 # Agros
 
 [![CloudCamp Congress · Climate Smart Farming](https://img.shields.io/badge/CloudCamp%20Congress-Climate%20Smart%20Farming-15803d?style=flat-square)](docs/CLOUDCAMP_CONGRESS.md)
-[![Started at NASA Space Apps 2026](https:// img.shields.io/badge/started%20at-NASA%20Space%20Apps%202026-0B3D91?style=flat-square&logo=nasa&logoColor=white)](https://www.spaceappschallenge.org/)
+[![Started at NASA Space Apps 2026](https://img.shields.io/badge/started%20at-NASA%20Space%20Apps%202026-0B3D91?style=flat-square&logo=nasa&logoColor=white)](https://www.spaceappschallenge.org/)
 [![Tests](https://img.shields.io/badge/npm%20test-passing-15803d?style=flat-square&logo=node.js&logoColor=white)](#verification)
 [![Runs in the browser](https://img.shields.io/badge/compute-100%25%20in%20the%20browser-0284c7?style=flat-square)](#how-it-works)
 [![বাংলা · English](https://img.shields.io/badge/language-বাংলা%20%C2%B7%20English-b45309?style=flat-square)](https://agroscongress.vercel.app/#/)
@@ -11,17 +11,13 @@
 
 Built for the **CloudCamp Congress AI Builder competition**: domain **AgriSphere AI**, challenge **Climate Smart Farming** ([entry sheet](docs/CLOUDCAMP_CONGRESS.md)). Team: **Team Doom** (Barisal, Bangladesh). Agros began at NASA Space Apps 2026 (challenge *Field Shift: Adapting Farms with NASA Data*).
 
-| | |
-| --- | --- | 
-| 🌐 **Live app** | [agroscongress.vercel.app](https://agroscongress.vercel.app/#/) |
-| 🎬 **Judge's 5-minute tour** | [below](#a-five-minute-tour-for-judges) |
-| 📊 **Evidence sheet** (every dataset, scale, limit, validation) | [docs/EVIDENCE.md](docs/EVIDENCE.md) |
-| 📝 **Submission kit** (project description, challenge mapping) | [docs/SUBMISSION.md](docs/SUBMISSION.md) |
-| 🔁 **Data register** | [src/engine/provenance.js](src/engine/provenance.js) and [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md) (the home page's Data section is switched off with `PUBLIC_SHOW_DATA` in `src/config/brand.js`) |
+- 🌐 **Live app:** [agroscongress.vercel.app](https://agroscongress.vercel.app/#/)
+- 🎬 **Judge's 5-minute tour:** [below](#a-five-minute-tour-for-judges)
+- 📊 **Evidence sheet** (every dataset, scale, limit, validation): [docs/EVIDENCE.md](docs/EVIDENCE.md)
+- 📝 **Submission kit** (project description, challenge mapping): [docs/SUBMISSION.md](docs/SUBMISSION.md)
+- 🔁 **Data register:** [src/engine/provenance.js](src/engine/provenance.js) and [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md) *(the home page's Data section is switched off with `PUBLIC_SHOW_DATA` in `src/config/brand.js`)*
 
 [![The Agros home page: "The right crop. At the right time."](docs/screenshots/home.jpg)](https://agroscongress.vercel.app/#/)
-
----
 
 ## Contents
 
@@ -29,18 +25,17 @@ Built for the **CloudCamp Congress AI Builder competition**: domain **AgriSphere
 2. [What Agros does](#what-agros-does)
 3. [A look inside](#a-look-inside)
 4. [A five-minute tour for judges](#a-five-minute-tour-for-judges)
-4. [NASA and partner data](#nasa-and-partner-data)
-5. [Challenge statement, line by line](#challenge-statement-line-by-line)
-6. [How it works](#how-it-works)
-7. [Real, estimated or sample: the truthfulness rule](#real-estimated-or-sample-the-truthfulness-rule)
-8. [Verification](#verification)
-9. [What people said](#what-people-said)
-10. [Run it yourself](#run-it-yourself)
-11. [Repository map](#repository-map)
-12. [Limits and what is still missing](#limits-and-what-is-still-missing)
-13. [Licence and attribution](#licence-and-attribution)
-
----
+5. [NASA and partner data](#nasa-and-partner-data)
+6. [Challenge statement, line by line](#challenge-statement-line-by-line)
+7. [How it works](#how-it-works)
+8. [Real, estimated or sample: the truthfulness rule](#real-estimated-or-sample-the-truthfulness-rule)
+9. [Verification](#verification)
+10. [What people said](#what-people-said)
+11. [Run it yourself](#run-it-yourself)
+12. [Repository map](#repository-map)
+13. [Limits and what is still missing](#limits-and-what-is-still-missing)
+14. [Contributors](#contributors)
+15. [Licence and attribution](#licence-and-attribution)
 
 ## The problem
 
@@ -266,6 +261,11 @@ Said plainly, because the app says it too:
 - The farmers, requests and plans are samples. The shared boards and sign-in are not authorised server-side yet, so they are off in production.
 - No field trial has been run; the two Dhamrai sessions are team-reported, and the first was not recorded task by task.
 - The crop-stress model's skill is modest and is shown per place as measured; the 2040s ensemble gives scenarios, not probabilities.
+
+## Contributors
+
+- **Razib Miah** ([@razibr246](https://github.com/razibr246)) — Team Doom
+- **Md. Rakibul Islam** ([@Rakibul-Rakib1](https://github.com/Rakibul-Rakib1)) — Team Doom
 
 ## Licence and attribution
 
