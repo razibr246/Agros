@@ -181,8 +181,20 @@ export const CIRCLES = [
   {
     id: 'supply',
     title: { bn: 'হিমাগার ও ট্রাক মালিক', en: 'Cold storage & truck owners' },
-    blurb: { bn: 'হিমাগার মালিক আর ট্রাক/গাড়ির মালিকদের জন্য জায়গা রাখা আছে।', en: 'Places kept for cold storage owners and truck or car owners.' },
+    blurb: {
+      bn: 'ধামরাইয়ে এক হিমাগার মালিকের সঙ্গে ফোনে অ্যাগ্রোস দেখানো হয়েছে; আরও হিমাগার ও ট্রাক/গাড়ির মালিকদের জন্য জায়গা রাখা আছে।',
+      en: 'Agros was shown on a phone with a cold storage owner in Dhamrai; places are kept for more cold storage and truck or car owners.',
+    },
+    photos: [
+      {
+        src: 'team/coldstore-dhamrai.webp',
+        caption: {
+          bn: 'ধামরাইয়ের এক হিমাগার মালিকের সঙ্গে দলের লামিয়া আক্তার শরিফা, হাতে অ্যাগ্রোস (নাম অনুমতি সাপেক্ষে)',
+          en: 'A cold storage owner in Dhamrai with Lamia Akter Sharifa of the team, holding Agros (owner name awaits permission)',
+        },
+      },
+    ],
     people: [],
-    open: 3,
+    open: 2,
   },
 ];
