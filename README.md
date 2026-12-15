@@ -7,19 +7,19 @@
 [![বাংলা · English](https://img.shields.io/badge/language-বাংলা%20%C2%B7%20English-b45309?style=flat-square)](https://agroscongress.vercel.app/#/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-6b7280?style=flat-square)](LICENSE) 
 
-**A crop-rotation decision tool for Bangladesh's smallholder farmers and upazila agriculture officers, built on 25 seasons of NASA Earth observations.** It answers one question for one field: *as the weather shifts, which rotation keeps the soil healthy, uses less water and still pays, and what is this season's first step?*
+**A bilingual (`বাংলা` & `English`), offline-first Seed-to-Sale National Operating System for Bangladesh's smallholder farmers, upazila agriculture officers, and direct market buyers—built on 25 seasons of NASA Earth observations, FAO-56 water physics, Q10 cold-chain modeling, Multi-Agent AI (LangGraph, Deep Agents, Google ADK, Mastra), and 5 MCP servers.**
 
-Built for the **CloudCamp Congress AI Builder competition**: domain **AgriSphere AI**, challenge **Climate Smart Farming** ([entry sheet](docs/CLOUDCAMP_CONGRESS.md)). Team: **Team Doom** (Barisal, Bangladesh). Agros began at NASA Space Apps 2026 (challenge *Field Shift: Adapting Farms with NASA Data*).
+Built for the **CloudCamp Congress AI Builder competition**: domain **AgriSphere AI**, challenge **Climate Smart Farming** ([entry sheet](docs/CLOUDCAMP_CONGRESS.md)). Team: **Agros Core Builders** (Dhamrai / Barisal, Bangladesh). Agros began at NASA Space Apps 2026 (challenge *Field Shift: Adapting Farms with NASA Data*).
 
 - 🌐 **Live app:** [agroscongress.vercel.app](https://agroscongress.vercel.app/#/)
 - 📘 **Live Pitch & Tech Docs (`/docs`):** [agroscongress.vercel.app/#/docs](https://agroscongress.vercel.app/#/docs) *(YC-style pitch deck, live system telemetry, architecture & data-flow diagrams, API/MCP docs, admin scheduling)*
 - 🎬 **Judge's 5-minute tour:** [below](#a-five-minute-tour-for-judges)
-- 🎨 **Design (Figma):** [Agros product design](https://www.figma.com/design/QHvQcHmpSB8sN02Tm9IGhM)
+- 🎨 **Design (Figma):** [Agros product design](https://www.figma.com/design/tALeKIsKPsBhH6BHzcRgVL)
 - 📊 **Evidence sheet** (every dataset, scale, limit, validation): [docs/EVIDENCE.md](docs/EVIDENCE.md)
 - 📝 **Submission kit** (project description, challenge mapping): [docs/SUBMISSION.md](docs/SUBMISSION.md)
 - 🔁 **Data register:** [src/engine/provenance.js](src/engine/provenance.js) and [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md) *(the home page's Data section is switched off with `PUBLIC_SHOW_DATA` in `src/config/brand.js`)*
 
-[![The Agros home page: "The right crop. At the right time."](docs/screenshots/home.jpg)](https://agroscongress.vercel.app/#/)
+[![Agros — Seed-to-Sale National Operating System](docs/screenshots/home.jpg)](https://agroscongress.vercel.app/#/)
 
 ## Contents
 
