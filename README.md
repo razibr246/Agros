@@ -12,6 +12,7 @@
 Built for the **CloudCamp Congress AI Builder competition**: domain **AgriSphere AI**, challenge **Climate Smart Farming** ([entry sheet](docs/CLOUDCAMP_CONGRESS.md)). Team: **Team Doom** (Barisal, Bangladesh). Agros began at NASA Space Apps 2026 (challenge *Field Shift: Adapting Farms with NASA Data*).
 
 - 🌐 **Live app:** [agroscongress.vercel.app](https://agroscongress.vercel.app/#/)
+- 📘 **Live Pitch & Tech Docs (`/docs`):** [agroscongress.vercel.app/#/docs](https://agroscongress.vercel.app/#/docs) *(YC-style pitch deck, live system telemetry, architecture & data-flow diagrams, API/MCP docs, admin scheduling)*
 - 🎬 **Judge's 5-minute tour:** [below](#a-five-minute-tour-for-judges)
 - 🎨 **Design (Figma):** [Agros product design](https://www.figma.com/design/QHvQcHmpSB8sN02Tm9IGhM)
 - 📊 **Evidence sheet** (every dataset, scale, limit, validation): [docs/EVIDENCE.md](docs/EVIDENCE.md)
@@ -177,6 +178,26 @@ Every number in the app carries one of these kinds as a label, and the register 
 - **AI is checked, never trusted**: every answer from the model is verified against the app data it was given by [src/engine/replyCheck.js](src/engine/replyCheck.js) (rules such as `R1_RAIN_OFFSET`, `R3_OWN_DOSE`), asked for once more if it fails, then repaired. Actions are proposals; the office approves.
 
 Stack: Vite 6, React 19, Tailwind 4, recharts, Leaflet / MapLibre, three.js (the games), WebXR.
+
+## CloudCamp Congress 2026: AI-Native & Seed-to-Sale Architecture
+
+Agros extends its browser-first agronomy core with a complete **Seed-to-Sale National Operating System** across Farmer (`#/farmer`), Upazila Officer (`#/officer/exchange`, `#/officer/brief`, `#/officer/sensors`), and Customer/Buyer (`#/buyer`) workflows, plus a live `/docs` module (`#/docs`):
+
+- **Live `/docs` Module (`src/pages/public/Docs.jsx`, `src/engine/liveDocs.js`):** YC-style 12-section pitch deck, live-synced feature matrix & KPIs, inline SVG end-to-end data-flow diagram, API/MCP documentation, team showcase with auto-resized (`160×160`) avatars, Markdown & PDF 1.4 export, and admin visibility controls (`ON` / `OFF (403)` / `Scheduled` date-time windows).
+- **Multi-Agent Orchestration (`api/`):**
+  - **LangGraph (`api/_answerGraph.js`):** Stateful answer → deterministic `replyCheck` (`R1`–`R3`, `C1`–`C2`) → 1× targeted retry → repair loop.
+  - **LangChain Deep Agents (`api/_briefAgent.js`):** Officer Weekly Brief with isolated `StateBackend`, `[f:<id>]` fact citations (`WB1_`–`WB5_`), and mandatory `needsApproval: true` gate.
+  - **Google ADK (`api/_adkAgent.js`) & Mastra (`api/_mastraAgent.js`):** `SequentialAgent` and `Mastra` tool-calling pipelines backed by Zod schemas and Q10 cold-chain, spot-vs-storage circuit breaker (`coldChain.js`), and upazila geo engines.
+  - **Multi-Model Council & Local ML (`src/engine/chakraCouncil.js`):** Evaluates Gemini, Claude, Hugging Face, Meta, and 4-bit QLoRA fine-tuned Gemma 4 E4B (`notebooks/make_chakra_llm.py`, served via Ollama as `agros-chakra`), alongside 7 on-device ONNX Crop Doctor models and WebLLM (`src/engine/chakraNeural.js`).
+- **5 Custom MCP Servers (`MCP 2025-06-18`):**
+  1. `agros-mcp` (`api/mcp.js` Streamable HTTP & `scripts/mcp/agros-stdio.mjs` stdio — 10 read-only agronomy, DAE BAMIS, DAM price & Q10 tools).
+  2. `agros-field-ops-mcp` (`scripts/mcp/agros-ops-mcp.mjs` — 6 post-harvest/credit tools, 3 resources, 2 prompts).
+  3. `agros-climate-rag-mcp` (`scripts/mcp/agros-climate-rag-mcp.mjs` — 6 RAG, SRDI OCR, Iceberg, Neo4j Cypher, Vega-Lite & PDF tools).
+  4. `agros-weather-flood-mcp` (`scripts/mcp/agros-weather-flood-mcp.mjs` — 3 solar & Bangladesh division/upazila tools).
+  5. `agros-escrow-exchange-mcp` (`scripts/mcp/agros-escrow-exchange-mcp.mjs` — 3 Bangla SMS split, hub bid & `/docs` access tools).
+  - External servers (`faostat-mcp-server`, NASA `earthdata-mcp`, approval-gated `Kindwise`) route through `api/mcp-gateway.js` and `src/engine/mcpRegistry.js`.
+- **Hybrid, Contextual & Semantic RAG:** `buildContextualChunk` + `semanticSplitDocument` (`src/engine/contextualRag.js`), bigram Jaccard deduplication (`src/engine/tokenOptimizer.js`), `int8` `Xenova/multilingual-e5-small` + BM25 (`RRF_K = 60` in `src/engine/semanticSearch.js`), Neon Postgres `pgvector` (`vector(384)` HNSW + GIN `tsvector` in `db/postgres/agros_vector_rag.sql`), and CRAG grading (`src/engine/ragRetrieve.js`).
+- **Full Data Lifecycle & AI-DLC:** SRDI Soil Card Bangla/English OCR (`src/engine/soilCardOcr.js`), offline PDF 1.4 generator (`src/engine/pdfReport.js`), Apache Iceberg v2 partitioned lakehouse (`db/lakehouse/agros_iceberg_tables.sql`, `src/engine/lakehouseManifest.js`), Knowledge Graph & Neo4j Cypher (`src/engine/agriGraph.js`, `db/neo4j/agros_graph.cypher`), S3/R2 SHA-256 object storage (`api/_objectStorage.js`), DuckDB/BigQuery analytical views (`db/warehouse/agros_analytics.sql`), declarative Vega-Lite v5 specs (`src/engine/vizSpecs.js`), n8n/Zapier human-approved webhooks, GitHub Spec-Kit (`specs/seed-to-sale-os/`), `docs/MEMORY_BANK.md`, and local tunneling (`scripts/tunnel.sh`).
 
 ## Real, estimated or sample: the truthfulness rule
 
