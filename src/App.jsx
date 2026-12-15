@@ -27,6 +27,7 @@ const Games = load(() => import('./pages/public/Games'));
 const Play = load(() => import('./pages/public/Play'));
 const TestKit = load(() => import('./pages/public/TestKit'));
 const Whitepaper = load(() => import('./pages/public/Whitepaper'));
+const TeamProof = load(() => import('./pages/public/TeamProof'));
 const BuyerMarket = load(() => import('./pages/buyer/BuyerMarket'));
 const FarmGame = load(() => import('./pages/public/FarmGame'));
 const FarmerDashboard = load(() => import('./pages/farmer/Dashboard'));
@@ -62,6 +63,7 @@ const RequestDetail = load(() => import('./pages/officer/RequestDetail'));
 const Farmers = load(() => import('./pages/officer/Farmers'));
 const FarmDetail = load(() => import('./pages/officer/Farmers'), 'FarmDetail');
 const AreaMap = load(() => import('./pages/officer/AreaMap'));
+const IotSensors = load(() => import('./pages/officer/IotSensors'));
 const Alerts = load(() => import('./pages/officer/Alerts'));
 const Triage = load(() => import('./pages/officer/Triage'));
 const Planting = load(() => import('./pages/officer/Planting'));
@@ -147,7 +149,7 @@ export default function App() {
   return (
     <>
       <Routes>
-        <Route element={<PublicLayout />}><Route path="/" element={<Home />} /><Route path="/games" element={page(<Games />)} /><Route path="/play" element={page(<Play />)} /><Route path="/farm" element={page(<FarmGame />)} /><Route path="/kids" element={page(<KidsDream />)} /><Route path="/testkit" element={page(<TestKit />)} /><Route path="/whitepaper" element={page(<Whitepaper />)} /><Route path="/buyer" element={page(<BuyerMarket />)} /><Route path="/desk" element={<Navigate to="/desk/coop" replace />} /><Route path="/desk/:role" element={page(<Desk />)} /><Route path="/me" element={page(<Me />)} /><Route path="/bazar" element={page(<Bazar />)} /></Route>
+        <Route element={<PublicLayout />}><Route path="/" element={<Home />} /><Route path="/games" element={page(<Games />)} /><Route path="/play" element={page(<Play />)} /><Route path="/farm" element={page(<FarmGame />)} /><Route path="/kids" element={page(<KidsDream />)} /><Route path="/testkit" element={page(<TestKit />)} /><Route path="/whitepaper" element={page(<Whitepaper />)} /><Route path="/buyer" element={page(<BuyerMarket />)} /><Route path="/desk" element={<Navigate to="/desk/coop" replace />} /><Route path="/desk/:role" element={page(<Desk />)} /><Route path="/me" element={page(<Me />)} /><Route path="/bazar" element={page(<Bazar />)} /><Route path="/team" element={page(<TeamProof />)} /></Route>
         <Route path="/login" element={page(<Login />)} />
         <Route path="/join" element={page(<Join />)} />
         <Route path="/farmer" element={page(<FarmerLayout />)}>
@@ -180,6 +182,7 @@ export default function App() {
           <Route path="farmers" element={page(<Farmers />)} />
           <Route path="farmers/:id" element={page(<FarmDetail />)} />
           <Route path="map" element={page(<AreaMap />)} />
+          <Route path="iot" element={page(<IotSensors />)} />
           <Route path="alerts" element={page(<Alerts />)} />
           <Route path="triage" element={page(<Triage />)} />
           <Route path="planting" element={page(<Planting />)} />

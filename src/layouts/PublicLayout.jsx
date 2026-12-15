@@ -126,22 +126,21 @@ export default function PublicLayout() {
     ['land', T('জমি বাছাই', 'Your field')],
     ...(PUBLIC_SHOW_DATA ? [['data', T('তথ্যের উৎস', 'Data')]] : []),
     ['officer', T('কৃষি কর্মকর্তা', 'Officers')],
-    ['bazar', T('বাজার', 'Bazar')],
-    ['desk', T('ফসলসেতু', 'FosolSetu')],
     ['faq', T('জিজ্ঞাসা', 'FAQ')],
     ['whitepaper', T('হোয়াইটপেপার', 'Whitepaper')],
+    ['team', T('দল ও প্রমাণ', 'Team & proof')],
   ];
   const onGames = GAME_PATHS.some((p) => loc.pathname === p || loc.pathname.startsWith(`${p}/`));
   const onScience = loc.pathname === '/science' || loc.pathname.startsWith('/science/');
   const onWhitepaper = loc.pathname === '/whitepaper';
+  const onTeam = loc.pathname === '/team';
   const onDesk = loc.pathname.startsWith('/desk') || loc.pathname === '/me';
-  const onBazar = loc.pathname.startsWith('/bazar');
-  const active = onGames ? 'games' : onBazar ? 'bazar' : onDesk ? 'desk' : onWhitepaper ? 'whitepaper' : onScience ? 'science' : loc.pathname === '/' && !ctaActive ? spy : null;
+  const active = onGames ? 'games' : onDesk ? 'desk' : onWhitepaper ? 'whitepaper' : onTeam ? 'team' : onScience ? 'science' : loc.pathname === '/' && !ctaActive ? spy : null;
 
   const go = (id) => {
     setOpen(false);
-    if (id === 'whitepaper' || id === 'desk' || id === 'bazar') {
-      navigate(id === 'desk' ? '/desk/coop' : id === 'bazar' ? '/bazar' : '/whitepaper');
+    if (id === 'whitepaper' || id === 'desk' || id === 'team') {
+      navigate(id === 'desk' ? '/desk/coop' : id === 'team' ? '/team' : '/whitepaper');
       return;
     }
     setSpy(id);
@@ -289,7 +288,7 @@ export default function PublicLayout() {
             ref={barRef}
             onPointerMove={glide}
             onPointerLeave={unglide}
-            className={`lg-bar flex h-[64px] w-full max-w-full items-center justify-between gap-1.5 overflow-hidden rounded-[26px] pl-2.5 pr-2 sm:pl-3 2xl:gap-3 ${solid || open ? 'is-solid' : ''} ${busy ? 'is-busy' : ''}`}
+            className={`lg-bar flex h-[64px] w-full max-w-full items-center justify-between gap-1.5 overflow-x-clip rounded-[26px] pl-2.5 pr-2 sm:pl-3 2xl:gap-3 ${solid || open ? 'is-solid' : ''} ${busy ? 'is-busy' : ''}`}
           >
             <Link to="/" aria-label={T('প্রথম পাতা', 'Home')} onClick={toTop} className="flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-2xl">
               <BrandMark size={38} />

@@ -18,7 +18,7 @@ import { TEXTURE } from '../../engine/soil';
 
 
 export default function MyFarm() {
-  const { s, dispatch, T, L, toast, union, soil, chosen, confirmedPlan, landConfirmed, myParcels, activeParcel, upazila } = useStore();
+  const { s, dispatch, T, L, toast, union, soil, chosen, confirmedPlan, landConfirmed, myParcels, activeParcel, upazila, activeFieldIot } = useStore();
   const lang = s.lang;
   const [selectedId, setSelectedId] = useState(activeParcel?.id ?? null);
   const [focusAll, setFocusAll] = useState(true); // the map opens on every field at once
@@ -193,6 +193,30 @@ export default function MyFarm() {
             {soil.physiography?.[0] && <span className="chip bg-black/5 text-ink/75">SRDI: {lang === 'en' ? ({ 'পলি মাটি': 'Alluvial soil', 'খিয়ার মাটি': 'Barind clay (Khiyar)', 'খিয়ার মাটি': 'Barind clay (Khiyar)', 'পাহাড়ী মাটি': 'Hill soil', 'পাহাড়ী মাটি': 'Hill soil' }[soil.physiography[0]] || soil.physiography[0]) : soil.physiography[0]}</span>}
           </div>
           <p className="mt-3 text-[13.5px] text-muted">{soil.tested ? T('pH আর জৈব পদার্থ আপনার মাটি পরীক্ষার; বাকিটা ISRIC SoilGrids-এর আনুমানিক হিসাব।', 'pH and organic matter are from your soil test; the rest is the ISRIC SoilGrids estimate.') : (soil.scope === 'field' ? T('আপনার জমির ২৫০ মিটারের ঘরের হিসাব (ISRIC SoilGrids), মাঠের মাটি পরীক্ষা নয়।', 'For your field’s 250 m cell (ISRIC SoilGrids), not a field soil test.') : T('ইউনিয়নের মাঝখানের হিসাব (ISRIC SoilGrids), মাঠের মাটি পরীক্ষা নয়।', 'For the union centre (ISRIC SoilGrids), not a field soil test.'))}</p>
+          {activeFieldIot && (
+            <div className="mt-3 rounded-2xl border border-primary-200 bg-primary-50/80 p-3 text-[13px]">
+              <div className="flex flex-wrap items-center justify-between gap-2 font-bold text-primary-900">
+                <span>{T(`অফিসার IoT সেন্সর (${activeFieldIot.deviceId})`, `Officer IoT Telemetry (${activeFieldIot.deviceId})`)}</span>
+                <Badge tone={activeFieldIot.sourceMode === 'stream' ? 'amber' : 'green'}>
+                  {activeFieldIot.sourceMode === 'stream' ? 'IOT · DEMO' : 'IOT LIVE'}
+                </Badge>
+              </div>
+              <div className="mt-2 grid grid-cols-3 gap-2 text-center">
+                <div className="rounded-xl bg-white/90 px-2 py-1.5">
+                  <div className="text-[11px] text-muted">{T('আর্দ্রতা', 'Moisture')}</div>
+                  <div className="font-bold tabular">{activeFieldIot.snap?.values?.vwc?.v != null ? `${num(activeFieldIot.snap.values.vwc.v, lang, { dp: 1 })}%` : '—'}</div>
+                </div>
+                <div className="rounded-xl bg-white/90 px-2 py-1.5">
+                  <div className="text-[11px] text-muted">{T('লবণাক্ততা EC', 'Salinity EC')}</div>
+                  <div className="font-bold tabular">{activeFieldIot.snap?.values?.ec?.v != null ? `${num(activeFieldIot.snap.values.ec.v, lang, { dp: 2 })} dS/m` : '—'}</div>
+                </div>
+                <div className="rounded-xl bg-white/90 px-2 py-1.5">
+                  <div className="text-[11px] text-muted">{T('মাটির তাপ', 'Soil temp')}</div>
+                  <div className="font-bold tabular">{activeFieldIot.snap?.values?.soil_t?.v != null ? `${num(activeFieldIot.snap.values.soil_t.v, lang, { dp: 1 })}°C` : '—'}</div>
+                </div>
+              </div>
+            </div>
+          )}
           <SoilTestCard />
           <Button to="/farmer/plan" variant="secondary" onClick={() => dispatch({ type: 'set', patch: { step: 2 } })} className="mt-3 w-full">{T('মাটি আর সারের পুরো হিসাব', 'Full soil and fertiliser advice')}</Button>
         </Card>

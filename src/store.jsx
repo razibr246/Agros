@@ -37,6 +37,7 @@ import { findHotspots } from './engine/cluster.js';
 import { daysBetween, todayDhaka, iso, bnDigits as bnDigitsOf } from './engine/dates.js';
 import { STORAGE_PREFIX } from './config/brand.js';
 import { srdiUnionOf, has } from './engine/soil.js';
+import { deriveFieldPatchFromIot } from './engine/iotFieldSync.js';
 // each upazila's usual Aman transplanting day (Sentinel-1); the full radar data loads only on the radar pages
 import amanNormals from './data/radar/aman_normals.json';
 import { loadSharedPlans, sendSharedPlan } from './engine/sharedPlans.js';
@@ -94,6 +95,7 @@ const SAVED_KEYS = [
   'soilTests', 'callNotes', 'farmerMode', 'macosPortal', 'hazardLog', 'actionLog', 'farmerFeedback',
   'paniPipeLogs', 'pdpaConsent', 'rectifications', 'erasureReceipts', 'executionTraces', 'traceRetentionDays',
   'ledgers', 'dmrvLedger', 'offlineFailover', 'ffwcOfflineSim', 'dialect', 'lowBandwidth2g', 'art14Approvals',
+  'iotNodes',
 ];
 const safeStorage = () => { try { return window.localStorage; } catch { return null; } };
 const readJSON = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
@@ -168,6 +170,7 @@ const fresh = () => ({
   // Offline failover & FFWC telemetry fallback simulation toggles (Congress Day & resilient demo)
   offlineFailover: false,
   ffwcOfflineSim: false,
+  iotNodes: {}, // fieldId (parcelId or farmerId) -> live/officer IoT field telemetry node (engine/iotFieldSync.js)
   dialect: 'dhaka',
   lowBandwidth2g: false,
   // EU AI Act Art. 14 human-oversight approval gates
@@ -342,6 +345,36 @@ function reducer(s, a) {
     case 'revokeArt14': {
       const { [a.key]: _gone, ...restArt14 } = s.art14Approvals ?? {};
       return { ...s, art14Approvals: restArt14 };
+    }
+    case 'deployIotNode':
+    case 'pushIotReading': {
+      const node = a.node;
+      if (!node?.fieldId) return s;
+      const fid = node.farmerId ?? node.fieldId;
+      const nextNodes = { ...(s.iotNodes ?? {}), [node.fieldId]: node };
+      const patch = deriveFieldPatchFromIot({
+        node,
+        existingSoilTest: s.soilTests?.[node.fieldId],
+        todayIso: a.todayIso ?? iso(todayDhaka()),
+      });
+      const curField = s.fields?.[fid] ?? {};
+      const nextFields = patch?.fieldPatch
+        ? { ...s.fields, [fid]: { ...curField, ...patch.fieldPatch } }
+        : s.fields;
+      const shouldSyncSoil = a.syncSoil ?? (a.type === 'pushIotReading');
+      const nextSoilTests = shouldSyncSoil && patch?.soilTestPatch
+        ? { ...(s.soilTests ?? {}), [node.fieldId]: patch.soilTestPatch }
+        : s.soilTests;
+      return {
+        ...s,
+        iotNodes: nextNodes,
+        fields: nextFields,
+        soilTests: nextSoilTests,
+      };
+    }
+    case 'removeIotNode': {
+      const { [a.fieldId]: _goneIot, ...restIot } = s.iotNodes ?? {};
+      return { ...s, iotNodes: restIot };
     }
     case 'toast': return { ...s, toast: a.toast ? { ...a.toast, at: Date.now() } : null };
     case 'reset': return { ...fresh(), lang: s.lang, live: s.live, toast: { bn: 'নমুনা তথ্য শুরুর অবস্থায় ফেরানো হয়েছে', en: 'Demo data reset to the start', at: Date.now() } };
@@ -657,6 +690,8 @@ export function StoreProvider({ children }) {
     erasureReceipts: s.erasureReceipts ?? [], executionTraces: s.executionTraces ?? [], traceRetentionDays: s.traceRetentionDays ?? TRACE_RETENTION_DAYS,
     ledgers: s.ledgers, dmrvLedger: s.dmrvLedger ?? [], offlineFailover: !!s.offlineFailover, ffwcOfflineSim: !!s.ffwcOfflineSim,
     dialect: s.dialect ?? 'dhaka', lowBandwidth2g: !!s.lowBandwidth2g, art14Approvals: s.art14Approvals ?? {},
+    iotNodes: s.iotNodes ?? {},
+    activeFieldIot: (s.iotNodes ?? {})[activeParcel?.id ?? farmer.id] ?? (s.iotNodes ?? {})[farmer.id] ?? null,
   }), [
     s, dispatch, T, L, toast, farmer, farmers, farmerOf, soil, union, unions, unionsAll, decision, decisionBase, decisionArgs, chosen, rotation, hotspots, excludeAll,
     profile, upazila, fclim, officerUpazila, officerClim, upazilaFarmers,

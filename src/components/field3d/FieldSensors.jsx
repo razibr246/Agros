@@ -42,9 +42,12 @@ export function SensorChip({ node }) {
 }
 
 export function FieldSensorsCard({ field, nodes, show, setShow }) {
-  const { T, L, s } = useStore();
+  const { T, L, s, activeFieldIot } = useStore();
   const lang = s.lang;
   const age = (sec) => (sec < 3600 ? T(`${bnDigits(Math.round(sec / 60))} মি আগে`, `${Math.round(sec / 60)} min ago`) : T(`${bnDigits(Math.round(sec / 3600))} ঘ আগে`, `${Math.round(sec / 3600)} h ago`));
+  const shownNodes = activeFieldIot
+    ? [{ id: activeFieldIot.deviceId, snap: activeFieldIot.snap, officerSynced: true }, ...nodes.slice(0, 2)]
+    : nodes;
   const route = useMemo(() => (field ? missionPlan(spreadPoints(field, 8), field.toLatLon, { altM: 15 }) : null), [field]);
   const download = () => {
     const blob = new Blob([JSON.stringify(route.plan, null, 1)], { type: 'application/json' });
@@ -56,17 +59,26 @@ export function FieldSensorsCard({ field, nodes, show, setShow }) {
     <Card className="p-5">
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="flex items-center gap-2 text-[18px] font-bold"><Radio size={19} className="text-sky-700" aria-hidden />{T('মাঠের সেন্সর', 'Field sensors')}</h2>
-        <Tags list={['DEMO']} />
+        <Tags list={[activeFieldIot && activeFieldIot.sourceMode !== 'stream' ? 'RECORD' : 'DEMO']} />
         <label className="ml-auto inline-flex items-center gap-2 text-[13.5px] font-semibold">
           <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} className="h-4 w-4 accent-sky-700" />
           {T('ছবিতে দেখান', 'Show on the field')}
         </label>
       </div>
-      <Note tone="gold" className="mt-2">{T('এই জমিতে এখনো কোনো সেন্সর বসানো হয়নি। নিচের মাপগুলো নমুনা (ডেমো) সেন্সরের, বানানো তথ্য, আসল মাপ নয়।', 'No sensor is installed in this field yet. The readings below are from demo nodes: made-up data, not measurements.')}</Note>
+      {activeFieldIot ? (
+        <Note tone="green" className="mt-2">
+          {T(
+            `কৃষি অফিসারের যুক্ত IoT নোড (${activeFieldIot.deviceId}) এই জমির সাথে সিঙ্ক করা আছে (${activeFieldIot.sourceMode === 'stream' ? 'DEMO স্ট্রিম' : 'অফিসার টেলিমেট্রি'})।`,
+            `Officer-deployed IoT node (${activeFieldIot.deviceId}) is actively synced to this field (${activeFieldIot.sourceMode === 'stream' ? 'DEMO stream' : 'Officer telemetry'}).`,
+          )}
+        </Note>
+      ) : (
+        <Note tone="gold" className="mt-2">{T('এই জমিতে এখনো কোনো সেন্সর বসানো হয়নি। নিচের মাপগুলো নমুনা (ডেমো) সেন্সরের, বানানো তথ্য, আসল মাপ নয়।', 'No sensor is installed in this field yet. The readings below are from demo nodes: made-up data, not measurements.')}</Note>
+      )}
       <div className="mt-3 grid gap-3 sm:grid-cols-3">
-        {nodes.map((n) => (
-          <div key={n.id} className="rounded-2xl bg-sky-50/60 p-3 ring-1 ring-sky-100">
-            <div className="flex items-center gap-2 text-[14px] font-bold"><Radio size={14} className="text-sky-700" aria-hidden />{n.id}
+        {shownNodes.map((n) => (
+          <div key={n.id} className={`rounded-2xl p-3 ring-1 ${n.officerSynced ? 'bg-primary-50/75 ring-primary-200' : 'bg-sky-50/60 ring-sky-100'}`}>
+            <div className="flex items-center gap-2 text-[14px] font-bold"><Radio size={14} className={n.officerSynced ? 'text-primary-700' : 'text-sky-700'} aria-hidden />{n.id}
               <span className="ml-auto text-[12px] font-semibold text-muted">{n.snap.ageS != null ? age(n.snap.ageS) : '—'}</span></div>
             <dl className="mt-1.5 grid grid-cols-2 gap-x-2 gap-y-0.5 text-[13px]">
               {SHOW.filter((k) => n.snap.values[k]).map((k) => (

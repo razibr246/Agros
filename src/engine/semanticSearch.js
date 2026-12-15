@@ -8,9 +8,12 @@ export const MODEL_ID = 'Xenova/multilingual-e5-small';
 export const DTYPE = 'int8';
 export const RRF_K = 60;
 
-/** The text a passage is embedded from (e5 expects the "passage: " prefix). */
+import { buildContextualChunk } from './contextualRag.js';
+
+/** The text a passage is embedded from (e5 expects the "passage: " prefix + Contextual RAG header). */
 export function passageText(c) {
-  return `passage: ${[c.title, c.en, c.bn].filter(Boolean).join('\n')}`;
+  const ctx = buildContextualChunk(c);
+  return `passage: ${ctx.contextualText}`;
 }
 
 /** Unit vector -> base64 of [float32 scale][int8 x dims]. */

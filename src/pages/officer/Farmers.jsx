@@ -24,7 +24,8 @@ import { seriesNow } from '../../components/fields/useFieldWatch';
 import { readField } from '../../engine/fieldwatch';
 
 export default function Farmers() {
-  const { s, T, L, unionsAll } = useStore();
+  const { s, T, L, unionsAll, parcels } = useStore();
+  const iotNodes = s.iotNodes ?? {};
   const lang = s.lang;
   const [params, setParams] = useSearchParams();
   const [q, setQ] = useState(params.get('q') ?? '');
@@ -82,7 +83,18 @@ export default function Farmers() {
             <tbody className="divide-y divide-border text-[14.5px]">
               {shown.slice(0, LIMIT).map(({ f, u, plan, open }) => (
                 <tr key={f.id} className="cv-auto hover:bg-primary-50/40">
-                  <td className="px-5 py-3"><Link to={`/officer/farmers/${f.id}`} className="flex items-center gap-3 font-bold hover:text-primary-700"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-primary-50 text-primary-700"><UsersRound size={17} /></span>{L(f.name)}{f.hero && <Badge tone="blue">{T('গল্পের কৃষক', 'Story farmer')}</Badge>}</Link></td>
+                  <td className="px-5 py-3">
+                    <Link to={`/officer/farmers/${f.id}`} className="flex items-center gap-3 font-bold hover:text-primary-700"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-primary-50 text-primary-700"><UsersRound size={17} /></span>{L(f.name)}{f.hero && <Badge tone="blue">{T('গল্পের কৃষক', 'Story farmer')}</Badge>}</Link>
+                    {(() => {
+                      const fp = parcels?.find((p) => p.owner === f.id);
+                      const n = iotNodes[fp?.id ?? f.id] ?? iotNodes[f.id];
+                      return n ? (
+                        <Link to="/officer/iot" className="mt-1 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11.5px] font-bold text-emerald-800 ring-1 ring-emerald-200 hover:bg-emerald-100">
+                          IoT {n.deviceId} {n.snap?.values?.vwc?.v != null ? `· ${num(n.snap.values.vwc.v, lang, { dp: 1 })}%` : ''}
+                        </Link>
+                      ) : null;
+                    })()}
+                  </td>
                   <td className="px-5 py-3 text-muted">{lang === 'bn' ? f.villageBn : f.village}, {L(u.meta)}</td>
                   <td className="px-5 py-3 font-semibold">{plan ? <span className="inline-flex items-center gap-1.5"><i className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: CROP_COLOR[plan.crop] }} />{cropName(plan.crop, lang)}, {fmtDate(plan.date, lang)}</span> : <span className="font-normal text-muted">{T('এখনো ঠিক করেননি', 'Not decided')}</span>}</td>
                   <td className="px-5 py-3 tabular">{T(`${num(f.area_dec, 'bn')} শতক`, `${num(f.area_dec, 'en')} dec`)}</td>
