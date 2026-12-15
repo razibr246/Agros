@@ -1,11 +1,12 @@
 # Agros
 
 [![CloudCamp Congress · Climate Smart Farming](https://img.shields.io/badge/CloudCamp%20Congress-Climate%20Smart%20Farming-15803d?style=flat-square)](docs/CLOUDCAMP_CONGRESS.md)
-[![Started at NASA Space Apps 2026](https://img.shields.io/badge/started%20at-NASA%20Space%20Apps%202026-0B3D91?style=flat-square&logo=nasa&logoColor=white)](https://www.spaceappschallenge.org/)
+[![Multi-Agent · LangGraph · ADK · Mastra](https://img.shields.io/badge/Multi--Agent-LangGraph%20%C2%B7%20ADK%20%C2%B7%20Mastra-7c3aed?style=flat-square)](#cloudcamp-congress-2026-ai-native--seed-to-sale-architecture)
+[![MCP Servers · 5 Built](https://img.shields.io/badge/MCP%20Servers-5%20Built-0f766e?style=flat-square)](#cloudcamp-congress-2026-ai-native--seed-to-sale-architecture)
 [![Tests](https://img.shields.io/badge/npm%20test-passing-15803d?style=flat-square&logo=node.js&logoColor=white)](#verification)
-[![Runs in the browser](https://img.shields.io/badge/compute-100%25%20in%20the%20browser-0284c7?style=flat-square)](#how-it-works)
+[![Offline-First PWA](https://img.shields.io/badge/Offline--First-PWA%20%2B%20On--Device%20ML-0284c7?style=flat-square)](#how-it-works)
 [![বাংলা · English](https://img.shields.io/badge/language-বাংলা%20%C2%B7%20English-b45309?style=flat-square)](https://agroscongress.vercel.app/#/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-6b7280?style=flat-square)](LICENSE) 
+[![License: MIT](https://img.shields.io/badge/license-MIT-6b7280?style=flat-square)](LICENSE)
 
 **A bilingual (`বাংলা` & `English`), offline-first Seed-to-Sale National Operating System for Bangladesh's smallholder farmers, upazila agriculture officers, and direct market buyers—built on 25 seasons of NASA Earth observations, FAO-56 water physics, Q10 cold-chain modeling, Multi-Agent AI (LangGraph, Deep Agents, Google ADK, Mastra), and 5 MCP servers.**
 
