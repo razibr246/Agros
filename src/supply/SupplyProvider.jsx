@@ -16,7 +16,8 @@ import { demo } from '../store';
 import { buildSampleSupply } from '../data/support/sample_supply';
 import { walkIn, takeOut, confirmToday } from '../engine/himagar';
 import { submitPaper, reviewPaper, canOperate } from '../engine/verification';
-import { createBooking, driverAccept, driverCounter, customerAccept, customerCounter, cancelBooking, payBooking, driverAdvance, deliver, disputeBooking, rateTrip, matchDrivers, bookingCode } from '../engine/truckBooking';
+import { createBooking, driverAccept, driverCounter, customerAccept, customerCounter, cancelBooking, payBooking, driverAdvance, deliver, disputeBooking, rateTrip, matchDrivers, bookingCode, pickupPin } from '../engine/truckBooking';
+import { rankForTrip } from '../engine/tripPlus';
 import { requestLoan, moveLoan, ledgerEvents } from '../engine/bankLedger';
 
 const KEY = `${STORAGE_PREFIX}:supply:v1`;
@@ -33,7 +34,7 @@ function fresh() {
   };
 }
 // SAMPLE_VER: bump when data/support/sample_supply.js changes; samples are rebuilt, the person's own records kept.
-const SAMPLE_VER = 2;
+const SAMPLE_VER = 3;
 function load() {
   try {
     const j = JSON.parse(localStorage.getItem(KEY) ?? 'null');
@@ -54,7 +55,18 @@ export function SupplyProvider({ children }) {
   const [error, setError] = useState(null);
   const ref = useRef(st);
   ref.current = st;
-  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* storage full: this tab only */ } }, [st]);
+  const raw = useRef('');
+  useEffect(() => { try { const j = JSON.stringify(st); if (j !== raw.current) { raw.current = j; localStorage.setItem(KEY, j); } } catch { /* storage full: this tab only */ } }, [st]);
+  // Real time between tabs: a farmer's or buyer's booking reaches the driver app (and a driver's offer, payment step or
+  // delivery reaches the customer) the moment the other tab saves it. Phone to phone still needs a server route.
+  useEffect(() => {
+    const on = (e) => {
+      if (e.key !== KEY || !e.newValue || e.newValue === raw.current) return;
+      try { const j = JSON.parse(e.newValue); if (j?.stores) { raw.current = e.newValue; ref.current = j; setSt(j); } } catch { /* ignore a bad write */ }
+    };
+    window.addEventListener('storage', on);
+    return () => window.removeEventListener('storage', on);
+  }, []);
 
   // Run a change through an engine; an engine error becomes a message, never a crash.
   const act = useCallback((fn) => {
@@ -88,6 +100,8 @@ export function SupplyProvider({ children }) {
     return put(s, 'drivers', { online: false, rating: null, ...s.drivers[id], ...input, id, sample: false });
   }), [act]);
   const setOnline = useCallback((driverId, online) => act((s) => put(s, 'drivers', { ...s.drivers[driverId], online })), [act]);
+  // An empty return trip: the driver says which upazila they are heading back to (null clears it).
+  const setReturnTo = useCallback((driverId, returnTo) => act((s) => put(s, 'drivers', { ...s.drivers[driverId], returnTo: returnTo || null })), [act]);
   const driverPapers = useCallback((d, s = ref.current) => (d.sample ? d.papers : s.papers[d.accountId]?.papers ?? {}), []);
   const driverOk = useCallback((d, s = ref.current) => canOperate('driver', driverPapers(d, s)).ok, [driverPapers]);
 
@@ -106,12 +120,14 @@ export function SupplyProvider({ children }) {
     customerCounter: (id, bdt) => onBooking(id, (b) => customerCounter(b, { bdt, at: nowIso() })),
     cancel: (id, by) => onBooking(id, (b) => cancelBooking(b, { by, at: nowIso() })),
     pay: (id, rail) => onBooking(id, (b) => payBooking(b, { rail, at: nowIso() })),
-    advance: (id, driverId) => onBooking(id, (b) => driverAdvance(b, { driverId, at: nowIso() })),
+    advance: (id, driverId, pin) => onBooking(id, (b) => driverAdvance(b, { driverId, pin, at: nowIso() })),
     deliver: (id, driverId, code) => onBooking(id, (b) => deliver(b, { driverId, code, at: nowIso() })),
     dispute: (id, by, note) => onBooking(id, (b) => disputeBooking(b, { by, at: nowIso(), note })),
     rate: (id, stars) => onBooking(id, (b) => rateTrip(b, { stars, at: nowIso() })),
   }), [onBooking]);
   const codeFor = useCallback((id) => (ref.current.secrets[id] ? bookingCode(ref.current.secrets[id]) : null), []);
+  // The pickup PIN, shown only to the customer who booked (the booking keeps its hash).
+  const pinFor = useCallback((id) => (ref.current.secrets[id] && ref.current.bookings[id]?.pinHash ? pickupPin(ref.current.secrets[id]) : null), []);
 
   // ---- loans ----
   const askLoan = useCallback((input) => act((s) => put(s, 'loans', requestLoan({ id: rid('LN'), at: nowIso(), ...input, store: s.stores[input.storeId] }))), [act]);
@@ -125,15 +141,17 @@ export function SupplyProvider({ children }) {
   // Sample drivers answer a new request and drive a paid trip on by themselves (simulated, every 4 s).
   useEffect(() => {
     const t = setInterval(() => {
+      // Only the tab in front runs the sample drivers, so two open tabs never answer the same request twice.
+      if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
       const s = ref.current;
       const now = nowIso();
       let next = s, changed = false;
       for (const b of Object.values(s.bookings)) {
         if (b.state === 'requested' && Date.now() - Date.parse(b.log.at(-1).at) > 4000) {
-          const cand = matchDrivers(Object.values(s.drivers).filter((d) => d.sample).map((d) => ({ ...d, canOperate: driverOk(d, s) })), { pickup: b.from.loc, kg: b.kg, near: 80 })[0];
+          const cand = rankForTrip(matchDrivers(Object.values(s.drivers).filter((d) => d.sample).map((d) => ({ ...d, canOperate: driverOk(d, s) })), { pickup: b.from.loc, kg: b.kg, near: 80, vehicle: b.vehicle ?? 'truck' }), b.to?.upazila)[0];
           if (!cand) continue;
           const drv = { id: cand.id, name: cand.name.bn, vehicleReg: cand.vehicleReg };
-          const low = b.fareBdt < b.estimate.rangeBdt[0];
+          const low = !!b.estimate?.rangeBdt && b.fareBdt < b.estimate.rangeBdt[0];
           const offered = b.offers.filter((o) => o.by === 'driver').length;
           try {
             next = put(next, 'bookings', low && offered < 2 ? driverCounter(b, { driver: drv, bdt: Math.round(((b.fareBdt + b.estimate.fareBdt) / 2) / 10) * 10, at: now }) : driverAccept(b, { driver: drv, at: now }));
@@ -141,7 +159,9 @@ export function SupplyProvider({ children }) {
           } catch { /* the booking moved on meanwhile */ }
         }
         const d = b.driverId && s.drivers[b.driverId];
-        if (d?.sample && ['paid', 'at_pickup', 'loaded'].includes(b.state) && Date.now() - Date.parse(b.log.at(-1).at) > 6000) {
+        // a booked-ahead trip waits for its pickup time; with a PIN the sample driver waits for the customer to give it
+        const waiting = (b.state === 'paid' && b.pickupAt && Date.parse(b.pickupAt) - Date.now() > 3600e3) || (b.state === 'at_pickup' && b.pinHash);
+        if (d?.sample && !waiting && ['paid', 'at_pickup', 'loaded'].includes(b.state) && Date.now() - Date.parse(b.log.at(-1).at) > 6000) {
           try { next = put(next, 'bookings', driverAdvance(next.bookings[b.id], { driverId: d.id, at: now })); changed = true; } catch { /* */ }
         }
       }
@@ -155,10 +175,10 @@ export function SupplyProvider({ children }) {
     return {
       st, error, clearError: () => setError(null), stores, drivers, branches: Object.values(st.branches), bookings, loans,
       events: ledgerEvents({ bookings, stores, loans }),
-      registerStore, storeWalkIn, storeTakeOut, storeConfirm, givePaper, checkPaper, registerDriver, setOnline, driverPapers, driverOk,
-      book, ops, codeFor, askLoan, decideLoan, setDemand, setMinStock, reset,
+      registerStore, storeWalkIn, storeTakeOut, storeConfirm, givePaper, checkPaper, registerDriver, setOnline, setReturnTo, driverPapers, driverOk,
+      book, ops, codeFor, pinFor, askLoan, decideLoan, setDemand, setMinStock, reset,
     };
-  }, [st, error, registerStore, storeWalkIn, storeTakeOut, storeConfirm, givePaper, checkPaper, registerDriver, setOnline, driverPapers, driverOk, book, ops, codeFor, askLoan, decideLoan, setDemand, setMinStock, reset]);
+  }, [st, error, registerStore, storeWalkIn, storeTakeOut, storeConfirm, givePaper, checkPaper, registerDriver, setOnline, setReturnTo, driverPapers, driverOk, book, ops, codeFor, pinFor, askLoan, decideLoan, setDemand, setMinStock, reset]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

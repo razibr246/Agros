@@ -5,6 +5,7 @@ import { segmentsByLanguage } from '../engine/langseg.js';
 
 const w = typeof window !== 'undefined' ? window : {};
 export const sttSupported = () => !!(w.SpeechRecognition || w.webkitSpeechRecognition);
+export const recorderSupported = () => typeof MediaRecorder !== 'undefined' && !!w.navigator?.mediaDevices?.getUserMedia;
 const browserTtsSupported = () => !!w.speechSynthesis;
 export const ttsSupported = () => browserTtsSupported() || (!!w.fetch && !!w.Audio);
 // What this device can do before the farmer taps anything. Chrome's listening sends the sound to Google's speech
@@ -66,6 +67,88 @@ export function createRecognizer({ lang, onInterim, onFinal, onStart, onEnd, onE
   rec.onerror = (e) => onError?.(e.error || 'error');
   rec.onend = () => { const t = finalText.trim(); finalText = ''; if (t) onFinal?.(t); onEnd?.(!!t); };
   return rec;
+}
+
+const REC_MIME_TYPES = ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/mp4', 'audio/webm'];
+export function createAudioRecorder({ maxMs = 18_000, onStart, onData, onError, onEnd } = {}) {
+  if (!recorderSupported()) return null;
+  let recorder = null;
+  let stream = null;
+  let timer = null;
+  let cancelled = false;
+  let stopped = false;
+
+  const cleanup = () => {
+    if (timer) { clearTimeout(timer); timer = null; }
+    try { stream?.getTracks().forEach((t) => t.stop()); } catch { /* ignore */ }
+    stream = null;
+  };
+
+  return {
+    async start() {
+      try {
+        stream = await w.navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+        });
+        if (cancelled) { cleanup(); return; }
+        const mimeType = REC_MIME_TYPES.find((t) => MediaRecorder.isTypeSupported?.(t)) ?? '';
+        recorder = new MediaRecorder(stream, { ...(mimeType ? { mimeType } : {}), audioBitsPerSecond: 32000 });
+        const chunks = [];
+        recorder.ondataavailable = (e) => { if (e.data?.size > 0) chunks.push(e.data); };
+        recorder.onerror = () => { cleanup(); onError?.('record-error'); onEnd?.(false); };
+        recorder.onstop = () => {
+          const finalMime = (recorder.mimeType || mimeType || 'audio/webm').split(';')[0].trim().toLowerCase();
+          cleanup();
+          if (cancelled || !chunks.length) { onEnd?.(false); return; }
+          const blob = new Blob(chunks, { type: finalMime });
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            const b64 = String(reader.result ?? '').split(',')[1] ?? '';
+            if (b64 && !cancelled) onData?.({ base64: b64, mime: finalMime });
+            else onEnd?.(false);
+          };
+          reader.onerror = () => { onError?.('read-error'); onEnd?.(false); };
+          reader.readAsDataURL(blob);
+        };
+        recorder.start(250);
+        onStart?.();
+        timer = setTimeout(() => { if (!stopped && !cancelled) this.stop(); }, maxMs);
+      } catch (err) {
+        cleanup();
+        const name = err?.name || '';
+        onError?.(/NotAllowed|Permission/i.test(name) ? 'not-allowed' : /NotFound|Devices/i.test(name) ? 'no-mic' : 'record-error');
+        onEnd?.(false);
+      }
+    },
+    stop() {
+      if (stopped || cancelled) return;
+      stopped = true;
+      try { if (recorder && recorder.state !== 'inactive') recorder.stop(); else { cleanup(); onEnd?.(false); } } catch { cleanup(); onEnd?.(false); }
+    },
+    cancel() {
+      cancelled = true;
+      stopped = true;
+      try { if (recorder && recorder.state !== 'inactive') recorder.stop(); else cleanup(); } catch { cleanup(); }
+    },
+  };
+}
+
+export async function transcribeVoiceTurn({ base64, mime, lang = 'bn' }) {
+  if (!base64 || !mime) return { ok: false, error: 'empty' };
+  try {
+    const r = await fetch('/api/transcribe', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ audio: base64, mime, lang }),
+      signal: AbortSignal.timeout(30_000),
+    });
+    if (!r.ok) return { ok: false, status: r.status, error: 'transcribe-failed' };
+    const j = await r.json();
+    const text = String(j?.transcript?.text ?? '').trim();
+    return text ? { ok: true, text, dialect: j.transcript?.dialect ?? null, model: j.model } : { ok: false, error: 'empty' };
+  } catch {
+    return { ok: false, error: 'network' };
+  }
 }
 
 // Voices load asynchronously in most browsers.
@@ -155,9 +238,18 @@ export async function speak(text, lang, { rate = 0.97, pitch = 1, gap = 130, onE
 // * A slow or failed request is tried once more before anything else happens. Only when there is no key, no quota left
 //   or no network does the device's own voice speak, and naturalVoiceState() says why so the screen can tell the person.
 let audio = null;
-let ttsOff = null; // null, or why the natural voice is off for this visit: 'no-key' | 'quota'
-export const naturalVoiceState = () => ttsOff;
+let ttsOff = null; // null, or why the natural voice is off: 'no-key' | 'quota'
+let ttsCooldownUntil = 0; // transient 429 cooldown instead of permanent session lock
+const QUOTA_COOLDOWN_MS = 60_000;
+export const naturalVoiceState = () => {
+  if (ttsOff === 'no-key') return 'no-key';
+  if (ttsCooldownUntil > Date.now()) return 'quota';
+  if (ttsOff === 'quota') ttsOff = null;
+  return ttsOff;
+};
+export const resetNaturalVoice = () => { ttsOff = null; ttsCooldownUntil = 0; };
 const VOICE_CACHE = 'fs360-voice-v2'; // v2: the Bangladeshi designed voice (v1 clips may hold the old bn-IN voice) // a new name when the voice itself changes, so old clips are not replayed
+const cleanForSpeech = (t) => String(t ?? '').replace(/\[(?:cite|f):[^\]]+\]/gi, '').replace(/[*_`~]+/g, '').replace(/\s+/g, ' ').trim();
 // Replays (the children's "Dream again", a repeated briefing) should not wait for the network again: up to 64 clips,
 // and at most ~16 MB of audio text in memory, the oldest dropped first.
 const clips = new Map();
@@ -187,15 +279,15 @@ async function fetchClip(text, lang, speaker = 'agent', opts = {}) {
   if (mem) return { src: mem };
   const kept = await storedClip(key);
   if (kept) { keepClip(key, kept); return { src: kept }; }
-  if (ttsOff || w.navigator?.onLine === false) return { fail: ttsOff ?? 'offline' };
+  if (naturalVoiceState() || w.navigator?.onLine === false) return { fail: naturalVoiceState() ?? 'offline' };
   const payload = lowBw
     ? { text, lang, speaker, bandwidth: '2g', codec: 'opus', maxBitrateKbps: 12 }
-    : { text, lang, speaker };
+    : { text, lang, speaker, ...(opts.fast ? { fast: true } : {}) };
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const r = await fetch('/api/tts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload), signal: AbortSignal.timeout(25000) });
       if (r.status === 503 || r.status === 404) { ttsOff = 'no-key'; return { fail: ttsOff }; }
-      if (r.status === 429) { ttsOff = 'quota'; return { fail: ttsOff }; }
+      if (r.status === 429) { ttsOff = 'quota'; ttsCooldownUntil = Date.now() + QUOTA_COOLDOWN_MS; return { fail: 'quota' }; }
       if (r.ok) {
         const j = await r.json();
         const src = `data:${j.mime};base64,${j.audio}`;
@@ -219,8 +311,8 @@ function speechParts(t, lang, lowBw = false) {
 
 // Make a line's audio ahead of time (the next line of a story while this one plays): it waits in the clip cache.
 export function prefetchNatural(text, lang, speaker = 'agent', opts = {}) {
-  const t = String(text ?? '').trim();
-  if (!t || typeof Audio === 'undefined' || ttsOff || isLowBandwidth(opts)) return Promise.resolve(false);
+  const t = cleanForSpeech(text);
+  if (!t || typeof Audio === 'undefined' || naturalVoiceState() || isLowBandwidth(opts)) return Promise.resolve(false);
   return Promise.all(speechParts(t, lang, false).map((p) => fetchClip(p.text, p.lang, speaker, opts))).then((r) => r.every((x) => x.src), () => false);
 }
 
@@ -234,18 +326,18 @@ function splitFirst(t) {
 // The natural voice's own turn counter: speak() moves `run`, so a device-voice part must not look like a stop.
 let chain = 0;
 const play = (src, me, rate = 1) => new Promise((resolve) => {
-  if (me !== chain) { resolve(false); return; }
+  if (me !== chain) { resolve({ ok: false }); return; }
   const a = new Audio(src);
   if (rate >= 0.7 && rate <= 1.3) a.playbackRate = rate; // the pitch stays; only the pace changes
   audio = a;
-  const done = (ok) => { if (audio === a) audio = null; resolve(ok); };
+  const done = (ok, blocked = null) => { if (audio === a) audio = null; resolve({ ok, blocked }); };
   a.onended = () => done(true);
   a.onerror = () => done(false);
-  a.play().catch(() => done(false));
+  a.play().catch((err) => done(false, err?.name === 'NotAllowedError' ? 'autoplay' : null));
 });
 
 export async function speakNatural(text, lang, opts = {}) {
-  const t = String(text ?? '').trim();
+  const t = cleanForSpeech(text);
   if (!t) { opts.onEnd?.(); return { ok: false, reason: 'empty' }; }
   if (typeof Audio === 'undefined') return speak(t, lang, opts);
   stopSpeaking();
@@ -263,7 +355,10 @@ export async function speakNatural(text, lang, opts = {}) {
     for (let i = 0; i < parts.length; i++) {
       const c = i === 0 ? first : await pending[i];
       if (me !== chain) return;
-      if (c.src) { if (!(await play(c.src, me, opts.rate))) break; }
+      if (c.src) {
+        const res = await play(c.src, me, opts.rate);
+        if (!res.ok) break;
+      }
       else { await new Promise((resolve) => speak(parts[i].text, parts[i].lang, { ...opts, onEnd: resolve })); }
     }
     if (me === chain) opts.onEnd?.();

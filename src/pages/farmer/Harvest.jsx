@@ -290,7 +290,7 @@ export default function Harvest() {
               <div className="rounded-xl border border-primary-100 bg-primary-50 p-3.5 text-[14.5px]">
                 <div className="flex items-center gap-1.5 font-bold text-primary-800"><RefreshCw size={15} />{T('পরের মৌসুম', 'Next season')}</div>
                 <div className="mt-1 text-primary-900">{r.best ? T(`${crop.name.bn}, তারপর ${r.best.crop.name.bn} (বোনা ${fmtDate(r.best.sowT, 'bn')}), তারপর বর্ষায় রোপা আমন`, `${crop.name.en}, then ${r.best.crop.name.en.toLowerCase()} (sow ${fmtDate(r.best.sowT, 'en')}), then transplanted Aman`) : T('সরাসরি রোপা আমন', 'Straight to transplanted Aman')}</div>
-                <Button to="/farmer/plan" onClick={() => dispatch({ type: 'set', patch: { step: 5 } })} variant="ghost" className="mt-1 !px-0 text-primary-700">{T('পরিকল্পনায় দেখুন', 'Open in the planner')}</Button>
+                <Button to="/farmer/plan" onClick={() => dispatch({ type: 'set', patch: { step: 6 } })} variant="ghost" className="mt-1 !px-0 text-primary-700">{T('পরিকল্পনায় দেখুন', 'Open in the planner')}</Button>
               </div>
             </div>
           )}

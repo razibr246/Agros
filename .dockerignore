@@ -1,0 +1,4 @@
+# Allowlist: the training image needs only these two files (keeps .env.local, node_modules and .cache out of the build).
+*
+!notebooks/local/requirements-train.txt
+!notebooks/local/run_doctor_crops.py

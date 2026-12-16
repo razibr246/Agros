@@ -13,6 +13,7 @@ import { PRICE_DIP } from '../../engine/glut';
 import { num, fmtDate, fmtBangla, todayDhaka } from '../../engine/dates';
 import { useOfficerUnion, sortRequests, PRIORITY, CROP_COLOR, ClusterCard, ageLabel, unionGlut, cropsByArea } from './shared';
 import TriangleLoopCard from '../../components/triangle/TriangleLoopCard';
+import { BotanicalSprig } from '../../components/art/AgrosArt';
 
 const areaChip = (union, T, lang) => {
   const a = areaInfo(union.id);
@@ -49,7 +50,8 @@ export default function OfficerDashboard() {
   }, [union, open, lang]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div>
+    <div className="relative">
+      <BotanicalSprig className="pointer-events-none absolute -right-4 -top-4 h-24 w-32 opacity-35" tone="teal" />
       <PageHeader eyebrow={T(`আজ ${fmtBangla(todayDhaka(), 'bn')}, ${fmtDate(todayDhaka(), 'bn')}`, `Today, ${fmtDate(todayDhaka(), 'en')} (${fmtBangla(todayDhaka(), 'en')})`)} title={T(`${union.meta.full.bn}`, `${union.meta.full.en}`)}
         subtitle={T('কৃষকদের অনুরোধ, এলাকার সতর্কতা আর এই রবিতে কে কী লাগাচ্ছেন — এক জায়গায়।', 'Farmer requests, area alerts and what everyone is planting this Rabi, in one place.')} tags={['DEMO']} />
       <div className="spotlight-grid grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5 [&>*:last-child:nth-child(odd)]:col-span-2 md:[&>*:last-child:nth-child(odd)]:col-span-1" data-stagger>
@@ -130,7 +132,7 @@ export default function OfficerDashboard() {
         <div className="min-w-0 flex-1">
           <h2 className="text-[17px] font-bold text-amber-950">{T('নিয়মগুলো এক এক করে যাচাই বাকি', 'Rule-by-rule review still needed')}</h2>
           <p className="mt-1 text-[14px] leading-6 text-amber-900/85">{T('ফসলের গরম-বৃষ্টির সীমা, লাগানোর তারিখ, দাম পড়ার নিয়ম আর বৃষ্টি শুরুর নিয়ম প্রকাশিত কৃষিবিজ্ঞান থেকে নেওয়া শুরুর মান। ৪ নভেম্বর ধামরাইয়ের কৃষি কর্মকর্তা পুরো অ্যাপ দেখে ঠিক বলেছেন; তবে প্রতিটি নিয়ম আলাদা করে যাচাইয়ের রেকর্ড নেই, প্রথমে বোরোর ফুল আসার সময়ের গরমের সীমা। প্রতিটির উৎস আর কারণ এক তালিকায় আছে; ঠিক করে "যাচাই করেছেন" ঘরে নাম দিন।', 'The crop heat and rain limits, planting dates, the price-drop rule and the rain-onset rule are starting values from published agronomy. On 4 November the Dhamrai agriculture officer went through the app and said it is okay, but there is no record yet of each rule checked one by one, starting with Boro’s flowering-heat limit. Each one is listed with its basis; correct it and sign the “Reviewed by” column.')}</p>
-          <a href="https://github.com/razibr246/agrovision/blob/main/docs/THRESHOLDS.md" target="_blank" rel="noreferrer" className="mt-2.5 inline-flex items-center gap-1 text-[14px] font-semibold text-amber-900 underline underline-offset-4 hover:text-amber-950">{T('সীমা ও নিয়মের তালিকা খুলুন', 'Open the thresholds list')}<ChevronRight size={15} /></a>
+          <a href="https://github.com/razibr246/Agros/blob/main/docs/THRESHOLDS.md" target="_blank" rel="noreferrer" className="mt-2.5 inline-flex items-center gap-1 text-[14px] font-semibold text-amber-900 underline underline-offset-4 hover:text-amber-950">{T('সীমা ও নিয়মের তালিকা খুলুন', 'Open the thresholds list')}<ChevronRight size={15} /></a>
         </div>
       </Card>
     </div>

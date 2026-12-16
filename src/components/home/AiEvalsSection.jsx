@@ -1,4 +1,5 @@
-import { FlaskConical, CheckCircle2, ShieldCheck, ScanEye, Search, Cpu } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { FlaskConical, CheckCircle2, ShieldCheck, ScanEye, Search, Cpu, ArrowRight } from 'lucide-react';
 import { useStore } from '../../store';
 import { num } from '../../engine/dates';
 import { Card, Tags } from '../ui';
@@ -96,7 +97,7 @@ export default function AiEvalsSection() {
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {cards.map((c) => (
-            <Card key={c.tag} className="p-5 flex flex-col justify-between bg-canvas/50 hover:border-primary-300 transition">
+            <Card key={c.tag} className="min-w-0 p-5 flex flex-col justify-between bg-canvas/50 hover:border-primary-300 transition">
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary-100/70 text-primary-800">
@@ -108,7 +109,7 @@ export default function AiEvalsSection() {
                 <h3 className="mt-1 text-[15px] font-bold text-ink">{c.title}</h3>
                 <p className="mt-1.5 text-[12.5px] leading-5 text-muted">{c.sub}</p>
               </div>
-              <div className="mt-3 flex items-center gap-1.5 border-t border-border/60 pt-2.5 text-[11px] font-mono text-muted truncate">
+              <div className="mt-3 flex min-w-0 items-center gap-1.5 border-t border-border/60 pt-2.5 text-[11px] font-mono text-muted">
                 <CheckCircle2 size={12} className="shrink-0 text-emerald-600" />
                 <span className="truncate">{c.source}</span>
               </div>
@@ -116,8 +117,53 @@ export default function AiEvalsSection() {
           ))}
         </div>
 
-        <div className="rounded-2xl border border-primary-200/70 bg-primary-50/45 p-4 sm:p-5">
+        <div className="rounded-2xl border border-primary-200/70 bg-primary-50/45 p-4 sm:p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-mono text-[11px] font-bold tracking-wider uppercase text-primary-800">
+              {T('ইনপুট → প্রসেসিং (মডেল নির্বাচন) → আউটপুট ও ব্যাখ্যাযোগ্যতা', 'Input → Processing (Model Selection) → Output & Explainability')}
+            </span>
+            <Link to="/whitepaper" className="inline-flex items-center gap-1 text-[12px] font-semibold text-primary-800 hover:underline">
+              {T('পূর্ণ আর্কিটেকচার দেখুন', 'Full architecture & evals')}
+              <ArrowRight size={13} />
+            </Link>
+          </div>
+
+          <div className="grid gap-3 md:grid-cols-3">
+            {[
+              {
+                step: '01 · INPUT',
+                title: T('মাল্টিমোডাল ও স্যাটেলাইট ইনপুট', 'Multimodal & Field Inputs'),
+                body: T(
+                  'বাংলা/ইংরেজি কণ্ঠ (Web Speech ও Gemini 4 আঞ্চলিক মাইক), পাতার ছবি (ONNX + Gemini 4 ভিশন) এবং NASA POWER, Sentinel-1/2 ও SoilGrids ডেটা।',
+                  'Bangla/English voice (Web Speech + Gemini 4 Dialect Mic), leaf photos (ONNX + Gemini 4 Vision), and NASA POWER, Sentinel-1/2 & SoilGrids telemetry.',
+                ),
+              },
+              {
+                step: '02 · PROCESSING',
+                title: T('মডেল রাউটিং ও ল্যাংগ্রাফ গার্ড', 'Model Selection & LangGraph Guard'),
+                body: T(
+                  'দ্রুত প্রশ্নে gemini-4-hydrogen, জটিল বিশ্লেষণে gemini-4-neon/carbon কাউন্সিল, ভয়েসে gemini-3.8-flash-tts/lite-tts; সাথে BM25 RAG ও অফলাইন ফিজিক্স ইঞ্জিন।',
+                  'Routine turns route to gemini-4-hydrogen; deep queries to gemini-4-neon/carbon council; TTS to gemini-3.8-flash-tts/lite-tts — backed by BM25 RAG & offline physics.',
+                ),
+              },
+              {
+                step: '03 · OUTPUT',
+                title: T('যাচাইকৃত উত্তর ও পূর্ণ স্বচ্ছতা', 'Grounded Output & Explainability'),
+                body: T(
+                  'replyCheck ও Red-Line গেট ([cite:*] যাচাই), SAT/MODEL/RULE/AI প্রোভেন্যান্স ট্যাগ, মানুষের অনুমোদন-গেট (gateFor) এবং ১৮০-দিনের অডিট ট্রেস।',
+                  'replyCheck & Red-Line gates ([cite:*] verification), SAT/MODEL/RULE/AI provenance badges, human-approval proposals (gateFor), and 180-day audit traces.',
+                ),
+              },
+            ].map((stage) => (
+              <div key={stage.step} className="rounded-xl border border-primary-200/80 bg-white/90 p-3.5 shadow-2xs">
+                <div className="font-mono text-[10.5px] font-bold tracking-wider text-primary-700">{stage.step}</div>
+                <div className="mt-1 text-[14px] font-bold text-ink">{stage.title}</div>
+                <p className="mt-1 text-[12px] leading-5 text-muted">{stage.body}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-primary-200/60 pt-3">
             <span className="font-mono text-[11px] font-bold tracking-wider uppercase text-primary-800">
               {T('এআই স্ট্যাক, অটোমেশন ও লোকাল এলএলএম', 'AI Stack, Workflow Automation & Local LLMs')}
             </span>
@@ -125,7 +171,7 @@ export default function AiEvalsSection() {
               {T('রিপোজিটরিতে সরাসরি যুক্ত ও পরীক্ষিত', 'Wired & unit-tested in repo')}
             </span>
           </div>
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2">
             {[
               { label: 'LangGraph State Graph', detail: 'api/agent.js' },
               { label: 'n8n Self-Hosted + Zapier', detail: 'api/n8n.js · api/zapier.js' },
@@ -139,6 +185,50 @@ export default function AiEvalsSection() {
                 <span>{item.label}</span>
                 <span className="hidden sm:inline font-mono text-[10.5px] text-muted">· {item.detail}</span>
               </span>
+            ))}
+          </div>
+
+          <div className="grid gap-3 border-t border-primary-200/60 pt-4 md:grid-cols-3">
+            {[
+              {
+                label: 'CLOUD & EDGE SCALE',
+                title: T('ক্লাউড ও অফলাইন স্কেলেবিলিটি', 'Cloud Readiness & Edge Scale'),
+                body: T(
+                  'Vercel Serverless (১২-ফাংশন প্ল্যাটফর্ম রাউটার), Neon Postgres, Upstash Redis O(1) ক্যাশ, অফলাইন PWA এবং Capacitor Android APK।',
+                  'Vercel Serverless (12-function platform router), Neon Postgres, Upstash Redis O(1) cache, offline-first PWA & Capacitor Android APK.',
+                ),
+              },
+              {
+                label: 'MODULAR ARCHITECTURE',
+                title: T('মডুলার ও ৪৯৫+ উপজেলা বিস্তারযোগ্য', 'Modular Multi-Region Design'),
+                body: T(
+                  'বিশুদ্ধ ফিজিক্স ইঞ্জিন (src/engine/) UI থেকে আলাদা; ৪৯৫+ উপজেলা ও জাতীয় সড়ক গ্রাফে যুক্ত এবং লন্ডন/বৈশ্বিক অঞ্চলের জন্য কনফিগ-ভিত্তিক।',
+                  'Pure physics engine (src/engine/) decoupled from UI; covers 495+ upazilas & road graphs, with parameterized region configs for UK/global deployment.',
+                ),
+              },
+              {
+                label: 'NRB COLLABORATION · LONDON',
+                title: T('এনআরবি ও বৈশ্বিক সহযোগিতা (ঢাকা ↔ লন্ডন)', 'NRB Global Collaboration (Dhaka ↔ London)'),
+                body: T(
+                  'লন্ডন-ভিত্তিক এনআরবি গবেষক ও ডেভেলপার মো. মুদ্দাসের ফায়াজ মিনহাজের সঙ্গে যৌথ গবেষণা, স্কেলেবল আর্কিটেকচার ও আন্তর্জাতিক মানদণ্ড (W3C VC 2.0, GeoJSON)।',
+                  'Co-researched & built with London-based NRB engineer Md Muddaser Fayaz Minhaj, aligning large-scale reliability with W3C VC 2.0 & GeoJSON standards.',
+                ),
+                to: '/team',
+                linkText: T('দল ও এনআরবি প্রোফাইল →', 'Team & NRB profile →'),
+              },
+            ].map((sc) => (
+              <div key={sc.label} className="rounded-xl border border-primary-200/80 bg-white/90 p-3.5 shadow-2xs flex flex-col justify-between">
+                <div>
+                  <div className="font-mono text-[10.5px] font-bold tracking-wider text-sky-700">{sc.label}</div>
+                  <div className="mt-1 text-[14px] font-bold text-ink">{sc.title}</div>
+                  <p className="mt-1 text-[12px] leading-5 text-muted">{sc.body}</p>
+                </div>
+                {sc.to && (
+                  <Link to={sc.to} className="mt-2 inline-flex items-center gap-1 text-[12px] font-semibold text-primary-700 hover:underline">
+                    {sc.linkText}
+                  </Link>
+                )}
+              </div>
             ))}
           </div>
         </div>

@@ -6,7 +6,7 @@
   "powdery_mildew",
   "rust"
  ],
- "size": 260,
+ "size": 288,
  "mean": [
   0.485,
   0.456,
@@ -17,10 +17,11 @@
   0.224,
   0.225
  ],
- "model": "EfficientNet-B2 \u00b7 lentil",
- "cut": 0.83,
- "test_accuracy": 0.8952618453865336,
+ "model": "ConvNeXt-Tiny \u00b7 lentil",
+ "cut": 0.71,
+ "test_accuracy": 0.8877805486284289,
  "sources": [
   "huggingface.co/datasets/Project-AgML/lentil_disease_classification"
- ]
+ ],
+ "int8": true
 }

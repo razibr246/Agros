@@ -9,6 +9,7 @@ import { clampProgress, dateAtProgress, stageAtProgress } from '../../engine/far
 import { fmtBangla, fmtDate, num } from '../../engine/dates';
 import { smooth } from '../../engine/motion';
 import { SCENES } from './scenes';
+import CinemaLayer from './CinemaLayer';
 
 function useReducedMotion() {
   const [reduced, setReduced] = useState(() => typeof window !== 'undefined' && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false));
@@ -101,6 +102,7 @@ export default function FarmworkScene({ kind, from, to, lang, T, onDateChange, s
       <div className="relative mx-3 overflow-hidden rounded-[17px] border border-white/80 bg-white shadow-inner sm:mx-4">
         <Art lang={lang} svgRef={artRef} />
         {sc.seam ? <div ref={seamBox} aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ opacity: 0 }}><Art lang={lang} svgRef={seamRef} /></div> : null}
+        <CinemaLayer kind={kind} paused={reduced || !visible} stageKey={stageIndex} stageLabel={T(stage.label.bn, stage.label.en)} stageNo={num(stageIndex + 1, lang)} />
       </div>
       <div className="px-4 pb-4 pt-3 sm:px-5">
         {/* the window's dates on one side, the step on the other; the row wraps on a narrow card instead of cutting words */}
@@ -109,7 +111,16 @@ export default function FarmworkScene({ kind, from, to, lang, T, onDateChange, s
           <span className="font-semibold text-primary-800">{T(stage.label.bn, stage.label.en)} · {num(stageIndex + 1, lang)}/{num(stages.length, lang)}</span>
         </div>
         <div className="mt-1.5 flex gap-1" aria-hidden="true">
-          {stages.map((_, i) => <span key={i} className={`h-1 flex-1 rounded-full ${i <= stageIndex ? 'bg-primary-600' : 'bg-primary-100'}`} />)}
+          {stages.map((s, i) => {
+            // the current step fills as it plays; done steps are full, later ones empty
+            const end = stages[i + 1]?.at ?? 1;
+            const k = i < stageIndex ? 1 : i > stageIndex ? 0 : Math.max(0, Math.min(1, (progress - s.at) / Math.max(0.001, end - s.at)));
+            return (
+              <span key={i} className={`relative h-1.5 flex-1 overflow-hidden rounded-full ${i === stageIndex ? 'bg-primary-100 shadow-[0_0_0_2px_rgba(22,101,52,.12)]' : 'bg-primary-100'}`}>
+                <span className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-primary-600 to-primary-500 transition-[width] duration-150 ease-linear motion-reduce:transition-none" style={{ width: `${(k * 100).toFixed(1)}%` }} />
+              </span>
+            );
+          })}
         </div>
         {standInFor && <p className="mt-1.5 text-[11px] text-muted">{T(`${standInFor.bn}-এর নিজস্ব অ্যানিমেশন এখনো নেই; সবচেয়ে কাছের কাজটি দেখানো হচ্ছে।`, `${standInFor.en} has no animation of its own yet; the closest work is shown.`)}</p>}
       </div>

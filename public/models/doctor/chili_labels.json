@@ -1,0 +1,29 @@
+{
+ "crop": "chili",
+ "classes": [
+  "healthy",
+  "leaf_curl",
+  "leaf_spot",
+  "whitefly",
+  "yellowish"
+ ],
+ "size": 288,
+ "mean": [
+  0.485,
+  0.456,
+  0.406
+ ],
+ "std": [
+  0.229,
+  0.224,
+  0.225
+ ],
+ "model": "ConvNeXt-Tiny \u00b7 chili",
+ "cut": 0.3,
+ "test_accuracy": 0.9812332439678284,
+ "sources": [
+  "dhenyd/chili-plant-disease (Indonesia)",
+  "crewsat/chili-leaf-disease-image-dataset"
+ ],
+ "int8": true
+}

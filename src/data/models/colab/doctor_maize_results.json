@@ -1,0 +1,348 @@
+{
+ "status": "MODEL",
+ "generated": "2026-12-16T10:41:24Z",
+ "ran_on": "ea78594134e4 x86_64, cuda (Tesla T4)",
+ "seconds": 6158,
+ "crop": "maize",
+ "name": {
+  "bn": "\u09ad\u09c1\u099f\u09cd\u099f\u09be",
+  "en": "Maize"
+ },
+ "data": {
+  "sources": [
+   {
+    "source": "smaranjitghose/corn-or-maize-leaf-disease-dataset (PlantVillage + PlantDoc)",
+    "licence": "copyright authors (as published on Kaggle)"
+   }
+  ],
+  "photos_in_source": {
+   "leaf_blight": 1146,
+   "common_rust": 1306,
+   "gray_leaf_spot": 574,
+   "healthy": 1162
+  },
+  "used": 4188,
+  "unreadable": 0,
+  "copies_grouped": 11,
+  "max_per_class": 2500,
+  "split": {
+   "train": 2932,
+   "val": 628,
+   "test": 628
+  },
+  "split_rule": "70/15/15 by difference-hash group, seed 7; test from the same dataset as training (not other farms)"
+ },
+ "classes": [
+  "common_rust",
+  "gray_leaf_spot",
+  "healthy",
+  "leaf_blight"
+ ],
+ "model": "ConvNeXt-Tiny",
+ "image_size": 288,
+ "epochs": {
+  "head": 2,
+  "fine": 25
+ },
+ "history": [
+  {
+   "stage": "head",
+   "epoch": 1,
+   "val": 0.8519108280254777
+  },
+  {
+   "stage": "head",
+   "epoch": 2,
+   "val": 0.8662420382165605
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 1,
+   "val": 0.9092356687898089
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 2,
+   "val": 0.928343949044586
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 3,
+   "val": 0.9426751592356688
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 4,
+   "val": 0.945859872611465
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 5,
+   "val": 0.9570063694267515
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 6,
+   "val": 0.9665605095541401
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 7,
+   "val": 0.9633757961783439
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 8,
+   "val": 0.9681528662420382
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 9,
+   "val": 0.9681528662420382
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 10,
+   "val": 0.9617834394904459
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 11,
+   "val": 0.9601910828025477
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 12,
+   "val": 0.9617834394904459
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 13,
+   "val": 0.9601910828025477
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 14,
+   "val": 0.9570063694267515
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 15,
+   "val": 0.9617834394904459
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 16,
+   "val": 0.964968152866242
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 17,
+   "val": 0.9617834394904459
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 18,
+   "val": 0.9633757961783439
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 19,
+   "val": 0.9633757961783439
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 20,
+   "val": 0.9697452229299363
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 21,
+   "val": 0.964968152866242
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 22,
+   "val": 0.9665605095541401
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 23,
+   "val": 0.9697452229299363
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 24,
+   "val": 0.9665605095541401
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 25,
+   "val": 0.9665605095541401
+  }
+ ],
+ "target": 0.95,
+ "cut_from_validation": 0.3,
+ "results": {
+  "ConvNeXt-Tiny": {
+   "test": {
+    "accuracy": 0.9713375796178344,
+    "ci95": [
+     0.955149489258757,
+     0.981794200425493
+    ],
+    "n": 628,
+    "selective": [
+     {
+      "cut": 0.5,
+      "coverage": 0.9952229299363057,
+      "answered": 625,
+      "right": 608,
+      "accuracy": 0.9728
+     },
+     {
+      "cut": 0.6,
+      "coverage": 0.9872611464968153,
+      "answered": 620,
+      "right": 604,
+      "accuracy": 0.9741935483870968
+     },
+     {
+      "cut": 0.7,
+      "coverage": 0.9777070063694268,
+      "answered": 614,
+      "right": 599,
+      "accuracy": 0.9755700325732899
+     },
+     {
+      "cut": 0.8,
+      "coverage": 0.9617834394904459,
+      "answered": 604,
+      "right": 592,
+      "accuracy": 0.9801324503311258
+     },
+     {
+      "cut": 0.85,
+      "coverage": 0.9410828025477707,
+      "answered": 591,
+      "right": 583,
+      "accuracy": 0.9864636209813875
+     },
+     {
+      "cut": 0.9,
+      "coverage": 0.8789808917197452,
+      "answered": 552,
+      "right": 549,
+      "accuracy": 0.9945652173913043
+     },
+     {
+      "cut": 0.95,
+      "coverage": 0.03503184713375796,
+      "answered": 22,
+      "right": 22,
+      "accuracy": 1.0
+     }
+    ],
+    "at_cut": {
+     "cut": 0.3,
+     "coverage": 1.0,
+     "answered": 628,
+     "right": 610,
+     "accuracy": 0.9713375796178344
+    },
+    "at_cut_ci95": [
+     0.955149489258757,
+     0.981794200425493
+    ],
+    "confusion": [
+     [
+      177,
+      1,
+      0,
+      0
+     ],
+     [
+      0,
+      73,
+      0,
+      10
+     ],
+     [
+      0,
+      0,
+      192,
+      0
+     ],
+     [
+      2,
+      5,
+      0,
+      168
+     ]
+    ],
+    "at_cut_per_class": {
+     "common_rust": {
+      "named": 179,
+      "right": 177,
+      "n": 178
+     },
+     "gray_leaf_spot": {
+      "named": 79,
+      "right": 73,
+      "n": 83
+     },
+     "healthy": {
+      "named": 192,
+      "right": 192,
+      "n": 192
+     },
+     "leaf_blight": {
+      "named": 178,
+      "right": 168,
+      "n": 175
+     }
+    },
+    "per_class": {
+     "common_rust": {
+      "n": 178,
+      "right": 177
+     },
+     "gray_leaf_spot": {
+      "n": 83,
+      "right": 73
+     },
+     "healthy": {
+      "n": 192,
+      "right": 192
+     },
+     "leaf_blight": {
+      "n": 175,
+      "right": 168
+     }
+    }
+   }
+  }
+ },
+ "best": "ConvNeXt-Tiny",
+ "augmentation": "field",
+ "field_check": [
+  {
+   "source": "qramkrishna/corn-leaf-infection-dataset (India), healthy leaves only",
+   "photos": 1985,
+   "near_copies_of_training_left_out": 15,
+   "own_classes": 1985,
+   "accuracy": 0.00654911838790932,
+   "sure": 1984,
+   "sure_right": 13,
+   "unknown_problem": 0,
+   "false_alarms": 0,
+   "per_class": {
+    "healthy": {
+     "n": 1985,
+     "right": 13
+    }
+   }
+  }
+ ],
+ "note": "Epoch and cut-off chosen on validation photos only; test photos scored once after training."
+}

@@ -100,7 +100,7 @@ export function createStage({ canvas, overlay, minimap, compass, g, lang, onEven
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, light ? 1 : touch ? 1.5 : 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12; // white cloth stays cloth, not a glow
-  renderer.shadowMap.enabled = !light; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.enabled = !light; renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.xr.enabled = true;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(touch ? 60 : 52, 1, 0.1, 900);
@@ -1123,7 +1123,7 @@ export function createPreview(canvas, look, { world = null } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
   scene.add(new THREE.HemisphereLight('#fff6e0', '#4a6838', 1.6));
@@ -1132,6 +1132,7 @@ export function createPreview(canvas, look, { world = null } = {}) {
   Object.assign(key.shadow.camera, { left: -1.5, right: 1.5, top: 2.6, bottom: -0.5, near: 1, far: 12 }); key.shadow.bias = -0.0005; key.shadow.normalBias = 0.018; scene.add(key);
   const rim = new THREE.DirectionalLight('#c8e4ff', 1.4); rim.position.set(-3, 2.5, -3); scene.add(rim);
   const fill = new THREE.DirectionalLight('#ffe8d0', 0.65); fill.position.set(1, 0.5, -3); scene.add(fill);
+  const face = new THREE.DirectionalLight('#fff1e0', 1.1); face.position.set(0.6, 1.8, 3); face.visible = false; scene.add(face); // portraits only
   const ground = new THREE.Mesh(new THREE.CircleGeometry(1.1, 40).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.25 })); ground.receiveShadow = true; scene.add(ground);
   // the set: soft studio shadows (a blurred shadow edge) over the farmer's own place
   const backdrop = world ? createBackdrop(scene) : null;
@@ -1150,7 +1151,19 @@ export function createPreview(canvas, look, { world = null } = {}) {
     renderer.render(scene, camera);
   };
   raf = requestAnimationFrame(loop);
-  const renderOnce = () => { resize(); P.root.rotation.y = 0.35; for (let k = 0; k < 20; k++) animate(P, { speed: 0, act: null, t: 0 }, 0.05); camera.position.set(0, 1.2, 4.6); camera.lookAt(world ? -0.3 : 0, 0.95, 0); renderer.render(scene, camera); };
+  // `bust`: head and shoulders, framed from the model's own height so a face reads on a small card.
+  const renderOnce = (frame = 'full') => {
+    resize(); P.root.rotation.y = 0.35; for (let k = 0; k < 20; k++) animate(P, { speed: 0, act: null, t: 0 }, 0.05);
+    face.visible = frame === 'bust';
+    if (frame === 'bust') {
+      P.root.updateMatrixWorld(true);
+      // the head bone of the rigged model (its box ignores the pose); the stand-in falls back to its box top
+      let headBone = null; P.root.traverse((o) => { if (!headBone && o.isBone && /^head$/i.test(o.name)) headBone = o; });
+      const eye = headBone ? headBone.getWorldPosition(new THREE.Vector3()).y + 0.08 : new THREE.Box3().setFromObject(P.root).max.y - 0.12;
+      camera.position.set(0.2, eye + 0.02, 1.75); camera.lookAt(0, eye - 0.16, 0);
+    } else { camera.position.set(0, 1.2, 4.6); camera.lookAt(world ? -0.3 : 0, 0.95, 0); }
+    renderer.render(scene, camera);
+  };
   return {
     set, renderOnce, mode(m) { mode = m; }, ready: Promise.resolve(first),
     dispose() { alive = false; cancelAnimationFrame(raf); ro.disconnect(); backdrop?.dispose(); renderer.dispose(); },
@@ -1158,14 +1171,14 @@ export function createPreview(canvas, look, { world = null } = {}) {
 }
 
 // Still pictures of several farmers (for the cards), rendered once on one hidden canvas.
-export async function portraits(looks, size = 220) {
+export async function portraits(looks, size = 220, frame = 'full') {
   needWebGL();
   const cv = document.createElement('canvas'); cv.width = size; cv.height = Math.round(size * 1.15);
   cv.style.cssText = `position:fixed;left:-9999px;width:${size}px;height:${Math.round(size * 1.15)}px`; document.body.appendChild(cv);
   const pv = createPreview(cv, looks[0]);
   const out = [];
   try {
-    for (const lk of looks) { await pv.set(lk); pv.renderOnce(); out.push(cv.toDataURL('image/png')); }
+    for (const lk of looks) { await pv.set(lk); pv.renderOnce(frame); out.push(cv.toDataURL('image/webp', 0.88)); }
   } finally { pv.dispose(); cv.remove(); }
   return out;
 }

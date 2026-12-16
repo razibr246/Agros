@@ -1,0 +1,464 @@
+{
+ "status": "MODEL",
+ "generated": "2026-12-16T10:11:59Z",
+ "ran_on": "ea78594134e4 x86_64, cuda (Tesla T4)",
+ "seconds": 4393,
+ "crop": "banana",
+ "name": {
+  "bn": "\u0995\u09b2\u09be",
+  "en": "Banana"
+ },
+ "data": {
+  "sources": [
+   {
+    "source": "shifatearman/bananalsd (BananaLSD, Bangladesh), OriginalSet",
+    "licence": "CC-BY-SA-4.0"
+   },
+   {
+    "source": "sujaykapadnis/banana-disease-recognition-dataset (Bangladesh), original images",
+    "licence": "CC BY 4.0"
+   }
+  ],
+  "photos_in_source": {
+   "cordana": 162,
+   "healthy": 215,
+   "pestalotiopsis": 173,
+   "sigatoka": 563,
+   "bract_mosaic_virus": 50,
+   "insect_pest": 86,
+   "moko": 55,
+   "panama_wilt": 41
+  },
+  "used": 1345,
+  "unreadable": 0,
+  "copies_grouped": 40,
+  "max_per_class": 2500,
+  "split": {
+   "train": 942,
+   "val": 202,
+   "test": 201
+  },
+  "split_rule": "70/15/15 by difference-hash group, seed 7; test from the same dataset as training (not other farms)"
+ },
+ "classes": [
+  "bract_mosaic_virus",
+  "cordana",
+  "healthy",
+  "insect_pest",
+  "moko",
+  "panama_wilt",
+  "pestalotiopsis",
+  "sigatoka"
+ ],
+ "model": "ConvNeXt-Tiny",
+ "image_size": 288,
+ "epochs": {
+  "head": 2,
+  "fine": 25
+ },
+ "history": [
+  {
+   "stage": "head",
+   "epoch": 1,
+   "val": 0.6485148514851485
+  },
+  {
+   "stage": "head",
+   "epoch": 2,
+   "val": 0.7376237623762376
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 1,
+   "val": 0.7425742574257426
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 2,
+   "val": 0.7920792079207921
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 3,
+   "val": 0.8415841584158416
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 4,
+   "val": 0.9207920792079208
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 5,
+   "val": 0.9554455445544554
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 6,
+   "val": 0.9801980198019802
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 7,
+   "val": 0.9801980198019802
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 8,
+   "val": 0.9603960396039604
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 9,
+   "val": 0.9851485148514851
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 10,
+   "val": 0.9851485148514851
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 11,
+   "val": 0.9900990099009901
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 12,
+   "val": 0.995049504950495
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 13,
+   "val": 0.9851485148514851
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 14,
+   "val": 0.995049504950495
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 15,
+   "val": 0.995049504950495
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 16,
+   "val": 0.9851485148514851
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 17,
+   "val": 0.995049504950495
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 18,
+   "val": 0.9900990099009901
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 19,
+   "val": 0.9900990099009901
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 20,
+   "val": 0.995049504950495
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 21,
+   "val": 0.9801980198019802
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 22,
+   "val": 0.9851485148514851
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 23,
+   "val": 0.9851485148514851
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 24,
+   "val": 0.9851485148514851
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 25,
+   "val": 0.9851485148514851
+  }
+ ],
+ "target": 0.95,
+ "cut_from_validation": 0.3,
+ "results": {
+  "ConvNeXt-Tiny": {
+   "test": {
+    "accuracy": 0.9900497512437811,
+    "ci95": [
+     0.9644516279680263,
+     0.9972670854183171
+    ],
+    "n": 201,
+    "selective": [
+     {
+      "cut": 0.5,
+      "coverage": 0.9900497512437811,
+      "answered": 199,
+      "right": 198,
+      "accuracy": 0.9949748743718593
+     },
+     {
+      "cut": 0.6,
+      "coverage": 0.9900497512437811,
+      "answered": 199,
+      "right": 198,
+      "accuracy": 0.9949748743718593
+     },
+     {
+      "cut": 0.7,
+      "coverage": 0.9850746268656716,
+      "answered": 198,
+      "right": 197,
+      "accuracy": 0.9949494949494949
+     },
+     {
+      "cut": 0.8,
+      "coverage": 0.9502487562189055,
+      "answered": 191,
+      "right": 191,
+      "accuracy": 1.0
+     },
+     {
+      "cut": 0.85,
+      "coverage": 0.9353233830845771,
+      "answered": 188,
+      "right": 188,
+      "accuracy": 1.0
+     },
+     {
+      "cut": 0.9,
+      "coverage": 0.6019900497512438,
+      "answered": 121,
+      "right": 121,
+      "accuracy": 1.0
+     },
+     {
+      "cut": 0.95,
+      "coverage": 0.029850746268656716,
+      "answered": 6,
+      "right": 6,
+      "accuracy": 1.0
+     }
+    ],
+    "at_cut": {
+     "cut": 0.3,
+     "coverage": 1.0,
+     "answered": 201,
+     "right": 199,
+     "accuracy": 0.9900497512437811
+    },
+    "at_cut_ci95": [
+     0.9644516279680263,
+     0.9972670854183171
+    ],
+    "confusion": [
+     [
+      8,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      25,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0
+     ],
+     [
+      0,
+      0,
+      31,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      7,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      9,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      6,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      16,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      97
+     ]
+    ],
+    "at_cut_per_class": {
+     "bract_mosaic_virus": {
+      "named": 8,
+      "right": 8,
+      "n": 8
+     },
+     "cordana": {
+      "named": 25,
+      "right": 25,
+      "n": 26
+     },
+     "healthy": {
+      "named": 31,
+      "right": 31,
+      "n": 31
+     },
+     "insect_pest": {
+      "named": 8,
+      "right": 7,
+      "n": 7
+     },
+     "moko": {
+      "named": 9,
+      "right": 9,
+      "n": 9
+     },
+     "panama_wilt": {
+      "named": 6,
+      "right": 6,
+      "n": 6
+     },
+     "pestalotiopsis": {
+      "named": 17,
+      "right": 16,
+      "n": 16
+     },
+     "sigatoka": {
+      "named": 97,
+      "right": 97,
+      "n": 98
+     }
+    },
+    "per_class": {
+     "bract_mosaic_virus": {
+      "n": 8,
+      "right": 8
+     },
+     "cordana": {
+      "n": 26,
+      "right": 25
+     },
+     "healthy": {
+      "n": 31,
+      "right": 31
+     },
+     "insect_pest": {
+      "n": 7,
+      "right": 7
+     },
+     "moko": {
+      "n": 9,
+      "right": 9
+     },
+     "panama_wilt": {
+      "n": 6,
+      "right": 6
+     },
+     "pestalotiopsis": {
+      "n": 16,
+      "right": 16
+     },
+     "sigatoka": {
+      "n": 98,
+      "right": 97
+     }
+    }
+   }
+  }
+ },
+ "best": "ConvNeXt-Tiny",
+ "augmentation": "field",
+ "field_check": [
+  {
+   "source": "rayhanarlistya/banana-leaf-disease-dataset-v4",
+   "photos": 4167,
+   "near_copies_of_training_left_out": 508,
+   "own_classes": 4167,
+   "accuracy": 0.5236381089512839,
+   "sure": 3722,
+   "sure_right": 2094,
+   "unknown_problem": 0,
+   "false_alarms": 0,
+   "per_class": {
+    "cordana": {
+     "n": 96,
+     "right": 93
+    },
+    "healthy": {
+     "n": 902,
+     "right": 776
+    },
+    "panama_wilt": {
+     "n": 771,
+     "right": 180
+    },
+    "sigatoka": {
+     "n": 2398,
+     "right": 1133
+    }
+   }
+  }
+ ],
+ "note": "Epoch and cut-off chosen on validation photos only; test photos scored once after training."
+}

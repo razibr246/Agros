@@ -64,6 +64,57 @@ export const CROP_CLASS_NAMES = {
     downy_mildew: { bn: 'ডাউনি মিলডিউ', en: 'Downy mildew' },
     hispa: { bn: 'পামরি পোকা', en: 'Rice hispa' },
   },
+  potato: {
+    late_blight: { bn: 'আলুর নাবি ধসা (লেট ব্লাইট)', en: 'Late blight', key: 'late_blight' },
+    bacterial: { bn: 'ব্যাকটেরিয়াজনিত রোগ', en: 'Bacterial disease' },
+    fungal: { bn: 'ছত্রাকজনিত রোগ', en: 'Fungal disease' },
+    viral: { bn: 'ভাইরাসজনিত রোগ', en: 'Viral disease' },
+    nematode: { bn: 'কৃমি (নেমাটোড)', en: 'Nematode damage' },
+    pest: { bn: 'পোকার আক্রমণ', en: 'Insect damage' },
+    healthy: { bn: 'সুস্থ', en: 'Healthy' },
+  },
+  maize: {
+    common_rust: { bn: 'ভুট্টার মরিচা রোগ', en: 'Common rust' },
+    gray_leaf_spot: { bn: 'ধূসর পাতা দাগ', en: 'Gray leaf spot' },
+    leaf_blight: { bn: 'পাতা ঝলসানো (লিফ ব্লাইট)', en: 'Leaf blight' },
+    healthy: { bn: 'সুস্থ', en: 'Healthy' },
+  },
+  mango: {
+    anthracnose: { bn: 'অ্যানথ্রাকনোজ', en: 'Anthracnose' },
+    bacterial_canker: { bn: 'ব্যাকটেরিয়াল ক্যাঙ্কার', en: 'Bacterial canker' },
+    cutting_weevil: { bn: 'পাতা কাটা উইভিল', en: 'Cutting weevil' },
+    die_back: { bn: 'আগা মরা (ডাই ব্যাক)', en: 'Die back' },
+    gall_midge: { bn: 'গল মিজ', en: 'Gall midge' },
+    powdery_mildew: { bn: 'পাউডারি মিলডিউ', en: 'Powdery mildew' },
+    sooty_mould: { bn: 'শুটি মোল্ড (কালো ছাতা)', en: 'Sooty mould' },
+    healthy: { bn: 'সুস্থ', en: 'Healthy' },
+  },
+  banana: {
+    sigatoka: { bn: 'সিগাটোকা (পাতার দাগ)', en: 'Sigatoka leaf spot' },
+    cordana: { bn: 'কর্ডানা পাতা দাগ', en: 'Cordana leaf spot' },
+    pestalotiopsis: { bn: 'পেস্টালোশিওপসিস পাতা দাগ', en: 'Pestalotiopsis leaf spot' },
+    panama_wilt: { bn: 'পানামা রোগ (ঢলে পড়া)', en: 'Panama wilt' },
+    moko: { bn: 'মোকো রোগ', en: 'Moko disease' },
+    bract_mosaic_virus: { bn: 'ব্র্যাক্ট মোজাইক ভাইরাস', en: 'Bract mosaic virus' },
+    insect_pest: { bn: 'পোকার আক্রমণ', en: 'Insect damage' },
+    healthy: { bn: 'সুস্থ', en: 'Healthy' },
+  },
+  eggplant: {
+    leaf_spot: { bn: 'পাতার দাগ', en: 'Leaf spot' },
+    mosaic_virus: { bn: 'মোজাইক ভাইরাস', en: 'Mosaic virus' },
+    little_leaf: { bn: 'ছোট পাতা রোগ', en: 'Little leaf' },
+    white_mold: { bn: 'সাদা ছত্রাক', en: 'White mould' },
+    wilt: { bn: 'ঢলে পড়া (উইল্ট)', en: 'Wilt' },
+    insect_pest: { bn: 'পোকার আক্রমণ', en: 'Insect damage' },
+    healthy: { bn: 'সুস্থ', en: 'Healthy' },
+  },
+  chili: {
+    leaf_curl: { bn: 'পাতা কোঁকড়ানো', en: 'Leaf curl' },
+    leaf_spot: { bn: 'পাতার দাগ', en: 'Leaf spot' },
+    whitefly: { bn: 'সাদা মাছি', en: 'Whitefly', key: 'whitefly' },
+    yellowish: { bn: 'পাতা হলুদ হওয়া', en: 'Yellowing leaves' },
+    healthy: { bn: 'সুস্থ', en: 'Healthy' },
+  },
   pest: {
     rice_leaf_roller: { bn: 'পাতা মোড়ানো পোকা', en: 'Rice leaf roller' },
     rice_leaf_caterpillar: { bn: 'ধানের পাতা খাওয়া লেদা', en: 'Rice leaf caterpillar' },
@@ -96,7 +147,18 @@ export const CROP_CLASS_NAMES = {
 };
 
 // The app's crops -> the phone model that covers them (rice covers all three rice seasons).
-export const MODEL_FOR = { boro: 'rice', aman: 'rice', aus: 'rice', rice: 'rice', wheat: 'wheat', mustard: 'mustard', lentil: 'lentil' };
+export const MODEL_FOR = {
+  boro: 'rice', aman: 'rice', aus: 'rice', rice: 'rice', wheat: 'wheat', mustard: 'mustard', lentil: 'lentil',
+  potato: 'potato', maize: 'maize', mango: 'mango', banana: 'banana', eggplant: 'eggplant', chili: 'chili',
+};
+
+// Crops with a phone photo model but no place in the rotation engine (engine/crops.js): offered on the Crop Doctor page
+// for photos only.
+export const PHOTO_MODEL_CROPS = [
+  { id: 'potato', name: { bn: 'আলু', en: 'Potato' } }, { id: 'maize', name: { bn: 'ভুট্টা', en: 'Maize' } },
+  { id: 'eggplant', name: { bn: 'বেগুন', en: 'Eggplant' } }, { id: 'chili', name: { bn: 'মরিচ', en: 'Chili' } },
+  { id: 'mango', name: { bn: 'আম', en: 'Mango' } }, { id: 'banana', name: { bn: 'কলা', en: 'Banana' } },
+];
 
 // What each model cannot see, said beside every answer.
 export const CROP_MODEL_LIMITS = {
@@ -107,6 +169,12 @@ export const CROP_MODEL_LIMITS = {
   },
   lentil: { bn: 'মসুরের চারটি অবস্থা চেনে।', en: 'It knows four lentil leaf conditions.' },
   rice: { bn: 'বাংলাদেশের ধানক্ষেতের ছবিতে শেখা; ধানের পাতার রোগ চেনে, পোকা নয়।', en: 'Trained on Bangladeshi rice field photos; it knows rice leaf diseases, not insects.' },
+  potato: { bn: 'বাংলাদেশের মাঠের আলুর পাতার ছবিতে শেখা; অন্য খামারের ছবিতে এখনো মাপা হয়নি।', en: 'Trained on field photos of potato leaves from Bangladesh; not yet measured on photos from other farms.' },
+  maize: { bn: 'ভুট্টার পাতার চারটি অবস্থা চেনে; অন্য খামারের ছবিতে এখনো মাপা হয়নি।', en: 'It knows four maize leaf conditions; not yet measured on photos from other farms.' },
+  mango: { bn: 'অন্য খামারের ছবিতে এর নিশ্চিত উত্তর ৪৪% ঠিক হয়েছে; তাই এটি শুধু সম্ভাব্য রোগ দেখায়।', en: 'On photos from other farms its sure answers were right 44% of the time, so it shows possibilities only.' },
+  banana: { bn: 'কলার পাতার রোগ চেনে; অন্য খামারের ছবিতে এখনো মাপা হয়নি।', en: 'It knows banana leaf diseases; not yet measured on photos from other farms.' },
+  eggplant: { bn: 'মাত্র ৩৯২টি ছবিতে শেখা; বাংলাদেশের অন্য একটি ছবির সেটে নিশ্চিত উত্তর ৪৬% ঠিক হয়েছে।', en: 'Trained on only 392 photos; on another Bangladeshi photo set its sure answers were right 46% of the time.' },
+  chili: { bn: 'মাত্র ৫০০টি ছবিতে শেখা; ইন্দোনেশিয়ার মাঠের ছবিতে সুস্থ পাতা প্রায়ই চিনতে পারেনি।', en: 'Trained on only 500 photos; on field photos from Indonesia it rarely recognised healthy leaves.' },
   pest: { bn: 'পোকাটির কাছের ছবি দিন; বাংলাদেশের মাঠ-ফসলের প্রধান পোকা চেনে (IP102)।', en: 'Use a close-up of the insect; it knows the main pests of Bangladesh field crops (IP102).' },
 };
 
@@ -179,6 +247,8 @@ export const GATE_NAMES = {
   rice: { bn: 'ধান', en: 'rice' }, wheat: { bn: 'গম', en: 'wheat' }, lentil: { bn: 'মসুর', en: 'lentil' },
   mustard: { bn: 'সরিষা', en: 'mustard' }, tomato: { bn: 'টমেটো', en: 'tomato' }, insect: { bn: 'পোকা', en: 'an insect' },
   other_plant: { bn: 'অন্য কোনো গাছ', en: 'another plant' }, not_plant: { bn: 'গাছ বা ফসল নয়', en: 'not a plant' },
+  potato: { bn: 'আলু', en: 'potato' }, maize: { bn: 'ভুট্টা', en: 'maize' }, mango: { bn: 'আম', en: 'mango' },
+  banana: { bn: 'কলা', en: 'banana' }, eggplant: { bn: 'বেগুন', en: 'eggplant' }, chili: { bn: 'মরিচ', en: 'chili' },
 };
 
 /**
@@ -198,4 +268,86 @@ export function gateVerdict(modelCrop, res) {
   if (!res.sure || !(res.ranked[0].prob >= GATE_STOP)) return { ok: true, checked: true, unsure: true, seen };
   if (modelCrop === 'pest') return { ok: seen !== 'not_plant', checked: true, seen };
   return { ok: seen === modelCrop, checked: true, seen, insect: seen === 'insect' };
+}
+
+// Per-disease deployment gate (Dec 2026). A model's validation cut-off makes it 95% right on its sure answers as a whole,
+// but one disease can still be named wrongly far more often than another. A class is named on its own ('auto') only
+// when, on held-back test photos at that cut-off, at least AUTO_MIN_NAMED of the model's sure answers named it and at
+// least AUTO_TARGET of those were right; otherwise it is shown as one possibility ('possible') with the officer offered.
+export const AUTO_TARGET = 0.95;
+export const AUTO_MIN_NAMED = 20;
+/** Below this share of right sure answers on any field set, a model's guesses are withheld. */
+export const UNFIT_BELOW = 0.5;
+
+/** Wilson 95% interval for k right of n. */
+export function wilson(k, n, z = 1.96) {
+  if (!n) return [null, null];
+  const p = k / n, d = 1 + (z * z) / n, c = (p + (z * z) / (2 * n)) / d;
+  const h = (z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n))) / d;
+  return [c - h, c + h];
+}
+
+/**
+ * Status of every class of one model from its results file: { status: 'auto'|'possible', named, right, accuracy, ci95 }.
+ * `perClass` false means the file predates per-class records: the whole model then passes or fails on its overall
+ * sure-answer score, and the page says the per-disease check has not been run.
+ */
+/**
+ * Field evidence (Dec 2026): on the held-back test (photos from the training source) mango scored 100% and eggplant 93%,
+ * but on independent field photos from other farms their sure answers were right 44% and 46% of the time. A held-back
+ * score alone is no licence to name a disease. A model's field record passes only when it has at least one field set and,
+ * on every field set with at least minNamed sure answers, those answers reached the target.
+ */
+export function fieldRecord(results, { target = AUTO_TARGET, minNamed = AUTO_MIN_NAMED } = {}) {
+  const sets = (results?.field_check ?? []).map((f) => ({
+    source: f.source, sure: f.sure ?? 0, right: f.sure_right ?? 0, photos: f.own_classes ?? f.photos ?? null, accuracy: f.accuracy ?? null,
+    sureAccuracy: f.sure ? (f.sure_right ?? 0) / f.sure : null, ci95: wilson(f.sure_right ?? 0, f.sure ?? 0),
+  }));
+  const counted = sets.filter((f) => f.sure >= minNamed);
+  const ok = counted.length > 0 && counted.every((f) => f.sureAccuracy >= target);
+  // more often wrong than right when sure, on photos from other farms: its guesses are not shown at all (maize, Dec 2026:
+  // 13 of 1,984 sure answers right on healthy Indian field maize)
+  // pooled over every field set, so one small odd set cannot veto a model that holds up elsewhere (rice: 7 of 52 on the
+  // UCI India set, 201 of 231 on the Bangladeshi one)
+  const worst = counted.reduce((w, f) => (!w || f.sureAccuracy < w.sureAccuracy ? f : w), null);
+  const pooled = counted.length ? { source: counted.map((f) => f.source).join(' + '), right: counted.reduce((a, f) => a + f.right, 0), sure: counted.reduce((a, f) => a + f.sure, 0) } : null;
+  const unfit = Boolean(pooled && pooled.right / pooled.sure < UNFIT_BELOW);
+  return { sets, ok, unfit, worst, pooled, reason: ok ? null : unfit ? 'field-unfit' : counted.length ? 'field-below-target' : 'no-field-check' };
+}
+
+export function classGate(results, { target = AUTO_TARGET, minNamed = AUTO_MIN_NAMED } = {}) {
+  const rec = heldOutRecord(results);
+  if (!rec) return null;
+  const t = results.results[results.best].test;
+  const per = rec.cut != null ? t.at_cut_per_class : null;
+  const field = fieldRecord(results, { target, minNamed });
+  const classes = {};
+  if (per) {
+    for (const c of rec.classes) {
+      const { named = 0, right = 0 } = per[c] ?? {};
+      const accuracy = named ? right / named : null;
+      const heldOut = named >= minNamed && accuracy >= target;
+      classes[c] = { status: heldOut && field.ok ? 'auto' : 'possible', heldOut, reason: !heldOut ? 'class-not-validated' : field.reason, named, right, accuracy, ci95: wilson(right, named) };
+    }
+  } else {
+    const heldOut = rec.cut != null && rec.answered >= minNamed && rec.right / rec.answered >= target;
+    for (const c of rec.classes) classes[c] = { status: heldOut && field.ok ? 'auto' : 'possible', heldOut, reason: !heldOut ? 'class-not-validated' : field.reason, named: null, right: null, accuracy: null, ci95: [null, null] };
+  }
+  const auto = Object.keys(classes).filter((c) => classes[c].status === 'auto');
+  const heldOutPass = Object.keys(classes).filter((c) => classes[c].heldOut);
+  return { crop: rec.crop, perClass: Boolean(per), cut: rec.cut, classes, auto, heldOutPass, field, possible: rec.classes.filter((c) => !auto.includes(c)) };
+}
+
+/** A readOut() answer after the gate: a sure answer naming a class that is not 'auto' becomes unsure, and says why. */
+export function gatedAnswer(res, gate) {
+  if (!res || !gate) return res;
+  if (!res.sure && !gate.field?.unfit) return res;
+  if (gate.field?.unfit) {
+    const w = gate.field.pooled;
+    return { sure: false, gated: true, withheld: true, gateReason: 'field-unfit', healthy: false, top: null, ranked: [],
+      fieldMiss: { source: w.source, right: w.right, sure: w.sure } };
+  }
+  const c = gate.classes?.[res.top?.id];
+  if (c?.status === 'auto') return res;
+  return { ...res, sure: false, gated: true, gateReason: c?.reason ?? 'class-not-validated' };
 }

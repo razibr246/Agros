@@ -1,0 +1,1248 @@
+{
+ "note": "Written by scripts/ml/promote_doctor.mjs; do not edit by hand.",
+ "models": {
+  "gate": {
+   "crop": "gate",
+   "version": "2026-12-16T04:25:32Z",
+   "model": "MobileNetV3-Large",
+   "image_size": 224,
+   "classes": [
+    "banana",
+    "chili",
+    "eggplant",
+    "insect",
+    "lentil",
+    "maize",
+    "mango",
+    "mustard",
+    "not_plant",
+    "other_plant",
+    "potato",
+    "rice",
+    "tomato",
+    "wheat"
+   ],
+   "cut": 0.3,
+   "test": {
+    "n": 4441,
+    "accuracy": 0.9707273136680927,
+    "answered": 4434,
+    "right": 4308,
+    "coverage": 0.9984237784282819
+   },
+   "auto": [],
+   "possible": [
+    "banana",
+    "chili",
+    "eggplant",
+    "insect",
+    "lentil",
+    "maize",
+    "mango",
+    "mustard",
+    "not_plant",
+    "other_plant",
+    "potato",
+    "rice",
+    "tomato",
+    "wheat"
+   ],
+   "per_class_checked": true,
+   "field": [],
+   "sources": [
+    {
+     "source": "huggingface.co/datasets/Project-AgML/rice_disease_classification_bangladesh",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/rice_leaf_disease_classification_bd",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/Dhan-Shomadhan_rice_leaf_disease_classification",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "imbikramsaha/paddy-doctor (Paddy Doctor, Petchiammal et al. 2023)",
+     "licence": "CC0-1.0 (as published on Kaggle)"
+    },
+    {
+     "source": "raihan150146/rice-leaf-diseases-dataset (Bangladesh, 2023)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "shayanriyaz/riceleafs",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "kushagra3204/wheat-plant-diseases",
+     "licence": "CC0-1.0"
+    },
+    {
+     "source": "shadabhussain/cgiar-computer-vision-for-crop-disease (CGIAR / Zindi, Ethiopia)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "salmaneunus/wheat-blast-new-dataset-train-val-test (Bangladesh)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "yasserhessein/wheat-disease-dataset-small",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "jocelyndumlao/wheat-nitrogen-deficiency-and-leaf-rust-image (Mendeley)",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/lentil_disease_classification",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "ruhul20/mustard-flea-beetle-dataset",
+     "licence": "MIT"
+    },
+    {
+     "source": "aryashah2k/mango-leaf-disease-dataset (MangoLeafBD, Bangladesh)",
+     "licence": "CC BY-NC 4.0"
+    },
+    {
+     "source": "srkuhin/field-based-potato-leaf-disease-dataset (uncontrolled field photos)",
+     "licence": "Apache-2.0"
+    },
+    {
+     "source": "smaranjitghose/corn-or-maize-leaf-disease-dataset (PlantVillage + PlantDoc)",
+     "licence": "copyright authors (as published on Kaggle)"
+    },
+    {
+     "source": "kamalmoha/eggplant-disease-recognition-dataset (Bangladesh), original images",
+     "licence": "not stated on Kaggle"
+    },
+    {
+     "source": "shifatearman/bananalsd (BananaLSD, Bangladesh), OriginalSet",
+     "licence": "CC-BY-SA-4.0"
+    },
+    {
+     "source": "sujaykapadnis/banana-disease-recognition-dataset (Bangladesh), original images",
+     "licence": "CC BY 4.0"
+    },
+    {
+     "source": "dhenyd/chili-plant-disease (Indonesia)",
+     "licence": "not stated on Kaggle"
+    },
+    {
+     "source": "rtlmhjbn/ip02-dataset (IP102, Wu et al. 2019)",
+     "licence": "research use (copyright authors)"
+    },
+    {
+     "source": "emmarex/plantdisease (PlantVillage: tomato, pepper, potato)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "jessicali9530/caltech256 (Caltech-256, Griffin et al. 2007)",
+     "licence": "research use"
+    }
+   ],
+   "onnx_sha256": "98362a5db2bf76b19bbc3b059a39e26d10e1f20e7a45b8b79fea4e3cf759453f",
+   "onnx_bytes": 13144249,
+   "kernel": "razibr246/agros-doctor-phone-v9gate",
+   "promoted": "2026-12-16T08:40:47.059Z"
+  },
+  "lentil": {
+   "crop": "lentil",
+   "version": "2026-12-16T09:16:56Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "ascochyta_blight",
+    "healthy",
+    "powdery_mildew",
+    "rust"
+   ],
+   "cut": 0.71,
+   "test": {
+    "n": 802,
+    "accuracy": 0.8890274314214464,
+    "answered": 679,
+    "right": 645,
+    "coverage": 0.8466334164588528
+   },
+   "auto": [],
+   "possible": [
+    "ascochyta_blight",
+    "healthy",
+    "powdery_mildew",
+    "rust"
+   ],
+   "per_class_checked": true,
+   "field": [],
+   "sources": [
+    {
+     "source": "huggingface.co/datasets/Project-AgML/lentil_disease_classification",
+     "licence": "CC-BY-4.0"
+    }
+   ],
+   "onnx_sha256": "b9de3662f92fe4876157337b1ff73d3eb4b9f32a7cb296964cb878de20b05018",
+   "onnx_bytes": 33819008,
+   "kernel": "razibr246/agros-doctor-phone-v10lentil",
+   "promoted": "2026-12-16T13:01:50.795Z"
+  },
+  "mustard": {
+   "crop": "mustard",
+   "version": "2026-12-16T05:08:53Z",
+   "model": "EfficientNet-B2",
+   "image_size": 260,
+   "classes": [
+    "aphid",
+    "flea_beetle",
+    "healthy"
+   ],
+   "cut": 0.3,
+   "test": {
+    "n": 1124,
+    "accuracy": 0.9537366548042705,
+    "answered": 1124,
+    "right": 1072,
+    "coverage": 1
+   },
+   "auto": [],
+   "possible": [
+    "aphid",
+    "flea_beetle",
+    "healthy"
+   ],
+   "per_class_checked": true,
+   "field": [],
+   "sources": [
+    {
+     "source": "ruhul20/mustard-flea-beetle-dataset",
+     "licence": "MIT"
+    },
+    {
+     "source": "rtlmhjbn/ip02-dataset (IP102, Wu et al. 2019)",
+     "licence": "research use (copyright authors)"
+    }
+   ],
+   "onnx_sha256": "9d551ccbffabb7ada1a999c1f471d0c92313c7d0a7378af9834e0d0a25bf9566",
+   "onnx_bytes": 30791569,
+   "kernel": "razibr246/agros-doctor-phone-v9eff",
+   "promoted": "2026-12-16T08:40:47.842Z"
+  },
+  "pest": {
+   "crop": "pest",
+   "version": "2026-12-16T05:19:20Z",
+   "model": "MobileNetV3-Large",
+   "image_size": 224,
+   "classes": [
+    "aphid",
+    "armyworm",
+    "beet_armyworm",
+    "brown_planthopper",
+    "cabbage_armyworm",
+    "cabbage_butterfly",
+    "corn_borer",
+    "cutworm",
+    "flea_beetle",
+    "fruit_fly",
+    "green_leafhopper",
+    "leafhopper",
+    "mole_cricket",
+    "paddy_stem_maggot",
+    "red_spider_mite",
+    "rice_gall_midge",
+    "rice_hispa_or_shell_pest",
+    "rice_leaf_caterpillar",
+    "rice_leaf_roller",
+    "rice_stemfly",
+    "rice_water_weevil",
+    "small_brown_planthopper",
+    "spodoptera_litura",
+    "stem_borer",
+    "thrips",
+    "whitebacked_planthopper",
+    "whitefly"
+   ],
+   "cut": 0.85,
+   "test": {
+    "n": 4098,
+    "accuracy": 0.7330405075646657,
+    "answered": 1304,
+    "right": 1261,
+    "coverage": 0.3182040019521718
+   },
+   "auto": [],
+   "possible": [
+    "aphid",
+    "armyworm",
+    "beet_armyworm",
+    "brown_planthopper",
+    "cabbage_armyworm",
+    "cabbage_butterfly",
+    "corn_borer",
+    "cutworm",
+    "flea_beetle",
+    "fruit_fly",
+    "green_leafhopper",
+    "leafhopper",
+    "mole_cricket",
+    "paddy_stem_maggot",
+    "red_spider_mite",
+    "rice_gall_midge",
+    "rice_hispa_or_shell_pest",
+    "rice_leaf_caterpillar",
+    "rice_leaf_roller",
+    "rice_stemfly",
+    "rice_water_weevil",
+    "small_brown_planthopper",
+    "spodoptera_litura",
+    "stem_borer",
+    "thrips",
+    "whitebacked_planthopper",
+    "whitefly"
+   ],
+   "per_class_checked": true,
+   "field": [],
+   "sources": [
+    {
+     "source": "rtlmhjbn/ip02-dataset (IP102, Wu et al. 2019)",
+     "licence": "research use (copyright authors)"
+    }
+   ],
+   "onnx_sha256": "3ea89e5e8cd526ddbe1e8e33fb73bc7d3cdc78ade7ca35c1ebf96524346beb01",
+   "onnx_bytes": 13160942,
+   "kernel": "razibr246/agros-doctor-phone-v9pest",
+   "promoted": "2026-12-16T08:40:47.188Z"
+  },
+  "rice": {
+   "crop": "rice",
+   "version": "2026-12-14T02:24:21Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "bacterial_leaf_blight",
+    "bacterial_leaf_streak",
+    "bacterial_panicle_blight",
+    "blast",
+    "brown_spot",
+    "dead_heart",
+    "downy_mildew",
+    "healthy",
+    "hispa",
+    "leaf_folder",
+    "leaf_scald",
+    "narrow_brown_spot",
+    "sheath_blight",
+    "stripe_virus",
+    "tungro"
+   ],
+   "cut": 0.495,
+   "test": {
+    "n": 2446,
+    "accuracy": 0.9157808667211774,
+    "answered": 2373,
+    "right": 2209,
+    "coverage": 0.9701553556827474
+   },
+   "auto": [],
+   "possible": [
+    "bacterial_leaf_blight",
+    "bacterial_leaf_streak",
+    "bacterial_panicle_blight",
+    "blast",
+    "brown_spot",
+    "dead_heart",
+    "downy_mildew",
+    "healthy",
+    "hispa",
+    "leaf_folder",
+    "leaf_scald",
+    "narrow_brown_spot",
+    "sheath_blight",
+    "stripe_virus",
+    "tungro"
+   ],
+   "per_class_checked": false,
+   "field": [
+    {
+     "source": "vbookshelf/rice-leaf-diseases (UCI, India)",
+     "n": 71,
+     "accuracy": 0.1267605633802817
+    },
+    {
+     "source": "raihan150146/rice-leaf-diseases-dataset, Testing folder only (Bangladesh, 2023)",
+     "n": 257,
+     "accuracy": 0.8249027237354085
+    }
+   ],
+   "sources": [
+    {
+     "source": "huggingface.co/datasets/Project-AgML/rice_disease_classification_bangladesh",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/rice_leaf_disease_classification_bd",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/Dhan-Shomadhan_rice_leaf_disease_classification",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "imbikramsaha/paddy-doctor (Paddy Doctor, Petchiammal et al. 2023)",
+     "licence": "CC0-1.0 (as published on Kaggle)"
+    },
+    {
+     "source": "raihan150146/rice-leaf-diseases-dataset (Bangladesh, 2023)",
+     "licence": "as published on Kaggle"
+    }
+   ],
+   "onnx_sha256": "10cd5f4d5bbae11019f6773e7d38df7fa7fb9d057235c11bc4508445c2d9475b",
+   "onnx_bytes": 33827500,
+   "kernel": null,
+   "promoted": "bootstrap (shipped before the registry)"
+  },
+  "wheat": {
+   "crop": "wheat",
+   "version": "2026-12-16T05:53:06Z",
+   "model": "EfficientNet-B2",
+   "image_size": 260,
+   "classes": [
+    "aphid",
+    "black_rust",
+    "blast",
+    "blast_test",
+    "brown_rust",
+    "common_root_rot",
+    "fusarium_head_blight",
+    "healthy",
+    "leaf_blight",
+    "mildew",
+    "mite",
+    "septoria",
+    "smut",
+    "stem_fly",
+    "tan_spot",
+    "yellow_rust"
+   ],
+   "cut": 0.63,
+   "test": {
+    "n": 2112,
+    "accuracy": 0.8536931818181818,
+    "answered": 1625,
+    "right": 1561,
+    "coverage": 0.7694128787878788
+   },
+   "auto": [],
+   "possible": [
+    "aphid",
+    "black_rust",
+    "blast",
+    "blast_test",
+    "brown_rust",
+    "common_root_rot",
+    "fusarium_head_blight",
+    "healthy",
+    "leaf_blight",
+    "mildew",
+    "mite",
+    "septoria",
+    "smut",
+    "stem_fly",
+    "tan_spot",
+    "yellow_rust"
+   ],
+   "per_class_checked": true,
+   "field": [],
+   "sources": [
+    {
+     "source": "kushagra3204/wheat-plant-diseases",
+     "licence": "CC0-1.0"
+    }
+   ],
+   "onnx_sha256": "f7f4f4dcd04c2f5d0d112783a500b8300dc0722a21c0959c68ae61f4e04c9e6d",
+   "onnx_bytes": 30864837,
+   "kernel": "razibr246/agros-doctor-phone-v9eff",
+   "promoted": "2026-12-16T08:40:47.904Z"
+  },
+  "banana": {
+   "crop": "banana",
+   "version": "2026-12-16T10:11:59Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "bract_mosaic_virus",
+    "cordana",
+    "healthy",
+    "insect_pest",
+    "moko",
+    "panama_wilt",
+    "pestalotiopsis",
+    "sigatoka"
+   ],
+   "cut": 0.3,
+   "test": {
+    "n": 201,
+    "accuracy": 0.9900497512437811,
+    "answered": 201,
+    "right": 199,
+    "coverage": 1
+   },
+   "auto": [],
+   "possible": [
+    "bract_mosaic_virus",
+    "cordana",
+    "healthy",
+    "insect_pest",
+    "moko",
+    "panama_wilt",
+    "pestalotiopsis",
+    "sigatoka"
+   ],
+   "per_class_checked": true,
+   "field": [
+    {
+     "source": "rayhanarlistya/banana-leaf-disease-dataset-v4",
+     "n": 4167,
+     "accuracy": 0.5236381089512839
+    }
+   ],
+   "sources": [
+    {
+     "source": "shifatearman/bananalsd (BananaLSD, Bangladesh), OriginalSet",
+     "licence": "CC-BY-SA-4.0"
+    },
+    {
+     "source": "sujaykapadnis/banana-disease-recognition-dataset (Bangladesh), original images",
+     "licence": "CC BY 4.0"
+    }
+   ],
+   "onnx_sha256": "40c093ac9f5463de6b83a4bfe67fae4e22cad59fd0fe544e321f803a0d77815f",
+   "onnx_bytes": 33822096,
+   "kernel": "razibr246/agros-doctor-phone-v10mix",
+   "promoted": "2026-12-16T13:04:22.276Z"
+  },
+  "chili": {
+   "crop": "chili",
+   "version": "2026-12-16T09:54:19Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "healthy",
+    "leaf_curl",
+    "leaf_spot",
+    "whitefly",
+    "yellowish"
+   ],
+   "cut": 0.3,
+   "test": {
+    "n": 373,
+    "accuracy": 0.9812332439678284,
+    "answered": 373,
+    "right": 366,
+    "coverage": 1
+   },
+   "auto": [],
+   "possible": [
+    "healthy",
+    "leaf_curl",
+    "leaf_spot",
+    "whitefly",
+    "yellowish"
+   ],
+   "per_class_checked": true,
+   "field": [
+    {
+     "source": "abdulrosyidkun/chili-leaf-disease-ponorogo-east-java (Indonesia)",
+     "n": 394,
+     "accuracy": 0.7309644670050761
+    }
+   ],
+   "sources": [
+    {
+     "source": "dhenyd/chili-plant-disease (Indonesia)",
+     "licence": "not stated on Kaggle"
+    },
+    {
+     "source": "crewsat/chili-leaf-disease-image-dataset",
+     "licence": "not stated on Kaggle"
+    }
+   ],
+   "onnx_sha256": "abcd4ad6feb8117cec213b9f35c97b5d0f9a225ecdb29ce7dfce040ea333a6c3",
+   "onnx_bytes": 33819780,
+   "kernel": "razibr246/agros-doctor-phone-v10mix",
+   "promoted": "2026-12-16T13:04:22.526Z"
+  },
+  "eggplant": {
+   "crop": "eggplant",
+   "version": "2026-12-16T04:44:05Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "healthy",
+    "insect_pest",
+    "leaf_spot",
+    "little_leaf",
+    "mosaic_virus",
+    "white_mold",
+    "wilt"
+   ],
+   "cut": 0.49,
+   "test": {
+    "n": 59,
+    "accuracy": 0.9322033898305084,
+    "answered": 55,
+    "right": 53,
+    "coverage": 0.9322033898305084
+   },
+   "auto": [],
+   "possible": [
+    "healthy",
+    "insect_pest",
+    "leaf_spot",
+    "little_leaf",
+    "mosaic_virus",
+    "white_mold",
+    "wilt"
+   ],
+   "per_class_checked": true,
+   "field": [
+    {
+     "source": "soysob/preprocessed-dataset (BELDD, Bangladesh), test folder",
+     "n": 367,
+     "accuracy": 0.39509536784741145
+    }
+   ],
+   "sources": [
+    {
+     "source": "kamalmoha/eggplant-disease-recognition-dataset (Bangladesh), original images",
+     "licence": "not stated on Kaggle"
+    }
+   ],
+   "onnx_sha256": "8a49fc82f932d45a8251c11a100313adaac77fb23200f595fc8f871b659b106a",
+   "onnx_bytes": 33821324,
+   "kernel": "razibr246/agros-doctor-phone-v9new",
+   "promoted": "2026-12-16T08:40:47.528Z"
+  },
+  "maize": {
+   "crop": "maize",
+   "version": "2026-12-16T10:41:24Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "common_rust",
+    "gray_leaf_spot",
+    "healthy",
+    "leaf_blight"
+   ],
+   "cut": 0.3,
+   "test": {
+    "n": 628,
+    "accuracy": 0.9713375796178344,
+    "answered": 628,
+    "right": 610,
+    "coverage": 1
+   },
+   "auto": [],
+   "possible": [
+    "common_rust",
+    "gray_leaf_spot",
+    "healthy",
+    "leaf_blight"
+   ],
+   "per_class_checked": true,
+   "field": [
+    {
+     "source": "qramkrishna/corn-leaf-infection-dataset (India), healthy leaves only",
+     "n": 1985,
+     "accuracy": 0.00654911838790932
+    }
+   ],
+   "sources": [
+    {
+     "source": "smaranjitghose/corn-or-maize-leaf-disease-dataset (PlantVillage + PlantDoc)",
+     "licence": "copyright authors (as published on Kaggle)"
+    }
+   ],
+   "onnx_sha256": "beb052c67bb017c6dc2c2985c54583b3dfa7c70280ec03bf3bf13c7f85d9bd9e",
+   "onnx_bytes": 33819008,
+   "kernel": "razibr246/agros-doctor-phone-v10mix",
+   "promoted": "2026-12-16T13:04:22.770Z"
+  },
+  "mango": {
+   "crop": "mango",
+   "version": "2026-12-16T03:49:31Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "anthracnose",
+    "bacterial_canker",
+    "cutting_weevil",
+    "die_back",
+    "gall_midge",
+    "healthy",
+    "powdery_mildew",
+    "sooty_mould"
+   ],
+   "cut": 0.3,
+   "test": {
+    "n": 604,
+    "accuracy": 1,
+    "answered": 604,
+    "right": 604,
+    "coverage": 1
+   },
+   "auto": [],
+   "possible": [
+    "anthracnose",
+    "bacterial_canker",
+    "cutting_weevil",
+    "die_back",
+    "gall_midge",
+    "healthy",
+    "powdery_mildew",
+    "sooty_mould"
+   ],
+   "per_class_checked": true,
+   "field": [
+    {
+     "source": "shuvokumarbasak4004/the-mango-leaf-disease-classification-dataset, test folder",
+     "n": 2051,
+     "accuracy": 0.41199414919551436
+    }
+   ],
+   "sources": [
+    {
+     "source": "aryashah2k/mango-leaf-disease-dataset (MangoLeafBD, Bangladesh)",
+     "licence": "CC BY-NC 4.0"
+    }
+   ],
+   "onnx_sha256": "77d2f68796d5854f699011c43e230187601f9730a374b207b1d9ffb8cdaa8fa4",
+   "onnx_bytes": 33822096,
+   "kernel": "razibr246/agros-doctor-phone-v9new",
+   "promoted": "2026-12-16T08:40:47.666Z"
+  },
+  "potato": {
+   "crop": "potato",
+   "version": "2026-12-16T04:11:19Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "bacterial",
+    "fungal",
+    "healthy",
+    "late_blight",
+    "nematode",
+    "pest",
+    "viral"
+   ],
+   "cut": 0.66,
+   "test": {
+    "n": 464,
+    "accuracy": 0.9073275862068966,
+    "answered": 416,
+    "right": 396,
+    "coverage": 0.896551724137931
+   },
+   "auto": [],
+   "possible": [
+    "bacterial",
+    "fungal",
+    "healthy",
+    "late_blight",
+    "nematode",
+    "pest",
+    "viral"
+   ],
+   "per_class_checked": true,
+   "field": [],
+   "sources": [
+    {
+     "source": "srkuhin/field-based-potato-leaf-disease-dataset (uncontrolled field photos)",
+     "licence": "Apache-2.0"
+    }
+   ],
+   "onnx_sha256": "afb0932570a61334a3c46da8db6c796614b51dd593d394343b632e473dd7fd9e",
+   "onnx_bytes": 33821324,
+   "kernel": "razibr246/agros-doctor-phone-v9new",
+   "promoted": "2026-12-16T08:40:47.726Z"
+  }
+ },
+ "history": [
+  {
+   "crop": "gate",
+   "version": "2026-12-14T05:39:07Z",
+   "model": "MobileNetV3-Large",
+   "image_size": 224,
+   "classes": [
+    "insect",
+    "lentil",
+    "mustard",
+    "not_plant",
+    "other_plant",
+    "rice",
+    "tomato",
+    "wheat"
+   ],
+   "cut": 0.3,
+   "test": {
+    "n": 2987,
+    "accuracy": 0.9671911617007031,
+    "answered": 2985,
+    "right": 2887,
+    "coverage": 0.9993304318714429
+   },
+   "auto": [
+    "insect",
+    "lentil",
+    "mustard",
+    "not_plant",
+    "other_plant",
+    "rice",
+    "tomato",
+    "wheat"
+   ],
+   "possible": [],
+   "per_class_checked": false,
+   "field": [],
+   "sources": [
+    {
+     "source": "huggingface.co/datasets/Project-AgML/rice_disease_classification_bangladesh",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/rice_leaf_disease_classification_bd",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/Dhan-Shomadhan_rice_leaf_disease_classification",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "imbikramsaha/paddy-doctor (Paddy Doctor, Petchiammal et al. 2023)",
+     "licence": "CC0-1.0 (as published on Kaggle)"
+    },
+    {
+     "source": "raihan150146/rice-leaf-diseases-dataset (Bangladesh, 2023)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "kushagra3204/wheat-plant-diseases",
+     "licence": "CC0-1.0"
+    },
+    {
+     "source": "shadabhussain/cgiar-computer-vision-for-crop-disease (CGIAR / Zindi, Ethiopia)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "salmaneunus/wheat-blast-new-dataset-train-val-test (Bangladesh)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "yasserhessein/wheat-disease-dataset-small",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "jocelyndumlao/wheat-nitrogen-deficiency-and-leaf-rust-image (Mendeley)",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/lentil_disease_classification",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "ruhul20/mustard-flea-beetle-dataset",
+     "licence": "MIT"
+    },
+    {
+     "source": "rtlmhjbn/ip02-dataset (IP102, Wu et al. 2019)",
+     "licence": "research use (copyright authors)"
+    },
+    {
+     "source": "emmarex/plantdisease (PlantVillage: tomato, pepper, potato)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "jessicali9530/caltech256 (Caltech-256, Griffin et al. 2007)",
+     "licence": "research use"
+    }
+   ],
+   "onnx_sha256": "87f62fe1d7541f4077a5657d1576dd98e4b985b25edb2e6574e3839aa074e21c",
+   "onnx_bytes": 13136543,
+   "kernel": null,
+   "promoted": "bootstrap (shipped before the registry)",
+   "replaced": "2026-12-16T08:40:47.059Z"
+  },
+  {
+   "crop": "pest",
+   "version": "2026-12-13T14:19:33Z",
+   "model": "MobileNetV3-Large",
+   "image_size": null,
+   "classes": [
+    "aphid",
+    "armyworm",
+    "beet_armyworm",
+    "brown_planthopper",
+    "cabbage_armyworm",
+    "cabbage_butterfly",
+    "corn_borer",
+    "cutworm",
+    "flea_beetle",
+    "fruit_fly",
+    "green_leafhopper",
+    "leafhopper",
+    "mole_cricket",
+    "paddy_stem_maggot",
+    "red_spider_mite",
+    "rice_gall_midge",
+    "rice_hispa_or_shell_pest",
+    "rice_leaf_caterpillar",
+    "rice_leaf_roller",
+    "rice_stemfly",
+    "rice_water_weevil",
+    "small_brown_planthopper",
+    "spodoptera_litura",
+    "stem_borer",
+    "thrips",
+    "whitebacked_planthopper",
+    "whitefly"
+   ],
+   "cut": 0.78,
+   "test": {
+    "n": 4084,
+    "accuracy": 0.7321253672869735,
+    "answered": 1692,
+    "right": 1611,
+    "coverage": 0.41429970617042117
+   },
+   "auto": [
+    "aphid",
+    "armyworm",
+    "beet_armyworm",
+    "brown_planthopper",
+    "cabbage_armyworm",
+    "cabbage_butterfly",
+    "corn_borer",
+    "cutworm",
+    "flea_beetle",
+    "fruit_fly",
+    "green_leafhopper",
+    "leafhopper",
+    "mole_cricket",
+    "paddy_stem_maggot",
+    "red_spider_mite",
+    "rice_gall_midge",
+    "rice_hispa_or_shell_pest",
+    "rice_leaf_caterpillar",
+    "rice_leaf_roller",
+    "rice_stemfly",
+    "rice_water_weevil",
+    "small_brown_planthopper",
+    "spodoptera_litura",
+    "stem_borer",
+    "thrips",
+    "whitebacked_planthopper",
+    "whitefly"
+   ],
+   "possible": [],
+   "per_class_checked": false,
+   "field": [],
+   "sources": [
+    {
+     "source": "rtlmhjbn/ip02-dataset (IP102, Wu et al. 2019)",
+     "licence": "research use (copyright authors)"
+    }
+   ],
+   "onnx_sha256": "ad10a4816255661d865f4623d6810f2092f4b7d3a3e7dd35a16f60b5f9aa653a",
+   "onnx_bytes": 16936479,
+   "kernel": null,
+   "promoted": "bootstrap (shipped before the registry)",
+   "replaced": "2026-12-16T08:40:47.188Z"
+  },
+  {
+   "crop": "mustard",
+   "version": "2026-12-13T18:53:40Z",
+   "model": "EfficientNet-B2",
+   "image_size": 260,
+   "classes": [
+    "aphid",
+    "flea_beetle",
+    "healthy"
+   ],
+   "cut": 0.3,
+   "test": {
+    "n": 1123,
+    "accuracy": 0.956366874443455,
+    "answered": 1123,
+    "right": 1074,
+    "coverage": 1
+   },
+   "auto": [
+    "aphid",
+    "flea_beetle",
+    "healthy"
+   ],
+   "possible": [],
+   "per_class_checked": false,
+   "field": [],
+   "sources": [
+    {
+     "source": "ruhul20/mustard-flea-beetle-dataset",
+     "licence": "MIT"
+    },
+    {
+     "source": "rtlmhjbn/ip02-dataset (IP102, Wu et al. 2019)",
+     "licence": "research use (copyright authors)"
+    }
+   ],
+   "onnx_sha256": "43da68d8fbf4fd3822071a83b644d6c2c35f403ad63f0699a3e21c8668a6033d",
+   "onnx_bytes": 30791569,
+   "kernel": null,
+   "promoted": "bootstrap (shipped before the registry)",
+   "replaced": "2026-12-16T08:40:47.842Z"
+  },
+  {
+   "crop": "wheat",
+   "version": "2026-12-13T19:58:29Z",
+   "model": "EfficientNet-B2",
+   "image_size": 320,
+   "classes": [
+    "aphid",
+    "black_rust",
+    "blast",
+    "blast_test",
+    "brown_rust",
+    "common_root_rot",
+    "fusarium_head_blight",
+    "healthy",
+    "leaf_blight",
+    "mildew",
+    "mite",
+    "septoria",
+    "smut",
+    "stem_fly",
+    "tan_spot",
+    "yellow_rust"
+   ],
+   "cut": 0.785,
+   "test": {
+    "n": 2074,
+    "accuracy": 0.863066538090646,
+    "answered": 1630,
+    "right": 1554,
+    "coverage": 0.7859209257473481
+   },
+   "auto": [
+    "aphid",
+    "black_rust",
+    "blast",
+    "blast_test",
+    "brown_rust",
+    "common_root_rot",
+    "fusarium_head_blight",
+    "healthy",
+    "leaf_blight",
+    "mildew",
+    "mite",
+    "septoria",
+    "smut",
+    "stem_fly",
+    "tan_spot",
+    "yellow_rust"
+   ],
+   "possible": [],
+   "per_class_checked": false,
+   "field": [],
+   "sources": [
+    {
+     "source": "kushagra3204/wheat-plant-diseases",
+     "licence": "CC0-1.0"
+    }
+   ],
+   "onnx_sha256": "3415f08ee0e3dd3bab06c4e9d79193ae98ebf3f101634cadb6f88cb362513b41",
+   "onnx_bytes": 30864837,
+   "kernel": null,
+   "promoted": "bootstrap (shipped before the registry)",
+   "replaced": "2026-12-16T08:40:47.904Z"
+  },
+  {
+   "crop": "lentil",
+   "version": "2026-12-13T17:21:57Z",
+   "model": "EfficientNet-B2",
+   "image_size": 260,
+   "classes": [
+    "ascochyta_blight",
+    "healthy",
+    "powdery_mildew",
+    "rust"
+   ],
+   "cut": 0.83,
+   "test": {
+    "n": 802,
+    "accuracy": 0.8952618453865336,
+    "answered": 666,
+    "right": 632,
+    "coverage": 0.830423940149626
+   },
+   "auto": [],
+   "possible": [
+    "ascochyta_blight",
+    "healthy",
+    "powdery_mildew",
+    "rust"
+   ],
+   "per_class_checked": false,
+   "field": [],
+   "sources": [
+    {
+     "source": "huggingface.co/datasets/Project-AgML/lentil_disease_classification",
+     "licence": "CC-BY-4.0"
+    }
+   ],
+   "onnx_sha256": "527eca51d41ede3b85fbfdfa9ddfe805de94ce59193bc50548a6abc2f9d3f040",
+   "onnx_bytes": 30797205,
+   "kernel": null,
+   "promoted": "bootstrap (shipped before the registry)",
+   "replaced": "2026-12-16T13:01:50.795Z"
+  },
+  {
+   "crop": "banana",
+   "version": "2026-12-16T04:39:14Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "bract_mosaic_virus",
+    "cordana",
+    "healthy",
+    "insect_pest",
+    "moko",
+    "panama_wilt",
+    "pestalotiopsis",
+    "sigatoka"
+   ],
+   "cut": 0.3,
+   "test": {
+    "n": 201,
+    "accuracy": 0.9900497512437811,
+    "answered": 201,
+    "right": 199,
+    "coverage": 1
+   },
+   "auto": [],
+   "possible": [
+    "bract_mosaic_virus",
+    "cordana",
+    "healthy",
+    "insect_pest",
+    "moko",
+    "panama_wilt",
+    "pestalotiopsis",
+    "sigatoka"
+   ],
+   "per_class_checked": true,
+   "field": [],
+   "sources": [
+    {
+     "source": "shifatearman/bananalsd (BananaLSD, Bangladesh), OriginalSet",
+     "licence": "CC-BY-SA-4.0"
+    },
+    {
+     "source": "sujaykapadnis/banana-disease-recognition-dataset (Bangladesh), original images",
+     "licence": "CC BY 4.0"
+    }
+   ],
+   "onnx_sha256": "8cd93b95e074fe335706c70f7239c7c0e08adb601de5d5344c0f72039e76290a",
+   "onnx_bytes": 33822096,
+   "kernel": "razibr246/agros-doctor-phone-v9new",
+   "promoted": "2026-12-16T08:40:47.400Z",
+   "replaced": "2026-12-16T13:04:22.276Z"
+  },
+  {
+   "crop": "chili",
+   "version": "2026-12-16T04:50:08Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "healthy",
+    "leaf_curl",
+    "leaf_spot",
+    "whitefly",
+    "yellowish"
+   ],
+   "cut": 0.78,
+   "test": {
+    "n": 79,
+    "accuracy": 0.9240506329113924,
+    "answered": 63,
+    "right": 60,
+    "coverage": 0.7974683544303798
+   },
+   "auto": [],
+   "possible": [
+    "healthy",
+    "leaf_curl",
+    "leaf_spot",
+    "whitefly",
+    "yellowish"
+   ],
+   "per_class_checked": true,
+   "field": [
+    {
+     "source": "abdulrosyidkun/chili-leaf-disease-ponorogo-east-java (Indonesia)",
+     "n": 394,
+     "accuracy": 0.5964467005076142
+    }
+   ],
+   "sources": [
+    {
+     "source": "dhenyd/chili-plant-disease (Indonesia)",
+     "licence": "not stated on Kaggle"
+    }
+   ],
+   "onnx_sha256": "59ff9f7f429c25490c62d39ffcf79d961ef792470c35e7a415547c1822419d90",
+   "onnx_bytes": 33819780,
+   "kernel": "razibr246/agros-doctor-phone-v9new",
+   "promoted": "2026-12-16T08:40:47.462Z",
+   "replaced": "2026-12-16T13:04:22.526Z"
+  },
+  {
+   "crop": "maize",
+   "version": "2026-12-16T04:29:47Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "common_rust",
+    "gray_leaf_spot",
+    "healthy",
+    "leaf_blight"
+   ],
+   "cut": 0.3,
+   "test": {
+    "n": 628,
+    "accuracy": 0.9745222929936306,
+    "answered": 628,
+    "right": 612,
+    "coverage": 1
+   },
+   "auto": [],
+   "possible": [
+    "common_rust",
+    "gray_leaf_spot",
+    "healthy",
+    "leaf_blight"
+   ],
+   "per_class_checked": true,
+   "field": [],
+   "sources": [
+    {
+     "source": "smaranjitghose/corn-or-maize-leaf-disease-dataset (PlantVillage + PlantDoc)",
+     "licence": "copyright authors (as published on Kaggle)"
+    }
+   ],
+   "onnx_sha256": "61596209bc2c6dda58c43f5a5b9f5eecdd80cd6efa6b6f939d933e80660529f3",
+   "onnx_bytes": 33819008,
+   "kernel": "razibr246/agros-doctor-phone-v9new",
+   "promoted": "2026-12-16T08:40:47.603Z",
+   "replaced": "2026-12-16T13:04:22.770Z"
+  }
+ ]
+}

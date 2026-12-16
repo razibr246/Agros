@@ -1,0 +1,32 @@
+{
+ "crop": "banana",
+ "classes": [
+  "bract_mosaic_virus",
+  "cordana",
+  "healthy",
+  "insect_pest",
+  "moko",
+  "panama_wilt",
+  "pestalotiopsis",
+  "sigatoka"
+ ],
+ "size": 288,
+ "mean": [
+  0.485,
+  0.456,
+  0.406
+ ],
+ "std": [
+  0.229,
+  0.224,
+  0.225
+ ],
+ "model": "ConvNeXt-Tiny \u00b7 banana",
+ "cut": 0.3,
+ "test_accuracy": 0.9900497512437811,
+ "sources": [
+  "shifatearman/bananalsd (BananaLSD, Bangladesh), OriginalSet",
+  "sujaykapadnis/banana-disease-recognition-dataset (Bangladesh), original images"
+ ],
+ "int8": true
+}

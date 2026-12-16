@@ -14,6 +14,7 @@ import { STORE_CROPS } from '../../engine/himagar';
 import { UPAZILAS, UPAZILA_IDS } from '../../data/upazilas';
 import { UNIONS } from '../../data/demo';
 import { placeLabel } from '../truck/BookTruck';
+import PassportLoans from './PassportLoans';
 
 const LOAN_WORD = { requested: { bn: 'আবেদন', en: 'Asked' }, approved: { bn: 'অনুমোদিত', en: 'Approved' }, declined: { bn: 'না', en: 'Declined' }, disbursed: { bn: 'টাকা দেওয়া হয়েছে', en: 'Paid out' }, repaid: { bn: 'শোধ', en: 'Repaid' } };
 const ESC_WORD = { held: { bn: 'আটকে', en: 'Held' }, released: { bn: 'ছাড়া হয়েছে', en: 'Released' }, disputed: { bn: 'বিরোধ', en: 'Disputed' }, refunded: { bn: 'ফেরত', en: 'Refunded' } };
@@ -73,6 +74,7 @@ export default function BankDesk({ sampleId, me, section = 'all' }) {
       )}
 
       {on('loans') && <div className="grid gap-4 lg:grid-cols-2">
+        <PassportLoans branchIds={branch ? [branch.id] : sup.branches.filter((b) => b.upazila === upz).map((b) => b.id)} by={by} />
         <Card className="p-5">
           <div className="flex items-center justify-between"><h3 className="flex items-center gap-2 text-[16px] font-bold"><ReceiptText size={18} className="text-emerald-700" />{T('হিমাগার রসিদে ঋণের আবেদন', 'Loan on a cold store receipt')}</h3><Tags list={['RULE', 'OWN']} /></div>
           <p className="mt-1 text-[13px] text-muted">{T('কৃষক রসিদ আনলে: হ্যাশ মেলে কিনা আর লট এখনো হিমাগারে আছে কিনা দেখা হয়।', 'When a farmer brings a receipt: its hash must match and the lot must still be in the store.')}</p>

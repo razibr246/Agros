@@ -86,3 +86,85 @@ test('the record carries the field check, photos from another source only', () =
     field_check: [{ source: 'BD 2023', own_classes: 257, accuracy: 0.825, sure: 231, sure_right: 201 }, { source: 'x', error: 'not found' }] });
   assert.deepEqual(r.field, [{ source: 'BD 2023', n: 257, accuracy: 0.825, sure: 231, sureRight: 201, unknown: 0, falseAlarms: 0 }]);
 });
+
+import { classGate, gatedAnswer, wilson, fieldRecord } from './cropModels.js';
+
+// a field set from other farms whose sure answers passed (97 of 100)
+const FIELD_OK = [{ source: 'other farms', own_classes: 140, accuracy: 0.8, sure: 100, sure_right: 97 }];
+
+const perClass = (over = {}) => results({
+  classes: ['blast', 'healthy', 'rare'],
+  results: { 'MobileNetV3-Large': { test: { n: 200, accuracy: 0.9, at_cut: { cut: 0.8, answered: 150, right: 144, coverage: 0.75 },
+    at_cut_per_class: { blast: { named: 80, right: 78, n: 90 }, healthy: { named: 60, right: 55, n: 70 }, rare: { named: 10, right: 10, n: 40 } } } } },
+  ...over,
+});
+
+test('classGate: a class is named on its own only at 95%+ on enough sure answers', () => {
+  const g = classGate(perClass({ field_check: FIELD_OK }));
+  assert.equal(g.perClass, true);
+  assert.deepEqual(g.auto, ['blast']);                      // 78/80 = 97.5%
+  assert.equal(g.classes.healthy.status, 'possible');       // 55/60 = 91.7%
+  assert.equal(g.classes.rare.status, 'possible');          // 10/10 but only 10 sure answers
+  assert.ok(g.classes.blast.ci95[0] > 0.9 && g.classes.blast.ci95[1] <= 1);
+});
+
+test('classGate: no cut-off means nothing is named; old files fall back to the overall score and say so', () => {
+  assert.deepEqual(classGate(perClass({ cut_from_validation: null })).auto, []);
+  const old = classGate(results({ field_check: FIELD_OK }));  // 144/150 = 96%, no per-class record
+  assert.equal(old.perClass, false);
+  assert.deepEqual(old.auto, ['blast', 'healthy', 'odd_thing']);
+  assert.equal(classGate({}), null);
+});
+
+test('classGate: a held-back pass is not enough; field photos from other farms must agree', () => {
+  // no field set run: nothing named on its own, and the reason says why
+  const none = classGate(perClass());
+  assert.deepEqual(none.auto, []);
+  assert.deepEqual(none.heldOutPass, ['blast']);
+  assert.equal(none.classes.blast.reason, 'no-field-check');
+  // mango, Dec 2026: 100% held back, 785 of 1,784 sure field answers right
+  const mango = classGate(perClass({ field_check: [{ source: 'mango test folder', own_classes: 2051, accuracy: 0.41, sure: 1784, sure_right: 785 }] }));
+  assert.deepEqual(mango.auto, []);
+  assert.equal(mango.classes.blast.reason, 'field-unfit');            // 44%: more often wrong than right
+  // chili, round 2: 283 of 384 sure field answers right (73.7%): shown, but only as possible
+  const chili = classGate(perClass({ field_check: [{ source: 'Ponorogo', own_classes: 394, accuracy: 0.73, sure: 384, sure_right: 283 }] }));
+  assert.deepEqual([chili.auto, chili.field.unfit, chili.classes.blast.reason], [[], false, 'field-below-target']);
+  // a field set with too few sure answers to judge neither passes nor fails the model
+  assert.equal(fieldRecord({ field_check: [{ source: 's', sure: 5, sure_right: 1 }] }).reason, 'no-field-check');
+  assert.equal(fieldRecord({ field_check: [...FIELD_OK, { source: 's', sure: 5, sure_right: 1 }] }).ok, true);
+});
+
+test('gatedAnswer turns a sure answer on an unvalidated class into a possibility', () => {
+  const g = classGate(perClass({ field_check: FIELD_OK }));
+  const sure = (id) => ({ sure: true, top: { id } });
+  assert.equal(gatedAnswer(sure('blast'), g).sure, true);
+  const h = gatedAnswer(sure('healthy'), g);
+  assert.equal(h.sure, false);
+  assert.equal(h.gated, true);
+  assert.equal(h.gateReason, 'class-not-validated');
+  assert.equal(gatedAnswer(sure('blast'), classGate(perClass())).gateReason, 'no-field-check');
+  assert.deepEqual(gatedAnswer({ sure: false, top: { id: 'x' } }, g), { sure: false, top: { id: 'x' } });
+});
+
+test('wilson interval matches the training script (k=95, n=100)', () => {
+  const [lo, hi] = wilson(95, 100);
+  assert.ok(Math.abs(lo - 0.8882) < 0.001 && Math.abs(hi - 0.9785) < 0.001);
+  assert.deepEqual(wilson(0, 0), [null, null]);
+});
+
+test('a model more often wrong than right on field photos shows no guesses at all', () => {
+  // maize, Dec 2026: 97% held back, 13 of 1,984 sure answers right on healthy field maize from India
+  const g = classGate(perClass({ field_check: [{ source: 'India field maize', own_classes: 1990, accuracy: 0.007, sure: 1984, sure_right: 13 }] }));
+  assert.equal(g.field.unfit, true);
+  assert.equal(g.classes.blast.reason, 'field-unfit');
+  const out = gatedAnswer({ sure: true, top: { id: 'blast', prob: 0.9 }, ranked: [{ id: 'blast', prob: 0.9 }] }, g);
+  assert.deepEqual([out.withheld, out.sure, out.top, out.ranked], [true, false, null, []]);
+  assert.deepEqual(out.fieldMiss, { source: 'India field maize', right: 13, sure: 1984 });
+  // an unsure answer is withheld too: its closest guesses would mislead just the same
+  assert.equal(gatedAnswer({ sure: false, top: { id: 'blast' }, ranked: [{ id: 'blast' }] }, g).withheld, true);
+  // half right is not "unfit" (mango 44% would be; 50% is the line)
+  assert.equal(fieldRecord({ field_check: [{ source: 's', sure: 100, sure_right: 50 }] }).unfit, false);
+  // pooled: rice's 7 of 52 (India) and 201 of 231 (Bangladesh) make 208 of 283, below target but not unfit
+  const rice = fieldRecord({ field_check: [{ source: 'UCI', sure: 52, sure_right: 7 }, { source: 'BD', sure: 231, sure_right: 201 }] });
+  assert.deepEqual([rice.unfit, rice.reason, rice.pooled.right, rice.pooled.sure], [false, 'field-below-target', 208, 283]);
+});

@@ -43,7 +43,7 @@ export default function Bazar() {
   const setTab = (v) => { setParams(v === 'board' ? {} : { tab: v }, { replace: true }); if (v !== 'board') bz.markSeen(); };
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6">
+    <div className="mx-auto max-w-6xl space-y-5 px-4 pb-16 pt-[calc(var(--app-header,76px)+1.5rem)] sm:px-6">
       <PageHeader eyebrow={T('ফসলসেতু', 'FosolSetu')} title={T('বাজার: কৃষকের ফসল, সরাসরি ক্রেতার কাছে', 'Bazar: farmers’ crops, straight to buyers')}
         subtitle={T('কৃষক ছবিসহ ফসল দেন; যাচাই করা ক্রেতা দর দেন; কৃষক নেন বা না করেন; দুই পক্ষ সঙ্গে সঙ্গে দেখেন, আর উপজেলা অফিস সব দেখে। দর গ্রহণের পরেই দুই পক্ষ একে অপরের ফোন নম্বর পান।', 'Farmers post crops with a photo; checked buyers make offers; the farmer accepts or declines; both sides see it at once, and the upazila office sees it all. Phone numbers are shared only once an offer is accepted.')} tags={['OWN']} />
       {mode !== 'live' && mode !== 'checking' && <Note tone="gold">{T('বাজার সবার সঙ্গে ভাগ করা, তাই সার্ভারের ডেটাবেস লাগে; এই সার্ভারে তা নেই।', 'The bazar is shared by everyone, so it needs the server’s database; this server has none.')}</Note>}

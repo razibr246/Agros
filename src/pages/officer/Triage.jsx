@@ -162,7 +162,7 @@ export default function Triage() {
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <label className="text-[13.5px] font-semibold text-muted" htmlFor="tri-union">{T('ইউনিয়ন', 'Union')}</label>
-          <select id="tri-union" value={union} onChange={(e) => setUnion(e.target.value)} className="min-h-[40px] rounded-xl border border-border bg-white px-3 text-[14px]">
+          <select id="tri-union" value={union} onChange={(e) => setUnion(e.target.value)} className="h-10 rounded-xl border border-border bg-white px-3 text-[14px] leading-tight">
             <option value="">{T('সব ইউনিয়ন', 'All unions')}</option>
             {unions.map((u) => <option key={u.id} value={u.id}>{L(u.meta.full)}</option>)}
           </select>

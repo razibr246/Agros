@@ -41,9 +41,10 @@
   0.225
  ],
  "model": "MobileNetV3-Large \u00b7 pest",
- "cut": 0.78,
- "test_accuracy": 0.7321253672869735,
+ "cut": 0.85,
+ "test_accuracy": 0.7332845290385553,
  "sources": [
   "rtlmhjbn/ip02-dataset (IP102, Wu et al. 2019)"
- ]
+ ],
+ "int8": true
 }

@@ -18,7 +18,7 @@ export const MODEL = 'claude-opus-5-5';
 export const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-4-hydrogen';
 const GEMINI_API = 'https://generativelanguage.googleapis.com/v1beta/models';
 const MAX_IMAGE_B64 = 3_000_000; // ~2.2 MB JPEG; the browser sends ~1568 px, usually 200–500 KB
-const CROPS = new Set(['boro', 'tomato', 'wheat', 'lentil', 'mustard', 'mungbean', 'sesame', 'jute', 'aus', 'aman']);
+const CROPS = new Set(['boro', 'tomato', 'wheat', 'lentil', 'mustard', 'mungbean', 'sesame', 'jute', 'aus', 'aman', 'potato', 'maize', 'mango', 'banana', 'eggplant', 'chili']);
 // Where the doctor may look things up: Bangladesh's agriculture institutes and extension, FAO, CABI.
 const SOURCES = ['dae.gov.bd', 'bari.gov.bd', 'brri.gov.bd', 'bjri.gov.bd', 'ais.gov.bd', 'krishi.gov.bd', 'fao.org', 'plantwiseplus.cabi.org', 'cabidigitallibrary.org', 'plantvillage.psu.edu'];
 
@@ -111,7 +111,7 @@ async function doctorOnce({ image, crop, lang, context, known, key, signal, mode
     signal,
   });
   let r = await ask(true);
-  if (r.status === 429) r = await ask(false);
+  if (r.status === 429 || r.status === 400) r = await ask(false);
   const js = await r.json().catch(() => ({}));
   if (!r.ok) return { status: r.status, body: JSON.stringify(js) };
   const cand = js.candidates?.[0];

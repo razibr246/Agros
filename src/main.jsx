@@ -25,6 +25,14 @@ import '@fontsource/noto-serif-bengali/600.css';
 import '@fontsource/noto-serif-bengali/700.css';
 import '@fontsource-variable/noto-sans-bengali/index.css';
 import './index.css';
+import './components/nakshi/look-global.css';
+import { STORAGE_PREFIX } from './config/brand';
+// Optional Nakshi Field look, chosen on this device (components/nakshi/useLook.js).
+try { if (localStorage.getItem(`${STORAGE_PREFIX}:look`) === 'nakshi') document.documentElement.classList.add('nk-look'); } catch { /* storage blocked */ }
+// Each role's app sews in its own thread colour when the Nakshi look is on (look-global.css).
+const NK_ROLE = { farmer: 'farmer', officer: 'officer', buyer: 'buyer', bazar: 'buyer', coldstore: 'coldstore', driver: 'driver', bank: 'bank', farm: 'games', kids: 'games', games: 'games', team: 'team', credits: 'team' };
+const nkRole = () => { const seg = (location.hash.replace(/^#\/?/, '').split(/[/?]/)[0] || '').toLowerCase(); document.documentElement.dataset.nkRole = NK_ROLE[seg] ?? 'public'; };
+nkRole(); window.addEventListener('hashchange', nkRole);
 
 initSentry();
 

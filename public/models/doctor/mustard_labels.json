@@ -18,9 +18,10 @@
  ],
  "model": "EfficientNet-B2 \u00b7 mustard",
  "cut": 0.3,
- "test_accuracy": 0.956366874443455,
+ "test_accuracy": 0.9537366548042705,
  "sources": [
   "ruhul20/mustard-flea-beetle-dataset",
   "rtlmhjbn/ip02-dataset (IP102, Wu et al. 2019)"
- ]
+ ],
+ "int8": false
 }

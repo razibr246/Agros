@@ -1,0 +1,436 @@
+{
+ "status": "MODEL",
+ "generated": "2026-12-16T04:44:05Z",
+ "ran_on": "b727e17e5084 x86_64, cuda (Tesla T4)",
+ "seconds": 4619,
+ "crop": "eggplant",
+ "name": {
+  "bn": "\u09ac\u09c7\u0997\u09c1\u09a8",
+  "en": "Eggplant"
+ },
+ "data": {
+  "sources": [
+   {
+    "source": "kamalmoha/eggplant-disease-recognition-dataset (Bangladesh), original images",
+    "licence": "not stated on Kaggle"
+   }
+  ],
+  "photos_in_source": {
+   "healthy": 67,
+   "insect_pest": 94,
+   "leaf_spot": 111,
+   "mosaic_virus": 36,
+   "little_leaf": 14,
+   "white_mold": 8,
+   "wilt": 62
+  },
+  "used": 392,
+  "unreadable": 0,
+  "copies_grouped": 6,
+  "max_per_class": 2500,
+  "split": {
+   "train": 275,
+   "val": 58,
+   "test": 59
+  },
+  "split_rule": "70/15/15 by difference-hash group, seed 7; test from the same dataset as training (not other farms)"
+ },
+ "classes": [
+  "healthy",
+  "insect_pest",
+  "leaf_spot",
+  "little_leaf",
+  "mosaic_virus",
+  "white_mold",
+  "wilt"
+ ],
+ "model": "ConvNeXt-Tiny",
+ "image_size": 288,
+ "epochs": {
+  "head": 2,
+  "fine": 25
+ },
+ "history": [
+  {
+   "stage": "head",
+   "epoch": 1,
+   "val": 0.43103448275862066
+  },
+  {
+   "stage": "head",
+   "epoch": 2,
+   "val": 0.43103448275862066
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 1,
+   "val": 0.4482758620689655
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 2,
+   "val": 0.5862068965517241
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 3,
+   "val": 0.7758620689655172
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 4,
+   "val": 0.7931034482758621
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 5,
+   "val": 0.8620689655172413
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 6,
+   "val": 0.896551724137931
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 7,
+   "val": 0.9137931034482759
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 8,
+   "val": 0.896551724137931
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 9,
+   "val": 0.896551724137931
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 10,
+   "val": 0.8793103448275862
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 11,
+   "val": 0.9310344827586207
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 12,
+   "val": 0.8620689655172413
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 13,
+   "val": 0.896551724137931
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 14,
+   "val": 0.9137931034482759
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 15,
+   "val": 0.9137931034482759
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 16,
+   "val": 0.9137931034482759
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 17,
+   "val": 0.9137931034482759
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 18,
+   "val": 0.9137931034482759
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 19,
+   "val": 0.896551724137931
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 20,
+   "val": 0.896551724137931
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 21,
+   "val": 0.896551724137931
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 22,
+   "val": 0.896551724137931
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 23,
+   "val": 0.896551724137931
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 24,
+   "val": 0.896551724137931
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 25,
+   "val": 0.896551724137931
+  }
+ ],
+ "target": 0.95,
+ "cut_from_validation": 0.49,
+ "results": {
+  "ConvNeXt-Tiny": {
+   "test": {
+    "accuracy": 0.9322033898305084,
+    "ci95": [
+     0.8382425011833289,
+     0.9733218129016085
+    ],
+    "n": 59,
+    "selective": [
+     {
+      "cut": 0.5,
+      "coverage": 0.9152542372881356,
+      "answered": 54,
+      "right": 53,
+      "accuracy": 0.9814814814814815
+     },
+     {
+      "cut": 0.6,
+      "coverage": 0.8983050847457628,
+      "answered": 53,
+      "right": 53,
+      "accuracy": 1.0
+     },
+     {
+      "cut": 0.7,
+      "coverage": 0.8983050847457628,
+      "answered": 53,
+      "right": 53,
+      "accuracy": 1.0
+     },
+     {
+      "cut": 0.8,
+      "coverage": 0.7966101694915254,
+      "answered": 47,
+      "right": 47,
+      "accuracy": 1.0
+     },
+     {
+      "cut": 0.85,
+      "coverage": 0.6779661016949152,
+      "answered": 40,
+      "right": 40,
+      "accuracy": 1.0
+     },
+     {
+      "cut": 0.9,
+      "coverage": 0.5254237288135594,
+      "answered": 31,
+      "right": 31,
+      "accuracy": 1.0
+     },
+     {
+      "cut": 0.95,
+      "coverage": 0.01694915254237288,
+      "answered": 1,
+      "right": 1,
+      "accuracy": 1.0
+     }
+    ],
+    "at_cut": {
+     "cut": 0.49,
+     "coverage": 0.9322033898305084,
+     "answered": 55,
+     "right": 53,
+     "accuracy": 0.9636363636363636
+    },
+    "at_cut_ci95": [
+     0.8767630702509827,
+     0.989970669144275
+    ],
+    "confusion": [
+     [
+      15,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      9,
+      1,
+      0,
+      0,
+      0,
+      3
+     ],
+     [
+      0,
+      0,
+      13,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      3,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      3,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      11
+     ]
+    ],
+    "at_cut_per_class": {
+     "healthy": {
+      "named": 13,
+      "right": 13,
+      "n": 15
+     },
+     "insect_pest": {
+      "named": 9,
+      "right": 9,
+      "n": 13
+     },
+     "leaf_spot": {
+      "named": 13,
+      "right": 13,
+      "n": 13
+     },
+     "little_leaf": {
+      "named": 3,
+      "right": 3,
+      "n": 3
+     },
+     "mosaic_virus": {
+      "named": 3,
+      "right": 3,
+      "n": 3
+     },
+     "white_mold": {
+      "named": 1,
+      "right": 1,
+      "n": 1
+     },
+     "wilt": {
+      "named": 13,
+      "right": 11,
+      "n": 11
+     }
+    },
+    "per_class": {
+     "healthy": {
+      "n": 15,
+      "right": 15
+     },
+     "insect_pest": {
+      "n": 13,
+      "right": 9
+     },
+     "leaf_spot": {
+      "n": 13,
+      "right": 13
+     },
+     "little_leaf": {
+      "n": 3,
+      "right": 3
+     },
+     "mosaic_virus": {
+      "n": 3,
+      "right": 3
+     },
+     "white_mold": {
+      "n": 1,
+      "right": 1
+     },
+     "wilt": {
+      "n": 11,
+      "right": 11
+     }
+    }
+   }
+  }
+ },
+ "best": "ConvNeXt-Tiny",
+ "augmentation": "field",
+ "field_check": [
+  {
+   "source": "soysob/preprocessed-dataset (BELDD, Bangladesh), test folder",
+   "photos": 435,
+   "near_copies_of_training_left_out": 0,
+   "own_classes": 367,
+   "accuracy": 0.39509536784741145,
+   "sure": 239,
+   "sure_right": 109,
+   "unknown_problem": 68,
+   "false_alarms": 38,
+   "per_class": {
+    "healthy": {
+     "n": 66,
+     "right": 58
+    },
+    "insect_pest": {
+     "n": 73,
+     "right": 37
+    },
+    "leaf_spot": {
+     "n": 62,
+     "right": 22
+    },
+    "mosaic_virus": {
+     "n": 107,
+     "right": 8
+    },
+    "wilt": {
+     "n": 59,
+     "right": 20
+    }
+   }
+  }
+ ],
+ "note": "Epoch and cut-off chosen on validation photos only; test photos scored once after training."
+}

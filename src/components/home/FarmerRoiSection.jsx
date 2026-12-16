@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Calculator,
   Droplets,
@@ -11,6 +12,9 @@ import {
   TrendingUp,
   Fuel,
   Zap,
+  Globe2,
+  BadgeCheck,
+  ArrowRight,
 } from 'lucide-react';
 import { useStore } from '../../store';
 import { num } from '../../engine/dates';
@@ -21,6 +25,107 @@ import {
   calculateFarmerRoi,
 } from '../../engine/roiCalculator';
 import { Card, Tags, Note } from '../ui';
+
+// 16 Dec 2026: the calculator comes alive. Every figure glides to its new value when an input moves; the slider tracks
+// fill; the results panel draws the AWD cycle in a field cross-section (flood, drain to 15 cm below the soil in the
+// perforated "pani pipe", reflood: an illustration of the method, not this farm), the two costs as bars, the diesel
+// saved as jerry cans, and the sowing delay on a 28-day line. The numbers are the engine's, unchanged.
+const ROI_CSS = `
+.roi-range{-webkit-appearance:none;appearance:none;height:8px;border-radius:999px;cursor:pointer;
+  background:linear-gradient(90deg,#245a28,#3f8a3a var(--p,50%),rgba(20,40,20,.1) var(--p,50%))}
+.roi-range::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #2f6e2f;box-shadow:0 3px 10px -2px rgba(20,70,30,.5);transition:transform .2s}
+.roi-range:active::-webkit-slider-thumb,.roi-range:hover::-webkit-slider-thumb{transform:scale(1.15)}
+.roi-range::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid #2f6e2f}
+.roi-range:focus-visible{outline:3px solid #bfe3b0;outline-offset:4px}
+@keyframes roi-water{0%,8%{transform:translateY(0)}42%,58%{transform:translateY(30px)}92%,100%{transform:translateY(0)}}
+@keyframes roi-pipe{0%,8%{transform:translateY(0)}42%,58%{transform:translateY(30px)}92%,100%{transform:translateY(0)}}
+@keyframes roi-crack{0%,30%{opacity:0}45%,58%{opacity:.7}70%,100%{opacity:0}}
+@keyframes roi-flow{0%,74%{opacity:0}80%,90%{opacity:1}100%{opacity:0}}
+@keyframes roi-drop{from{transform:translateY(-4px);opacity:0}30%{opacity:1}to{transform:translateY(16px);opacity:0}}
+@keyframes roi-sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes roi-label{0%,24%{opacity:1}30%,94%{opacity:0}100%{opacity:1}}
+@keyframes roi-label2{0%,32%{opacity:0}38%,62%{opacity:1}68%,100%{opacity:0}}
+@keyframes roi-label3{0%,70%{opacity:0}76%,88%{opacity:1}94%,100%{opacity:0}}
+@keyframes roi-shine{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
+@keyframes roi-can{from{transform:scale(.4) translateY(6px);opacity:0}to{transform:none;opacity:1}}
+.roi-anim{transform-box:fill-box}
+@media (prefers-reduced-motion:reduce){.roi-anim,.roi-shine{animation:none!important}}
+`;
+
+// A number that glides to its new value.
+function useTween(v, ms = 650) {
+  const [d, setD] = useState(v);
+  const from = useRef(v);
+  useEffect(() => {
+    const a = from.current, b = v;
+    if (a === b || (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) { from.current = b; setD(b); return undefined; }
+    const t0 = performance.now(); let raf = 0;
+    const step = (t) => { const k = Math.min(1, (t - t0) / ms); const x = a + (b - a) * (1 - (1 - k) ** 3); from.current = x; setD(x); if (k < 1) raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [v, ms]);
+  return d;
+}
+function Tk({ v, lang, prefix = '৳' }) {
+  const d = useTween(v);
+  return <>{prefix}{num(Math.round(d), lang)}</>;
+}
+
+// The AWD cycle in a field cross-section: water over the soil, drained until it stands 15 cm down the perforated pipe,
+// then the field is flooded again. An illustration of the method.
+function AwdField({ T }) {
+  const plants = [30, 62, 94, 126, 158, 190, 222, 254, 286];
+  return (
+    <svg viewBox="0 0 320 150" className="h-auto w-full" role="img" aria-label={T('AWD পদ্ধতির চিত্র: ভেজানো ও শুকানো পালাক্রমে', 'Illustration of alternate wetting and drying')}>
+      <defs>
+        <linearGradient id="roi-sky" x2="0" y2="1"><stop stopColor="#17402c" /><stop offset="1" stopColor="#0f291c" /></linearGradient>
+        <linearGradient id="roi-soil" x2="0" y2="1"><stop stopColor="#6b4a2f" /><stop offset="1" stopColor="#3f2a1a" /></linearGradient>
+        <linearGradient id="roi-wat" x2="0" y2="1"><stop stopColor="#7fd3f0" stopOpacity=".85" /><stop offset="1" stopColor="#3a8fc0" stopOpacity=".75" /></linearGradient>
+        <clipPath id="roi-clip"><rect x="0" y="0" width="320" height="150" rx="14" /></clipPath>
+        <clipPath id="roi-pipeclip"><rect x="236" y="30" width="16" height="96" /></clipPath>
+      </defs>
+      <g clipPath="url(#roi-clip)">
+        <rect width="320" height="150" fill="url(#roi-sky)" />
+        {/* water: above the soil, then down into it */}
+        <g className="roi-anim" style={{ animation: 'roi-water 9s ease-in-out infinite' }}>
+          <rect x="0" y="56" width="320" height="110" fill="url(#roi-wat)" />
+          <path d="M0 56 q20 -3 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" fill="none" stroke="#c8f0ff" strokeWidth="1.4" opacity=".8" />
+        </g>
+        <rect x="0" y="70" width="320" height="80" fill="url(#roi-soil)" opacity=".92" />
+        <path d="M0 70 H320" stroke="#8a6440" strokeWidth="2" />
+        {/* cracks as the topsoil dries */}
+        <path className="roi-anim" d="M40 70 l6 10 l-4 8 M120 70 l-5 9 l6 9 M200 70 l4 12 M290 70 l-6 10 l3 7" stroke="#2a1a0e" strokeWidth="1.3" fill="none" style={{ animation: 'roi-crack 9s ease-in-out infinite' }} />
+        {/* rice plants */}
+        {plants.map((x, i) => (
+          <g key={x} transform={`translate(${x} 70)`}>
+            <path d="M0 0 V10 M-3 10 l-3 8 M3 10 l3 8 M0 10 v9" stroke="#c9b27a" strokeWidth="1" opacity=".7" />
+            <g className="roi-anim" style={{ animation: `roi-sway ${3 + (i % 3) * .5}s ease-in-out ${-i * .3}s infinite`, transformOrigin: '50% 100%' }}>
+              <path d="M0 0 Q-6 -18 -10 -30 M0 0 Q0 -20 1 -36 M0 0 Q6 -18 11 -28" stroke="#6fcf5a" strokeWidth="2" fill="none" strokeLinecap="round" />
+              <path d="M1 -36 q3 4 1 8" stroke="#e6c34a" strokeWidth="2" fill="none" />
+            </g>
+          </g>
+        ))}
+        {/* the pani pipe: perforated, 15 cm of it below the soil, the water level inside it */}
+        <rect x="236" y="30" width="16" height="96" rx="2" fill="#e8eef2" fillOpacity=".18" stroke="#e8eef2" strokeWidth="1.4" />
+        <g clipPath="url(#roi-pipeclip)"><g className="roi-anim" style={{ animation: 'roi-pipe 9s ease-in-out infinite' }}><rect x="236" y="56" width="16" height="80" fill="#5fb6e0" opacity=".8" /></g></g>
+        {[78, 88, 98, 108, 118].map((y) => <g key={y}><circle cx="240" cy={y} r="1.3" fill="#0f291c" /><circle cx="248" cy={y + 4} r="1.3" fill="#0f291c" /></g>)}
+        <path d="M256 70 H266 M256 100 H266 M261 70 V100" stroke="#f6c453" strokeWidth="1.2" />
+        <text x="270" y="89" fontSize="9" fontWeight="700" fill="#f6c453">15 cm</text>
+        {/* pump refilling */}
+        <g className="roi-anim" style={{ animation: 'roi-flow 9s ease-in-out infinite' }}>
+          <path d="M8 24 H38 V40" stroke="#9fb3bd" strokeWidth="5" fill="none" strokeLinecap="round" />
+          {[0, .25, .5].map((d) => <circle key={d} className="roi-anim" cx="38" cy="44" r="2.4" fill="#7fd3f0" style={{ animation: `roi-drop .75s linear ${-d}s infinite` }} />)}
+        </g>
+        {/* phase labels */}
+        <g fontSize="10.5" fontWeight="700">
+          <text x="12" y="16" fill="#a7f3d0" className="roi-anim" style={{ animation: 'roi-label 9s ease-in-out infinite' }}>{T('১ · জমিতে পানি', '1 · Flooded')}</text>
+          <text x="12" y="16" fill="#fcd9a0" className="roi-anim" style={{ animation: 'roi-label2 9s ease-in-out infinite' }}>{T('২ · পাইপে ১৫ সেমি নামা পর্যন্ত শুকাতে দিন', '2 · Let it dry to 15 cm down the pipe')}</text>
+          <text x="12" y="16" fill="#bae6fd" className="roi-anim" style={{ animation: 'roi-label3 9s ease-in-out infinite' }}>{T('৩ · আবার সেচ', '3 · Irrigate again')}</text>
+        </g>
+      </g>
+    </svg>
+  );
+}
 
 export default function FarmerRoiSection() {
   const { s, T } = useStore();
@@ -34,6 +139,8 @@ export default function FarmerRoiSection() {
 
   const roi = useMemo(() => calculateFarmerRoi(inputs), [inputs]);
   const update = (patch) => setInputs((prev) => ({ ...prev, ...patch }));
+  // fills each slider's track up to its value
+  const fill = (el) => { if (el) el.style.setProperty('--p', `${((el.value - el.min) / (el.max - el.min)) * 100}%`); };
 
   const streams = [
     {
@@ -89,6 +196,7 @@ export default function FarmerRoiSection() {
 
   return (
     <section id="roi-business" className="scroll-mt-20 py-16 sm:py-24 bg-gradient-to-b from-canvas to-primary-50/40 border-y border-border/60">
+      <style>{ROI_CSS}</style>
       <div className="page-shell space-y-12">
         <div className="max-w-3xl">
           <div className="flex flex-wrap items-center gap-2">
@@ -142,7 +250,7 @@ export default function FarmerRoiSection() {
                   step="0.5"
                   value={inputs.areaBigha}
                   onChange={(e) => update({ areaBigha: Number(e.target.value) })}
-                  className="mt-2 w-full accent-primary-600"
+                  ref={fill} className="roi-range mt-3 w-full"
                 />
               </label>
 
@@ -185,7 +293,7 @@ export default function FarmerRoiSection() {
                   step="1"
                   value={inputs.irrigationsConventional}
                   onChange={(e) => update({ irrigationsConventional: Number(e.target.value) })}
-                  className="mt-2 w-full accent-primary-600"
+                  ref={fill} className="roi-range mt-3 w-full"
                 />
               </label>
 
@@ -200,7 +308,7 @@ export default function FarmerRoiSection() {
                   step="1"
                   value={inputs.awdReductionPct}
                   onChange={(e) => update({ awdReductionPct: Number(e.target.value) })}
-                  className="mt-2 w-full accent-primary-600"
+                  ref={fill} className="roi-range mt-3 w-full"
                 />
               </label>
 
@@ -216,7 +324,7 @@ export default function FarmerRoiSection() {
                     step="1"
                     value={inputs.dieselPriceBdtPerLitre}
                     onChange={(e) => update({ dieselPriceBdtPerLitre: Number(e.target.value) })}
-                    className="mt-2 w-full accent-primary-600"
+                    ref={fill} className="roi-range mt-3 w-full"
                   />
                 </label>
               ) : (
@@ -231,7 +339,7 @@ export default function FarmerRoiSection() {
                     step="10"
                     value={inputs.electricCostPerIrrigationPerBigha}
                     onChange={(e) => update({ electricCostPerIrrigationPerBigha: Number(e.target.value) })}
-                    className="mt-2 w-full accent-primary-600"
+                    ref={fill} className="roi-range mt-3 w-full"
                   />
                 </label>
               )}
@@ -264,14 +372,42 @@ export default function FarmerRoiSection() {
                   step="1"
                   value={inputs.sowingDelayDays}
                   onChange={(e) => update({ sowingDelayDays: Number(e.target.value) })}
-                  className="mt-2 w-full accent-primary-600"
+                  ref={fill} className="roi-range mt-3 w-full"
                 />
               </label>
             </div>
+
+            {/* The season's waterings, one drop each; the ones AWD leaves out fade, from the two sliders above */}
+            {(() => {
+              const n = inputs.irrigationsConventional;
+              const skip = Math.round((n * inputs.awdReductionPct) / 100);
+              return (
+                <div className="mt-6 rounded-2xl border border-sky-200/70 bg-gradient-to-br from-sky-50 to-white p-4">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <p className="text-[13.5px] font-semibold text-ink">{T('মৌসুমের সেচ, এক ফোঁটা মানে এক সেচ', 'The season’s waterings, one drop each')}</p>
+                    <p className="text-[12.5px] text-sky-800"><b>{num(n - skip, lang)}</b> {T('সেচ', 'with AWD')} · <b>{num(skip, lang)}</b> {T('বাদ', 'skipped')}</p>
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-1.5" aria-hidden="true">
+                    {Array.from({ length: n }, (_, i) => {
+                      const off = i >= n - skip;
+                      return (
+                        <svg key={i} viewBox="0 0 16 20" className={`roi-anim h-6 w-5 transition-all duration-500 ${off ? 'opacity-30 grayscale' : ''}`} style={{ animation: `roi-can .4s cubic-bezier(.34,1.56,.64,1) ${i * 30}ms both` }}>
+                          <path d="M8 1 C8 1 2 9 2 13 a6 6 0 0 0 12 0 C14 9 8 1 8 1 Z" fill={off ? '#94a3b8' : 'url(#roi-drop)'} />
+                          <path d="M5 13 a3 3 0 0 0 3 3" stroke="#fff" strokeWidth="1.2" fill="none" opacity=".7" />
+                          {off && <path d="M3 4 L13 18" stroke="#64748b" strokeWidth="1.4" />}
+                        </svg>
+                      );
+                    })}
+                    <svg width="0" height="0"><defs><linearGradient id="roi-drop" x2="0" y2="1"><stop stopColor="#7dd3fc" /><stop offset="1" stopColor="#0284c7" /></linearGradient></defs></svg>
+                  </div>
+                  <p className="mt-3 text-[12px] leading-5 text-muted">{T('পাইপে পানি ১৫ সেমি নামলে তবেই সেচ: তাই কম সেচ, কম ডিজেল। ফসলের ক্ষতি ছাড়া কতটা বাদ যায় তা মাঠ ও মৌসুমভেদে বদলায়।', 'Water only when it has dropped 15 cm in the pipe: fewer waterings, less diesel. How many can be skipped without hurting the crop varies by field and season.')}</p>
+                </div>
+              );
+            })()}
           </Card>
 
           {/* ROI Output Panel */}
-          <Card className="p-5 sm:p-7 flex flex-col justify-between bg-[#0f291c] text-white border-emerald-900/60">
+          <div className="rounded-[24px] border border-emerald-900/60 !bg-[#0f291c] p-5 sm:p-7 flex flex-col justify-between text-white shadow-[var(--shadow-card)]">
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-mono-label text-emerald-300">{T('সম্ভাব্য অর্থনৈতিক সুবিধা', 'MODELED ECONOMIC IMPACT')}</span>
@@ -284,16 +420,16 @@ export default function FarmerRoiSection() {
                 <div className="rounded-2xl border border-white/15 bg-white/[.06] p-4">
                   <div className="text-[12px] text-white/70">{T('মোট সম্ভাব্য সাশ্রয় ও সুরক্ষা', 'Total Modeled Benefit')}</div>
                   <div className="font-display mt-1 text-[28px] font-bold text-paddy-300 tabular">
-                    ৳{num(roi.summary.totalPotentialBenefitBdt, lang)}
+                    <Tk v={roi.summary.totalPotentialBenefitBdt} lang={lang} />
                   </div>
                   <div className="text-[11.5px] text-white/65">
-                    ৳{num(roi.summary.netBenefitPerAcreBdt, lang)} / {T('একর', 'acre')}
+                    <Tk v={roi.summary.netBenefitPerAcreBdt} lang={lang} /> / {T('একর', 'acre')}
                   </div>
                 </div>
                 <div className="rounded-2xl border border-white/15 bg-white/[.06] p-4">
                   <div className="text-[12px] text-white/70">{T('AWD সেচ খরচ সাশ্রয়', 'AWD Irrigation Savings')}</div>
                   <div className="font-display mt-1 text-[28px] font-bold text-emerald-300 tabular">
-                    ৳{num(roi.awd.savingsBdt, lang)}
+                    <Tk v={roi.awd.savingsBdt} lang={lang} />
                   </div>
                   <div className="text-[11.5px] text-white/65">
                     {num(roi.awd.pctReduction, lang)}% {T('সাশ্রয়', 'reduction')}
@@ -302,15 +438,42 @@ export default function FarmerRoiSection() {
                 </div>
               </div>
 
+              <div className="mt-4 overflow-hidden rounded-2xl border border-white/10">
+                <AwdField T={T} />
+                <div className="flex items-center justify-between bg-black/25 px-3 py-1.5 text-[10.5px] text-white/60"><span>{T('AWD: ভেজানো ও শুকানো পালাক্রমে (BRRI)', 'AWD: alternate wetting & drying (BRRI)')}</span><span>{T('চিত্র', 'Illustration')}</span></div>
+              </div>
+
               <div className="mt-4 rounded-2xl border border-white/10 bg-white/[.04] p-4 text-[13px] space-y-2">
                 <div className="flex justify-between">
                   <span className="text-white/75">{T('AWD ছাড়া সেচ খরচ', 'Cost without AWD')}</span>
-                  <span className="font-bold tabular">৳{num(roi.awd.conventionalCostBdt, lang)}</span>
+                  <span className="font-bold tabular"><Tk v={roi.awd.conventionalCostBdt} lang={lang} /></span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-white/75">{T('AWD সহ সেচ খরচ', 'Cost with AWD')}</span>
-                  <span className="font-bold tabular text-emerald-300">৳{num(roi.awd.awdCostBdt, lang)}</span>
+                  <span className="font-bold tabular text-emerald-300"><Tk v={roi.awd.awdCostBdt} lang={lang} /></span>
                 </div>
+                {/* the two costs as bars, and the diesel saved as 10-litre cans */}
+                <div className="space-y-1.5 py-1" aria-hidden="true">
+                  {[[roi.awd.conventionalCostBdt, 'bg-white/35'], [roi.awd.awdCostBdt, 'bg-gradient-to-r from-emerald-400 to-emerald-300']].map(([v, c], i) => (
+                    <div key={i} className="h-2.5 overflow-hidden rounded-full bg-white/[.06]">
+                      <div className={`relative h-full overflow-hidden rounded-full ${c} transition-[width] duration-700 ease-out`} style={{ width: `${Math.max(2, (v / Math.max(1, roi.awd.conventionalCostBdt)) * 100)}%` }}>
+                        {i === 1 && <span className="roi-shine absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/50 to-transparent" style={{ animation: 'roi-shine 2.4s ease-in-out infinite' }} />}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                {roi.awd.dieselLitresSaved > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5 pb-1">
+                    <span className="mr-1 text-[11.5px] text-white/65">{T('বাঁচানো ডিজেল', 'Diesel saved')} · {num(roi.awd.dieselLitresSaved, lang)} L</span>
+                    {Array.from({ length: Math.min(12, Math.ceil(roi.awd.dieselLitresSaved / 10)) }, (_, i) => (
+                      <svg key={i} viewBox="0 0 14 16" className="roi-anim h-4 w-3.5" style={{ animation: `roi-can .35s cubic-bezier(.34,1.56,.64,1) ${i * 40}ms both` }} aria-hidden="true">
+                        <path d="M2 4 H12 V15 H2 Z" fill="#f6c453" /><path d="M4 1 H9 V4 H4 Z" fill="#c98a2a" /><path d="M4 7 L10 13 M10 7 L4 13" stroke="#8a5a12" strokeWidth="1" />
+                      </svg>
+                    ))}
+                    {Math.ceil(roi.awd.dieselLitresSaved / 10) > 12 && <span className="text-[11px] text-white/60">+</span>}
+                    <span className="text-[10.5px] text-white/45">{T('(প্রতিটি ১০ লি)', '(each = 10 L)')}</span>
+                  </div>
+                )}
                 <div className="flex justify-between border-t border-white/10 pt-2">
                   <span className="text-white/75 flex items-center gap-1.5">
                     <CalendarClock size={14} className="text-amber-300" />
@@ -322,7 +485,18 @@ export default function FarmerRoiSection() {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-white/75">{T('সঠিক সময়ে বপন-ঝুঁকি হ্রাস', 'Sowing risk-adjusted value')}</span>
-                  <span className="font-bold tabular text-paddy-200">+৳{num(roi.sowing.potentialSavedRevenueBdt, lang)}</span>
+                  <span className="font-bold tabular text-paddy-200"><Tk v={roi.sowing.potentialSavedRevenueBdt} lang={lang} prefix="+৳" /></span>
+                </div>
+                {/* the sowing delay on the 28-day scale the risk model uses */}
+                <div className="pt-1" aria-hidden="true">
+                  <div className="relative h-2 rounded-full bg-gradient-to-r from-emerald-400/70 via-amber-300/70 to-rose-400/80">
+                    <span className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[#0f291c] shadow transition-[left] duration-500 ease-out" style={{ left: `${(roi.sowing.sowingDelayDays / 28) * 100}%` }} />
+                  </div>
+                  <div className="mt-1 flex justify-between text-[10.5px] text-white/55">
+                    <span>{T('সময়মতো', 'On time')}</span>
+                    <span className="text-amber-200">{num(roi.sowing.sowingDelayDays, lang)} {T('দিন দেরি', 'days late')} · {num(roi.sowing.exposedRiskPct, lang)}% {T('ঝুঁকি', 'at risk')}</span>
+                    <span>{T('২৮ দিন', '28 days')}</span>
+                  </div>
                 </div>
               </div>
 
@@ -346,7 +520,7 @@ export default function FarmerRoiSection() {
             <p className="mt-4 rounded-xl border border-amber-400/25 bg-amber-400/10 p-3 text-[11.5px] leading-5 text-amber-100">
               {lang === 'bn' ? roi.summary.disclaimerBn : roi.summary.disclaimerEn}
             </p>
-          </Card>
+          </div>
         </div>
 
         {/* 3 Revenue Streams */}
@@ -389,6 +563,79 @@ export default function FarmerRoiSection() {
             ))}
           </div>
         </Card>
+
+        {/* Adoption, Market Validation & Global Readiness */}
+        <div className="grid gap-5 lg:grid-cols-2">
+          <Card className="p-6 bg-white/95 border-primary-200/70 flex flex-col justify-between">
+            <div>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="flex items-center gap-2 text-[18px] font-bold text-ink">
+                  <BadgeCheck size={19} className="text-emerald-600" />
+                  {T('মাঠের চাহিদা ও গ্রহণযোগ্যতার প্রমাণ', 'Adoption Pathway & Market Validation')}
+                </h3>
+                <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-900">
+                  {T('পর্যালোচিত ও পরীক্ষিত', 'REVIEWED & TRIED')}
+                </span>
+              </div>
+              <ul className="mt-4 space-y-2.5 text-[13.5px] leading-6 text-muted">
+                <li>
+                  <b className="text-ink">{T('বিশাল বাজার (BBS ২০১৯):', 'Addressable Market (BBS 2019):')}</b>{' '}
+                  {T('বাংলাদেশে ১.৬৫ কোটি কৃষক পরিবার; ৪৯৫+ উপজেলায় কৃষি অফিসের মাধ্যমে দ্রুত বিস্তার।', '16.5M farm households in Bangladesh; officer-led distribution across 495+ upazilas.')}
+                </li>
+                <li>
+                  <b className="text-ink">{T('উপজেলা কৃষি অফিসের স্বীকৃতি:', 'Upazila Office Review:')}</b>{' '}
+                  {T('ধামরাই উপজেলা কৃষি অফিস ১৩.১২.২০২৬ তারিখে দলের পর্যালোচনা চিঠি সিলসহ গ্রহণ করেছে (কৃষি সম্প্রসারণ অফিসার মাহমুদুল হাসান)।', 'Dhamrai Upazila Agriculture Office officially stamped & received the review letter (13.12.2026, AEO Mahmudul Hasan).')}
+                </li>
+                <li>
+                  <b className="text-ink">{T('কৃষিতত্ত্ব শিক্ষক, কৃষক ও হিমাগার:', 'Agronomists, Farmers & Supply Chain:')}</b>{' '}
+                  {T('৪ জন কৃষিতত্ত্ব শিক্ষক ফোনে অ্যাপ পর্যালোচনা করেছেন; ধামরাইয়ের কৃষক ও হিমাগার মালিক হাতে-কলমে ব্যবহার করেছেন।', '4 agronomy faculty reviewed the app; Dhamrai smallholders & a cold-storage owner tested field & supply workflows.')}
+                </li>
+              </ul>
+            </div>
+            <div className="mt-4 pt-3 border-t border-border/60 flex items-center justify-between text-[13px]">
+              <span className="text-muted">{T('সিল, ছবি ও স্বাক্ষরিত প্রমাণ দেখুন', 'See stamp, photos & reviewer records')}</span>
+              <Link to="/team" className="inline-flex items-center gap-1 font-semibold text-primary-700 hover:underline">
+                {T('দল ও মাঠের প্রমাণ', 'Team & field proof')}
+                <ArrowRight size={14} />
+              </Link>
+            </div>
+          </Card>
+
+          <Card className="p-6 bg-white/95 border-sky-200/80 flex flex-col justify-between">
+            <div>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="flex items-center gap-2 text-[18px] font-bold text-ink">
+                  <Globe2 size={19} className="text-sky-600" />
+                  {T('বৈশ্বিক উপযোগিতা ও সীমান্ত-পেরোনো বিস্তার', 'Global Readiness & Cross-Border Viability')}
+                </h3>
+                <span className="rounded-full bg-sky-100 px-2.5 py-0.5 text-[11px] font-bold text-sky-900">
+                  {T('অন্য দেশেও চলার মতো করে বানানো', 'BUILT TO TRAVEL')}
+                </span>
+              </div>
+              <ul className="mt-4 space-y-2.5 text-[13.5px] leading-6 text-muted">
+                <li>
+                  <b className="text-ink">{T('বৈশ্বিক উপগ্রহ ভিত্তি:', 'Global Satellite Backbone:')}</b>{' '}
+                  {T('NASA POWER, Sentinel-1/2, ISRIC SoilGrids, GloFAS ও FAO-56 পদার্থবিজ্ঞান পৃথিবীর যেকোনো কৃষি অঞ্চলে কাজ করে।', 'NASA POWER, Sentinel-1/2, ISRIC SoilGrids, GloFAS & FAO-56 physics run anywhere on Earth—not locked to one country.')}
+                </li>
+                <li>
+                  <b className="text-ink">{T('মডুলার অঞ্চল ও ফসল কনফিগ:', 'Modular Region & Crop Packs:')}</b>{' '}
+                  {T('শুধু স্থানাঙ্ক, ফসলের ক্যালেন্ডার ও ভাষার প্যাক বদলেই দক্ষিণ ও দক্ষিণ-পূর্ব এশিয়ার ব-দ্বীপ এবং শুষ্ক অঞ্চলে চালু করা সম্ভব।', 'Swapping region coordinates, crop calendars & voice packs adapts the OS to South/SE Asian deltas or semi-arid belts without rewriting core engines.')}
+                </li>
+                <li>
+                  <b className="text-ink">{T('আন্তর্জাতিক মানদণ্ড:', 'Interoperable Global Standards:')}</b>{' '}
+                  {T('W3C VC 2.0 (Ed25519) রসিদ, GeoJSON সীমানা, ২জি Opus / ৭০-অক্ষর SMS এবং Verra VM0051-সামঞ্জস্যপূর্ণ dMRV টেলিমেট্রি।', 'W3C VC 2.0 (Ed25519) credentials, RFC 7946 GeoJSON parcels, 2G Opus / 70-char GSM SMS, and Verra VM0051-aligned dMRV telemetry.')}
+                </li>
+              </ul>
+            </div>
+            <div className="mt-4 pt-3 border-t border-border/60 flex items-center justify-between text-[13px]">
+              <span className="text-muted">{T('২জি নেটওয়ার্ক ও বাটন ফোনেও প্রস্তুত', 'Ready for 2G networks & basic phones')}</span>
+              <Link to="/whitepaper" className="inline-flex items-center gap-1 font-semibold text-sky-700 hover:underline">
+                {T('প্রযুক্তি ও হোয়াইটপেপার', 'Technical Whitepaper')}
+                <ArrowRight size={14} />
+              </Link>
+            </div>
+          </Card>
+        </div>
       </div>
     </section>
   );

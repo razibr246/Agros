@@ -83,6 +83,15 @@ const IotSensors = load(() => import('./pages/officer/IotSensors'));
 const Alerts = load(() => import('./pages/officer/Alerts'));
 const OfficerReceipts = load(() => import('./pages/officer/Receipts'));
 const Verify = load(() => import('./pages/public/Verify'));
+import { useLook } from './components/nakshi/useLook';
+import RoleLookSwitch from './components/nakshi/RoleLookSwitch';
+const NakshiDesign = load(() => import('./pages/public/NakshiDesign'));
+const NakshiHome = load(() => import('./pages/public/NakshiHome'));
+// The home page follows the chosen look: the original Home by default, the Nakshi Field home when it is switched on.
+function HomeByLook() { const [look] = useLook(); return look === 'nakshi' ? page(<NakshiHome />) : <Home />; }
+const FarmerCredit = load(() => import('./pages/farmer/CreditPassport'));
+const KrishiDokan = load(() => import('./pages/farmer/KrishiDokan'));
+const SellerDesk = load(() => import('./pages/seller/SellerDesk'));
 const Triage = load(() => import('./pages/officer/Triage'));
 const Planting = load(() => import('./pages/officer/Planting'));
 const Upazila = load(() => import('./pages/officer/UpazilaSupply'), 'Upazila');
@@ -167,7 +176,7 @@ export default function App() {
   return (
     <>
       <Routes>
-        <Route element={<PublicLayout />}><Route path="/" element={<Home />} /><Route path="/games" element={page(<Games />)} /><Route path="/play" element={page(<Play />)} /><Route path="/farm" element={page(<FarmGame />)} /><Route path="/kids" element={page(<KidsDream />)} /><Route path="/testkit" element={page(<TestKit />)} /><Route path="/whitepaper" element={page(<Whitepaper />)} /><Route path="/docs" element={page(<Docs />)} /><Route path="/buyer" element={page(<BuyerMarket />)} /><Route path="/desk" element={<Navigate to="/desk/coop" replace />} /><Route path="/desk/:role" element={page(<Desk />)} /><Route path="/me" element={page(<Me />)} /><Route path="/bazar" element={page(<Bazar />)} /><Route path="/verify" element={page(<Verify />)} /><Route path="/credits" element={page(<Credits />)} /><Route path="/team" element={page(<TeamProof />)} /></Route>
+        <Route element={<PublicLayout />}><Route path="/" element={<HomeByLook />} /><Route path="/games" element={page(<Games />)} /><Route path="/play" element={page(<Play />)} /><Route path="/farm" element={page(<FarmGame />)} /><Route path="/kids" element={page(<KidsDream />)} /><Route path="/testkit" element={page(<TestKit />)} /><Route path="/whitepaper" element={page(<Whitepaper />)} /><Route path="/docs" element={page(<Docs />)} /><Route path="/buyer" element={page(<BuyerMarket />)} /><Route path="/desk" element={<Navigate to="/desk/coop" replace />} /><Route path="/desk/:role" element={page(<Desk />)} /><Route path="/me" element={page(<Me />)} /><Route path="/bazar" element={page(<Bazar />)} /><Route path="/verify" element={page(<Verify />)} /><Route path="/design" element={page(<NakshiDesign />)} /><Route path="/seller" element={page(<SellerDesk />)} /><Route path="/credits" element={page(<Credits />)} /><Route path="/team" element={page(<TeamProof />)} /></Route>
         {['coldstore', 'driver', 'bank'].map((r) => (
           <Route key={r} path={`/${r}`} element={page(<SupplyLayout role={r} />)}>
             <Route index element={page(<RolePortal role={r} />)} />
@@ -191,6 +200,8 @@ export default function App() {
           <Route path="sell" element={page(<SellCrop />)} />
           <Route path="impact" element={page(<Impact />)} />
           <Route path="truck" element={page(<FarmerTruck />)} />
+          <Route path="credit" element={page(<FarmerCredit />)} />
+          <Route path="shop" element={page(<KrishiDokan />)} />
           <Route path="machines" element={page(<FarmerMachines />)} />
           <Route path="update" element={page(<FieldUpdate />)} />
           <Route path="field3d" element={page(<Field3D />)} />
@@ -244,6 +255,7 @@ export default function App() {
       <DemoTour />
       <CommandPalette />
       <CongressDemoRunner />
+      <RoleLookSwitch />
     </>
   );
 }

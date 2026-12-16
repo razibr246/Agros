@@ -1,0 +1,44 @@
+/* Truck maps (truckMapKit.jsx): pins, vehicle markers, route chip, moving direction line, legend. */
+.tm-pin-wrap, .tm-veh-wrap, .tm-chip-wrap { background: none; border: 0; }
+.tm-pin {
+  position: relative; width: 34px; height: 34px; margin: 0 auto; border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
+  display: grid; place-items: center; box-shadow: 0 0 0 3px #fff, 0 8px 18px -4px rgba(0, 0, 0, .55);
+}
+.tm-pin span { transform: rotate(45deg); color: #fff; font: 800 15px/1 'Inter Variable', system-ui, sans-serif; }
+.tm-pin-pickup { background: linear-gradient(135deg, #16a34a, #065f46); }
+.tm-pin-drop { background: linear-gradient(135deg, #ef4444, #991b1b); }
+.tm-pin-shadow { width: 14px; height: 5px; margin: 6px auto 0; border-radius: 50%; background: rgba(0, 0, 0, .35); filter: blur(1px); }
+.tm-pin-label {
+  position: absolute; left: 50%; top: -30px; transform: translateX(-50%); white-space: nowrap; padding: 3px 9px; border-radius: 999px;
+  background: rgba(17, 24, 39, .88); color: #fff; font: 700 11.5px/1.3 'Inter Variable', system-ui, sans-serif; box-shadow: 0 4px 10px rgba(0, 0, 0, .3);
+}
+.tm-veh {
+  width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--tm-c);
+  box-shadow: 0 0 0 3px #fff, 0 8px 16px -4px rgba(0, 0, 0, .5); position: relative;
+}
+.tm-veh.is-live::after { content: ''; position: absolute; inset: -3px; border-radius: 14px; border: 3px solid var(--tm-c); opacity: .6; }
+.tm-veh-chip {
+  position: absolute; left: 50%; top: 42px; transform: translateX(-50%); white-space: nowrap; padding: 2px 8px; border-radius: 999px;
+  background: #fff; color: #1f2937; font: 700 11px/1.35 'Inter Variable', system-ui, sans-serif; box-shadow: 0 3px 8px rgba(0, 0, 0, .25);
+}
+.tm-route-chip {
+  transform: translate(-50%, -50%); white-space: nowrap; display: inline-block; padding: 4px 10px; border-radius: 999px;
+  background: #c2410c; color: #fff; font: 800 12px/1.3 'Inter Variable', system-ui, sans-serif; box-shadow: 0 0 0 2px #fff, 0 6px 14px rgba(0, 0, 0, .35);
+}
+.tm-legend {
+  display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 6px 10px; border-radius: 12px; background: rgba(255, 255, 255, .92);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .18); font: 600 11.5px/1.4 'Inter Variable', system-ui, sans-serif; color: #1f2937;
+}
+.tm-legend-row { display: inline-flex; align-items: center; gap: 6px; }
+.tm-key { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.tm-key-pickup { background: #16a34a; } .tm-key-drop { background: #dc2626; }
+.tm-key-truck { background: #c2410c; border-radius: 3px; } .tm-key-pickupveh { background: #0e7490; border-radius: 3px; } .tm-key-auto { background: #7c3aed; border-radius: 3px; }
+.tm-key-route { width: 18px; height: 4px; border-radius: 2px; background: #c2410c; }
+.tm-key-ring { background: transparent; border: 1.5px dashed #c2410c; }
+.tm-key-done { width: 18px; height: 4px; border-radius: 2px; background: #15803d; }
+@media (prefers-reduced-motion: no-preference) {
+  .tm-flow { animation: tm-flow 1.1s linear infinite; }
+  .tm-veh.is-live::after { animation: tm-pulse 1.8s ease-out infinite; }
+}
+@keyframes tm-flow { to { stroke-dashoffset: -32; } }
+@keyframes tm-pulse { from { transform: scale(1); opacity: .7; } to { transform: scale(1.7); opacity: 0; } }

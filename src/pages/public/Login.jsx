@@ -1,6 +1,8 @@
 import { Fragment, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ChevronRight, Building2, ShieldCheck, UserRound, Info, MapPinned, UserPlus, ShoppingBag, Landmark, Snowflake, Truck } from 'lucide-react';
+import { SAMPLE_SELLERS } from '../../data/support/sample_shops';
+import { dokan } from '../../shop/dokanStore';
+import { ChevronRight, Building2, ShieldCheck, UserRound, Info, MapPinned, UserPlus, ShoppingBag, Landmark, Snowflake, Truck, Store } from 'lucide-react';
 import BrandMark from '../../components/brand/BrandMark';
 import Photo from '../../components/Photo';
 import { LangToggle, BackButton } from '../../components/chrome';
@@ -69,37 +71,14 @@ export default function Login() {
           <details open className="group mt-8 rounded-2xl border border-border bg-white p-4 open:pb-5">
             <summary className="flex cursor-pointer list-none items-center gap-2 text-[15px] font-bold text-ink"><MapPinned size={18} className="text-primary-700" />{T('অ্যাকাউন্ট ছাড়া ঘুরে দেখুন', 'Look around without an account')}<span className="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-900">{T('নমুনা মানুষ', 'Sample people')}</span><ChevronRight size={18} className="ml-auto transition group-open:rotate-90" /></summary>
             <p className="mt-2 text-[13.5px] leading-6 text-muted">{T('এখানকার কৃষক, ক্রেতা ও তাদের জমি বানানো নমুনা; আবহাওয়া, মাটি, দাম ও ফলনের তথ্য আসল। নিজের কাজ নিজের অ্যাকাউন্টে করুন।', 'The farmers, buyers and their fields here are invented samples; the weather, soil, price and yield data are real. Do your own work on your own account.')}</p>
-          <div className="mt-3 rounded-2xl border border-emerald-200 bg-emerald-50/80 p-3.5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[12px] font-bold uppercase tracking-wide text-emerald-900">
-                {T('তাৎক্ষণিক ডেমো প্রবেশ (সব রোল)', 'Quick Demo Access (All Roles)')}
-              </span>
-              <span className="rounded-full bg-emerald-700 px-2 py-0.5 text-[10px] font-bold text-white">
-                {T('তাৎক্ষণিক প্রবেশ', 'Instant Access')}
-              </span>
-            </div>
-            <div className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
-              <button type="button" onClick={() => { if (heroes[0]) enterFarmer(heroes[0].id); else navigate('/farmer'); }} className="rounded-xl border border-emerald-300 bg-white px-2.5 py-2 text-left text-[12px] font-bold text-emerald-950 transition hover:bg-emerald-100 cursor-pointer">
-                {T('কৃষক ডেস্ক', 'Farmer Suite')}
-              </button>
-              <button type="button" onClick={() => navigate('/officer/exchange')} className="rounded-xl border border-emerald-300 bg-white px-2.5 py-2 text-left text-[12px] font-bold text-emerald-950 transition hover:bg-emerald-100 cursor-pointer">
-                {T('অফিসার এক্সচেঞ্জ', 'Officer Exchange')}
-              </button>
-              <button type="button" onClick={() => navigate('/buyer')} className="rounded-xl border border-emerald-300 bg-white px-2.5 py-2 text-left text-[12px] font-bold text-emerald-950 transition hover:bg-emerald-100 cursor-pointer">
-                {T('ক্রেতা ও ক্রেডিট', 'Buyer & Credit')}
-              </button>
-              <button type="button" onClick={() => navigate('/officer/ministry')} className="rounded-xl border border-amber-300 bg-amber-50 px-2.5 py-2 text-left text-[12px] font-bold text-amber-950 transition hover:bg-amber-100 cursor-pointer">
-                {T('মন্ত্রণালয় ও রোল', 'Ministry Admin')}
-              </button>
-            </div>
-          </div>
           {/* Six roles in a 3 × 2 grid (2 columns on a narrow phone). Cold storage, truck driver and bank each have their
               own page (/coldstore, /driver, /bank); the other three sign in here. */}
-          <div role="tablist" aria-label={T('আপনি কে', 'Who are you')} className="mt-4 grid w-full grid-cols-2 gap-1.5 rounded-2xl bg-black/[.05] p-1.5 shadow-inner sm:grid-cols-3">
+          <div role="tablist" aria-label={T('আপনি কে', 'Who are you')} className="mt-4 grid w-full grid-cols-2 gap-1.5 rounded-2xl bg-black/[.05] p-1.5 shadow-inner sm:grid-cols-4">
             {[
               { value: 'farmer', icon: UserRound, label: T('আমি কৃষক', 'I am a farmer') },
               { value: 'officer', icon: ShieldCheck, label: T('কৃষি কর্মকর্তা', 'Officer') },
               { value: 'buyer', icon: ShoppingBag, label: T('আমি ক্রেতা', 'Customer / Buyer') },
+              { value: 'seller', icon: Store, label: T('বিক্রেতা', 'Seller'), page: '/seller' },
               { value: 'coldstore', icon: Snowflake, label: T('হিমাগার', 'Cold storage'), page: '/coldstore' },
               { value: 'driver', icon: Truck, label: T('ট্রাক চালক', 'Truck driver'), page: '/driver' },
               { value: 'bank', icon: Landmark, label: T('ব্যাংক', 'Bank'), page: '/bank' },
@@ -188,6 +167,26 @@ export default function Login() {
                     <span className="block text-[16px] font-bold text-ink">{L(b.name)}</span>
                     <span className="block text-[13.5px] font-semibold leading-5 text-primary-800">{L(b.type)}</span>
                     <span className="block text-[13px] text-muted">{L(b.city)} · {b.phone}</span>
+                  </span>
+                  <ChevronRight size={20} className="text-primary-600" />
+                </button>
+              ))}
+            </div>
+          ) : role === 'seller' ? (
+            <div className="mt-4 space-y-3">
+              <Link to="/seller" className="group flex items-center gap-3 rounded-2xl border border-primary-200 bg-white p-4 transition hover:border-primary-400 hover:shadow-md">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary-700 text-white"><Store size={20} /></span>
+                <span className="min-w-0 flex-1"><span className="block text-[16px] font-bold text-primary-900">{T('বিক্রেতার ডেস্কে যান: দোকান খুলুন বা নমুনা দোকান দেখুন', 'Go to the seller desk: open a shop or look at a sample shop')}</span><span className="block text-[13px] text-muted">{T('বীজ, সার, বালাইনাশক, যন্ত্র, যন্ত্র ভাড়া আর নিত্যপণ্য — কৃষকের কাছে সরাসরি', 'Seed, fertiliser, crop protection, tools, machine hire and groceries — straight to farmers')}</span></span>
+                <ChevronRight size={20} className="text-primary-700 transition group-hover:translate-x-0.5" />
+              </Link>
+              <p className="text-[13px] font-bold text-muted">{T('নমুনা দোকান — প্রতি উপজেলায় একটি', 'Sample shops — one in each upazila')}</p>
+              {SAMPLE_SELLERS.map((x) => (
+                <button key={x.id} type="button" onClick={() => { dokan.openSeller(x.id); navigate('/seller'); }} className={`cv-auto ${row} border-border bg-white`}>
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-emerald-100 text-emerald-800"><Store size={21} /></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[16px] font-bold text-ink">{L(x.name)}</span>
+                    <span className="block text-[13.5px] font-semibold leading-5 text-primary-800">{L(UPAZILAS[x.upazila]?.name ?? { bn: x.upazila, en: x.upazila })}</span>
+                    <span className="block text-[13px] text-muted">{T('বীজ, সার, বালাইনাশক, যন্ত্র, পশুখাদ্য ও নিত্যপণ্য', 'Seed, fertiliser, crop protection, tools, feed and groceries')}</span>
                   </span>
                   <ChevronRight size={20} className="text-primary-600" />
                 </button>

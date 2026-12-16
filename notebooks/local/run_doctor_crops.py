@@ -121,6 +121,70 @@ CROPS = {
     # insects of Bangladesh's field crops, for any crop: "which pest is this?"
     'pest': dict(bn='পোকা', en='Crop pests', parts=[ip102()]),
 }
+
+
+# Six more crops (Dec 2026). Only each set's original photos: its "Augmented" folders hold rotated and recoloured copies
+# of the same leaves, which would sit on both sides of the split (dhash groups exact copies only) and inflate the test.
+def named(alias):
+    """folder name -> class through `alias` (None leaves the photo out); a folder not in alias keeps its own name."""
+    return lambda f: (lambda c: alias.get(c, c))(norm(f.parent.name))
+no_aug = lambda p: 'augment' not in p.as_posix().lower()
+CROPS.update({
+    # MangoLeafBD (Ahmed et al. 2023, Bangladesh): 4,000 photos of 8 classes, 500 each
+    'mango': dict(bn='আম', en='Mango', parts=[
+        dict(kind='folder', slug='mango-leaf-disease-dataset', source='aryashah2k/mango-leaf-disease-dataset (MangoLeafBD, Bangladesh)',
+             licence='CC BY-NC 4.0', cls=named({}))]),
+    # potato leaves photographed in the field, not on a table (uncontrolled light and background); its classes are the
+    # kind of cause (bacteria, fungi, virus, pest, nematode) except Phytophthora, which is late blight
+    'potato': dict(bn='আলু', en='Potato', parts=[
+        dict(kind='folder', slug='field-based-potato-leaf-disease-dataset', source='srkuhin/field-based-potato-leaf-disease-dataset (uncontrolled field photos)',
+             licence='Apache-2.0', cls=named({'phytopthora': 'late_blight', 'bacteria': 'bacterial', 'fungi': 'fungal', 'virus': 'viral'}))]),
+    # PlantVillage and PlantDoc maize leaves (northern leaf blight, common rust, gray leaf spot, healthy)
+    'maize': dict(bn='ভুট্টা', en='Maize', parts=[
+        dict(kind='folder', slug='corn-or-maize-leaf-disease-dataset', source='smaranjitghose/corn-or-maize-leaf-disease-dataset (PlantVillage + PlantDoc)',
+             licence='copyright authors (as published on Kaggle)', cls=named({'blight': 'leaf_blight'}))]),
+    # Bangladesh eggplant field photos, original images only (392); BELDD's test folder stays out as the field check
+    'eggplant': dict(bn='বেগুন', en='Eggplant', parts=[
+        dict(kind='folder', slug='eggplant-disease-recognition-dataset', source='kamalmoha/eggplant-disease-recognition-dataset (Bangladesh), original images',
+             licence='not stated on Kaggle', keep=no_aug,
+             cls=named({'healthy_leaf': 'healthy', 'insect_pest_disease': 'insect_pest', 'leaf_spot_disease': 'leaf_spot',
+                        'mosaic_virus_disease': 'mosaic_virus', 'small_leaf_disease': 'little_leaf', 'white_mold_disease': 'white_mold',
+                        'wilt_disease': 'wilt', 'eggplant_disease_recognition_dataset': None})),
+        # round 2: a second Bangladeshi set, its de-duplicated "Cleaned" folders only (no augmented copies); photos that
+        # repeat the first set fall into the same difference-hash group, so they never sit on both sides of the split
+        dict(kind='folder', slug='eggplant-leaf-disease-dataset-from-bangladesh', source='ohmahler91/eggplant-leaf-disease-dataset-from-bangladesh, Cleaned folders',
+             licence='not stated on Kaggle', keep=lambda p: '/cleaned/' in p.as_posix().lower(),
+             cls=named({'healthy_leaf': 'healthy', 'insect_pest_disease': 'insect_pest', 'leaf_spot_disease': 'leaf_spot',
+                        'mosaic_virus_disease': 'mosaic_virus', 'white_mold_disease': 'white_mold', 'wilt_disease': 'wilt',
+                        'cleaned': None, 'train': None, 'val': None, 'test': None}))]),
+    # two Bangladeshi banana sets, original photos only; black, yellow and unnamed Sigatoka are one class (one leaf photo
+    # does not separate them reliably, and the advice is the same)
+    'banana': dict(bn='কলা', en='Banana', parts=[
+        dict(kind='folder', slug='bananalsd', source='shifatearman/bananalsd (BananaLSD, Bangladesh), OriginalSet', licence='CC-BY-SA-4.0',
+             keep=lambda p: '/originalset/' in p.as_posix().lower(), cls=named({})),
+        dict(kind='folder', slug='banana-disease-recognition-dataset', source='sujaykapadnis/banana-disease-recognition-dataset (Bangladesh), original images',
+             licence='CC BY 4.0', keep=no_aug,
+             cls=named({'banana_black_sigatoka_disease': 'sigatoka', 'banana_yellow_sigatoka_disease': 'sigatoka',
+                        'banana_bract_mosaic_virus_disease': 'bract_mosaic_virus', 'banana_healthy_leaf': 'healthy',
+                        'banana_insect_pest_disease': 'insect_pest', 'banana_moko_disease': 'moko', 'banana_panama_disease': 'panama_wilt',
+                        'original_images': None}))]),
+    # chili leaves (Indonesia, 500 photos); the Ponorogo set stays out as the field check
+    'chili': dict(bn='মরিচ', en='Chili', parts=[
+        dict(kind='folder', slug='chili-plant-disease', source='dhenyd/chili-plant-disease (Indonesia)', licence='not stated on Kaggle', cls=named({})),
+        # round 2: a second chili set with the same five classes
+        dict(kind='folder', slug='chili-leaf-disease-image-dataset', source='crewsat/chili-leaf-disease-image-dataset', licence='not stated on Kaggle',
+             cls=named({'curl': 'leaf_curl', 'spot': 'leaf_spot', 'yellowfish': 'yellowish', 'train': None, 'test': None, 'validation': None,
+                        'chili_leaf_disease_dataset': None}))]),
+})
+NEW_CROP_SETS = ['aryashah2k/mango-leaf-disease-dataset', 'srkuhin/field-based-potato-leaf-disease-dataset',
+                 'smaranjitghose/corn-or-maize-leaf-disease-dataset', 'kamalmoha/eggplant-disease-recognition-dataset',
+                 'shifatearman/bananalsd', 'sujaykapadnis/banana-disease-recognition-dataset', 'dhenyd/chili-plant-disease',
+                 # field checks only, never trained on
+                 'shuvokumarbasak4004/the-mango-leaf-disease-classification-dataset', 'soysob/preprocessed-dataset',
+                 'abdulrosyidkun/chili-leaf-disease-ponorogo-east-java',
+                 # round 2: more training sources, and field checks never trained on
+                 'ohmahler91/eggplant-leaf-disease-dataset-from-bangladesh', 'crewsat/chili-leaf-disease-image-dataset',
+                 'rayhanarlistya/banana-leaf-disease-dataset-v4', 'qramkrishna/corn-leaf-infection-dataset', 'mdrezaulkarimkyau/brinjal-leaf-dataset']
 # "Is this the crop the farmer chose, or a crop photo at all?": every crop's photos under the crop's name, insects, other
 # plants and everyday things, so the phone can say "this does not look like wheat" before it names a wheat disease
 as_ = lambda part, name: {**part, 'cls': (lambda f, c0=part.get('cls'), n=name: n if (c0 is None or c0(f)) else None)}
@@ -130,9 +194,11 @@ CALTECH_PLANTS = ('bonsai', 'cactus', 'fern', 'flower', 'grapes', 'hibiscus', 'p
 CROPS['gate'] = dict(bn='ফসল যাচাই', en='Crop check', parts=[
     *[as_(p, c) for c in ('rice', 'wheat', 'lentil') for p in CROPS[c]['parts']],
     as_(CROPS['mustard']['parts'][0], 'mustard'),
+    *[as_(p, c) for c in ('mango', 'potato', 'maize', 'eggplant', 'banana', 'chili') for p in CROPS[c]['parts']],
     as_(ip102(), 'insect'),
+    # PlantVillage potato leaves are potato too; bell pepper is not chili, so it stays "another plant"
     dict(kind='folder', slug='plantdisease', source='emmarex/plantdisease (PlantVillage: tomato, pepper, potato)', licence='as published on Kaggle',
-         cls=lambda f: 'tomato' if 'tomato' in f.parent.name.lower() else 'other_plant'),
+         cls=lambda f: 'tomato' if 'tomato' in f.parent.name.lower() else 'potato' if 'potato' in f.parent.name.lower() else 'other_plant'),
     dict(kind='folder', slug='caltech256', source='jessicali9530/caltech256 (Caltech-256, Griffin et al. 2007)', licence='research use',
          cls=lambda f: None if any(w in f.parent.name.lower() for w in CALTECH_PLANTS) or 'clutter' in f.parent.name.lower() else 'not_plant'),
 ])
@@ -146,6 +212,24 @@ FIELD = {
                   keep=lambda p: '/testing data/' in p.as_posix().lower())],
     'wheat': [dict(slug='wheat-leaf-dataset', source='olyadgetch/wheat-leaf-dataset (Ethiopia)',
                    map={'healthy': 'healthy', 'septoria': 'septoria', 'stripe_rust': 'yellow_rust'})],
+    # a second mango set: its rust is a problem the mango model does not know, so a sure answer there is a false alarm
+    'mango': [dict(slug='the-mango-leaf-disease-classification-dataset', source='shuvokumarbasak4004/the-mango-leaf-disease-classification-dataset, test folder',
+                   keep=lambda p: '/test/' in p.as_posix().lower(),
+                   map={'anthracnose_fungal_leaf_disease_mango': 'anthracnose', 'healthy': 'healthy', 'rust_leaf_disease_mango': None})],
+    # BELDD (Bangladesh): its test folder only (its train folder holds augmented copies)
+    'eggplant': [dict(slug='preprocessed-dataset', source='soysob/preprocessed-dataset (BELDD, Bangladesh), test folder',
+                      keep=lambda p: '/test/' in p.as_posix().lower(),
+                      map={'cercospora_leaf_spot': 'leaf_spot', 'healthy': 'healthy', 'insect_disease': 'insect_pest',
+                           'mosaic_virus_disease': 'mosaic_virus', 'wilt_disease': 'wilt', 'phomopsis_blight': None, 'powdery_mildew': None}),
+                 dict(slug='brinjal-leaf-dataset', source='mdrezaulkarimkyau/brinjal-leaf-dataset (Bangladesh), Test folder, healthy leaves only',
+                      keep=lambda p: '/test/' in p.as_posix().lower(), map={'healthy': 'healthy', 'fresh_brinjal_leaf': 'healthy'})],
+    # round 2 field checks: only folders that name one of the model's classes are scored
+    'banana': [dict(slug='banana-leaf-disease-dataset-v4', source='rayhanarlistya/banana-leaf-disease-dataset-v4',
+                    map={'cordana': 'cordana', 'healthy': 'healthy', 'panama_disease': 'panama_wilt', 'yellow_and_black_sigatoka': 'sigatoka'})],
+    'maize': [dict(slug='corn-leaf-infection-dataset', source='qramkrishna/corn-leaf-infection-dataset (India), healthy leaves only',
+                   map={'healthy': 'healthy'})],
+    'chili': [dict(slug='chili-leaf-disease-ponorogo-east-java', source='abdulrosyidkun/chili-leaf-disease-ponorogo-east-java (Indonesia)',
+                   map={'healthy': 'healthy', 'health': 'healthy', 'curly': 'leaf_curl', 'leaf_spot': 'leaf_spot', 'yellow_light': 'yellowish'})],
 }
 EXT = ('.jpg', '.jpeg', '.png', '.bmp', '.webp')
 
@@ -408,6 +492,11 @@ def train_crop(crop):
     test = dict(accuracy=k / len(yt), ci95=wilson(k, len(yt)), n=int(len(yt)), selective=selective(yt, pt, CUTS),
                 at_cut=at, at_cut_ci95=wilson(at['right'], at['answered']) if at and at['answered'] else None,
                 confusion=confusion_matrix(yt, p, labels=range(len(classes))).tolist(),
+                # per class at the cut-off, by the class the model NAMED: of its sure "blast" answers, how many were blast.
+                # The app lets a class be named on its own only when this is high enough (cropModels.classGate).
+                at_cut_per_class={c: dict(named=int(((pt.max(1) >= cut) & (p == i)).sum()),
+                                          right=int(((pt.max(1) >= cut) & (p == i) & (yt == i)).sum()),
+                                          n=int((yt == i).sum())) for c, i in idx.items()} if cut is not None else None,
                 per_class={c: dict(n=int((yt == i).sum()), right=int(((p == yt) & (yt == i)).sum())) for c, i in idx.items()})
     log(f'{crop} TEST: {test["accuracy"]:.1%} right over all {len(yt)} photos (95% CI {test["ci95"][0]:.1%}–{test["ci95"][1]:.1%})')
     if at: log(f'{crop} TEST at validation cut-off {cut}: answered {at["answered"]} ({at["coverage"]:.0%}), right {at["right"]} ({(at["accuracy"] or 0):.1%})')
@@ -419,7 +508,8 @@ def train_crop(crop):
         log(crop, 'field check failed:', repr(e)[:300]); field = [dict(error=repr(e)[:300])]
 
     res = dict(status='MODEL', generated=datetime.datetime.utcnow().isoformat(timespec='seconds') + 'Z',
-               ran_on=f'{platform.node()} {platform.machine()}, {DEV}' + (f' ({torch.cuda.get_device_name(0)})' if DEV.type == 'cuda' else ''),
+               ran_on=(os.environ.get('AGROS_RAN_ON') + ', ' if os.environ.get('AGROS_RAN_ON') else '') +   # 'colab T4' from make_colab.py
+                      f'{platform.node()} {platform.machine()}, {DEV}' + (f' ({torch.cuda.get_device_name(0)})' if DEV.type == 'cuda' else ''),
                seconds=round(time.time() - t0), crop=crop, name=dict(bn=cfg['bn'], en=cfg['en']),
                data=dict(sources=[dict(source=x['source'], licence=x['licence']) for x in parts_of(crop)], photos_in_source=totals,
                          used=len(rows), unreadable=bad, copies_grouped=dup, max_per_class=MAX_PER_CLASS,

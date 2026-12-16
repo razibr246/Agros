@@ -25,7 +25,8 @@ import harvestModel from '../../data/models/harvest_model.json';
 import { harvestBrief } from '../../engine/harvestRecords';
 import { fieldRecord, fieldGate } from '../../engine/doctorModel';
 import doctorResults from '../../data/models/colab/doctor_colab_results.json';
-import PhoneCropModel from '../../components/doctor/PhoneCropModel';
+import PhoneCropModel, { hasPhoneModel } from '../../components/doctor/PhoneCropModel';
+import { PHOTO_MODEL_CROPS } from '../../engine/cropModels';
 import { photoCoverage } from '../../engine/photoCoverage';
 import cropSets95 from '../../data/models/colab/crop_disease_results.json';
 import { dispatchZapierEvent } from '../../engine/zapierBridge';
@@ -102,7 +103,7 @@ export default function CropDoctor() {
   const [lwMm, setLwMm] = useState('14');
   const [lnMm, setLnMm] = useState('11.2');
   const [lesionCrop, setLesionCrop] = useState(null);
-  const cropObj = crop === 'aman' ? AMAN : RABI_CROPS[crop] ?? chosen.crop;
+  const cropObj = crop === 'aman' ? AMAN : RABI_CROPS[crop] ?? PHOTO_MODEL_CROPS.find((c) => c.id === crop) ?? chosen.crop;
   const fw = useFieldWatch(activeParcel); // the same latest pass the Today page shows
   const sat = useMemo(() => (fw.watch ? readField(fw.watch, { today }) : null), [fw.watch, today]);
   const w = liveWeather ? s.live : null;
@@ -568,7 +569,7 @@ export default function CropDoctor() {
           <div className="mb-4">
             <span className="block text-[13.5px] font-semibold text-muted">{T('কোন ফসলের ছবি?', 'Which crop is this?')}</span>
             <div className="mt-2.5 flex flex-wrap items-center gap-2">
-              {[...(amanNow ? [AMAN] : []), ...Object.values(RABI_CROPS)].map((c) => (
+              {[...(amanNow ? [AMAN] : []), ...Object.values(RABI_CROPS), ...PHOTO_MODEL_CROPS.filter((c) => hasPhoneModel(c.id))].map((c) => (
                 <button
                   key={c.id}
                   type="button"
@@ -763,8 +764,8 @@ export default function CropDoctor() {
                         </span>
                       )}
                     </div>
-                    <span className="mt-1.5 line-clamp-1 text-[12.5px] font-bold text-ink">{L(smp.name)}</span>
-                    <span className="line-clamp-1 text-[11px] text-muted">{L(smp.desc)}</span>
+                    <span className="mt-1.5 line-clamp-2 text-[12.5px] font-bold leading-snug text-ink">{L(smp.name)}</span>
+                    <span className="line-clamp-2 text-[11px] leading-snug text-muted">{L(smp.desc)}</span>
                     <span className="mt-0.5 text-[10.5px] font-medium text-amber-800">{T('নমুনা আঁকা ছবি', 'Illustration, not a field photo')}</span>
                   </button>
                 );

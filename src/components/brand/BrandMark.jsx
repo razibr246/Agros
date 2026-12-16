@@ -35,7 +35,7 @@ export default function BrandMark({ compact = false, inverse = false, sub, size 
       </span>
       {!compact && (
         <span className="leading-none">
-          <span className={`font-display block text-[22px] font-bold tracking-[-0.02em] transition-colors duration-200 ${inverse ? 'text-white' : 'text-ink group-hover:text-primary-900'}`}>
+          <span className={`font-display block text-[22px] font-bold tracking-[-0.025em] transition-colors duration-200 ${inverse ? 'text-white' : 'text-ink group-hover:text-primary-900'}`}>
             {PROJECT_NAME_PARTS.main}
             {PROJECT_NAME_PARTS.accent && (
               <span className={`em-accent ${inverse ? 'agros-word-accent--dark' : 'agros-word-accent'}`}>

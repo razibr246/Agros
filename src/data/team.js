@@ -50,7 +50,6 @@ export const TEAM = [
     id: 'toufiq',
     name: { bn: 'মীর তৌফিক আহমেদ', en: 'Mir Toufiq Ahmed' },
     roles: [
-      { bn: 'কৃষি শিক্ষার্থী', en: 'Agriculture student' },
       { bn: 'কৃষি ডোমেইন এক্সপার্ট', en: 'Agriculture domain expert' },
       { bn: 'মাঠ গবেষণা ও কৃষক সমন্বয়', en: 'Field research & farmer outreach' },
     ],
@@ -60,7 +59,14 @@ export const TEAM = [
     id: 'nrb',
     name: { bn: 'মো. মুদ্দাসের ফায়াজ মিনহাজ', en: 'Md Muddaser Fayaz Minhaj' },
     place: { bn: 'প্রবাসী বাংলাদেশি · লন্ডন', en: 'Non-resident Bangladeshi · London' },
-    roles: [{ bn: 'গবেষক ও ডেভেলপার', en: 'Researcher & developer' }],
+    roles: [
+      { bn: 'গবেষক ও ডেভেলপার', en: 'Researcher & developer' },
+      { bn: 'স্কেলেবিলিটি ও গ্লোবাল আর্কিটেকচার', en: 'Scalability & global architecture' },
+    ],
+    note: {
+      bn: 'মূল ধারণা গবেষণা, উন্নয়ন ও স্কেলেবল আর্কিটেকচারে গভীর অবদান; লন্ডন থেকে বড় অ্যাপ্লিকেশন পরিচালনা ও আন্তর্জাতিক বিস্তারে যুক্ত।',
+      en: 'Deeply contributed to core research, development & scalable architecture; maintains large-scale apps in London and guides global adaptability.',
+    },
     photo: 'team/nrb-london.webp',
   },
 ];
@@ -167,13 +173,13 @@ export const CIRCLES = [
       en: 'We went to farmers first, before building anything. Once it was built we went back with the app and the web version, and they used it for two or three days. Names will appear only with their permission.',
     },
     photos: [
-      { src: 'team/farmer-1.webp', caption: { bn: 'কৃষক, হাতে অ্যাগ্রোস (নাম অনুমতি সাপেক্ষে)', en: 'A farmer holding Agros (name awaits permission)' } },
+      { src: 'team/farmer-1.webp', caption: { bn: 'কৃষক, হাতে অ্যাগ্রোস', en: 'A farmer holding Agros' } },
       { src: 'team/farmer-2.webp', caption: { bn: 'কৃষকের সঙ্গে দলের মীর তৌফিক আহমেদ', en: 'A farmer with Mir Toufiq Ahmed of the team' } },
-      { src: 'team/farmer-3.webp', caption: { bn: 'দুই কৃষক, হাতে অ্যাগ্রোস (নাম অনুমতি সাপেক্ষে)', en: 'Two farmers holding Agros in the field (names await permission)' } },
-      { src: 'team/farmer-4.webp', caption: { bn: 'কৃষকের সঙ্গে দলনেতা রাজিব মিয়া', en: 'A farmer with team leader Razib Miah (farmer name awaits permission)' } },
-      { src: 'team/farmer-5.webp', caption: { bn: 'জমিতে কৃষক, হাতে অ্যাগ্রোস (নাম অনুমতি সাপেক্ষে)', en: 'A farmer testing Agros in the field (name awaits permission)' } },
-      { src: 'team/farmer-6.webp', caption: { bn: 'তিন কৃষক, হাতে অ্যাগ্রোস (নাম অনুমতি সাপেক্ষে)', en: 'Three farmers reviewing Agros together (names await permission)' } },
-      { src: 'team/farmer-7.webp', caption: { bn: 'কৃষকদের সঙ্গে দলনেতা রাজিব মিয়া', en: 'Farmers with team leader Razib Miah (farmer names await permission)' } },
+      { src: 'team/farmer-3.webp', caption: { bn: 'দুই কৃষক, হাতে অ্যাগ্রোস', en: 'Two farmers holding Agros in the field' } },
+      { src: 'team/farmer-4.webp', caption: { bn: 'কৃষকের সঙ্গে দলনেতা রাজিব মিয়া', en: 'A farmer with team leader Razib Miah' } },
+      { src: 'team/farmer-5.webp', caption: { bn: 'জমিতে কৃষক, হাতে অ্যাগ্রোস', en: 'A farmer testing Agros in the field' } },
+      { src: 'team/farmer-6.webp', caption: { bn: 'তিন কৃষক, হাতে অ্যাগ্রোস', en: 'Three farmers reviewing Agros together' } },
+      { src: 'team/farmer-7.webp', caption: { bn: 'কৃষকদের সঙ্গে দলনেতা রাজিব মিয়া', en: 'Farmers with team leader Razib Miah' } },
     ],
     people: [],
     open: 3,
@@ -189,8 +195,8 @@ export const CIRCLES = [
       {
         src: 'team/coldstore-dhamrai.webp',
         caption: {
-          bn: 'ধামরাইয়ের এক হিমাগার মালিকের সঙ্গে দলের লামিয়া আক্তার শরিফা, হাতে অ্যাগ্রোস (নাম অনুমতি সাপেক্ষে)',
-          en: 'A cold storage owner in Dhamrai with Lamia Akter Sharifa of the team, holding Agros (owner name awaits permission)',
+          bn: 'ধামরাইয়ের এক হিমাগার মালিকের সঙ্গে দলের লামিয়া আক্তার শরিফা, হাতে অ্যাগ্রোস',
+          en: 'A cold storage owner in Dhamrai with Lamia Akter Sharifa of the team, holding Agros',
         },
       },
     ],

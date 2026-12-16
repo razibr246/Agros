@@ -141,11 +141,28 @@ export const SPEAKERS = {
   },
 };
 // The full model first; the free tier allows each TTS model 10 requests a day, so the Lite model takes over when it is used.
-const models = () => [...new Set([process.env.GEMINI_TTS_MODEL || 'gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts'])];
+// In fast/2G voice-agent mode, prefer gemini-3.8-flash-lite-tts first for lower latency.
+const models = (fast = false) => {
+  if (process.env.GEMINI_TTS_MODEL) return [...new Set([process.env.GEMINI_TTS_MODEL, 'gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts'])];
+  return fast ? ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts'] : ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts'];
+};
 
-function spokenTranscript(text, lang) {
-  if (lang !== 'bn') return text;
-  return text
+export function spokenTranscript(text, lang) {
+  let clean = String(text ?? '')
+    .replace(/\[(?:cite|f):[^\]]+\]/gi, '')
+    .replace(/[*_`~]+/g, '')
+    .replace(/^\s{0,3}#+\s+/gm, '')
+    .replace(/\s+([।.?!,])/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (lang !== 'bn') {
+    return clean
+      .replace(/°\s*C\b/gi, ' degrees Celsius')
+      .replace(/৳\s*(\d[\d,]*(?:\.\d+)?)/g, '$1 taka')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+  return clean
     .replace(/\bNASA\s+POWER\b/gi, 'নাসা পাওয়ার')
     .replace(/\bNASA\s+IMERG\b/gi, 'নাসা আইমার্জ')
     .replace(/\bNASA\b/gi, 'নাসা')
@@ -166,8 +183,14 @@ function spokenTranscript(text, lang) {
     .replace(/\bFAO-?56\b/gi, 'এফএও ছাপ্পান্ন')
     .replace(/\bNDVI\b/gi, 'এনডিভিআই')
     .replace(/\bSPI\b/gi, 'এসপিআই')
+    .replace(/°\s*(?:C|সে\.?)/gi, ' ডিগ্রি সেলসিয়াস')
+    .replace(/(\d+(?:\.\d+)?)\s*mm\b/gi, '$1 মিলিমিটার')
+    .replace(/(\d+(?:\.\d+)?)\s*kg\b/gi, '$1 কেজি')
+    .replace(/৳\s*([0-9০-৯,.]+)/g, '$1 টাকা')
     .replace(/(\d+(?:\.\d+)?)\s*%/g, '$1 শতাংশ')
-    .replace(/[0-9]/g, (digit) => BN_DIGITS[Number(digit)]);
+    .replace(/[0-9]/g, (digit) => BN_DIGITS[Number(digit)])
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 async function voiceFor(lang, key = process.env.GEMINI_API_KEY) {
@@ -292,12 +315,13 @@ export default async function handler(req, res) {
   if (!text) return res.status(400).json({ error: 'empty text' });
   const blocked = await rateLimitResponse(req, res, { scope: 'tts', limit: 240, windowSeconds: 3600 });
   if (blocked) return blocked;
+  const fast = body?.fast === true || profile.lowBandwidth;
   try {
     const transcript = spokenTranscript(text, lang);
     let last = 502;
     // Each model in turn, each key in turn within it. A designed voice this key's project does not have (another key,
     // or expired) is replaced by the prebuilt one on the same key, so the line is still spoken.
-    for (const model of models()) {
+    for (const model of models(fast)) {
       const r = await poolCall(`tts:${model}`, async (key, index, signal) => {
         const v = await voiceFor2(speaker, lang, index, key);
         let out = await synthesize({ key, signal, model, voice: v.name, designed: v.designed, transcript, style: v.style });

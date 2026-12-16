@@ -7,22 +7,10 @@ import { Loader2, Smartphone } from 'lucide-react';
 import { useStore } from '../../store';
 import { Button, Note, Tags } from '../ui';
 import { num, bnDigits } from '../../engine/dates';
-import { photoQuality, fitSide } from '../../engine/photoQuality';
-import { phoneModels, namesFor, treatmentFor, gateVerdict, GATE_NAMES, CROP_MODEL_LIMITS, MODEL_FOR } from '../../engine/cropModels';
+import { MODELS, hasPhoneModel, runPhoneModel } from '../../ai/phoneDoctor';
+import { treatmentFor, CROP_MODEL_LIMITS, MODEL_FOR, GATE_NAMES } from '../../engine/cropModels';
 
-/** The same photo check as Crop Guardian (engine/photoQuality.js), on the photo the model will see. */
-async function qualityOf(dataUrl) {
-  const im = new Image(); im.src = dataUrl; await im.decode();
-  const { width, height } = fitSide(im.naturalWidth, im.naturalHeight);
-  const cv = document.createElement('canvas'); cv.width = width; cv.height = height;
-  const ctx = cv.getContext('2d', { willReadFrequently: true });
-  ctx.drawImage(im, 0, 0, width, height);
-  return photoQuality(ctx.getImageData(0, 0, width, height), { width: im.naturalWidth, height: im.naturalHeight });
-}
-
-const MODELS = phoneModels(import.meta.glob('../../data/models/colab/doctor_*_results.json', { eager: true }));
-
-export const hasPhoneModel = (crop) => Boolean(MODELS[MODEL_FOR[crop]]);
+export { hasPhoneModel };
 
 /** The crop's own model (rice for every rice season) and the pest model, which serves every crop. */
 export default function PhoneCropModel({ crop, img }) {
@@ -48,16 +36,10 @@ function ModelCard({ crop, farmCrop, img }) {
     if (now?.phase === 'running') return;
     setSt({ img, phase: 'running' });
     try {
-      const { checkCropPhoto } = await import('../../ai/tomatoDoctor');
-      // a photo too dark, blurred or small to read is not guessed at: the farmer is told how to retake it
-      const quality = await qualityOf(img).catch(() => null);
+      const out = await runPhoneModel(img, crop);
+      const { quality, gate, phone: res } = out ?? {};
       if (quality?.verdict === 'retake') { setSt((cur) => (cur?.img === img ? { img, phase: 'done', quality } : cur)); return; }
-      // the crop check next (when installed): no disease is named on a photo of something else
-      const gate = MODELS.gate
-        ? gateVerdict(crop, await checkCropPhoto(img, 'gate', { cut: MODELS.gate.cut ?? Infinity, names: GATE_NAMES }))
-        : null;
       if (gate && !gate.ok) { setSt((cur) => (cur?.img === img ? { img, phase: 'done', gate } : cur)); return; }
-      const res = await checkCropPhoto(img, crop, { cut: rec.cut ?? Infinity, names: namesFor(crop, rec.classes) });
       setSt((cur) => (cur?.img === img ? { img, phase: 'done', res, gate } : cur));
     } catch {
       setSt((cur) => (cur?.img === img ? { img, phase: 'error' } : cur));
@@ -118,11 +100,33 @@ function ModelCard({ crop, farmCrop, img }) {
           {now.gate?.unsure && (
             <p className="mb-1 text-[12px] text-amber-800">{T('ফসল যাচাই নিশ্চিত নয় যে এটি এই ফসলের ছবি; উত্তরটি সাবধানে দেখুন।', 'The crop check is not sure this photo shows this crop; read the answer with care.')}</p>
           )}
+          {now.res.withheld ? (
+            <>
+              <p className="text-[14px] font-bold text-ink">{T('এই মডেল কোনো নাম বলবে না', 'No name from this model')}</p>
+              <p className="mt-0.5 text-[12px] text-amber-800">
+                {T(`অন্য খামারের ছবিতে এর নিশ্চিত উত্তর ${num(now.res.fieldMiss.sure, 'bn')}টির মধ্যে মাত্র ${num(now.res.fieldMiss.right, 'bn')}টি ঠিক হয়েছে, তাই এর অনুমান দেখানো হচ্ছে না। ছবিটি কর্মকর্তাকে দেখান বা অনলাইন ডাক্তারে পাঠান।`,
+                  `On photos from other farms only ${now.res.fieldMiss.right} of its ${now.res.fieldMiss.sure} sure answers were right, so its guesses are not shown. Show the photo to your officer or send it to the online doctor.`)}
+              </p>
+            </>
+          ) : (<>
           <p className="text-[14px] font-bold text-ink">
             {now.res.sure
               ? T(`সম্ভবত: ${now.res.top.bn} (${pct(now.res.top.prob)}%)`, `Likely: ${now.res.top.en} (${pct(now.res.top.prob)}%)`)
+              : now.res.gated ? T(`হতে পারে: ${now.res.top.bn} (${pct(now.res.top.prob)}%)`, `Possibly: ${now.res.top.en} (${pct(now.res.top.prob)}%)`)
               : rec.cut != null ? T('মডেল নিশ্চিত নয়', 'The model is not sure') : T('মডেল নাম বলবে না, শুধু অনুমান', 'No name from this model, only guesses')}
           </p>
+          {now.res.gated && (
+            <p className="mt-0.5 text-[12px] text-amber-800">
+              {now.res.gateReason === 'no-field-check'
+                ? T('মডেলটি অন্য খামারের ছবিতে এখনো মাপা হয়নি, তাই কোনো রোগকে নিশ্চিত বলা হলো না। আরেকটি ছবি দিন বা কর্মকর্তাকে দেখান।',
+                  'This model has not yet been measured on photos from other farms, so no disease is given as certain. Add another photo or show your officer.')
+                : now.res.gateReason === 'field-below-target'
+                  ? T('অন্য খামারের ছবিতে এই মডেলের নিশ্চিত উত্তর ৯৫% ঠিক হয়নি, তাই একে নিশ্চিত বলা হলো না। আরেকটি ছবি দিন বা কর্মকর্তাকে দেখান।',
+                    'On photos from other farms this model’s sure answers were not 95% right, so this is not given as certain. Add another photo or show your officer.')
+                  : T('পরীক্ষার ছবিতে এই রোগটি এখনো ৯৫% নির্ভুলভাবে চেনা যাচাই হয়নি, তাই একে নিশ্চিত বলা হলো না। আরেকটি ছবি দিন বা কর্মকর্তাকে দেখান।',
+                    'This disease has not yet been shown to be named 95% right on test photos, so it is not given as certain. Add another photo or show your officer.')}
+            </p>
+          )}
           <p className="mt-0.5 text-muted">{T('কাছাকাছি: ', 'Closest: ')}{now.res.ranked.map((x) => `${L(x)} ${pct(x.prob)}%`).join(' · ')}</p>
           <p className="mt-1 text-[12px] text-primary-900/80">
             {now.res.sure
@@ -130,6 +134,7 @@ function ModelCard({ crop, farmCrop, img }) {
               : T('ছবিটি কর্মকর্তাকে দেখান বা অনলাইন ডাক্তারে পাঠান।', 'Show the photo to your officer or send it to the online doctor.')}
           </p>
           {now.res.sure && !now.res.healthy && <Treatment cure={treatmentFor(farmCrop, now.res.top)} T={T} />}
+          </>)}
         </div>
       )}
     </div>

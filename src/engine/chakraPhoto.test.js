@@ -8,7 +8,8 @@ test('the chat offers exactly the crops the doctor API accepts', () => {
   const set = JSON.parse(api.match(/const CROPS = new Set\((\[[^\]]+\])\)/)[1].replace(/'/g, '"'));
   assert.deepEqual(PHOTO_CROPS.map((c) => c.key).sort(), [...set].sort());
   assert.equal(defaultPhotoCrop('tomato'), 'tomato');
-  assert.equal(defaultPhotoCrop('potato'), 'boro');
+  assert.equal(defaultPhotoCrop('potato'), 'potato');
+  assert.equal(defaultPhotoCrop('onion'), 'boro');
 });
 
 test('only images under 25 MB can be sent', () => {

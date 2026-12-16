@@ -121,6 +121,16 @@ added there.
   `src/data/models/colab/crop_disease_results*.json` were scored, not shipped (no weights kept): `engine/photoCoverage.js`
   lists them as measured and no page may present them as running. Chakra's "On-device AI" toggle (farmer) loads a
   WebLLM model and answers plain questions through `engine/chakraNeural.js`; the brain keeps every action and yes/no turn.
+  The other crops' phone models (rice, wheat, lentil, mustard, potato, maize, eggplant, chili, mango, banana, pest, and
+  the crop check `gate`) run through `src/ai/phoneDoctor.js` (photo quality, then crop check, then the crop's model),
+  shared by the Crop Doctor page and Chakra. `cropModels.classGate` names a disease on its own only when it passed 95% on
+  held-back photos AND the model's sure answers reached 95% on every independent field set; a model whose pooled field
+  sure answers are right under half the time (`UNFIT_BELOW`) shows no guesses at all. Held-back scores do not transfer
+  (mango 100% held back, 44% on another farm's photos): never relax this to the held-back score. Chakra gets the result as
+  `crop_doctor_last.visual` (`engine/visualEvidence.js`); replyCheck `V1_`/`V2_` stop it sounding surer than that record
+  or naming a spray without a confirmed diagnosis. Models change only through `node scripts/ml/promote_doctor.mjs <run>
+  --apply` (Kaggle/Colab output; rules in its header), which writes `src/data/models/doctor_registry.json`; a model file
+  that changes any other way fails `src/engine/doctorRegistry.test.js`.
 - Government support (`/farmer/support`): the programmes are hand-entered records in
   `src/data/support/` (each with its source URL and the `CHECKED` date; re-check them, never guess a figure), matched
   to the farmer's land, crops, water and place by `src/engine/support.js`. A pilot, announced or ended programme is never
@@ -224,6 +234,11 @@ added there.
   EMC table copied from University of Arkansas FSA-1074 (`src/data/harvest/rice_emc.js`; US long-grain, so `MODEL`, an
   estimate); and the safe-harvest passport (`engine/safeHarvest.js`, `SafeHarvestPassport.jsx`): spray date + the PHI
   the farmer copies from the label, SHA-256 sealed, QR. The app never supplies a PHI and never calls it a residue test.
+- Companion crops (সাথী ফসল, season planner step 6, `pages/farmer/steps/StepCompanion.jsx`): tested pairs in
+  `src/data/support/intercrops.js` (each a field trial that was opened and read, with its URL and `CHECKED` date; numbers,
+  days and doses copied from the paper, day counts worked from dates marked `fromDates`), picked and scaled by
+  `engine/companion.js` (tested). Pairs that lost money stay listed as `avoid`; an unclear dose stays `asWritten`, never
+  converted. Never add a pair, number or dose from memory. The planner now has 8 steps (tour and Dashboard follow).
 - Machine hire (`/farmer/machines`, `engine/machineHire.js`, data `src/data/support/machine_hire.js`) and straw value
   (`engine/strawValue.js`, `components/fields/StrawValue.jsx` on Harvest): cited study costs scaled to the field, never
   today's price; Agros has no machine-owner register, so a booking is the farmer's own record (OWN) and the page points
@@ -272,7 +287,7 @@ added there.
   in `three/xr.js` / `xrlogic.js`. People (`three/people.js`, `realPeople.js`; farmers and villagers) are built facing
   +z, so an opening for the face is centred at `phi = π/2` in a `SphereGeometry` and `theta = 0` in a
   `CylinderGeometry`. Rigged GLBs in `public/models/folk/` are generated from `scripts/build/people_specs.mjs` +
-  `build_people.py`; do not hand-edit them. In dev, `window.__fsGame` (`{ g, buy, answerQuiz, stage() }`) and
+  `build_people.py`; do not hand-edit them. Hair over the forehead is combed back (never deleted: that tore the hairline) and `paint_scalp` paints the roots into the skin; rebuild with `node scripts/build/people_specs.mjs` + `blender -b -P scripts/build/build_people.py -- specs.json out [ids]`, then `npx @gltf-transform/cli optimize ... --compress meshopt --texture-compress webp --texture-size 1024` (about 2 min a person). In dev, `window.__fsGame` (`{ g, buy, answerQuiz, stage() }`) and
   `window.__fsDream` let a script or headless browser drive a running game. The children's game "Tara and the Dream
   Fields" (তারা আর স্বপ্নের মাঠ, `/kids`) is separate: its story and rules are `game/dream.js` (pure, tested), its 3D
   world `game/three/dreamScene.js`, with rigged CC0 people in `public/models/people/` (see the LICENSE there).

@@ -3,7 +3,7 @@
 import { lazy, Suspense } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useStore } from '../../store';
-import { Segmented } from '../../components/ui';
+import { PageHeader, Segmented } from '../../components/ui';
 import { Office } from '../public/Bazar';
 
 const HatBazarPanel = lazy(() => import('../../components/officer/HatBazarPanel'));
@@ -18,6 +18,10 @@ export default function OfficerBazar() {
   const tab = params.get('tab') === 'trade' ? 'trade' : 'hats';
   return (
     <div className="space-y-5">
+      <PageHeader
+        eyebrow={T('অফিসার হাট-বাজার ডেস্ক', 'Officer Bazar Desk')}
+        title={T('হাট-বাজার, দাম ও উপজেলার লেনদেন', 'Hats, bazars & upazila trade')}
+      />
       <Segmented value={tab} onChange={(v) => setParams(v === 'hats' ? {} : { tab: v }, { replace: true })} options={tabs} />
       {tab === 'hats' ? (
         <Suspense fallback={<p className="py-10 text-center text-muted" role="status">{T('হাট-বাজারের তালিকা আসছে…', 'Loading the market list…')}</p>}>

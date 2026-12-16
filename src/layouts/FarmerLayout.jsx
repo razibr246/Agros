@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { PageOutlet, ScrollProgress, useScrollOnNavigate } from '../components/Motion';
 import { ScrollNavigator } from '../components/SectionNav';
 import { Bell, Compass, ChevronDown, ChevronLeft, ChevronRight, Home, ScanLine, Sprout, Droplets, LifeBuoy, HandCoins, Wheat, Telescope, MapPinned, Ellipsis, X, Mic, UserRound, LogOut, MessageSquareText, Satellite, Search, TrendingUp } from 'lucide-react';
-import { Store, Truck, Tractor, Landmark } from 'lucide-react';
+import { Store, Truck, Tractor, Landmark, ShoppingBasket } from 'lucide-react';
 import { Leaf, ClipboardCheck, Box, FileSignature, ShieldCheck, Bot, Users } from 'lucide-react';
 import BrandMark from '../components/brand/BrandMark';
 import SavedCopyBadge from '../components/farmer/SavedCopyBadge';
@@ -20,6 +20,7 @@ import { openCommandPalette } from '../components/CommandPalette';
 import FarmerAtmosphere from '../components/brand/FarmerAtmosphere';
 import { MacNavPills, MacPortalToggle, MacPortalDock } from '../components/MacOSPortalChrome';
 import { useLiquidNav } from '../components/useLiquidNav';
+import FarmerFeatureArt from '../components/art/FarmerFeatureArt';
 
 // The season stages the full menu is grouped by (see useFarmerNav).
 export const NAV_STAGES = {
@@ -52,6 +53,7 @@ export function useFarmerNav() {
     { to: '/farmer', end: true, icon: Home, label: T('হোম', 'Home'), stage: 'daily' },
     { to: '/farmer/today', icon: Droplets, label: T('আজকের কাজ', 'Today'), short: T('আজ', 'Today'), stage: 'daily' },
     { to: '/farmer/farm', icon: MapPinned, label: T('আমার জমি', 'My field'), stage: 'daily' },
+    { to: '/farmer/shop', icon: ShoppingBasket, label: T('কৃষি দোকান', 'Krishi Dokan'), short: T('দোকান', 'Shop'), stage: 'daily' },
     { to: '/farmer/plan', icon: Sprout, label: T('মৌসুমের পরিকল্পনা', 'Season plan'), mid: T('পরিকল্পনা', 'Season plan'), short: T('পরিকল্পনা', 'Plan'), stage: 'pre' },
     { to: '/farmer/yieldmax', icon: TrendingUp, label: T('সঠিক বপন ও ফলন', 'Sowing & Yield'), short: T('বপন ও ফলন', 'Sowing'), stage: 'pre' },
     { to: '/farmer/future', icon: Telescope, label: T('জমির ভবিষ্যৎ', 'Field future'), short: T('ভবিষ্যৎ', 'Future'), stage: 'pre' },
@@ -388,17 +390,18 @@ export default function FarmerLayout() {
       </header>
       <ScrollProgress />
       <PlaceholderBanner />
-      <main id="main" tabIndex={-1} className={`page-shell relative scroll-mt-20 py-6 pb-32 outline-none lg:py-8 ${macosPortal ? 'lg:pb-24' : 'lg:pb-14'}`}>
+      <main id="main" tabIndex={-1} className={`page-shell relative scroll-mt-20 py-6 pb-36 outline-none lg:py-8 ${macosPortal ? 'lg:pb-28' : 'lg:pb-16'}`}>
         {s.offlineFailover && (
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-[13px] font-semibold text-amber-950" role="status">
             <span>{T('অফলাইন ফেইলওভার সিমুলেশন চালু (SIMULATED) — সংরক্ষিত আবহাওয়া ও লোকাল ইঞ্জিন চলছে', 'Offline Failover Simulation ON (SIMULATED) — running on saved copies & local engines')}</span>
           </div>
         )}
         <SavedCopyBadge className="mb-3" />
+        <FarmerFeatureArt />
         <PageOutlet />
       </main>
       <footer className="hidden border-t border-border lg:block">
-        <div className={`page-shell flex items-center justify-between py-4 text-[13px] text-muted ${macosPortal ? 'pb-20' : ''}`}>
+        <div className={`page-shell flex items-center justify-between py-4 text-[13px] text-muted ${macosPortal ? 'pb-28' : ''}`}>
           <span>{T('সব সুপারিশ সিদ্ধান্ত নিতে সাহায্যের জন্য। চূড়ান্ত সিদ্ধান্তের আগে কৃষি কর্মকর্তার সঙ্গে কথা বলুন।', 'Recommendations help you decide. Talk to your agriculture officer before you commit.')}</span>
           <div className="pr-20">
             <ResetDemo />
@@ -406,7 +409,7 @@ export default function FarmerLayout() {
         </div>
       </footer>
       <nav data-tour="nav" className="farmer-mobile-nav fixed inset-x-3 bottom-0 z-50 lg:hidden" style={{ paddingBottom: 'max(.75rem, env(safe-area-inset-bottom))' }} aria-label={T('কৃষকের পাতা', 'Farmer pages')}>
-        <div className="glass mx-auto grid max-w-lg grid-cols-5 rounded-[28px] border border-white/70 px-1.5 py-1.5 shadow-[0_16px_40px_-10px_rgba(13,38,20,0.38)] backdrop-blur-xl">
+        <div className="glass mx-auto grid max-w-lg grid-cols-5 rounded-[28px] border border-white/80 !bg-white/95 px-1.5 py-1.5 shadow-[0_16px_40px_-10px_rgba(13,38,20,0.38)] backdrop-blur-xl">
           {bottom.map((n) => (
             <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => `flex flex-col items-center gap-0.5 rounded-[22px] py-1 text-[11.5px] font-semibold transition-all duration-200 active:scale-95 ${isActive ? 'text-primary-950 font-bold' : 'text-ink/70 hover:text-ink'}`}>
               {({ isActive }) => (<><span className={`grid h-7 w-12 place-items-center rounded-full transition-all duration-350 ease-[cubic-bezier(.34,1.4,.64,1)] ${isActive ? 'scale-110 bg-primary-600/20 text-primary-800 shadow-[inset_0_1px_0_rgba(255,255,255,.9),0_2px_8px_-2px_rgba(67,134,58,0.35)]' : 'scale-100'}`}><n.icon size={19} /></span><span>{n.short ?? n.label}</span></>)}

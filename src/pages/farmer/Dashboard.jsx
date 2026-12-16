@@ -18,6 +18,7 @@ import RiskLights from '../../components/farmer/RiskLights';
 import ActionCards from '../../components/farmer/ActionCards';
 import SellCropCard from '../../components/farmer/SellCropCard';
 import TriangleLoopCard from '../../components/triangle/TriangleLoopCard';
+import { SeasonCycleBotanical } from '../../components/art/AgrosArt';
 
 export default function Dashboard() {
   const { s, dispatch, T, L, farmer, union, decision: d, chosen, rotation: r, water, weather, stage, today, myAdvisories, unreadAdvisories, confirmedPlan, landConfirmed, clim, myParcels } = useStore();
@@ -32,19 +33,19 @@ export default function Dashboard() {
   const daysTo = daysBetween(today, chosen.hw.start);
   const openReqs = s.requests.filter((q) => q.farmerId === farmer.id && q.status === 'open').length;
   const goStep = (n) => dispatch({ type: 'set', patch: { step: n } });
-  const planStep = confirmedPlan ? 7 : landConfirmed ? Math.min(s.step + 1, 7) : 0;
-  const planProgress = confirmedPlan ? 100 : (planStep / 7) * 100;
+  const planStep = confirmedPlan ? 8 : landConfirmed ? Math.min(s.step + 1, 8) : 0;
+  const planProgress = confirmedPlan ? 100 : (planStep / 8) * 100;
 
   // One clear next step, in the order a farmer would naturally do things.
   const next = !landConfirmed
     ? { icon: MapPinned, title: T('প্রথমে মানচিত্রে আপনার জমি দেখান', 'First, show us your field on the map'), text: T('জমির জায়গা ঠিক হলে মাটি আর ইউনিয়নের হিসাব আপনার জমি ধরেই হবে।', 'Once your field is placed, the soil and union figures are worked out for it.'), cta: T('জমি বাছাই করুন', 'Mark my field'), to: '/farmer/farm' }
     : !confirmedPlan
-      ? { icon: Sprout, title: T('এই রবির পরিকল্পনা শেষ করুন', 'Finish your plan for this Rabi'), text: T(`সাত ধাপের ${num(Math.min(s.step + 1, 7), 'bn')} নম্বরে আছেন। শেষ ধাপে পরিকল্পনা পাকা করলে কৃষি কর্মকর্তা দেখতে পাবেন।`, `You are on step ${Math.min(s.step + 1, 7)} of 7. Confirm the plan at the end so your officer can see it.`), cta: T('পরিকল্পনায় যান', 'Continue planning'), to: '/farmer/plan' }
+      ? { icon: Sprout, title: T('এই রবির পরিকল্পনা শেষ করুন', 'Finish your plan for this Rabi'), text: T(`আট ধাপের ${num(Math.min(s.step + 1, 8), 'bn')} নম্বরে আছেন। শেষ ধাপে পরিকল্পনা পাকা করলে কৃষি কর্মকর্তা দেখতে পাবেন।`, `You are on step ${Math.min(s.step + 1, 8)} of 8. Confirm the plan at the end so your officer can see it.`), cta: T('পরিকল্পনায় যান', 'Continue planning'), to: '/farmer/plan' }
       : { icon: Droplets, title: L(WATER_COLORS[water.color]), text: water.reasons[0] ? L(water.reasons[0]) : '', cta: T('আজকের কাজ দেখুন', 'See today'), to: '/farmer/today' };
 
   const alerts = [
     ...weatherAlerts(weather).map((a) => ({ tone: 'warn', text: L(a), to: '/farmer/today' })),
-    ...(chosen.glut.level !== 'Low' ? [{ tone: 'gold', text: T(`ফসল তোলার সময় আপনার ইউনিয়নে দাম পড়ার ঝুঁকি ${RISK_STYLE[chosen.glut.level].bn}। তারিখ বদলে দেখতে পারেন।`, `${chosen.glut.level} price-drop risk in your union at harvest. Try another planting date.`), to: '/farmer/plan', step: 6 }] : []),
+    ...(chosen.glut.level !== 'Low' ? [{ tone: 'gold', text: T(`ফসল তোলার সময় আপনার ইউনিয়নে দাম পড়ার ঝুঁকি ${RISK_STYLE[chosen.glut.level].bn}। তারিখ বদলে দেখতে পারেন।`, `${chosen.glut.level} price-drop risk in your union at harvest. Try another planting date.`), to: '/farmer/plan', step: 7 }] : []),
     ...myAdvisories.slice(0, 2).map((a) => ({ tone: 'info', text: a.text.split('\n')[0], to: '/farmer/help' })),
   ];
 
@@ -109,7 +110,7 @@ export default function Dashboard() {
                 <span className="text-muted flex items-center gap-1">
                   {!landConfirmed
                     ? T('পরিকল্পনার শুরু', 'Plan progress')
-                    : confirmedPlan ? T('পরিকল্পনা পাকা', 'Plan confirmed') : T(`ধাপ ${num(planStep, 'bn')} / ৭`, `Step ${planStep} of 7`)}
+                    : confirmedPlan ? T('পরিকল্পনা পাকা', 'Plan confirmed') : T(`ধাপ ${num(planStep, 'bn')} / ৮`, `Step ${planStep} of 8`)}
                 </span>
                 <span className="text-primary-800 font-bold tabular">{num(planProgress, lang)}%</span>
               </div>
@@ -124,6 +125,7 @@ export default function Dashboard() {
         </div>
       </section>
 
+      <SeasonCycleBotanical />
       <RiskLights />
       <ActionCards />
       <SellCropCard />

@@ -1,0 +1,11 @@
+# Crop doctor training environment (versions of .cache/venv-train, which trained the shipped models' local runs).
+torch==2.15.0
+torchvision==0.29.2
+onnx==1.23.2
+onnxruntime==1.32.0
+numpy
+pillow
+scikit-learn
+huggingface_hub
+pyarrow
+kaggle

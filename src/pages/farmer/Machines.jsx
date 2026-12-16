@@ -11,6 +11,7 @@ import { harvestCompare, quoteCheck, makeBooking, moveBooking } from '../../engi
 import { SOURCES, RENT_2017, LABOUR_SAVING, MACHINES, BIGHA_DEC } from '../../data/support/machine_hire';
 import { num, fmtDate, parseISO } from '../../engine/dates';
 import { STORAGE_PREFIX } from '../../config/brand';
+import MachineOwners from '../../components/fields/MachineOwners';
 
 const KEY = (id) => `${STORAGE_PREFIX}:machines:${id}`;
 const readList = (id) => { try { const j = JSON.parse(localStorage.getItem(KEY(id)) ?? '[]'); return Array.isArray(j) ? j : []; } catch { return []; } };
@@ -84,12 +85,14 @@ export default function Machines() {
         </p>
       </Card>
 
+      <MachineOwners areaDec={Number(area)} />
+
       <Card className="p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-[20px] font-bold">{T('যন্ত্রের মালিককে বলুন', 'Ask a machine owner')}</h2>
+          <h2 className="text-[20px] font-bold">{T('এগ্রোসের বাইরের মালিক: নিজের হিসাব', 'An owner not on Agros: your own record')}</h2>
           <Tags list={['OWN']} />
         </div>
-        <Note tone="info" className="mt-3">{T('এগ্রোসের কাছে যন্ত্র-মালিকদের তালিকা নেই। ভর্তুকির কম্বাইন ও রিপার কার কাছে আছে তা উপজেলা কৃষি অফিস জানে; ফোন করে দর জেনে এখানে লিখে রাখুন।', 'Agros has no list of machine owners. The upazila agriculture office knows who holds the subsidised combines and reapers; call them, ask the rate, and note it here.')}{' '}
+        <Note tone="info" className="mt-3">{T('মালিক এগ্রোসে না থাকলে: ভর্তুকির কম্বাইন ও রিপার কার কাছে আছে তা উপজেলা কৃষি অফিস জানে; ফোন করে দর জেনে এখানে লিখে রাখুন।', 'If the owner is not on Agros: the upazila agriculture office knows who holds the subsidised combines and reapers; call them, ask the rate, and note it here.')}{' '}
           <Link to="/farmer/help" className="font-semibold underline">{T('নিকটতম কৃষি অফিস', 'Nearest agriculture office')}</Link></Note>
         <form onSubmit={add} className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <label className="text-[13px] font-semibold">{T('যন্ত্র', 'Machine')}

@@ -114,8 +114,8 @@ export const FARMER_TOUR = [
 
   // ── season plan ──
   { chapter: 'plan', path: '/farmer/plan', step: 0, at: 'plan-steps',
-    title: { bn: 'পরিকল্পনা: সাতটি ধাপে পুরো রবি', en: 'The planner: the whole Rabi in seven steps' },
-    say: { bn: 'জমি → আবহাওয়া → মাটি → আপনার চাওয়া → পরামর্শ → পরের ফসল → দামের ঝুঁকি। সোনালি দাগটা বলে কতদূর এসেছেন; যেকোনো ধাপের নামে চাপলে সেখানে যাওয়া যায়।', en: 'Field → weather → soil → priorities → recommendation → next crop → price check. The gold bar shows how far you are; tap any step’s name to go there.' },
+    title: { bn: 'পরিকল্পনা: আটটি ধাপে পুরো রবি', en: 'The planner: the whole Rabi in eight steps' },
+    say: { bn: 'জমি → আবহাওয়া → মাটি → আপনার চাওয়া → পরামর্শ → সাথী ফসল → পরের ফসল → দামের ঝুঁকি। সোনালি দাগটা বলে কতদূর এসেছেন; যেকোনো ধাপের নামে চাপলে সেখানে যাওয়া যায়।', en: 'Field → weather → soil → priorities → recommendation → companion crop → next crop → price check. The gold bar shows how far you are; tap any step’s name to go there.' },
     why: { bn: 'অফিসের একজন কর্মকর্তা পাশে বসে যেভাবে ভাবতেন, ঠিক সেই ক্রমে।', en: 'In the order an officer sitting beside you would think it through.' } },
   { chapter: 'plan', path: '/farmer/plan', step: 0, at: 'plan-body',
     title: { bn: 'ধাপ ১: আপনার জমি', en: 'Step 1: your field' },
@@ -142,17 +142,22 @@ export const FARMER_TOUR = [
     why: { bn: 'অনুমানে নয়, পুরোনো বছরগুলোয় পরীক্ষা করে দেখা তারিখে লাগালে ঝুঁকি কমে।', en: 'A date tested on past years, not a guess, lowers the risk.' },
     try: { bn: 'বড় কার্ডের "কেন এই পরামর্শ?" চাপুন।', en: 'Tap "Why this advice?" on the big card.' } },
   { chapter: 'plan', path: '/farmer/plan', step: 5, at: 'plan-body',
-    title: { bn: 'ধাপ ৬: এই ফসলের পরে কী', en: 'Step 6: what comes after this crop' },
+    title: { bn: 'ধাপ ৬: একই জমিতে সাথী ফসল', en: 'Step 6: a companion crop on the same land' },
+    say: { bn: 'মূল ফসলের সারির ফাঁকে বা আগের ফসল কাটার আগেই আরেকটা ফসল: টমেটোর সঙ্গে পালং বা ডাঁটা, গমের সঙ্গে সরিষা, মসুরের সঙ্গে সরিষা, মুগের সঙ্গে তিল। প্রতিটি জোড়া ছাপা মাঠ পরীক্ষা থেকে: কবে বুনবেন, কোন সারিতে, কত সার আপনার জমির মাপে, আর উৎস।', en: 'A second crop between the rows or sown before the last crop is cut: spinach or danta with tomato, mustard with wheat or lentil, sesame with mungbean. Each pair from a published field trial: when to sow, in which rows, how much fertiliser on your land, and the source.' },
+    why: { bn: 'জমি কম হলে একই জায়গা থেকে বাড়তি ফসল; যে জোড়ায় লোকসান হয়েছে সেটাও দেখানো হয়, যাতে ভুল না হয়।', en: 'More harvest from the same small field; pairs that lost money are shown too, so they are not tried by mistake.' },
+    try: { bn: 'একটা জোড়া খুলে "ধাপে ধাপে" আর "সার" দেখুন, তারপর "পরিকল্পনায় রাখুন"।', en: 'Open a pair, read "step by step" and "fertiliser", then tap "Keep in my plan".' } },
+  { chapter: 'plan', path: '/farmer/plan', step: 6, at: 'plan-body',
+    title: { bn: 'ধাপ ৭: এই ফসলের পরে কী', en: 'Step 6: what comes after this crop' },
     say: { bn: 'রবি তোলার পর আমনের আগে জমি খালি না রেখে মুগ, পাট বা আউশ: কোনটা সময়ে ধরে, মাটিকে কী দেয়, কত আয়।', en: 'After the Rabi harvest and before Aman, instead of leaving the land bare: mung, jute or Aus, which fits in time, what it gives the soil and what it earns.' },
     why: { bn: 'একই জমি থেকে বছরে আরেকটা ফসল, আর ডাল হলে মাটিতে নাইট্রোজেনও।', en: 'One more crop a year from the same land, and with a pulse, nitrogen for the soil too.' } },
-  { chapter: 'plan', path: '/farmer/plan', step: 6, at: 'plan-body',
-    title: { bn: 'ধাপ ৭: সবাই একসঙ্গে লাগালে দাম পড়বে?', en: 'Step 7: will prices fall if everyone plants together?' },
+  { chapter: 'plan', path: '/farmer/plan', step: 7, at: 'plan-body',
+    title: { bn: 'ধাপ ৮: সবাই একসঙ্গে লাগালে দাম পড়বে?', en: 'Step 8: will prices fall if everyone plants together?' },
     say: { bn: 'আপনার ইউনিয়নের অন্যরা কোন সপ্তাহে কী তুলবেন (পাকা পরিকল্পনা থেকে), কৃষি বিপণন অধিদপ্তরের বাজারদরে সাধারণত কবে দাম পড়ে, আর তারিখ একটু সরালে ঝুঁকি কমে কি না। শেষে পরিকল্পনা পাকা করুন।', en: 'Which week others in your union will harvest what (from their confirmed plans), when the Department of Agricultural Marketing’s prices usually fall, and whether a slightly different date lowers the risk. Then confirm your plan.' },
     why: { bn: 'সবার টমেটো একই সপ্তাহে বাজারে গেলে দাম পড়ে যায়; আগে জানলে ক্ষতি এড়ানো যায়। পাকা পরিকল্পনা কৃষি কর্মকর্তা দেখতে পান।', en: 'When everyone’s tomatoes reach the market the same week the price collapses; knowing ahead avoids the loss. Your officer sees a confirmed plan.' },
     try: { bn: 'তারিখের সারিতে অন্য সপ্তাহ বেছে দেখুন ঝুঁকি কীভাবে বদলায়।', en: 'Pick another week in the date row and watch the risk change.' } },
-  { chapter: 'plan', path: '/farmer/plan', step: 6, at: 'plan-rail',
+  { chapter: 'plan', path: '/farmer/plan', step: 7, at: 'plan-rail',
     title: { bn: 'আপনার হিসাব এক নজরে', en: 'Your plan at a glance' },
-    say: { bn: 'বড় পর্দায় ডান পাশে সাত ধাপের ফল এক তালিকায়, তারপর আজকের কাজ আর ফসল তোলা। কিছু বদলালে বাকিটা নিজে থেকে নতুন করে হিসাব হয়।', en: 'On a big screen, the seven steps’ results in one list on the right, then Today and Harvest. Change anything and the rest is worked out again.' },
+    say: { bn: 'বড় পর্দায় ডান পাশে আট ধাপের ফল এক তালিকায়, তারপর আজকের কাজ আর ফসল তোলা। কিছু বদলালে বাকিটা নিজে থেকে নতুন করে হিসাব হয়।', en: 'On a big screen, the eight steps’ results in one list on the right, then Today and Harvest. Change anything and the rest is worked out again.' },
     why: { bn: 'কোন সিদ্ধান্ত কোথা থেকে এল, পুরো পথটা একসঙ্গে মনে রাখা সহজ।', en: 'The whole path from facts to decision, easy to keep in mind.' } },
 
   // ── today ──
@@ -257,7 +262,7 @@ export const FARMER_TOUR = [
   // ── the whole season ──
   { chapter: 'end', path: '/farmer',
     title: { bn: 'পুরো মৌসুম, এক নজরে', en: 'The whole season, at a glance' },
-    say: { bn: 'কার্তিকে: আমার জমি ঠিক করে পরিকল্পনার সাত ধাপ, তারপর পাকা করুন। বোনার পর প্রতিদিন: আজকের কাজে সেচ। দাগ বা পোকা দেখলে: ফসলের ডাক্তার, তারপর সাহায্য। পাকার আগে: ফসল তোলা ও বিক্রি, বাজারের সপ্তাহ দেখে। বছরে একবার: জমির ভবিষ্যৎ দেখে পরের বছরের ফসলচক্র। ফোন হাতে না থাকলে: ভয়েস বা এসএমএস।', en: 'In Kartik: set up My field and go through the plan’s seven steps, then confirm it. Every day after sowing: Today, for watering. When you see spots or pests: Crop doctor, then Help. Before ripening: Harvest and sale, watching the market weeks. Once a year: Field future, for next year’s rotation. Without a smartphone: voice or SMS.' },
+    say: { bn: 'কার্তিকে: আমার জমি ঠিক করে পরিকল্পনার আট ধাপ, তারপর পাকা করুন। বোনার পর প্রতিদিন: আজকের কাজে সেচ। দাগ বা পোকা দেখলে: ফসলের ডাক্তার, তারপর সাহায্য। পাকার আগে: ফসল তোলা ও বিক্রি, বাজারের সপ্তাহ দেখে। বছরে একবার: জমির ভবিষ্যৎ দেখে পরের বছরের ফসলচক্র। ফোন হাতে না থাকলে: ভয়েস বা এসএমএস।', en: 'In Kartik: set up My field and go through the plan’s eight steps, then confirm it. Every day after sowing: Today, for watering. When you see spots or pests: Crop doctor, then Help. Before ripening: Harvest and sale, watching the market weeks. Once a year: Field future, for next year’s rotation. Without a smartphone: voice or SMS.' },
     why: { bn: 'পরামর্শ সিদ্ধান্ত নিতে সাহায্যের জন্য; চূড়ান্ত সিদ্ধান্তের আগে আপনার কৃষি কর্মকর্তার সঙ্গে কথা বলুন।', en: 'The advice helps you decide; talk to your agriculture officer before you commit.' },
     try: { bn: '"শেষ" চাপুন, আর হোমের "এখন যা করবেন" থেকে শুরু করুন। এই সফর আবার চাইলে ওপরের কম্পাস বোতাম।', en: 'Press "Done" and start from "Your next step" on Home. For this tour again, the compass button at the top.' } },
 ];

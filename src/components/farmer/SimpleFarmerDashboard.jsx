@@ -36,6 +36,8 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { useStore } from '../../store';
+import SeasonWheel from '../nakshi/SeasonWheel';
+import { useLook } from '../nakshi/useLook';
 import { num, bnDigits, fmtDate, fmtBangla } from '../../engine/dates';
 import { fertilizerPlan } from '../../engine/soil';
 import { speakNatural, stopSpeaking } from '../../voice/speech';
@@ -80,6 +82,7 @@ const physName = (raw, lang) => {
 };
 
 export default function SimpleFarmerDashboard() {
+  const [look, setLook] = useLook();
   const {
     s,
     dispatch,
@@ -357,6 +360,37 @@ export default function SimpleFarmerDashboard() {
       <ActionCards />
       <SellCropCard simple />
       <TriangleLoopCard role="farmer" />
+
+      {/* Nakshi Field look (optional, off by default): the season wheel. Turned on from /design or here. */}
+      {look === 'nakshi' ? (
+        <div className="nk nk-cloth rounded-3xl p-4 sm:p-6" style={{ border: '2px dashed var(--nk-green)' }}>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="nk-bn-display text-[26px]" style={{ color: 'var(--nk-green)' }}>{T('ঋতুচক্র', 'Season wheel')}</h2>
+            <button type="button" onClick={() => setLook('classic')} className="text-[13px] underline" style={{ color: 'var(--nk-muted)' }}>{T('সাধারণ চেহারায় ফিরুন', 'Back to the usual look')}</button>
+          </div>
+          <SeasonWheel size={340} />
+        </div>
+      ) : (
+        <div className="flex justify-end">
+          <button type="button" onClick={() => setLook('nakshi')} className="text-[13px] text-muted underline">{T('নকশি মাঠ চেহারা চালু করুন (ঋতুচক্র সহ)', 'Try the Nakshi Field look (with the season wheel)')}</button>
+        </div>
+      )}
+
+      {/* Three big problems, one tap each: loans without collateral, middlemen, sick crops */}
+      <div className="grid gap-3 sm:grid-cols-3">
+        <Link to="/farmer/credit" className="rounded-2xl border-2 border-emerald-200 bg-white p-4 shadow-sm hover:border-emerald-400">
+          <div className="flex items-center gap-2 text-[16px] font-black text-emerald-900"><ShieldCheck size={20} />{T('জামানত ছাড়া ঋণ', 'A loan without collateral')}</div>
+          <p className="mt-1 text-[13.5px] text-muted">{T('আপনার খাতা আর বিক্রির রেকর্ড দিয়ে ঋণ পাসপোর্ট।', 'A credit passport from your own records and sales.')}</p>
+        </Link>
+        <Link to="/farmer/sell" className="rounded-2xl border-2 border-amber-200 bg-white p-4 shadow-sm hover:border-amber-400">
+          <div className="flex items-center gap-2 text-[16px] font-black text-amber-900"><Scale size={20} />{T('ফড়িয়ার দাম যাচাই', 'Check the middleman’s price')}</div>
+          <p className="mt-1 text-[13.5px] text-muted">{T('বাড়িতে বেচবেন, না হাটে নিয়ে যাবেন?', 'Sell at the gate, or carry it to the hat?')}</p>
+        </Link>
+        <Link to="/farmer/doctor" className="rounded-2xl border-2 border-sky-200 bg-white p-4 shadow-sm hover:border-sky-400">
+          <div className="flex items-center gap-2 text-[16px] font-black text-sky-900"><ScanLine size={20} />{T('পাতার ছবি তুলুন', 'Photograph a sick leaf')}</div>
+          <p className="mt-1 text-[13.5px] text-muted">{T('ফসলের ডাক্তার: ছবি দেখে রোগ, কম ওষুধে।', 'Crop doctor: from a photo, with less spray.')}</p>
+        </Link>
+      </div>
 
       {/* NASA Space Apps Feature 1: NASA Earth Observation Shield */}
       <section className="space-y-3">

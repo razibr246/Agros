@@ -583,7 +583,7 @@ export default function NationalExchange() {
         </Card>
       </div>
 
-      <AgentColdChainCard T={T} n={n} crop={crop} />
+      <AgentColdChainCard T={T} n={n} crop={qCrop} />
 
       <Note>
         <span className="inline-flex items-center gap-1.5 font-semibold"><PackageCheck size={16} />{T('কীভাবে কাজ করে', 'How it works')}</span>{' '}

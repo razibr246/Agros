@@ -4,7 +4,7 @@ import { clockText } from '../../engine/forecast';
 // BRRI's alternate wetting and drying); with the field's latest Sentinel-2 picture and the week's forecast.
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CloudRain, Droplets, SunMedium, Thermometer, Sprout, AlertTriangle, ScanLine, Satellite, Loader2, CalendarDays, Wind, CheckCircle2, RefreshCw, Sparkles, Ruler, Trash2 } from 'lucide-react';
+import { CloudRain, CloudDrizzle, Droplets, SunMedium, Thermometer, Sprout, AlertTriangle, ScanLine, Satellite, Loader2, CalendarDays, Wind, CheckCircle2, RefreshCw, Sparkles, Ruler, Trash2 } from 'lucide-react';
 import { useStore } from '../../store';
 import { PageHeader, Card, Button, WhyButton, Note, Tags, Segmented, WATER_STYLE, CountUp, Input } from '../../components/ui';
 import { Picture, PhotoPicture } from '../../components/fields/FieldSatellite';
@@ -21,6 +21,7 @@ import AquiferDepthMeter from '../../components/charts/AquiferDepthMeter';
 import { splitFertilizerSchedule } from '../../engine/phenology';
 import { cropName } from '../../engine/crops';
 import SpokenTodayBrief from '../../components/voice/SpokenTodayBrief';
+import SoilWaterColumn from '../../components/farmer/SoilWaterColumn';
 import { num, fmtDate, fmtBangla, bnDigits, iso, parseISO, daysBetween } from '../../engine/dates';
 
 const WEEKDAY = { bn: ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহস্পতি', 'শুক্র', 'শনি'], en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] };
@@ -57,29 +58,6 @@ function forecastAlerts(wx, crop, dToday) {
   if (hot.length) out.push({ tone: 'warn', bn: bnDigits(`${hot.length} দিন ৩৫° বা বেশি গরমের পূর্বাভাস। সেচ দিলে সকালে বা বিকেলে দিন।`), en: `${hot.length} days at 35 °C or more forecast. Irrigate in the morning or evening.` });
   if (cold.length && ['boro', 'tomato'].includes(crop.id)) out.push({ tone: 'watch', bn: bnDigits(`${cold.length} রাত ১০° বা কম ঠান্ডার পূর্বাভাস। ${crop.id === 'boro' ? 'বীজতলা রাতে পলিথিনে ঢেকে রাখুন।' : 'চারার গোড়ায় পানি দিন, কুয়াশায় রোগ বাড়ে, পাতা দেখুন।'}`), en: `${cold.length} nights at 10 °C or below forecast. ${crop.id === 'boro' ? 'Cover the seedbed with polythene at night.' : 'Water the seedlings; fog brings disease, so watch the leaves.'}` });
   return out;
-}
-
-// The field's soil water as a bar: how full the root zone is, and where the crop starts to suffer.
-function WaterGauge({ fw }) {
-  const { T } = useStore();
-  const full = Math.max(0, 1 - fw.now.Dr / fw.now.TAW), stress = 1 - fw.now.RAW / fw.now.TAW;
-  return (
-    <div className="mt-5 rounded-2xl bg-white/15 p-3.5 backdrop-blur-xs">
-      <div className="flex items-baseline justify-between text-[13.5px] text-white/85">
-        <span>{T('শিকড়ের নাগালে মাটির পানি', 'Water within reach of the roots')}</span>
-        <b className="text-[18px] text-white"><CountUp value={Math.round(full * 100)} />%</b>
-      </div>
-      <div className="relative mt-2 h-3.5 rounded-full bg-black/25 overflow-hidden p-0.5" role="img" aria-label={T(`মাটির পানি ${bnDigits(Math.round(full * 100))}%`, `Soil water ${Math.round(full * 100)}%`)}>
-        <div className="h-full rounded-full bg-white transition-all duration-700 ease-out shadow-xs" style={{ width: `${full * 100}%` }} />
-        <div className="absolute inset-y-0 w-1 bg-amber-300 shadow-sm" style={{ left: `${stress * 100}%` }} />
-      </div>
-      <div className="relative mt-1.5 h-4 text-[11.5px] text-white/70">
-        <span className="absolute left-0">{T('শুকনো', 'Dry')}</span>
-        <span className="absolute -translate-x-1/2 whitespace-nowrap text-amber-100 font-medium" style={{ left: `${stress * 100}%` }}>↑ {T('এর বাঁয়ে পানির টান', 'left of this: stress')}</span>
-        <span className="absolute right-0">{T('পুরো ভেজা', 'Fully wet')}</span>
-      </div>
-    </div>
-  );
 }
 
 // The field from space, three ways: the sharpest photo there is (Esri World Imagery, about 0.3–1 m a pixel here, but
@@ -275,7 +253,8 @@ export default function Today() {
       )}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,.95fr)_minmax(0,1.05fr)]">
-        <section data-tour="today-advice" className={`spotlight-card lift relative min-w-0 overflow-hidden rounded-[22px] bg-gradient-to-br ${dToday < 0 ? 'from-primary-700 to-primary-900' : ws.grad} p-6 text-white shadow-[var(--shadow-card)] sm:p-8 lg:sticky lg:top-32 lg:self-start`} aria-live="polite">
+        <div className="min-w-0 lg:sticky lg:top-32 lg:self-start">
+        <section data-tour="today-advice" className={`spotlight-card lift relative min-w-0 overflow-hidden rounded-[22px] bg-gradient-to-br ${dToday < 0 ? 'from-primary-700 to-primary-900' : ws.grad} p-6 text-white shadow-[var(--shadow-card)] sm:p-8`} aria-live="polite">
           <div className="flex items-center justify-between">
             <div className="grid h-14 w-14 place-items-center rounded-2xl bg-white/20">{dToday < 0 ? <Sprout size={28} /> : <Droplets size={28} />}</div>
             {dToday >= 0 && <span className="chip bg-white/20 !text-[13px] text-white">{L(ws)}</span>}
@@ -298,7 +277,7 @@ export default function Today() {
 
           {fw?.mode === 'balance' && (
             <>
-              <WaterGauge fw={fw} />
+              <SoilWaterColumn fw={fw} />
               <dl className="mt-3 grid grid-cols-2 gap-2 text-[13px]">
                 <div className="rounded-xl bg-white/15 px-3 py-2"><dt className="text-white/75">{T('পরের সেচ', 'Next irrigation')}</dt><dd className="text-[15px] font-bold">{nextIrr}</dd></div>
                 <div className="rounded-xl bg-white/15 px-3 py-2"><dt className="text-white/75">{T(`আপনার ${bnDigits(farmer.area_dec)} শতকে লাগবে`, `For your ${farmer.area_dec} decimal`)}</dt>
@@ -423,6 +402,7 @@ export default function Today() {
             )}
           </div>
         </section>
+        </div>
 
         <div className="min-w-0 space-y-6">
           <Card className="spotlight-card lift cv-auto p-5 sm:p-6" data-tour="today-weather">
@@ -444,20 +424,37 @@ export default function Today() {
                     </div>
                   ))}
                 </div>
-                <div className="mt-4 grid grid-cols-7 gap-1.5" aria-label={T('সাত দিনের পূর্বাভাস', 'Seven-day forecast')}>
-                  {wx.days.slice(wx.today, wx.today + 7).map((x, i) => {
-                    const t = parseISO(x.d);
-                    return (
-                      <div key={x.d} className={`rounded-xl px-1 py-2 text-center transition-all duration-200 hover:-translate-y-0.5 ${i === 0 ? 'bg-primary-50 ring-1 ring-primary-200' : 'bg-canvas hover:bg-canvas/80'}`} title={T(`${fmtDate(t, 'bn')}: বৃষ্টি ${num(x.rain, 'bn', { dp: 1 })} মিমি, ${num(x.tmin, 'bn')}–${num(x.tmax, 'bn')}°, ET₀ ${num(x.et0, 'bn', { dp: 1 })} মিমি`, `${fmtDate(t, 'en')}: rain ${x.rain} mm, ${x.tmin}–${x.tmax}°, ET₀ ${x.et0} mm`)}>
-                        <div className="text-[11.5px] font-semibold text-muted">{i === 0 ? T('আজ', 'Today') : WEEKDAY[lang][new Date(t).getUTCDay()]}</div>
-                        <div className="mt-1 text-[13px] font-bold tabular">{num(x.tmax, lang)}°</div>
-                        <div className="mx-auto mt-1 flex h-8 w-2 flex-col justify-end overflow-hidden rounded-full bg-sky-100"><div className="w-full rounded-full bg-sky-500 transition-all duration-500" style={{ height: `${Math.min(100, ((x.rain ?? 0) / 30) * 100)}%` }} /></div>
-                        <div className="mt-1 text-[11px] tabular text-sky-800">{num(x.rain, lang, { dp: (x.rain ?? 0) < 10 ? 1 : 0 })}</div>
-                      </div>
-                    );
-                  })}
-                </div>
-                <p className="mt-2 text-[12px] text-muted">{T(`Open-Meteo, আপনার জমির জায়গায়; নীল দাগ দিনের বৃষ্টি (মিমি)। হালনাগাদ ${clockText(wx.fetched, 'bn')}।`, `Open-Meteo at your field; blue bars are the day’s rain (mm). Updated ${clockText(wx.fetched, 'en')}.`)}</p>
+                {(() => {
+                  const week = wx.days.slice(wx.today, wx.today + 7);
+                  const lo = Math.min(...week.map((x) => x.tmin ?? x.tmax)), hi = Math.max(...week.map((x) => x.tmax));
+                  const span = Math.max(1, hi - lo);
+                  return (
+                    <div className="mt-4 grid grid-cols-7 gap-1.5" aria-label={T('সাত দিনের পূর্বাভাস', 'Seven-day forecast')}>
+                      {week.map((x, i) => {
+                        const t = parseISO(x.d), rain = x.rain ?? 0;
+                        // The icon reads only the rain amount: the forecast here carries no cloud cover.
+                        const Icon = rain >= 10 ? CloudRain : rain >= 1 ? CloudDrizzle : SunMedium;
+                        const tone = rain >= 10 ? 'text-sky-600' : rain >= 1 ? 'text-sky-500' : 'text-amber-500';
+                        const bottom = (((x.tmin ?? x.tmax) - lo) / span) * 100, top = ((x.tmax - lo) / span) * 100;
+                        return (
+                          <div key={x.d} style={{ animationDelay: `${i * 0.05}s` }} className={`wx-tile rounded-xl px-1 py-2 text-center transition-all duration-200 hover:-translate-y-0.5 ${i === 0 ? 'bg-primary-50 ring-1 ring-primary-200' : 'bg-canvas hover:bg-canvas/80'}`} title={T(`${fmtDate(t, 'bn')}: বৃষ্টি ${num(x.rain, 'bn', { dp: 1 })} মিমি, ${num(x.tmin, 'bn')}–${num(x.tmax, 'bn')}°, ET₀ ${num(x.et0, 'bn', { dp: 1 })} মিমি`, `${fmtDate(t, 'en')}: rain ${x.rain} mm, ${x.tmin}–${x.tmax}°, ET₀ ${x.et0} mm`)}>
+                            <div className="text-[11.5px] font-semibold text-muted">{i === 0 ? T('আজ', 'Today') : WEEKDAY[lang][new Date(t).getUTCDay()]}</div>
+                            <Icon size={18} className={`mx-auto mt-1 ${tone}`} aria-hidden="true" />
+                            <div className="mt-1 text-[13px] font-bold tabular">{num(x.tmax, lang)}°</div>
+                            {x.tmin != null && (
+                              <div className="relative mx-auto mt-1 h-10 w-1.5 rounded-full bg-black/5" aria-hidden="true">
+                                <div className="wx-bar absolute inset-x-0 rounded-full bg-gradient-to-t from-sky-300 to-amber-400" style={{ bottom: `${bottom}%`, height: `${Math.max(6, top - bottom)}%`, animationDelay: `${0.15 + i * 0.05}s` }} />
+                              </div>
+                            )}
+                            {x.tmin != null && <div className="mt-1 text-[11px] tabular text-muted">{num(x.tmin, lang)}°</div>}
+                            <div className={`mx-auto mt-1.5 inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10.5px] font-semibold tabular ${rain >= 1 ? 'bg-sky-100 text-sky-800' : 'text-muted'}`}><Droplets size={10} aria-hidden="true" />{num(x.rain, lang, { dp: rain < 10 ? 1 : 0 })}</div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  );
+                })()}
+                <p className="mt-2 text-[12px] text-muted">{T(`Open-Meteo, আপনার জমির জায়গায়; খাড়া দাগ দিনের সর্বনিম্ন থেকে সর্বোচ্চ তাপ, নিচে দিনের বৃষ্টি (মিমি); ছবি শুধু বৃষ্টির পরিমাণ দেখে। হালনাগাদ ${clockText(wx.fetched, 'bn')}।`, `Open-Meteo at your field; each bar runs from the day’s low to its high, with the day’s rain (mm) below; the icon reflects rain amount only. Updated ${clockText(wx.fetched, 'en')}.`)}</p>
               </>
             ) : (
               <div className="mt-4 flex items-center justify-between gap-3 rounded-xl bg-canvas p-4 text-[14px] text-muted">

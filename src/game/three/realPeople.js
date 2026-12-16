@@ -17,6 +17,28 @@ import { REGIONS } from '../regions.js';
 import { PLACES } from '../places.js';
 import { personMat } from './people.js';
 
+// Skin, hair and eyes are redrawn as physical materials, one per source material (clones share them):
+// skin gets a warm sheen at the edges where light passes through real skin, hair a soft highlight along its
+// strands and softer cut edges, the eye a wet coat over the iris. Colours and textures stay the build's own.
+const PHYS = new WeakMap();
+function physical(m, kind, look) {
+  if (!m || m.isMeshPhysicalMaterial) return m;
+  const key = `${kind}:${kind === 'hair' ? look.hair || '' : ''}`;
+  let byKind = PHYS.get(m); if (!byKind) { byKind = {}; PHYS.set(m, byKind); }
+  if (byKind[key]) return byKind[key];
+  const q = new THREE.MeshPhysicalMaterial();
+  THREE.MeshStandardMaterial.prototype.copy.call(q, m);
+  if (kind === 'skin') Object.assign(q, { roughness: 0.52, specularIntensity: 0.42, sheen: 0.32, sheenRoughness: 0.55, sheenColor: new THREE.Color('#e07a62') });
+  if (kind === 'hair') {
+    const tint = new THREE.Color(look.hair || '#1a1411').lerp(new THREE.Color('#c9a27a'), 0.35);
+    Object.assign(q, { roughness: 0.48, specularIntensity: 0.6, sheen: 0.85, sheenRoughness: 0.32, sheenColor: tint, alphaToCoverage: true });
+  }
+  if (kind === 'eyes') Object.assign(q, { clearcoat: 1, clearcoatRoughness: 0.06 });
+  q.needsUpdate = true;
+  byKind[key] = q;
+  return q;
+}
+
 const BASE = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) || '/';
 const DIR = `${BASE}models/folk/`;
 
@@ -188,6 +210,7 @@ export function attachReal(P, look) {
           m.color = m.map ? new THREE.Color('#ffffff') : skinCol;
           m.roughness = 0.58;
           m.metalness = 0.0;
+          o.material = physical(m, 'skin', look);
         }
         if (o.isMesh && (o.name.toLowerCase().includes('teeth') || (m && /teeth/i.test(m.name)))) {
           // MakeHuman rest pose leaves lips parted, causing teeth to poke out like a grinning skeleton.
@@ -216,6 +239,7 @@ export function attachReal(P, look) {
             m.alphaTest = 0.5;
             m.roughness = 0.2;
             m.metalness = 0.02;
+            o.material = physical(m, 'eyes', look);
           }
         }
         if (o.isMesh && (/hair|ponytail/i.test(o.name) || (m && /hair/i.test(m.name)))) {
@@ -227,6 +251,7 @@ export function attachReal(P, look) {
             m.alphaTest = 0.35;
             m.depthWrite = true;
             m.roughness = 0.72;
+            o.material = physical(m, 'hair', look);
           }
         }
         if (m && /beard/i.test(m.name)) {

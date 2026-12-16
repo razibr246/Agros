@@ -22,7 +22,7 @@ test('every farmer tour step is complete and bilingual', () => {
 test('the tour visits every farmer page and every chapter', () => {
   for (const p of PAGES) assert.ok(FARMER_TOUR.some((st) => st.path === p), `no step on ${p}`);
   for (const c of FARMER_CHAPTERS) assert.ok(FARMER_TOUR.some((st) => st.chapter === c.key), `chapter ${c.key} is empty`);
-  for (let n = 0; n <= 6; n++) assert.ok(FARMER_TOUR.some((st) => st.path === '/farmer/plan' && st.step === n), `planner step ${n + 1} is not explained`);
+  for (let n = 0; n <= 7; n++) assert.ok(FARMER_TOUR.some((st) => st.path === '/farmer/plan' && st.step === n), `planner step ${n + 1} is not explained`);
 });
 
 test('every part the tour lights up exists in the code', () => {

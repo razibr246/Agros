@@ -1,8 +1,8 @@
 {
  "status": "MODEL",
- "generated": "2026-12-14T05:39:07Z",
- "ran_on": "9e63a169f7b1 x86_64, cuda (Tesla T4)",
- "seconds": 2399,
+ "generated": "2026-12-16T04:25:32Z",
+ "ran_on": "5c9feb8a4027 x86_64, cuda (Tesla T4)",
+ "seconds": 3512,
  "crop": "gate",
  "name": {
   "bn": "\u09ab\u09b8\u09b2 \u09af\u09be\u099a\u09be\u0987",
@@ -28,6 +28,10 @@
    },
    {
     "source": "raihan150146/rice-leaf-diseases-dataset (Bangladesh, 2023)",
+    "licence": "as published on Kaggle"
+   },
+   {
+    "source": "shayanriyaz/riceleafs",
     "licence": "as published on Kaggle"
    },
    {
@@ -59,6 +63,34 @@
     "licence": "MIT"
    },
    {
+    "source": "aryashah2k/mango-leaf-disease-dataset (MangoLeafBD, Bangladesh)",
+    "licence": "CC BY-NC 4.0"
+   },
+   {
+    "source": "srkuhin/field-based-potato-leaf-disease-dataset (uncontrolled field photos)",
+    "licence": "Apache-2.0"
+   },
+   {
+    "source": "smaranjitghose/corn-or-maize-leaf-disease-dataset (PlantVillage + PlantDoc)",
+    "licence": "copyright authors (as published on Kaggle)"
+   },
+   {
+    "source": "kamalmoha/eggplant-disease-recognition-dataset (Bangladesh), original images",
+    "licence": "not stated on Kaggle"
+   },
+   {
+    "source": "shifatearman/bananalsd (BananaLSD, Bangladesh), OriginalSet",
+    "licence": "CC-BY-SA-4.0"
+   },
+   {
+    "source": "sujaykapadnis/banana-disease-recognition-dataset (Bangladesh), original images",
+    "licence": "CC BY 4.0"
+   },
+   {
+    "source": "dhenyd/chili-plant-disease (Indonesia)",
+    "licence": "not stated on Kaggle"
+   },
+   {
     "source": "rtlmhjbn/ip02-dataset (IP102, Wu et al. 2019)",
     "licence": "research use (copyright authors)"
    },
@@ -72,32 +104,44 @@
    }
   ],
   "photos_in_source": {
-   "rice": 16266,
+   "rice": 22976,
    "wheat": 18172,
    "lentil": 5349,
    "mustard": 35948,
+   "mango": 4000,
+   "potato": 7380,
+   "maize": 4188,
+   "eggplant": 392,
+   "banana": 1345,
+   "chili": 500,
    "insect": 34506,
-   "other_plant": 9254,
+   "other_plant": 4950,
    "tomato": 32022,
    "not_plant": 56486
   },
-  "used": 19926,
+  "used": 29663,
   "unreadable": 74,
-  "copies_grouped": 823,
+  "copies_grouped": 1627,
   "max_per_class": 2500,
   "split": {
-   "train": 13965,
-   "val": 2974,
-   "test": 2987
+   "train": 20827,
+   "val": 4395,
+   "test": 4441
   },
   "split_rule": "70/15/15 by difference-hash group, seed 7; test from the same dataset as training (not other farms)"
  },
  "classes": [
+  "banana",
+  "chili",
+  "eggplant",
   "insect",
   "lentil",
+  "maize",
+  "mango",
   "mustard",
   "not_plant",
   "other_plant",
+  "potato",
   "rice",
   "tomato",
   "wheat"
@@ -112,72 +156,72 @@
   {
    "stage": "head",
    "epoch": 1,
-   "val": 0.9283792871553463
+   "val": 0.9210466439135381
   },
   {
    "stage": "head",
    "epoch": 2,
-   "val": 0.9300605245460659
+   "val": 0.9333333333333333
   },
   {
    "stage": "fine-tune",
    "epoch": 1,
-   "val": 0.9431741761936785
+   "val": 0.9381114903299204
   },
   {
    "stage": "fine-tune",
    "epoch": 2,
-   "val": 0.9546065904505716
+   "val": 0.949032992036405
   },
   {
    "stage": "fine-tune",
    "epoch": 3,
-   "val": 0.9603227975790182
+   "val": 0.9560864618885097
   },
   {
    "stage": "fine-tune",
    "epoch": 4,
-   "val": 0.9616677874915938
+   "val": 0.961547212741752
   },
   {
    "stage": "fine-tune",
    "epoch": 5,
-   "val": 0.9630127774041695
+   "val": 0.9667804323094426
   },
   {
    "stage": "fine-tune",
    "epoch": 6,
-   "val": 0.956960322797579
+   "val": 0.9645051194539249
   },
   {
    "stage": "fine-tune",
    "epoch": 7,
-   "val": 0.968728984532616
+   "val": 0.9679180887372013
   },
   {
    "stage": "fine-tune",
    "epoch": 8,
-   "val": 0.9697377269670477
+   "val": 0.9720136518771331
   },
   {
    "stage": "fine-tune",
    "epoch": 9,
-   "val": 0.9680564895763282
+   "val": 0.9717861205915813
   },
   {
    "stage": "fine-tune",
    "epoch": 10,
-   "val": 0.9710827168796234
+   "val": 0.9731513083048919
   },
   {
    "stage": "fine-tune",
    "epoch": 11,
-   "val": 0.9734364492266308
+   "val": 0.974061433447099
   },
   {
    "stage": "fine-tune",
    "epoch": 12,
-   "val": 0.972763954270343
+   "val": 0.9736063708759954
   }
  ],
  "target": 0.95,
@@ -185,188 +229,428 @@
  "results": {
   "MobileNetV3-Large": {
    "test": {
-    "accuracy": 0.9671911617007031,
+    "accuracy": 0.9707273136680927,
     "ci95": [
-     0.9601786698710202,
-     0.9730034819353477
+     0.9653480680189549,
+     0.9752928763062602
     ],
-    "n": 2987,
+    "n": 4441,
     "selective": [
      {
       "cut": 0.5,
-      "coverage": 0.9852695011717443,
-      "answered": 2943,
-      "right": 2862,
-      "accuracy": 0.9724770642201835
+      "coverage": 0.9777077234857015,
+      "answered": 4342,
+      "right": 4257,
+      "accuracy": 0.9804237678489176
      },
      {
       "cut": 0.6,
-      "coverage": 0.9725477067291597,
-      "answered": 2905,
-      "right": 2838,
-      "accuracy": 0.9769363166953529
+      "coverage": 0.9558657959918937,
+      "answered": 4245,
+      "right": 4190,
+      "accuracy": 0.9870435806831567
      },
      {
       "cut": 0.7,
-      "coverage": 0.9517910947438902,
-      "answered": 2843,
-      "right": 2795,
-      "accuracy": 0.9831164263102357
+      "coverage": 0.9295203782931772,
+      "answered": 4128,
+      "right": 4095,
+      "accuracy": 0.9920058139534884
      },
      {
       "cut": 0.8,
-      "coverage": 0.9233344492802142,
-      "answered": 2758,
-      "right": 2726,
-      "accuracy": 0.9883973894126178
+      "coverage": 0.8833596036928619,
+      "answered": 3923,
+      "right": 3902,
+      "accuracy": 0.9946469538618404
      },
      {
       "cut": 0.85,
-      "coverage": 0.883495145631068,
-      "answered": 2639,
-      "right": 2619,
-      "accuracy": 0.9924213717317165
+      "coverage": 0.8171582976807026,
+      "answered": 3629,
+      "right": 3613,
+      "accuracy": 0.9955910719206393
      },
      {
       "cut": 0.9,
-      "coverage": 0.67659859390693,
-      "answered": 2021,
-      "right": 2012,
-      "accuracy": 0.9955467590301831
+      "coverage": 0.5753208736770997,
+      "answered": 2555,
+      "right": 2546,
+      "accuracy": 0.9964774951076321
      },
      {
       "cut": 0.95,
-      "coverage": 0.04352192835621024,
-      "answered": 130,
-      "right": 129,
-      "accuracy": 0.9923076923076923
+      "coverage": 0.08939428056743977,
+      "answered": 397,
+      "right": 396,
+      "accuracy": 0.9974811083123426
      }
     ],
     "at_cut": {
      "cut": 0.3,
-     "coverage": 0.9993304318714429,
-     "answered": 2985,
-     "right": 2887,
-     "accuracy": 0.9671691792294808
+     "coverage": 0.9984237784282819,
+     "answered": 4434,
+     "right": 4308,
+     "accuracy": 0.9715832205683356
     },
     "at_cut_ci95": [
-     0.9601520953950244,
-     0.9729853448761496
+     0.9662692346299471,
+     0.9760807582134208
     ],
     "confusion": [
      [
-      367,
-      0,
-      0,
-      7,
-      0,
-      4,
-      0,
-      24
-     ],
-     [
-      0,
-      337,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0
-     ],
-     [
-      0,
-      0,
-      368,
-      0,
-      0,
-      0,
-      0,
-      1
-     ],
-     [
-      11,
-      0,
-      0,
-      372,
-      0,
-      0,
-      0,
-      1
-     ],
-     [
-      2,
-      0,
-      0,
-      0,
-      370,
-      0,
-      0,
-      0
-     ],
-     [
-      0,
-      0,
-      0,
-      0,
-      0,
-      387,
-      0,
-      1
-     ],
-     [
+      195,
       0,
       0,
       0,
       0,
       1,
       0,
-      381,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
       0
      ],
      [
-      39,
       0,
-      0,
-      4,
+      71,
       0,
       3,
       0,
-      307
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      0,
+      1,
+      4
+     ],
+     [
+      0,
+      0,
+      52,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      1,
+      3,
+      0,
+      329,
+      0,
+      1,
+      0,
+      0,
+      9,
+      1,
+      2,
+      6,
+      0,
+      20
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      373,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      364,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      402,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      380,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      12,
+      0,
+      0,
+      0,
+      0,
+      345,
+      0,
+      0,
+      0,
+      0,
+      5
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      379,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      384,
+      0,
+      0,
+      1
+     ],
+     [
+      0,
+      0,
+      0,
+      2,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      366,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      369,
+      0
+     ],
+     [
+      0,
+      2,
+      0,
+      35,
+      0,
+      3,
+      0,
+      0,
+      5,
+      0,
+      0,
+      2,
+      0,
+      302
      ]
     ],
-    "per_class": {
+    "at_cut_per_class": {
+     "banana": {
+      "named": 195,
+      "right": 194,
+      "n": 196
+     },
+     "chili": {
+      "named": 74,
+      "right": 70,
+      "n": 82
+     },
+     "eggplant": {
+      "named": 52,
+      "right": 52,
+      "n": 52
+     },
      "insect": {
-      "n": 402,
-      "right": 367
+      "named": 383,
+      "right": 329,
+      "n": 372
      },
      "lentil": {
-      "n": 337,
-      "right": 337
+      "named": 373,
+      "right": 373,
+      "n": 373
+     },
+     "maize": {
+      "named": 370,
+      "right": 364,
+      "n": 365
+     },
+     "mango": {
+      "named": 402,
+      "right": 402,
+      "n": 402
      },
      "mustard": {
-      "n": 369,
-      "right": 368
+      "named": 380,
+      "right": 380,
+      "n": 382
      },
      "not_plant": {
-      "n": 384,
-      "right": 372
+      "named": 359,
+      "right": 344,
+      "n": 362
      },
      "other_plant": {
-      "n": 372,
-      "right": 370
+      "named": 381,
+      "right": 379,
+      "n": 379
+     },
+     "potato": {
+      "named": 389,
+      "right": 384,
+      "n": 388
      },
      "rice": {
-      "n": 388,
-      "right": 387
+      "named": 374,
+      "right": 366,
+      "n": 369
      },
      "tomato": {
-      "n": 382,
-      "right": 381
+      "named": 369,
+      "right": 369,
+      "n": 370
      },
      "wheat": {
-      "n": 353,
-      "right": 307
+      "named": 333,
+      "right": 302,
+      "n": 349
+     }
+    },
+    "per_class": {
+     "banana": {
+      "n": 196,
+      "right": 195
+     },
+     "chili": {
+      "n": 82,
+      "right": 71
+     },
+     "eggplant": {
+      "n": 52,
+      "right": 52
+     },
+     "insect": {
+      "n": 372,
+      "right": 329
+     },
+     "lentil": {
+      "n": 373,
+      "right": 373
+     },
+     "maize": {
+      "n": 365,
+      "right": 364
+     },
+     "mango": {
+      "n": 402,
+      "right": 402
+     },
+     "mustard": {
+      "n": 382,
+      "right": 380
+     },
+     "not_plant": {
+      "n": 362,
+      "right": 345
+     },
+     "other_plant": {
+      "n": 379,
+      "right": 379
+     },
+     "potato": {
+      "n": 388,
+      "right": 384
+     },
+     "rice": {
+      "n": 369,
+      "right": 366
+     },
+     "tomato": {
+      "n": 370,
+      "right": 369
+     },
+     "wheat": {
+      "n": 349,
+      "right": 302
      }
     }
    }

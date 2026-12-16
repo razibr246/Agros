@@ -14,6 +14,7 @@ import { Radio, Gauge, Route as RouteIcon, Clock3, AlertTriangle, PauseCircle, S
 import { useStore } from '../../store';
 import { Tags } from '../ui';
 import MapFrame from '../map/MapFrame';
+import { PinMarker, RouteLine, MapLegend } from './truckMapKit';
 import { useFmt } from '../../supply/useFmt';
 import { readFixes, subscribeFixes } from '../../supply/trackBus';
 import { buildGraph, routeBetween } from '../../engine/exchange';
@@ -24,9 +25,11 @@ export const loadRoadGraph = () => (graphPromise ??= import('../../data/region/r
 
 const truckIcon = (heading, tone) => L.divIcon({
   className: '',
-  iconSize: [34, 34], iconAnchor: [17, 17],
-  html: `<div style="width:34px;height:34px;border-radius:50%;background:${tone};box-shadow:0 0 0 4px rgba(255,255,255,.9),0 6px 14px rgba(0,0,0,.35);display:grid;place-items:center;transform:rotate(${heading}deg)">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 18-7-4-7 4z"/></svg></div>`,
+  iconSize: [46, 46], iconAnchor: [23, 23],
+  html: `<div style="position:relative;width:46px;height:46px">
+    <div style="position:absolute;inset:0;transform:rotate(${heading}deg)"><svg width="46" height="46" viewBox="0 0 46 46"><path d="M23 1 L29 9 L17 9 Z" fill="${tone}" stroke="#fff" stroke-width="1.5"/></svg></div>
+    <div style="position:absolute;left:5px;top:5px;width:36px;height:36px;border-radius:12px;background:${tone};box-shadow:0 0 0 3px #fff,0 8px 16px -4px rgba(0,0,0,.5);display:grid;place-items:center">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v10H3z"/><path d="M14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg></div></div>`,
 });
 
 // The truck moves smoothly to each new place instead of jumping.
@@ -167,14 +170,15 @@ export default function LiveTrack({ b, sample }) {
 
       <div className="grid lg:grid-cols-5">
         <div className="relative lg:col-span-3">
-          <MapFrame center={idx.path[0]} zoom={9} height={340} label={T('ট্রাকের সরাসরি অবস্থান', 'The truck’s live position')}>
+          <MapFrame center={idx.path[0]} zoom={9} height={380} label={T('ট্রাকের সরাসরি অবস্থান', 'The truck’s live position')}
+            overlay={<MapLegend items={[['pickup', T('তোলা', 'Pick-up')], ['drop', T('নামানো', 'Drop')], ['done', T('পার হওয়া পথ', 'Road covered')], ['route', T('বাকি পথ', 'Road left')]]} />}>
             {!follow && <FitRoute path={idx.path} />}
             <Follow at={st.point} on={follow} />
-            <Polyline positions={idx.path} pathOptions={{ color: '#475569', weight: 5, opacity: 0.35, dashArray: '2 8', lineCap: 'round' }} />
-            {done.length > 1 && <Polyline positions={done} pathOptions={{ color: '#15803d', weight: 6, opacity: 0.9, lineCap: 'round' }} />}
+            <RouteLine path={st.km > 0 ? [pointAt(idx, st.km), ...idx.path.filter((_, i) => idx.cum[i] > st.km)] : idx.path} label={st.mode === 'none' || st.arrived ? null : `${f.n(st.kmLeft, 1)} km ${T('বাকি', 'left')}`} />
+            {done.length > 1 && <Polyline positions={done} pathOptions={{ color: '#15803d', weight: 7, opacity: 0.95, lineCap: 'round', lineJoin: 'round' }} />}
             {st.trail?.slice(-60).map((p, i, a) => <CircleMarker key={i} center={p} radius={2} pathOptions={{ stroke: false, fillColor: '#ea580c', fillOpacity: 0.15 + (0.5 * i) / a.length }} />)}
-            <CircleMarker center={idx.path[0]} radius={7} pathOptions={{ color: '#fff', weight: 2, fillColor: '#15803d', fillOpacity: 1 }}><Tooltip>{T('তোলা', 'Pick-up')}</Tooltip></CircleMarker>
-            <CircleMarker center={idx.path.at(-1)} radius={8} pathOptions={{ color: '#fff', weight: 2, fillColor: '#b91c1c', fillOpacity: 1 }}><Tooltip>{T('নামানো', 'Drop')}</Tooltip></CircleMarker>
+            <PinMarker at={idx.path[0]} kind="pickup" label={T('তোলা', 'Pick-up')} />
+            <PinMarker at={idx.path.at(-1)} kind="drop" label={T('নামানো', 'Drop')} />
             {st.point && st.accuracyM > 0 && <Circle center={st.point} radius={st.accuracyM} pathOptions={{ color: tone, weight: 1, fillColor: tone, fillOpacity: 0.12 }} />}
             {st.point && <GlideMarker to={st.point} heading={heading} tone={tone} label={`${f.n(st.speedKmh ?? 0, 0)} km/h · ${f.n(st.kmLeft, 1)} km ${T('বাকি', 'left')}`} />}
           </MapFrame>

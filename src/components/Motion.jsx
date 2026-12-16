@@ -55,7 +55,7 @@ export function onScroll(fn) {
       scrollTimeout = setTimeout(() => {
         scrollTimeout = null;
         document.body.classList.remove('is-scrolling');
-      }, 130);
+      }, 65);
     }
     if (!raf) {
       raf = requestAnimationFrame(() => {
@@ -108,7 +108,17 @@ export function useScrollOnNavigate({ skip = false } = {}) {
     // A filter or tab kept in the address (?y=2025) is the same page: stay put.
     if (skip || (samePage && type !== 'POP')) return undefined;
     const y = type === 'POP' ? SAVED.get(loc.key) : 0;
-    if (!y) { if (window.scrollY) window.scrollTo({ top: 0, behavior: 'instant' }); return undefined; } // at the top already: no forced layout
+    if (!y) {
+      if (window.scrollY || document.documentElement.scrollTop || document.body.scrollTop) {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+      const r = requestAnimationFrame(() => {
+        if (window.scrollY || document.documentElement.scrollTop || document.body.scrollTop) {
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        }
+      });
+      return () => cancelAnimationFrame(r);
+    } // at the top already: no forced layout
     let tries = 0, raf = 0;
     const restore = () => {
       if (document.documentElement.scrollHeight - window.innerHeight >= y || tries++ > 60) window.scrollTo({ top: y, behavior: 'instant' });
@@ -130,24 +140,48 @@ const PREFETCH_MAP = {
   '/farm': () => import('../pages/public/FarmGame'),
   '/kids': () => import('../pages/public/KidsDream'),
   '/testkit': () => import('../pages/public/TestKit'),
+  '/whitepaper': () => import('../pages/public/Whitepaper'),
+  '/docs': () => import('../pages/public/Docs'),
+  '/team': () => import('../pages/public/TeamProof'),
+  '/buyer': () => import('../pages/buyer/BuyerMarket'),
+  '/bazar': () => import('../pages/public/Bazar'),
+  '/verify': () => import('../pages/public/Verify'),
+  '/design': () => import('../pages/public/NakshiDesign'),
+  '/credits': () => import('../pages/public/Credits'),
+  '/desk/coop': () => import('../pages/desk/Desk'),
+  '/me': () => import('../pages/public/Me'),
+  '/join': () => import('../pages/public/Join'),
   '/login': () => import('../pages/public/Login'),
   '/farmer': () => Promise.all([import('../layouts/FarmerLayout'), import('../pages/farmer/Dashboard')]),
   '/farmer/farm': () => import('../pages/farmer/MyFarm'),
   '/farmer/plan': () => import('../pages/farmer/Plan'),
   '/farmer/future': () => import('../pages/farmer/FieldFuture'),
   '/farmer/today': () => import('../pages/farmer/Today'),
+  '/farmer/field3d': () => import('../pages/farmer/Field3D'),
+  '/farmer/update': () => import('../pages/farmer/FieldUpdate'),
+  '/farmer/yieldmax': () => import('../pages/farmer/YieldMax'),
+  '/farmer/hatbazar': () => import('../pages/farmer/HatBazar'),
+  '/farmer/guardian': () => import('../pages/farmer/CropGuardian'),
+  '/farmer/agents': () => import('../pages/farmer/AgentTeam'),
+  '/farmer/land': () => import('../pages/farmer/LandApply'),
   '/farmer/doctor': () => import('../pages/farmer/CropDoctor'),
   '/farmer/help': () => import('../pages/farmer/Help'),
   '/farmer/support': () => import('../pages/farmer/Support'),
   '/farmer/truck': () => import('../pages/farmer/Truck'),
-  '/officer/himagar': () => import('../pages/officer/Himagar'),
-  '/officer/finance': () => import('../pages/officer/Finance'),
+  '/farmer/machines': () => import('../pages/farmer/Machines'),
+  '/farmer/credit': () => import('../pages/farmer/CreditPassport'),
+  '/farmer/sell': () => import('../pages/farmer/SellCrop'),
+  '/farmer/impact': () => import('../pages/farmer/Impact'),
+  '/farmer/community': () => import('../pages/farmer/KrishiChatal'),
   '/farmer/profile': () => import('../pages/farmer/Profile'),
   '/farmer/harvest': () => import('../pages/farmer/Harvest'),
   '/farmer/signals': () => import('../pages/farmer/Signals'),
   '/farmer/voice': () => import('../pages/farmer/Voice'),
   '/farmer/sms': () => import('../pages/farmer/SmsMode'),
   '/officer': () => Promise.all([import('../layouts/OfficerLayout'), import('../pages/officer/Dashboard')]),
+  '/officer/triage': () => import('../pages/officer/Triage'),
+  '/officer/brief': () => import('../pages/officer/Brief'),
+  '/officer/bazar': () => import('../pages/officer/Bazar'),
   '/officer/map': () => import('../pages/officer/AreaMap'),
   '/officer/requests': () => import('../pages/officer/Requests'),
   '/officer/farmers': () => import('../pages/officer/Farmers'),
@@ -155,8 +189,19 @@ const PREFETCH_MAP = {
   '/officer/upazila': () => import('../pages/officer/UpazilaSupply'),
   '/officer/supply': () => import('../pages/officer/UpazilaSupply'),
   '/officer/alerts': () => import('../pages/officer/Alerts'),
+  '/officer/iot': () => import('../pages/officer/IotSensors'),
+  '/officer/receipts': () => import('../pages/officer/Receipts'),
+  '/officer/himagar': () => import('../pages/officer/Himagar'),
+  '/officer/finance': () => import('../pages/officer/Finance'),
+  '/officer/land': () => import('../pages/officer/LandDesk'),
+  '/officer/accounts': () => import('../pages/officer/AccountsDesk'),
+  '/officer/exchange': () => import('../pages/officer/NationalExchange'),
+  '/officer/ministry': () => import('../pages/officer/MinistryAdmin'),
+  '/officer/analytics': () => import('../pages/officer/Analytics'),
+  '/officer/institutional': () => import('../pages/officer/Institutional'),
   '/officer/radar': () => import('../pages/officer/Radar'),
-  '/officer/notes': () => import('../pages/officer/CallNotes'),
+  '/officer/radar-original': () => import('../pages/officer/RadarOriginal'),
+  '/officer/calls': () => import('../pages/officer/CallNotes'),
   '/officer/voice': () => import('../pages/officer/Voice'),
 };
 
@@ -199,26 +244,28 @@ export function MotionManager() {
     };
     document.addEventListener('pointerover', onPointerOver, { passive: true });
     document.addEventListener('touchstart', onPointerOver, { passive: true });
+    document.addEventListener('focusin', onPointerOver, { passive: true });
 
     // Idle prefetching for adjacent frequent destinations
     const connection = navigator.connection;
     const constrained = connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType ?? '') ||
       (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 2) ||
       (navigator.deviceMemory > 0 && navigator.deviceMemory <= 2);
-    const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 1200));
+    const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 900));
     const h = constrained ? null : idle(() => {
       if (pathname === '/') {
-        ['/farmer/plan', '/farmer'].forEach(prefetchRoute);
+        ['/farmer/plan', '/farmer', '/farmer/today', '/officer', '/team'].forEach(prefetchRoute);
       } else if (pathname.startsWith('/farmer')) {
-        ['/farmer/plan', '/farmer/today'].forEach(prefetchRoute);
+        ['/farmer/plan', '/farmer/today', '/farmer/field3d', '/farmer/voice', '/farmer/harvest', '/farmer/future'].forEach(prefetchRoute);
       } else if (pathname.startsWith('/officer')) {
-        ['/officer/map', '/officer/requests'].forEach(prefetchRoute);
+        ['/officer/triage', '/officer/brief', '/officer/map', '/officer/requests', '/officer/bazar'].forEach(prefetchRoute);
       }
-    }, { timeout: 2500 });
+    }, { timeout: 2000 });
 
     return () => {
       document.removeEventListener('pointerover', onPointerOver);
       document.removeEventListener('touchstart', onPointerOver);
+      document.removeEventListener('focusin', onPointerOver);
       if (h != null) {
         if (window.cancelIdleCallback) window.cancelIdleCallback(h); else clearTimeout(h);
       }
@@ -274,6 +321,8 @@ export function MotionManager() {
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize, { passive: true });
     document.addEventListener('mouseleave', onPointerLeave, { passive: true });
+
+    // (The cursor-follower circle was removed on request, 16 Dec 2026.)
 
     // Subtle click ripple ring on interactive controls (razib-miah .click-ring feel)
     const onPointerDown = (e) => {
@@ -367,7 +416,7 @@ export function PageOutlet() {
 
   useEffect(() => {
     if (!settling) return undefined;
-    const t = setTimeout(() => setSettledPath(pathname), 260);
+    const t = setTimeout(() => setSettledPath(pathname), 160);
     return () => clearTimeout(t);
   }, [settling, pathname]);
 

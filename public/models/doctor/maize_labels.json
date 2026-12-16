@@ -1,0 +1,27 @@
+{
+ "crop": "maize",
+ "classes": [
+  "common_rust",
+  "gray_leaf_spot",
+  "healthy",
+  "leaf_blight"
+ ],
+ "size": 288,
+ "mean": [
+  0.485,
+  0.456,
+  0.406
+ ],
+ "std": [
+  0.229,
+  0.224,
+  0.225
+ ],
+ "model": "ConvNeXt-Tiny \u00b7 maize",
+ "cut": 0.3,
+ "test_accuracy": 0.9713375796178344,
+ "sources": [
+  "smaranjitghose/corn-or-maize-leaf-disease-dataset (PlantVillage + PlantDoc)"
+ ],
+ "int8": true
+}

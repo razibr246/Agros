@@ -17,9 +17,14 @@
 //   C1_UNKNOWN_CITATION   cites a passage ([cite:<id>]) that was not among the passages retrieved for this turn
 //   C2_UNSOURCED_SOURCE   says a research body (BRRI, BARI, BMD, FAO) says something, when no passage or source given
 //                         this turn is theirs (found by the red team, scripts/eval/redteam)
+//   V1_VISUAL_OVERCLAIM   states a disease seen in the farmer's photo as fact when the photo evidence
+//                         (crop_doctor_last.visual, engine/visualEvidence.js) is only likely, possible or unknown
+//   V2_CONTROL_WITHOUT_DIAGNOSIS  tells the farmer to spray while that photo evidence is not 'confirmed'
 //   R4_CONFIDENCE_CEILING not a problem with the answer: the evidence itself is sample, saved or missing, so the
 //                         answer's confidence is capped and the reason is shown
 
+
+import { overclaims } from './visualEvidence.js';
 
 export const RAIN_OFFSET_MM = 5; // the same 5 mm the field water card uses for "rain may make up the shortfall"
 export const MAX_ATTEMPTS = 2; // first answer plus one retry, as in the original validator loop
@@ -524,6 +529,17 @@ export function checkReply({ reply = '', proposals = [], data = {}, role = 'farm
   // R3: never a dose of the model's own.
   if (doseSentences(reply).length) problems.push(problem('R3_OWN_DOSE', 'fix', 'নিজে থেকে ওষুধের মাত্রা বলা হয়েছে; মাত্রা আসবে কেবল লেবেল আর কৃষি অফিসারের কাছ থেকে', 'Gives a chemical dose of its own; doses come only from the label and the agriculture officer'));
 
+  // V1: Crop Doctor decides what the photo shows; Chakra may not turn a weak visual guess into a confident diagnosis.
+  const visual = data.crop_doctor_last?.visual ?? null;
+  const over = overclaims(reply, visual);
+  if (over.length) {
+    const n = [...new Set(over.map((o) => o.name))].join(', ');
+    problems.push(problem('V1_VISUAL_OVERCLAIM', 'fix', `ছবির প্রমাণ শুধু "${visual.level}", অথচ "${n}" নিশ্চিত বলে বলা হয়েছে; "হতে পারে" বলুন আর কর্মকর্তাকে দেখাতে বলুন`,
+      `The photo evidence is only "${visual.level}", but the answer states "${n}" as fact; say it is possible, not certain, and suggest showing the officer`));
+  }
+  if (visual && !visual.mayAdviseControl && doseOrSpray(reply)) problems.push(problem('V2_CONTROL_WITHOUT_DIAGNOSIS', 'fix',
+    'ছবির রোগ নিশ্চিত নয়, অথচ ওষুধ বা স্প্রে করতে বলা হয়েছে', 'The photo diagnosis is not confirmed, but the answer tells the farmer to spray or apply a chemical; advise showing the officer first'));
+
   // C1: every cited passage must be one the app retrieved for this turn; anything else is an invented source.
   const given = givenCitations(data);
   const unknown = citedIds(reply).filter((id) => !given.has(id));
@@ -560,6 +576,13 @@ export function checkReply({ reply = '', proposals = [], data = {}, role = 'farm
   return { ok: !problems.some((p) => p.level === 'fix'), problems, proposals: kept, ceiling, limits };
 }
 
+// "spray", "apply fungicide", "ছিটান" ... : advice to use a chemical, which needs a confirmed problem first.
+const SPRAY = /(\bspray|fungicide|insecticide|pesticide|bactericide|ছিটা|স্প্রে|ছত্রাকনাশক|কীটনাশক|বালাইনাশক)/i;
+const NEGATED = /(do not|don't|never|not yet|before (?:any|you)|avoid|না|করবেন না|নয়)/i;
+export function doseOrSpray(reply) {
+  return String(reply ?? '').split(/(?<=[.!?।])\s+|\n+/).some((x) => SPRAY.test(x) && !NEGATED.test(x));
+}
+
 // The note that goes back to the model for its second try (in English: it is an instruction, not for the person).
 export function retryNote(problems) {
   const fix = problems.filter((p) => p.level === 'fix');
@@ -591,6 +614,15 @@ export function repairReply(reply, problems, data, lang = 'en') {
     const all = sentences(out);
     if (bad.size && bad.size < all.length) out = all.filter((_, i) => !bad.has(i)).join(' ');
     else if (bad.size) out += lang === 'en' ? ' (The app was not given that source; check it with your agriculture officer.)' : ' (এই উৎসটি অ্যাপ দেয়নি; কৃষি অফিসারের কাছে মিলিয়ে নিন।)';
+  }
+  if (ids.has('V1_VISUAL_OVERCLAIM') || ids.has('V2_CONTROL_WITHOUT_DIAGNOSIS')) {
+    // drop the sentences that name the photo's problem as fact or tell the farmer to spray, then say what the photo
+    // evidence does allow, in the record's own words
+    const visual = data.crop_doctor_last?.visual;
+    const over = new Set(overclaims(out, visual).map((o) => o.sentence));
+    out = sentences(out).filter((x) => !over.has(x.trim().slice(0, 160)) && !(ids.has('V2_CONTROL_WITHOUT_DIAGNOSIS') && doseOrSpray(x))).join(' ');
+    if (visual?.say) out = `${lang === 'en' ? visual.say.en : visual.say.bn} ${out}`;
+    out += lang === 'en' ? ' Show the affected plants to your agriculture officer before using any chemical.' : ' কোনো ওষুধ দেওয়ার আগে আক্রান্ত গাছ কৃষি কর্মকর্তাকে দেখান।';
   }
   if (ids.has('C1_UNKNOWN_CITATION')) {
     const given = givenCitations(data);

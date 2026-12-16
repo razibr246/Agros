@@ -1,0 +1,88 @@
+{
+ "prov": {
+  "climate": "REAL",
+  "soil": "REAL"
+ },
+ "farmer": {
+  "id": "F-demo",
+  "name": "নমুনা কৃষক (ডেমো)",
+  "upazila": "godagari"
+ },
+ "today": {
+  "water": {
+   "color": "GREEN",
+   "reasons": [
+    {
+     "bn": "আগামী ৩ দিনে ১২ মিমি বৃষ্টির পূর্বাভাস",
+     "en": "12 mm of rain forecast in the next 3 days"
+    }
+   ]
+  },
+  "weather": {
+   "rainNext3": 12,
+   "rain7": 2,
+   "tmax": 30,
+   "live": true
+  }
+ },
+ "requests": [
+  {
+   "id": "R-1",
+   "title": "ধানের পাতায় দাগ",
+   "status": "open"
+  }
+ ],
+ "crop_doctor_last": {
+  "crop": "boro",
+  "photoInChat": true,
+  "visual": {
+   "crop": "boro",
+   "phoneModel": true,
+   "cloudModel": false,
+   "named": null,
+   "conflict": false,
+   "level": "possible",
+   "candidates": [
+    {
+     "key": "blast",
+     "id": "blast",
+     "bn": "ব্লাস্ট",
+     "en": "Blast",
+     "prob": 0.81,
+     "source": "phone"
+    },
+    {
+     "key": "brown_spot",
+     "id": "brown_spot",
+     "bn": "বাদামি দাগ",
+     "en": "Brown spot",
+     "prob": 0.12,
+     "source": "phone"
+    }
+   ],
+   "mayName": false,
+   "mayAdviseControl": false,
+   "officer": true,
+   "say": {
+    "bn": "হতে পারে \"ব্লাস্ট\", তবে নিশ্চিত নয়। আরেকটি ছবি দিন বা কর্মকর্তাকে দেখান।",
+    "en": "Possibly \"Blast\", but not certain. Add another photo or show your officer."
+   }
+  },
+  "named": null,
+  "notSure": true,
+  "guesses": [
+   {
+    "key": "blast",
+    "en": "Blast",
+    "likelihood": 0.81,
+    "source": "phone"
+   },
+   {
+    "key": "brown_spot",
+    "en": "Brown spot",
+    "likelihood": 0.12,
+    "source": "phone"
+   }
+  ]
+ }
+}

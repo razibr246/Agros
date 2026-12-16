@@ -21,21 +21,57 @@ const segDist = (px, pz, [ax, az], [bx, bz]) => {
 export function bakeNav(L, { cell = 0.8, radius = 0.45 } = {}) {
   const R = WORLD_R, n = Math.ceil((2 * R) / cell), cost = new Float32Array(n * n);
   const fx = FIELD_W / 2, fz = FIELD_D / 2;
+  const blockers = L.blockers.map((b) => ({
+    ...b,
+    reachX: b.r ? b.r + radius : Math.hypot(b.hw + radius, b.hd + radius),
+    reachZ: b.r ? b.r + radius : Math.hypot(b.hw + radius, b.hd + radius),
+  }));
+  const tile = 8, tiles = Math.ceil((2 * R) / tile), blockerGrid = Array.from({ length: tiles * tiles }, () => []);
+  for (const b of blockers) {
+    const i0 = Math.max(0, Math.floor((b.x - b.reachX + R) / tile)), i1 = Math.min(tiles - 1, Math.floor((b.x + b.reachX + R) / tile));
+    const j0 = Math.max(0, Math.floor((b.z - b.reachZ + R) / tile)), j1 = Math.min(tiles - 1, Math.floor((b.z + b.reachZ + R) / tile));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) blockerGrid[j * tiles + i].push(b);
+  }
+  const pathSegments = L.paths.flatMap((path) => path.slice(1).map((point, k) => {
+    const a = path[k], b = point;
+    return { a, b, minX: Math.min(a[0], b[0]) - 1.3, maxX: Math.max(a[0], b[0]) + 1.3,
+      minZ: Math.min(a[1], b[1]) - 1.3, maxZ: Math.max(a[1], b[1]) + 1.3 };
+  }));
+  const cropCells = new Uint8Array(n * n);
+  for (const [x0, x1, z0, z1, kind] of L.patches ?? []) {
+    if (kind === 'bare') continue;
+    const i0 = Math.max(0, Math.floor((x0 + R) / cell) - 1), i1 = Math.min(n - 1, Math.ceil((x1 + R) / cell));
+    const j0 = Math.max(0, Math.floor((z0 + R) / cell) - 1), j1 = Math.min(n - 1, Math.ceil((z1 + R) / cell));
+    for (let j = j0; j <= j1; j++) {
+      const z = -R + (j + 0.5) * cell;
+      if (z <= z0 || z >= z1) continue;
+      for (let i = i0; i <= i1; i++) {
+        const x = -R + (i + 0.5) * cell;
+        if (x > x0 && x < x1) cropCells[j * n + i] = 1;
+      }
+    }
+  }
   for (let j = 0; j < n; j++) {
     for (let i = 0; i < n; i++) {
       const x = -R + (i + 0.5) * cell, z = -R + (j + 0.5) * cell;
       let c = AREA.grass;
       if (Math.hypot(x, z) > R - radius || inWater(L, x, z)) c = Infinity;
       else {
-        for (const b of L.blockers) {
-          if (b.r) { if (Math.hypot(x - b.x, z - b.z) < b.r + radius) { c = Infinity; break; } }
-          else { const dx = x - b.x, dz = z - b.z, u = dx * b.c - dz * b.s, v = dx * b.s + dz * b.c; if (Math.abs(u) < b.hw + radius && Math.abs(v) < b.hd + radius) { c = Infinity; break; } }
+        const bi = Math.min(tiles - 1, Math.floor((x + R) / tile)), bj = Math.min(tiles - 1, Math.floor((z + R) / tile));
+        for (const b of blockerGrid[bj * tiles + bi]) {
+          const dx = x - b.x, dz = z - b.z;
+          if (Math.abs(dx) >= b.reachX || Math.abs(dz) >= b.reachZ) continue;
+          if (b.r) { if (dx * dx + dz * dz < b.reachX * b.reachX) { c = Infinity; break; } }
+          else { const u = dx * b.c - dz * b.s, v = dx * b.s + dz * b.c; if (Math.abs(u) < b.hw + radius && Math.abs(v) < b.hd + radius) { c = Infinity; break; } }
         }
       }
       if (c !== Infinity) {
         if (Math.abs(x) < fx && Math.abs(z) < fz) c = AREA.plots;
-        else if (L.patches?.some(([x0, x1, z0, z1, k]) => k !== 'bare' && x > x0 && x < x1 && z > z0 && z < z1)) c = AREA.crops;
-        for (const p of L.paths) for (let k = 1; k < p.length && c !== AREA.path; k++) if (segDist(x, z, p[k - 1], p[k]) < 1.3) c = AREA.path;
+        else if (cropCells[j * n + i]) c = AREA.crops;
+        for (const { a, b, minX, maxX, minZ, maxZ } of pathSegments) {
+          if (c === AREA.path) break;
+          if (x >= minX && x <= maxX && z >= minZ && z <= maxZ && segDist(x, z, a, b) < 1.3) c = AREA.path;
+        }
       }
       cost[j * n + i] = c;
     }

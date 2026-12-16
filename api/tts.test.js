@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import handler, { wav, downsampleWav, ttsBandwidthProfile } from './tts.js';
+import handler, { wav, downsampleWav, ttsBandwidthProfile, spokenTranscript } from './tts.js';
 import { resetPool } from './_keypool.js';
 
 function response() {
@@ -249,5 +249,33 @@ test('2G Opus low-bandwidth mode downsamples WAV or passes through Opus with com
     assert.equal(resOpus.body.mime, 'audio/ogg; codecs=opus');
     assert.equal(resOpus.body.codec, 'opus');
     assert.equal(resOpus.body.bitrateKbps, 12);
+  });
+});
+
+test('spokenTranscript strips citation markers, markdown, and expands agricultural units', () => {
+  const bn = spokenTranscript('**বোরো** ধানে 12 mm বৃষ্টি এবং 35°C তাপমাত্রায় ৳500 বাঁচবে [cite:p1]।', 'bn');
+  assert.ok(!bn.includes('**') && !bn.includes('cite:'));
+  assert.ok(bn.includes('১২ মিলিমিটার') && bn.includes('৩৫ ডিগ্রি সেলসিয়াস') && bn.includes('৫০০ টাকা'));
+
+  const en = spokenTranscript('Hold irrigation at 35°C to save `৳500` [f:2].', 'en');
+  assert.equal(en, 'Hold irrigation at 35 degrees Celsius to save 500 taka.');
+});
+
+test('fast voice-agent mode prefers gemini-3.8-flash-lite-tts first', async () => {
+  const calls = [];
+  await withEnv({ GEMINI_API_KEY: 'test-key' }, async () => {
+    globalThis.fetch = async (url, init) => {
+      const payload = JSON.parse(init.body);
+      calls.push(payload.model);
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ output_audio: { mime_type: 'audio/wav', data: wav(Buffer.alloc(32)).toString('base64') } }),
+      };
+    };
+    const res = response();
+    await handler({ method: 'POST', body: { text: 'আজ সেচ দেবেন না।', lang: 'bn', fast: true } }, res);
+    assert.equal(res.statusCode, 200);
+    assert.deepEqual(calls, ['gemini-3.8-flash-lite-tts']);
   });
 });

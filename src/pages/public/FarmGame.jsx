@@ -136,7 +136,14 @@ function Preview({ id, mood = 'idle', className = '' }) {
     </>
   );
 }
-let portraitCache = null;
+// Head-and-shoulders pictures of the seven farmers, drawn once in the browser and kept in localStorage under a key
+// made from their looks, so a later visit shows them at once and a changed look draws them again.
+const PORTRAIT_KEY = (() => {
+  const txt = JSON.stringify(FARMER_IDS.map((id) => REGIONS[id].farmer.look)); let h = 0;
+  for (let i = 0; i < txt.length; i++) h = (h * 31 + txt.charCodeAt(i)) | 0;
+  return `agros:farm:portraits:v2:${(h >>> 0).toString(36)}`;
+})();
+let portraitCache = (() => { try { const v = JSON.parse(localStorage.getItem(PORTRAIT_KEY) || 'null'); return Array.isArray(v) && v.length === FARMER_IDS.length ? v : null; } catch { return null; } })();
 function usePortraits() {
   const [pics, setPics] = useState(portraitCache);
   useEffect(() => {
@@ -145,8 +152,9 @@ function usePortraits() {
     // drawn when the browser is idle, so the picker opens first
     const ric = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 60));
     const t = ric(() => {
-      portraits(FARMER_IDS.map((id) => REGIONS[id].farmer.look)).then((pictures) => {
+      portraits(FARMER_IDS.map((id) => REGIONS[id].farmer.look), 240, 'bust').then((pictures) => {
         portraitCache = pictures;
+        try { localStorage.setItem(PORTRAIT_KEY, JSON.stringify(pictures)); } catch { /* storage full: draw again next time */ }
         if (alive) setPics(pictures);
       }).catch(() => { /* no WebGL */ });
     }, { timeout: 1200 });

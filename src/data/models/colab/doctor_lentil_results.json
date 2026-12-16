@@ -1,8 +1,8 @@
 {
  "status": "MODEL",
- "generated": "2026-12-13T17:21:57Z",
- "ran_on": "3ac31677e93b x86_64, cuda (Tesla T4)",
- "seconds": 3400,
+ "generated": "2026-12-16T09:16:56Z",
+ "ran_on": "b3c296747ab7 x86_64, cuda (Tesla T4)",
+ "seconds": 1089,
  "crop": "lentil",
  "name": {
   "bn": "\u09ae\u09b8\u09c1\u09b0",
@@ -38,249 +38,293 @@
   "powdery_mildew",
   "rust"
  ],
- "model": "EfficientNet-B2",
- "image_size": 260,
+ "model": "ConvNeXt-Tiny",
+ "image_size": 288,
  "epochs": {
-  "head": 3,
-  "fine": 20
+  "head": 2,
+  "fine": 25
  },
  "history": [
   {
    "stage": "head",
    "epoch": 1,
-   "val": 0.6109725685785536
+   "val": 0.669576059850374
   },
   {
    "stage": "head",
    "epoch": 2,
-   "val": 0.6645885286783042
-  },
-  {
-   "stage": "head",
-   "epoch": 3,
-   "val": 0.672069825436409
+   "val": 0.6982543640897756
   },
   {
    "stage": "fine-tune",
    "epoch": 1,
-   "val": 0.726932668329177
+   "val": 0.7369077306733167
   },
   {
    "stage": "fine-tune",
    "epoch": 2,
-   "val": 0.7992518703241895
+   "val": 0.7643391521197007
   },
   {
    "stage": "fine-tune",
    "epoch": 3,
-   "val": 0.8491271820448878
+   "val": 0.7992518703241895
   },
   {
    "stage": "fine-tune",
    "epoch": 4,
-   "val": 0.85785536159601
+   "val": 0.8054862842892768
   },
   {
    "stage": "fine-tune",
    "epoch": 5,
-   "val": 0.8628428927680798
+   "val": 0.7456359102244389
   },
   {
    "stage": "fine-tune",
    "epoch": 6,
-   "val": 0.8653366583541147
+   "val": 0.8366583541147132
   },
   {
    "stage": "fine-tune",
    "epoch": 7,
-   "val": 0.8703241895261845
+   "val": 0.8391521197007481
   },
   {
    "stage": "fine-tune",
    "epoch": 8,
-   "val": 0.8877805486284289
+   "val": 0.8428927680798005
   },
   {
    "stage": "fine-tune",
    "epoch": 9,
-   "val": 0.8840399002493765
+   "val": 0.8491271820448878
   },
   {
    "stage": "fine-tune",
    "epoch": 10,
-   "val": 0.8965087281795511
+   "val": 0.8591022443890274
   },
   {
    "stage": "fine-tune",
    "epoch": 11,
-   "val": 0.8915211970074813
+   "val": 0.8665835411471322
   },
   {
    "stage": "fine-tune",
    "epoch": 12,
-   "val": 0.8915211970074813
+   "val": 0.8678304239401496
   },
   {
    "stage": "fine-tune",
    "epoch": 13,
-   "val": 0.899002493765586
+   "val": 0.8640897755610972
   },
   {
    "stage": "fine-tune",
    "epoch": 14,
-   "val": 0.8952618453865336
+   "val": 0.871571072319202
   },
   {
    "stage": "fine-tune",
    "epoch": 15,
-   "val": 0.899002493765586
+   "val": 0.8753117206982544
   },
   {
    "stage": "fine-tune",
    "epoch": 16,
-   "val": 0.9039900249376559
+   "val": 0.8740648379052369
   },
   {
    "stage": "fine-tune",
    "epoch": 17,
-   "val": 0.9039900249376559
+   "val": 0.8690773067331671
   },
   {
    "stage": "fine-tune",
    "epoch": 18,
-   "val": 0.9052369077306733
+   "val": 0.8765586034912718
   },
   {
    "stage": "fine-tune",
    "epoch": 19,
-   "val": 0.9077306733167082
+   "val": 0.8765586034912718
   },
   {
    "stage": "fine-tune",
    "epoch": 20,
-   "val": 0.9064837905236908
+   "val": 0.885286783042394
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 21,
+   "val": 0.8740648379052369
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 22,
+   "val": 0.8778054862842892
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 23,
+   "val": 0.8827930174563591
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 24,
+   "val": 0.8827930174563591
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 25,
+   "val": 0.8840399002493765
   }
  ],
  "target": 0.95,
- "cut_from_validation": 0.83,
+ "cut_from_validation": 0.71,
  "results": {
-  "EfficientNet-B2": {
+  "ConvNeXt-Tiny": {
    "test": {
-    "accuracy": 0.8952618453865336,
+    "accuracy": 0.8890274314214464,
     "ci95": [
-     0.8721511404438355,
-     0.9146039737125943
+     0.865406853138324,
+     0.908938874359487
     ],
     "n": 802,
     "selective": [
      {
       "cut": 0.5,
-      "coverage": 0.9875311720698254,
-      "answered": 792,
-      "right": 713,
-      "accuracy": 0.9002525252525253
+      "coverage": 0.9750623441396509,
+      "answered": 782,
+      "right": 703,
+      "accuracy": 0.8989769820971867
      },
      {
       "cut": 0.6,
-      "coverage": 0.9551122194513716,
-      "answered": 766,
-      "right": 698,
-      "accuracy": 0.9112271540469974
+      "coverage": 0.9251870324189526,
+      "answered": 742,
+      "right": 681,
+      "accuracy": 0.9177897574123989
      },
      {
       "cut": 0.7,
-      "coverage": 0.9139650872817955,
-      "answered": 733,
-      "right": 683,
-      "accuracy": 0.931787175989086
+      "coverage": 0.8566084788029925,
+      "answered": 687,
+      "right": 649,
+      "accuracy": 0.9446870451237264
      },
      {
       "cut": 0.8,
-      "coverage": 0.8603491271820449,
-      "answered": 690,
-      "right": 651,
-      "accuracy": 0.9434782608695652
+      "coverage": 0.7755610972568578,
+      "answered": 622,
+      "right": 599,
+      "accuracy": 0.9630225080385852
      },
      {
       "cut": 0.85,
-      "coverage": 0.8104738154613467,
-      "answered": 650,
-      "right": 620,
-      "accuracy": 0.9538461538461539
+      "coverage": 0.7082294264339152,
+      "answered": 568,
+      "right": 550,
+      "accuracy": 0.9683098591549296
      },
      {
       "cut": 0.9,
-      "coverage": 0.6583541147132169,
-      "answered": 528,
-      "right": 511,
-      "accuracy": 0.9678030303030303
+      "coverage": 0.5448877805486284,
+      "answered": 437,
+      "right": 429,
+      "accuracy": 0.9816933638443935
      },
      {
       "cut": 0.95,
-      "coverage": 0.10099750623441396,
-      "answered": 81,
-      "right": 77,
-      "accuracy": 0.9506172839506173
+      "coverage": 0.0773067331670823,
+      "answered": 62,
+      "right": 61,
+      "accuracy": 0.9838709677419355
      }
     ],
     "at_cut": {
-     "cut": 0.83,
-     "coverage": 0.830423940149626,
-     "answered": 666,
-     "right": 632,
-     "accuracy": 0.948948948948949
+     "cut": 0.71,
+     "coverage": 0.8466334164588528,
+     "answered": 679,
+     "right": 645,
+     "accuracy": 0.9499263622974963
     },
     "at_cut_ci95": [
-     0.9295081036712506,
-     0.9632402714669911
+     0.9308418624898686,
+     0.9639483787608109
     ],
     "confusion": [
      [
-      151,
-      22,
-      1,
-      4
-     ],
-     [
-      9,
-      201,
-      27,
+      152,
+      6,
+      0,
       7
      ],
      [
-      0,
-      7,
-      185,
-      1
+      19,
+      192,
+      19,
+      10
      ],
      [
-      0,
-      3,
-      3,
-      181
+      2,
+      16,
+      197,
+      5
+     ],
+     [
+      2,
+      1,
+      2,
+      172
      ]
     ],
-    "per_class": {
+    "at_cut_per_class": {
      "ascochyta_blight": {
-      "n": 178,
-      "right": 151
+      "named": 142,
+      "right": 134,
+      "n": 165
      },
      "healthy": {
-      "n": 244,
-      "right": 201
+      "named": 178,
+      "right": 172,
+      "n": 240
      },
      "powdery_mildew": {
-      "n": 193,
-      "right": 185
+      "named": 187,
+      "right": 178,
+      "n": 220
      },
      "rust": {
-      "n": 187,
-      "right": 181
+      "named": 172,
+      "right": 161,
+      "n": 177
+     }
+    },
+    "per_class": {
+     "ascochyta_blight": {
+      "n": 165,
+      "right": 152
+     },
+     "healthy": {
+      "n": 240,
+      "right": 192
+     },
+     "powdery_mildew": {
+      "n": 220,
+      "right": 197
+     },
+     "rust": {
+      "n": 177,
+      "right": 172
      }
     }
    }
   }
  },
- "best": "EfficientNet-B2",
+ "best": "ConvNeXt-Tiny",
+ "augmentation": "field",
+ "field_check": [],
  "note": "Epoch and cut-off chosen on validation photos only; test photos scored once after training."
 }

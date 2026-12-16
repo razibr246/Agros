@@ -18,7 +18,7 @@
   "tan_spot",
   "yellow_rust"
  ],
- "size": 320,
+ "size": 260,
  "mean": [
   0.485,
   0.456,
@@ -30,9 +30,10 @@
   0.225
  ],
  "model": "EfficientNet-B2 \u00b7 wheat",
- "cut": 0.785,
- "test_accuracy": 0.863066538090646,
+ "cut": 0.63,
+ "test_accuracy": 0.8536931818181818,
  "sources": [
   "kushagra3204/wheat-plant-diseases"
- ]
+ ],
+ "int8": false
 }

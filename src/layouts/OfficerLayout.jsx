@@ -265,7 +265,7 @@ export default function OfficerLayout() {
                   title={T('এলাকার সতর্কতা দেখুন', 'View area alerts')}
                 >
                   <span className="h-2 w-2 shrink-0 rounded-full bg-red-600 animate-pulse" />
-                  <span>{T(`${num(alertsCount, s.lang)}টি সতর্কতা`, `${alertsCount} alerts`)}</span>
+                  <span>{T(`${num(alertsCount, s.lang)}টি সতর্কতা`, `${alertsCount} ${alertsCount === 1 ? 'alert' : 'alerts'}`)}</span>
                 </button>
               )}
               <button type="button" onClick={() => setShowSearch(!showSearch)} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-border bg-white text-ink/75 hover:bg-primary-50 active:scale-95 sm:h-10 sm:w-10 md:hidden" aria-label={T('খুঁজুন', 'Search')} aria-expanded={showSearch}>
@@ -312,7 +312,7 @@ export default function OfficerLayout() {
           </div>
         )}
         {/* Switching union re-plays a soft fade, so the change of data reads as a change, not a flicker. */}
-        <main id="main" tabIndex={-1} className={`officer-main mx-auto max-w-[1280px] scroll-mt-20 p-4 outline-none sm:p-6 lg:p-8 ${macosPortal ? 'md:pb-24' : ''}`}><div key={s.officerUnion} className="union-fade"><PageOutlet /></div></main>
+        <main id="main" tabIndex={-1} className={`officer-main mx-auto max-w-[1280px] scroll-mt-20 p-4 pb-32 outline-none sm:p-6 sm:pb-32 lg:p-8 ${macosPortal ? 'md:pb-32' : 'lg:pb-20'}`}><div key={s.officerUnion} className="union-fade"><PageOutlet /></div></main>
         <ScrollProgress />
         <OfficerTour />
         <MacPortalDock portal="officer" items={dockItems} />

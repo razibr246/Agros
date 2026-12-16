@@ -67,17 +67,17 @@ export default function HeroTypedLine() {
   }, [text, deleting, idx, list]);
 
   return (
-    <div className="mt-4 inline-flex max-w-full items-center gap-2.5 rounded-2xl border border-primary-900/10 bg-white/75 px-3.5 py-2 shadow-[inset_0_1px_0_#fff,0_6px_18px_-10px_rgba(13,38,20,.18)] backdrop-blur-md">
+    <div className="font-macos mt-4 inline-flex max-w-full items-center gap-2.5 rounded-full border border-white/65 bg-white/72 px-3.5 py-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_6px_18px_-8px_rgba(13,38,20,.16)] backdrop-blur-xl">
       <span className="relative flex h-2 w-2 shrink-0">
         <span className="ag-ping absolute inline-flex h-full w-full rounded-full bg-coral-400" />
         <span className="relative inline-flex h-2 w-2 rounded-full bg-coral-500" />
       </span>
-      <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-coral-600 shrink-0">
+      <span className="shrink-0 text-[11.5px] font-semibold uppercase tracking-[0.04em] text-coral-600 [text-shadow:0_0_12px_rgba(232,89,58,0.34)]">
         {lang === 'bn' ? 'এগ্রোস জানায়' : 'Agros tells you'}
       </span>
-      <span className="min-w-0 truncate text-[14px] font-semibold text-primary-950 sm:text-[15px]">
+      <span className="min-w-0 truncate text-[14.5px] font-medium tracking-[-0.011em] text-primary-950 [text-shadow:0_0_12px_rgba(19,38,27,0.16)] sm:text-[15px]">
         {text}
-        <span aria-hidden="true" className="voice-caret inline-block font-bold text-coral-500">|</span>
+        <span aria-hidden="true" className="voice-caret inline-block font-semibold text-coral-500 [text-shadow:0_0_10px_rgba(232,89,58,0.55)]">|</span>
       </span>
     </div>
   );

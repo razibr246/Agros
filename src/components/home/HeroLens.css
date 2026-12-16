@@ -38,7 +38,7 @@
 .hl .hl-rec { animation: hl-blink 1.2s steps(2, jump-none) infinite; }
 @keyframes hl-blink { 50% { opacity: .2; } }
 .hl .hl-readout { display: inline-block; animation: hl-flip .45s cubic-bezier(.22,1,.36,1) backwards; }
-@keyframes hl-flip { from { opacity: 0; transform: translateY(5px); filter: blur(2px); } }
+@keyframes hl-flip { from { opacity: 0; transform: translateY(5px); } }
 
 /* The chip being read: its foot bar fills over the reading time. */
 .hl .hl-fill { background: linear-gradient(90deg, #f6c445, #f42a41); transform-origin: 0 50%; animation: hl-bar 2.8s linear both; opacity: .8; }

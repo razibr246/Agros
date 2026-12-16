@@ -241,7 +241,7 @@ export default function Alerts() {
         {wx.filter((w) => w.level !== 'high').map((w) => <WeatherCard key={`${union.id}-${w.id}`} w={w} union={union} sign={sign} />)}
         {sat.length > 0 && (
           <Card className="lift border-l-4 !border-l-sky-700 p-5 transition-all duration-200 hover:shadow-md">
-            <div className="flex flex-wrap items-center gap-2"><Satellite size={19} className="text-sky-700" /><h2 className="text-[17px] font-bold">{T(`উপগ্রহে ${num(sat.length, 'bn')}টি জমি দুর্বল বা অস্বাভাবিক দেখাচ্ছে`, `${num(sat.length, 'en')} fields look weak or unusual from space`)}</h2><Tags list={['REAL', 'RULE']} /></div>
+            <div className="flex flex-wrap items-center gap-2"><Satellite size={19} className="text-sky-700" /><h2 className="text-[17px] font-bold">{T(`উপগ্রহে ${num(sat.length, 'bn')}টি জমি দুর্বল বা অস্বাভাবিক দেখাচ্ছে`, `${num(sat.length, 'en')} ${sat.length === 1 ? 'field looks' : 'fields look'} weak or unusual from space`)}</h2><Tags list={['REAL', 'RULE']} /></div>
             <p className="mt-0.5 text-[12.5px] text-muted">{T('সেন্টিনেল-২-এর শেষ পরিষ্কার ছবি, ১০ মিটার। উপগ্রহ রোগ চিনতে পারে না, শুধু দেখায় কোথায় ফসল দুর্বল; জমিতে গিয়ে দেখা দরকার।', 'Latest clear Sentinel-2 pass, 10 m. A satellite cannot name a disease, only show where the crop is weaker; it needs a field visit.')}</p>
             <ul className="mt-3 divide-y divide-border">
               {sat.map(({ p, r, f }) => (

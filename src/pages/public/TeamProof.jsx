@@ -6,14 +6,16 @@ import { Link } from 'react-router-dom';
 import { BadgeCheck, Ear, FileText, Hammer, Link2, Smartphone, Hand, GraduationCap, Landmark, Leaf, Snowflake, Truck, UserPlus, Users } from 'lucide-react';
 import { useStore } from '../../store';
 import { TEAM, LETTER, CIRCLES, JOURNEY } from '../../data/team';
-import { PROJECT_NAME } from '../../config/brand';
+import { PROJECT_NAME, PROJECT_TEAM } from '../../config/brand';
+import { BotanicalSprig } from '../../components/art/AgrosArt';
+import { scrollToEl } from '../../components/Motion';
 
 const base = import.meta.env.BASE_URL || '/';
 const src = (p) => `${base}${p}`;
 const ICON = { officers: Landmark, faculty: GraduationCap, farmers: Leaf, supply: Snowflake };
 
 // Adds `is-in` once the element is on screen; everything shows at once when motion is reduced.
-function useReveal(threshold = 0.06) {
+function useReveal(threshold = 0) {
   const ref = useRef(null);
   const [inView, setIn] = useState(false);
   useEffect(() => {
@@ -23,7 +25,11 @@ function useReveal(threshold = 0.06) {
       setIn(true);
       return undefined;
     }
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setIn(true); io.disconnect(); } }, { threshold, rootMargin: '0px 0px -8% 0px' });
+    if (el.getBoundingClientRect().top < window.innerHeight * 1.15) {
+      setIn(true);
+      return undefined;
+    }
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setIn(true); io.disconnect(); } }, { threshold, rootMargin: '20% 0px 20% 0px' });
     io.observe(el);
     return () => io.disconnect();
   }, [threshold]);
@@ -97,7 +103,6 @@ function MemberCard({ p, i, L, T }) {
             <span key={r.en} className="rounded-full bg-white/15 px-2.5 py-0.5 text-[11.5px] font-medium text-white backdrop-blur-sm ring-1 ring-white/10">{L(r)}</span>
           ))}
         </div>
-        {p.note && <p className="mt-2 text-[12.5px] leading-5 text-white/85">{L(p.note)}</p>}
       </div>
     </Reveal>
   );
@@ -177,10 +182,10 @@ export default function TeamProof() {
   const lang = s?.lang || 'bn';
   const signers = LETTER.signedBy.map((id) => TEAM.find((p) => p.id === id)).filter(Boolean);
   return (
-    <main className="tp-page pb-16">
+    <div className="tp-page pb-16">
       <style>{`
-        .tp-reveal{opacity:0;filter:blur(14px);transform:translateY(22px) scale(.985);transition:opacity .9s cubic-bezier(.2,.7,.2,1) var(--d,0ms),filter 1.1s cubic-bezier(.2,.7,.2,1) var(--d,0ms),transform .9s cubic-bezier(.2,.7,.2,1) var(--d,0ms)}
-        .tp-reveal.is-in{opacity:1;filter:none;transform:none}
+        .tp-reveal{opacity:0;transform:translateY(12px);transition:opacity .38s cubic-bezier(.2,.7,.2,1) var(--d,0ms),transform .38s cubic-bezier(.2,.7,.2,1) var(--d,0ms)}
+        .tp-reveal.is-in{opacity:1;transform:none}
         .tp-photo{transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
         .group:hover .tp-photo{transform:scale(1.045)}
         .tp-slot{animation:tpPulse 3.2s ease-in-out infinite}
@@ -203,8 +208,8 @@ export default function TeamProof() {
           </Reveal>
           <Reveal delay={240} className="mt-6 flex flex-wrap gap-2 text-[12.5px] font-semibold">
             {[['team', T('দল', 'Team')], ['journey', T('যেভাবে কাজ করেছি', 'How we worked')], ...CIRCLES.map((c) => [`circle-${c.id}`, L(c.title)])].map(([id, label]) => (
-              <a key={id} href={`#${id}`} onClick={(e) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}
-                className="rounded-full bg-white/10 px-3 py-1.5 ring-1 ring-white/15 transition hover:bg-white/20">{label}</a>
+              <button key={id} type="button" onClick={() => scrollToEl(document.getElementById(id))}
+                className="rounded-full bg-white/10 px-3 py-1.5 ring-1 ring-white/15 transition hover:bg-white/20">{label}</button>
             ))}
           </Reveal>
         </div>
@@ -212,10 +217,11 @@ export default function TeamProof() {
 
       <div className="mx-auto -mt-8 max-w-5xl px-4 sm:px-5">
         <section id="team" className="scroll-mt-24">
-          <Reveal className="mb-4 flex items-end justify-between gap-3 rounded-2xl bg-white/90 px-4 py-3 shadow-sm ring-1 ring-line backdrop-blur">
-            <div>
+          <Reveal className="relative mb-4 flex items-end justify-between gap-3 overflow-hidden rounded-2xl bg-white/90 px-4 py-3 shadow-sm ring-1 ring-line backdrop-blur">
+            <BotanicalSprig className="pointer-events-none absolute -right-4 -top-3 h-20 w-28 opacity-45" tone="green" />
+            <div className="relative z-10">
               <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-primary-700">{T('ধাপ ১', 'Circle 1')}</p>
-              <h2 className="font-display text-[22px] font-bold text-ink">{T('দল', 'The team')}</h2>
+              <h2 className="font-display text-[22px] font-bold text-ink">{T('দল', 'The team')} · <span className="text-primary-800">{PROJECT_TEAM}</span></h2>
             </div>
             <span className="text-[13px] font-semibold text-muted">{T(`${TEAM.length.toLocaleString('bn-BD')} জন`, `${TEAM.length} people`)}</span>
           </Reveal>
@@ -227,6 +233,17 @@ export default function TeamProof() {
               </div>
             ))}
           </div>
+          {TEAM.filter((p) => p.note).map((p) => (
+            <Reveal key={`${p.id}-note`} delay={140} className="mt-4 rounded-2xl border border-primary-200/80 bg-white/90 p-4 shadow-sm backdrop-blur sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="font-display text-[16px] font-bold text-ink">{L(p.name)}{p.place ? <span className="ml-2 text-[13px] font-semibold text-primary-700">· {L(p.place)}</span> : null}</p>
+                <span className="rounded-full bg-primary-50 px-2.5 py-0.5 text-[11px] font-bold text-primary-800 ring-1 ring-primary-200/70">
+                  {T('এনআরবি ও বৈশ্বিক বিস্তার', 'NRB & GLOBAL SCALE')}
+                </span>
+              </div>
+              <p className="mt-1.5 text-[13.5px] leading-6 text-muted">{L(p.note)}</p>
+            </Reveal>
+          ))}
         </section>
 
         <section className="mt-12" id="journey">
@@ -289,6 +306,6 @@ export default function TeamProof() {
           <Link to="/join" className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary-800 px-5 py-2.5 text-[14px] font-bold text-white shadow hover:bg-primary-700"><UserPlus className="size-4" />{T('অ্যাকাউন্ট খুলুন', 'Create an account')}</Link>
         </Reveal>
       </div>
-    </main>
+    </div>
   );
 }

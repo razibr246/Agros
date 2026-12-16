@@ -4,6 +4,10 @@
 // the two weathers blended softly across the middle. The pointer
 // moves the layers a little (parallax). It is decoration: the numbers beside it come from the data, not from this.
 // Everything holds still under "reduced motion".
+// 16 Dec 2026: the split follows the data. Given `rain` (one Rabi season's NASA POWER rain and the 25-season range),
+// the line between the two weathers slides: a wet season widens the flood, a dry one the drought, and a chip names
+// the season and its rain. People in it: a farmer under an umbrella in the downpour, a woman carrying water across
+// the cracked field, a heron fishing in the flood, a boat where the paddy should be, a dead tree on the dry side.
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../../store';
 import { hash } from '../../engine/motion';
@@ -27,6 +31,15 @@ const CSS = `
 @keyframes cs-flash{0%,92%,100%{opacity:0}94%{opacity:.35}96%{opacity:0}98%{opacity:.2}}
 .cs-sway{transform-box:fill-box;transform-origin:50% 100%;animation:cs-sway 3.4s ease-in-out infinite}
 .cs-ripple{transform-box:fill-box;transform-origin:center;animation:cs-ripple 3.2s ease-out infinite}
+.cs-split{transition:transform 1.5s cubic-bezier(.65,0,.25,1)}
+@keyframes cs-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes cs-heron{0%,55%,100%{transform:rotate(0)}65%,80%{transform:rotate(38deg)}}
+@keyframes cs-rock{0%,100%{transform:rotate(-3deg) translateY(0)}50%{transform:rotate(3deg) translateY(2px)}}
+@keyframes cs-walk{from{transform:translateX(0)}to{transform:translateX(120px)}}
+@keyframes cs-step{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}
+@keyframes cs-splash{0%{transform:translateY(0) scale(.4);opacity:0}30%{opacity:.9}100%{transform:translateY(-8px) scale(1.2);opacity:0}}
+@keyframes cs-chip{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.cs-anim{transform-box:fill-box}
 @media (prefers-reduced-motion:reduce){.cs-root *{animation:none!important;transition:none!important}}
 `;
 
@@ -93,6 +106,147 @@ function Birds() {
       {[0, 1, 2, 3, 4].map((i) => (
         <path key={i} d={`M${-20 - i * 18} ${70 + (i % 2) * 10 + i * 4}q5 -5 10 0q5 -5 10 0`} style={{ animation: `cs-fly ${22 + i}s linear ${-i * 3}s infinite` }} />
       ))}
+    </g>
+  );
+}
+
+// ---------- people and animals ----------
+
+// A farmer standing ankle-deep in the flood under a black umbrella: lungi folded up to the knee, a gamcha over the
+// shoulder, the umbrella held close with a bent arm, its ribs and scalloped rim dripping, swaying in the wind.
+function UmbrellaFarmer({ x, y }) {
+  const sk = '#8a5a3a', skD = '#6e4428';
+  return (
+    <g transform={`translate(${x} ${y}) scale(1.18)`}>
+      {[0, 1].map((i) => <ellipse key={i} className="cs-ripple" cx="0" cy="60" rx="20" ry="4" fill="none" stroke="#e6f0f6" strokeWidth="1" style={{ animationDelay: `${-i * 1.6}s` }} />)}
+      <g className="cs-anim" style={{ animation: 'cs-bob 3s ease-in-out infinite' }}>
+        {/* legs in the water */}
+        <path d="M-4 44 L-5 58 M4 44 L5 58" stroke={sk} strokeWidth="4.2" strokeLinecap="round" />
+        <path d="M-9 59 H9" stroke="#7fa7b8" strokeWidth="3" opacity=".7" />
+        {/* lungi folded to the knee, with checks */}
+        <path d="M-10 30 L10 30 L11 45 Q0 48 -11 45 Z" fill="#2f5f8a" />
+        <path d="M-10.5 36 H10.5 M-11 41 H11 M-3 30 L-3.4 46 M4 30 L4.4 46" stroke="#fff" strokeOpacity=".18" strokeWidth=".9" />
+        <path d="M-11 45 Q0 48 11 45" fill="none" stroke="#1d3f60" strokeWidth="1.4" />
+        {/* shirt, wet and darker at the hem */}
+        <path d="M-10 12 Q-10 7 -5 6.5 L5 6.5 Q10 7 10 12 L11 31 L-11 31 Z" fill="#ece5d2" />
+        <path d="M1 7 L5 6.5 Q10 7 10 12 L11 31 L3 31 Z" fill="#000" opacity=".1" />
+        <path d="M-11 27 H11 V31 H-11 Z" fill="#9fb2bd" opacity=".35" />
+        {/* gamcha over the left shoulder */}
+        <path d="M-9 8 Q-3 18 4 31 L1 32 Q-6 20 -11 11 Z" fill="#c23b36" /><path d="M-8 10 Q-3 19 2 29" fill="none" stroke="#fff" strokeOpacity=".5" strokeWidth=".7" strokeDasharray="2 1.5" />
+        {/* free arm hanging, hand by the thigh */}
+        <path d="M-9.5 10 Q-14 18 -13 28" fill="none" stroke="#ece5d2" strokeWidth="5.6" strokeLinecap="round" /><path d="M-13 26 L-13.4 33" stroke={sk} strokeWidth="3.6" strokeLinecap="round" /><circle cx="-13.4" cy="34" r="2.4" fill={sk} />
+        {/* head in three-quarter view */}
+        <rect x="-2.4" y="3" width="4.8" height="5" fill={skD} />
+        <ellipse cx="0" cy="-2" rx="6.2" ry="7" fill={sk} /><ellipse cx="-5.6" cy="-1" rx="1.4" ry="2" fill={sk} />
+        <path d="M-6.4 -2.6 Q-6.8 -10 0 -9.6 Q6.6 -10 6.2 -3.4 Q4 -6.4 0 -6 Q-3.6 -6 -6.4 -2.6 Z" fill="#1f1a17" />
+        <ellipse cx="2.4" cy="-2.2" rx=".8" ry="1" fill="#1b1410" /><path d="M5.6 -1 q1.4 1.2 .2 2.2" fill="none" stroke={skD} strokeWidth=".8" /><path d="M1 2.6 q2 1 3.6 -.2" fill="none" stroke="#4a2a1c" strokeWidth=".8" />
+        {/* umbrella, swaying, held with a bent arm */}
+        <g className="cs-anim" style={{ animation: 'cs-sway 4.2s ease-in-out infinite', transformOrigin: '50% 100%' }}>
+          <path d="M6 -34 V20" stroke="#2a2a2a" strokeWidth="1.3" />
+          <path d="M6 20 q0 4 -3 4" fill="none" stroke="#6b4a2c" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M-26 -22 Q6 -56 38 -22 Q32 -26 27 -22 Q22 -27 16.5 -22 Q11 -27 6 -22 Q1 -27 -4.5 -22 Q-10 -27 -15 -22 Q-20 -26 -26 -22 Z" fill="#20262e" />
+          <path d="M6 -48 L-15 -22 M6 -48 L-4.5 -22 M6 -48 L16.5 -22 M6 -48 L27 -22" stroke="#3a434e" strokeWidth=".8" />
+          <path d="M-18 -30 Q6 -52 30 -30" fill="none" stroke="#fff" strokeOpacity=".16" strokeWidth="2.2" />
+          <circle cx="6" cy="-49" r="1.4" fill="#2a2a2a" />
+          {[-26, -15, -4.5, 6, 16.5, 27, 38].map((dx, i) => <path key={i} className="cs-anim" d={`M${dx} -21 l-.6 3`} stroke="#dbe8f6" strokeWidth="1.2" strokeLinecap="round" style={{ animation: `cs-rain ${0.9 + (i % 3) * .2}s linear ${-i * .3}s infinite` }} />)}
+          {[-16, 0, 14, 28].map((dx, i) => <circle key={i} className="cs-anim" cx={dx} cy={-40 + Math.abs(dx - 6) * .45} r="1.6" fill="#e6f0f8" style={{ animation: `cs-splash .7s ease-out ${-i * .17}s infinite` }} />)}
+        </g>
+        <path d="M9 11 Q14 16 9 21 Q7 22 6 21" fill="none" stroke="#ece5d2" strokeWidth="5.6" strokeLinecap="round" />
+        <circle cx="6" cy="20.5" r="2.6" fill={sk} />
+      </g>
+    </g>
+  );
+}
+
+// A woman in a sari carrying a kolshi (water pot) on her hip across the cracked field: the sari's end over her head,
+// one arm around the pot, the other swinging, bare feet kicking up dust.
+function WaterCarrier({ x, y }) {
+  const sk = '#9a6235';
+  return (
+    <g transform={`translate(${x} ${y}) scale(1.12)`}>
+      <g className="cs-anim" style={{ animation: 'cs-walk 26s ease-in-out infinite alternate' }}>
+        <ellipse cx="2" cy="62" rx="14" ry="3" fill="#5d4426" opacity=".35" />
+        {[0, 1].map((i) => <circle key={i} className="cs-anim" cx={-8 + i * 6} cy="60" r="3" fill="#d9bf8a" opacity=".6" style={{ animation: `cs-splash 1.4s ease-out ${-i * .7}s infinite` }} />)}
+        <g className="cs-anim" style={{ animation: 'cs-bob .7s ease-in-out infinite' }}>
+          <g className="cs-anim" style={{ animation: 'cs-step .7s ease-in-out infinite alternate', transformOrigin: '50% 0%' }}><path d="M-3 44 L-4 60 l-3 1" stroke={sk} strokeWidth="3.6" strokeLinecap="round" fill="none" /></g>
+          <g className="cs-anim" style={{ animation: 'cs-step .7s ease-in-out infinite alternate-reverse', transformOrigin: '50% 0%' }}><path d="M3 44 L4 60 l3 1" stroke={sk} strokeWidth="3.6" strokeLinecap="round" fill="none" /></g>
+          {/* sari: skirt with pleats and a border */}
+          <path d="M-10 26 Q0 22 10 26 L13 54 Q0 57 -13 54 Z" fill="#2f8a6f" />
+          <path d="M-4 27 L-6 55 M1 26 L1 56 M6 27 L8 55" stroke="#000" strokeOpacity=".12" strokeWidth="1" />
+          <path d="M-13 54 Q0 57 13 54 L13 51 Q0 54 -13 51 Z" fill="#e2433a" /><path d="M-13 52.4 Q0 55.4 13 52.4" fill="none" stroke="#f6c453" strokeWidth=".8" />
+          {/* blouse and the pallu across the body and over the head */}
+          <path d="M-9 12 Q-9 7 -4 6.5 L4 6.5 Q9 7 9 12 L10 27 L-10 27 Z" fill="#e2433a" />
+          <path d="M-10 5 Q-2 -9 8 -2 L10 10 Q6 18 -2 28 L-8 27 Q-2 16 2 8 Q-4 2 -10 5 Z" fill="#35997b" />
+          <path d="M8 -2 L10 10 Q6 18 -2 28" fill="none" stroke="#f6c453" strokeWidth="1.1" />
+          {/* swinging arm */}
+          <g className="cs-anim" style={{ animation: 'cs-step .7s ease-in-out infinite alternate-reverse', transformOrigin: '50% 0%' }}><path d="M8 11 Q12 19 11 28" fill="none" stroke={sk} strokeWidth="3.4" strokeLinecap="round" /><circle cx="11" cy="29" r="2.2" fill={sk} /></g>
+          {/* head under the pallu */}
+          <ellipse cx="0" cy="0" rx="5.8" ry="6.6" fill={sk} />
+          <path d="M-7 1 Q-6 -10 1 -9 Q8 -9 7.6 0 L6 -1 Q5 -6 0 -6 Q-5 -6 -5.6 1 Z" fill="#35997b" />
+          <path d="M-5.4 -3 Q0 -6.4 5.2 -3" fill="none" stroke="#1f1a17" strokeWidth="1.6" />
+          <ellipse cx="2.2" cy=".2" rx=".8" ry="1" fill="#1b1410" /><circle cx="0" cy="-3.6" r=".8" fill="#c23b36" /><path d="M.6 3.6 q1.8 .8 3 -.4" fill="none" stroke="#5a2a1c" strokeWidth=".7" />
+          {/* the kolshi on her hip, her arm around it */}
+          <ellipse cx="-14" cy="27" rx="9.5" ry="8.6" fill="#c9733a" /><ellipse cx="-16.5" cy="24" rx="3.2" ry="2.2" fill="#fff" opacity=".25" />
+          <path d="M-19.5 19 h11 v-2.4 h-11 z" fill="#a8582a" /><path d="M-23 27 Q-14 31 -5 27" fill="none" stroke="#8a4520" strokeWidth=".8" />
+          <path d="M-8 11 Q-14 16 -20 22 Q-22 26 -18 29" fill="none" stroke={sk} strokeWidth="3.4" strokeLinecap="round" />
+        </g>
+      </g>
+    </g>
+  );
+}
+
+// An egret standing in the flood on jointed legs, its neck in an S; it strikes, comes up with a fish, and its
+// reflection wavers below.
+function Heron({ x, y }) {
+  const bird = (
+    <>
+      <path d="M-4 0 L-3 -9 L-5 -18 M3 0 L4 -9 L2 -18" stroke="#2a2a22" strokeWidth="1.3" fill="none" strokeLinejoin="round" />
+      <path d="M-14 -22 Q-4 -30 8 -26 Q12 -22 6 -18 Q-4 -15 -14 -22 Z" fill="#fbfbf6" />
+      <path d="M-14 -22 L-22 -18 M-12 -21 L-20 -15 M-10 -20 L-17 -13" stroke="#e8e8de" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M-6 -25 Q0 -28 5 -26" fill="none" stroke="#dcdcd0" strokeWidth=".8" />
+      <g className="cs-anim" style={{ animation: 'cs-heron 6s ease-in-out infinite', transformOrigin: '0% 100%' }}>
+        <path d="M6 -25 Q14 -30 8 -37 Q3 -43 9 -48" fill="none" stroke="#fbfbf6" strokeWidth="3.4" strokeLinecap="round" />
+        <ellipse cx="10" cy="-49" rx="3.4" ry="2.8" fill="#fbfbf6" /><path d="M8 -50 q-6 -2 -9 1" fill="none" stroke="#fbfbf6" strokeWidth=".8" />
+        <path d="M12.6 -50 L23 -48 L12.6 -47.6 Z" fill="#e0a52a" /><circle cx="11" cy="-50" r=".8" fill="#222" />
+        <path className="cs-anim" d="M19 -48.4 q3 -1.6 5 0 q-2 1.6 -5 0 Z M24 -48.4 l2 -1.4 v2.8 Z" fill="#b8c8d4" style={{ animation: 'cs-pulse 6s ease-in-out infinite' }} />
+      </g>
+    </>
+  );
+  return (
+    <g transform={`translate(${x} ${y}) scale(1.2)`}>
+      {bird}
+      <g transform="scale(1 -.55)" opacity=".22">{bird}</g>
+      <ellipse className="cs-ripple" cx="0" cy="0" rx="14" ry="2.2" fill="none" stroke="#e6f0f6" strokeWidth="1" />
+    </g>
+  );
+}
+
+// A nouka with a high curved prow and a bamboo canopy, a boatman standing at the stern pushing with a long pole.
+function Boat({ x, y }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(1.15)`}>
+      <g className="cs-anim" style={{ animation: 'cs-rock 3.4s ease-in-out infinite', transformOrigin: '50% 100%' }}>
+        <path d="M-34 -10 Q-30 4 0 5 Q30 4 36 -12 Q30 -6 22 -4 L-22 -4 Q-30 -5 -34 -10 Z" fill="#5a3418" />
+        <path d="M-30 -6 Q0 -2 32 -8" fill="none" stroke="#8a5a2a" strokeWidth="1.4" />
+        <path d="M-14 -4 Q-12 -18 2 -19 Q14 -18 14 -4 Z" fill="#a8823e" /><path d="M-10 -4 Q-9 -15 2 -16 M-4 -4 Q-3 -14 2 -16 M4 -4 Q4 -14 2 -16 M10 -4 Q9 -14 2 -16" fill="none" stroke="#7a5a26" strokeWidth=".8" />
+        <g transform="translate(26 -4)">
+          <path d="M-2 0 L-1 -11 M2 0 L1 -11" stroke="#7a4a2a" strokeWidth="2" />
+          <path d="M-4 -11 Q0 -13 4 -11 L4 -22 L-4 -22 Z" fill="#e9e2cc" /><circle cx="0" cy="-25.5" r="3.2" fill="#7a4a2a" /><path d="M-3.4 -27 Q0 -30 3.4 -27" fill="none" stroke="#c23b36" strokeWidth="1.6" />
+          <path d="M3 -19 L8 -14" stroke="#7a4a2a" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M-6 -40 L14 26" stroke="#c9b27a" strokeWidth="1.4" />
+        </g>
+      </g>
+      <ellipse cx="0" cy="6" rx="40" ry="3" fill="none" stroke="#e6f0f6" strokeWidth="1" opacity=".6" />
+    </g>
+  );
+}
+
+// A dead tree, bare branches, on the drought side.
+function DeadTree({ x, y }) {
+  return (
+    <g transform={`translate(${x} ${y})`} stroke="#6a4c2e" strokeLinecap="round" fill="none">
+      <path d="M0 0 Q2 -30 -2 -58" strokeWidth="5" />
+      <path d="M-1 -30 Q-16 -38 -22 -52 M0 -42 Q12 -50 16 -64 M-2 -50 Q-10 -60 -8 -70 M10 -54 l8 -4" strokeWidth="2.6" />
     </g>
   );
 }
@@ -184,7 +338,7 @@ const HILLS = {
 };
 const SNOW = [[190, 112], [480, 104], [320, 138], [200, 124], [500, 116]];
 
-function SceneArt({ id }) {
+function SceneArt({ id, shift = 0 }) {
   const c = COUNTRY[id];
   const uid = id;
   const [hFar, hNear] = HILLS[c.hills];
@@ -198,8 +352,8 @@ function SceneArt({ id }) {
         <linearGradient id={`wg${uid}`} x2="0" y2="1"><stop stopColor={c.wetG} /><stop offset="1" stopColor="#4d7387" /></linearGradient>
         <linearGradient id={`split${uid}`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={W} y2="190"><stop offset=".4" stopColor="#fff" /><stop offset=".6" stopColor="#000" /></linearGradient>
         <linearGradient id={`splitW${uid}`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={W} y2="190"><stop offset=".4" stopColor="#000" /><stop offset=".6" stopColor="#fff" /></linearGradient>
-        <mask id={`dry${uid}`} maskUnits="userSpaceOnUse" x="0" y="0" width={W} height={H}><rect width={W} height={H} fill={`url(#split${uid})`} /></mask>
-        <mask id={`wet${uid}`} maskUnits="userSpaceOnUse" x="0" y="0" width={W} height={H}><rect width={W} height={H} fill={`url(#splitW${uid})`} /></mask>
+        <mask id={`dry${uid}`} maskUnits="userSpaceOnUse" x="0" y="0" width={W} height={H}><g className="cs-split" style={{ transform: `translateX(${shift}px)` }}><rect x={-W} width={W * 3} height={H} fill={`url(#split${uid})`} /></g></mask>
+        <mask id={`wet${uid}`} maskUnits="userSpaceOnUse" x="0" y="0" width={W} height={H}><g className="cs-split" style={{ transform: `translateX(${shift}px)` }}><rect x={-W} width={W * 3} height={H} fill={`url(#splitW${uid})`} /></g></mask>
         <linearGradient id={`storm${uid}`} x2="0" y2="1"><stop stopColor="#3c4658" /><stop offset="1" stopColor="#5c687c" /></linearGradient>
         <linearGradient id={`haze${uid}`} x2="0" y2="1"><stop stopColor="#fff" stopOpacity="0" /><stop offset=".5" stopColor="#fff" stopOpacity=".45" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient>
         <linearGradient id={`sheen${uid}`} x2="0" y2="1"><stop stopColor="#d9e8ee" stopOpacity=".55" /><stop offset=".35" stopColor="#d9e8ee" stopOpacity="0" /></linearGradient>
@@ -221,6 +375,7 @@ function SceneArt({ id }) {
       <g mask={`url(#dry${uid})`}>
         <path d={`M0 ${HZ}H${W}V${H}H0Z`} fill={`url(#dg${uid})`} />
         <path d={CRACKS} stroke="#5d4426" strokeWidth="1.1" fill="none" opacity=".55" />
+        <DeadTree x={92} y={HZ + 18} />
         {c.crop !== 'olive' && ROWS_DRY.map((d, j) => <path key={j} d={d} stroke={c.dry} strokeWidth={f1(0.5 + BANDS[j].sc * 2.2)} strokeLinecap="round" fill="none" opacity={f1(0.55 + BANDS[j].sc * 0.4)} />)}
       </g>
       <g mask={`url(#wet${uid})`}>
@@ -234,6 +389,9 @@ function SceneArt({ id }) {
       <Rain id={uid} />
       <Ripples id={uid} />
       <Shimmer id={uid} />
+      <g mask={`url(#wet${uid})`}><Boat x={690} y={HZ + 34} /><Heron x={500} y={HZ + 84} /></g>
+      <WaterCarrier x={110} y={HZ + 74} />
+      <UmbrellaFarmer x={632} y={HZ + 104} />
       <g className="cs-par" style={{ transform: 'translate(calc(var(--px) * 12px), calc(var(--py) * 4px))' }}>
         {shrubRows
           ? shrubRows.flatMap(([y, s], r) => Array.from({ length: 8 }, (_, i) => { const x = i * 112 + (r % 2) * 56; return <g key={`${r}-${i}`} transform={`translate(${x} 0)`}><Shrub x={20} y={y + 20 + r * 26} k={r * 9 + i} dry={x < 400} c={c} /></g>; }))
@@ -247,7 +405,7 @@ function SceneArt({ id }) {
 
 let lastCountry = null; // the scene shown before this mount, so a change wipes the new one in
 
-export default function ClimateScene({ country = 'bangladesh', className = 'aspect-[16/9]' }) {
+export default function ClimateScene({ country = 'bangladesh', className = 'aspect-[16/9]', rain = null }) {
   const { T } = useStore();
   const [prev, setPrev] = useState(() => (lastCountry && lastCountry !== country ? lastCountry : null));
   const [shown, setShown] = useState(country);
@@ -268,7 +426,10 @@ export default function ClimateScene({ country = 'bangladesh', className = 'aspe
     box.current.style.setProperty('--py', (((e.clientY - r.top) / r.height) - 0.5).toFixed(3));
   };
   const onLeave = () => { box.current?.style.setProperty('--px', '0'); box.current?.style.setProperty('--py', '0'); };
-  const layer = (id) => <SceneArt id={COUNTRY[id] ? id : 'bangladesh'} />;
+  // wetter season → the flood side widens (the split moves left); drier → the drought side widens
+  const t = rain && rain.max > rain.min ? (rain.value - rain.min) / (rain.max - rain.min) : 0.5;
+  const shift = Math.round((0.5 - t) * 440);
+  const layer = (id) => <SceneArt id={COUNTRY[id] ? id : 'bangladesh'} shift={shift} />;
   const meta = { flag: '🇧🇩', name: T('বাংলাদেশ', 'Bangladesh') };
   return (
     <div ref={box} onPointerMove={onMove} onPointerLeave={onLeave} className={`cs-root relative w-full overflow-hidden bg-primary-100/70 ${className}`}>
@@ -279,6 +440,14 @@ export default function ClimateScene({ country = 'bangladesh', className = 'aspe
         <span aria-hidden="true">{meta.flag}</span>{meta.name}
         <span className="font-normal text-white/70">· {T('খরা ← → বন্যা', 'drought ← → flood')}{T(' · চিত্র', ' · illustration')}</span>
       </div>
+      {rain && (
+        <div className="absolute right-3 top-3 min-w-[150px] rounded-2xl bg-black/45 px-3 py-2 text-white backdrop-blur-md">
+          <div className="text-[11px] font-semibold uppercase tracking-wide text-white/70">{T('রবি মৌসুম', 'Rabi season')} {rain.label}</div>
+          <div key={rain.label} className="font-display text-[20px] font-bold leading-tight tabular" style={{ animation: 'cs-chip .5s both' }}>{rain.text}</div>
+          <div className="mt-1.5 flex gap-[2px]" aria-hidden="true">{Array.from({ length: rain.n }, (_, i) => <span key={i} className={`h-1 flex-1 rounded-full ${i === rain.i ? 'bg-white' : i < rain.i ? 'bg-white/55' : 'bg-white/20'}`} />)}</div>
+          <div className="mt-1 text-[10px] text-white/60">{T('নাসা পাওয়ার · সাত উপজেলার গড়', 'NASA POWER · seven-upazila average')}</div>
+        </div>
+      )}
     </div>
   );
 }

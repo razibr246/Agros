@@ -54,6 +54,8 @@ if MODE == 'phone':   # phone-sized ONNX models for crops with no on-phone model
     sfx = os.environ.get('JOB_SUFFIX'); JOB = HERE / ('job_phone' + ('_' + sfx if sfx else '')); JOB.mkdir(exist_ok=True)
     src = (LOCAL / 'run_doctor_crops.py').read_text()
     crops = sys.argv[3:] or ['wheat', 'mustard']
+    import ast, re as _re
+    new_sets = ast.literal_eval(_re.search(r'NEW_CROP_SETS = (\[.*?\])', src, _re.S).group(1))
     # training settings set here (AGROS_ARCH, AGROS_IMG, AGROS_EPOCHS_*, AGROS_LR_FINE, AGROS_BATCH, AGROS_MAX_PER_CLASS) go into the job
     tune = {k: v for k, v in os.environ.items() if k in ('AGROS_ARCH', 'AGROS_IMG', 'AGROS_EPOCHS_HEAD', 'AGROS_EPOCHS_FINE',
                                                          'AGROS_LR_FINE', 'AGROS_BATCH', 'AGROS_MAX_PER_CLASS', 'AGROS_AUG', 'AGROS_WHEAT_MORE')}
@@ -77,7 +79,9 @@ print('exit', r.returncode, 'outputs:', os.listdir('/kaggle/working'), flush=Tru
                             # more wheat sources for training (the Ethiopian olyadgetch set stays the field check)
                             'shadabhussain/cgiar-computer-vision-for-crop-disease', 'salmaneunus/wheat-blast-new-dataset-train-val-test',
                             'yasserhessein/wheat-disease-dataset-small', 'jocelyndumlao/wheat-nitrogen-deficiency-and-leaf-rust-image',
-                            'shayanriyaz/riceleafs'],
+                            'shayanriyaz/riceleafs',
+                            # mango, potato, maize, eggplant, banana, chili and their field checks (NEW_CROP_SETS in run_doctor_crops.py)
+                            *new_sets],
         'competition_sources': [], 'kernel_sources': [], 'model_sources': []}, indent=1))
     print('built', JOB, 'for', user); sys.exit(0)
 SMALL, FT = MODE == 'small', MODE == 'ft'

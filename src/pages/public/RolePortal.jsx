@@ -129,8 +129,8 @@ export default function RolePortal({ role }) {
         <>
           <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {r.steps.map((s, i) => (
-              <li key={s.en} className={`surface-card group relative rounded-2xl p-4 ring-1 ${r.ring} transition-transform duration-300 hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0`} style={{ animation: `fadeUp .5s ${i * 0.08}s both` }}>
-                <span className="absolute right-3 top-3 font-display text-[28px] font-bold text-black/[.06]">{i + 1}</span>
+              <li key={s.en} className={`surface-card group relative rounded-2xl p-4 ring-1 ${r.ring} transition-transform duration-300 hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0`} style={{ animation: `fadeUp .22s ${i * 0.04}s both` }}>
+                <span className="absolute right-3 top-3 font-display text-[28px] font-bold text-primary-900/20">{i + 1}</span>
                 <s.icon size={22} className={r.accent} />
                 <p className="mt-2 text-[14.5px] font-semibold leading-snug">{L(s)}</p>
               </li>
@@ -247,7 +247,7 @@ export function RoleFeature({ role, section }) {
   return (
     <div className="space-y-4">
       <Card className="p-6 text-center">
-        <p className="text-[17px] font-bold">{T('এই পাতা আপনার নিজের অ্যাকাউন্টে চলে', 'This page runs on your own account')}</p>
+        <h1 className="text-[20px] font-bold text-ink">{T('এই পাতা আপনার নিজের অ্যাকাউন্টে চলে', 'This page runs on your own account')}</h1>
         <p className="mt-1 text-[14px] text-muted">{T('সাইন ইন করুন, অথবা নিচের একটি নমুনা খুলে দেখুন।', 'Sign in, or open one of the samples below to look around.')}</p>
         <div className="mt-4 flex flex-wrap justify-center gap-2"><Button to={`/${role}`}>{T('সাইন ইন', 'Sign in')}</Button><Button variant="secondary" to={`/join?role=${role}`}>{T('অ্যাকাউন্ট খুলুন', 'Create an account')}</Button></div>
       </Card>

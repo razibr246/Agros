@@ -6,6 +6,7 @@ import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Legend, Cart
 import { Landmark, Lock, Unlock, Snowflake, HandCoins, AlertTriangle, Building2, ArrowRight } from 'lucide-react';
 import { useStore } from '../../store';
 import { Card, PageHeader, StatCard, Select, Tags, Note, Button } from '../../components/ui';
+import { PassportSummaryCard } from '../../components/supply/PassportLoans';
 import { useSupply } from '../../supply/SupplyProvider';
 import { useFmt } from '../../supply/useFmt';
 import { ledgerSummary, KINDS } from '../../engine/bankLedger';
@@ -38,6 +39,7 @@ export default function Finance() {
         tags={['DEMO', 'RULE']}
         action={<Select className="!w-56" value={upz} onChange={(e) => setUpz(e.target.value)}><option value="">{T('সব উপজেলা', 'All upazilas')}</option>{UPAZILA_IDS.map((id) => <option key={id} value={id}>{L(UPAZILAS[id].name)}</option>)}</Select>} />
       <Note tone="gold">{T('ডেমো খাতা: নমুনা ট্রিপ, হিমাগার ও ঋণ থেকে যোগ করা। কোনো ব্যাংকের আসল লেনদেন নয়; একটি ব্যাংক যুক্ত হলে তাদের নিজস্ব হিসাব এখানে আসবে।', 'Demo ledger: added up from the sample trips, stores and loans. No bank’s real transactions; once a bank partners, its own figures come here.')}</Note>
+      <PassportSummaryCard />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <StatCard icon={Landmark} tone="green" label={T('মোট লেনদেন', 'All money')} value={tk(sum.totalBdt)} note={T(`${f.n(sum.count)}টি`, `${f.n(sum.count)} items`)} tag="DEMO" />

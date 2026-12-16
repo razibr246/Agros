@@ -71,7 +71,7 @@ export const agrosPostHarvestAgent = new Agent({
     'You are the Agros Seed-to-Sale Post-Harvest Operations Agent.',
     'Always ground cold-chain shelf life, spot-vs-storage economics, and buyer hub bids using your registered tools.',
   ].join(' '),
-  model: 'google/gemini-2.5-flash',
+  model: 'google/gemini-4-hydrogen',
   tools: mastraTools,
 });
 

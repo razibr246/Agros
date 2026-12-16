@@ -96,8 +96,25 @@ export function buildSampleSupply({ unions, farmers, now, upazilas }) {
         loc: [u.lat + (r() - 0.5) * 0.04, u.lon + (r() - 0.5) * 0.04], capacityKg: [5000, 7000, 10000][k], vehicle: { bn: ['মিনি ট্রাক (৫ টন)', 'ট্রাক (৭ টন)', 'ট্রাক (১০ টন)'][k], en: ['Mini truck (5 t)', 'Truck (7 t)', 'Truck (10 t)'][k] },
         vehicleReg: `${['রাজশাহী', 'ঢাকা', 'চট্ট', 'খুলনা', 'বরিশাল', 'রংপুর', 'সিলেট'][upazilas.indexOf(upz) % 7]}-ট ${11 + k}-${String(2000 + di * 13 + k).slice(-4)}`,
         online: k !== 1, papers, rating: [4.8, 4.5, 4.2][k],
+        // the first truck in every other upazila says it is going back towards Dhamrai empty (sample return trip)
+        ...(k === 0 && upz !== 'dhamrai' && di % 2 === 0 ? { returnTo: 'dhamrai' } : {}),
       });
     }
+    // a pickup and an auto-van per upazila, for small loads (sample; capacities are the usual loads, an assumption)
+    [['pickup', 1500, { bn: 'পিকআপ (১.৫ টন)', en: 'Pickup (1.5 t)' }, 'ন'], ['auto', 500, { bn: 'অটো-ভ্যান (৫০০ কেজি)', en: 'Auto-van (500 kg)' }, 'থ']].forEach(([cls, cap, vehicle, series], j) => {
+      const u = us[(j + 1) % us.length];
+      const name = DRIVERS[(di + 3 + j) % DRIVERS.length];
+      const papers = {};
+      for (const d of DOCS.driver) {
+        papers[d.id] = { docId: d.id, number: d.nid ? `19${String(85 + j)}${String(1000000000 + di * 11 + j).slice(-9)}` : `${d.id.slice(0, 2).toUpperCase()}-${upz.slice(0, 3).toUpperCase()}-${3000 + di + j}`, expiresOn: d.expires ? day(t0, 200 + j * 30) : null, photoHash: null, state: 'verified', submittedAt: iso(t0 - 30 * 864e5), reviewedAt: iso(t0 - 28 * 864e5), reviewedBy: `UAO-${upz}`, note: null };
+      }
+      drivers.push({
+        id: `DRV-${upz}-${cls}`, sample: true, name: SAMPLE(name), upazila: upz, union: u.id, vehicleClass: cls,
+        loc: [u.lat + (r() - 0.5) * 0.03, u.lon + (r() - 0.5) * 0.03], capacityKg: cap, vehicle,
+        vehicleReg: `${['রাজশাহী', 'ঢাকা', 'চট্ট', 'খুলনা', 'বরিশাল', 'রংপুর', 'সিলেট'][upazilas.indexOf(upz) % 7]}-${series} ${21 + j}-${String(3000 + di * 7 + j).slice(-4)}`,
+        online: true, papers, rating: [4.7, 4.6][j],
+      });
+    });
     di += 3;
     branches.push({ id: `BR-${upz}`, sample: true, upazila: upz, name: { bn: 'অংশীদার ব্যাংক শাখা (নমুনা)', en: 'Partner bank branch (sample)' }, routingNo: `0${String(10000000 + upazilas.indexOf(upz) * 1111).slice(-8)}` });
   }

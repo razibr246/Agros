@@ -417,7 +417,11 @@ function RailFinder() {
   const sug = a > 0 ? suggestRails(a, { has, urgent }) : [];
   return (
     <>
-      <PageHeader eyebrow={T('টাকা', 'Money')} title={T('কোন পথে টাকা যাবে', 'Which way the money should go')} subtitle={T(`নিয়ম উৎসসহ (যাচাই ${CHECKED}); ফি ও সীমা প্রদানকারী ঠিক করে, অ্যাপ বলে না। মার্চেন্ট অ্যাকাউন্ট যুক্ত না হওয়া পর্যন্ত অ্যাপ টাকা পাঠায় না।`, `Rules with their source (checked ${CHECKED}); fees and limits are the provider’s, the app does not state them. Until a merchant account is connected the app moves no money.`)} tags={['RULE', 'RECORD']} />
+      <Card className="p-5">
+        <p className="text-[11px] font-bold uppercase tracking-wider text-primary-700">{T('টাকা', 'Money')}</p>
+        <h2 className="mt-1 text-[22px] font-bold text-ink">{T('কোন পথে টাকা যাবে', 'Which way the money should go')}</h2>
+        <p className="mt-1 text-[13.5px] text-muted">{T(`নিয়ম উৎসসহ (যাচাই ${CHECKED}); ফি ও সীমা প্রদানকারী ঠিক করে, অ্যাপ বলে না। মার্চেন্ট অ্যাকাউন্ট যুক্ত না হওয়া পর্যন্ত অ্যাপ টাকা পাঠায় না।`, `Rules with their source (checked ${CHECKED}); fees and limits are the provider’s, the app does not state them. Until a merchant account is connected the app moves no money.`)}</p>
+      </Card>
       <Card className="grid gap-3 p-5 sm:grid-cols-[1fr_auto_auto_auto_auto] sm:items-end">
         <Field label={T('অঙ্ক (৳)', 'Amount (৳)')}><Input type="number" min="1" value={amt} onChange={(e) => setAmt(e.target.value)} /></Field>
         {[['bank', T('ব্যাংক হিসাব', 'Bank account')], ['card', T('কার্ড', 'Card')]].map(([k, lab]) => <label key={k} className="flex items-center gap-2 text-[14px]"><input type="checkbox" className="h-4 w-4 accent-primary-700" checked={!!has[k]} onChange={(e) => setHas((h) => ({ ...h, [k]: e.target.checked }))} />{lab}</label>)}

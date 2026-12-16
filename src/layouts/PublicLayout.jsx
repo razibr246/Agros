@@ -11,12 +11,13 @@ import { ScrollNavigator } from '../components/SectionNav';
 import { openCommandPalette } from '../components/CommandPalette';
 import { useLiquidNav } from '../components/useLiquidNav';
 import { CongressDemoTrigger } from '../components/demo/CongressDemoRunner';
+import LookToggle from '../components/nakshi/LookToggle';
 import { num } from '../engine/dates';
 
 export const scrollToId = (id) => {
   const el = document.getElementById(id);
   if (!el) return;
-  scrollToEl(el, 0);
+  scrollToEl(el);
   // Pulse destination eyebrow on arrival (razib-miah moving-navigation feel)
   const eyebrow = el.querySelector('[data-eyebrow], .eyebrow, .page-header-eyebrow');
   if (eyebrow) {
@@ -138,7 +139,7 @@ export default function PublicLayout() {
   const onWhitepaper = loc.pathname === '/whitepaper';
   const onDocs = loc.pathname === '/docs';
   const onTeam = loc.pathname === '/team';
-  const onBuyer = loc.pathname === '/buyer';
+  const onBuyer = loc.pathname === '/buyer' || loc.pathname === '/seller';
   const onDesk = loc.pathname.startsWith('/desk') || loc.pathname === '/me';
   const active = onGames ? 'games' : onDesk ? 'desk' : onBuyer ? 'buyer' : onWhitepaper ? 'whitepaper' : onDocs ? 'docs' : onTeam ? 'team' : onScience ? 'science' : loc.pathname === '/' && !ctaActive ? spy : null;
 
@@ -159,7 +160,7 @@ export default function PublicLayout() {
     const id = loc.state?.section;
     if (!id) return undefined;
     lockUntil.current = Date.now() + 1400;
-    const t = setTimeout(() => scrollToId(id), 120);
+    const t = setTimeout(() => scrollToId(id), 40);
     return () => clearTimeout(t);
   }, [loc.pathname, loc.key, loc.state]);
 
@@ -359,6 +360,7 @@ export default function PublicLayout() {
                 </kbd>
               </button>
               <CongressDemoTrigger />
+              <LookToggle />
               <LangToggle glass />
               <Link
                 to="/login"
@@ -390,6 +392,7 @@ export default function PublicLayout() {
             <div className="-mx-3 overflow-hidden px-3 pb-6">
               <div className="glass ml-auto flex max-w-md flex-col gap-1 rounded-[24px] border border-white/60 !bg-white/92 p-2.5 shadow-xl backdrop-blur-xl">
                 {playLink('flex items-center gap-2 rounded-2xl bg-primary-600/10 px-3.5 py-3 text-[15.5px] font-semibold text-primary-800 transition-all active:scale-[0.98]')}
+                <Link to="/design" onClick={() => setOpen(false)} className="rounded-2xl px-3.5 py-3 text-[15.5px] font-semibold hover:bg-white/80">{T('নকশি মাঠ নকশা', 'Nakshi Field design')}</Link>
                 {nav.map(([id, label], i) => (
                   <button
                     key={id}
@@ -404,6 +407,7 @@ export default function PublicLayout() {
                 ))}
                 <div className="mt-1 flex gap-2 sm:hidden">
                   <CongressDemoTrigger />
+                  <LookToggle />
                   <LangToggle glass />
                   <Link to="/login" className="btn-gloss kx-shine inline-flex h-11 flex-1 items-center justify-center rounded-full text-[15px] font-semibold text-white active:scale-95">
                     {T('শুরু করুন', 'Get started')}

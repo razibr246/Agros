@@ -3,7 +3,7 @@
 // sheet (Google Drive, Files…), a folder on a computer (pick the Google Drive folder to keep them in Drive), and
 // bringing an exported file back. Files: ./historyFiles.js; contents: engine/chatThreads.js.
 import { useEffect, useState } from 'react';
-import { Brain, Cpu, Download, FileSpreadsheet, FolderOpen, Search, Share2, Trash2, Upload, ArrowLeft } from 'lucide-react';
+import { Brain, Cpu, Download, FileSpreadsheet, FolderOpen, Mic, Search, Share2, Trash2, Upload, ArrowLeft } from 'lucide-react';
 import { useStore } from '../../store';
 import { STORAGE_PREFIX } from '../../config/brand.js';
 import { bnDigits, num } from '../../engine/dates';
@@ -58,6 +58,10 @@ export default function ChakraSettings({ c, textSize, setTextSize, onBack }) {
             <Cpu size={14} />{c.onDevice === 'on' ? T('এই যন্ত্রে AI চালু', 'On-device AI on') : c.onDevice === 'loading' ? T(`নামছে ${bnDigits(String(c.onDevicePct))}%`, `Downloading ${c.onDevicePct}%`) : c.onDevice === 'nogpu' ? T('WebGPU নেই', 'No WebGPU') : T('এই যন্ত্রে AI (১.৫ GB)', 'On-device AI (1.5 GB)')}
           </button>
         )}
+      </Row>
+
+      <Row title={T('কথা শোনা (মাইক্রোফোন)', 'Voice input (microphone)')} note={T('আঞ্চলিক বাংলা (সিলেটি, রংপুরি, বরিশাল, চট্টগ্রাম) বা আইফোন/ফায়ারফক্সে জেমিনি দিয়ে কথা শুনতে চালু করুন।', 'Use Gemini audio transcription for regional Bangla dialects (Sylheti, Rangpuri, Barishal, Chittagonian) or browsers without built-in speech recognition.')}>
+        <button type="button" aria-pressed={c.geminiMic} onClick={() => c.setGeminiMic(!c.geminiMic)} className={btn(c.geminiMic)}><Mic size={14} />{c.geminiMic ? T('জেমিনি আঞ্চলিক মাইক চালু', 'Gemini dialect mic on') : T('জেমিনি আঞ্চলিক মাইক', 'Gemini dialect mic')}</button>
       </Row>
 
       <Row title={T('লেখার আকার', 'Text size')}>

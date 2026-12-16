@@ -10,6 +10,9 @@ export const PHOTO_CROPS = [
   { key: 'wheat', bn: 'গম', en: 'Wheat' }, { key: 'lentil', bn: 'মসুর', en: 'Lentil' },
   { key: 'mustard', bn: 'সরিষা', en: 'Mustard' }, { key: 'mungbean', bn: 'মুগ', en: 'Mung bean' },
   { key: 'sesame', bn: 'তিল', en: 'Sesame' }, { key: 'jute', bn: 'পাট', en: 'Jute' },
+  { key: 'potato', bn: 'আলু', en: 'Potato' }, { key: 'maize', bn: 'ভুট্টা', en: 'Maize' },
+  { key: 'eggplant', bn: 'বেগুন', en: 'Eggplant' }, { key: 'chili', bn: 'মরিচ', en: 'Chili' },
+  { key: 'mango', bn: 'আম', en: 'Mango' }, { key: 'banana', bn: 'কলা', en: 'Banana' },
 ];
 export const MAX_PHOTO_BYTES = 25 * 1024 * 1024;
 

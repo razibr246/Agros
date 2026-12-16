@@ -1,0 +1,386 @@
+{
+ "status": "MODEL",
+ "generated": "2026-12-16T09:54:19Z",
+ "ran_on": "ea78594134e4 x86_64, cuda (Tesla T4)",
+ "seconds": 3332,
+ "crop": "chili",
+ "name": {
+  "bn": "\u09ae\u09b0\u09bf\u099a",
+  "en": "Chili"
+ },
+ "data": {
+  "sources": [
+   {
+    "source": "dhenyd/chili-plant-disease (Indonesia)",
+    "licence": "not stated on Kaggle"
+   },
+   {
+    "source": "crewsat/chili-leaf-disease-image-dataset",
+    "licence": "not stated on Kaggle"
+   }
+  ],
+  "photos_in_source": {
+   "healthy": 500,
+   "leaf_curl": 500,
+   "leaf_spot": 500,
+   "whitefly": 500,
+   "yellowish": 500
+  },
+  "used": 2500,
+  "unreadable": 0,
+  "copies_grouped": 185,
+  "max_per_class": 2500,
+  "split": {
+   "train": 1761,
+   "val": 366,
+   "test": 373
+  },
+  "split_rule": "70/15/15 by difference-hash group, seed 7; test from the same dataset as training (not other farms)"
+ },
+ "classes": [
+  "healthy",
+  "leaf_curl",
+  "leaf_spot",
+  "whitefly",
+  "yellowish"
+ ],
+ "model": "ConvNeXt-Tiny",
+ "image_size": 288,
+ "epochs": {
+  "head": 2,
+  "fine": 25
+ },
+ "history": [
+  {
+   "stage": "head",
+   "epoch": 1,
+   "val": 0.8633879781420765
+  },
+  {
+   "stage": "head",
+   "epoch": 2,
+   "val": 0.9153005464480874
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 1,
+   "val": 0.9207650273224044
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 2,
+   "val": 0.9316939890710383
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 3,
+   "val": 0.9371584699453552
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 4,
+   "val": 0.9672131147540983
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 5,
+   "val": 0.9453551912568307
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 6,
+   "val": 0.9562841530054644
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 7,
+   "val": 0.9562841530054644
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 8,
+   "val": 0.9726775956284153
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 9,
+   "val": 0.9726775956284153
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 10,
+   "val": 0.9590163934426229
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 11,
+   "val": 0.9590163934426229
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 12,
+   "val": 0.9644808743169399
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 13,
+   "val": 0.9590163934426229
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 14,
+   "val": 0.9617486338797814
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 15,
+   "val": 0.9644808743169399
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 16,
+   "val": 0.9617486338797814
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 17,
+   "val": 0.9590163934426229
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 18,
+   "val": 0.9672131147540983
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 19,
+   "val": 0.9590163934426229
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 20,
+   "val": 0.9590163934426229
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 21,
+   "val": 0.9562841530054644
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 22,
+   "val": 0.9562841530054644
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 23,
+   "val": 0.9562841530054644
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 24,
+   "val": 0.9562841530054644
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 25,
+   "val": 0.9562841530054644
+  }
+ ],
+ "target": 0.95,
+ "cut_from_validation": 0.3,
+ "results": {
+  "ConvNeXt-Tiny": {
+   "test": {
+    "accuracy": 0.9812332439678284,
+    "ci95": [
+     0.9617744959570442,
+     0.9908804126305428
+    ],
+    "n": 373,
+    "selective": [
+     {
+      "cut": 0.5,
+      "coverage": 0.9839142091152815,
+      "answered": 367,
+      "right": 362,
+      "accuracy": 0.9863760217983651
+     },
+     {
+      "cut": 0.6,
+      "coverage": 0.9758713136729222,
+      "answered": 364,
+      "right": 359,
+      "accuracy": 0.9862637362637363
+     },
+     {
+      "cut": 0.7,
+      "coverage": 0.9651474530831099,
+      "answered": 360,
+      "right": 356,
+      "accuracy": 0.9888888888888889
+     },
+     {
+      "cut": 0.8,
+      "coverage": 0.9463806970509383,
+      "answered": 353,
+      "right": 351,
+      "accuracy": 0.9943342776203966
+     },
+     {
+      "cut": 0.85,
+      "coverage": 0.938337801608579,
+      "answered": 350,
+      "right": 348,
+      "accuracy": 0.9942857142857143
+     },
+     {
+      "cut": 0.9,
+      "coverage": 0.8605898123324397,
+      "answered": 321,
+      "right": 321,
+      "accuracy": 1.0
+     },
+     {
+      "cut": 0.95,
+      "coverage": 0.13404825737265416,
+      "answered": 50,
+      "right": 50,
+      "accuracy": 1.0
+     }
+    ],
+    "at_cut": {
+     "cut": 0.3,
+     "coverage": 1.0,
+     "answered": 373,
+     "right": 366,
+     "accuracy": 0.9812332439678284
+    },
+    "at_cut_ci95": [
+     0.9617744959570442,
+     0.9908804126305428
+    ],
+    "confusion": [
+     [
+      69,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      75,
+      0,
+      0,
+      1
+     ],
+     [
+      0,
+      0,
+      86,
+      0,
+      2
+     ],
+     [
+      1,
+      1,
+      0,
+      63,
+      0
+     ],
+     [
+      0,
+      2,
+      0,
+      0,
+      73
+     ]
+    ],
+    "at_cut_per_class": {
+     "healthy": {
+      "named": 70,
+      "right": 69,
+      "n": 69
+     },
+     "leaf_curl": {
+      "named": 78,
+      "right": 75,
+      "n": 76
+     },
+     "leaf_spot": {
+      "named": 86,
+      "right": 86,
+      "n": 88
+     },
+     "whitefly": {
+      "named": 63,
+      "right": 63,
+      "n": 65
+     },
+     "yellowish": {
+      "named": 76,
+      "right": 73,
+      "n": 75
+     }
+    },
+    "per_class": {
+     "healthy": {
+      "n": 69,
+      "right": 69
+     },
+     "leaf_curl": {
+      "n": 76,
+      "right": 75
+     },
+     "leaf_spot": {
+      "n": 88,
+      "right": 86
+     },
+     "whitefly": {
+      "n": 65,
+      "right": 63
+     },
+     "yellowish": {
+      "n": 75,
+      "right": 73
+     }
+    }
+   }
+  }
+ },
+ "best": "ConvNeXt-Tiny",
+ "augmentation": "field",
+ "field_check": [
+  {
+   "source": "abdulrosyidkun/chili-leaf-disease-ponorogo-east-java (Indonesia)",
+   "photos": 394,
+   "near_copies_of_training_left_out": 0,
+   "own_classes": 394,
+   "accuracy": 0.7309644670050761,
+   "sure": 384,
+   "sure_right": 283,
+   "unknown_problem": 0,
+   "false_alarms": 0,
+   "per_class": {
+    "healthy": {
+     "n": 89,
+     "right": 48
+    },
+    "leaf_curl": {
+     "n": 102,
+     "right": 89
+    },
+    "leaf_spot": {
+     "n": 101,
+     "right": 67
+    },
+    "yellowish": {
+     "n": 102,
+     "right": 84
+    }
+   }
+  }
+ ],
+ "note": "Epoch and cut-off chosen on validation photos only; test photos scored once after training."
+}

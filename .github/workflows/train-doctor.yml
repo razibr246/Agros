@@ -1,0 +1,78 @@
+# Train crop doctor phone models on Kaggle's free GPU, then run the promotion check against the models shipped today.
+# Started by hand (Actions -> train-doctor -> Run workflow). It never deploys by itself: the report goes to the job
+# summary and the run's files to an artifact; a person downloads them and runs
+#   node scripts/ml/promote_doctor.mjs <folder> --apply
+# then commits, and the check workflow (npm test: doctorRegistry.test.js) verifies the promoted files.
+# Needs repository secrets KAGGLE_USERNAME and KAGGLE_KEY (kaggle.com -> Settings -> API -> Create New Token).
+name: train-doctor
+on:
+  workflow_dispatch:
+    inputs:
+      crops:
+        description: 'Crops to train, space-separated (e.g. "mango potato" or "gate")'
+        required: true
+        default: 'mango potato maize banana eggplant chili'
+      arch:
+        description: 'Network: convnext_t | effb2 | effv2s | mnv3'
+        default: convnext_t
+      img:
+        description: 'Image size in pixels'
+        default: '288'
+      epochs_fine:
+        description: 'Fine-tune epochs'
+        default: '25'
+permissions:
+  contents: read
+concurrency:
+  group: train-doctor
+  cancel-in-progress: false
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360   # GitHub's limit; Kaggle stops a GPU job at 12 h, so a long run is collected by hand
+    env:
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install -q kaggle
+      - run: npm ci
+      - name: Build the Kaggle job
+        env:
+          JOB_SUFFIX: ci${{ github.run_number }}
+          AGROS_ARCH: ${{ inputs.arch }}
+          AGROS_IMG: ${{ inputs.img }}
+          AGROS_EPOCHS_HEAD: '2'
+          AGROS_EPOCHS_FINE: ${{ inputs.epochs_fine }}
+          AGROS_AUG: field
+        run: python notebooks/kaggle/make_kernel.py "$KAGGLE_USERNAME" phone ${{ inputs.crops }}
+      - name: Push to Kaggle (T4 GPU)
+        run: kaggle kernels push -p notebooks/kaggle/job_phone_ci${{ github.run_number }} --accelerator NvidiaTeslaT4
+      - name: Wait for the run
+        run: |
+          id="$KAGGLE_USERNAME/agros-doctor-phone-ci${{ github.run_number }}"
+          for i in $(seq 1 68); do
+            s=$(kaggle kernels status "$id" 2>&1 | tail -1); echo "$(date -u +%H:%M) $s"
+            case "$s" in *COMPLETE*) exit 0;; *ERROR*|*CANCEL*) exit 1;; esac
+            sleep 300
+          done
+          echo "still running after GitHub's time limit: collect it later with kaggle kernels output $id"; exit 1
+      - name: Download outputs
+        run: kaggle kernels output "$KAGGLE_USERNAME/agros-doctor-phone-ci${{ github.run_number }}" -p run_out
+      - name: Promotion check (dry run)
+        run: node scripts/ml/promote_doctor.mjs run_out --kernel "$KAGGLE_USERNAME/agros-doctor-phone-ci${{ github.run_number }}" --summary "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: doctor-run-${{ github.run_number }}
+          path: |
+            run_out/*.json
+            run_out/*.onnx
+            run_out/*.log
+          retention-days: 30

@@ -804,42 +804,20 @@ def smooth01(x):
     x = np.clip(x, 0.0, 1.0); return x * x * (3 - 2 * x)
 
 
-def paint_beard(h, B, l, f, rng_seed=5):
-    """Grow the beard or moustache in the skin itself: a density over the face (the line from the sideburns down
-    the cheek to the mouth corners, the moustache over the lip, under the chin into the neck), painted into the
-    skin texture through the face's own UVs, with hair grain. No separate mesh, so no edges that show."""
-    m, j, e = f["mouth"], f["jaw"], f["eye"]
-    if m is None or j is None or e is None:
-        return
-    co = B.co; head = B.wt("head") + B.wt("neck_01") * 0.6
-    dx = np.abs(co[:, 0] - f["cx"]); zz = co[:, 2]; r = f["r"]
-    only_tache = not l.get("beard")
-    # the cheek line stays low across the cheek and rises only near the ear, to the sideburn
-    t = np.clip((dx - 0.026) / max(1e-6, r - 0.026), 0, 1)
-    top_line = np.where(dx < 0.028, m[2] + 0.021, m[2] + 0.012) + t ** 2.4 * max(0.0, (e[2] - 0.035) - (m[2] + 0.012))
-    d = smooth01((top_line - zz) / 0.016)  # a soft edge into the cheek                                   # below the cheek line
-    d *= smooth01((zz - (j[2] - 0.05)) / 0.025)                              # down under the chin, fading into the neck
-    d *= smooth01((f["cy"] + r * 0.1 - co[:, 1]) / 0.03)                     # not behind the jaw
-    d *= smooth01((r * 1.02 - dx) / 0.02)                                     # not past the ears
-    lips = smooth01((0.0095 - np.abs(zz - m[2])) / 0.004) * smooth01((0.03 - dx) / 0.008)
-    d *= 1 - lips
-    if only_tache:
-        d *= smooth01((zz - (m[2] + 0.005)) / 0.003) * smooth01((0.034 - dx) / 0.008)
-    d *= np.clip(head, 0, 1)
-    if d.max() < 0.05:
-        return
+def _skin_image(h):
     mat = next((s.material for s in h.material_slots if s.material and s.material.name.startswith("skin")), None)
-    img = None
     if mat and mat.use_nodes:
         bsdf = next((n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
         if bsdf and bsdf.inputs["Base Color"].is_linked:
             nd = bsdf.inputs["Base Color"].links[0].from_node
             while nd and nd.type != "TEX_IMAGE":
                 nd = next((i.links[0].from_node for i in nd.inputs if i.is_linked), None)
-            img = nd.image if nd else None
-    if not img:
-        print("BEARD: no skin image"); return
-    W, Hh = img.size
+            return nd.image if nd else None
+    return None
+
+
+def _density_to_uv(h, d, W, Hh):
+    """Rasterise a per-vertex density into the skin texture through the mesh's own UVs."""
     D = np.zeros((Hh, W), np.float32)
     me = h.data; uvl = me.uv_layers.active.data
     me.calc_loop_triangles()
@@ -864,6 +842,38 @@ def paint_beard(h, B, l, f, rng_seed=5):
         val = w0 * vd[0] + w1 * vd[1] + w2 * vd[2]
         blk = D[y0:y1 + 1, x0:x1 + 1]
         np.maximum(blk, np.where(inside, val, 0), out=blk)
+    return D
+
+
+def paint_beard(h, B, l, f, rng_seed=5):
+    """Grow the beard or moustache in the skin itself: a density over the face (the line from the sideburns down
+    the cheek to the mouth corners, the moustache over the lip, under the chin into the neck), painted into the
+    skin texture through the face's own UVs, with hair grain. No separate mesh, so no edges that show."""
+    m, j, e = f["mouth"], f["jaw"], f["eye"]
+    if m is None or j is None or e is None:
+        return
+    co = B.co; head = B.wt("head") + B.wt("neck_01") * 0.6
+    dx = np.abs(co[:, 0] - f["cx"]); zz = co[:, 2]; r = f["r"]
+    only_tache = not l.get("beard")
+    # the cheek line stays low across the cheek and rises only near the ear, to the sideburn
+    t = np.clip((dx - 0.026) / max(1e-6, r - 0.026), 0, 1)
+    top_line = np.where(dx < 0.028, m[2] + 0.021, m[2] + 0.012) + t ** 2.4 * max(0.0, (e[2] - 0.035) - (m[2] + 0.012))
+    d = smooth01((top_line - zz) / 0.016)  # a soft edge into the cheek                                   # below the cheek line
+    d *= smooth01((zz - (j[2] - 0.05)) / 0.025)                              # down under the chin, fading into the neck
+    d *= smooth01((f["cy"] + r * 0.1 - co[:, 1]) / 0.03)                     # not behind the jaw
+    d *= smooth01((r * 1.02 - dx) / 0.02)                                     # not past the ears
+    lips = smooth01((0.0095 - np.abs(zz - m[2])) / 0.004) * smooth01((0.03 - dx) / 0.008)
+    d *= 1 - lips
+    if only_tache:
+        d *= smooth01((zz - (m[2] + 0.005)) / 0.003) * smooth01((0.034 - dx) / 0.008)
+    d *= np.clip(head, 0, 1)
+    if d.max() < 0.05:
+        return
+    img = _skin_image(h)
+    if not img:
+        print("BEARD: no skin image"); return
+    W, Hh = img.size
+    D = _density_to_uv(h, d, W, Hh)
     rng = np.random.default_rng(rng_seed)
     grain = rng.random((Hh, W)).astype(np.float32)
     grain = (grain + np.roll(grain, 1, 0) + np.roll(grain, 2, 0) + np.roll(grain, -1, 0)) / 4  # short strands growing down
@@ -877,6 +887,52 @@ def paint_beard(h, B, l, f, rng_seed=5):
     px[..., :3] = np.clip(shade * (1 - a) + col * a, 0, 1)
     img.pixels.foreach_set(px.ravel()); img.pack()
     print("BEARD painted", int((D > 0.1).sum()), "px")
+
+
+def paint_scalp(h, B, l, f, rng_seed=11):
+    """The hair's own roots in the skin under the hair cards: a soft, broken hairline (higher at the centre, lower
+    at the temples, down to the sideburns and the nape) painted into the skin texture, so the forehead fades into
+    hair instead of meeting a hard edge, and the scalp never shows bare between the cards."""
+    e = f["eye"]
+    if e is None:
+        return
+    co = B.co; head = B.wt("head")
+    dx = np.abs(co[:, 0] - f["cx"]); zz = co[:, 2]; r = f["r"]
+    front = (f["cy"] - co[:, 1]) / max(r, 1e-6)  # 1 at the forehead, 0 over the ears, negative behind
+    side = np.clip(dx / max(r, 1e-6), 0, 1)
+    # the hairline: about 6.5 cm above the eye at the centre, curving down at the temples to the sideburn by the ear
+    # (a centimetre below the hair cards' edge, so the painted roots show under it and soften it)
+    line_front = e[2] + 0.05 - 0.02 * side ** 2
+    line_side = e[2] - 0.012  # sideburn bottom, level with the top of the ear
+    nape = (f["mouth"][2] if f["mouth"] is not None else e[2] - 0.07) - 0.005
+    temple = smooth01((side - 0.55) / 0.35)  # from the temple corner down to the sideburn
+    line_f = line_front * (1 - temple) + line_side * temple
+    line = np.where(front > 0, line_f * np.clip(front / 0.25, 0, 1) + line_side * (1 - np.clip(front / 0.25, 0, 1)),
+                    line_side + (nape - line_side) * np.clip(-front / 0.6, 0, 1))
+    d = smooth01((zz - line) / 0.014)                 # soft edge into the forehead and temples
+    d *= np.clip(head * 1.4, 0, 1)
+    d *= 1 - smooth01((front - 0.2) / 0.3) * smooth01((dx - r * 0.62) / 0.06) * smooth01((e[2] + 0.02 - zz) / 0.02)  # not the cheek by the eye
+    if d.max() < 0.05:
+        return
+    img = _skin_image(h)
+    if not img:
+        print("SCALP: no skin image"); return
+    W, Hh = img.size
+    D = _density_to_uv(h, d, W, Hh)
+    rng = np.random.default_rng(rng_seed)
+    grain = rng.random((Hh, W)).astype(np.float32)
+    grain = (grain + np.roll(grain, 1, 0) + np.roll(grain, 2, 0) + np.roll(grain, 3, 0) + np.roll(grain, -1, 0)) / 5  # longer strands than a beard
+    g2 = np.clip((grain - 0.3) * 2.4, 0, 1)
+    hair = rgb(l.get("hair") or "#1a1411")
+    light = hair.mean() > 0.6
+    edge = np.clip(D * 1.6, 0, 1)  # at the hairline strands thin out into the skin; above it they close up
+    a = np.clip(D * (0.35 + 0.55 * g2) * (0.55 + 0.45 * edge), 0, 0.92 if not light else 0.7)[..., None]
+    px = np.array(img.pixels[:], np.float32).reshape(Hh, W, 4)
+    shade = px[..., :3] * (1 - 0.08 * D[..., None])
+    col = hair * (0.65 + 0.6 * grain[..., None]) if not light else hair * (0.85 + 0.2 * grain[..., None])
+    px[..., :3] = np.clip(shade * (1 - a) + col * a, 0, 1)
+    img.pixels.foreach_set(px.ravel()); img.pack()
+    print("SCALP painted", int((D > 0.1).sum()), "px")
 
 
 def make_beard(B, l, f):
@@ -983,11 +1039,25 @@ def build(p):
         g = "young" if p["age"] < 36 else "middle" if p["age"] < 58 else "old"
         hair = add_asset(h, "hair", (HAIR_F if female else HAIR_M)[g] + ".mhclo", "Hair")
         lift = {"tupi": 0.035, "sindhi": 0.012, "monkeycap": -0.02}.get(l.get("head"))
-        if hair:  # no fringe hanging over the eyes: farmers keep it off the face
+        if hair:  # no fringe over the eyes: farmers keep it off the face, combed back over the scalp
+            # (strands are moved, not deleted: deleting cut the hair cards into a torn, jagged hairline)
             fr = head_frame(B); b0 = (fr["eye"][2] + 0.03 if fr["eye"] is not None else fr["top"] - 0.09)
-            bm = bmesh.new(); bm.from_mesh(hair.data)
-            bad = [v for v in bm.verts if (hair.matrix_world @ v.co).z < b0 - 0.004 and (hair.matrix_world @ v.co).y < fr["cy"] - fr["r"] * 0.55]
-            bmesh.ops.delete(bm, geom=bad, context="VERTS"); bm.to_mesh(hair.data); bm.free()
+            eye_z = fr["eye"][2] if fr["eye"] is not None else fr["top"] - 0.12
+            inv = hair.matrix_world.inverted()
+            for v in hair.data.vertices:
+                w = hair.matrix_world @ v.co
+                front = (fr["cy"] - w.y) / max(fr["r"], 1e-6)  # 1 at the forehead, 0 at the ear, below 0 behind
+                side = min(1.0, abs(w.x - fr["cx"]) / max(fr["r"], 1e-6))
+                line = eye_z + 0.06 - 0.028 * side ** 2.2  # the painted hairline (paint_scalp), less a few mm so cards overlap it
+                if front > 0.35 and w.z < line:
+                    k = min(1.0, (front - 0.35) / 0.4)  # full sweep at the front, fading out towards the temples
+                    under = max(0.0, line - w.z)
+                    w.z += under * 0.85 * k  # lift to the hairline, keeping a little of the strand's own fall
+                    w.y += under * 0.55 * k  # and back over the head
+                    rr = math.hypot(w.x - fr["cx"], w.y - fr["cy"])
+                    if rr < fr["r"] * 1.01:  # never inside the skull
+                        q = fr["r"] * 1.01 / max(rr, 1e-6); w.x = fr["cx"] + (w.x - fr["cx"]) * q; w.y = fr["cy"] + (w.y - fr["cy"]) * q
+                    v.co = inv @ w
         if hair and l.get("head") in ("gamcha", "gaungbaung"):  # hair inside the band is squashed under it
             fr = head_frame(B); b0 = (fr["eye"][2] + 0.03 if fr["eye"] is not None else fr["top"] - 0.09)
             for v in hair.data.vertices:
@@ -1003,6 +1073,7 @@ def build(p):
             bmesh.ops.delete(bm, geom=[v for v in bm.verts if (hair.matrix_world @ v.co).z > edge], context="VERTS")
             bm.to_mesh(hair.data); bm.free()
     beard_frame = head_frame(B) if (l.get("beard") or l.get("moustache")) else None
+    scalp_frame = head_frame(B) if wants_hair and l.get("head") not in ("hijab", "turban", "dastar", "orhni", "gaungbaung") else None
     bpy.data.objects.remove(B.src, do_unlink=True)
     for pc in pieces:  # every garment rides the same skeleton
         if not any(m.type == "ARMATURE" for m in pc.modifiers):
@@ -1030,6 +1101,8 @@ def build(p):
         role = o.material_slots[0].material.name.split(".")[0]
         if role == "skin":
             recolour(o, l.get("skin") or "#a8704a")
+            if scalp_frame:
+                paint_scalp(o, B, l, scalp_frame)
             if beard_frame:
                 paint_beard(o, B, l, beard_frame)
         elif role in ("hair", "brow"):

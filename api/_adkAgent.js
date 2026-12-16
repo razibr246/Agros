@@ -84,7 +84,7 @@ export const adkDaeControlTool = new FunctionTool({
 
 export const adkAgronomyAgent = new LlmAgent({
   name: 'agros_adk_agronomy_analyst',
-  model: 'gemini-2.5-flash',
+  model: 'gemini-4-hydrogen',
   description: 'Grounds upazila crop context and official DAE BAMIS disease/pest advisories.',
   instruction: [
     'You are the Agros Agronomy Analyst for Bangladesh.',
@@ -96,7 +96,7 @@ export const adkAgronomyAgent = new LlmAgent({
 
 export const adkPostHarvestAgent = new LlmAgent({
   name: 'agros_adk_postharvest_router',
-  model: 'gemini-2.5-flash',
+  model: 'gemini-4-hydrogen',
   description: 'Evaluates Q10 cold-chain spoilage, spot-vs-storage circuit breaker, and B2B buyer hubs.',
   instruction: [
     'You are the Agros Seed-to-Sale Post-Harvest Router.',

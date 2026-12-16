@@ -26,6 +26,7 @@ import {
 } from '../../engine/farmerMarket';
 import { Card, Badge, Button } from '../../components/ui';
 import BookTruck from '../../components/truck/BookTruck';
+import { HatBazarShedArt } from '../../components/art/AgrosArt';
 import type {
   CustomerOrder,
   DeliveryTier,
@@ -482,12 +483,13 @@ export default function BuyerMarket() {
         </div>
 
         <div className="flex flex-wrap items-stretch gap-3">
+          <HatBazarShedArt className="hidden h-24 w-48 shrink-0 lg:block" />
           <Card className="p-3.5 bg-white min-w-[260px]">
             <div className="text-[11px] font-bold uppercase tracking-wider text-muted">{T('সক্রিয় ক্রেতা', 'Active Buyer')}</div>
             <select
               value={activeBuyer.id}
               onChange={(e) => selectBuyer(e.target.value)}
-              className="mt-1 h-9 w-full rounded-xl border border-border bg-canvas px-2.5 text-[13px] font-bold text-ink outline-none"
+              className="mt-1 h-10 w-full rounded-xl border border-border bg-canvas px-2.5 text-[13px] font-bold leading-tight text-ink outline-none"
             >
               {buyers.map((b: any) => (
                 <option key={b.id} value={b.id}>{L(b.name)}</option>
@@ -734,7 +736,7 @@ export default function BuyerMarket() {
               </label>
               <label className="ml-auto flex items-center gap-2 text-[13px] font-semibold">
                 <span>{T('সর্বোচ্চ দাম', 'Max Tk/kg')}: ৳{num(maxPrice, lang)}</span>
-                <input type="range" min={25} max={150} step={5} value={maxPrice} onChange={(e) => setMaxPrice(Number(e.target.value))} className="accent-primary-700" />
+                <input type="range" min={25} max={150} step={5} value={maxPrice} onChange={(e) => setMaxPrice(Number(e.target.value))} className="relative z-10 cursor-pointer accent-primary-700" />
               </label>
             </>
           )}

@@ -432,7 +432,7 @@ function Panel({ c, onClose, onMinimize }) {
     if (t) setText((x) => `${x}${x && !x.endsWith(' ') ? ' ' : ''}${t}`.slice(0, CHAKRA_LIMITS.messageChars));
   };
   const onDrop = (e) => { const f = imageIn(e.dataTransfer?.files); if (!f) return; e.preventDefault(); photo.current?.take(f); };
-  const talk = () => (c.phase === 'listening' || c.phase === 'speaking' ? c.stopAll() : c.listen());
+  const talk = () => (c.phase === 'listening' ? c.stopListening() : c.phase === 'speaking' ? c.stopAll() : c.listen());
   const used = autoCountToday(c.audit, c.role, today);
   const tabs = [['talk', MessageCircle, T('কথা', 'Talk')], ['tasks', ListChecks, T(`কাজ ${c.tasks.length ? num(c.tasks.length, s.lang) : ''}`, `Tasks ${c.tasks.length || ''}`)], ['crew', UsersRound, T('দল', 'Crew')], ['path', Route, T('পথ', 'Path')], ['traces', Activity, T('ট্রেস', 'Traces')], ['safe', ShieldCheck, T('নিরাপত্তা', 'Security')]];
   return (
@@ -549,7 +549,7 @@ function Panel({ c, onClose, onMinimize }) {
                   {m.tags && (
                     <span className="mt-1 inline-flex flex-wrap items-center gap-1.5 [&_*]:!text-[11px]">
                       <Tags list={m.tags} />
-                      {m.model && <span className="text-white/40">{m.deep ? T('গভীর ভাবনা · ', 'Deep · ') : ''}Agros</span>}
+                      {m.model && <span className="font-mono text-white/55">{m.deep ? T('গভীর ভাবনা · ', 'Deep · ') : ''}{m.model}{m.latencyMs ? ` · ${num(m.latencyMs, s.lang)} ms` : ''}</span>}
                       {m.redLineBlocked && <span className="rounded-full bg-red-400/20 px-2 py-0.5 font-bold text-red-200">{T('রেড-লাইন সুরক্ষা', 'Red-Line Guard')}</span>}
                       {!m.redLineBlocked && m.checkOk && <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 font-semibold text-emerald-200">{T('তথ্য যাচাইকৃত', 'Field-verified')}</span>}
                     </span>
@@ -557,6 +557,15 @@ function Panel({ c, onClose, onMinimize }) {
                   <CiteChips cites={m.cites} />
                   {!!m.sources?.length && <div className="mt-1.5 flex flex-wrap gap-1.5">{m.sources.map((x) => <a key={x.url} href={x.url} target="_blank" rel="noreferrer" className="chakra-chip max-w-[220px] truncate rounded-full px-2.5 py-1 text-[11.5px] text-white/70">{x.title}</a>)}</div>}
                   <div className="mt-2 flex items-center gap-1 text-white/50">
+                    <button
+                      type="button"
+                      onClick={() => c.speakMessage?.(m.text)}
+                      className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] hover:bg-white/10 hover:text-white cursor-pointer"
+                      title={T('শুনুন', 'Listen')}
+                      aria-label={T('শুনুন', 'Listen')}
+                    >
+                      <Volume2 size={12} />
+                    </button>
                     <button
                       type="button"
                       onClick={() => {

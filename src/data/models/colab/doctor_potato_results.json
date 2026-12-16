@@ -1,0 +1,402 @@
+{
+ "status": "MODEL",
+ "generated": "2026-12-16T04:11:19Z",
+ "ran_on": "b727e17e5084 x86_64, cuda (Tesla T4)",
+ "seconds": 2654,
+ "crop": "potato",
+ "name": {
+  "bn": "\u0986\u09b2\u09c1",
+  "en": "Potato"
+ },
+ "data": {
+  "sources": [
+   {
+    "source": "srkuhin/field-based-potato-leaf-disease-dataset (uncontrolled field photos)",
+    "licence": "Apache-2.0"
+   }
+  ],
+  "photos_in_source": {
+   "bacterial": 569,
+   "fungal": 748,
+   "healthy": 201,
+   "nematode": 68,
+   "pest": 611,
+   "late_blight": 347,
+   "viral": 532
+  },
+  "used": 3076,
+  "unreadable": 0,
+  "copies_grouped": 61,
+  "max_per_class": 2500,
+  "split": {
+   "train": 2153,
+   "val": 459,
+   "test": 464
+  },
+  "split_rule": "70/15/15 by difference-hash group, seed 7; test from the same dataset as training (not other farms)"
+ },
+ "classes": [
+  "bacterial",
+  "fungal",
+  "healthy",
+  "late_blight",
+  "nematode",
+  "pest",
+  "viral"
+ ],
+ "model": "ConvNeXt-Tiny",
+ "image_size": 288,
+ "epochs": {
+  "head": 2,
+  "fine": 25
+ },
+ "history": [
+  {
+   "stage": "head",
+   "epoch": 1,
+   "val": 0.5708061002178649
+  },
+  {
+   "stage": "head",
+   "epoch": 2,
+   "val": 0.6013071895424836
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 1,
+   "val": 0.6884531590413944
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 2,
+   "val": 0.7799564270152506
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 3,
+   "val": 0.840958605664488
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 4,
+   "val": 0.8496732026143791
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 5,
+   "val": 0.8496732026143791
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 6,
+   "val": 0.8758169934640523
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 7,
+   "val": 0.8845315904139434
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 8,
+   "val": 0.8976034858387799
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 9,
+   "val": 0.9084967320261438
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 10,
+   "val": 0.906318082788671
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 11,
+   "val": 0.906318082788671
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 12,
+   "val": 0.8823529411764706
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 13,
+   "val": 0.906318082788671
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 14,
+   "val": 0.9128540305010894
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 15,
+   "val": 0.9106753812636166
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 16,
+   "val": 0.9237472766884531
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 17,
+   "val": 0.9150326797385621
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 18,
+   "val": 0.9106753812636166
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 19,
+   "val": 0.9172113289760349
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 20,
+   "val": 0.9237472766884531
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 21,
+   "val": 0.9172113289760349
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 22,
+   "val": 0.9215686274509803
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 23,
+   "val": 0.9193899782135077
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 24,
+   "val": 0.9215686274509803
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 25,
+   "val": 0.9193899782135077
+  }
+ ],
+ "target": 0.95,
+ "cut_from_validation": 0.66,
+ "results": {
+  "ConvNeXt-Tiny": {
+   "test": {
+    "accuracy": 0.9073275862068966,
+    "ci95": [
+     0.8774945849319049,
+     0.9304711880989671
+    ],
+    "n": 464,
+    "selective": [
+     {
+      "cut": 0.5,
+      "coverage": 0.9633620689655172,
+      "answered": 447,
+      "right": 414,
+      "accuracy": 0.9261744966442953
+     },
+     {
+      "cut": 0.6,
+      "coverage": 0.9267241379310345,
+      "answered": 430,
+      "right": 402,
+      "accuracy": 0.9348837209302325
+     },
+     {
+      "cut": 0.7,
+      "coverage": 0.8793103448275862,
+      "answered": 408,
+      "right": 391,
+      "accuracy": 0.9583333333333334
+     },
+     {
+      "cut": 0.8,
+      "coverage": 0.8189655172413793,
+      "answered": 380,
+      "right": 369,
+      "accuracy": 0.9710526315789474
+     },
+     {
+      "cut": 0.85,
+      "coverage": 0.7586206896551724,
+      "answered": 352,
+      "right": 343,
+      "accuracy": 0.9744318181818182
+     },
+     {
+      "cut": 0.9,
+      "coverage": 0.6056034482758621,
+      "answered": 281,
+      "right": 279,
+      "accuracy": 0.9928825622775801
+     },
+     {
+      "cut": 0.95,
+      "coverage": 0.0603448275862069,
+      "answered": 28,
+      "right": 28,
+      "accuracy": 1.0
+     }
+    ],
+    "at_cut": {
+     "cut": 0.66,
+     "coverage": 0.896551724137931,
+     "answered": 416,
+     "right": 396,
+     "accuracy": 0.9519230769230769
+    },
+    "at_cut_ci95": [
+     0.9269106801425474,
+     0.9686651751323941
+    ],
+    "confusion": [
+     [
+      97,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      103,
+      0,
+      3,
+      0,
+      1,
+      0
+     ],
+     [
+      0,
+      0,
+      27,
+      0,
+      0,
+      1,
+      3
+     ],
+     [
+      1,
+      10,
+      0,
+      42,
+      0,
+      1,
+      0
+     ],
+     [
+      0,
+      3,
+      0,
+      0,
+      10,
+      0,
+      0
+     ],
+     [
+      0,
+      11,
+      0,
+      2,
+      0,
+      65,
+      3
+     ],
+     [
+      1,
+      0,
+      3,
+      0,
+      0,
+      0,
+      77
+     ]
+    ],
+    "at_cut_per_class": {
+     "bacterial": {
+      "named": 97,
+      "right": 96,
+      "n": 97
+     },
+     "fungal": {
+      "named": 111,
+      "right": 98,
+      "n": 107
+     },
+     "healthy": {
+      "named": 26,
+      "right": 24,
+      "n": 31
+     },
+     "late_blight": {
+      "named": 41,
+      "right": 40,
+      "n": 54
+     },
+     "nematode": {
+      "named": 7,
+      "right": 7,
+      "n": 13
+     },
+     "pest": {
+      "named": 58,
+      "right": 58,
+      "n": 81
+     },
+     "viral": {
+      "named": 76,
+      "right": 73,
+      "n": 81
+     }
+    },
+    "per_class": {
+     "bacterial": {
+      "n": 97,
+      "right": 97
+     },
+     "fungal": {
+      "n": 107,
+      "right": 103
+     },
+     "healthy": {
+      "n": 31,
+      "right": 27
+     },
+     "late_blight": {
+      "n": 54,
+      "right": 42
+     },
+     "nematode": {
+      "n": 13,
+      "right": 10
+     },
+     "pest": {
+      "n": 81,
+      "right": 65
+     },
+     "viral": {
+      "n": 81,
+      "right": 77
+     }
+    }
+   }
+  }
+ },
+ "best": "ConvNeXt-Tiny",
+ "augmentation": "field",
+ "field_check": [],
+ "note": "Epoch and cut-off chosen on validation photos only; test photos scored once after training."
+}

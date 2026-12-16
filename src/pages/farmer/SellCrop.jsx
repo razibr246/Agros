@@ -26,6 +26,7 @@ import { num, bnDigits } from '../../engine/dates';
 import { shrinkPhoto } from '../../components/photoShrink';
 import SellHeroFilm from '../../components/farmer/SellHeroFilm';
 import CropPicture from '../../components/CropPicture';
+import DirectSaleCheck from '../../components/fields/DirectSaleCheck';
 import { STORAGE_PREFIX } from '../../config/brand';
 
 // A true photo of the crop (data/cropPhotos.js, with its credit); a crop with no photo gets a drawn tile.
@@ -207,6 +208,9 @@ export default function SellCrop() {
           <button type="button" onClick={askChakra} className="ml-2 mt-4 inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-[15px] font-bold text-white ring-1 ring-white/40 backdrop-blur">{<Bot size={16} />}{T('চক্রকে জিজ্ঞেস করুন', 'Ask Chakra')}</button>
         </div>
       </section>
+
+      {/* Middlemen: gate offer vs carrying it to the hat, with the cited truck fare */}
+      <DirectSaleCheck />
 
       <SectionNav label={T('পাতার অংশ', 'Page sections')} sections={SELL_PARTS.map((x) => ({ id: `sell-${x.id}`, label: T(x.bn, x.en) }))} />
 

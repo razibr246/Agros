@@ -14,6 +14,7 @@ import FarmerAtmosphere from '../components/brand/FarmerAtmosphere';
 import { ScrollProgress } from '../components/Motion';
 import { useLiquidNav } from '../components/useLiquidNav';
 import { LangToggle, SkipToMain } from '../components/chrome';
+import { SupplyCraftVignette } from '../components/art/AgrosArt';
 
 export { SUPPLY_ROLES, FEATURES, HAS_PAPERS };
 
@@ -67,6 +68,7 @@ export default function SupplyLayout({ role }) {
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <SupplyCraftVignette role={role} className="hidden h-9 w-24 md:block" />
             <LangToggle />
             {mine && (
               <button type="button" onClick={logout} title={T('সাইন আউট', 'Sign out')}
@@ -101,11 +103,11 @@ export default function SupplyLayout({ role }) {
         )}
       </header>
       <ScrollProgress />
-      <main id="main" tabIndex={-1} className="page-shell relative py-6 pb-16 outline-none lg:py-8">
-        <div key={pathname} className="motion-safe:animate-[fadeUp_.4s_var(--ease-spring)_both]"><Outlet context={ctx} /></div>
+      <main id="main" tabIndex={-1} className="page-shell relative py-6 pb-24 outline-none lg:py-8">
+        <div key={pathname} className="motion-safe:animate-[fadeUp_.2s_var(--ease-spring)_both]"><Outlet context={ctx} /></div>
       </main>
       <footer className="border-t border-border">
-        <div className="page-shell flex flex-wrap items-center justify-between gap-2 py-4 text-[13px] text-muted">
+        <div className="page-shell flex flex-wrap items-center justify-between gap-2 py-4 pb-16 text-[13px] text-muted lg:pb-6 lg:pl-16">
           <span>{T('নমুনা রেকর্ড DEMO চিহ্নিত; কোনো আসল টাকা নড়ে না।', 'Sample records are marked DEMO; no real money moves.')}</span>
           <Link to="/" className="inline-flex items-center gap-1 font-semibold hover:text-primary-800"><Globe size={14} />{T('অ্যাগ্রোসের মূল সাইট', 'Agros main site')}</Link>
         </div>

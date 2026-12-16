@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Bell, Camera, Send, Eye, CalendarDays, ArrowRight, ArrowUp, Users, ChevronLeft, ChevronRight, Pause, Play, MapPinned, Sprout, ShieldCheck, CloudSun, Layers, SlidersHorizontal, RefreshCw, TrendingDown, Droplets, Wheat, Satellite, Mic, Radar as RadarIcon, Swords, Glasses, Baby, ScanLine, LifeBuoy, Clapperboard, Sparkles, Activity, Volume2, VolumeX, Ruler, Compass, Clock } from 'lucide-react';
+import { Bell, Camera, Send, Eye, CalendarDays, ArrowRight, ArrowUp, Users, ChevronLeft, ChevronRight, Pause, Play, MapPinned, Sprout, ShieldCheck, CloudSun, Layers, SlidersHorizontal, RefreshCw, TrendingDown, Droplets, Wheat, Satellite, Mic, Radar as RadarIcon, Swords, Glasses, Baby, ScanLine, LifeBuoy, Clapperboard, Sparkles, Activity, Volume2, VolumeX, Ruler, Compass, Clock, FileText, PhoneCall, BadgeCheck } from 'lucide-react';
 import { Button, Tags, LABEL_STYLE, ScoreRing, climateTag } from '../../components/ui';
 import BrandMark from '../../components/brand/BrandMark';
 import { IMAGES } from '../../assets/images';
@@ -8,7 +8,9 @@ import Photo from '../../components/Photo';
 import { onScroll, scrollToTop } from '../../components/Motion';
 import AgroAtmosphereCanvas from '../../components/home/AgroAtmosphereCanvas';
 import HeroOrbitalCore from '../../components/home/HeroOrbitalCore';
+import HeroStatCards from '../../components/home/HeroStatCards';
 import HeroTypedLine from '../../components/home/HeroTypedLine';
+import SiteFooter from '../../components/home/SiteFooter';
 import DatasetTicker from '../../components/home/DatasetTicker';
 import BentoEcosystemFaq from '../../components/home/BentoEcosystemFaq';
 import LiveStrip from '../../components/home/LiveStrip';
@@ -29,8 +31,6 @@ const CountryCrops = lazy(() => import('../../components/charts/CountryCrops'));
 // The ten-year rotation teaser runs the Field Future engine; it loads on its own too.
 const RotationTeaser = lazy(() => import('../../components/charts/RotationTeaser'));
 const ImpactReach = lazy(() => import('../../components/charts/ImpactReach'));
-const RopanRadarPulse = lazy(() => import('../../components/home/RopanRadarPulse'));
-const VoiceAskDemo = lazy(() => import('../../components/home/VoiceAskDemo'));
 import { LazyMount } from '../../components/SectionNav';
 import { useStore } from '../../store';
 import { num, fmtDate, fmtBangla, banglaDate, daysBetween, bnDigits } from '../../engine/dates';
@@ -39,6 +39,7 @@ import { PROJECT_NAME, PROJECT_TAGLINE, PROJECT_EVENT, PROJECT_TEAM, PUBLIC_SHOW
 import { GAMES } from '../../data/games';
 import ChakraLogo from '../../components/chakra/ChakraLogo';
 import { DATASETS } from '../../engine/provenance';
+import { PaddyHorizonArt, BotanicalSprig } from '../../components/art/AgrosArt';
 import census from '../../data/region/census.json';
 import { SYMPTOMS, UNIONS } from '../../data/demo';
 
@@ -49,6 +50,14 @@ export default function Home() {
   const st = LABEL_STYLE[d.label];
   const gallery = useHeroGallery();
   const [activeStep, setActiveStep] = useState(0);
+  const [stepPaused, setStepPaused] = useState(false);
+  const [recChoice, setRecChoice] = useState(null);
+  useEffect(() => {
+    if (stepPaused) return undefined;
+    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const id = setInterval(() => setActiveStep((i) => (i + 1) % 6), 2600);
+    return () => clearInterval(id);
+  }, [stepPaused]);
   const [dhakaTime, setDhakaTime] = useState(() =>
     new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Dhaka', hour12: true }).format(new Date())
   );
@@ -68,12 +77,12 @@ export default function Home() {
     { badge: 'from-quantum-500 to-quantum-600', icon: 'text-quantum-500', ring: 'border-quantum-400 shadow-[0_20px_44px_-18px_rgba(47,138,143,.32)]' },
   ];
   const steps = [
-    [MapPinned, T('জমি দেখান', 'Mark your field'), T('মানচিত্রে পিন বসিয়ে জমির জায়গা, মাপ আর সেচের উৎস দিন।', 'Drop a pin on the map and add the size and water source.')],
-    [CloudSun, T('আবহাওয়ার আগে-পরে', 'See how the weather changed'), T('২০০১ থেকে ২০২৫ পর্যন্ত ২৫ মৌসুমের নাসার তথ্যে আপনার এলাকা।', 'Your area in 25 seasons of NASA weather, 2001 to 2025.')],
-    [Layers, T('মাটি বুঝে নিন', 'Know your soil'), T('এলাকার মাটি টক না ক্ষারীয়, জৈব পদার্থ কতটা, পানি নামে কিনা।', 'How acidic the soil is, how much organic matter, how it drains.')],
-    [SlidersHorizontal, T('আপনার চাওয়া বলুন', 'Say what matters to you'), T('কম সেচ, বেশি আয়, কম ঝুঁকি, ভালো মাটি, নাকি আগাম ফসল।', 'Less water, more income, less risk, better soil or an early harvest.')],
-    [Sprout, T('সুপারিশ আর কারণ', 'Get a recommendation'), T('একই ফসল, সময় বদল, না অন্য ফসল — প্রতিটির পেছনের হিসাব সহ।', 'Keep, adjust or shift — with the working behind each one.')],
-    [RefreshCw, T('পরের মৌসুম', 'Plan the next crop'), T('এই ফসলের পর কী লাগালে মাটির উপকার হয়, আর পাশের সবাই কী লাগাচ্ছে।', 'What to grow after this crop, and what your neighbours are planting.')],
+    [MapPinned, T('জমি দেখান ও ৩ডি সীমানা', 'Mark your field & boundary'), T('ছবিতে ট্যাপ করে GeoJSON সীমানা আঁকুন, মাপ ও সেচের উৎস দিন; ৩ডি জমিতেও দেখুন।', 'Tap your plot to trace a GeoJSON boundary, add area & water source, and inspect in 3D.'), 'GeoJSON · 3D Twin', '/farmer/field3d', T('৩ডি জমি দেখুন', 'Open 3D Field')],
+    [CloudSun, T('২৫ মৌসুম ও ১৬-দিনের পূর্বাভাস', '25 seasons & 16-day forecast'), T('২০০১–২০২৫ নাসা আবহাওয়া, ১৬-দিনের Open-Meteo পূর্বাভাস এবং GloFAS নদীর বন্যা সতর্কতা।', '2001–2025 NASA weather, 16-day Open-Meteo forecast & GloFAS river flood watch.'), 'NASA POWER · GloFAS', '/farmer/today', T('আজকের পূর্বাভাস', 'Open Today')],
+    [Layers, T('মাটি ও নিজস্ব মাটি পরীক্ষা', 'Know your soil & lab test'), T('SoilGrids pH ও জৈব পদার্থের ওপর আপনার নিজের মাটি পরীক্ষা ও BARC সার গাইড বসান।', 'Layer your own soil test over ISRIC SoilGrids (pH, carbon, drainage) & BARC guide.'), 'SoilGrids · BARC', '/farmer/plan', T('জমির পরিকল্পনা', 'Open Plan')],
+    [SlidersHorizontal, T('আপনার চাওয়া ও কণ্ঠে প্রশ্ন', 'Priorities, Chakra & 5-dialect voice'), T('কম সেচ, বেশি আয়, কম ঝুঁকি বা ভালো মাটি বেছে নিন — স্লাইডার, চক্র AI বা ৫ উপভাষার কণ্ঠে।', 'Weigh water, profit, risk or soil — via sliders, Chakra AI, or 5-dialect Bangla voice.'), 'Chakra AI · Voice', '/farmer/voice', T('কণ্ঠে বলুন', 'Open Voice')],
+    [Sprout, T('সুপারিশ ও ১০-বছরের ফসলচক্র', 'Grounded advice & 10Y rotation'), T('FAO-56 সেচের দিন, ICBM ১০-বছরের মাটির কার্বন ও ৪০টি জলবায়ু ভবিষ্যতের পরীক্ষা সহ পরামর্শ।', 'Keep, adjust or shift with FAO-56 irrigation, 10-year ICBM carbon & 40-future tests.'), 'FAO-56 · ICBM', '/farmer/future', T('১০-বছরের ভবিষ্যৎ', 'Open Field Future')],
+    [RefreshCw, T('ফসল তোলা, বাজার ও স্বাক্ষরিত রসিদ', 'Harvest, market & signed proof'), T('ধান শুকানোর আবহাওয়া, প্রতিবেশীর দাম-ধস ঝুঁকি, হিমাগার/ট্রাক বুকিং ও W3C VC 2.0 রসিদ।', 'Grain-drying check, neighbor glut risk, cold-store/truck booking & W3C VC 2.0 proof.'), 'Direct Sale · VC 2.0', '/farmer/harvest', T('ফসল তোলা ও বাজার', 'Open Harvest')],
   ];
   return (
     <>
@@ -99,18 +108,18 @@ export default function Home() {
               </div>
 
               {/* Display headline: DM Serif / Schibsted Grotesk + Instrument Serif italic gradient accent */}
-              <h1 className="mt-4 inline-block rounded-3xl bg-white/55 px-4 py-2.5 text-[44px] font-bold leading-[1.06] tracking-[-0.032em] text-primary-950 backdrop-blur-[3px] sm:bg-white/45 sm:text-[60px] lg:text-[72px]">
+              <h1 className="mt-4 text-[38px] font-bold leading-[1.06] tracking-[-0.032em] text-[#042214] sm:text-[60px] lg:text-[72px]">
                 <span className="block">{T('ঠিক বীজ, ন্যায্য দাম।', 'Sow right. Sell fair.')}</span>
-                <span className="em-accent ag-em-grad block pb-1.5">{T('মাঠ থেকে বাজার পর্যন্ত।', 'From field to market.')}</span>
+                <span className="em-accent ag-em-grad block pb-1.5 font-normal [text-shadow:none]">{T('মাঠ থেকে বাজার পর্যন্ত।', 'From field to market.')}</span>
               </h1>
 
               {/* What Agros tells you, typed one line at a time */}
               <HeroTypedLine />
 
               {/* Description */}
-              <p className="mt-4 max-w-[34rem] rounded-2xl bg-white/70 px-3.5 py-2.5 text-[17px] leading-[1.68] tracking-[-0.005em] text-ink/90 backdrop-blur-[2px] sm:bg-white/55 sm:text-[19px]">
-                {T(<>{PROJECT_NAME} আপনার জমি পড়ে <span className="font-semibold text-ink">২৫ মৌসুমের নাসার আবহাওয়া</span> (দেশের আবহাওয়া স্টেশনের সঙ্গে মিলিয়ে) আর জমির মাটি দিয়ে। বলে দেয় <span className="font-semibold text-ink">কী বুনবেন, কোন সপ্তাহে, আর আগামী ১৬ দিনে কবে সেচ দেবেন</span>; <span className="font-semibold text-primary-800">তাপপ্রবাহ বা নদীর পানি বাড়ার আগেই</span> সতর্ক করে। ফসল উঠলে সরাসরি <span className="font-semibold text-ink">ক্রেতা বাজার</span>, হিমাগার ও যৌথ পরিবহন—উপজেলা অফিসের যাচাই করা পাতায়।</>,
-                  <>{PROJECT_NAME} reads your field against <span className="font-semibold text-ink">25 seasons of NASA weather</span>, matched to Bangladesh’s weather stations, and local soil. It tells you <span className="font-semibold text-ink">what to sow, which week, and when to irrigate</span> over the next 16 days, and warns you <span className="font-semibold text-primary-800">before heatwaves or a rising river</span>. After harvest, connect to the <span className="font-semibold text-ink">Direct Buyer Market</span>, cold storage, and pooled transport—all linked to your upazila office.</>)}
+              <p className="font-macos mt-4 max-w-[36rem] text-[17px] font-medium leading-[1.64] tracking-[-0.012em] text-[#082416] [text-shadow:0_1px_8px_rgba(255,255,255,0.85)] sm:text-[18.5px]">
+                {T(<>{PROJECT_NAME} আপনার জমির সীমানা পড়ে <span className="font-semibold text-primary-950 [text-shadow:0_0_14px_rgba(7,38,23,0.18),0_1px_10px_rgba(255,255,255,0.85)]">২৫ মৌসুমের নাসার আবহাওয়া</span>, দেশের স্টেশন ও স্থানীয় মাটি মিলিয়ে। বলে দেয় <span className="font-semibold text-primary-950 [text-shadow:0_0_14px_rgba(7,38,23,0.18),0_1px_10px_rgba(255,255,255,0.85)]">কী বুনবেন, ১৬ দিনের সেচ আর তাপপ্রবাহ বা বন্যার আগাম সতর্কতা</span>—বাংলা কণ্ঠ, ৩ডি জমি ও এসএমএসে, <span className="font-semibold text-primary-800 [text-shadow:0_0_16px_rgba(21,128,61,0.38),0_1px_10px_rgba(255,255,255,0.85)]">চক্র এআই</span>-এর সহায়তায়। ফসল উঠলে পান <span className="font-semibold text-primary-950 [text-shadow:0_0_14px_rgba(7,38,23,0.18),0_1px_10px_rgba(255,255,255,0.85)]">সরাসরি ক্রেতা বাজার</span>, হিমাগার, যৌথ পরিবহন ও উপজেলা অফিসের যাচাই করা পরামর্শ।</>,
+                  <>{PROJECT_NAME} reads your field boundary against <span className="font-semibold text-primary-950 [text-shadow:0_0_14px_rgba(7,38,23,0.18),0_1px_10px_rgba(255,255,255,0.85)]">25 seasons of NASA weather</span>, Bangladesh station normals, and local soil. It guides <span className="font-semibold text-primary-950 [text-shadow:0_0_14px_rgba(7,38,23,0.18),0_1px_10px_rgba(255,255,255,0.85)]">what to sow, 16-day irrigation, and heatwave or river-flood alerts</span>—by Bangla voice, 3D field view, or SMS, backed by <span className="font-semibold text-primary-800 [text-shadow:0_0_16px_rgba(21,128,61,0.38),0_1px_10px_rgba(255,255,255,0.85)]">Chakra AI</span>. After harvest, access the <span className="font-semibold text-primary-950 [text-shadow:0_0_14px_rgba(7,38,23,0.18),0_1px_10px_rgba(255,255,255,0.85)]">Direct Buyer Market</span>, cold storage, pooled transport, and verified advice from your upazila office.</>)}
               </p>
 
               {/* Primary Action Buttons with .kx-shine, .btn-rim-spin & rotating arrow */}
@@ -156,28 +165,7 @@ export default function Home() {
 
         {/* Scroll-revealed section: 4 key-number cards (one palette: field green numbers, paddy-gold labels) + gallery pill + dual marquee ticker */}
         <div className="page-shell pb-10 pt-2">
-          <div className="spotlight-grid grid grid-cols-2 gap-3 sm:grid-cols-4 stagger-grid max-w-[920px]">
-            <div className="glass surface-card spotlight-card ag-card-sheen rounded-2xl px-4 py-3.5 text-center transition-all hover:bg-white/95 hover:-translate-y-1 hover:shadow-md" title={T('বিবিএস কৃষি শুমারি ২০১৯, চূড়ান্ত প্রতিবেদন', 'BBS Agriculture Census 2019, final report')}>
-              <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-paddy-700">BBS · 2019</span>
-              <span className="font-display mt-0.5 block text-[24px] font-bold leading-tight text-primary-900 tabular">{T(`${num(census.bangladesh.farmHouseholds / 1e7, 'bn', { dp: 2 })} কোটি`, `${num(census.bangladesh.farmHouseholds / 1e6, 'en', { dp: 1 })} million`)}</span>
-              <span className="mt-1 block text-[12px] font-medium leading-snug text-muted">{T('কৃষক পরিবার (কৃষি শুমারি)', 'farm households (Census)')}</span>
-            </div>
-            <div className="glass surface-card spotlight-card ag-card-sheen rounded-2xl px-4 py-3.5 text-center transition-all hover:bg-white/95 hover:-translate-y-1 hover:shadow-md">
-              <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-paddy-700">{T('উৎসের তালিকা', 'PROVENANCE')}</span>
-              <span className="font-display mt-0.5 block text-[24px] font-bold leading-tight text-primary-900 tabular">{num(DATASETS.filter((x) => x.kind !== 'DEMO' && x.id !== 'soiltest').length, lang)}</span>
-              <span className="mt-1 block text-[12px] font-medium leading-snug text-muted">{T('আসল তথ্যের উৎস, নাসাসহ', 'real data sources, NASA included')}</span>
-            </div>
-            <div className="glass surface-card spotlight-card ag-card-sheen rounded-2xl px-4 py-3.5 text-center transition-all hover:bg-white/95 hover:-translate-y-1 hover:shadow-md">
-              <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-paddy-700">NASA POWER</span>
-              <span className="font-display mt-0.5 block text-[24px] font-bold leading-tight text-primary-900 tabular">{T('২৫ বছর', '25 years')}</span>
-              <span className="mt-1 block text-[12px] font-medium leading-snug text-muted">{T('নাসার আবহাওয়া, ২০০১–২০২৫', 'of NASA weather, 2001–2025')}</span>
-            </div>
-            <div className="glass surface-card spotlight-card ag-card-sheen rounded-2xl px-4 py-3.5 text-center transition-all hover:bg-white/95 hover:-translate-y-1 hover:shadow-md">
-              <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-paddy-700">ICBM + CMIP6</span>
-              <span className="font-display mt-0.5 block text-[24px] font-bold leading-tight text-primary-900 tabular">{T('১০ বছর', '10 years')}</span>
-              <span className="mt-1 block text-[12px] font-medium leading-snug text-muted">{T('ফসলচক্র আগে থেকে হিসাব', 'of crop rotation, worked out ahead')}</span>
-            </div>
-          </div>
+          <HeroStatCards />
 
           <HeroGalleryPill gallery={gallery} />
         </div>
@@ -195,13 +183,14 @@ export default function Home() {
       <LiveStrip />
 
       {/* How it works: interactive 01–06 ruler + spotlight cards (from razib-miah .sk-ruler) */}
-      <section id="how" className="section-ghost scroll-mt-20 py-16 sm:py-20">
+      <section id="how" onMouseEnter={() => setStepPaused(true)} onMouseLeave={() => setStepPaused(false)} className="section-ghost scroll-mt-20 py-16 sm:py-20">
         <span className="ghost-word" aria-hidden="true">WORKFLOW</span>
         <div className="page-shell relative z-10">
           <div data-reveal className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div className="max-w-2xl">
               <p data-eyebrow className="font-mono-label inline-flex items-center gap-2 rounded-full border border-primary-300/60 bg-primary-50 px-3.5 py-1.5 text-primary-800">
-                {T('ধাপে ধাপে হিসাব', 'SIX-STEP ENGINE')}
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                {T('ধাপে ধাপে লাইভ ইঞ্জিন', 'SIX-STEP LIVE ENGINE')}
               </p>
               <h2 className="mt-3 text-[32px] font-bold sm:text-[42px]">
                 {T('ছয় ধাপে ', 'The whole season in ')}
@@ -234,8 +223,16 @@ export default function Home() {
             </div>
           </div>
 
-          <ol className="spotlight-grid mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {steps.map(([Icon, t, d2], i) => {
+          {/* Animated pipeline progress bar */}
+          <div className="mt-6 h-1.5 w-full overflow-hidden rounded-full bg-primary-100/80" aria-hidden="true">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-primary-600 via-mint-400 to-paddy-500 transition-all duration-500 ease-out"
+              style={{ width: `${((activeStep + 1) / steps.length) * 100}%` }}
+            />
+          </div>
+
+          <ol className="spotlight-grid mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {steps.map(([Icon, t, d2, chip, to, cta], i) => {
               const col = stepColors[i % stepColors.length];
               const isSelected = activeStep === i;
               return (
@@ -244,16 +241,26 @@ export default function Home() {
                   data-reveal
                   style={{ '--d': `${(i % 3) * 90}ms` }}
                   onMouseEnter={() => setActiveStep(i)}
-                  className={`surface-card lift spotlight-card group relative rounded-[24px] border bg-white/88 p-6 pr-16 transition-all duration-300 ${isSelected ? col.ring : 'border-border/80'}`}
+                  onClick={() => setActiveStep(i)}
+                  className={`surface-card lift spotlight-card group relative flex flex-col justify-between rounded-[24px] border bg-white/88 p-6 pr-16 transition-all duration-300 cursor-pointer ${isSelected ? `${col.ring} -translate-y-0.5` : 'border-border/80'}`}
                 >
-                  <span className={`font-mono absolute right-5 top-5 grid h-8 min-w-8 place-items-center rounded-full bg-gradient-to-br px-2 text-[12px] font-bold text-white shadow-md transition-transform duration-300 group-hover:scale-110 ${col.badge}`}>
-                    {String(i + 1).padStart(2, '0')}
-                  </span>
-                  <div className="flex items-center gap-2.5">
-                    <Icon size={20} className={`transition-transform duration-300 group-hover:scale-110 ${col.icon}`} />
-                    <h3 className="text-[19px] font-bold text-ink">{t}</h3>
+                  <div>
+                    <span className={`font-mono absolute right-5 top-5 grid h-8 min-w-8 place-items-center rounded-full bg-gradient-to-br px-2 text-[12px] font-bold text-white shadow-md transition-transform duration-300 group-hover:scale-110 ${col.badge}`}>
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                    <div className="flex items-center gap-2.5">
+                      <Icon size={20} className={`shrink-0 transition-transform duration-300 group-hover:scale-110 ${col.icon}`} />
+                      <h3 className="text-[18.5px] font-bold text-ink">{t}</h3>
+                    </div>
+                    <p className="mt-2 text-[14.5px] leading-6 text-muted">{d2}</p>
                   </div>
-                  <p className="mt-2 text-[15px] leading-7 text-muted">{d2}</p>
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border/50">
+                    <span className="font-mono text-[10.5px] font-semibold uppercase tracking-wider text-primary-700">{chip}</span>
+                    <Link to={to} onClick={(e) => e.stopPropagation()} className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-primary-800 hover:underline">
+                      {cta}
+                      <ArrowRight size={12} />
+                    </Link>
+                  </div>
                 </li>
               );
             })}
@@ -269,23 +276,36 @@ export default function Home() {
         <div className="page-shell grid items-center gap-10 lg:grid-cols-[1fr_1.05fr]">
           <div data-reveal className="order-2 lg:order-1">
             <h2 className="text-[32px] font-bold sm:text-[40px]">{T('তিনটির একটি পরামর্শ, সঙ্গে কারণ', 'One of three answers, always with the reason')}</h2>
-            <p className="mt-3 text-[16.5px] leading-8 text-muted">{T('পাঁচটি রবি ফসল, প্রতিটি তিনটি আলাদা তারিখে লাগালে গত ২৫ মৌসুমে কী হতো — সেই হিসাব, আপনার মাটি, সেচ, লাভ আর চাওয়ার সঙ্গে মিলিয়ে।', 'Five Rabi crops, each at three planting dates, replayed through the last 25 seasons and weighed against your soil, water, profit and priorities.')}</p>
+            <p className="mt-3 text-[16.5px] leading-8 text-muted">{T('পাঁচটি রবি ফসল, প্রতিটি তিনটি আলাদা তারিখে লাগালে গত ২৫ মৌসুমে কী হতো — সঙ্গে ১৬-দিনের পূর্বাভাস, FAO-56 সেচ, ১০-বছরের মাটির কার্বন, লাভ ও প্রতিবেশীর ফসল।', 'Five Rabi crops, each at three planting dates, replayed through 25 NASA seasons alongside the 16-day forecast, FAO-56 water, 10-year soil carbon, profit, and neighbor planting.')}</p>
             <div className="mt-6 space-y-3">
               {['KEEP', 'ADJUST', 'SHIFT'].map((k) => {
                 const x = LABEL_STYLE[k];
-                const body = { KEEP: T('আপনার আগের ফসলই এখনও সবচেয়ে ভালো, স্বাভাবিক সময়ে।', 'Your usual crop at the usual time is still the best choice.'), ADJUST: T('একই ফসল, তবে দুই সপ্তাহ আগে বা পরে লাগালে ঝুঁকি কমে।', 'Same crop, but two weeks earlier or later lowers the risk.'), SHIFT: T('অন্য একটি ফসল এই মৌসুমে আপনার জমিতে স্পষ্টভাবে ভালো।', 'Another crop clearly does better on your field this season.') }[k];
+                const body = { KEEP: T('আপনার আগের ফসলই এখনও সবচেয়ে ভালো, স্বাভাবিক সময়ে।', 'Your usual crop at the usual time is still the best choice.'), ADJUST: T('একই ফসল, তবে দুই সপ্তাহ আগে বা পরে লাগালে তাপ বা বৃষ্টির ঝুঁকি কমে।', 'Same crop, but two weeks earlier or later lowers heat or rain risk.'), SHIFT: T('অন্য একটি ফসল এই মৌসুমে কম সেচে বেশি নিট লাভ ও ভালো মাটি দেয়।', 'Another crop clearly delivers better net margin, less water, and healthier soil.') }[k];
+                const isSel = recChoice === k;
                 return (
-                  <div key={k} className="lift glass flat spotlight-card group flex gap-4 rounded-[20px] p-4 transition-all hover:border-primary-300">
+                  <button
+                    key={k}
+                    type="button"
+                    onClick={() => setRecChoice((cur) => (cur === k ? null : k))}
+                    onMouseEnter={() => setRecChoice(k)}
+                    className={`lift glass flat spotlight-card group flex w-full gap-4 rounded-[20px] p-4 text-left transition-all cursor-pointer ${isSel ? 'border-primary-400 bg-white shadow-md ring-2 ring-primary-200/70' : 'hover:border-primary-300'}`}
+                  >
                     <span className={`mt-1 h-10 w-1.5 shrink-0 rounded-full transition-transform duration-300 group-hover:scale-y-110 ${x.bg}`} />
                     <div><div className={`font-display text-[19px] font-bold transition-transform duration-300 group-hover:translate-x-0.5 ${x.text}`}>{L(x)}</div><p className="text-[15px] leading-7 text-muted">{body}</p></div>
-                  </div>
+                  </button>
                 );
               })}
             </div>
             <div className="mt-5 flex flex-wrap items-center gap-2 text-[14px] text-muted"><TrendingDown size={16} className="text-paddy-700" />{T('সবাই একসঙ্গে একই ফসল লাগালে দাম পড়ে যায় — সেই ঝুঁকিও দেখানো হয়।', 'When everyone plants the same crop at once prices fall — that risk is shown too.')}</div>
+            <div className="mt-4 flex flex-wrap gap-2 text-[12.5px] font-semibold">
+              <Link to="/farmer/today" className="glass-pill rounded-full px-3 py-1.5 text-ink hover:border-primary-300 hover:text-primary-800 transition">{T('১৬-দিনের সেচ ও তাপ পরিকল্পনা →', '16-day water & heat plan →')}</Link>
+              <Link to="/farmer/future" className="glass-pill rounded-full px-3 py-1.5 text-ink hover:border-primary-300 hover:text-primary-800 transition">{T('১০-বছরের মাটির ভবিষ্যৎ →', '10-year soil future →')}</Link>
+              <Link to="/farmer/field3d" className="glass-pill rounded-full px-3 py-1.5 text-ink hover:border-primary-300 hover:text-primary-800 transition">{T('৩ডি জমি ও চারা দূরত্ব →', '3D field twin →')}</Link>
+              <Link to="/farmer/harvest" className="glass-pill rounded-full px-3 py-1.5 text-ink hover:border-primary-300 hover:text-primary-800 transition">{T('ফসল তোলা ও ক্রেতা বাজার →', 'Harvest & buyer timing →')}</Link>
+            </div>
           </div>
           <div data-reveal style={{ '--d': '120ms' }} className="order-1 lg:order-2">
-            <RecommendationScene T={T} />
+            <RecommendationScene T={T} active={recChoice} onSelect={(k) => setRecChoice((cur) => (cur === k ? null : k))} />
           </div>
         </div>
       </section>
@@ -357,24 +377,6 @@ export default function Home() {
       {/* People: the farmer photo with the officer support story, the live sample requests and what the officer sees. */}
       <OfficerSection />
 
-      {/* Voice + Aman radar: the two modules merged into the main app. */}
-      <section id="voice-radar" className="scroll-mt-20 py-16 sm:py-20">
-        <div className="page-shell grid gap-6 md:grid-cols-2">
-          <div data-reveal className="lift glass flat flex flex-col rounded-[26px] p-7">
-            <Suspense fallback={<div className="h-[146px] rounded-2xl bg-[#0b2015]" />}><VoiceAskDemo /></Suspense>
-            <h2 className="mt-5 flex items-center gap-2.5 text-[28px] font-bold"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary-50 text-primary-700"><Mic size={20} /></span>{T('বাংলা ও ইংরেজিতে কথা বলে জানুন', 'Just ask, in English or Bangla')}</h2>
-            <p className="mt-2 text-[16px] leading-8 text-muted">{T('পড়তে অসুবিধা হলেও চলবে। মাইক চেপে বাংলা বা ইংরেজিতে বলুন "কী লাগাব?", "আজ সেচ লাগবে?" বা মাঠের সমস্যা। কর্মকর্তাও বলে অনুরোধ শোনেন, উত্তর আর এলাকার পরামর্শ পাঠান। কিছু পাঠানোর আগে সবসময় আপনার "হ্যাঁ" লাগে।', 'No reading needed. Tap the mic and ask in English or Bangla what to plant, whether to water, or what is wrong in the field. Officers hear requests and send replies and area advice by voice. Nothing is sent without your “yes”.')}</p>
-            <div className="mt-auto flex flex-wrap gap-3 pt-5"><Button to="/farmer/voice"><Mic size={17} />{T('কৃষক হিসেবে বলুন', 'Try as a farmer')}</Button><Button to="/officer/voice" variant="secondary">{T('কর্মকর্তা হিসেবে', 'Try as an officer')}</Button></div>
-          </div>
-          <div data-reveal style={{ '--d': '120ms' }} className="lift glass flat flex flex-col rounded-[26px] p-7">
-            <Suspense fallback={<div className="h-[222px] rounded-2xl bg-[#0b2015]" />}><RopanRadarPulse /></Suspense>
-            <h2 className="mt-5 flex items-center gap-2.5 text-[28px] font-bold"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary-50 text-primary-700"><RadarIcon size={20} /></span>{T('এবার ফসল রোপণ সময়মতো হচ্ছে কি?', 'Is planting on time this year?')}</h2>
-            <p className="mt-2 text-[16px] leading-8 text-muted">{T('রবির হিসাব নাসা পাওয়ার থেকে। বর্ষার আমনে মেঘের নিচেও সেন্টিনেল-১ রাডার দেখে কোন জমিতে কবে চারা রোপণ হলো, আর নাসা আইমার্জের বৃষ্টির সঙ্গে মিলিয়ে দেখায় এবার কোন উপজেলা দেরিতে। সাত বিভাগের সাত জেলার প্রতিটি গ্রামীণ উপজেলার আসল উপগ্রহ তথ্য, ২০১৭ থেকে চলতি মৌসুম পর্যন্ত।', 'Rabi planning uses NASA POWER. For monsoon Aman, Sentinel-1 radar sees through cloud when each field is transplanted, and NASA IMERG rain shows the season behind it, so you can see which upazila is late this year. Real satellite data for every rural upazila of seven districts, one in each division, 2017 to the current season.')}</p>
-            <div className="mt-auto flex flex-wrap gap-3 pt-5"><Button to="/officer/radar"><RadarIcon size={17} />{T('রোপণ রাডার দেখুন', 'Open Ropon Radar')}</Button></div>
-          </div>
-        </div>
-      </section>
-
       {/* Who it is for: census numbers and NASA SEDAC's measures of each upazila. */}
       <LazyMount id="impact" height={760}><Suspense fallback={<section className="py-16"><div className="page-shell min-h-[700px]" /></section>}><ImpactReach /></Suspense></LazyMount>
       <Suspense fallback={<section className="py-16 sm:py-20"><div className="page-shell min-h-[760px]" /></section>}><CountryCrops /></Suspense>
@@ -383,8 +385,9 @@ export default function Home() {
       <AiEvalsSection />
       <BentoEcosystemFaq />
 
-      <section id="education-extras" className="border-t border-border/60 bg-canvas py-12 sm:py-14">
-        <div className="page-shell space-y-6">
+      <section id="education-extras" className="relative overflow-hidden border-t border-border/60 bg-canvas py-12 sm:py-14">
+        <BotanicalSprig className="absolute -right-4 -top-2 h-28 w-36 opacity-50" tone="green" />
+        <div className="page-shell relative z-10 space-y-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <div className="font-mono-label text-primary-700">{T('সকল মূল টুলস ও ৩ডি অভিজ্ঞতা', 'ALL CORE TOOLS & 3D EXPERIENCES')}</div>
@@ -421,84 +424,53 @@ export default function Home() {
         </div>
       </section>
 
-      <footer data-dark-band="true" className="dot-matrix-footer border-t border-white/10 pb-20 pt-14 text-primary-100">
-        <div className="bg-grid-fade pointer-events-none absolute inset-0 opacity-45" aria-hidden="true" />
-        <div className="page-shell relative z-10 grid gap-10 md:grid-cols-[1.5fr_repeat(3,minmax(0,1fr))]">
-          <div>
-            <BrandMark inverse />
-            <p className="mt-4 max-w-md text-[14.5px] leading-7 text-[#9bafa6]">{L(PROJECT_TAGLINE)}</p>
-            <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[.05] px-3 py-1.5 font-mono text-[11.5px] text-mint-300">
-              <Clock size={13} className="text-coral-400" />
-              <span>DHAKA · {dhakaTime}</span>
-              <span className="text-white/30">·</span>
-              <span className="text-white/75">{T('লাইভ', 'ACTIVE')}</span>
-            </div>
-          </div>
-
-          <div className="space-y-2.5 text-[14px]">
-            <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-coral-400">
-              {T('কৃষক সেবা', 'FARMER SUITE')}
-            </div>
-            <div className="flex flex-col gap-2">
-              <Link to="/farmer" className="ag-foot-link text-white/80 hover:text-white"><Droplets size={14} className="mr-1.5 text-mint-400" />{T('কৃষকের পাতা', 'Farmer view')}</Link>
-              <Link to="/farmer/plan" className="ag-foot-link text-white/80 hover:text-white"><Sprout size={14} className="mr-1.5 text-mint-400" />{T('মৌসুমের পরিকল্পনা', 'Season plan')}</Link>
-              <Link to="/farmer/doctor" className="ag-foot-link text-white/80 hover:text-white"><ScanLine size={14} className="mr-1.5 text-coral-400" />{T('ফসলের ডাক্তার', 'Crop Doctor')}</Link>
-              <Link to="/farmer/future" className="ag-foot-link text-white/80 hover:text-white"><Layers size={14} className="mr-1.5 text-quantum-300" />{T('জমির ভবিষ্যৎ', 'Field Future')}</Link>
-              <Link to="/farmer/harvest" className="ag-foot-link text-white/80 hover:text-white"><Wheat size={14} className="mr-1.5 text-paddy-300" />{T('ফসল তোলার হিসাব', 'Harvest timing')}</Link>
-              <Link to="/farmer/community" className="ag-foot-link text-white/80 hover:text-white"><Users size={14} className="mr-1.5 text-mint-400" />{T('কৃষি চাতাল (কমিউনিটি)', 'Krishi Chatal')}</Link>
-              <Link to="/buyer" className="ag-foot-link text-white/80 hover:text-white"><Sparkles size={14} className="mr-1.5 text-coral-400" />{T('সরাসরি ক্রেতা বাজার', 'Direct Buyer Market')}</Link>
-            </div>
-          </div>
-
-          <div className="space-y-2.5 text-[14px]">
-            <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-mint-400">
-              {T('কর্মকর্তা ও রাডার', 'OFFICER & RADAR')}
-            </div>
-            <div className="flex flex-col gap-2">
-              <Link to="/officer" className="ag-foot-link text-white/80 hover:text-white"><ShieldCheck size={14} className="mr-1.5 text-mint-400" />{T('কর্মকর্তার পাতা', 'Officer view')}</Link>
-              <Link to="/officer/radar" className="ag-foot-link text-white/80 hover:text-white"><RadarIcon size={14} className="mr-1.5 text-azure-400" />{T('রোপণ রাডার', 'Ropon Radar')}</Link>
-              <Link to="/officer/map" className="ag-foot-link text-white/80 hover:text-white"><MapPinned size={14} className="mr-1.5 text-coral-400" />{T('এলাকার মানচিত্র', 'Area map')}</Link>
-              <Link to="/farm" className="ag-foot-link text-white/80 hover:text-white"><Swords size={14} className="mr-1.5 text-paddy-300" />{T('মাঠের মানুষ ৩ডি গেম', '3D Farm Game')}</Link>
-              <Link to="/kids" className="ag-foot-link text-white/80 hover:text-white"><Sparkles size={14} className="mr-1.5 text-rose-300" />{L(GAMES.kids.name)}</Link>
-            </div>
-          </div>
-
-          <div className="space-y-2.5 text-[13.5px] leading-6 text-[#9bafa6]">
-            <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-azure-400">
-              {T('প্রকল্প ও স্বচ্ছতা', 'PROVENANCE')}
-            </div>
-            <p className="text-white/85">{L(PROJECT_EVENT)}</p>
-            <p>{T('এটি সিদ্ধান্ত নিতে সাহায্যের একটি নমুনা প্রকল্প, কোনো নিশ্চয়তা নয়। ফসলের সীমাগুলো কৃষিবিদ দিয়ে যাচাই করে নিতে হবে।', 'A decision-support prototype, not a guarantee. Crop thresholds still need checking by an agronomist.')}</p>
-          </div>
-        </div>
-
-        <div className="page-shell relative z-10 mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-[13px] text-[#9bafa6]">
-          <p>
-            © {lang === 'bn' ? bnDigits(new Date().getFullYear()) : new Date().getFullYear()} {PROJECT_NAME} {T('— নির্মাণে', 'by')}{' '}
-            <a href="https://www.linkedin.com/in/razibr246" target="_blank" rel="noopener noreferrer" className="ag-foot-link font-semibold text-white">
-              {PROJECT_TEAM}
-            </a>
-            {' · '}
-            <Link to="/credits" className="ag-foot-link font-semibold text-white">{T('ছবির কৃতজ্ঞতা', 'Photo credits')}</Link>
-          </p>
-          <button
-            type="button"
-            onClick={() => scrollToTop(true)}
-            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[.05] px-3.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-mint-300 transition hover:border-coral-400/50 hover:bg-white/10 hover:text-white cursor-pointer"
-          >
-            <ArrowUp size={13} />
-            {T('উপরে ফিরে যান', 'BACK TO TOP')}
-          </button>
-        </div>
-      </footer>
+      <PaddyHorizonArt className="-mb-px" />
+      <SiteFooter />
     </>
   );
 }
 
 // What a first-time visitor (or a judge) needs before anything else: the problem, what the app does about it, who it
 // is for, which NASA data it reads, and how every number on the site says what produced it.
+const GL_CSS = `
+.gl-a{transform-box:fill-box}
+@keyframes gl-float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-4deg)}}
+@keyframes gl-bar{from{background-position:0% 50%}to{background-position:200% 50%}}
+@keyframes gl-orbit{to{transform:rotate(360deg)}}
+@keyframes gl-pop{from{opacity:0;transform:translateY(8px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes gl-blink{0%,100%{opacity:.25}50%{opacity:1}}
+.gl-card{position:relative;overflow:hidden;transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s}
+.gl-card:hover{transform:translateY(-5px);box-shadow:0 26px 50px -28px rgba(20,60,30,.5)}
+.gl-card::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--c1),var(--c2),var(--c1));background-size:200% 100%;animation:gl-bar 5s linear infinite}
+.gl-num{position:absolute;right:18px;top:10px;font:800 64px/1 ui-serif,Georgia,serif;color:var(--c1);opacity:.09;pointer-events:none}
+.gl-icon{animation:gl-float 4.5s ease-in-out infinite}
+.gl-chip{animation:gl-pop .5s cubic-bezier(.34,1.56,.64,1) both}
+.gl-chip:hover{transform:translateY(-2px)}
+.gl-bt{position:relative;isolation:isolate}
+.gl-bt::after{content:"";position:absolute;inset:-1px;border-radius:17px;padding:1px;background:linear-gradient(135deg,var(--c1),transparent 45%,var(--c2));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .35s;z-index:-1}
+.gl-bt:hover::after{opacity:1}
+@media (prefers-reduced-motion:reduce){.gl-icon,.gl-chip,.gl-card::before,.gl-a{animation:none!important}}
+`;
+
+// A satellite circling the Earth, beside "The NASA data it reads". Decoration only.
+function OrbitBadge() {
+  return (
+    <svg viewBox="0 0 44 44" className="h-11 w-11 shrink-0" aria-hidden="true">
+      <defs><radialGradient id="gl-earth" cx=".35" cy=".35"><stop stopColor="#7dd3fc" /><stop offset=".6" stopColor="#0ea5e9" /><stop offset="1" stopColor="#075985" /></radialGradient></defs>
+      <circle cx="22" cy="22" r="20" fill="none" stroke="#bae6fd" strokeDasharray="2 3" />
+      <circle cx="22" cy="22" r="10" fill="url(#gl-earth)" />
+      <path d="M15 19 q4 -3 7 0 t6 2 M16 26 q3 2 6 0" stroke="#4ade80" strokeWidth="2" fill="none" strokeLinecap="round" opacity=".8" />
+      <g className="gl-a" style={{ transformOrigin: '22px 22px', transformBox: 'view-box', animation: 'gl-orbit 7s linear infinite' }}>
+        <g transform="translate(22 2)"><rect x="-2" y="-2" width="4" height="4" rx="1" fill="#334155" /><rect x="-8" y="-1.2" width="5" height="2.4" fill="#2563eb" /><rect x="3" y="-1.2" width="5" height="2.4" fill="#2563eb" /><circle cx="0" cy="4" r="1" fill="#f59e0b" className="gl-a" style={{ animation: 'gl-blink 1.2s ease-in-out infinite' }} /></g>
+      </g>
+    </svg>
+  );
+}
+
 function AtAGlance() {
   const { T, L } = useStore();
+  const cardColors = [['#f59e0b', '#ef4444'], ['#16a34a', '#84cc16'], ['#0284c7', '#22d3ee']];
+  const btColors = [['#16a34a', '#0ea5e9'], ['#f59e0b', '#ef4444'], ['#8b5cf6', '#ec4899'], ['#0284c7', '#14b8a6']];
   const cards = [
     [CloudSun, 'from-amber-100 to-amber-50 text-amber-700', T('সমস্যা', 'The problem'), T('কৃষক রবির ফসল আর লাগানোর দিন বাছেন অভ্যাসে, কিন্তু আবহাওয়া আর আগের মতো নেই: ২৫ বছরের নাসার তথ্যে শীত, গরম আর বৃষ্টি তিনটিই সরে গেছে। একটি ভুল বাছাইয়ে পুরো মৌসুম নষ্ট হয়।', 'Farmers pick the Rabi crop and its sowing day by habit, but the weather has moved: in 25 years of NASA data the cold, the heat and the rain have all shifted. One wrong choice costs a whole season.')],
     [Sprout, 'from-primary-100 to-primary-50 text-primary-700', T('আমাদের উত্তর', 'What Agros does'), T('একটি জমির জন্য পাঁচটি রবি ফসল, প্রতিটি তিন তারিখে, ২৫ মৌসুমের নাসার আবহাওয়ায় চালিয়ে দেখে; সঙ্গে মাটি, সেচ, দাম আর কৃষকের চাওয়া। তারপর বলে: একই ফসল, সময় বদল, না অন্য ফসল, আর কেন। পরের দশ বছরের ফসলচক্রও হিসাব করে।', 'For one field it replays five Rabi crops at three sowing dates through 25 seasons of NASA weather, adds the soil, water, prices and the farmer’s priorities, and says keep, change the date or shift, with the reason. Then it works out the next ten years of rotation.')],
@@ -507,6 +479,7 @@ function AtAGlance() {
   const nasa = ['POWER', 'GPM IMERG', 'MODIS', 'SMAP', 'GRACE', 'NEX-GDDP-CMIP6', 'SRTM', 'SEDAC', 'HLS · GIBS'];
   return (
     <section id="glance" className="section-ghost scroll-mt-20 py-16 sm:py-20">
+      <style>{GL_CSS}</style>
       <span className="ghost-word" aria-hidden="true">OVERVIEW</span>
       <div className="page-shell relative z-10">
         <div data-reveal className="max-w-3xl">
@@ -516,8 +489,9 @@ function AtAGlance() {
         </div>
         <div className="spotlight-grid mt-8 grid gap-4 md:grid-cols-3">
           {cards.map(([Icon, tone, h, body], i) => (
-            <div key={i} data-reveal style={{ '--d': `${i * 90}ms` }} className="lift glass flat spotlight-card rounded-[24px] p-6">
-              <span className={`grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br ${tone}`}><Icon size={23} /></span>
+            <div key={i} data-reveal style={{ '--d': `${i * 90}ms`, '--c1': cardColors[i][0], '--c2': cardColors[i][1] }} className="gl-card glass flat spotlight-card rounded-[24px] p-6">
+              <span className="gl-num" aria-hidden="true">{`0${i + 1}`}</span>
+              <span className={`gl-icon grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br shadow-sm ${tone}`} style={{ animationDelay: `${-i * 1.2}s` }}><Icon size={23} /></span>
               <h3 className="mt-4 text-[21px] font-bold">{h}</h3>
               <p className="mt-2 text-[15.5px] leading-7 text-muted">{body}</p>
             </div>
@@ -525,14 +499,65 @@ function AtAGlance() {
         </div>
         <div data-reveal className="mt-4 grid gap-4 lg:grid-cols-[1.25fr_1fr]">
           <div className="glass flat rounded-[24px] p-6">
-            <p className="flex items-center gap-2 text-[15px] font-semibold"><Satellite size={18} className="text-sky-700" />{T('যে নাসার তথ্য পড়া হয়', 'The NASA data it reads')}</p>
-            <div className="mt-3 flex flex-wrap gap-2">{nasa.map((n) => <a key={n} {...(PUBLIC_SHOW_DATA ? { href: '#data', onClick: (e) => { e.preventDefault(); document.getElementById('data')?.scrollIntoView({ behavior: 'smooth' }); } } : {})} className="rounded-full bg-sky-50 px-3 py-1.5 text-[13.5px] font-semibold text-sky-800 ring-1 ring-sky-200 transition hover:bg-sky-100">{n}</a>)}</div>
+            <p className="flex items-center gap-3 text-[15px] font-semibold"><OrbitBadge /><span className="inline-flex items-center gap-2"><Satellite size={18} className="text-sky-700" />{T('যে নাসার তথ্য পড়া হয়', 'The NASA data it reads')}</span></p>
+            <div className="mt-3 flex flex-wrap gap-2">{nasa.map((n, i) => <a key={n} style={{ animationDelay: `${i * 60}ms` }} {...(PUBLIC_SHOW_DATA ? { href: '#data', onClick: (e) => { e.preventDefault(); document.getElementById('data')?.scrollIntoView({ behavior: 'smooth' }); } } : {})} className="gl-chip inline-flex items-center gap-1.5 rounded-full bg-gradient-to-b from-white to-sky-50 px-3 py-1.5 text-[13.5px] font-semibold text-sky-800 shadow-sm ring-1 ring-sky-200 transition hover:bg-sky-100 hover:ring-sky-400"><span className="h-1.5 w-1.5 rounded-full bg-sky-500" />{n}</a>)}</div>
             <p className="mt-3 text-[13.5px] leading-6 text-muted">{T('সঙ্গে সেন্টিনেল-১ ও ২, SoilGrids, আবহাওয়া অধিদপ্তর, বিবিএস আর FAOSTAT।', 'Plus Sentinel-1 and 2, SoilGrids, the Bangladesh Meteorological Department, BBS and FAOSTAT.')}</p>
           </div>
           <div className="glass flat rounded-[24px] p-6">
             <p className="flex items-center gap-2 text-[15px] font-semibold"><ShieldCheck size={18} className="text-primary-700" />{T('প্রতিটি সংখ্যার পাশে তার উৎস', 'Every number says where it came from')}</p>
             <div className="mt-3"><Tags list={['SAT', 'STATION', 'MODEL', 'RECORD', 'RULE', 'AI', 'DEMO']} /></div>
             <p className="mt-3 text-[13.5px] leading-6 text-muted">{T('উপগ্রহ, স্টেশন, মডেল, প্রকাশিত রেকর্ড, নিয়ম, AI, না নমুনা: সাইটের ফলাফলের পাশে এর একটি লেখা থাকে। কৃষক আর তাঁদের অনুরোধ নমুনা; আবহাওয়া, মাটি, দাম আর ফলন আসল।', 'Satellite, station, model, published record, rule, AI or sample: results on the site carry one of these. The farmers and their requests are samples; the weather, soil, prices and yields are real.')}</p>
+          </div>
+        </div>
+
+        <div data-reveal className="mt-4 glass flat rounded-[24px] p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="flex items-center gap-2 text-[15px] font-semibold text-ink">
+              <Sparkles size={17} className="text-coral-500" />
+              {T('কেন এটি সাধারণ চ্যাটবট নয়: যাচাই করা যায় এমন চারটি জিনিস', 'Why this is not another chatbot: four things you can check')}
+            </p>
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-primary-700">
+              {T('সবগুলো লাইভ পরীক্ষিত', 'ALL LIVE IN APP')}
+            </span>
+          </div>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              {
+                to: '/farmer/plan',
+                tag: 'CALCULATION FIRST',
+                title: T('সংখ্যা আসে হিসাব থেকে, চ্যাটবট থেকে নয়', 'Numbers come from the calculation, not the chatbot'),
+                desc: T('FAO-56 পানি, ICBM কার্বন আর রাডার আগে হিসাব হয়; এআই-এর লেখা প্রতিটি সংখ্যা সেই হিসাবের সঙ্গে মেলানো হয়, না মিললে আবার চাওয়া বা ঠিক করা হয়। ২৪টি পরীক্ষার প্রশ্নে ২৪টি পাস।', 'FAO-56 water, ICBM carbon and radar run first; every number the AI writes is checked against them, asked for again or repaired if it fails. 24 of 24 test answers passed.'),
+              },
+              {
+                to: '/farmer/doctor',
+                tag: 'KNOWS WHEN NOT TO ANSWER',
+                title: T('নিশ্চিত না হলে ফসলের ডাক্তার রোগের নাম বলে না', 'The crop doctor says “not sure”'),
+                desc: T('মাপা সীমার ওপরে নিশ্চিত হলেই রোগের নাম; না হলে ছবি কৃষি কর্মকর্তার কাছে যায়। টমেটোর মাঠের ছবিতে যেগুলোর উত্তর দেয় তার ৮৪% ঠিক।', 'It names a disease only above its measured cut-off; otherwise the photo goes to the officer. On tomato field photos it answers 25 of 69, and 84% of those are right.'),
+              },
+              {
+                to: '/farmer/voice',
+                tag: 'VOICE + BASIC-PHONE SMS',
+                title: T('৫ উপভাষায় কথা, যেকোনো ফোনে এসএমএস', 'Voice in five Bangla dialects, SMS on any phone'),
+                desc: T('সিলেটি, রংপুরি, বরিশাল ও চট্টগ্রামের বাংলা বোঝে (পরীক্ষায় ৫/৫); উত্তর ৭০ অক্ষরের ইউনিকোড এসএমএস অংশে ভাগ হয়।', 'Understands Sylheti, Rangpuri, Barishal and Chittagong Bangla (5 of 5 in our test); replies split into 70-character Unicode SMS parts.'),
+              },
+              {
+                to: '/verify',
+                tag: 'SIGNED ADVICE',
+                title: T('অফিসের প্রতিটি বার্তা যাচাই করা যায়', 'Every officer message can be verified'),
+                desc: T('প্রতিটি পরামর্শ W3C VC 2.0 (Ed25519) দিয়ে স্বাক্ষরিত; যে কেউ /verify-এ মিলিয়ে দেখতে পারেন, অফিস চাইলে ফেরত নিতে পারে।', 'Each advisory is signed as a W3C Verifiable Credential (Ed25519); anyone can check it at /verify, and the office can recall it.'),
+              },
+            ].map((b, i) => (
+              <Link key={b.tag} to={b.to} style={{ '--c1': btColors[i][0], '--c2': btColors[i][1] }} className="gl-bt group flex flex-col justify-between rounded-2xl border border-border/80 bg-white/80 p-4 transition hover:-translate-y-1 hover:border-transparent hover:shadow-lg">
+                <div>
+                  <div className="flex items-center gap-2 font-mono text-[10.5px] font-bold tracking-wider" style={{ color: btColors[i][0] }}><span className="grid h-6 w-6 place-items-center rounded-full text-[10px] text-white shadow-sm" style={{ background: `linear-gradient(135deg, ${btColors[i][0]}, ${btColors[i][1]})` }}>{i + 1}</span>{b.tag}</div>
+                  <div className="mt-1 flex items-center justify-between gap-1 text-[14.5px] font-bold text-ink group-hover:text-primary-800">
+                    <span>{b.title}</span>
+                    <ArrowRight size={14} className="shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-primary-700" />
+                  </div>
+                  <p className="mt-1.5 text-[12.5px] leading-5 text-muted">{b.desc}</p>
+                </div>
+              </Link>
+            ))}
           </div>
         </div>
       </div>
@@ -551,14 +576,17 @@ function OfficerSection() {
   const unionName = (id) => { const u = UNIONS.find((x) => x.id === id); return u ? L({ bn: u.bn, en: u.en }) : id; };
   const [phase, setPhase] = useState(null); // which step the scene is acting out, so its card lights up
   const flow = [
-    [Camera, T('কৃষক জানান', 'The farmer reports'), T('ছবি, কথা আর জমির জায়গা', 'Photo, words and the field’s location')],
-    [Eye, T('কর্মকর্তা দেখেন', 'The officer reviews'), T('জমির উপগ্রহ ও আবহাওয়ার তথ্যসহ', 'With the field’s satellite and weather record')],
-    [Send, T('পরামর্শ ফেরে', 'Advice comes back'), T('অ্যাপে, এসএমএসে বা ফোনে', 'In the app, by SMS or a call')],
+    [Camera, T('কৃষক জানান', 'The farmer reports'), T('ছবি, ৫ উপভাষার কথা ও জমির সীমানা', 'Photo, 5-dialect voice & plot boundary')],
+    [Eye, T('কর্মকর্তা ও AI দেখেন', 'Officer + AI review'), T('উপগ্রহ, আবহাওয়া, ট্রায়াজ ও ডিপ ব্রিফ', 'Satellite, weather, Triage & Deep Brief')],
+    [Send, T('স্বাক্ষরিত পরামর্শ ফেরে', 'Signed advice returns'), T('W3C VC 2.0 রসিদ, ৭০-অক্ষর SMS বা কল', 'W3C VC 2.0 receipt, 70-char SMS or call')],
   ];
   const cards = [
-    [Bell, '/officer/alerts', T('এলাকার সতর্কতা', 'Area alerts'), T('কাছাকাছি কয়েকজন একই সমস্যা জানালে সতর্কতা আসে; একবারে সবাইকে পরামর্শ পাঠানো যায়।', 'When several nearby farmers report the same problem, an alert appears and one advisory reaches them all.')],
-    [MapPinned, '/officer/map', T('পুরো উপজেলা এক মানচিত্রে', 'The whole upazila on one map'), T('উপজেলা কৃষি অফিসার একজনই; সব ইউনিয়ন আর গ্রাম তিনি এক জায়গা থেকে দেখেন।', 'One upazila agriculture officer sees every union and village from one place.')],
-    [CalendarDays, '/officer/supply', T('কবে কত ফসল উঠবে', 'Harvest, week by week'), T('কোন সপ্তাহে কোন ইউনিয়নে কত ফসল উঠবে, আগে থেকেই জানা যায়।', 'How much crop each union will harvest, and in which week, known ahead.')],
+    [Activity, '/officer/triage', T('ঝুঁকি ট্রায়াজ ও ৭০-অক্ষর SMS', 'Hazard Triage & 70-Char SMS'), T('ইউনিয়নের প্রতিটি জমির পূর্বাভাস ঝুঁকি দেখে এক ক্লিকে বাংলা SMS খসড়া পাঠান।', 'Scans every planned farm against live hazards and drafts 70-char Bangla SMS.')],
+    [FileText, '/officer/brief', T('সাপ্তাহিক এআই ব্রিফ (Deep Agent)', 'Weekly AI Brief (Deep Agent)'), T('তথ্য-উদ্ধৃত ([f:*]) সাপ্তাহিক সারসংক্ষেপ; কর্মকর্তার অনুমোদন ছাড়া কিছু যায় না।', 'Fact-cited ([f:*]) upazila brief drafted by Deep Agent; officer-approved only.')],
+    [BadgeCheck, '/officer/receipts', T('স্বাক্ষরিত পরামর্শ রসিদ (W3C VC 2.0)', 'Signed Advice Receipts (VC 2.0)'), T('প্রতিটি পরামর্শ Ed25519-এ স্বাক্ষরিত; /verify-তে যে কেউ যাচাই বা রিকল করতে পারেন।', 'Every advisory is Ed25519-signed; anyone can verify or recall it at /verify.')],
+    [RadarIcon, '/officer/radar', T('আমন রোপণ রাডার (সেন্টিনেল-১)', 'Ropon Radar (Sentinel-1)'), T('মেঘের নিচেও ৬৭টি উপজেলার আমন রোপণের তারিখ ও বর্ষা শুরুর তুলনা।', 'Cloud-penetrating radar tracks Aman transplanting across 67 upazilas.')],
+    [PhoneCall, '/officer/calls', T('সম্মতি-ভিত্তিক কল নোট ও সতর্কতা', 'Consent Call Notes & Alerts'), T('কৃষকের সম্মতিতে Gemini 4 অডিও ট্রান্সক্রিপ্ট, SHA-256 সিল ও এলাকার সতর্কতা।', 'Consent-first Gemini 4 audio call notes (SHA-256 sealed) & outbreak alerts.')],
+    [Wheat, '/officer/bazar', T('হাট-বাজার, এক্সচেঞ্জ ও হিমাগার', 'Bazar, Exchange & Cold Stores'), T('DAM জেলা বাজারদর, জাতীয় ফসল রুট, হিমাগার মজুত ও সদস্য অনুমোদন।', 'DAM district prices, national crop routing, cold-store stock & account review.')],
   ];
   return (
     <section id="officer" className="section-ghost scroll-mt-20 py-16 sm:py-20">
@@ -601,20 +629,21 @@ function OfficerSection() {
               </li>
             ))}
           </ol>
-          <ul className="mt-5 grid gap-2.5">
+          <ul className="mt-5 grid gap-2.5 sm:grid-cols-2">
             {cards.map(([Icon, to, h, d]) => (
               <li key={to}>
-                <Link to={to} className="group flex items-start gap-3.5 rounded-2xl border border-border bg-white/70 p-3.5 transition hover:-translate-y-0.5 hover:border-primary-300 hover:bg-white hover:shadow-md">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary-600 text-white"><Icon size={19} /></span>
-                  <span className="min-w-0 flex-1"><span className="block text-[15.5px] font-semibold leading-6">{h}</span><span className="block text-[14px] leading-6 text-muted">{d}</span></span>
-                  <ArrowRight size={17} className="mt-3 shrink-0 text-primary-500 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                <Link to={to} className="group flex h-full items-start gap-3 rounded-2xl border border-border bg-white/75 p-3.5 transition hover:-translate-y-0.5 hover:border-primary-300 hover:bg-white hover:shadow-md">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary-600 text-white"><Icon size={17} /></span>
+                  <span className="min-w-0 flex-1"><span className="block text-[14.5px] font-semibold leading-5 text-ink">{h}</span><span className="mt-0.5 block text-[12.5px] leading-5 text-muted">{d}</span></span>
+                  <ArrowRight size={15} className="mt-1 shrink-0 text-primary-500 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                 </Link>
               </li>
             ))}
           </ul>
           <div className="mt-6 flex flex-wrap gap-3">
             <Button to="/officer/upazila"><ShieldCheck size={18} />{T('উপজেলা কৃষি অফিসারের পাতা', 'Upazila agriculture officer view')}</Button>
-            <Button to="/farmer/help" variant="secondary"><Camera size={17} />{T('কৃষক হিসেবে সমস্যা জানান', 'Report a problem as a farmer')}</Button>
+            <Button to="/officer/triage" variant="secondary"><Activity size={17} />{T('ঝুঁকি ট্রায়াজ ও ব্রিফ', 'Open Triage & Brief')}</Button>
+            <Button to="/farmer/help" variant="ghost" className="glass-pill"><Camera size={17} />{T('কৃষক হিসেবে সমস্যা জানান', 'Report as a farmer')}</Button>
           </div>
         </div>
       </div>
@@ -738,7 +767,7 @@ function HeroBackdrop({ gallery }) {
           return (
             <div key={sl.name} className={`hero-slide absolute inset-0 ${on ? 'is-on' : ''}`} style={{ zIndex: on ? 2 : fading ? 1 : 0 }}>
               <div className={`absolute ${sl.screen ? 'inset-x-0 top-0 h-[100svh] min-h-[620px] [mask-image:linear-gradient(to_bottom,#000_78%,transparent)]' : 'inset-0'} ${on || fading ? 'kenburns' : ''}`} style={{ '--kb-from': sl.from, '--kb-to': sl.to }}>
-                <Photo name={sl.name} fill priority={k === gallery.i && !gallery.loaded} sizes="100vw" />
+                <Photo name={sl.name} fill highRes priority={k === gallery.i && !gallery.loaded} className="brightness-[1.03] contrast-[1.07] saturate-[1.24]" />
                 {(on || fading) && hasWater(sl.name) && <RiverWater name={sl.name} />}
               </div>
             </div>
@@ -746,10 +775,8 @@ function HeroBackdrop({ gallery }) {
         })}
       </div>
       <AgroAtmosphereCanvas />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_78%_12%,rgba(255,206,120,.16),rgba(255,206,120,0)_55%)]" />
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(243,246,240,.60)_0%,rgba(243,246,240,.42)_58%,rgba(243,246,240,.18)_100%)] sm:hidden" />
-      <div className="absolute inset-0 hidden bg-[linear-gradient(90deg,rgba(243,246,240,.48)_0%,rgba(243,246,240,.34)_34%,rgba(243,246,240,.08)_58%,rgba(243,246,240,0)_72%)] sm:block" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0)_55%,rgba(13,38,20,.18)_100%)]" />
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(245,247,242,.84)_0%,rgba(245,247,242,.68)_52%,rgba(245,247,242,0)_90%)] sm:hidden" />
+      <div className="absolute inset-0 hidden bg-[linear-gradient(90deg,rgba(245,247,242,.82)_0%,rgba(245,247,242,.66)_36%,rgba(245,247,242,.20)_52%,rgba(245,247,242,0)_62%)] sm:block" />
       <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-canvas via-canvas/40 to-transparent" />
     </div>
   );

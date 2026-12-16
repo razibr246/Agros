@@ -1,0 +1,49 @@
+// The on-phone Crop Doctor pipeline, shared by the Crop Doctor page (components/doctor/PhoneCropModel.jsx) and Chakra
+// (components/chakra/useChakra.js sendPhoto), so both run the same checks in the same order:
+//   1. photo quality (engine/photoQuality.js): a photo too dark, blurred or small is not guessed at;
+//   2. the crop check (gate model): no disease is named on a photo of another crop;
+//   3. the crop's own model at its validation cut-off, then the per-disease 95% gate (cropModels.gatedAnswer).
+// The photo never leaves the phone. Browser only (Image, canvas, onnxruntime-web).
+import { photoQuality, fitSide } from '../engine/photoQuality';
+import { phoneModels, namesFor, gateVerdict, GATE_NAMES, MODEL_FOR, classGate, gatedAnswer } from '../engine/cropModels';
+
+const RESULT_FILES = import.meta.glob('../data/models/colab/doctor_*_results.json', { eager: true });
+export const MODELS = phoneModels(RESULT_FILES);
+// per-disease gate: a class is named on its own only when its held-back sure answers reached 95% (cropModels.classGate)
+export const CLASS_GATES = Object.fromEntries(Object.entries(RESULT_FILES).map(([, m]) => {
+  const g = classGate(m?.default ?? m);
+  return g ? [g.crop, g] : null;
+}).filter(Boolean));
+
+export const hasPhoneModel = (crop) => Boolean(MODELS[MODEL_FOR[crop]]);
+
+/** The same photo check as Crop Guardian (engine/photoQuality.js), on the photo the model will see. */
+export async function qualityOf(dataUrl) {
+  const im = new Image(); im.src = dataUrl; await im.decode();
+  const { width, height } = fitSide(im.naturalWidth, im.naturalHeight);
+  const cv = document.createElement('canvas'); cv.width = width; cv.height = height;
+  const ctx = cv.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(im, 0, 0, width, height);
+  return photoQuality(ctx.getImageData(0, 0, width, height), { width: im.naturalWidth, height: im.naturalHeight });
+}
+
+/**
+ * Runs the pipeline for one model ('rice', 'wheat', ..., or 'pest'). Returns { quality, gate, phone } where any step
+ * that stopped the run leaves the later ones null, or null when this phone has no model for it.
+ */
+export async function runPhoneModel(dataUrl, model) {
+  const rec = MODELS[model];
+  if (!rec || !dataUrl) return null;
+  const { checkCropPhoto } = await import('./tomatoDoctor');
+  const quality = await qualityOf(dataUrl).catch(() => null);
+  if (quality?.verdict === 'retake') return { quality, gate: null, phone: null };
+  const gate = MODELS.gate
+    ? gateVerdict(model, await checkCropPhoto(dataUrl, 'gate', { cut: MODELS.gate.cut ?? Infinity, names: GATE_NAMES }))
+    : null;
+  if (gate && !gate.ok) return { quality, gate, phone: null };
+  const phone = gatedAnswer(await checkCropPhoto(dataUrl, model, { cut: rec.cut ?? Infinity, names: namesFor(model, rec.classes) }), CLASS_GATES[model]);
+  return { quality, gate, phone };
+}
+
+/** The farm crop's own model (rice for every rice season), or null. */
+export const runForCrop = (dataUrl, farmCrop) => runPhoneModel(dataUrl, MODEL_FOR[farmCrop]);

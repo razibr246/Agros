@@ -1,10 +1,13 @@
-// Season planner: field → weather → soil → priorities → recommendation → next crop → price-drop check.
+// Season planner: field → weather → soil → priorities → recommendation → companion crop → next crop → price-drop check.
 import { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, MapPin, LineChart, Layers, SlidersHorizontal, Sprout, RefreshCw, TrendingDown, Droplets, Wheat, Check, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight, MapPin, LineChart, Layers, SlidersHorizontal, Sprout, RefreshCw, TrendingDown, Droplets, Wheat, Check, Sparkles, Combine } from 'lucide-react';
 import { useStore } from '../../store';
 import { StepField, StepClimate, StepSoil, StepPriorities } from './steps/StepsA';
 import { StepDecision, StepRotation, StepGlut } from './steps/StepsB';
+import { StepCompanion } from './steps/StepCompanion';
+import { recordById } from '../../engine/companion';
+import { PARTNER_NAMES } from '../../data/support/intercrops';
 import { LABEL_STYLE, RISK_STYLE, WATER_STYLE } from '../../components/ui';
 import { PRIORITIES } from '../../engine/decision';
 import { num, fmtDate } from '../../engine/dates';
@@ -19,6 +22,7 @@ export function usePlanSteps() {
     { c: StepSoil, icon: Layers, label: T('মাটি', 'Soil') },
     { c: StepPriorities, icon: SlidersHorizontal, label: T('আপনার চাওয়া', 'Priorities') },
     { c: StepDecision, icon: Sprout, label: T('পরামর্শ', 'Recommendation') },
+    { c: StepCompanion, icon: Combine, label: T('সাথী ফসল', 'Companion crop') },
     { c: StepRotation, icon: RefreshCw, label: T('পরের ফসল', 'Next crop') },
     { c: StepGlut, icon: TrendingDown, label: T('দাম পড়ার ঝুঁকি', 'Price check') },
   ];
@@ -37,7 +41,7 @@ export default function Plan() {
       <div className="min-w-0">
         <div className="farmer-plan-heading mb-4 flex items-baseline justify-between gap-3">
           <div className="min-w-0">
-            <p className="mb-1 text-[13px] font-semibold text-primary-700">{T('সহজ সাত ধাপে আপনার চাষের পরিকল্পনা', 'Your crop plan, in seven steps')}</p>
+            <p className="mb-1 text-[13px] font-semibold text-primary-700">{T(`সহজ ${num(steps.length, 'bn')} ধাপে আপনার চাষের পরিকল্পনা`, `Your crop plan, in ${steps.length} steps`)}</p>
             <h1 className="text-[24px] font-bold sm:text-[28px]">{T('রবি ২০২৬–২৭ মৌসুমের পরিকল্পনা', 'Plan for Rabi 2026–27')}</h1>
           </div>
           <span className="shrink-0 text-[14px] text-muted">{T(`${num(steps.length, 'bn')} ধাপের ${num(i + 1, 'bn')} নম্বর`, `Step ${i + 1} of ${steps.length}`)}</span>
@@ -101,6 +105,7 @@ function StoryRail({ current, go, steps }) {
     T(`pH ${num(soil.ph, 'bn', { dp: 1 })}, জৈব পদার্থ ${num(soil.om_pct, 'bn', { dp: 1 })}%`, `pH ${num(soil.ph, 'en', { dp: 1 })}, organic matter ${num(soil.om_pct, 'en', { dp: 1 })}%`),
     s.priorities.length ? s.priorities.map((p) => L(PRIORITIES[p])).join(T(' আর ', ' and ')) : T('সব দিক সমান', 'Everything equal'),
     `${L(LABEL_STYLE[d.label].short)}: ${L(d.rec.crop.name)}`,
+    (() => { const id = s.companion?.[chosen.crop.id]; const r = id && recordById(id); return r ? `${L(chosen.crop.name)} + ${L(PARTNER_NAMES[r.main === chosen.crop.id ? r.partner : r.main] ?? { bn: '', en: '' })}` : T('এখনো বাছাই করা হয়নি', 'Not chosen yet'); })(),
     r.best ? `${L(chosen.crop.name)}, ${T('তারপর', 'then')} ${L(r.best.crop.name)}` : T('সরাসরি রোপা আমন', 'Straight to Aman'),
     T(`ঝুঁকি ${RISK_STYLE[chosen.glut.level].bn}`, `${chosen.glut.level} risk`),
   ];

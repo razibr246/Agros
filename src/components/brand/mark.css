@@ -3,11 +3,13 @@
    grain from the neck out, then the two doyel beat their way in and settle into a glide.
    Live (after the intro, slow and quiet): the glow breathes, the stalks sway in a light wind one after another, a ripple
    of light runs along the ears, and the birds bob with a short burst of wingbeats every few seconds.
-   Hover: the sun lifts and brightens, the ears nod in turn, the birds hop forward with quick wingbeats.
+   The doyel are drawn as the Oriental magpie-robin is: blue-black with a white wing bar, white belly and a long tail
+   edged in white; every few seconds each one cocks and fans its tail, the magpie-robin's own gesture.
+   Hover: the sun lifts and brightens, the ears nod in turn, the birds hop forward with quick wingbeats and a tail flick.
    Intro animations fill backwards only, so they end on the drawn shape and never block the hover or live motion.
    Never animate .lg-bird itself: its placement is an SVG transform attribute, which a CSS transform would replace. */
 .agros-logo * { transform-box: view-box; }
-.agros-logo-frame { position: relative; display: inline-flex; align-items: center; justify-content: center; border-radius: 24%; overflow: hidden; transition: transform .42s cubic-bezier(.34,1.56,.64,1), box-shadow .38s ease, filter .32s ease; will-change: transform; }
+.agros-logo-frame { position: relative; display: inline-flex; align-items: center; justify-content: center; border-radius: 23.5%; overflow: hidden; box-shadow: 0 2px 8px -2px rgba(0, 42, 31, .28), 0 1px 2px rgba(0, 0, 0, .12); transition: transform .42s cubic-bezier(.34,1.56,.64,1), box-shadow .38s ease, filter .32s ease; will-change: transform; }
 .agros-logo-frame::after { content: ''; position: absolute; inset: -25%; pointer-events: none; background: linear-gradient(112deg, transparent 36%, rgba(255,255,255,.42) 50%, rgba(255,227,143,.28) 56%, transparent 66%); transform: translateX(-125%); opacity: 0; transition: transform .72s cubic-bezier(.22,1,.36,1), opacity .25s ease; }
 .group:hover .agros-logo-frame, .agros-logo-frame:hover { transform: translateY(-1.5px) scale(1.07); box-shadow: 0 10px 24px -7px rgba(0,106,78,.48), 0 0 16px -4px rgba(246,196,69,.42); }
 .group:hover .agros-logo-frame::after, .agros-logo-frame:hover::after { opacity: 1; transform: translateX(125%); }
@@ -21,6 +23,9 @@
 .agros-logo .lg-stalk--3 .lg-ear { transform-origin: 50.6px 35.2px; }
 .agros-logo .lg-bird-in { transform-box: fill-box; transform-origin: 50% 50%; }
 .agros-logo .lg-wing { transform-box: fill-box; transform-origin: 100% 100%; }
+/* The shoulder is the hinge: a full stroke swings the wing from raised (as drawn) through level to below the body. */
+.agros-logo .lg-wing--far { transform-origin: 0% 100%; }
+.agros-logo .lg-tail { transform-box: fill-box; transform-origin: 100% 40%; }
 
 /* Intro, then live */
 .agros-logo--intro .lg-glow { animation: lg-warm 1s ease-out backwards, lg-breathe 4s ease-in-out 1.4s infinite; }
@@ -35,10 +40,12 @@
 .agros-logo--intro .lg-stalk--1 .lg-ear { animation-delay: .64s, 2s; }
 .agros-logo--intro .lg-stalk--2 .lg-ear { animation-delay: .74s, 2.28s; }
 .agros-logo--intro .lg-stalk--3 .lg-ear { animation-delay: .84s, 2.56s; }
-.agros-logo--intro .lg-bird-in { animation: lg-fly-in .9s cubic-bezier(.22,1,.36,1) .7s backwards, lg-bob 3s ease-in-out 1.7s infinite; }
-.agros-logo--intro .lg-bird--2 .lg-bird-in { animation-delay: .85s, 2.15s; animation-duration: .9s, 2.75s; }
-.agros-logo--intro .lg-wing { animation: lg-flap .15s ease-in-out .7s 6, lg-beats 3.6s ease-in-out 2s infinite; }
+.agros-logo--intro .lg-bird-in { animation: lg-fly-in .9s cubic-bezier(.22,1,.36,1) .7s backwards, lg-bound 3.6s ease-in-out 2s infinite; }
+.agros-logo--intro .lg-bird--2 .lg-bird-in { animation-delay: .85s, 2.65s; animation-duration: .9s, 3.2s; }
+.agros-logo--intro .lg-wing { animation: lg-flap .18s ease-in-out .7s 6, lg-beats 3.6s linear 2s infinite; }
 .agros-logo--intro .lg-bird--2 .lg-wing { animation-delay: .85s, 2.65s; animation-duration: .15s, 3.2s; }
+.agros-logo--intro .lg-tail { animation: lg-tail-fan .9s cubic-bezier(.22,1,.36,1) .7s backwards, lg-tail-flick 5.4s ease-in-out 2.4s infinite; }
+.agros-logo--intro .lg-bird--2 .lg-tail { animation-delay: .85s, 3.3s; animation-duration: .9s, 4.7s; }
 
 /* Hover (the mark itself, or its BrandMark link) */
 .group:hover .agros-logo .lg-sun, .agros-logo:hover .lg-sun { transform: translateY(-1.8px) scale(1.06); filter: brightness(1.14) saturate(1.12); }
@@ -46,7 +53,8 @@
 .group:hover .agros-logo .lg-stalk--2 .lg-ear, .agros-logo:hover .lg-stalk--2 .lg-ear { animation-delay: .07s; }
 .group:hover .agros-logo .lg-stalk--3 .lg-ear, .agros-logo:hover .lg-stalk--3 .lg-ear { animation-delay: .14s; }
 .group:hover .agros-logo .lg-bird-in, .agros-logo:hover .lg-bird-in { animation: lg-hop .85s cubic-bezier(.22,1,.36,1); }
-.group:hover .agros-logo .lg-wing, .agros-logo:hover .lg-wing { animation: lg-flap .13s ease-in-out 6; }
+.group:hover .agros-logo .lg-wing, .agros-logo:hover .lg-wing { animation: lg-flap .16s ease-in-out 6; }
+.group:hover .agros-logo .lg-tail, .agros-logo:hover .lg-tail { animation: lg-tail-flick .9s ease-in-out; }
 
 /* Page loading (App.jsx PageLoading): a bar that runs most of the way and waits, and the mark beside a short line.
    Both appear after a short delay, so a page that loads fast shows only its skeleton. */
@@ -79,9 +87,17 @@
 @keyframes lg-shimmer { 0%, 24%, 100% { filter: none; } 12% { filter: brightness(1.26) saturate(1.16); } }
 @keyframes lg-fly-in { from { opacity: 0; transform: translate(-14px, 7px) rotate(10deg) scale(.6); } 55% { opacity: 1; } }
 @keyframes lg-bob { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 50% { transform: translate(.95px, -1.5px) rotate(-3deg); } }
-@keyframes lg-flap { 50% { transform: scaleY(.32); } }
-@keyframes lg-beats { 0%, 24%, 100% { transform: none; } 4%, 12%, 20% { transform: scaleY(.36); } 8%, 16% { transform: none; } }
+@keyframes lg-flap { 50% { transform: scaleY(-.55) scaleX(.92); } }
+/* Bounding flight, as small birds fly: a burst of three full wingbeats (up, through level, down below the body, back),
+   then wings held half-raised in a short glide, then open again. The body rises on the beats and sinks in the glide. */
+@keyframes lg-beats { 0%, 100% { transform: none; } 3%, 9%, 15% { transform: scaleY(-.55) scaleX(.92); } 6%, 12% { transform: none; }
+  18% { transform: scaleY(.95); } 24%, 70% { transform: scaleY(.62) rotate(4deg); } 82% { transform: scaleY(.9); } }
+@keyframes lg-bound { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 18% { transform: translate(.7px, -1.8px) rotate(-4deg); } 70% { transform: translate(1.2px, .6px) rotate(2deg); } }
 @keyframes lg-nod { 0%, 100% { transform: none; } 35% { transform: rotate(7.5deg); } 65% { transform: rotate(-3.2deg); } 85% { transform: rotate(1.5deg); } }
+/* The doyel's own gesture: the long tail cocks up and fans, then settles (a magpie-robin flicks its tail on landing and
+   when it sings). In flight it is a short lift, so the bird keeps its line. */
+@keyframes lg-tail-fan { from { transform: scaleY(.3) rotate(-14deg); } }
+@keyframes lg-tail-flick { 0%, 18%, 100% { transform: none; } 6% { transform: rotate(-16deg) scaleY(1.25); } 11% { transform: rotate(-6deg) scaleY(1.1); } }
 @keyframes lg-hop { 0%, 100% { transform: none; } 40% { transform: translate(2.4px, -2px) rotate(-7deg); } }
 
 @media (prefers-reduced-motion: reduce) {

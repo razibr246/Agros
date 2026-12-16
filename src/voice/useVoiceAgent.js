@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useStore, soilData, demo } from '../store';
 import { createSession, greeting, respond } from './brain.js';
 import { farmerSnapshot, officerSnapshot } from './snapshot.js';
-import { createRecognizer, sttSupported, ttsSupported, speakNatural, stopSpeaking, loadVoices, pickVoice, voiceSupport } from './speech.js';
+import { createRecognizer, sttSupported, recorderSupported, createAudioRecorder, transcribeVoiceTurn, ttsSupported, speakNatural, stopSpeaking, loadVoices, pickVoice, voiceSupport } from './speech.js';
 import { replyTemplate as template, advisoryText } from '../engine/advice.js';
 import { useRadar } from '../radar/useRadar';
 import { districtOf } from '../radar/aman';
@@ -32,6 +32,7 @@ export function useVoiceAgent(role) {
   const [handsFree, setHandsFree] = useState(false);
   const [bnVoice, setBnVoice] = useState(null); // null = unknown yet
   const recRef = useRef(null);
+  const audioRecRef = useRef(null);
   const flags = useRef({});
   flags.current = { autoSpeak, handsFree };
 
@@ -57,13 +58,39 @@ export function useVoiceAgent(role) {
   }, []);
 
   const startListening = useCallback(() => {
-    if (!sttSupported()) { setError('no-stt'); return; }
+    if (!sttSupported()) {
+      if (!recorderSupported()) { setError('no-stt'); return; }
+      stopSpeaking(); setSpeaking(false); setError(null); setInterim('');
+      const lang = sessionRef.current.lang;
+      const ar = createAudioRecorder({
+        onStart: () => { setListening(true); setInterim(lang === 'bn' ? 'শুনছি…' : 'Listening…'); },
+        onData: async ({ base64, mime }) => {
+          audioRecRef.current = null;
+          setListening(false);
+          setInterim(lang === 'bn' ? 'কথা বুঝছি…' : 'Transcribing…');
+          const tr = await transcribeVoiceTurn({ base64, mime, lang });
+          setInterim('');
+          if (tr.ok && tr.text) sendRef.current(tr.text, { spoken: true });
+          else setError('stt-error');
+        },
+        onError: (code) => {
+          audioRecRef.current = null;
+          setListening(false);
+          setInterim('');
+          setError(code === 'not-allowed' ? 'mic-denied' : 'stt-error');
+        },
+        onEnd: (got) => { if (!got) { audioRecRef.current = null; setListening(false); setInterim(''); } },
+      });
+      audioRecRef.current = ar;
+      ar?.start();
+      return;
+    }
     stopSpeaking(); setSpeaking(false); setError(null); setInterim('');
     const rec = createRecognizer({
       lang: sessionRef.current.lang,
       onStart: () => setListening(true),
       onInterim: (t) => setInterim(t),
-      onFinal: (t) => { setInterim(''); sendRef.current(t); },
+      onFinal: (t) => { setInterim(''); sendRef.current(t, { spoken: true }); },
       onEnd: () => { setListening(false); setInterim(''); },
       onError: (code) => { setListening(false); setError(code === 'not-allowed' || code === 'service-not-allowed' ? 'mic-denied' : code === 'no-speech' ? 'no-speech' : code === 'language-not-supported' ? 'lang-unsupported' : code === 'network' ? 'net-needed' : 'stt-error'); },
     });
@@ -74,7 +101,7 @@ export function useVoiceAgent(role) {
   const say = useCallback(async (text) => {
     if (!flags.current.autoSpeak || !ttsSupported()) return { ok: false, reason: 'unsupported' };
     setSpeaking(true);
-    const r = await speakNatural(text, sessionRef.current.lang, { onEnd: () => { setSpeaking(false); if (flags.current.handsFree) startListening(); } });
+    const r = await speakNatural(text, sessionRef.current.lang, { fast: true, onEnd: () => { setSpeaking(false); if (flags.current.handsFree) startListening(); } });
     if (sessionRef.current.lang === 'bn') setBnVoice(!!r.voice);
     if (!r.ok) {
       setSpeaking(false);
@@ -99,7 +126,11 @@ export function useVoiceAgent(role) {
   const sendRef = useRef(send);
   sendRef.current = send;
 
-  const stopListening = useCallback(() => { try { recRef.current?.stop(); } catch { /* not started */ } setListening(false); }, []);
+  const stopListening = useCallback(() => {
+    if (audioRecRef.current) { audioRecRef.current.stop(); return; }
+    try { recRef.current?.stop(); } catch { /* not started */ }
+    setListening(false);
+  }, []);
   const toggleListen = useCallback(() => { if (listening) stopListening(); else startListening(); }, [listening, startListening, stopListening]);
 
   const replay = useCallback((text) => say(text), [say]);
@@ -107,14 +138,17 @@ export function useVoiceAgent(role) {
 
   // Greeting appears as text immediately; it is only spoken after the person's first tap (browsers block autoplay audio).
   const reset = useCallback(() => {
-    stopSpeaking(); stopListening();
+    stopSpeaking();
+    try { audioRecRef.current?.cancel(); } catch { /* idle */ }
+    audioRecRef.current = null;
+    stopListening();
     const session = createSession({ role, lang: ref.current.s.lang });
     sessionRef.current = session;
     const g = greeting(snapNow(), session);
     setMessages([mk('bot', g.say, { chips: g.chips })]);
     return g.say;
   }, [role, snapNow, stopListening]);
-  useEffect(() => { reset(); return () => { stopSpeaking(); try { recRef.current?.abort(); } catch { /* idle */ } }; }, [role]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { reset(); return () => { stopSpeaking(); try { audioRecRef.current?.cancel(); } catch { /* idle */ } try { recRef.current?.abort(); } catch { /* idle */ } }; }, [role]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return {
     messages, listening, speaking, interim, error, autoSpeak, setAutoSpeak, handsFree, setHandsFree, send, toggleListen, replay, silence, reset,

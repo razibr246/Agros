@@ -354,7 +354,7 @@ export function StepRotation() {
   ].filter(Boolean);
   return (
     <div>
-      <StepHeader kicker={T('ধাপ ৬, পরের মৌসুম', 'Step 6, next season')} title={T('এই ফসলের পর কী লাগাবেন', 'What to grow after this crop')}
+      <StepHeader kicker={T('ধাপ ৭, পরের মৌসুম', 'Step 7, next season')} title={T('এই ফসলের পর কী লাগাবেন', 'What to grow after this crop')}
         sub={T(`${chosen.crop.name.bn} তোলা আর আমন রোপণের মাঝের সময়ে আপনার জমিতে কোন ফসল ধরে, তা মাপা হয়েছে আপনার জমির মাটি, এলাকার ২৫ বছরের আবহাওয়া আর রাডারে মাপা আমনের সময় দিয়ে।`, `Which crop fits your field between the ${chosen.crop.name.en.toLowerCase()} harvest and the Aman, worked out from your soil, 25 years of local weather and the radar-measured Aman date.`)}
         tags={[clim.prov.status === 'REAL' ? 'MODEL' : 'PLACEHOLDER', soilTag(), 'RULE']} />
       <Card className="p-4">
@@ -566,7 +566,7 @@ export function StepGlut() {
   };
   return (
     <div>
-      <StepHeader kicker={T('ধাপ ৭, দাম পড়ার ঝুঁকি', 'Step 7, price-drop check')} title={T('সবাই একই ফসল করলে দাম পড়ে যায়', 'When everyone grows the same crop, prices fall')}
+      <StepHeader kicker={T('ধাপ ৮, দাম পড়ার ঝুঁকি', 'Step 8, price-drop check')} title={T('সবাই একই ফসল করলে দাম পড়ে যায়', 'When everyone grows the same crop, prices fall')}
         sub={T(`${union.meta.full.bnIn} যত জমির পরিকল্পনা হয়েছে, তার ${num(g.share * 100, 'bn')}%-এ ${crop.name.bn}। আপনার ফসল উঠবে ${fmtRange(chosen.hw.start, chosen.hw.end, 'bn')}।`, `${num(g.share * 100, 'en')}% of the planned land in ${union.meta.en} is ${crop.name.en.toLowerCase()}. Your harvest: ${fmtRange(chosen.hw.start, chosen.hw.end, 'en')}.`)} tags={['REAL', 'RULE', 'DEMO']} />
       <BoardStatus nReal={nReal} nSample={samplePlans.length} />
       <Card className="cv-auto p-4">

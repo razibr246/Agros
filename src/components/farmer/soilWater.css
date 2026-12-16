@@ -1,0 +1,25 @@
+/* Root-zone soil water on Today. Motion only when the person has not asked for less. */
+.sw-fill { transform: translateY(var(--lvl, 0px)); }
+.sw-line { stroke-dasharray: 1; stroke-dashoffset: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .sw-fill { animation: sw-rise 1.4s cubic-bezier(.2, .8, .2, 1) both; }
+  .sw-wave { animation: sw-wave 5s linear infinite; }
+  .sw-roots path { stroke-dasharray: 1; animation: sw-draw 1.6s .3s ease-out both; }
+  .sw-plant { transform-origin: 75px 40px; animation: sw-sway 4.5s ease-in-out infinite; }
+  .sw-line { animation: sw-draw 1.3s .2s ease-out both; }
+  .sw-area { animation: sw-fade .9s .6s ease-out both; }
+  .sw-dot { animation: sw-pop .4s ease-out both; transform-box: fill-box; transform-origin: center; }
+  .sw-wrap[data-ok='false'] .sw-slice line { animation: sw-blink 1.6s ease-in-out infinite; }
+  .wx-bar { animation: wx-grow .8s cubic-bezier(.2, .8, .2, 1) both; transform-origin: bottom; }
+  .wx-tile { animation: sw-pop .45s ease-out both; }
+}
+
+@keyframes sw-rise { from { transform: translateY(0); } to { transform: translateY(var(--lvl, 0px)); } }
+@keyframes sw-wave { from { transform: translateX(0); } to { transform: translateX(-40px); } }
+@keyframes sw-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes sw-sway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+@keyframes sw-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sw-pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
+@keyframes sw-blink { 50% { opacity: .45; } }
+@keyframes wx-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }

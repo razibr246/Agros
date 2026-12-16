@@ -1,0 +1,30 @@
+{
+ "crop": "potato",
+ "classes": [
+  "bacterial",
+  "fungal",
+  "healthy",
+  "late_blight",
+  "nematode",
+  "pest",
+  "viral"
+ ],
+ "size": 288,
+ "mean": [
+  0.485,
+  0.456,
+  0.406
+ ],
+ "std": [
+  0.229,
+  0.224,
+  0.225
+ ],
+ "model": "ConvNeXt-Tiny \u00b7 potato",
+ "cut": 0.66,
+ "test_accuracy": 0.9116379310344828,
+ "sources": [
+  "srkuhin/field-based-potato-leaf-disease-dataset (uncontrolled field photos)"
+ ],
+ "int8": true
+}

@@ -4,6 +4,7 @@
 import { historyKey, chatMemory } from '../../engine/chatMemory';
 import { threadsKey, normaliseThreads, upsertThread, deleteThread as dropThread, renameThread as nameThread, allMessages, importThreads, threadsToCSV, threadsToJSON, emptyThreads } from '../../engine/chatThreads';
 import { photoCard, CLOUD_NAME_LIKELIHOOD } from '../../engine/chakraPhoto';
+import { visualEvidence } from '../../engine/visualEvidence';
 import { CROP_PROBLEMS } from '../../data/crop_problems';
 import { saveToRememberedFolder } from './historyFiles';
 import { STORAGE_PREFIX } from '../../config/brand.js';
@@ -22,7 +23,7 @@ import { replyTemplate, advisoryText } from '../../engine/advice';
 import { unionsOf } from '../../data/demo';
 import { createSession, greeting, respond } from '../../voice/brain';
 import { farmerSnapshot, officerSnapshot } from '../../voice/snapshot';
-import { createRecognizer, sttSupported, speakNatural, stopSpeaking } from '../../voice/speech';
+import { createRecognizer, sttSupported, recorderSupported, createAudioRecorder, transcribeVoiceTurn, speakNatural, stopSpeaking } from '../../voice/speech';
 import { searchRAG, correctiveSearch } from '../../engine/chakraLLM';
 import knowledgeBase from '../../data/models/chakra_knowledge_base.json';
 import { hybridHits } from '../../engine/semanticSearch';
@@ -203,7 +204,7 @@ export function useChakra(role) {
     setThreadId(id);
     setMessages(t.messages.map((m) => ({ ...m })));
   }, []);
-  const newChat = useCallback(() => { setThreadId(newThreadId()); setMessages([]); }, []);
+  const newChat = useCallback(() => { reqAbortRef.current?.abort(); reqAbortRef.current = null; setThreadId(newThreadId()); setMessages([]); }, []);
   const deleteThread = useCallback((id) => {
     setThreads((st) => { const next = dropThread(st, id); persist(next); return next; });
     if (id === threadIdRef.current) { setThreadId(newThreadId()); setMessages([]); }
@@ -260,10 +261,14 @@ export function useChakra(role) {
   }, []);
   const [voiceNote, setVoiceNote] = useState(null); // why the natural voice is off this visit ('quota' | 'no-key'), shown under the orb
   const [ai, setAi] = useState('unknown'); // unknown | on | off (api/agent.js not switched on)
+  const [geminiMic, setGeminiMic] = useState(false); // force Gemini audio transcription (/api/transcribe) for regional Bangla dialects
+  const reqAbortRef = useRef(null);
+  const userAbortedRef = useRef(false);
   const pending = useRef(null); // a problem report waiting for the farmer's yes
   const rec = useRef(null);
+  const audioRecRef = useRef(null);
   const flags = useRef({});
-  flags.current = { voiceOn, mode, deepOn, smart, onDevice, memoryOn };
+  flags.current = { voiceOn, mode, deepOn, smart, onDevice, memoryOn, geminiMic };
 
   const snap = useCallback(() => {
     const c = ref.current;
@@ -273,7 +278,44 @@ export function useChakra(role) {
   }, [role]);
 
   const listen = useCallback(() => {
-    if (!sttSupported()) { setMessages((m) => [...m, mk('bot', T('এই ব্রাউজারে কথা শোনা যায় না, লিখে বলুন।', 'This browser cannot listen; please type.'))]); return; }
+    const useGeminiRec = flags.current.geminiMic || !sttSupported();
+    if (useGeminiRec) {
+      if (!recorderSupported()) {
+        setMessages((m) => [...m, mk('bot', T('এই ব্রাউজারে কথা শোনা যায় না, লিখে বলুন।', 'This browser cannot listen; please type.'))]);
+        return;
+      }
+      stopSpeaking();
+      const lang = ref.current.s.lang;
+      const ar = createAudioRecorder({
+        onStart: () => {
+          setPhase('listening');
+          setInterim(T('শুনছি… বলা শেষ হলে আবার ছুঁয়ে দিন', 'Listening… tap orb when done'));
+        },
+        onData: async ({ base64, mime }) => {
+          audioRecRef.current = null;
+          setPhase('thinking');
+          setInterim(T('কথা বুঝছি…', 'Transcribing…'));
+          const tr = await transcribeVoiceTurn({ base64, mime, lang });
+          setInterim('');
+          if (tr.ok && tr.text) sendRef.current(tr.text, true);
+          else {
+            setPhase('idle');
+            toast('কথা বোঝা যায়নি; আবার বলুন বা লিখে দিন', 'Could not transcribe voice; please try again or type');
+          }
+        },
+        onError: (err) => {
+          audioRecRef.current = null;
+          setInterim('');
+          setPhase('idle');
+          if (err === 'not-allowed') toast('মাইক্রোফোনের অনুমতি নেই; লিখে প্রশ্ন করুন', 'Microphone permission blocked; please type instead');
+          else if (err === 'no-mic') toast('মাইক্রোফোন পাওয়া যায়নি; লিখে প্রশ্ন করুন', 'No microphone found; please type instead');
+        },
+        onEnd: (got) => { if (!got) { audioRecRef.current = null; setInterim(''); setPhase('idle'); } },
+      });
+      audioRecRef.current = ar;
+      ar?.start();
+      return;
+    }
     stopSpeaking();
     const r = createRecognizer({
       lang: ref.current.s.lang,
@@ -281,18 +323,35 @@ export function useChakra(role) {
       onInterim: setInterim,
       onFinal: (t) => { setInterim(''); sendRef.current(t, true); },
       onEnd: (got) => { setInterim(''); if (!got) setPhase('idle'); },
-      onError: () => setPhase('idle'),
+      onError: (err) => {
+        setPhase('idle');
+        if (err === 'not-allowed' || err === 'service-not-allowed') toast('মাইক্রোফোনের অনুমতি নেই; লিখে প্রশ্ন করুন', 'Microphone permission blocked; please type instead');
+        else if (err === 'network') toast('কথা শুনতে ইন্টারনেট দরকার; লিখে প্রশ্ন করুন', 'Voice recognition needs internet; please type instead');
+      },
     });
     rec.current = r;
     try { r.start(); } catch { setPhase('idle'); }
-  }, [T]);
+  }, [T, toast]);
+  const stopListening = useCallback(() => {
+    if (audioRecRef.current) { audioRecRef.current.stop(); return; }
+    try { rec.current?.stop(); } catch { setPhase('idle'); }
+  }, []);
   const say = useCallback(async (text) => {
     if (!flags.current.voiceOn || !text) { setPhase('idle'); return; }
     setPhase('speaking');
-    const r = await speakNatural(text, ref.current.s.lang, { onEnd: () => { setPhase('idle'); if (flags.current.voiceOn) listen(); } });
-    if (r.fallback === 'quota' || r.fallback === 'no-key') setVoiceNote(r.fallback);
+    const r = await speakNatural(text, ref.current.s.lang, { fast: true, onEnd: () => { setPhase('idle'); if (flags.current.voiceOn) listen(); } });
+    if (r.natural) setVoiceNote(null);
+    else if (r.fallback === 'quota' || r.fallback === 'no-key') setVoiceNote(r.fallback);
     if (!r.ok) setPhase('idle');
   }, [listen]);
+  const speakMessage = useCallback(async (text) => {
+    if (!text) return;
+    setPhase('speaking');
+    const r = await speakNatural(text, ref.current.s.lang, { fast: true, onEnd: () => setPhase('idle') });
+    if (r.natural) setVoiceNote(null);
+    else if (r.fallback === 'quota' || r.fallback === 'no-key') setVoiceNote(r.fallback);
+    if (!r.ok) setPhase('idle');
+  }, []);
   const reply = useCallback((text, extra = {}) => { setMessages((m) => [...m, mk('bot', text, extra)]); say(text); }, [say]);
 
   // A proposal from Claude becomes a task, and goes through the same gates and checks as the agent's own.
@@ -407,7 +466,18 @@ export function useChakra(role) {
         const deep = flags.current.deepOn || DEEP_Q.test(text);
         setThinkingDeep(deep);
         const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
-        const r = await fetch('/api/agent', { signal: AbortSignal.timeout(deep ? 70000 : 32000), method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ role, lang, deep, message: text, history: trimHistory(messages.filter((m) => (m.who === 'user' || m.who === 'bot') && !m.greeting && m.text)), data }) });
+        reqAbortRef.current?.abort();
+        const ctl = new AbortController();
+        reqAbortRef.current = ctl;
+        userAbortedRef.current = false;
+        const timer = setTimeout(() => ctl.abort(), deep ? 70000 : 32000);
+        let r;
+        try {
+          r = await fetch('/api/agent', { signal: ctl.signal, method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ role, lang, deep, message: text, history: trimHistory(messages.filter((m) => (m.who === 'user' || m.who === 'bot') && !m.greeting && m.text)), data }) });
+        } finally {
+          clearTimeout(timer);
+          if (reqAbortRef.current === ctl) reqAbortRef.current = null;
+        }
         if (r.status === 503 || r.status === 404) setAi('off');
         else if (r.ok) {
           const j = await r.json();
@@ -419,7 +489,10 @@ export function useChakra(role) {
           for (const t of made.filter((x) => x.effects && gateFor(role, flags.current.mode, x) !== 'verdict')) setMessages((m) => [...m, mk('task', '', { task: { ...t, gate: gateFor(role, flags.current.mode, t) } })]);
           return reply([j.reply, ...extra].filter(Boolean).join(' '), { nav, chips: j.followUps ?? [], sources: j.sources, cites: j.cites, tags: ['AI'], model: j.model, deep: !!j.deep, checkOk: j.check?.ok, redLineBlocked: j.redLine?.blocked, latencyMs });
         }
-      } catch { /* offline or unreachable: the local brain answers below */ }
+      } catch {
+        if (userAbortedRef.current) { userAbortedRef.current = false; setPhase('idle'); return; }
+        /* offline or unreachable: the local brain answers below */
+      }
     }
     const res = respond(text, snap(), session.current);
     // On-device AI (farmer, a plain question): the brain keeps any turn with an action or a yes/no it is waiting on; the
@@ -465,12 +538,18 @@ export function useChakra(role) {
     const known = (CROP_PROBLEMS[crop] ?? []).map((p) => ({ key: p.key, en: p.en }));
     setMessages((m) => [...m, mk('user', note || T('ফসলের ছবি পাঠালাম', 'I sent a photo of my crop'), { photo: { crop, dataUrl } })]);
     setPhase('thinking');
+    // the phone's own model (crop check, then the crop's model and its per-disease gate) runs beside the online doctor;
+    // it needs no network, so Chakra still answers from it offline (ai/phoneDoctor.js, engine/visualEvidence.js)
+    const phoneP = import('../../ai/phoneDoctor').then((m) => m.runForCrop(dataUrl, crop)).catch(() => null);
     let r = null, j = null;
     try {
       r = await fetch('/api/doctor', { signal: AbortSignal.timeout(90000), method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image: dataUrl.split(',')[1], crop, lang, known, context: {} }) });
       j = (r.headers.get('content-type') || '').includes('json') ? await r.json() : null;
     } catch { r = null; }
-    if (!r?.ok || !j?.report) {
+    const local = await phoneP;
+    const cloudOk = Boolean(r?.ok && j?.report);
+    const localSaid = Boolean(local && (local.phone || local.gate?.ok === false || local.quality?.verdict === 'retake'));
+    if (!cloudOk && !localSaid) {
       setPhase('idle');
       const why = !r ? T('নেটওয়ার্ক নেই বা উত্তর আসেনি।', 'No network, or no answer in time.')
         : r.status === 503 ? T('ছবি দেখার এআই এখানে চালু নেই।', 'The photo AI is not set up here.')
@@ -481,19 +560,25 @@ export function useChakra(role) {
       if (note) sendRef.current(note, false);
       return;
     }
-    const card = photoCard(j.report, { crop, lang, known, gate: CLOUD_NAME_LIKELIHOOD });
-    setMessages((m) => [...m, mk('bot', card.text, { doctor: card, tags: ['AI'], model: j.model })]);
+    const card = cloudOk ? photoCard(j.report, { crop, lang, known, gate: CLOUD_NAME_LIKELIHOOD }) : null;
+    const visual = visualEvidence({ crop, quality: local?.quality, gate: local?.gate, phone: local?.phone, cloud: card });
+    if (card) setMessages((m) => [...m, mk('bot', card.text, { doctor: card, tags: ['AI'], model: j.model })]);
+    // the combined verdict, whenever the phone model took part: what both saw and how sure the app may be
+    if (local) setMessages((m) => [...m, mk('bot', lang === 'en' ? visual.say.en : visual.say.bn, { tags: ['AI', 'RULE'], model: T('ফোনের মডেল', 'Phone model'), visual })]);
     lastDoctorRef.current = {
-      crop, photoInChat: true, unreadable: card.unreadable, named: card.named ? { key: card.named.key, en: card.named.en, likelihood: card.named.likelihood } : null,
-      guesses: card.findings.map((f) => ({ key: f.key, en: f.en, likelihood: f.likelihood })), notSure: !card.named && !card.healthy,
-      urgency: card.urgency, summary: card.summary, callOfficerIf: card.callOfficerIf,
+      crop, photoInChat: true, unreadable: visual.level === 'unreadable', visual,
+      named: visual.mayName && visual.named ? { key: visual.named.key, en: visual.named.en, likelihood: visual.named.prob } : null,
+      guesses: visual.candidates.map((c) => ({ key: c.key, en: c.en, likelihood: c.prob, source: c.source })),
+      notSure: !visual.mayName,
+      ...(card ? { urgency: card.urgency, summary: card.summary, callOfficerIf: card.callOfficerIf } : {}),
     };
     setPhase('idle');
+    if (visual.level === 'unreadable' || visual.level === 'not_this_crop') { if (note) sendRef.current(note, false); return; }
     // the person's own question about the photo, if they typed one, else the standard next question
-    const ask = card.named ? T(`ছবিতে "${card.named.bn}" মনে হচ্ছে।`, `The photo looks like "${card.named.en}".`)
+    const ask = visual.mayName && visual.named ? T(`ছবিতে "${visual.named.bn}" মনে হচ্ছে।`, `The photo looks like "${visual.named.en}".`)
+      : visual.level === 'healthy' ? T('ছবিতে পাতা সুস্থ মনে হচ্ছে।', 'The leaf in the photo looks healthy.')
       : T('ছবির রোগ নিশ্চিত নয়।', 'The photo is not conclusive.');
-    if (!card.unreadable) sendRef.current(`${ask} ${note || (card.named ? T('এখন আমার মাঠে কী করব?', 'What should I do in my field now?') : T('এখন কী খেয়াল রাখব, কাকে দেখাব?', 'What should I watch for, and who should see it?'))}`, false, { doctorContext: lastDoctorRef.current });
-    else if (note) sendRef.current(note, false);
+    sendRef.current(`${ask} ${note || (visual.mayAdviseControl ? T('এখন আমার মাঠে কী করব?', 'What should I do in my field now?') : T('এখন কী খেয়াল রাখব, কাকে দেখাব?', 'What should I watch for, and who should see it?'))}`, false, { doctorContext: lastDoctorRef.current });
   }, [T, reply]);
 
   // Opening the panel: the greeting, then a short spoken briefing of what is waiting (the tap that opened it lets the
@@ -509,12 +594,22 @@ export function useChakra(role) {
     setMessages([mk('bot', g.say, { chips: g.chips, greeting: true }), ...(brief ? [mk('bot', brief, { greeting: true })] : [])]);
     say(brief ?? g.say);
   }, [T, crew, messages.length, role, say, snap]);
-  const stopAll = useCallback(() => { stopSpeaking(); try { rec.current?.abort(); } catch { /* idle */ } setPhase('idle'); }, []);
+  const stopAll = useCallback(() => {
+    userAbortedRef.current = true;
+    reqAbortRef.current?.abort();
+    reqAbortRef.current = null;
+    stopSpeaking();
+    try { audioRecRef.current?.cancel(); } catch { /* idle */ }
+    audioRecRef.current = null;
+    try { rec.current?.abort(); } catch { /* idle */ }
+    setInterim('');
+    setPhase('idle');
+  }, []);
   useEffect(() => () => stopAll(), [stopAll]);
 
   return {
-    role, mode, setMode, tasks, verdicts, crew, caseList, deepOn, setDeepOn, smart, smartPct, setSmart, onDevice, onDevicePct, setOnDevice, thinkingDeep, approve, act, reject, dismiss, audit, auditOk: verifyAudit(audit),
-    messages, phase, interim, voiceOn, setVoiceOn, voiceNote, ai, send, listen, stopAll, start, history, clearHistory,
+    role, mode, setMode, tasks, verdicts, crew, caseList, deepOn, setDeepOn, smart, smartPct, setSmart, onDevice, onDevicePct, setOnDevice, geminiMic, setGeminiMic, thinkingDeep, approve, act, reject, dismiss, audit, auditOk: verifyAudit(audit),
+    messages, phase, interim, voiceOn, setVoiceOn, voiceNote, ai, send, listen, stopListening, speakMessage, stopAll, start, history, clearHistory,
     threads: threads.threads, threadId, openThread, newChat, deleteThread, renameThread, importHistory, exportFiles, memoryOn, setMemoryOn, sendPhoto,
   };
 }
