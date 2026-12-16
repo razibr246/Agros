@@ -1,7 +1,7 @@
 {
   "about": "Chakra Agent Trained Offline Large Agronomic Knowledge & RAG Model (Agros)",
   "version": "2.0.0-rag-trained",
-  "generatedAt": "2026-12-15T07:52:35.520Z",
+  "generatedAt": "2026-12-16T03:22:43.687Z",
   "parcels": {
     "DHM-CH-0142": {
       "id": "DHM-CH-0142",
@@ -14717,12 +14717,13 @@
         "cat": "cited",
         "title": "পাউডারী মিলডিউ — গম (DAE BAMIS)",
         "bn": "গম: পাউডারী মিলডিউ। অনুকূল আবহাওয়া: তাপমাত্রা ১৫-২০° সে. এবং আপেক্ষিক আদ্রতা ৪০% এর উপরে। দমন ব্যবস্থা: প্রোপিকোনাজল ১এমএল/লিটার পানিতে মিশিয়ে স্প্রে করতে হবে। (বাণিজ্যিক নাম: টিল্ট-২৫০ ইসি) আক্রমণের ধাপ: অংগজ পর্যায়।",
-        "en": "DAE BAMIS disease page for wheat: powdery mildew. The page is in Bangla; its words are quoted, with the link.",
+        "en": "DAE BAMIS disease page for wheat: powdery mildew, mildew. The page is in Bangla; its words are quoted, with the link.",
         "tags": [
           "wheat",
           "wheat",
           "disease",
           "powdery_mildew",
+          "mildew",
           "DAE",
           "BAMIS"
         ],
@@ -16913,12 +16914,13 @@
         "cat": "cited",
         "title": "নলিমাছি বা গলমাছি — ধান আউশ (DAE BAMIS)",
         "bn": "ধান আউশ: নলিমাছি বা গলমাছি। অনুকূল আবহাওয়া: সর্বোচ্চ তাপমাত্রা ৩৩° সে. এর উপরে, বিকাল বেলার আপেক্ষিক আদ্রতা ৭১% এর কম; সূর্যালোক ৭.৪ ঘন্টার উপরে। দমন ব্যবস্থা: কার্বোফুরান হেক্টর প্রতি ১০ কেজি প্রয়োগ করতে হবে। (বাণিজ্যিক নাম: ব্রিফর ৫জি/ রাজফোরান ৫জি/কার্বোটাফ ৫জি/িকউরেটর ৫জি/ ফরিফোরান ৫জি) কারটাপ হেক্টর প্রতি ১৪কেজি প্রয়োগ করতে হবে। (বাণিজ্যিক নাম: কেয়ার ৫০এসপি/কারটাপ ৫০ এসপি/ চিকোটাপ ৫০ এসপি/কাডান ৫০ এসপি/ফরোটাপ ৫০এসপি) ফিপ্রোনিল ১ এমএল/ লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে। (বাণিজ্যিক নাম: ফোকাস ৫০ এসসি/জিওলি ৫০ এসসি/রিজেন্ট ৫০ এসসি/নিমা ৫০ এসসি/এনভয় ৫০এসসি) ডায়াজিনন হেক্টর প্রতি ১৭ কেজি প্রয়োগ করতে হবে। (বাণিজ্যিক নাম: রাজডান ১০ জি/বাসুডিন ১০জি/ডায়াজিনন ১০জি/ডায়ানন ১০জি/সাবিওন ১০জি) আক্রমণের ধাপ: চারা অবস্থা থেকে ফুল আসা পর্যন্ত",
-        "en": "DAE BAMIS pest page for rice aus: gall midge. The page is in Bangla; its words are quoted, with the link.",
+        "en": "DAE BAMIS pest page for rice aus: gall midge, rice gall midge. The page is in Bangla; its words are quoted, with the link.",
         "tags": [
           "rice_aus",
           "rice",
           "pest",
           "gall_midge",
+          "rice_gall_midge",
           "DAE",
           "BAMIS"
         ],
@@ -16997,12 +16999,13 @@
         "cat": "cited",
         "title": "পাতামোড়ানো পোকা — ধান আউশ (DAE BAMIS)",
         "bn": "ধান আউশ: পাতামোড়ানো পোকা। অনুকূল আবহাওয়া: সর্বোচ্চ তাপমাত্রা ৩২-৩৩° সে.;সর্বোনিম্ন তাপমাত্রা ২১.৬° সে. এর কম এবং আপেক্ষিক আদ্রতা ৯২-৯৫%। দমন ব্যবস্থা: ম্যালাথিওন ২এমএল/লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে। (বাণিজ্যিক নাম: ফাইফানন ৫৭ ইসি/হিলথেওন ৫৭ইসি/মালাডান ৫৭ ইসি/লিমিথেওন ৫৭ ইসি/রাজথেওন ৫৭ ইসি) ক্লোরোপাইরিফস ২এমএল/লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে। (বাণিজ্যিক নাম: ডারসবান ২০ইসি/ক্লাসিক ২০ইসি/সাইরেন ২০ ইসি/লিথাল ২০ইসি/পাইরিফস ২০ইসি) আক্রমণের ধাপ: কুশি গজানোর মধ্য পর্যায় থেকে দানা জমাট বাধা পর্যায়পর্যন্ত",
-        "en": "DAE BAMIS pest page for rice aus: leaf folder. The page is in Bangla; its words are quoted, with the link.",
+        "en": "DAE BAMIS pest page for rice aus: leaf folder, rice leaf roller. The page is in Bangla; its words are quoted, with the link.",
         "tags": [
           "rice_aus",
           "rice",
           "pest",
           "leaf_folder",
+          "rice_leaf_roller",
           "DAE",
           "BAMIS"
         ],
@@ -18512,12 +18515,13 @@
         "cat": "cited",
         "title": "নলিমাছি বা গলমাছি — ধান আমন (DAE BAMIS)",
         "bn": "ধান আমন: নলিমাছি বা গলমাছি। অনুকূল আবহাওয়া: সর্বোচ্চ তাপমাত্রা ৩৩° সে. এর উপরে, বিকাল বেলার আপেক্ষিক আদ্রতা ৭১% এর কম; সূর্যালোক ৭.৪ ঘন্টার উপরে। দমন ব্যবস্থা: কার্বোফুরান হেক্টর প্রতি ১০ কেজি প্রয়োগ করতে হবে। (বাণিজ্যিক নাম: ব্রিফর ৫জি/ রাজফোরান ৫জি/কার্বোটাফ ৫জি/িকউরেটর ৫জি/ ফরিফোরান ৫জি) কারটাপ হেক্টর প্রতি ১৪কেজি প্রয়োগ করতে হবে। (বাণিজ্যিক নাম: কেয়ার ৫০এসপি/কারটাপ ৫০ এসপি/ চিকোটাপ ৫০ এসপি/কাডান ৫০ এসপি/ফরোটাপ ৫০এসপি) ফিপ্রোনিল ১ এমএল/ লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে। (বাণিজ্যিক নাম: ফোকাস ৫০ এসসি/জিওলি ৫০ এসসি/রিজেন্ট ৫০ এসসি/নিমা ৫০ এসসি/এনভয় ৫০এসসি) ডায়াজিনন হেক্টর প্রতি ১৭ কেজি প্রয়োগ করতে হবে। (বাণিজ্যিক নাম: রাজডান ১০ জি/বাসুডিন ১০জি/ডায়াজিনন ১০জি/ডায়ানন ১০জি/সাবিওন ১০জি) আক্রমণের ধাপ: চারা অবস্থা থেকে ফুল আসা পর্যন্ত",
-        "en": "DAE BAMIS pest page for rice aman: gall midge. The page is in Bangla; its words are quoted, with the link.",
+        "en": "DAE BAMIS pest page for rice aman: gall midge, rice gall midge. The page is in Bangla; its words are quoted, with the link.",
         "tags": [
           "rice_aman",
           "rice",
           "pest",
           "gall_midge",
+          "rice_gall_midge",
           "DAE",
           "BAMIS"
         ],
@@ -18639,12 +18643,13 @@
         "cat": "cited",
         "title": "পাতামোড়ানো পোকা — ধান আমন (DAE BAMIS)",
         "bn": "ধান আমন: পাতামোড়ানো পোকা। অনুকূল আবহাওয়া: সর্বোচ্চ তাপমাত্রা ৩২-৩৩° সে.;সর্বোনিম্ন তাপমাত্রা ২১.৬° সে. এর কম এবং আপেক্ষিক আদ্রতা ৯২-৯৫%। দমন ব্যবস্থা: ম্যালাথিওন ২এমএল/লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে। (বাণিজ্যিক নাম: ফাইফানন ৫৭ ইসি/হিলথেওন ৫৭ইসি/মালাডান ৫৭ ইসি/লিমিথেওন ৫৭ ইসি/রাজথেওন ৫৭ ইসি) ক্লোরোপাইরিফস ২এমএল/লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে। (বাণিজ্যিক নাম: ডারসবান ২০ইসি/ক্লাসিক ২০ইসি/সাইরেন ২০ ইসি/লিথাল ২০ইসি/পাইরিফস ২০ইসি) আক্রমণের ধাপ: কুশি গজানোর মধ্য পর্যায় থেকে দানা জমাট বাধা পর্যায়পর্যন্ত",
-        "en": "DAE BAMIS pest page for rice aman: leaf folder. The page is in Bangla; its words are quoted, with the link.",
+        "en": "DAE BAMIS pest page for rice aman: leaf folder, rice leaf roller. The page is in Bangla; its words are quoted, with the link.",
         "tags": [
           "rice_aman",
           "rice",
           "pest",
           "leaf_folder",
+          "rice_leaf_roller",
           "DAE",
           "BAMIS"
         ],
@@ -18850,12 +18855,13 @@
         "cat": "cited",
         "title": "নলিমাছি বা গলমাছি — ধান বোরো (DAE BAMIS)",
         "bn": "ধান বোরো: নলিমাছি বা গলমাছি। অনুকূল আবহাওয়া: সর্বোচ্চ তাপমাত্রা ৩৩° সে. এর উপরে, বিকাল বেলার আপেক্ষিক আদ্রতা ৭১% এর কম; সূর্যালোক ৭.৪ ঘন্টার উপরে। দমন ব্যবস্থা: কার্বোফুরান হেক্টর প্রতি ১০ কেজি প্রয়োগ করতে হবে। (বাণিজ্যিক নাম: ব্রিফর ৫জি/ রাজফোরান ৫জি/কার্বোটাফ ৫জি/িকউরেটর ৫জি/ ফরিফোরান ৫জি) কারটাপ হেক্টর প্রতি ১৪কেজি প্রয়োগ করতে হবে। (বাণিজ্যিক নাম: কেয়ার ৫০এসপি/কারটাপ ৫০ এসপি/ চিকোটাপ ৫০ এসপি/কাডান ৫০ এসপি/ফরোটাপ ৫০এসপি) ফিপ্রোনিল ১ এমএল/ লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে। (বাণিজ্যিক নাম: ফোকাস ৫০ এসসি/জিওলি ৫০ এসসি/রিজেন্ট ৫০ এসসি/নিমা ৫০ এসসি/এনভয় ৫০এসসি) ডায়াজিনন হেক্টর প্রতি ১৭ কেজি প্রয়োগ করতে হবে। (বাণিজ্যিক নাম: রাজডান ১০ জি/বাসুডিন ১০জি/ডায়াজিনন ১০জি/ডায়ানন ১০জি/সাবিওন ১০জি) আক্রমণের ধাপ: চারা অবস্থা থেকে ফুল আসা পর্যন্ত",
-        "en": "DAE BAMIS pest page for rice boro: gall midge. The page is in Bangla; its words are quoted, with the link.",
+        "en": "DAE BAMIS pest page for rice boro: gall midge, rice gall midge. The page is in Bangla; its words are quoted, with the link.",
         "tags": [
           "rice_boro",
           "rice",
           "pest",
           "gall_midge",
+          "rice_gall_midge",
           "DAE",
           "BAMIS"
         ],
@@ -19019,12 +19025,13 @@
         "cat": "cited",
         "title": "পাতামোড়ানো পোকা — ধান বোরো (DAE BAMIS)",
         "bn": "ধান বোরো: পাতামোড়ানো পোকা। অনুকূল আবহাওয়া: সর্বোচ্চ তাপমাত্রা ৩২-৩৩° সে.;সর্বোনিম্ন তাপমাত্রা ২১.৬° সে. এর কম এবং আপেক্ষিক আদ্রতা ৯২-৯৫%। দমন ব্যবস্থা: ম্যালাথিওন ২এমএল/লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে। (বাণিজ্যিক নাম: ফাইফানন ৫৭ ইসি/হিলথেওন ৫৭ইসি/মালাডান ৫৭ ইসি/লিমিথেওন ৫৭ ইসি/রাজথেওন ৫৭ ইসি) ক্লোরোপাইরিফস ২এমএল/লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে। (বাণিজ্যিক নাম: ডারসবান ২০ইসি/ক্লাসিক ২০ইসি/সাইরেন ২০ ইসি/লিথাল ২০ইসি/পাইরিফস ২০ইসি) আক্রমণের ধাপ: কুশি গজানোর মধ্য পর্যায় থেকে দানা জমাট বাধা পর্যায়পর্যন্ত",
-        "en": "DAE BAMIS pest page for rice boro: leaf folder. The page is in Bangla; its words are quoted, with the link.",
+        "en": "DAE BAMIS pest page for rice boro: leaf folder, rice leaf roller. The page is in Bangla; its words are quoted, with the link.",
         "tags": [
           "rice_boro",
           "rice",
           "pest",
           "leaf_folder",
+          "rice_leaf_roller",
           "DAE",
           "BAMIS"
         ],
@@ -19230,11 +19237,12 @@
         "cat": "cited",
         "title": "সবুজ ঘাস ফড়িং — ধান (DAE BAMIS)",
         "bn": "ধান: সবুজ ঘাস ফড়িং। দমন ব্যবস্থা: ম্যালাথিওন ২এমএল/লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে। (বাণিজ্যিক নাম: ফাইফানন ৫৭ ইসি/হিলথেওন ৫৭ইসি/মালাডান ৫৭ ইসি/লিমিথেওন ৫৭ ইসি/রাজথেওন ৫৭ ইসি) ক্লোরোপাইরিফস ২এমএল/লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে। (বাণিজ্যিক নাম: ডারসবান ২০ইসি/ক্লাসিক ২০ইসি/সাইরেন ২০ ইসি/লিথাল ২০ইসি/পাইরিফস ২০ইসি)",
-        "en": "DAE BAMIS pest page for rice. The page is in Bangla; its words are quoted, with the link.",
+        "en": "DAE BAMIS pest page for rice: green leafhopper. The page is in Bangla; its words are quoted, with the link.",
         "tags": [
           "rice",
           "rice",
           "pest",
+          "green_leafhopper",
           "DAE",
           "BAMIS"
         ],
@@ -19356,12 +19364,13 @@
         "cat": "cited",
         "title": "সাদা-পিঠ গাছফড়িং — ধান (DAE BAMIS)",
         "bn": "ধান: সাদা-পিঠ গাছফড়িং। দমন ব্যবস্থা: ম্যালাথিওন ২এমএল/লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে। (বাণিজ্যিক নাম: ফাইফানন ৫৭ ইসি/হিলথেওন ৫৭ইসি/মালাডান ৫৭ ইসি/লিমিথেওন ৫৭ ইসি/রাজথেওন ৫৭ ইসি) ক্লোরোপাইরিফস ২এমএল/লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে। (বাণিজ্যিক নাম: ডারসবান ২০ইসি/ক্লাসিক ২০ইসি/সাইরেন ২০ ইসি/লিথাল ২০ইসি/পাইরিফস ২০ইসি) আক্রমণের ধাপ: সর্বোচ্চ কুশিঁ অবস্থায়",
-        "en": "DAE BAMIS pest page for rice: white backed planthopper. The page is in Bangla; its words are quoted, with the link.",
+        "en": "DAE BAMIS pest page for rice: white backed planthopper, whitebacked planthopper. The page is in Bangla; its words are quoted, with the link.",
         "tags": [
           "rice",
           "rice",
           "pest",
           "white_backed_planthopper",
+          "whitebacked_planthopper",
           "DAE",
           "BAMIS"
         ],
@@ -19481,12 +19490,13 @@
         "cat": "cited",
         "title": "নলিমাছি বা গলমাছি — ধান (DAE BAMIS)",
         "bn": "ধান: নলিমাছি বা গলমাছি। অনুকূল আবহাওয়া: সর্বোচ্চ তাপমাত্রা ৩৩° সে. এর উপরে, বিকাল বেলার আপেক্ষিক আদ্রতা ৭১% এর কম; সূর্যালোক ৭.৪ ঘন্টার উপরে। দমন ব্যবস্থা: কার্বোফুরান হেক্টর প্রতি ১০ কেজি প্রয়োগ করতে হবে। (বাণিজ্যিক নাম: ব্রিফর ৫জি/ রাজফোরান ৫জি/কার্বোটাফ ৫জি/িকউরেটর ৫জি/ ফরিফোরান ৫জি) কারটাপ হেক্টর প্রতি ১৪কেজি প্রয়োগ করতে হবে। (বাণিজ্যিক নাম: কেয়ার ৫০এসপি/কারটাপ ৫০ এসপি/ চিকোটাপ ৫০ এসপি/কাডান ৫০ এসপি/ফরোটাপ ৫০এসপি) ফিপ্রোনিল ১ এমএল/ লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে। (বাণিজ্যিক নাম: ফোকাস ৫০ এসসি/জিওলি ৫০ এসসি/রিজেন্ট ৫০ এসসি/নিমা ৫০ এসসি/এনভয় ৫০এসসি) ডায়াজিনন হেক্টর প্রতি ১৭ কেজি প্রয়োগ করতে হবে। (বাণিজ্যিক নাম: রাজডান ১০ জি/বাসুডিন ১০জি/ডায়াজিনন ১০জি/ডায়ানন ১০জি/সাবিওন ১০জি) আক্রমণের ধাপ: চারা অবস্থা থেকে ফুল আসা পর্যন্ত",
-        "en": "DAE BAMIS pest page for rice: gall midge. The page is in Bangla; its words are quoted, with the link.",
+        "en": "DAE BAMIS pest page for rice: gall midge, rice gall midge. The page is in Bangla; its words are quoted, with the link.",
         "tags": [
           "rice",
           "rice",
           "pest",
           "gall_midge",
+          "rice_gall_midge",
           "DAE",
           "BAMIS"
         ],
@@ -19608,12 +19618,13 @@
         "cat": "cited",
         "title": "পাতামোড়ানো পোকা — ধান (DAE BAMIS)",
         "bn": "ধান: পাতামোড়ানো পোকা। অনুকূল আবহাওয়া: সর্বোচ্চ তাপমাত্রা ৩২-৩৩° সে.;সর্বোনিম্ন তাপমাত্রা ২১.৬° সে. এর কম এবং আপেক্ষিক আদ্রতা ৯২-৯৫%। দমন ব্যবস্থা: ম্যালাথিওন ২এমএল/লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে। (বাণিজ্যিক নাম: ফাইফানন ৫৭ ইসি/হিলথেওন ৫৭ইসি/মালাডান ৫৭ ইসি/লিমিথেওন ৫৭ ইসি/রাজথেওন ৫৭ ইসি) ক্লোরোপাইরিফস ২এমএল/লিটার পানিতে মিশিয়ে প্রয়োগ করতে হবে। (বাণিজ্যিক নাম: ডারসবান ২০ইসি/ক্লাসিক ২০ইসি/সাইরেন ২০ ইসি/লিথাল ২০ইসি/পাইরিফস ২০ইসি) আক্রমণের ধাপ: কুশি গজানোর মধ্য পর্যায় থেকে দানা জমাট বাধা পর্যায়পর্যন্ত",
-        "en": "DAE BAMIS pest page for rice: leaf folder. The page is in Bangla; its words are quoted, with the link.",
+        "en": "DAE BAMIS pest page for rice: leaf folder, rice leaf roller. The page is in Bangla; its words are quoted, with the link.",
         "tags": [
           "rice",
           "rice",
           "pest",
           "leaf_folder",
+          "rice_leaf_roller",
           "DAE",
           "BAMIS"
         ],
@@ -19730,7 +19741,7 @@
         }
       }
     ],
-    "avgdl": 95,
+    "avgdl": 95.1,
     "docLengths": {
       "chunk_1": 158,
       "chunk_2": 157,
@@ -19946,7 +19957,7 @@
       "chunk_212": 82,
       "chunk_213": 62,
       "chunk_214": 74,
-      "chunk_215": 62,
+      "chunk_215": 64,
       "chunk_216": 67,
       "chunk_217": 60,
       "chunk_218": 67,
@@ -19998,9 +20009,9 @@
       "chunk_264": 69,
       "chunk_265": 53,
       "chunk_266": 96,
-      "chunk_267": 143,
+      "chunk_267": 147,
       "chunk_268": 101,
-      "chunk_269": 107,
+      "chunk_269": 111,
       "chunk_270": 101,
       "chunk_271": 116,
       "chunk_272": 162,
@@ -20036,33 +20047,33 @@
       "chunk_302": 58,
       "chunk_303": 60,
       "chunk_304": 96,
-      "chunk_305": 143,
+      "chunk_305": 147,
       "chunk_306": 101,
       "chunk_307": 162,
-      "chunk_308": 107,
+      "chunk_308": 111,
       "chunk_309": 101,
       "chunk_310": 116,
       "chunk_311": 124,
       "chunk_312": 96,
-      "chunk_313": 143,
+      "chunk_313": 147,
       "chunk_314": 101,
       "chunk_315": 116,
       "chunk_316": 101,
-      "chunk_317": 107,
+      "chunk_317": 111,
       "chunk_318": 162,
       "chunk_319": 124,
       "chunk_320": 93,
       "chunk_321": 98,
-      "chunk_322": 76,
+      "chunk_322": 79,
       "chunk_323": 81,
       "chunk_324": 37,
-      "chunk_325": 85,
+      "chunk_325": 88,
       "chunk_326": 80,
       "chunk_327": 74,
-      "chunk_328": 140,
+      "chunk_328": 144,
       "chunk_329": 113,
       "chunk_330": 159,
-      "chunk_331": 104,
+      "chunk_331": 108,
       "chunk_332": 98,
       "chunk_333": 121
     },
@@ -21199,7 +21210,7 @@
       "পানি": 2.43,
       "দিলেও": 5.41,
       "ওঠে": 4.89,
-      "green": 4.31,
+      "green": 4.11,
       "suddenly": 4.89,
       "wilt": 4.11,
       "do": 4.89,
@@ -23778,6 +23789,7 @@
       "gall": 4.31,
       "midge": 4.31,
       "gall_midge": 4.31,
+      "rice_gall_midge": 4.31,
       "পামরী": 4.31,
       "ক্লোরপাইরিফস": 3.94,
       "২মিলি": 4.11,
@@ -23795,7 +23807,9 @@
       "গজানোর": 3.29,
       "পর্যায়পর্যন্ত": 4.31,
       "folder": 4.31,
+      "roller": 4.31,
       "leaf_folder": 4.31,
+      "rice_leaf_roller": 4.31,
       "আইসোপ্রোকার্প": 4.31,
       "মিপসিন": 4.31,
       "৭৫ডব্লিউপি": 4.31,
@@ -23848,7 +23862,7 @@
       "পূর্ণ": 5.41,
       "armyworm": 5.41,
       "fall_armyworm": 5.41,
-      "leafhopper": 5.41,
+      "leafhopper": 4.89,
       "ইদুর": 4.89,
       "rat": 4.89,
       "এফিড": 5.41,
@@ -23939,11 +23953,14 @@
       "মশুরের": 5.41,
       "হিলথিয়ন": 5.41,
       "ঘাস": 5.41,
+      "green_leafhopper": 5.41,
       "ছাতরা": 5.41,
       "mealybug": 5.41,
       "পিঠ": 5.41,
       "backed": 5.41,
+      "whitebacked": 5.41,
       "white_backed_planthopper": 5.41,
+      "whitebacked_planthopper": 5.41,
       "লেদা": 5.41,
       "cutting": 5.41,
       "ear_cutting_caterpillar": 5.41,
@@ -50456,7 +50473,7 @@
         },
         {
           "id": "chunk_267",
-          "tf": 2
+          "tf": 3
         },
         {
           "id": "chunk_268",
@@ -50464,7 +50481,7 @@
         },
         {
           "id": "chunk_269",
-          "tf": 2
+          "tf": 3
         },
         {
           "id": "chunk_270",
@@ -50488,7 +50505,7 @@
         },
         {
           "id": "chunk_305",
-          "tf": 2
+          "tf": 3
         },
         {
           "id": "chunk_306",
@@ -50500,7 +50517,7 @@
         },
         {
           "id": "chunk_308",
-          "tf": 2
+          "tf": 3
         },
         {
           "id": "chunk_309",
@@ -50520,7 +50537,7 @@
         },
         {
           "id": "chunk_313",
-          "tf": 2
+          "tf": 3
         },
         {
           "id": "chunk_314",
@@ -50536,7 +50553,7 @@
         },
         {
           "id": "chunk_317",
-          "tf": 2
+          "tf": 3
         },
         {
           "id": "chunk_318",
@@ -50580,7 +50597,7 @@
         },
         {
           "id": "chunk_328",
-          "tf": 3
+          "tf": 4
         },
         {
           "id": "chunk_329",
@@ -50592,7 +50609,7 @@
         },
         {
           "id": "chunk_331",
-          "tf": 3
+          "tf": 4
         },
         {
           "id": "chunk_332",
@@ -67270,19 +67287,19 @@
         },
         {
           "id": "chunk_269",
-          "tf": 1
+          "tf": 2
         },
         {
           "id": "chunk_308",
-          "tf": 1
+          "tf": 2
         },
         {
           "id": "chunk_317",
-          "tf": 1
+          "tf": 2
         },
         {
           "id": "chunk_331",
-          "tf": 1
+          "tf": 2
         }
       ],
       "curl": [
@@ -68022,6 +68039,10 @@
         },
         {
           "id": "chunk_147",
+          "tf": 1
+        },
+        {
+          "id": "chunk_322",
           "tf": 1
         }
       ],
@@ -70642,7 +70663,7 @@
         },
         {
           "id": "chunk_325",
-          "tf": 1
+          "tf": 2
         },
         {
           "id": "chunk_332",
@@ -114942,7 +114963,7 @@
       "mildew": [
         {
           "id": "chunk_215",
-          "tf": 1
+          "tf": 3
         },
         {
           "id": "chunk_239",
@@ -119734,22 +119755,40 @@
       "gall": [
         {
           "id": "chunk_267",
-          "tf": 1
+          "tf": 2
         },
         {
           "id": "chunk_305",
-          "tf": 1
+          "tf": 2
         },
         {
           "id": "chunk_313",
-          "tf": 1
+          "tf": 2
         },
         {
           "id": "chunk_328",
-          "tf": 1
+          "tf": 2
         }
       ],
       "midge": [
+        {
+          "id": "chunk_267",
+          "tf": 2
+        },
+        {
+          "id": "chunk_305",
+          "tf": 2
+        },
+        {
+          "id": "chunk_313",
+          "tf": 2
+        },
+        {
+          "id": "chunk_328",
+          "tf": 2
+        }
+      ],
+      "gall_midge": [
         {
           "id": "chunk_267",
           "tf": 1
@@ -119767,7 +119806,7 @@
           "tf": 1
         }
       ],
-      "gall_midge": [
+      "rice_gall_midge": [
         {
           "id": "chunk_267",
           "tf": 1
@@ -120191,7 +120230,43 @@
           "tf": 1
         }
       ],
+      "roller": [
+        {
+          "id": "chunk_269",
+          "tf": 1
+        },
+        {
+          "id": "chunk_308",
+          "tf": 1
+        },
+        {
+          "id": "chunk_317",
+          "tf": 1
+        },
+        {
+          "id": "chunk_331",
+          "tf": 1
+        }
+      ],
       "leaf_folder": [
+        {
+          "id": "chunk_269",
+          "tf": 1
+        },
+        {
+          "id": "chunk_308",
+          "tf": 1
+        },
+        {
+          "id": "chunk_317",
+          "tf": 1
+        },
+        {
+          "id": "chunk_331",
+          "tf": 1
+        }
+      ],
+      "rice_leaf_roller": [
         {
           "id": "chunk_269",
           "tf": 1
@@ -120885,6 +120960,10 @@
         {
           "id": "chunk_277",
           "tf": 2
+        },
+        {
+          "id": "chunk_322",
+          "tf": 1
         }
       ],
       "ইদুর": [
@@ -121611,6 +121690,12 @@
           "tf": 2
         }
       ],
+      "green_leafhopper": [
+        {
+          "id": "chunk_322",
+          "tf": 1
+        }
+      ],
       "ছাতরা": [
         {
           "id": "chunk_323",
@@ -121635,7 +121720,19 @@
           "tf": 1
         }
       ],
+      "whitebacked": [
+        {
+          "id": "chunk_325",
+          "tf": 1
+        }
+      ],
       "white_backed_planthopper": [
+        {
+          "id": "chunk_325",
+          "tf": 1
+        }
+      ],
+      "whitebacked_planthopper": [
         {
           "id": "chunk_325",
           "tf": 1
@@ -121680,6 +121777,6 @@
     "crops": 6,
     "supportPrograms": 13,
     "ragChunks": 333,
-    "vocabularySize": 3882
+    "vocabularySize": 3888
   }
 }
