@@ -1,44 +1,54 @@
 # Agros: three-minute judging demo
 
-**Competition:** CloudCamp Congress AI Builder · **Domain:** AgriSphere AI · **Challenge:** Climate Smart Farming  
-**Project:** Agros  
-**Live application:** https://agroscongress.vercel.app
-**Repository:** https://github.com/razibr246/Agros
+**Competition:** CloudCamp Congress AI Builder · **Domain:** AgriSphere AI · **Challenge:** Climate Smart Farming
+**Project:** Agros · **Live application:** https://agroscongress.vercel.app · **Repository:** https://github.com/razibr246/Agros
 
-Use this timing only if it matches the event's submission rules. Rehearse on the actual device and deployment before
-recording. The farmer and field shown are samples, not real participants or a field trial.
+One farmer, one field, one decision. Each step below names the judging criterion it earns marks on; do not add a
+step that does not. The farmer and field are samples, not real participants or a field trial; say so once, early.
 
-## Before recording
+## The one sentence (say it first, word for word)
 
-- Open the live application and confirm the exact screens and numbers shown in the recording.
-- Run `npm run check:deploy` the same day. On 3 December 2026 the live site was public and its pages loaded, but the
-  AI endpoints (Chakra Agent, crop doctor, voice, call notes) returned "not configured": production needs a Gemini
-  key **and** an Upstash/Vercel KV rate-limit store on the `agroscongress` project. Until both are set, do not show the
-  AI on the live site; record it from the local build (`npm run dev`, keys in `.env.local`) and say so on screen.
-- The plans/messages boards return HTTP 503 in production on purpose (no server-side auth yet). Do not promise or
-  demonstrate an online farmer-to-officer message exchange; use only a tested local demo for that flow and label it.
-- Do not describe GRACE regional water-storage estimates as measurements of a well or field groundwater level.
-- Reviews are team-reported (`docs/REVIEW_LOG.md`): on 4 November the Dhamrai agriculture officer said the app was
-  okay (the rules he checked were not recorded); on 12 November the Dhamrai UAO went through the rules one by one by
-  phone (Boro flowering heat moved to 36 °C). Say "team-reported", not independent validation. SoilGrids is a model
-  estimate, not a soil test.
-- Confirm the event's permitted video length and format in its participant portal.
+> "In 25 years of NASA data the Rabi cold, heat and rain have all moved, but farmers still pick the crop and the
+> sowing day by habit. Agros tells one farmer, for one field, what to plant, when, and why, and her agriculture
+> officer checks it before anything is sent."
 
-| Time | Screen and action | Bangla narration | English subtitle |
+## Before going on stage (same day)
+
+1. `npm run check:deploy` and open https://agroscongress.vercel.app/api/health: `"ok": true` and `"rateLimitReady": true`.
+   Production limits the AI with Upstash, or, without it, with the Postgres counter table (`api/_rateLimit.js`).
+   If `ok` is false, the AI steps (Chakra, crop doctor) will fail: run them from the local build and say so on screen.
+2. Ask Chakra the exact question you will use on stage once, on the stage phone, and keep that answer on screen
+   as a fallback screenshot.
+3. Load every page in the script once online, so the service worker has them for the offline step.
+4. Put the phone in airplane mode once and walk the offline step.
+5. The plans/messages boards return HTTP 503 in production on purpose (no server-side auth yet): the officer step
+   uses the triage page and the signed receipt, not an online message exchange.
+
+| Time | Screen and action | Criterion | What to say (English; Bangla narration in the recording) |
 | --- | --- | --- | --- |
-| 0:00–0:20 | `/`: the live strip (Godagari, Gowainghat, Dacope). Point at today's date and the risk chips; switch on **April heat at flowering** and point at the "Simulated" marks. | এগুলো তিন জায়গার আজকের আসল পূর্বাভাস, নমুনা কৃষকের বোরো জমির নিয়মে চালানো। এই সুইচটি এপ্রিলের গরমের একটি অনুকরণ; বদলানো প্রতিটি সংখ্যায় "অনুকরণ" লেখা থাকে। | Today's real forecast at three places, run through a sample farmer's Boro rules. This switch is a simulation of April heat; every number it changes is marked Simulated. |
-| 0:20–0:45 | Tap **Open this farm** on Gowainghat (Rahima, haor). Show the risk lights and the first action card; point at a source label. | রহিমা নমুনা কৃষক, জমিটি হাওরে। ঝুঁকির আলো আর করণীয় কার্ড একই হিসাব থেকে; প্রতিটি সংখ্যার পাশে লেখা আছে সেটি কোথা থেকে এসেছে। এলাকার মডেল তথ্য জমির সরাসরি মাপ নয়। | Rahima is a sample farmer on a haor field. The risk lights and action cards come from the same calculation; each number says where it came from. Area model data is not a measurement of this field. |
-| 0:45–1:15 | `/farmer/plan`: at the priorities step pick **less water**, then show the decision: KEEP / ADJUST / SHIFT, tested against 25 seasons, with the crop rule that decided it. | কৃষক নিজের অগ্রাধিকার বেছে নেন—এখানে কম পানি। সিদ্ধান্তটি ২৫ মৌসুমের আবহাওয়ায় যাচাই করা, আর কোন ফসল-নিয়মে এটি এল তা লেখা থাকে। | The farmer chooses a priority, here less water. The decision is tested against 25 seasons of weather, and the crop rule behind it is shown. |
-| 1:15–1:40 | `/farmer/signals` → **Compare rotations**: as now, the best rotation and the next alternative, side by side on irrigation water, ten-year soil carbon and heat risk. | এখন যেমন চাষ, সেরা ফসলচক্র আর পরের বিকল্প পাশাপাশি: সেচের পানি, দশ বছরে মাটির জৈব কার্বন, গরমে ক্ষতির ঝুঁকি। এগুলো মডেলের হিসাব, মাঠে মাপা নয়। | As now, the best rotation and the next alternative side by side: irrigation water, soil carbon over ten years, heat risk. These are model estimates, not field measurements. |
-| 1:40–2:05 | `/farmer/signals` → **Risk and uncertainty**: move the warming slider to +2 °C and rain to −20 %; show irrigation and safe seasons change. | একই ফসল, সাম্প্রতিক ১৩ মৌসুমের আসল আবহাওয়া। তাপমাত্রা বা বৃষ্টি বদলালে সেচ আর নিরাপদ মৌসুম কতটা বদলায়—এটি "যদি হয়" হিসাব, পূর্বাভাস নয়। | Same crop, 13 recent seasons of real weather. Change the temperature or rain and see irrigation and safe seasons move. A what-if, not a forecast. |
-| 2:05–2:30 | `/officer/triage`: farms worst first, filter by a hazard, the river flood panel, then one SMS draft: show the part counter and the **Reviewed: save in demo** button. | কর্মকর্তা দেখেন কোন জমি আগে দেখতে হবে, আর নদীর প্রবাহ তার নিজের ইতিহাসের তুলনায় কেমন। বার্তার খসড়া তৈরি হয়, কিন্তু কর্মকর্তা পড়ে চাপ না দিলে অফিসের নামে কিছুই যায় না। | The officer sees which farms to visit first and how the river compares with its own record. A message is drafted, but nothing goes out in the office's name until an officer reads it and taps. |
-| 2:30–2:55 | `docs/EVIDENCE.md` (or a slide copied from it): the measured checks, then the review status. | প্রতিটি পরীক্ষার সংখ্যা রিপোজিটরির স্ক্রিপ্ট থেকে আসে। দল জানিয়েছে, ১২ নভেম্বর ধামরাইয়ের উপজেলা কৃষি কর্মকর্তা ফোনে নিয়মগুলো একটি একটি করে দেখেছেন, আর বোরোর তাপসীমা ৩৬ ডিগ্রিতে বদলেছে। এটি দলের দেওয়া তথ্য, স্বাধীন যাচাই নয়। | Every check's number comes from a script in the repository. The team reports that on 12 November the Dhamrai Upazila Agriculture Officer went through the rules one by one by phone, and Boro's heat limit moved to 36 °C. Team-reported, not independent validation. |
-| 2:55–3:00 | End on project name and the live URL, agroscongress.vercel.app. | Agros—মহাকাশের তথ্যকে কৃষকের সিদ্ধান্তে কাজে লাগানোর একটি প্রোটোটাইপ; স্থানীয় যাচাই এখনো দরকার। | Agros: a prototype using Earth-observation data to support farm decisions, with local validation still needed. |
+| 0:00–0:15 | `/`: the climate section, scene moving between a dry and a wet Rabi season | Impact | The one sentence above. |
+| 0:15–0:35 | `/`: live strip. Point at today's real forecast and Rahima's risk chip; flip **April heat at flowering** and point at the "Simulated" marks | Ethics · Technical | "Real forecast, sample farmer. This switch is a simulation, and every number it changes says so." |
+| 0:35–1:05 | **Open this farm** (Gowainghat, Rahima) → `/farmer/plan`: pick **less water**; show KEEP / ADJUST / SHIFT, tested against 25 seasons, with the rule that decided it | Innovation | "Five crops, three sowing dates, 25 seasons of NASA weather, her soil, water and prices. The answer comes with the rule that decided it." |
+| 1:05–1:35 | Chakra (header button): ask the rehearsed question in Bangla, for example "এবার সেচ কবে দেব?" Point at the source chips under the answer | Technical · Ethics | "The AI only words the answer. Every number it writes is checked against the calculation; if one does not match, it is asked again or repaired. 24 of 24 test answers passed." |
+| 1:35–1:55 | `/farmer/doctor`: an unclear leaf photo → "not sure", sent to the officer | Ethics | "Below its measured cut-off it will not name a disease. It sends the photo to the officer instead." |
+| 1:55–2:20 | `/officer/triage`: farms worst first; open one SMS draft, show the Bangla part counter, tap **Reviewed**; then `/verify` shows the signed receipt as authentic | Impact · Ethics | "Nothing goes out in the office's name until the officer reads it. Every message is signed, and anyone can check it." |
+| 2:20–2:35 | Airplane mode on, reload the plan: it still opens. Show the SMS page with a 70-character Bangla part | Scalability | "It runs on the phone from saved data, and answers by SMS on a basic phone." |
+| 2:35–2:55 | One slide, from `docs/BUSINESS_MODEL.md`: free for farmers; the upazila office pilot (state the letter of intent's real status, signed or not); measured cost per AI answer if measured; the NRB member's contribution in one line | Business · NRB | Read the slide. Say "to test" for anything not yet paid for. |
+| 2:55–3:00 | Project name and the live URL | Presentation | "Agros. One field, one season, one honest answer." |
+
+## Questions to expect (answers in `docs/JUDGE_QA.md`)
+
+- *Has a farmer used it in a season?* No field trial yet; testing sessions are in `docs/USER_TESTING.md`.
+- *Who checked the crop rules?* The Dhamrai Upazila Agriculture Officer, rule by rule by phone on 12 November
+  (team-reported, `docs/REVIEW_LOG.md`); the office's received stamp of 13 December is on `/team`.
+- *What does it cost to run?* Only the AI calls cost money; the rest runs in the browser from public data.
+- *Is the soil measured?* No, it is a SoilGrids estimate unless the farmer enters a soil test.
 
 ## Recording notes
 
-- Use clear Bangla narration with readable English subtitles; keep dataset names, scale and provenance visible.
-- Use only screenshots and numbers from the checked live version. Remove any claim that cannot be verified on screen
-  or in the cited project evidence.
-- Do not use fabricated team roles, farmer testimonials, test outcomes, carbon-credit earnings or savings figures.
-- Leave the project URL visible at the end and check it again immediately before submission.
+- Clear Bangla narration with readable English subtitles; dataset names and source labels visible.
+- Only screens and numbers from the checked live version. Remove any claim that cannot be verified on screen or in
+  `docs/EVIDENCE.md`. Say "team-reported" for the reviews, never "validated".
+- No invented testimonials, outcomes, carbon earnings or savings figures. The home page's ROI calculator is a
+  modeled estimate and must be called one if shown.
+- Leave the URL on screen at the end and check it again just before submission.

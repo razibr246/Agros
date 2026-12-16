@@ -10,12 +10,14 @@
 
 **A bilingual (`বাংলা` & `English`), offline-first Seed-to-Sale National Operating System for Bangladesh's smallholder farmers, upazila agriculture officers, and direct market buyers—built on 25 seasons of NASA Earth observations, FAO-56 water physics, Q10 cold-chain modeling, Multi-Agent AI (LangGraph, Deep Agents, Google ADK, Mastra), and 5 MCP servers.**
 
-Built for the **CloudCamp Congress AI Builder competition**: domain **AgriSphere AI**, challenge **Climate Smart Farming** ([entry sheet](docs/CLOUDCAMP_CONGRESS.md)). Team: **Agros Core Builders** (Dhamrai / Barisal, Bangladesh). Agros began at NASA Space Apps 2026 (challenge *Field Shift: Adapting Farms with NASA Data*).
+Built for the **CloudCamp Congress AI Builder competition**: domain **AgriSphere AI**, challenge **Climate Smart Farming** ([entry sheet](docs/CLOUDCAMP_CONGRESS.md)). Team: **Team Doom** (six members, including one Non-Resident Bangladeshi in London; [team & field proof](https://agroscongress.vercel.app/#/team)). Agros began at NASA Space Apps 2026 (challenge *Field Shift: Adapting Farms with NASA Data*).
 
 - 🌐 **Live app:** [agroscongress.vercel.app](https://agroscongress.vercel.app/#/)
 - 📘 **Live Pitch & Tech Docs (`/docs`):** [agroscongress.vercel.app/#/docs](https://agroscongress.vercel.app/#/docs) *(YC-style pitch deck, live system telemetry, architecture & data-flow diagrams, API/MCP docs, admin scheduling)*
 - 🤖 **For AI judges and agents:** [llms.txt](https://agroscongress.vercel.app/llms.txt) (index) · [llms-full.txt](https://agroscongress.vercel.app/llms-full.txt) (all key documents in one file) · [judges.html](https://agroscongress.vercel.app/judges.html) (plain-HTML summary, no JavaScript needed)
-- 🎬 **Judge's 5-minute tour:** [below](#a-five-minute-tour-for-judges)
+- 🩺 **Live status:** [agroscongress.vercel.app/api/health](https://agroscongress.vercel.app/api/health) (AI keys, rate-limit store and database, as booleans; never a secret)
+- 🎬 **Judge's 5-minute tour:** [below](#a-five-minute-tour-for-judges) · **Three-minute stage demo:** [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md)
+- 🧑‍⚖️ **Judging criteria, with the evidence for each:** [below](#for-judges-the-six-criteria-with-evidence)
 - 🎨 **Design (Figma):** [Agros product design](https://www.figma.com/design/tALeKIsKPsBhH6BHzcRgVL)
 - 📊 **Evidence sheet** (every dataset, scale, limit, validation): [docs/EVIDENCE.md](docs/EVIDENCE.md)
 - 📝 **Submission kit** (project description, challenge mapping): [docs/SUBMISSION.md](docs/SUBMISSION.md)
@@ -25,6 +27,8 @@ Built for the **CloudCamp Congress AI Builder competition**: domain **AgriSphere
 
 ## Contents
 
+1. [For judges: the six criteria, with evidence](#for-judges-the-six-criteria-with-evidence)
+1. [What's new in December 2026](#whats-new-in-december-2026)
 1. [The problem](#the-problem)
 2. [What Agros does](#what-agros-does)
 3. [A look inside, role by role](#a-look-inside-role-by-role)
@@ -40,6 +44,36 @@ Built for the **CloudCamp Congress AI Builder competition**: domain **AgriSphere
 13. [Limits and what is still missing](#limits-and-what-is-still-missing)
 14. [Contributors](#contributors)
 15. [Licence and attribution](#licence-and-attribution)
+
+## For judges: the six criteria, with evidence
+
+Every row points to something you can open or run. The last column says what is not there yet, because a judge will
+ask.
+
+| Criterion (weight) | What Agros shows | Open or run | Not there yet |
+| --- | --- | --- | --- |
+| **Innovation** (20%) | One field's crop and sowing date replayed through 25 seasons of NASA weather; every AI number checked against the calculation before it is shown; Sentinel-1 radar transplanting dates against GPM rain onset; a crop doctor that says "not sure" below its measured cut-off; officer advice signed as W3C Verifiable Credentials | `/farmer/plan`, Chakra (header), `/officer/radar`, `/farmer/doctor`, `/verify` | Known methods combined in a new way, not new science |
+| **Technical Execution** (20%) | 1458 automated tests, 0 failures; measured evaluations (retrieval 60/65 first, 63/65 top three; live AI answers 24/24 pass the number check; red-line block 17/17); offline PWA (3/3 pages offline) and Android build; LangGraph answer graph, Deep Agents brief, MCP servers | `npm test`, `npm run evidence`, [docs/EVIDENCE.md](docs/EVIDENCE.md) | Field photo models are modest (tomato: 58% overall on field photos, 84% on the photos it answers); the harvest model does not beat its crop-only floor (reported as measured) |
+| **Business Model + Global Readiness** (20%) | Free for farmers; upazila offices, programmes and consent-gated API customers to test; costs stay low because the engine runs in the browser on free public data; global data sources | [docs/BUSINESS_MODEL.md](docs/BUSINESS_MODEL.md), home page ROI calculator (a modeled estimate) | No paying customer; the Dhamrai pilot letter is a draft until signed ([docs/PILOT_LOI_DHAMRAI_DRAFT.md](docs/PILOT_LOI_DHAMRAI_DRAFT.md)); cost per farmer not yet measured |
+| **Real-World Impact + Ethical AI** (20%) | Officer rule review (Boro heat limit moved to 36 °C on his advice); Dhamrai office received stamp (13 Dec 2026); four agronomy faculty and farmers using the app in the field (photos on `/team`); every number labelled with its source; officer approval before anything is sent; red-team suite and threat model; no AI doses | `/team`, [docs/REVIEW_LOG.md](docs/REVIEW_LOG.md), [docs/USER_TESTING.md](docs/USER_TESTING.md), [docs/ETHICAL_AI.md](docs/ETHICAL_AI.md), [docs/AGENTIC_THREAT_MODEL.md](docs/AGENTIC_THREAT_MODEL.md) | No season-long field trial yet; sessions are team-reported |
+| **Scalability + NRB Collaboration** (10%) | A new upazila is a data run, a new language a column; every one of 495 upazilas on the national road graph; NRB member (London) on research, development and architecture | `/officer/exchange`, `/team`, [docs/CLOUDCAMP_CONGRESS.md](docs/CLOUDCAMP_CONGRESS.md) | Shared boards and accounts are browser-only until server auth is switched on; the NRB member's own write-up ([docs/NRB_CONTRIBUTION_FORM.md](docs/NRB_CONTRIBUTION_FORM.md)) |
+| **Presentation** (10%) | One farmer, one field, one decision, three minutes, online and offline | [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md), [docs/JUDGE_QA.md](docs/JUDGE_QA.md) | — |
+
+## What's new in December 2026
+
+- **Live AI on the hosted site.** The AI endpoints refused every request (HTTP 503) when no Upstash store was set.
+  The shared rate limiter (`api/_rateLimit.js`) now counts requests in Postgres (`agros_rate_limits`) when there is
+  no Upstash, and still fails closed with neither or on a database error; `/api/health` reports the store in use.
+- **The officer's request from the Dhamrai test, done.** The farmer's risk card shows a picture for each threat (sun
+  for heat, cloud for rain, …) and a **Listen** button that reads it aloud (`src/components/farmer/RiskLights.jsx`).
+- **Live strip on the home page:** each place shows a 16-day chart of the real forecast (high, low, rain) against
+  Boro's 36 °C heat limit at flowering, how old the forecast is, and an illustrated landscape of the place.
+- **Farmer savings calculator:** every figure follows the sliders, with an illustration of the AWD cycle (flood,
+  drain to 15 cm in the pipe, reflood), cost bars, diesel saved and the sowing-delay line. Modeled, and labelled so.
+- **Home page claims match the evidence:** the "not another chatbot" cards now state measured results, not slogans.
+- **Animated scenes** for the climate section, the officer loop, crops by season, the games hub, the footer paddy
+  horizon and the logo's two doyel; all stop for reduced motion and carry no data.
+- **Clean mobile run:** 10 of 10 pages at 390×844 with no console error or sideways scroll; 3 of 3 pages offline.
 
 ## The problem
 
@@ -219,8 +253,10 @@ Nothing is invented to look better: [docs/USER_TESTING.md](docs/USER_TESTING.md)
 ## Verification
 
 ```bash
-npm test          # 1395 tests, 0 failures on 15 Dec 2026 (Node's test runner; the suites are listed in package.json)
+npm test          # 1458 tests, 0 failures on 16 Dec 2026 (Node's test runner; the suites are listed in package.json)
 npm run build     # production build, chunk sizes reported
+npm run check:mobile   # 10 pages at 390×844 and 3 pages offline: 10/10 and 3/3 on 16 Dec 2026
+npm run evidence  # regenerates the measured section of docs/EVIDENCE.md
 ```
 
 What the tests cover: the climate and decision engine, rotation ranking, ICBM carbon and FAO-56 water, the rain-onset rule, field geometry (geodesic area on WGS84), the support matcher (its question score is a floor), the AI reply checker, the call-note seal, the game simulations and story campaigns, and the API handlers' guards and rate limits.
@@ -238,6 +274,12 @@ Team-reported sessions, written up in [docs/USER_TESTING.md](docs/USER_TESTING.m
 
 - **4 November 2026, Dhamrai**: five farmers used the app; the Upazila Agriculture Officer went through it and rated it 100 out of 100; three people played the farm game and two children the kids' game. Tasks and timings were not recorded, so that session is reported as what it is.
 - **12 November 2026, Dhamrai**: three farmers and a Sub-Assistant Agriculture Officer used the app; their answers are recorded in their own words. The same day the Upazila Agriculture Officer reviewed the crop rules by phone.
+
+- **12 November 2026, Kulla block SAAO**: asked for colour icons for each threat and voice guidance for older
+  farmers; both are now on the farmer's risk card.
+- **13 December 2026, Dhamrai Upazila Agriculture Office**: received the team's review letter and stamped it; four
+  agronomy faculty reviewed the app on a phone, and farmers and a cold-store owner used it (photos on
+  [the team page](https://agroscongress.vercel.app/#/team)).
 
 The in-app test kit (`/testkit`) records the next sessions with consent first, timings and an export, so later claims can be traced.
 
@@ -294,6 +336,7 @@ Said plainly, because the app says it too:
 - NASA POWER weather is a ~50 km model estimate and SoilGrids a 250 m model estimate: neither is a measurement of the farmer's field. GRACE is a regional average, not a well.
 - The crop thresholds are published starting values; three crops' rules have been reviewed by an officer, the rest have not ([docs/REVIEW_LOG.md](docs/REVIEW_LOG.md)).
 - The farmers, requests and plans are samples. The shared boards and sign-in are not authorised server-side yet, so they are off in production.
+- No paying customer or signed pilot yet; the Dhamrai pilot letter is a draft until the office signs it.
 - No field trial has been run; the two Dhamrai sessions are team-reported, and the first was not recorded task by task.
 - The crop-stress model's skill is modest and is shown per place as measured; the 2040s ensemble gives scenarios, not probabilities.
 

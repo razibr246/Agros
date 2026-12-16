@@ -295,3 +295,16 @@ Design choices of Agros, not cited standards; change them here and in `TRACK` to
 | Alerts | first fix, halfway, near (10 km left), arrived (0.5 km), off route, back on route; each once |
 | Messages | 1–280 characters or a quick message; any 6-digit run matching the delivery code is refused; open from driver assigned to 24 h after the trip ends |
 
+
+## Truck trips: vehicle, pickup day and freshness (`src/engine/truckBooking.js`, `src/engine/tripPlus.js`)
+
+| Rule | Value | Source |
+|---|---|---|
+| Vehicle class suggested by weight | auto/van up to 500 kg, pickup up to 1.5 t, truck above | Assumption (usual loads); a driver's own capacity still decides the match |
+| Fare for a pickup or auto/van | none shown; the customer names a price | No cited rate in our sources; only the truck rate (World Bank 2020) is cited |
+| Book ahead | up to 14 days | Rule (the forecast covers 16 days) |
+| Wet pickup day | rain ≥ 10 mm or chance ≥ 70% | Assumption |
+| Watch pickup day (keep a tarpaulin) | chance ≥ 40% or rain ≥ 2 mm | Assumption |
+| Freshness | the trip may use at most half of the crop's keeping time | `PERISHABLE_SHARE_LIMIT` and `KEEPS_HOURS` in `exchange.js` (tomato only) |
+| Pickup PIN | 4 digits; the driver needs it to mark the crop loaded | Rule (as a ride app's trip PIN) |
+| Emergency number | 999 | Bangladesh national emergency service |
