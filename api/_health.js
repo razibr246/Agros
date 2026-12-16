@@ -3,6 +3,7 @@ import { isHostedRuntime } from './_runtime.js';
 import { isValidWebhookUrl } from './_zapier.js';
 import { isValidN8nWebhookUrl } from './_n8n.js';
 import { ollamaConfig } from './_ollama.js';
+import { rateStoreKind } from './_rateLimit.js';
 
 // Read-only health & readiness endpoint for uptime probes, Vercel edge checks, and Agros Bot.
 // Reports only boolean capability flags — never leaks keys, tokens, or connection strings.
@@ -19,7 +20,8 @@ export function buildHealthReport(env = process.env) {
   const escrow = Boolean(env.ESCROW_WEBHOOK_SECRET && postgres);
 
   const aiReady = geminiCount > 0 || anthropic || ollama;
-  const rateLimitReady = !hosted || upstash;
+  const rateStore = rateStoreKind(env);
+  const rateLimitReady = !hosted || Boolean(rateStore);
   const ok = rateLimitReady;
 
   return {
@@ -28,6 +30,7 @@ export function buildHealthReport(env = process.env) {
     runtime: hosted ? 'production' : 'local',
     aiReady,
     rateLimitReady,
+    rateStore: rateStore ?? 'none',
     capabilities: {
       geminiKeysConfigured: geminiCount,
       anthropic,

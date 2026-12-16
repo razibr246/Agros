@@ -24,6 +24,11 @@ test('buildHealthReport never leaks secrets and reports hosted rateLimitReady ac
   assert.equal(prodNoRedis.ok, false);
   assert.equal(prodNoRedis.rateLimitReady, false);
 
+  const prodDb = buildHealthReport({ VERCEL_ENV: 'production', GEMINI_API_KEY: 'k1', DATABASE_URL: 'postgres://u:secret-pass@db.example.com/x' });
+  assert.equal(prodDb.ok, true);
+  assert.equal(prodDb.rateStore, 'postgres');
+  assert.doesNotMatch(JSON.stringify(prodDb), /secret-pass/);
+
   const prodOk = buildHealthReport({
     VERCEL_ENV: 'production',
     GEMINI_API_KEY: 'k1',

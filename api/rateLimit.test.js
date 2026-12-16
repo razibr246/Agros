@@ -96,3 +96,35 @@ test('uses a local-only bucket for Vite development requests without proxy heade
     globalThis.fetch = originalFetch;
   }
 });
+
+test('without Upstash, a hosted deploy with Postgres counts requests in the database and still limits them', async () => {
+  const env = { VERCEL_ENV: 'production', DATABASE_URL: 'postgres://u:p@db.example.com/x' };
+  const rows = new Map();
+  const seen = [];
+  const sql = async (query, params = []) => {
+    seen.push(query);
+    if (query.startsWith('CREATE TABLE')) return [];
+    const [key] = params;
+    const n = (rows.get(key) ?? 0) + 1;
+    rows.set(key, n);
+    return [{ count: n, ttl: 3000 }];
+  };
+  const req = { headers: { 'x-vercel-forwarded-for': '203.0.113.9' } };
+  const first = await consumeRateLimit(req, { scope: 'agent', limit: 2, windowSeconds: 3600 }, env, { sql });
+  assert.deepEqual(first, { ok: true, remaining: 1 });
+  await consumeRateLimit(req, { scope: 'agent', limit: 2, windowSeconds: 3600 }, env, { sql });
+  const third = await consumeRateLimit(req, { scope: 'agent', limit: 2, windowSeconds: 3600 }, env, { sql });
+  assert.equal(third.status, 429);
+  assert.equal(third.retryAfter, 3000);
+  const key = [...rows.keys()][0];
+  assert.match(key, /^rl:agent:[0-9a-f]{32}$/);
+  assert.doesNotMatch(key, /203\.0\.113\.9/);
+  assert.ok(seen.some((q) => q.startsWith('CREATE TABLE IF NOT EXISTS agros_rate_limits')));
+});
+
+test('a database error fails closed instead of letting requests through', async () => {
+  const env = { VERCEL_ENV: 'production', DATABASE_URL: 'postgres://u:p@db.example.com/x' };
+  const sql = async () => { throw new Error('db down'); };
+  const r = await consumeRateLimit({ headers: { 'x-vercel-forwarded-for': '203.0.113.9' } }, { scope: 'agent', limit: 5, windowSeconds: 60 }, env, { sql });
+  assert.equal(r.status, 503);
+});
