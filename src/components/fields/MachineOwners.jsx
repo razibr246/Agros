@@ -8,7 +8,7 @@ import { Tractor, CalendarDays, Star, BadgeCheck } from 'lucide-react';
 import { useStore } from '../../store';
 import { Card, Tags, Note, Button, Input } from '../ui';
 import { dokan, useDokan } from '../../shop/dokanStore';
-import { MACHINE_TYPES, machineOf, search, bookedDates, sellerScore, orderCode, buyerCancel, OPEN, isoToday } from '../../engine/krishiDokan';
+import { MACHINE_TYPES, machineOf, search, bookedDates, sellerScore, buyerCancel, OPEN, isoToday } from '../../engine/krishiDokan';
 import { quoteCheck } from '../../engine/machineHire';
 import { RENT_2017, BIGHA_DEC, SOURCES } from '../../data/support/machine_hire';
 import { num } from '../../engine/dates';
@@ -102,7 +102,7 @@ export default function MachineOwners({ areaDec }) {
                 <li key={o.id} className="flex flex-wrap items-center gap-2 p-3.5 text-[14px]">
                   <span className="min-w-0 flex-1"><b>{L(machineOf(it.machine) ?? it.name)}</b> · {L(db.sellers.find((x) => x.id === o.sellerId)?.name ?? { bn: '', en: '' })}
                     <span className="block text-[12.5px] text-muted">{it.date} · {n(it.qty)} {T(...(UNIT[it.unit] || [it.unit, it.unit]))} · ৳{n(o.total)} · {T(...(SAY[o.status] || [o.status, o.status]))}</span></span>
-                  {OPEN.has(o.status) && <span className="rounded-xl bg-white px-2.5 py-1 text-[13px] ring-1 ring-border">{T('কাজ শেষে কোড বলুন: ', 'Read out after the job: ')}<b className="font-mono tracking-widest">{orderCode(o.id)}</b></span>}
+                  {OPEN.has(o.status) && <span className="rounded-xl bg-white px-2.5 py-1 text-[13px] ring-1 ring-border">{T('কাজ শেষে কোড বলুন: ', 'Read out after the job: ')}<b className="font-mono tracking-widest">{dokan.codeFor(o.id, farmer.id) ?? '——'}</b></span>}
                   {o.status === 'delivered' && <BadgeCheck size={18} className="text-emerald-700" aria-label={T('কাজ শেষ', 'Done')} />}
                   {['placed', 'accepted'].includes(o.status) && <Button variant="ghost" onClick={() => { try { dokan.act(o.id, (x, ls) => buyerCancel(x, { buyerId: farmer.id, at: new Date().toISOString() }, ls)); } catch (e) { setMsg(e.message); } }}>{T('বাতিল', 'Cancel')}</Button>}
                 </li>

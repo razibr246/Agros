@@ -14,7 +14,14 @@
 //     cancel until it is packed; the seller may refuse with a reason. Paid-ahead orders are held in escrow (demo)
 //     and released on delivery, refunded on cancel or refusal. Only a delivered order's buyer may rate it.
 import { sha256Hex } from './ledgers.js';
-import { deliveryCode } from './truckPool.js';
+
+// The delivery code is random, made once when the order is placed and handed only to the buyer; the order keeps just
+// a hash salted with its id, so the code cannot be worked out from the order (it once could: it was derived from the id).
+export const MAX_CODE_TRIES = 5;
+export function newDeliveryCode(rand = (n) => globalThis.crypto.getRandomValues(new Uint32Array(1))[0] % n) {
+  return String(rand(1000000)).padStart(6, '0');
+}
+export const codeHashOf = (orderId, code) => sha256Hex(`kd-code|${orderId}|${String(code ?? '').trim()}`);
 
 export const CATEGORIES = [
   { id: 'seed', bn: 'বীজ ও চারা', en: 'Seed & seedlings', licence: 'seed', label: 'variety' },
@@ -148,7 +155,7 @@ export function bookedDates(orders, listingId) {
 const isDay = (d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(Date.parse(d));
 
 // Place the cart: one order per seller, prices frozen as they were, stock held. Returns { orders, listings }.
-export function placeOrders(cart, { listings, sellers, buyer, upazila, method, pay = 'cod', at, idSeed, when = {}, today = null, orders = [] }) {
+export function placeOrders(cart, { listings, sellers, buyer, upazila, method, pay = 'cod', at, idSeed, when = {}, today = null, orders = [], makeCode = newDeliveryCode }) {
   if (!cart.length) throw new Error('the cart is empty');
   if (!buyer?.id) throw new Error('sign in as a farmer to order');
   if (!['cod', 'escrow'].includes(pay)) throw new Error('unknown way to pay');
@@ -174,12 +181,14 @@ export function placeOrders(cart, { listings, sellers, buyer, upazila, method, p
       items: g.items.map((it) => (when[it.listingId] ? { ...it, date: when[it.listingId] } : it)),
       subtotal: g.subtotal, fee: g.fee, total: g.total, method: g.method, pay,
       escrow: pay === 'escrow' ? { held: g.total, state: 'held' } : null,
-      status: 'placed', codeHash: sha256Hex(deliveryCode(id)), log: [{ step: 'placed', at }], rating: null,
+      status: 'placed', codeHash: null, codeTries: 0, log: [{ step: 'placed', at }], rating: null,
     };
   });
-  return { orders: made, listings: next };
+  // One code per order, returned beside the orders (never inside them) so the caller can hand it to the buyer alone.
+  const codes = {};
+  const sealed = made.map((o) => { const code = makeCode(); codes[o.id] = code; return { ...o, codeHash: codeHashOf(o.id, code) }; });
+  return { orders: sealed, listings: next, codes };
 }
-export const orderCode = (orderId) => deliveryCode(orderId);
 
 const step = (o, status, at, extra = {}) => ({ ...o, ...extra, status, log: [...o.log, { step: status, at, ...(extra.note ? { note: extra.note } : {}) }] });
 const giveBack = (o, listings) => listings.map((l) => {
@@ -210,7 +219,14 @@ export function buyerCancel(o, { buyerId, at }, listings) {
 export function deliver(o, { sellerId, code, at }) {
   if (o.sellerId !== sellerId) throw new Error('only this order’s seller can hand it over');
   if (o.status !== 'on_way') throw new Error('the order is not out yet');
-  if (sha256Hex(String(code ?? '').trim()) !== o.codeHash) throw new Error('the code is not right');
+  const tries = o.codeTries ?? 0;
+  if (!o.codeHash) throw new Error('this order has no delivery code; ask the office');
+  if (tries >= MAX_CODE_TRIES) throw new Error('too many wrong codes: the order is locked until the office checks it');
+  if (codeHashOf(o.id, code) !== o.codeHash) {
+    const err = new Error(`the code is not right (${MAX_CODE_TRIES - tries - 1} tries left)`);
+    err.order = { ...o, codeTries: tries + 1 }; // the caller saves this, so wrong tries are counted
+    throw err;
+  }
   return step(o, 'delivered', at, { escrow: o.escrow && { ...o.escrow, state: 'released' } });
 }
 export function rateOrder(o, { buyerId, stars, at, note = '' }) {

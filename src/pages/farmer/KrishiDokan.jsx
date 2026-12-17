@@ -10,7 +10,7 @@ import { PageHeader, Card, Tags, Note, Button, Input, EmptyState } from '../../c
 import CropPicture from '../../components/CropPicture';
 import { useSupply } from '../../supply/SupplyProvider';
 import { dokan, useDokan, farmerActivity } from '../../shop/dokanStore';
-import { CATEGORIES, categoryOf, search, addToCart, setQty, quote, licenceState, orderCode, buyerCancel, rateOrder, dueItems, seasonNeeds, sellerScore, OPEN, isoToday } from '../../engine/krishiDokan';
+import { CATEGORIES, categoryOf, search, addToCart, setQty, quote, licenceState, buyerCancel, rateOrder, dueItems, seasonNeeds, sellerScore, OPEN, isoToday } from '../../engine/krishiDokan';
 import { num } from '../../engine/dates';
 
 const STATUS = {
@@ -214,7 +214,7 @@ export default function KrishiDokan() {
                   </div>
                   {idx >= 0 && <ol className="mt-3 grid grid-cols-5 gap-1" aria-label={T('অর্ডারের ধাপ', 'Order steps')}>{['placed', 'accepted', 'packed', 'on_way', 'delivered'].map((k, i) => <li key={k} className={`h-1.5 rounded-full ${i <= idx ? 'bg-primary-600' : 'bg-border'}`} title={T(STATUS[k].bn, STATUS[k].en)} />)}</ol>}
                   <p className="mt-2 text-[13px] text-muted">{o.items.map((it) => `${L(it.name)} × ${n(it.qty)}`).join(', ')} · {o.method === 'delivery' ? T('বাড়িতে', 'delivery') : T('দোকান থেকে', 'pickup')} · {o.pay === 'escrow' ? T(`এসক্রো: ${o.escrow?.state === 'held' ? 'ধরে রাখা' : o.escrow?.state === 'released' ? 'বিক্রেতা পেয়েছেন' : 'ফেরত'}`, `Escrow: ${o.escrow?.state}`) : T('পেলে টাকা', 'cash on delivery')}</p>
-                  {OPEN.has(o.status) && <p className="mt-2 rounded-xl bg-primary-50 px-3 py-2 text-[14px]">{T('হাতে পেলে এই কোড বলুন: ', 'Read out this code when you get it: ')}<b className="font-mono text-[18px] tracking-widest">{orderCode(o.id)}</b> <span className="text-[12px] text-muted">{T('(আগে কাউকে বলবেন না)', '(tell no one before then)')}</span></p>}
+                  {OPEN.has(o.status) && <p className="mt-2 rounded-xl bg-primary-50 px-3 py-2 text-[14px]">{T('হাতে পেলে এই কোড বলুন: ', 'Read out this code when you get it: ')}<b className="font-mono text-[18px] tracking-widest">{dokan.codeFor(o.id, farmer.id) ?? '——'}</b> <span className="text-[12px] text-muted">{T('(আগে কাউকে বলবেন না)', '(tell no one before then)')}</span></p>}
                   {o.status === 'refused' && <p className="mt-2 text-[13px] text-rose-800">{T('কারণ: ', 'Reason: ')}{o.log[o.log.length - 1].note}</p>}
                   <div className="mt-2 flex flex-wrap gap-2">
                     {['placed', 'accepted'].includes(o.status) && <Button variant="secondary" onClick={() => { try { dokan.act(o.id, (x, ls) => buyerCancel(x, { buyerId: farmer.id, at: new Date().toISOString() }, ls)); } catch (e) { setErr(e.message); } }}>{T('বাতিল করুন', 'Cancel')}</Button>}

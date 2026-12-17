@@ -35,6 +35,10 @@ function save(next) {
   try { channel()?.postMessage('changed'); } catch { /* */ }
 }
 const nowIso = () => new Date().toISOString();
+// Delivery codes live apart from the shared orders, keyed by order and buyer, so the seller's desk never reads them.
+// (In this one-browser demo both sides share a device; between phones the code would go only to the buyer's phone.)
+const CODES = `${STORAGE_PREFIX}:dokan:codes:v1`;
+const readCodes = () => { try { return JSON.parse(localStorage.getItem(CODES) || '{}') || {}; } catch { return {}; } };
 
 export const dokan = {
   get: load,
@@ -63,18 +67,27 @@ export const dokan = {
   // farmer side
   placeOrders(cart, args) {
     const s = load();
-    const { orders, listings } = KD.placeOrders(cart, { ...args, listings: s.listings, sellers: s.sellers, orders: s.orders, at: nowIso(), idSeed: `${Date.now()}` });
+    const { orders, listings, codes } = KD.placeOrders(cart, { ...args, listings: s.listings, sellers: s.sellers, orders: s.orders, at: nowIso(), idSeed: `${Date.now()}` });
+    const all = readCodes();
+    for (const o of orders) all[o.id] = { buyerId: o.buyer.id, code: codes[o.id] };
+    try { localStorage.setItem(CODES, JSON.stringify(all)); } catch { /* full */ }
     save({ ...s, listings, orders: [...orders, ...s.orders] });
     return orders;
   },
   act(orderId, fn) {
     const s = load();
     const o = s.orders.find((x) => x.id === orderId);
-    const r = fn(o, s.listings);
+    let r;
+    try { r = fn(o, s.listings); } catch (e) {
+      if (e.order) save({ ...s, orders: s.orders.map((x) => (x.id === orderId ? e.order : x)) }); // count a wrong code
+      throw e;
+    }
     const order = r.order || r;
     save({ ...s, orders: s.orders.map((x) => (x.id === orderId ? order : x)), listings: r.listings || s.listings });
     return order;
   },
+  // The buyer's own code for an order, or null for anyone else.
+  codeFor(orderId, buyerId) { const c = readCodes()[orderId]; return c && c.buyerId === buyerId ? c.code : null; },
   setMonthly(farmerId, list) { const s = load(); save({ ...s, monthly: { ...s.monthly, [farmerId]: list } }); },
 };
 

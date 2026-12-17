@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  licenceState, listingProblems, addToCart, setQty, quote, placeOrders, orderCode, sellerAdvance, sellerRefuse,
+  licenceState, listingProblems, addToCart, setQty, quote, placeOrders, sellerAdvance, sellerRefuse, MAX_CODE_TRIES, codeHashOf,
   buyerCancel, deliver, rateOrder, sellerScore, dueItems, search,
 } from './krishiDokan.js';
 
@@ -67,7 +67,11 @@ test('placing orders holds stock; cancel and refuse give it back and refund escr
 
 test('steps run in order; only the right code delivers; rating after delivery, once', () => {
   const buyer = { id: 'F1', name: 'Rahim' };
-  let [o] = placeOrders([{ listingId: 'L2', qty: 2 }], { listings: L, sellers: [sellerA], buyer, upazila: 'godagari', method: 'delivery', at: 't0', idSeed: 'y' }).orders;
+  const placed = placeOrders([{ listingId: 'L2', qty: 2 }], { listings: L, sellers: [sellerA], buyer, upazila: 'godagari', method: 'delivery', at: 't0', idSeed: 'y', makeCode: () => '482913' });
+  let [o] = placed.orders;
+  const orderCode = () => placed.codes[o.id];
+  assert.equal(orderCode(), '482913');
+  assert.ok(!JSON.stringify(o).includes('482913'), 'the order never carries the code itself');
   assert.throws(() => sellerAdvance(o, { sellerId: 'S2', at: 't' }), /seller/);
   o = sellerAdvance(o, { sellerId: 'S1', at: 't1' });
   o = sellerAdvance(o, { sellerId: 'S1', at: 't2' });
@@ -110,3 +114,21 @@ test('machine hire: needs a type and a day, one job a day, no delivery fee', asy
   assert.equal(placeOrders([{ listingId: 'M1', qty: 1 }], { ...args, idSeed: 'c', when: { M1: '2026-12-20' }, orders: cancelled }).orders.length, 1);
 });
 test('isoToday is a day string', async () => { const { isoToday } = await import('./krishiDokan.js'); assert.equal(isoToday(new Date('2026-12-16T20:00:00Z')), '2026-12-17'); });
+
+test('delivery codes are random per order, and wrong guesses lock the order', () => {
+  const buyer = { id: 'F1', name: 'Rahim' };
+  const a = placeOrders([{ listingId: 'L2', qty: 1 }], { listings: L, sellers: [sellerA], buyer, upazila: 'godagari', method: 'delivery', at: 't0', idSeed: 'same' });
+  const b = placeOrders([{ listingId: 'L2', qty: 1 }], { listings: L, sellers: [sellerA], buyer, upazila: 'godagari', method: 'delivery', at: 't0', idSeed: 'same' });
+  assert.equal(a.orders[0].id, b.orders[0].id, 'same seed, same id');
+  assert.match(a.codes[a.orders[0].id], /^\d{6}$/);
+  assert.notEqual(a.orders[0].codeHash, codeHashOf(a.orders[0].id, '000000'));
+  let o = a.orders[0];
+  for (const s of ['t1', 't2', 't3']) o = sellerAdvance(o, { sellerId: 'S1', at: s });
+  const code = a.codes[o.id];
+  const wrong = code === '111111' ? '222222' : '111111';
+  for (let i = 0; i < MAX_CODE_TRIES; i++) {
+    try { deliver(o, { sellerId: 'S1', code: wrong, at: 't' }); assert.fail('wrong code delivered'); } catch (e) { assert.match(e.message, /code/); o = e.order; }
+  }
+  assert.equal(o.codeTries, MAX_CODE_TRIES);
+  assert.throws(() => deliver(o, { sellerId: 'S1', code, at: 't' }), /locked/);
+});
