@@ -21,10 +21,12 @@
   0.225
  ],
  "model": "ConvNeXt-Tiny \u00b7 potato",
- "cut": 0.66,
- "test_accuracy": 0.9116379310344828,
+ "cut": 0.69,
+ "test_accuracy": 0.9148446490218642,
  "sources": [
-  "srkuhin/field-based-potato-leaf-disease-dataset (uncontrolled field photos)"
+  "srkuhin/field-based-potato-leaf-disease-dataset (uncontrolled field photos)",
+  "shuvokumarbasak4004/potato-crop-disease-and-health-dataset (Bangladesh)",
+  "nirmalsankalana/potato-leaf-disease-dataset (potato leaves)"
  ],
  "int8": true
 }

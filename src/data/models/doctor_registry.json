@@ -748,7 +748,7 @@
   },
   "potato": {
    "crop": "potato",
-   "version": "2026-12-16T04:11:19Z",
+   "version": "2026-12-17T12:55:47Z",
    "model": "ConvNeXt-Tiny",
    "image_size": 288,
    "classes": [
@@ -760,13 +760,13 @@
     "pest",
     "viral"
    ],
-   "cut": 0.66,
+   "cut": 0.69,
    "test": {
-    "n": 464,
-    "accuracy": 0.9073275862068966,
-    "answered": 416,
-    "right": 396,
-    "coverage": 0.896551724137931
+    "n": 869,
+    "accuracy": 0.9194476409666283,
+    "answered": 790,
+    "right": 754,
+    "coverage": 0.9090909090909091
    },
    "auto": [],
    "possible": [
@@ -779,17 +779,31 @@
     "viral"
    ],
    "per_class_checked": true,
-   "field": [],
+   "field": [
+    {
+     "source": "InriaXagriscienceFM potato field leaves (Alt = early blight, Mil = late blight, Vir = virus)",
+     "n": 968,
+     "accuracy": 0.7035123966942148
+    }
+   ],
    "sources": [
     {
      "source": "srkuhin/field-based-potato-leaf-disease-dataset (uncontrolled field photos)",
      "licence": "Apache-2.0"
+    },
+    {
+     "source": "shuvokumarbasak4004/potato-crop-disease-and-health-dataset (Bangladesh)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "nirmalsankalana/potato-leaf-disease-dataset (potato leaves)",
+     "licence": "as published on Kaggle"
     }
    ],
-   "onnx_sha256": "afb0932570a61334a3c46da8db6c796614b51dd593d394343b632e473dd7fd9e",
+   "onnx_sha256": "df55926dbbd75c94311712645f945ccba57e5ec7bcfa5703b0e3c7a7e7ccb358",
    "onnx_bytes": 33821324,
-   "kernel": "razibr246/agros-doctor-phone-v9new",
-   "promoted": "2026-12-16T08:40:47.726Z"
+   "kernel": "razibr246/agros-doctor-phone-r3potato",
+   "promoted": "2026-12-17T13:28:01.762Z"
   }
  },
  "history": [
@@ -1357,6 +1371,52 @@
    "kernel": null,
    "promoted": "bootstrap (shipped before the registry)",
    "replaced": "2026-12-17T12:12:37.062Z"
+  },
+  {
+   "crop": "potato",
+   "version": "2026-12-16T04:11:19Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "bacterial",
+    "fungal",
+    "healthy",
+    "late_blight",
+    "nematode",
+    "pest",
+    "viral"
+   ],
+   "cut": 0.66,
+   "test": {
+    "n": 464,
+    "accuracy": 0.9073275862068966,
+    "answered": 416,
+    "right": 396,
+    "coverage": 0.896551724137931
+   },
+   "auto": [],
+   "possible": [
+    "bacterial",
+    "fungal",
+    "healthy",
+    "late_blight",
+    "nematode",
+    "pest",
+    "viral"
+   ],
+   "per_class_checked": true,
+   "field": [],
+   "sources": [
+    {
+     "source": "srkuhin/field-based-potato-leaf-disease-dataset (uncontrolled field photos)",
+     "licence": "Apache-2.0"
+    }
+   ],
+   "onnx_sha256": "afb0932570a61334a3c46da8db6c796614b51dd593d394343b632e473dd7fd9e",
+   "onnx_bytes": 33821324,
+   "kernel": "razibr246/agros-doctor-phone-v9new",
+   "promoted": "2026-12-16T08:40:47.726Z",
+   "replaced": "2026-12-17T13:28:01.762Z"
   }
  ]
 }
