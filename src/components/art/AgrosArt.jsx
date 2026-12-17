@@ -4,7 +4,6 @@ import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { useStore } from '../../store';
-import { BIRD } from '../brand/mark';
 
 // Seeded so the strip draws the same on every load and on the server.
 const hzRand = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -52,19 +51,12 @@ const HZ_CSS = `
 .hz-cloud{transform-box:view-box!important;animation:hzDrift var(--t) linear var(--d) infinite}
 .hz-flock{transform-box:view-box!important;animation:hzFlock 70s linear -20s infinite}
 .hz-v{transform-origin:50% 100%;animation:hzV 1.1s ease-in-out infinite}
-.hz-bound{animation:hzBound 1.8s ease-in-out infinite}
-.hz-wing{transform-origin:100% 100%;animation:hzFlap .9s ease-in-out infinite}
-.hz-wing-far{transform-origin:0% 100%;animation:hzFlap .9s ease-in-out infinite}
 .hz-tail{transform-origin:100% 80%;animation:hzFlick 4.6s ease-in-out infinite}
 .hz-perch{transform-origin:50% 100%;animation:hzPerch 4.6s ease-in-out infinite}
 .hz-sun{animation:hzGlow 7s ease-in-out infinite}
 .hz-rays{transform-origin:50% 50%;animation:hzSpin 90s linear infinite}
 .hz-frond{transform-origin:50% 100%;animation:hzFrond 5s ease-in-out infinite}
 .hz-walk{transform-box:view-box!important;animation:hzWalk 80s linear -30s infinite}
-.hz-step{animation:hzStep .9s ease-in-out infinite}
-.hz-leg{transform-origin:50% 0%;animation:hzLeg .9s ease-in-out infinite}
-.hz-leg2{transform-origin:50% 0%;animation:hzLeg .9s ease-in-out -.45s infinite}
-.hz-egret{transform-origin:20% 90%;animation:hzEgret 7s ease-in-out infinite}
 .hz-sheen{transform-box:view-box!important;animation:hzSheen 12s ease-in-out infinite}
 .hz-mote{animation:hzMote var(--t) ease-in-out var(--d) infinite}
 .hz-dfly{transform-box:view-box!important;animation:hzDart 16s ease-in-out infinite}
@@ -81,44 +73,194 @@ const HZ_CSS = `
 @keyframes hzDrift{0%{transform:translateX(-260px)}100%{transform:translateX(1700px)}}
 @keyframes hzFlock{0%{transform:translate(1500px,0)}100%{transform:translate(-200px,-14px)}}
 @keyframes hzV{0%,100%{transform:scaleY(1)}50%{transform:scaleY(-.5)}}
-@keyframes hzBound{0%,100%{transform:translateY(0)}35%{transform:translateY(-5px)}70%{transform:translateY(2px)}}
-@keyframes hzFlap{0%,40%,100%{transform:scaleY(1)}10%,30%{transform:scaleY(.25)}20%{transform:scaleY(.95)}}
 @keyframes hzFlick{0%,22%,100%{transform:rotate(0)}6%{transform:rotate(-26deg) scaleY(1.15)}12%{transform:rotate(-12deg)}}
 @keyframes hzPerch{0%,22%,100%{transform:none}6%{transform:translateY(-.6px) rotate(-3deg)}}
 @keyframes hzGlow{0%,100%{opacity:.6}50%{opacity:.9}}
 @keyframes hzSpin{to{transform:rotate(360deg)}}
 @keyframes hzFrond{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(4deg)}}
 @keyframes hzWalk{0%{transform:translateX(-80px)}100%{transform:translateX(1520px)}}
-@keyframes hzStep{0%,100%{transform:translateY(0)}50%{transform:translateY(-.9px)}}
-@keyframes hzLeg{0%,100%{transform:rotate(20deg)}50%{transform:rotate(-20deg)}}
-@keyframes hzEgret{0%,60%,100%{transform:rotate(0)}70%,80%{transform:rotate(38deg)}88%{transform:rotate(6deg)}}
 @keyframes hzSheen{0%{transform:translateX(-400px)}60%,100%{transform:translateX(1700px)}}
 @keyframes hzMote{0%,100%{opacity:0;transform:translate(0,0)}30%{opacity:.95}60%{opacity:.4;transform:translate(6px,-14px)}80%{opacity:.9;transform:translate(-3px,-22px)}}
 @keyframes hzDart{0%{transform:translate(380px,112px)}18%{transform:translate(520px,104px)}22%{transform:translate(520px,104px)}45%{transform:translate(690px,116px)}50%{transform:translate(690px,116px)}75%{transform:translate(560px,98px)}100%{transform:translate(380px,112px)}}
 @keyframes hzBuzz{from{transform:scaleY(1)}to{transform:scaleY(.3)}}
+.hz-j{transform-box:view-box!important;transform-origin:0 0!important}
+.hz-beat{animation:hzBeat 2.4s ease-in-out infinite}
+.hz-bound2{transform-origin:50% 50%;animation:hzBound2 2.4s ease-in-out infinite}
+.hz-look{animation:hzLook 6.5s ease-in-out infinite}
+.hz-pitch{animation:hzPitch 9s ease-in-out infinite}
+.hz-neck{animation:hzNeck 9s ease-in-out infinite}
+.hz-ring{animation:hzRing 9s ease-out infinite}
+.hz-thigh{animation:hzThigh 1s ease-in-out infinite}
+.hz-shin{animation:hzShin 1s ease-in-out infinite}
+.hz-gait{animation:hzGait .5s ease-in-out infinite}
+.hz-load{transform-origin:50% 100%;animation:hzLoad 1s ease-in-out infinite}
+.hz-bend{animation:hzBend 2.8s ease-in-out infinite}
+.hz-cut{animation:hzCut 2.8s ease-in-out infinite}
+.hz-push{animation:hzPush 3.4s ease-in-out infinite}
+.hz-cloth{transform-origin:50% 0%;animation:hzCloth 1s ease-in-out infinite}
 .hz-gust{transform-box:view-box!important;transform-origin:50% 100%;transform:skewX(calc(var(--wind,0) * var(--k,1) * 1deg))}
 .hz-rise{transform-box:view-box!important;transition:transform 1.1s cubic-bezier(.2,.9,.25,1.15),opacity .9s ease;transition-delay:var(--rd,0s)}
 .hz-art[data-seen='false'] .hz-rise{transform:translateY(34px);opacity:0}
+@keyframes hzBeat{0%,14%,28%{transform:rotate(-8deg) scaleY(1)}7%,21%,35%{transform:rotate(10deg) scaleY(-.72)}44%,90%{transform:rotate(16deg) scaleY(.14)}100%{transform:rotate(-8deg) scaleY(1)}}
+@keyframes hzBound2{0%,100%{transform:translateY(0) rotate(0)}38%{transform:translateY(-3.6px) rotate(-4deg)}88%{transform:translateY(2.6px) rotate(3deg)}}
+@keyframes hzLook{0%,30%,74%,100%{transform:rotate(0)}34%,50%{transform:rotate(-16deg)}54%,70%{transform:rotate(8deg)}}
+@keyframes hzPitch{0%,55%,82%,100%{transform:rotate(0)}60%,64%{transform:rotate(10deg)}66%,71%{transform:rotate(30deg)}}
+@keyframes hzNeck{0%,16%,32%,55%,82%,100%{transform:rotate(0)}22%,26%{transform:rotate(-8deg)}60%,64%{transform:rotate(22deg)}66%,71%{transform:rotate(60deg)}}
+@keyframes hzRing{0%,66%{transform:scale(0);opacity:0}67%{transform:scale(.15);opacity:.9}84%,100%{transform:scale(1);opacity:0}}
+@keyframes hzThigh{0%,100%{transform:rotate(-24deg)}50%{transform:rotate(20deg)}}
+@keyframes hzShin{0%,100%{transform:rotate(3deg)}45%{transform:rotate(10deg)}66%{transform:rotate(50deg)}86%{transform:rotate(12deg)}}
+@keyframes hzGait{0%,100%{transform:translateY(.5px)}50%{transform:translateY(-.5px)}}
+@keyframes hzLoad{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
+@keyframes hzBend{0%,100%{transform:rotate(34deg)}42%,60%{transform:rotate(56deg)}}
+@keyframes hzCut{0%,38%{transform:rotate(-28deg)}50%{transform:rotate(44deg)}60%{transform:rotate(30deg)}100%{transform:rotate(-28deg)}}
+@keyframes hzPush{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(6deg)}}
+@keyframes hzCloth{0%,100%{transform:skewX(-3deg)}50%{transform:skewX(3deg)}}
 @media (prefers-reduced-motion:reduce){.hz-art *{animation:none!important}.hz-gust{transform:none}.hz-art[data-seen='false'] .hz-rise{transform:none;opacity:1}.hz-fly,.hz-flock,.hz-dfly,.hz-sheen,.hz-mote{display:none}}
 `;
 
-// One doyel (Oriental magpie-robin) in flight, the logo's drawing (mark.js BIRD) at strip scale.
+// A doyel's wing from the shoulder: covert, then the primaries fanned with a notched trailing edge.
+const HZ_WING = 'M-1.2 .6 C-3.6 -2.4 -7 -6.6 -9.4 -12.6 C-8 -12.2 -7 -12 -6.2 -12.2 L-6 -10.8 C-5 -11.4 -4 -11.6 -3.2 -11.2 L-3.2 -9.6 C-2.2 -10 -1.2 -9.8 -.6 -9.2 L-.9 -7.6 C-.2 -7.6 .6 -7.2 1 -6.6 C1.4 -4.2 2 -1.6 1.6 .6 Z';
+const HZ_SKIN = '#7a4a2c', HZ_SKIN_DARK = '#5e3820';
+
+// One doyel (Oriental magpie-robin) in bounding flight, as the bird really flies: a burst of wingbeats that lifts it,
+// then wings tucked for a short dip. Glossy blue-black above, white belly, white wing patch and outer tail feathers.
 function HzDoyel({ y, s, t, d }) {
-  const ink = '#0f141c';
   return (
     <g className="hz-fly" style={{ '--t': t, '--d': d }}>
       <g transform={`translate(0 ${y}) scale(${s})`}>
-        <g className="hz-bound">
-          <path className="hz-wing-far" d={BIRD.farWing} fill="#2a3646" />
-          <path d={BIRD.tail} fill={ink} />
-          <path d={BIRD.tailWhite} fill="none" stroke="#fff7e6" strokeWidth=".6" strokeLinecap="round" />
-          <path d={BIRD.body} fill={ink} />
-          <path d={BIRD.belly} fill="#fff7e6" />
-          <circle cx={BIRD.head.cx} cy={BIRD.head.cy} r={BIRD.head.r} fill={ink} />
-          <path d={BIRD.beak} fill="#1a1816" />
-          <g className="hz-wing"><path d={BIRD.wing} fill={ink} /><path d={BIRD.bar} fill="#fff7e6" /></g>
+        <g className="hz-bound2" style={{ animationDelay: d }}>
+          <g transform="translate(1.4 -1.8)"><g className="hz-j hz-beat" style={{ animationDelay: d }}>
+            <path d={HZ_WING} fill="#27334a" transform="scale(.8) rotate(-14)" />
+          </g></g>
+          <path d="M-5.6 .2 L-14.2 -1.4 L-14.8 .7 L-14 2.6 L-5.4 1.5 Z" fill="url(#hz-ink)" />
+          <path d="M-6 1.4 L-14 2.6" stroke="#f4efe3" strokeWidth=".6" strokeLinecap="round" />
+          <path d="M-6.2 .1 C-3 -3.3 4.2 -3.7 7.2 -1.7 C8.8 -.6 8.5 1.3 6.6 1.9 C3 3.1 -3.2 2.5 -6.2 .1 Z" fill="url(#hz-ink)" />
+          <path d="M-1.2 1.7 C2 3.4 5.4 2.7 6.9 1.4 C5 .7 1.8 .9 -1.2 1.7 Z" fill="#f6f1e6" />
+          <path d="M-2 -2 C1 -3.2 4.6 -3.2 6.6 -2" stroke="#5f7aa3" strokeWidth=".5" fill="none" opacity=".6" />
+          <circle cx="8.3" cy="-1.7" r="2.35" fill="url(#hz-ink)" />
+          <circle cx="9.15" cy="-2.15" r=".55" fill="#2a2418" /><circle cx="9.3" cy="-2.3" r=".18" fill="#fff" />
+          <path d="M10.3 -2.1 L13.4 -1.5 L10.3 -.9 Z" fill="#191713" />
+          <path d="M3.2 2.4 L3.6 3.6 M4.4 2.2 L4.8 3.4" stroke="#2b2b2b" strokeWidth=".35" />
+          <g transform="translate(1.8 -2)"><g className="hz-j hz-beat" style={{ animationDelay: d }}>
+            <path d={HZ_WING} fill="url(#hz-ink)" />
+            <path d="M-1 -1.4 C-1.9 -3.2 -2.9 -4.9 -4 -6.6" stroke="#f6f1e6" strokeWidth="1.3" strokeLinecap="round" fill="none" />
+            <path d="M-4.6 -7.4 L-7.8 -11.8 M-2.6 -6.6 L-4.4 -10.6 M-.6 -5.6 L-1.4 -8.8" stroke="#3d5072" strokeWidth=".3" />
+          </g></g>
         </g>
       </g>
+    </g>
+  );
+}
+
+// A great egret wading: S-necked, yellow bill, black legs. It stands, looks round, crouches to aim and strikes at a
+// fish; a ring spreads on the water where the bill went in.
+function HzEgret({ x, y, s, d = '0s' }) {
+  const del = { animationDelay: d };
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <ellipse cx="1" cy=".6" rx="8" ry="1.1" fill="#dbe9e2" opacity=".35" />
+      <g transform="translate(19 .2)"><g className="hz-j hz-ring" style={del}>
+        <ellipse cx="0" cy="0" rx="6" ry="1.4" fill="none" stroke="#f3f8f4" strokeWidth=".6" />
+      </g></g>
+      <path d="M-1 -10 L-1.5 -5 L-1 0 L-3 .4 M-1 0 L1 .4 M1.6 -10 L2.5 -5 L2.1 0 L4 .4" stroke="#1f201b" strokeWidth=".7" fill="none" strokeLinejoin="round" strokeLinecap="round" />
+      <g transform="translate(0 -10)"><g className="hz-j hz-pitch" style={del}><g transform="translate(0 10)">
+        <path d="M-8.6 -12.4 C-11 -12 -13 -11 -14.4 -9.4 C-12.2 -10.4 -10.4 -10.8 -8.4 -11 Z" fill="#f2f3ec" />
+        <path d="M-9 -12.4 C-6 -16.4 2.4 -17.4 5.2 -14.4 C6.6 -12.8 5 -10.2 2 -9.8 C-2.4 -9.2 -6.6 -9.8 -9 -12.4 Z" fill="url(#hz-egretg)" />
+        <path d="M-7 -12.8 C-3 -14.8 1.6 -15 4 -13.8" stroke="#cfd5cc" strokeWidth=".5" fill="none" />
+        <g transform="translate(4 -14)"><g className="hz-j hz-neck" style={del}><g transform="translate(-4 14)">
+          <path d="M4 -14 C6.8 -16.4 3.6 -19.8 5.8 -23 C7 -24.8 8.6 -25.4 9.8 -25.2" stroke="#fbfbf5" strokeWidth="1.9" fill="none" strokeLinecap="round" />
+          <path d="M5 -15.2 C6.2 -17 4.6 -19.4 5.6 -21.6" stroke="#dfe3da" strokeWidth=".45" fill="none" />
+          <ellipse cx="10.4" cy="-25.2" rx="1.75" ry="1.25" fill="#fbfbf5" />
+          <path d="M11.6 -25.8 L17.6 -24.8 L11.6 -24.4 Z" fill="#e4b02a" />
+          <path d="M10.8 -25.6 L12 -25.4" stroke="#b9c48a" strokeWidth=".4" />
+          <circle cx="10.9" cy="-25.6" r=".34" fill="#e8c03c" /><circle cx="10.95" cy="-25.6" r=".16" fill="#111" />
+        </g></g></g>
+      </g></g></g>
+    </g>
+  );
+}
+
+// One leg of a walking person: the thigh swings from the hip and the knee bends on the forward swing.
+function HzLeg({ skin, delay }) {
+  const st = { animationDelay: delay };
+  return (
+    <g className="hz-j hz-thigh" style={st}>
+      <path d="M0 0 L0 7" stroke={skin} strokeWidth="2.1" strokeLinecap="round" />
+      <g transform="translate(0 7)"><g className="hz-j hz-shin" style={st}>
+        <path d="M0 0 L0 6.6" stroke={skin} strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M-.4 6.9 L2.2 7" stroke={skin} strokeWidth="1.2" strokeLinecap="round" />
+      </g></g>
+    </g>
+  );
+}
+
+// A paddy sheaf for a head load: the bound straw with the ripe ears falling over both ends.
+const HZ_SHEAF = Array.from({ length: 16 }, (_, k) => {
+  const side = k % 2 ? 1 : -1, j = Math.floor(k / 2);
+  return { x: side * (8 + j * 0.9), y: -1 + j * 0.85 + hzRand(k + 2000) * 0.6, a: side * (40 + j * 7) };
+});
+function HzSheaf() {
+  return (
+    <g>
+      <path d="M-10.6 -.4 Q0 -4.4 10.6 -.4 Q0 1.6 -10.6 -.4 Z" fill="#c99a3e" />
+      {[-7, -4, -1, 2, 5, 8].map((dx) => <path key={dx} d={`M${dx} -1.8 q2 -2.4 4.4 -1.6`} stroke="#e8be55" strokeWidth=".8" fill="none" />)}
+      {HZ_SHEAF.map((g, k) => <ellipse key={k} cx={g.x} cy={g.y} rx=".7" ry="1.4" transform={`rotate(${g.a} ${g.x} ${g.y})`} fill="url(#hz-grain)" />)}
+      <path d="M-1.2 -2.2 V1.2 M1.4 -2.2 V1.2" stroke="#7a521a" strokeWidth=".9" />
+    </g>
+  );
+}
+
+// A farmer walking the bund home, both hands steadying a paddy sheaf on the head: checked lungi, white fotua, red
+// gamchha over the shoulder. Each step is a hip and knee swing, with the body rising and falling as he walks.
+function HzFarmer() {
+  return (
+    <g className="hz-walk"><g transform="translate(0 131) scale(1.35)">
+      <ellipse cx="0" cy=".6" rx="5.5" ry=".9" fill="#0b2213" opacity=".35" />
+      <g className="hz-gait">
+        <g transform="translate(-.6 -14)"><HzLeg skin={HZ_SKIN_DARK} delay="-.5s" /></g>
+        <g transform="translate(.8 -14)"><HzLeg skin={HZ_SKIN} delay="0s" /></g>
+        <path d="M-2.4 -26 L-5.2 -29.6 L-3.4 -33.6" stroke={HZ_SKIN_DARK} strokeWidth="1.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        <g className="hz-cloth"><path d="M-3.4 -17.4 L3.8 -17.4 L5.2 -6.4 L-4.8 -6.4 Z" fill="url(#hz-check)" /></g>
+        <path d="M-3.6 -17.4 L3.9 -17.4" stroke="#24476e" strokeWidth=".9" />
+        <path d="M-3.2 -26.6 C-3.7 -22.4 -3.7 -19.4 -3.5 -16.8 L3.7 -16.8 C3.9 -19.6 3.7 -23 3.1 -26.6 C1.2 -27.4 -1.4 -27.4 -3.2 -26.6 Z" fill="#efe8da" />
+        <path d="M1.6 -26.8 C2.6 -23 2.6 -20 2.4 -17" stroke="#d7cdb8" strokeWidth=".6" fill="none" />
+        <path d="M-2.8 -26.8 L1.6 -18 L2.8 -18.8 L-1.4 -27.2 Z" fill="#b8352c" />
+        <path d="M-2 -25.4 L-1 -23.6 M-.4 -22.4 L.6 -20.6" stroke="#f2e6d6" strokeWidth=".35" />
+        <rect x="-.6" y="-28.4" width="1.8" height="2" fill={HZ_SKIN} />
+        <circle cx=".4" cy="-30" r="2.55" fill={HZ_SKIN} />
+        <path d="M2.8 -30.4 L3.5 -29.6 L2.8 -29.2" fill={HZ_SKIN} />
+        <circle cx="-.9" cy="-29.8" r=".55" fill={HZ_SKIN_DARK} />
+        <path d="M-2.1 -31 C-1.8 -33 2.5 -33.2 3 -31 C1.8 -31.9 -.6 -32 -2.1 -31 Z" fill="#17110c" />
+        <path d="M.6 -28.2 Q1.8 -27.8 2.6 -28.6" stroke="#2b1a10" strokeWidth=".3" fill="none" />
+        <path d="M2.6 -26 L5.6 -29.8 L3.8 -33.6" stroke={HZ_SKIN} strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        <g transform="translate(.4 -33.6)"><g className="hz-load"><HzSheaf /></g></g>
+      </g>
+    </g></g>
+  );
+}
+
+// A woman cutting ripe paddy with a kaste (sickle), in a green sari with a red border drawn over her head. She bends,
+// gathers a fistful of stalks and cuts low; her legs are hidden in the crop.
+function HzHarvester({ x, y, s = 1 }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <path d="M-1 -12 L-1.4 0 M1.4 -12 L1.9 0" stroke={HZ_SKIN_DARK} strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M-3.8 -14.4 L3.8 -14.4 L4.8 -2.6 L-5 -2.6 Z" fill="#2f7a55" />
+      <path d="M-5 -3.2 L4.8 -3.2" stroke="#c0392b" strokeWidth="1.1" />
+      <g transform="translate(0 -13.6)"><g className="hz-j hz-bend">
+        <path d="M-1 -8 L-2 -3.4 L-.2 -.2" stroke={HZ_SKIN_DARK} strokeWidth="1.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M-.6 -.6 L-2.4 2.6 M.2 -.6 L-.8 2.8 M.8 -.4 L.6 3" stroke="#c99a3e" strokeWidth=".6" />
+        <path d="M-2.6 .4 C-2.9 -4 -2.5 -7.6 -1.9 -9.8 L2.1 -9.8 C2.7 -7 2.9 -3.6 2.7 .4 Z" fill="#2f7a55" />
+        <path d="M-2.6 -.4 L2 -9.8 L3 -8.4 L-1.2 .4 Z" fill="#c0392b" opacity=".9" />
+        <circle cx=".2" cy="-12.2" r="2.25" fill={HZ_SKIN} />
+        <path d="M-2.5 -11.4 C-2.6 -15 2.9 -15.2 2.9 -11.8 L2.7 -10.4 C1 -11.6 -1 -11.6 -2.5 -10.4 Z" fill="#2f7a55" />
+        <path d="M-2.5 -10.6 C-2.6 -14.6 2.9 -14.8 2.9 -11.8" stroke="#c0392b" strokeWidth=".55" fill="none" />
+        <g transform="translate(1.6 -8.6)"><g className="hz-j hz-cut">
+          <path d="M0 0 L1.2 4.4 L3 7.4" stroke={HZ_SKIN} strokeWidth="1.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M3 7.4 L3.9 9" stroke="#5a3a1c" strokeWidth="1" strokeLinecap="round" />
+          <path d="M3.9 9 C6.6 8.6 8.2 11 7.3 13.4 C7.1 11.4 5.7 10.2 4 10.2 Z" fill="#a9b1b4" />
+        </g></g>
+      </g></g>
     </g>
   );
 }
@@ -222,6 +364,9 @@ export function PaddyHorizonArt({ className = '' }) {
           <mask id="hz-texmask"><rect x="0" y="118" width="1440" height="26" fill="url(#hz-texfade)" /></mask>
           <linearGradient id="hz-ray" x1="1" y1="0" x2="0" y2="1"><stop stopColor="#ffe7a3" stopOpacity=".45" /><stop offset="1" stopColor="#ffe7a3" stopOpacity="0" /></linearGradient>
           <linearGradient id="hz-pool" x2="0" y2="1"><stop stopColor="#fdf3d0" stopOpacity=".4" /><stop offset="1" stopColor="#9fc8be" stopOpacity=".12" /></linearGradient>
+          <linearGradient id="hz-ink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#33476a" /><stop offset=".45" stopColor="#141b28" /><stop offset="1" stopColor="#07090e" /></linearGradient>
+          <linearGradient id="hz-egretg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset=".7" stopColor="#f1f2ea" /><stop offset="1" stopColor="#d3d8cf" /></linearGradient>
+          <pattern id="hz-check" width="2.4" height="2.4" patternUnits="userSpaceOnUse"><rect width="2.4" height="2.4" fill="#3f6e9e" /><path d="M0 .6 H2.4 M.6 0 V2.4" stroke="#2a4f78" strokeWidth=".7" /><path d="M0 1.8 H2.4" stroke="#9fc0de" strokeWidth=".25" /></pattern>
           <filter id="hz-soft" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="1.2" /></filter>
           <filter id="hz-blur3" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="3" /></filter>
         </defs>
@@ -302,10 +447,17 @@ export function PaddyHorizonArt({ className = '' }) {
           <path d="M112 89 L128 93 L126 113 L112 115 Z" fill="#e7d3a6" />
           <path d="M112 97 L127 100 M112 105 L126.5 107" stroke="#c9a96a" strokeWidth=".7" />
           <g transform="translate(78 117)">
-            <circle cx="0" cy="-15" r="2.2" fill="#5a3a24" />
-            <path d="M-2 -13 L-1 -4 L2 -4 L2 -13 Z" fill="#f3efe4" />
-            <path d="M-2 -4 L-2 0 M1.5 -4 L1.8 0" stroke="#3a2a1a" strokeWidth="1" />
             <g className="hz-pole"><path d="M0 -12 L-12 10" stroke="#6b5233" strokeWidth=".9" /></g>
+            <g className="hz-j hz-push">
+              <path d="M-1.2 -7 L-1.7 0 M1.1 -7 L1.6 0" stroke={HZ_SKIN_DARK} strokeWidth="1.3" strokeLinecap="round" />
+              <path d="M-2.7 -11.6 L2.7 -11.6 L3.2 -6 L-3.2 -6 Z" fill="url(#hz-check)" />
+              <path d="M-2.4 -18.6 C-2.8 -16 -2.8 -14 -2.6 -11.6 L2.6 -11.6 C2.8 -14 2.6 -16.6 2.2 -18.6 C.8 -19.2 -1 -19.2 -2.4 -18.6 Z" fill={HZ_SKIN} />
+              <path d="M.4 -17.6 C1.4 -16 1.4 -14 1 -12.4" stroke={HZ_SKIN_DARK} strokeWidth=".5" fill="none" />
+              <circle cx=".2" cy="-21" r="2.05" fill={HZ_SKIN} />
+              <path d="M-1.9 -21.8 C-1.6 -23.6 2 -23.6 2.2 -21.8 Z" fill="#b8352c" />
+              <path d="M-1.9 -21.6 L-3.4 -20.6" stroke="#b8352c" strokeWidth=".6" />
+              <path d="M2 -18 L1.2 -14.4 L-.6 -12.6 M-2 -17.8 L-3 -14.8 L-1.4 -13.2" stroke={HZ_SKIN} strokeWidth="1.1" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            </g>
           </g>
         </g></g>
 
@@ -329,41 +481,23 @@ export function PaddyHorizonArt({ className = '' }) {
         {/* Back row of paddy */}
         <g className="hz-rise" style={{ '--rd': '.1s' }}><g className="hz-gust" style={{ '--k': 0.45 }}>{HZ_ROWS[0].map((p, i) => <HzPlant key={i} p={p} />)}</g></g>
 
-        {/* Egrets fishing in the field */}
-        {[[560, 130, 1], [610, 132, .8], [1220, 129, .9]].map(([x, y, s], k) => (
-          <g key={k} transform={`translate(${x} ${y}) scale(${s})`}>
-            <path d="M-1 0 L-2 -7 M2 0 L2.5 -7" stroke="#2a2a22" strokeWidth=".7" />
-            <ellipse cx="0" cy="-10" rx="6" ry="3.4" fill="#fbfaf3" />
-            <path d="M-6 -10 L-10 -8" stroke="#fbfaf3" strokeWidth="2" strokeLinecap="round" />
-            <g className="hz-egret" style={{ animationDelay: `${-k * 2.3}s` }}>
-              <path d="M4 -11 Q8 -15 5 -18 Q3 -21 6 -23" stroke="#fbfaf3" strokeWidth="1.6" fill="none" strokeLinecap="round" />
-              <circle cx="6.4" cy="-23.4" r="1.5" fill="#fbfaf3" />
-              <path d="M7.6 -23.6 L12 -22.8" stroke="#e0a82e" strokeWidth=".9" strokeLinecap="round" />
-            </g>
-          </g>
-        ))}
+        {/* Great egrets wading in the field, each striking at fish on its own time */}
+        <HzEgret x={560} y={131} s={1} d="0s" />
+        <HzEgret x={614} y={133} s={.82} d="-4.1s" />
+        <HzEgret x={1222} y={130} s={.9} d="-6.7s" />
 
-        {/* A farmer walking the bund, a paddy sheaf on his head */}
-        <g className="hz-walk"><g transform="translate(0 130)"><g className="hz-step">
-          <g className="hz-leg"><path d="M-1 -10 L-1 0" stroke="#4a2e1c" strokeWidth="1.6" strokeLinecap="round" /></g>
-          <g className="hz-leg2"><path d="M1.5 -10 L1.5 0" stroke="#5a3a24" strokeWidth="1.6" strokeLinecap="round" /></g>
-          <path d="M-3.4 -17 L3.6 -17 L4.2 -9 L-4 -9 Z" fill="#3f6e9e" />
-          <path d="M-3.4 -17 L4 -17 L4.6 -9 L-4 -9 Z" fill="none" stroke="#2d5279" strokeWidth=".5" strokeDasharray="1.4 1.4" />
-          <path d="M-3 -26 L3.4 -26 L3.8 -17 L-3.4 -17 Z" fill="#f2ece0" />
-          <path d="M3.2 -25 L6 -31" stroke="#6b4428" strokeWidth="1.3" strokeLinecap="round" />
-          <path d="M-2.8 -25 L-5.6 -31" stroke="#6b4428" strokeWidth="1.3" strokeLinecap="round" />
-          <circle cx="0.2" cy="-29" r="2.6" fill="#6b4428" />
-          <path d="M-2.6 -30.4 Q0.2 -32 3 -30.4" stroke="#c8423a" strokeWidth="1.1" fill="none" />
-          <g transform="translate(0.2 -33)">
-            <path d="M-10 0 Q0 -4 10 0 Q0 2 -10 0 Z" fill="#d8a83c" />
-            {[-8, -5, -2, 1, 4, 7].map((dx) => <path key={dx} d={`M${dx} -1 q2 -4 5 -3`} stroke="#e8be55" strokeWidth=".9" fill="none" />)}
-            <path d="M-1 -2 V1" stroke="#8a5e1e" strokeWidth="1.2" />
-          </g>
-        </g></g></g>
+        {/* A farmer walking the bund home with a paddy sheaf on his head */}
+        <HzFarmer />
 
         {/* Middle row, the sunlit sheen passing over the field, then the front row */}
         <g className="hz-rise" style={{ '--rd': '.3s' }}><g className="hz-gust" style={{ '--k': 0.75 }}>{HZ_ROWS[1].map((p, i) => <HzPlant key={i} p={p} />)}</g></g>
         <rect className="hz-sheen" x="0" y="88" width="320" height="72" fill="url(#hz-sheen)" style={{ mixBlendMode: 'screen' }} />
+        <HzHarvester x={1104} y={143} s={1.7} />
+        <g transform="translate(1080 147)">
+          {[[0, 0, -8], [5, .6, 6], [2.4, -1.6, -2]].map(([dx, dy, a], k) => (
+            <g key={k} transform={`translate(${dx} ${dy}) rotate(${a}) scale(.6)`}><HzSheaf /></g>
+          ))}
+        </g>
         <g className="hz-rise" style={{ '--rd': '.5s' }}><g className="hz-gust" style={{ '--k': 1 }}>{HZ_ROWS[2].filter((p) => Math.abs(p.x - 470) > 14).map((p, i) => <HzPlant key={i} p={p} />)}</g></g>
         <g className="hz-rise" style={{ '--rd': '.7s' }}><g className="hz-gust" style={{ '--k': 1.4 }}>{HZ_NEAR.map((p, i) => <HzPlant key={i} p={p} />)}</g></g>
 
@@ -371,13 +505,17 @@ export function PaddyHorizonArt({ className = '' }) {
         <path d="M470 150 L470 116" stroke="#4a3a28" strokeWidth="3" strokeLinecap="round" />
         <g transform="translate(470 116) scale(1.7)">
           <g className="hz-perch">
-            <g className="hz-tail"><path d="M-2 -3 L-6 -16 L-3.6 -16.4 L0 -4 Z" fill="#0f141c" /><path d="M-5.8 -15.6 L-2.2 -4.4" stroke="#fff7e6" strokeWidth=".6" /></g>
-            <path d="M-3 -2 C-4 -8 0 -12 3 -11 C5 -8 4 -3 1 0 Z" fill="#0f141c" />
-            <path d="M-1.4 -1 C-1.6 -4 1 -6 3.4 -6 C3.6 -3 2.4 -1 0.6 0 Z" fill="#fff7e6" />
+            <g className="hz-tail"><path d="M-2 -3 L-6 -16 L-3.6 -16.4 L0 -4 Z" fill="url(#hz-ink)" /><path d="M-5.8 -15.6 L-2.2 -4.4" stroke="#fff7e6" strokeWidth=".6" /></g>
+            <path d="M-3 -2 C-4 -8 0 -12 3 -11 C5 -8 4 -3 1 0 Z" fill="url(#hz-ink)" />
+            <path d="M-1.4 -1 C-1.6 -4 1 -6 3.4 -6 C3.6 -3 2.4 -1 0.6 0 Z" fill="#f6f1e6" />
             <path d="M-2.4 -8 C-1.6 -6.6 -1.4 -5.4 -1.6 -4" stroke="#fff7e6" strokeWidth="1.1" strokeLinecap="round" fill="none" />
-            <circle cx="3" cy="-12" r="2.2" fill="#0f141c" />
-            <circle cx="3.9" cy="-12.4" r=".45" fill="#fff" />
-            <path d="M4.8 -12.6 L8 -12 L4.8 -11.3 Z" fill="#1a1816" />
+            <path d="M-2.2 -9.6 C-1 -10.4 .8 -10.6 2 -10.2" stroke="#5f7aa3" strokeWidth=".35" fill="none" opacity=".7" />
+            <path d="M-.6 0 L-1 1 M-1.8 1.1 L.2 1.1 M1 0 L1.2 1 M.2 1.2 L2.2 1.2" stroke="#2c2c2c" strokeWidth=".4" strokeLinecap="round" />
+            <g transform="translate(2.4 -10.6)"><g className="hz-j hz-look">
+              <circle cx=".6" cy="-1.4" r="2.25" fill="url(#hz-ink)" />
+              <circle cx="1.5" cy="-1.8" r=".5" fill="#2a2418" /><circle cx="1.65" cy="-1.95" r=".17" fill="#fff" />
+              <path d="M2.4 -2 L5.6 -1.4 L2.4 -.7 Z" fill="#191713" />
+            </g></g>
           </g>
         </g>
 
