@@ -55,7 +55,7 @@ export default function SupplyRolePanel({ role }) {
       )}
       <div className="rounded-2xl border border-amber-200 bg-amber-50/60 p-3.5">
         <p className="flex items-center justify-between gap-2 text-[13px] font-bold text-amber-950">{T('অ্যাকাউন্ট ছাড়া নমুনা দেখুন', 'Look at a sample without an account')}<Tags list={['DEMO']} /></p>
-        <div className="mt-2 grid gap-2">
+        <div className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-2">
           {list.map((x) => (
             <Link key={x.id} to={`/${role}/sample/${x.id}`} className="group flex items-center gap-3 rounded-xl bg-white p-3 ring-1 ring-amber-200 transition hover:ring-amber-400">
               <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-gradient-to-br ${m.tone} text-white`}><Icon size={18} /></span>

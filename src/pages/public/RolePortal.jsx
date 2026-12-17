@@ -137,13 +137,13 @@ export default function RolePortal({ role }) {
             ))}
           </ol>
           {me && <Note tone="gold">{T(`আপনি ${ROLES[me.role]?.bn ?? me.role} হিসেবে সাইন ইন করেছেন। এই পাতা ${ROLES[role]?.bn} অ্যাকাউন্টের জন্য।`, `You are signed in as ${ROLES[me.role]?.en ?? me.role}. This page is for ${ROLES[role]?.en} accounts.`)}</Note>}
-          <div className="grid gap-5 lg:grid-cols-2">
-            <Card className="p-5">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-2">
+            <Card className="min-w-0 p-5">
               <h2 className="text-[18px] font-bold">{T(`${ROLES[role]?.bn} হিসেবে সাইন ইন`, `Sign in as ${ROLES[role]?.en?.toLowerCase()}`)}</h2>
               <p className="mt-1 text-[13.5px] text-muted">{mode === 'live' ? T('অ্যাকাউন্ট সার্ভারে থাকে।', 'Accounts are kept on the server.') : T('এই সার্ভারে ডেটাবেস নেই: অ্যাকাউন্ট এই ব্রাউজারে থাকে।', 'This server has no database: accounts stay in this browser.')}</p>
               <div className="mt-4">{me ? <Button variant="secondary" onClick={logout}><LogOut size={16} />{T('আগে সাইন আউট করুন', 'Sign out first')}</Button> : <PasswordSignIn fixedRole={role} home={pathname} />}</div>
             </Card>
-            <div><SupplyRolePanel role={role} /></div>
+            <div className="min-w-0"><SupplyRolePanel role={role} /></div>
           </div>
         </>
       )}
