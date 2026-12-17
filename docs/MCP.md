@@ -6,7 +6,8 @@ claim.
 
 ## 1. Agros as an MCP server
 
-Eight read-only tools, all answered from data committed in this repository (no model, no network):
+Ten read-only tools, all answered from data committed in this repository (no model, no network); the live
+server's `tools/list` was checked against this table on 17 Dec 2026:
 
 | Tool | Answers from | Notes |
 |---|---|---|
@@ -18,6 +19,8 @@ Eight read-only tools, all answered from data committed in this repository (no m
 | `find_support_programmes` | `src/data/support/` | Each with its source URL and checked date. |
 | `calculate_postharvest_loss` | the numbers the caller enters | Drying is counted on dry matter, so water lost is not called crop lost; missing moisture gives `incomplete: true`. |
 | `list_data_connections` | `src/engine/mcpRegistry.js` | Which outside servers are on, off, or need approval, and why. |
+| `check_cold_chain_shelf_life` | Q10 temperature-decay physics on the caller's temperature and trip hours | Remaining shelf life in hours and whether cold storage is recommended; an estimate. |
+| `lookup_bd_upazila` | committed upazila data | Division, district, BBS code, area, primary crops and the official upazila portal URL. |
 
 Every tool is annotated `readOnlyHint: true`, `destructiveHint: false`, and its input schema rejects unknown keys.
 

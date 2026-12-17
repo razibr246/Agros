@@ -15,7 +15,7 @@ Built for the **CloudCamp Congress AI Builder competition**: domain **AgriSphere
 - 🌐 **Live app:** [agroscongress.vercel.app](https://agroscongress.vercel.app/#/)
 - 📘 **Live Pitch & Tech Docs (`/docs`):** [agroscongress.vercel.app/#/docs](https://agroscongress.vercel.app/#/docs) *(YC-style pitch deck, live system telemetry, architecture & data-flow diagrams, API/MCP docs, admin scheduling)*
 - 🤖 **For AI judges and agents:** [llms.txt](https://agroscongress.vercel.app/llms.txt) (index) · [llms-full.txt](https://agroscongress.vercel.app/llms-full.txt) (all key documents in one file) · [judges.html](https://agroscongress.vercel.app/judges.html) (plain-HTML summary, no JavaScript needed) · [agent card](https://agroscongress.vercel.app/.well-known/agent-card.json) (every machine entry point) · [how to judge Agros with an agent](#judging-agros-with-an-ai-agent)
-- 🔌 **Live MCP server:** `POST https://agroscongress.vercel.app/api/mcp` (Streamable HTTP, protocol 2025-06-18, eight read-only tools; [docs/MCP.md](docs/MCP.md))
+- 🔌 **Live MCP server:** `POST https://agroscongress.vercel.app/api/mcp` (Streamable HTTP, protocol 2025-06-18, ten read-only tools; [docs/MCP.md](docs/MCP.md))
 - 🧠 **Training data:** Agros's own models were trained and evaluated on **78 public datasets, about 216 GB** (measured 15 Dec 2026): 75 crop image sets and 3 Bangla/English speech sets, every one listed with its size in [docs/TRAINING_DATA.md](docs/TRAINING_DATA.md)
 - 🩺 **Live status:** [agroscongress.vercel.app/api/health](https://agroscongress.vercel.app/api/health) (AI keys, rate-limit store and database, as booleans; never a secret)
 - 🎬 **Judge's 5-minute tour:** [below](#a-five-minute-tour-for-judges) · **Three-minute stage demo:** [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md)
@@ -60,7 +60,7 @@ Everything an agent needs is also available as plain text, JSON or a live endpoi
 | README, entry sheet, evidence, judge Q&A, ethics in one file | [/llms-full.txt](https://agroscongress.vercel.app/llms-full.txt) | text |
 | Summary with every role's screenshot | [/judges.html](https://agroscongress.vercel.app/judges.html) | HTML, no JavaScript |
 | Agent card: endpoints, MCP tools, agents, links | [/.well-known/agent-card.json](https://agroscongress.vercel.app/.well-known/agent-card.json) | JSON |
-| Agros as an MCP server (eight read-only tools) | `POST https://agroscongress.vercel.app/api/mcp` | JSON-RPC 2.0, MCP 2025-06-18 |
+| Agros as an MCP server (ten read-only tools) | `POST https://agroscongress.vercel.app/api/mcp` | JSON-RPC 2.0, MCP 2025-06-18 |
 | What is live: AI keys, rate-limit store, database | [/api/health](https://agroscongress.vercel.app/api/health) | JSON, booleans only |
 | Every measured number and the command behind it | [docs/EVIDENCE.md](docs/EVIDENCE.md), raw [docs/evidence/measured.json](docs/evidence/measured.json) | Markdown, JSON |
 | The training datasets and their sizes | [docs/TRAINING_DATA.md](docs/TRAINING_DATA.md), raw [docs/evidence/training_data.json](docs/evidence/training_data.json) | Markdown, JSON |
