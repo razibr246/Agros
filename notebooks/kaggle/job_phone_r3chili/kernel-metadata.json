@@ -1,0 +1,21 @@
+{
+ "id": "razibr246/agros-doctor-phone-r3chili",
+ "title": "agros-doctor-phone-r3chili",
+ "code_file": "agros_doctor_phone.py",
+ "language": "python",
+ "kernel_type": "script",
+ "is_private": true,
+ "enable_gpu": true,
+ "enable_tpu": false,
+ "enable_internet": true,
+ "dataset_sources": [
+  "abdulrosyidkun/chili-leaf-disease-ponorogo-east-java",
+  "arniyusfin/chili-leaf-disease-image-dataset",
+  "crewsat/chili-leaf-disease-image-dataset",
+  "dhenyd/chili-plant-disease",
+  "ravindubandara3002/chilli-plant-diseases-dataset"
+ ],
+ "competition_sources": [],
+ "kernel_sources": [],
+ "model_sources": []
+}

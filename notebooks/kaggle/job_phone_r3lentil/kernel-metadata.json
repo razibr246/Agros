@@ -1,0 +1,17 @@
+{
+ "id": "razibr246/agros-doctor-phone-r3lentil",
+ "title": "agros-doctor-phone-r3lentil",
+ "code_file": "agros_doctor_phone.py",
+ "language": "python",
+ "kernel_type": "script",
+ "is_private": true,
+ "enable_gpu": true,
+ "enable_tpu": false,
+ "enable_internet": true,
+ "dataset_sources": [
+  "truongnhatquangk18dn/lentil"
+ ],
+ "competition_sources": [],
+ "kernel_sources": [],
+ "model_sources": []
+}

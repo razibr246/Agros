@@ -1,0 +1,21 @@
+{
+ "id": "razibr246/agros-doctor-phone-r3mango",
+ "title": "agros-doctor-phone-r3mango",
+ "code_file": "agros_doctor_phone.py",
+ "language": "python",
+ "kernel_type": "script",
+ "is_private": true,
+ "enable_gpu": true,
+ "enable_tpu": false,
+ "enable_internet": true,
+ "dataset_sources": [
+  "aryashah2k/mango-leaf-disease-dataset",
+  "sahilsinghchahar/mango-disease-dataset",
+  "salehrafi/leaf-disease-dataset-mango-rice-wheat",
+  "sayeedbinkamal/mango-leaf-dataset-bd",
+  "shuvokumarbasak4004/the-mango-leaf-disease-classification-dataset"
+ ],
+ "competition_sources": [],
+ "kernel_sources": [],
+ "model_sources": []
+}

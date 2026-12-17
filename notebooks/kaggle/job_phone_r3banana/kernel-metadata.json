@@ -1,0 +1,22 @@
+{
+ "id": "razibr246/agros-doctor-phone-r3banana",
+ "title": "agros-doctor-phone-r3banana",
+ "code_file": "agros_doctor_phone.py",
+ "language": "python",
+ "kernel_type": "script",
+ "is_private": true,
+ "enable_gpu": true,
+ "enable_tpu": false,
+ "enable_internet": true,
+ "dataset_sources": [
+  "mirshaon/banana-and-lychee-disease-dataset",
+  "rayhanarlistya/banana-leaf-disease-dataset-v4",
+  "shifatearman/bananalsd",
+  "sujaykapadnis/banana-disease-recognition-dataset",
+  "twakihasan/banana-leaf-disease",
+  "twakihasan/banana-leaf-disease-dataset"
+ ],
+ "competition_sources": [],
+ "kernel_sources": [],
+ "model_sources": []
+}
