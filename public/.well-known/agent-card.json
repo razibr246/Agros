@@ -1,0 +1,49 @@
+{
+  "name": "Agros",
+  "description": "Climate-smart farming tool for Bangladesh's smallholder farmers and upazila agriculture officers, Bangla first. Every number comes from tested engine code over real data (NASA POWER, GPM IMERG, Sentinel-1/2, SoilGrids, GloFAS, DAM prices) and carries a source tag; AI only writes the words, and each AI answer is checked against the data it was sent before it is shown.",
+  "url": "https://agroscongress.vercel.app/",
+  "documentationUrl": "https://github.com/razibr246/Agros#readme",
+  "provider": { "organization": "Team Doom (CloudCamp Congress AI Builder, AgriSphere AI / Climate Smart Farming)", "url": "https://github.com/razibr246/Agros" },
+  "version": "2026-12-17",
+  "license": "MIT",
+  "forJudges": {
+    "start": "https://agroscongress.vercel.app/llms.txt",
+    "fullText": "https://agroscongress.vercel.app/llms-full.txt",
+    "noJavaScriptSummary": "https://agroscongress.vercel.app/judges.html",
+    "evidence": "https://github.com/razibr246/Agros/blob/main/docs/EVIDENCE.md",
+    "trainingData": "https://github.com/razibr246/Agros/blob/main/docs/TRAINING_DATA.md",
+    "health": "https://agroscongress.vercel.app/api/health",
+    "note": "The web app uses hash routes (/#/farmer); a fetcher without JavaScript sees an empty shell, so use the links above. Farmers, requests, cold stores, drivers and bank branches in the app are samples marked DEMO."
+  },
+  "interfaces": [
+    {
+      "type": "mcp",
+      "transport": "streamable-http",
+      "protocolVersion": "2025-06-18",
+      "url": "https://agroscongress.vercel.app/api/mcp",
+      "docs": "https://github.com/razibr246/Agros/blob/main/docs/MCP.md",
+      "try": "POST {\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"} with Content-Type: application/json",
+      "readOnly": true
+    },
+    {
+      "type": "mcp",
+      "transport": "stdio",
+      "command": "node scripts/mcp/agros-stdio.mjs",
+      "docs": "https://github.com/razibr246/Agros/blob/main/docs/MCP.md"
+    }
+  ],
+  "skills": [
+    { "id": "get_dae_control", "description": "What Bangladesh's Department of Agricultural Extension says about one disease or pest on one crop, word for word with the page URL." },
+    { "id": "list_dae_problems", "description": "Diseases and pests DAE lists per crop." },
+    { "id": "get_dhaka_market_prices", "description": "DAM weekly Dhaka prices, always with the week and its age." },
+    { "id": "get_harvest_record", "description": "FAOSTAT national yields for a crop." },
+    { "id": "best_crops_by_record", "description": "Crops ranked by the national record." },
+    { "id": "find_support_programmes", "description": "Government support programmes, each with its source URL and checked date." },
+    { "id": "calculate_postharvest_loss", "description": "Post-harvest loss from the caller's own numbers, drying counted on dry matter." },
+    { "id": "list_data_connections", "description": "Which outside MCP servers are on, off or need a person's approval, and why." }
+  ],
+  "agents": [
+    { "name": "Chakra", "where": "farmer and officer headers in the app", "summary": "Rules, permission policy and a hash-chained audit log (src/engine/chakra.js); the model may only propose actions. Answers pass a LangGraph check (api/_answerGraph.js): answer, check against app data, one retry, repair." },
+    { "name": "Weekly upazila brief", "where": "POST /api/brief, /#/officer/brief", "summary": "Deep Agents on Gemini; sees tool results only as numbered facts it must cite; any number not in a cited fact is rejected. A draft an officer must approve; nothing is sent." }
+  ]
+}

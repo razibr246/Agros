@@ -265,6 +265,12 @@ added there.
   scores as measured (they are modest: national yields swing on more than weather); `engine/harvestRecords.js` `harvestBrief`
   feeds the Chakra knowledge base and the crop doctor's prompt. `src/data/harvest/harvest_dataset.csv` is SYNTHETIC
   starter rows, never used for a score.
+- Training data size (`docs/TRAINING_DATA.md`, `docs/evidence/training_data.json`, `npm run data:training-size`): the
+  78 public datasets the Kaggle/Colab jobs download, about 216 GB as saved on 15 Dec 2026 in
+  `docs/evidence/training-data-sizes.tsv` (sum of each Hugging Face set's `main` files). Quote the figure only from
+  there, with its date; `--live` adds today's size beside it and never overwrites the saved one. Never present size as
+  accuracy. AI judges' entry points: `public/llms.txt`, `public/llms-full.txt` (`npm run data:llms`),
+  `public/judges.html` and `public/.well-known/agent-card.json`; keep them in step with the README.
 - Colab training (`notebooks/agros_colab_training.ipynb`): harvest models (10 ML + 1D-CNN/GRU, leave one year out, with a
   crop-only floor and a shuffled-label check), a tomato image model for the crop doctor (trained on PlantVillage, scored
   on PlantDoc field photos) and BM25 against multilingual embeddings on `scripts/build/chakra_retrieval_eval.json`.

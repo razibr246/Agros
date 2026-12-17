@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const DOCS = ['README.md', 'docs/CLOUDCAMP_CONGRESS.md', 'docs/EVIDENCE.md', 'docs/JUDGE_QA.md', 'docs/BUSINESS_MODEL.md', 'docs/ETHICAL_AI.md'];
+const DOCS = ['README.md', 'docs/CLOUDCAMP_CONGRESS.md', 'docs/EVIDENCE.md', 'docs/JUDGE_QA.md', 'docs/BUSINESS_MODEL.md', 'docs/ETHICAL_AI.md', 'docs/TRAINING_DATA.md', 'docs/MCP.md'];
 const REPO = 'https://github.com/razibr246/Agros/blob/main/';
 
 const head = readFileSync(join(ROOT, 'public/llms.txt'), 'utf8').split('\n## Start here')[0].trim();
