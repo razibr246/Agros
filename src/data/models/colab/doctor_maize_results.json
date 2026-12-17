@@ -1,8 +1,8 @@
 {
  "status": "MODEL",
- "generated": "2026-12-16T10:41:24Z",
- "ran_on": "ea78594134e4 x86_64, cuda (Tesla T4)",
- "seconds": 6158,
+ "generated": "2026-12-17T14:30:22Z",
+ "ran_on": "336b43df082d x86_64, cuda (Tesla T4)",
+ "seconds": 5049,
  "crop": "maize",
  "name": {
   "bn": "\u09ad\u09c1\u099f\u09cd\u099f\u09be",
@@ -13,22 +13,36 @@
    {
     "source": "smaranjitghose/corn-or-maize-leaf-disease-dataset (PlantVillage + PlantDoc)",
     "licence": "copyright authors (as published on Kaggle)"
+   },
+   {
+    "source": "kaustavbiswal/maize-diseases (maize leaves)",
+    "licence": "as published on Kaggle"
+   },
+   {
+    "source": "ndisan/corn-leaf-disease (corn leaves)",
+    "licence": "as published on Kaggle"
+   },
+   {
+    "source": "huggingface.co/datasets/Project-AgML/maize_disease_classification (AgML, East Africa: lethal necrosis and streak virus)",
+    "licence": "CC-BY-4.0"
    }
   ],
   "photos_in_source": {
-   "leaf_blight": 1146,
-   "common_rust": 1306,
-   "gray_leaf_spot": 574,
-   "healthy": 1162
+   "leaf_blight": 7410,
+   "common_rust": 3690,
+   "gray_leaf_spot": 1600,
+   "healthy": 10723,
+   "maize_lethal_necrosis": 3231,
+   "maize_streak_virus": 3052
   },
-  "used": 4188,
+  "used": 14100,
   "unreadable": 0,
-  "copies_grouped": 11,
+  "copies_grouped": 2467,
   "max_per_class": 2500,
   "split": {
-   "train": 2932,
-   "val": 628,
-   "test": 628
+   "train": 9849,
+   "val": 2129,
+   "test": 2122
   },
   "split_rule": "70/15/15 by difference-hash group, seed 7; test from the same dataset as training (not other farms)"
  },
@@ -36,7 +50,9 @@
   "common_rust",
   "gray_leaf_spot",
   "healthy",
-  "leaf_blight"
+  "leaf_blight",
+  "maize_lethal_necrosis",
+  "maize_streak_virus"
  ],
  "model": "ConvNeXt-Tiny",
  "image_size": 288,
@@ -48,137 +64,137 @@
   {
    "stage": "head",
    "epoch": 1,
-   "val": 0.8519108280254777
+   "val": 0.8825739783936121
   },
   {
    "stage": "head",
    "epoch": 2,
-   "val": 0.8662420382165605
+   "val": 0.8980742132456553
   },
   {
    "stage": "fine-tune",
    "epoch": 1,
-   "val": 0.9092356687898089
+   "val": 0.931892907468295
   },
   {
    "stage": "fine-tune",
    "epoch": 2,
-   "val": 0.928343949044586
+   "val": 0.9478628464067638
   },
   {
    "stage": "fine-tune",
    "epoch": 3,
-   "val": 0.9426751592356688
+   "val": 0.9624236730859559
   },
   {
    "stage": "fine-tune",
    "epoch": 4,
-   "val": 0.945859872611465
+   "val": 0.9718177548144669
   },
   {
    "stage": "fine-tune",
    "epoch": 5,
-   "val": 0.9570063694267515
+   "val": 0.9765147956787225
   },
   {
    "stage": "fine-tune",
    "epoch": 6,
-   "val": 0.9665605095541401
+   "val": 0.9774542038515736
   },
   {
    "stage": "fine-tune",
    "epoch": 7,
-   "val": 0.9633757961783439
+   "val": 0.9765147956787225
   },
   {
    "stage": "fine-tune",
    "epoch": 8,
-   "val": 0.9681528662420382
+   "val": 0.9671207139502114
   },
   {
    "stage": "fine-tune",
    "epoch": 9,
-   "val": 0.9681528662420382
+   "val": 0.9788633161108502
   },
   {
    "stage": "fine-tune",
    "epoch": 10,
-   "val": 0.9617834394904459
+   "val": 0.9802724283701268
   },
   {
    "stage": "fine-tune",
    "epoch": 11,
-   "val": 0.9601910828025477
+   "val": 0.9826209488022546
   },
   {
    "stage": "fine-tune",
    "epoch": 12,
-   "val": 0.9617834394904459
+   "val": 0.9859088774072334
   },
   {
    "stage": "fine-tune",
    "epoch": 13,
-   "val": 0.9601910828025477
+   "val": 0.9812118365429779
   },
   {
    "stage": "fine-tune",
    "epoch": 14,
-   "val": 0.9570063694267515
+   "val": 0.9826209488022546
   },
   {
    "stage": "fine-tune",
    "epoch": 15,
-   "val": 0.9617834394904459
+   "val": 0.9840300610615312
   },
   {
    "stage": "fine-tune",
    "epoch": 16,
-   "val": 0.964968152866242
+   "val": 0.9802724283701268
   },
   {
    "stage": "fine-tune",
    "epoch": 17,
-   "val": 0.9617834394904459
+   "val": 0.9849694692343823
   },
   {
    "stage": "fine-tune",
    "epoch": 18,
-   "val": 0.9633757961783439
+   "val": 0.9868482855800845
   },
   {
    "stage": "fine-tune",
    "epoch": 19,
-   "val": 0.9633757961783439
+   "val": 0.9844997651479568
   },
   {
    "stage": "fine-tune",
    "epoch": 20,
-   "val": 0.9697452229299363
+   "val": 0.9859088774072334
   },
   {
    "stage": "fine-tune",
    "epoch": 21,
-   "val": 0.964968152866242
+   "val": 0.9840300610615312
   },
   {
    "stage": "fine-tune",
    "epoch": 22,
-   "val": 0.9665605095541401
+   "val": 0.9868482855800845
   },
   {
    "stage": "fine-tune",
    "epoch": 23,
-   "val": 0.9697452229299363
+   "val": 0.9868482855800845
   },
   {
    "stage": "fine-tune",
    "epoch": 24,
-   "val": 0.9665605095541401
+   "val": 0.9873179896665101
   },
   {
    "stage": "fine-tune",
    "epoch": 25,
-   "val": 0.9665605095541401
+   "val": 0.9873179896665101
   }
  ],
  "target": 0.95,
@@ -186,138 +202,180 @@
  "results": {
   "ConvNeXt-Tiny": {
    "test": {
-    "accuracy": 0.9713375796178344,
+    "accuracy": 0.9872761545711592,
     "ci95": [
-     0.955149489258757,
-     0.981794200425493
+     0.9815503932710012,
+     0.9912408062238247
     ],
-    "n": 628,
+    "n": 2122,
     "selective": [
      {
       "cut": 0.5,
-      "coverage": 0.9952229299363057,
-      "answered": 625,
-      "right": 608,
-      "accuracy": 0.9728
+      "coverage": 0.9990574929311969,
+      "answered": 2120,
+      "right": 2094,
+      "accuracy": 0.9877358490566037
      },
      {
       "cut": 0.6,
-      "coverage": 0.9872611464968153,
-      "answered": 620,
-      "right": 604,
-      "accuracy": 0.9741935483870968
+      "coverage": 0.9919886899151744,
+      "answered": 2105,
+      "right": 2087,
+      "accuracy": 0.9914489311163895
      },
      {
       "cut": 0.7,
-      "coverage": 0.9777070063694268,
-      "answered": 614,
-      "right": 599,
-      "accuracy": 0.9755700325732899
+      "coverage": 0.9877474081055608,
+      "answered": 2096,
+      "right": 2083,
+      "accuracy": 0.9937977099236641
      },
      {
       "cut": 0.8,
-      "coverage": 0.9617834394904459,
-      "answered": 604,
-      "right": 592,
-      "accuracy": 0.9801324503311258
+      "coverage": 0.9787935909519322,
+      "answered": 2077,
+      "right": 2065,
+      "accuracy": 0.9942224362060664
      },
      {
       "cut": 0.85,
-      "coverage": 0.9410828025477707,
-      "answered": 591,
-      "right": 583,
-      "accuracy": 0.9864636209813875
+      "coverage": 0.9717247879359096,
+      "answered": 2062,
+      "right": 2050,
+      "accuracy": 0.9941804073714839
      },
      {
       "cut": 0.9,
-      "coverage": 0.8789808917197452,
-      "answered": 552,
-      "right": 549,
-      "accuracy": 0.9945652173913043
+      "coverage": 0.91564561734213,
+      "answered": 1943,
+      "right": 1938,
+      "accuracy": 0.9974266598044261
      },
      {
       "cut": 0.95,
-      "coverage": 0.03503184713375796,
-      "answered": 22,
-      "right": 22,
+      "coverage": 0.009896324222431668,
+      "answered": 21,
+      "right": 21,
       "accuracy": 1.0
      }
     ],
     "at_cut": {
      "cut": 0.3,
      "coverage": 1.0,
-     "answered": 628,
-     "right": 610,
-     "accuracy": 0.9713375796178344
+     "answered": 2122,
+     "right": 2095,
+     "accuracy": 0.9872761545711592
     },
     "at_cut_ci95": [
-     0.955149489258757,
-     0.981794200425493
+     0.9815503932710012,
+     0.9912408062238247
     ],
     "confusion": [
      [
-      177,
-      1,
-      0,
-      0
-     ],
-     [
-      0,
-      73,
-      0,
-      10
-     ],
-     [
+      331,
       0,
       0,
-      192,
+      0,
+      0,
       0
      ],
      [
       2,
-      5,
+      257,
       0,
-      168
+      20,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      382,
+      0,
+      0,
+      0
+     ],
+     [
+      1,
+      2,
+      0,
+      374,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      369,
+      1
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      1,
+      382
      ]
     ],
     "at_cut_per_class": {
      "common_rust": {
-      "named": 179,
-      "right": 177,
-      "n": 178
+      "named": 334,
+      "right": 331,
+      "n": 331
      },
      "gray_leaf_spot": {
-      "named": 79,
-      "right": 73,
-      "n": 83
+      "named": 259,
+      "right": 257,
+      "n": 279
      },
      "healthy": {
-      "named": 192,
-      "right": 192,
-      "n": 192
+      "named": 382,
+      "right": 382,
+      "n": 382
      },
      "leaf_blight": {
-      "named": 178,
-      "right": 168,
-      "n": 175
+      "named": 394,
+      "right": 374,
+      "n": 377
+     },
+     "maize_lethal_necrosis": {
+      "named": 370,
+      "right": 369,
+      "n": 370
+     },
+     "maize_streak_virus": {
+      "named": 383,
+      "right": 382,
+      "n": 383
      }
     },
     "per_class": {
      "common_rust": {
-      "n": 178,
-      "right": 177
+      "n": 331,
+      "right": 331
      },
      "gray_leaf_spot": {
-      "n": 83,
-      "right": 73
+      "n": 279,
+      "right": 257
      },
      "healthy": {
-      "n": 192,
-      "right": 192
+      "n": 382,
+      "right": 382
      },
      "leaf_blight": {
-      "n": 175,
-      "right": 168
+      "n": 377,
+      "right": 374
+     },
+     "maize_lethal_necrosis": {
+      "n": 370,
+      "right": 369
+     },
+     "maize_streak_virus": {
+      "n": 383,
+      "right": 382
      }
     }
    }
@@ -328,18 +386,43 @@
  "field_check": [
   {
    "source": "qramkrishna/corn-leaf-infection-dataset (India), healthy leaves only",
-   "photos": 1985,
-   "near_copies_of_training_left_out": 15,
-   "own_classes": 1985,
-   "accuracy": 0.00654911838790932,
-   "sure": 1984,
-   "sure_right": 13,
+   "photos": 1976,
+   "near_copies_of_training_left_out": 24,
+   "own_classes": 1976,
+   "accuracy": 0.9498987854251012,
+   "sure": 1975,
+   "sure_right": 1876,
    "unknown_problem": 0,
    "false_alarms": 0,
    "per_class": {
     "healthy": {
-     "n": 1985,
-     "right": 13
+     "n": 1976,
+     "right": 1877
+    }
+   }
+  },
+  {
+   "source": "nelsonkiptanui/maize-leaf-disease-tanzania-planthead (Tanzania field)",
+   "photos": 207,
+   "near_copies_of_training_left_out": 29,
+   "own_classes": 207,
+   "accuracy": 0.821256038647343,
+   "sure": 206,
+   "sure_right": 170,
+   "unknown_problem": 0,
+   "false_alarms": 0,
+   "per_class": {
+    "healthy": {
+     "n": 43,
+     "right": 43
+    },
+    "maize_lethal_necrosis": {
+     "n": 90,
+     "right": 53
+    },
+    "maize_streak_virus": {
+     "n": 74,
+     "right": 74
     }
    }
   }

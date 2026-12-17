@@ -650,21 +650,23 @@
   },
   "maize": {
    "crop": "maize",
-   "version": "2026-12-16T10:41:24Z",
+   "version": "2026-12-17T14:30:22Z",
    "model": "ConvNeXt-Tiny",
    "image_size": 288,
    "classes": [
     "common_rust",
     "gray_leaf_spot",
     "healthy",
-    "leaf_blight"
+    "leaf_blight",
+    "maize_lethal_necrosis",
+    "maize_streak_virus"
    ],
    "cut": 0.3,
    "test": {
-    "n": 628,
-    "accuracy": 0.9713375796178344,
-    "answered": 628,
-    "right": 610,
+    "n": 2122,
+    "accuracy": 0.9872761545711592,
+    "answered": 2122,
+    "right": 2095,
     "coverage": 1
    },
    "auto": [],
@@ -672,26 +674,45 @@
     "common_rust",
     "gray_leaf_spot",
     "healthy",
-    "leaf_blight"
+    "leaf_blight",
+    "maize_lethal_necrosis",
+    "maize_streak_virus"
    ],
    "per_class_checked": true,
    "field": [
     {
      "source": "qramkrishna/corn-leaf-infection-dataset (India), healthy leaves only",
-     "n": 1985,
-     "accuracy": 0.00654911838790932
+     "n": 1976,
+     "accuracy": 0.9498987854251012
+    },
+    {
+     "source": "nelsonkiptanui/maize-leaf-disease-tanzania-planthead (Tanzania field)",
+     "n": 207,
+     "accuracy": 0.821256038647343
     }
    ],
    "sources": [
     {
      "source": "smaranjitghose/corn-or-maize-leaf-disease-dataset (PlantVillage + PlantDoc)",
      "licence": "copyright authors (as published on Kaggle)"
+    },
+    {
+     "source": "kaustavbiswal/maize-diseases (maize leaves)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "ndisan/corn-leaf-disease (corn leaves)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/maize_disease_classification (AgML, East Africa: lethal necrosis and streak virus)",
+     "licence": "CC-BY-4.0"
     }
    ],
-   "onnx_sha256": "beb052c67bb017c6dc2c2985c54583b3dfa7c70280ec03bf3bf13c7f85d9bd9e",
-   "onnx_bytes": 33819008,
-   "kernel": "razibr246/agros-doctor-phone-v10mix",
-   "promoted": "2026-12-16T13:04:22.770Z"
+   "onnx_sha256": "0b515ef023e2d7db30922d0f44b0b959799ff226560dee5b396ef648512f4ec6",
+   "onnx_bytes": 33820552,
+   "kernel": "razibr246/agros-doctor-phone-r3maize",
+   "promoted": "2026-12-17T15:38:41.449Z"
   },
   "mango": {
    "crop": "mango",
@@ -1417,6 +1438,52 @@
    "kernel": "razibr246/agros-doctor-phone-v9new",
    "promoted": "2026-12-16T08:40:47.726Z",
    "replaced": "2026-12-17T13:28:01.762Z"
+  },
+  {
+   "crop": "maize",
+   "version": "2026-12-16T10:41:24Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "common_rust",
+    "gray_leaf_spot",
+    "healthy",
+    "leaf_blight"
+   ],
+   "cut": 0.3,
+   "test": {
+    "n": 628,
+    "accuracy": 0.9713375796178344,
+    "answered": 628,
+    "right": 610,
+    "coverage": 1
+   },
+   "auto": [],
+   "possible": [
+    "common_rust",
+    "gray_leaf_spot",
+    "healthy",
+    "leaf_blight"
+   ],
+   "per_class_checked": true,
+   "field": [
+    {
+     "source": "qramkrishna/corn-leaf-infection-dataset (India), healthy leaves only",
+     "n": 1985,
+     "accuracy": 0.00654911838790932
+    }
+   ],
+   "sources": [
+    {
+     "source": "smaranjitghose/corn-or-maize-leaf-disease-dataset (PlantVillage + PlantDoc)",
+     "licence": "copyright authors (as published on Kaggle)"
+    }
+   ],
+   "onnx_sha256": "beb052c67bb017c6dc2c2985c54583b3dfa7c70280ec03bf3bf13c7f85d9bd9e",
+   "onnx_bytes": 33819008,
+   "kernel": "razibr246/agros-doctor-phone-v10mix",
+   "promoted": "2026-12-16T13:04:22.770Z",
+   "replaced": "2026-12-17T15:38:41.449Z"
   }
  ]
 }

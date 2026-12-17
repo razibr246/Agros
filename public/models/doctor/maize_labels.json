@@ -4,7 +4,9 @@
   "common_rust",
   "gray_leaf_spot",
   "healthy",
-  "leaf_blight"
+  "leaf_blight",
+  "maize_lethal_necrosis",
+  "maize_streak_virus"
  ],
  "size": 288,
  "mean": [
@@ -19,9 +21,12 @@
  ],
  "model": "ConvNeXt-Tiny \u00b7 maize",
  "cut": 0.3,
- "test_accuracy": 0.9713375796178344,
+ "test_accuracy": 0.9858623939679547,
  "sources": [
-  "smaranjitghose/corn-or-maize-leaf-disease-dataset (PlantVillage + PlantDoc)"
+  "smaranjitghose/corn-or-maize-leaf-disease-dataset (PlantVillage + PlantDoc)",
+  "kaustavbiswal/maize-diseases (maize leaves)",
+  "ndisan/corn-leaf-disease (corn leaves)",
+  "huggingface.co/datasets/Project-AgML/maize_disease_classification (AgML, East Africa: lethal necrosis and streak virus)"
  ],
  "int8": true
 }

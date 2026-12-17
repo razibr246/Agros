@@ -48,6 +48,9 @@ def status(crop):
     return 'unknown'
 
 
+QUOTA_HIT = False
+
+
 def push(crop):
     env = dict(os.environ, JOB_SUFFIX=job(crop), **SETTINGS)
     rc, out = subprocess.run([sys.executable, str(HERE / 'make_kernel.py'), USER, 'phone', crop], env=env, cwd=ROOT,
@@ -55,6 +58,8 @@ def push(crop):
     if rc: print(crop, 'build failed'); return False
     rc, out = sh('kaggle', 'kernels', 'push', '-p', str(HERE / f'job_phone_{job(crop)}'), '--accelerator', 'NvidiaTeslaT4')
     print(crop, 'push:', out.splitlines()[-1] if out else rc)
+    global QUOTA_HIT
+    if 'quota' in out.lower(): QUOTA_HIT = True
     return rc == 0 and 'error' not in out.lower()
 
 
@@ -85,8 +90,12 @@ def main():
     if blind: print('Kaggle did not answer for every job (network or key?); nothing is pushed this run.')
     for c in QUEUE:   # start the next crops not yet pushed, in order
         if running >= MAX_RUNNING or blind: break
-        if now[c] == 'none' and not DRY:
-            if push(c): st[c]['tries'] = 1; running += 1
+        # a crop this queue already pushed is never pushed as "new" again: a 404 after a lost sign-in must not
+        # overwrite a finished run (retries of failed runs go through the error branch above)
+        if now[c] == 'none' and not DRY and not st[c].get('tries') and not st[c].get('collected'):
+            ok = push(c)
+            if ok: st[c]['tries'] = 1; running += 1
+            elif QUOTA_HIT: print('Kaggle weekly GPU quota reached: no more pushes until it resets.'); break
             time.sleep(5)
     STATE.parent.mkdir(parents=True, exist_ok=True); STATE.write_text(json.dumps(st, indent=1))
     done = [c for c in QUEUE if st[c].get('collected')]

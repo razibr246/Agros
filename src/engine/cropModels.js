@@ -77,6 +77,8 @@ export const CROP_CLASS_NAMES = {
     common_rust: { bn: 'ভুট্টার মরিচা রোগ', en: 'Common rust' },
     gray_leaf_spot: { bn: 'ধূসর পাতা দাগ', en: 'Gray leaf spot' },
     leaf_blight: { bn: 'পাতা ঝলসানো (লিফ ব্লাইট)', en: 'Leaf blight' },
+    maize_lethal_necrosis: { bn: 'ভুট্টার প্রাণঘাতী নেক্রোসিস (ভাইরাস)', en: 'Maize lethal necrosis (virus)' },
+    maize_streak_virus: { bn: 'ভুট্টার স্ট্রিক ভাইরাস', en: 'Maize streak virus' },
     healthy: { bn: 'সুস্থ', en: 'Healthy' },
   },
   mango: {
