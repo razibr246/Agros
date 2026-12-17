@@ -131,6 +131,11 @@ added there.
   or naming a spray without a confirmed diagnosis. Models change only through `node scripts/ml/promote_doctor.mjs <run>
   --apply` (Kaggle/Colab output; rules in its header), which writes `src/data/models/doctor_registry.json`; a model file
   that changes any other way fails `src/engine/doctorRegistry.test.js`.
+  The answer card (`engine/diseaseCard.js`) gives name, cause (organism type only, from the TNAU page's own words), weather
+  and DAE BAMIS control; it never shows a TNAU spray, dose or variety, and a class with no sourced cause or DAE text sets
+  `officerNeeded`. `engine/doctorRouting.js` sends every answer below 95% (likely/possible/unknown) to the officer, by tap or,
+  only after the farmer's consent (`doctorAutoOfficer`), by itself; one request per photo. Kaggle round 3 runs unattended
+  through `notebooks/kaggle/queue.py` (launchd + `.github/workflows/doctor-queue.yml`); it only collects and dry-runs promotion.
 - Government support (`/farmer/support`): the programmes are hand-entered records in
   `src/data/support/` (each with its source URL and the `CHECKED` date; re-check them, never guess a figure), matched
   to the farmer's land, crops, water and place by `src/engine/support.js`. A pilot, announced or ended programme is never
