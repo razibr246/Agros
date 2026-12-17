@@ -315,7 +315,7 @@
   },
   "rice": {
    "crop": "rice",
-   "version": "2026-12-14T02:24:21Z",
+   "version": "2026-12-17T05:31:10Z",
    "model": "ConvNeXt-Tiny",
    "image_size": 288,
    "classes": [
@@ -335,13 +335,13 @@
     "stripe_virus",
     "tungro"
    ],
-   "cut": 0.495,
+   "cut": 0.34,
    "test": {
-    "n": 2446,
-    "accuracy": 0.9157808667211774,
-    "answered": 2373,
-    "right": 2209,
-    "coverage": 0.9701553556827474
+    "n": 3676,
+    "accuracy": 0.941784548422198,
+    "answered": 3663,
+    "right": 3460,
+    "coverage": 0.9964635473340587
    },
    "auto": [],
    "possible": [
@@ -361,17 +361,22 @@
     "stripe_virus",
     "tungro"
    ],
-   "per_class_checked": false,
+   "per_class_checked": true,
    "field": [
     {
      "source": "vbookshelf/rice-leaf-diseases (UCI, India)",
-     "n": 71,
-     "accuracy": 0.1267605633802817
+     "n": 49,
+     "accuracy": 0.8979591836734694
     },
     {
      "source": "raihan150146/rice-leaf-diseases-dataset, Testing folder only (Bangladesh, 2023)",
-     "n": 257,
-     "accuracy": 0.8249027237354085
+     "n": 105,
+     "accuracy": 0.819047619047619
+    },
+    {
+     "source": "jonathanrjpereira/rice-disease (field photos)",
+     "n": 248,
+     "accuracy": 0.8185483870967742
     }
    ],
    "sources": [
@@ -394,12 +399,32 @@
     {
      "source": "raihan150146/rice-leaf-diseases-dataset (Bangladesh, 2023)",
      "licence": "as published on Kaggle"
+    },
+    {
+     "source": "shayanriyaz/riceleafs",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "shahiismyname/riceleafdiseasebd-dataset (RiceLeafDiseaseBD, Bangladesh smartphone field photos)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "alamshihab075/rice-leaf-disease-an-images-dataset (Bangladesh)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "promitsarker/complete-rice-disease-dataset-southern-asia (South Asia)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/rice_leaf_bacterial_fungal (AgML, raw photos only)",
+     "licence": "CC-BY-4.0"
     }
    ],
-   "onnx_sha256": "10cd5f4d5bbae11019f6773e7d38df7fa7fb9d057235c11bc4508445c2d9475b",
+   "onnx_sha256": "15d11614a4241a69811d651f277569fae8239c46303fe97c420e3b71fa56bfa2",
    "onnx_bytes": 33827500,
-   "kernel": null,
-   "promoted": "bootstrap (shipped before the registry)"
+   "kernel": "razibr246/agros-doctor-phone-r3rice",
+   "promoted": "2026-12-17T12:12:37.062Z"
   },
   "wheat": {
    "crop": "wheat",
@@ -1243,6 +1268,95 @@
    "kernel": "razibr246/agros-doctor-phone-v9new",
    "promoted": "2026-12-16T08:40:47.603Z",
    "replaced": "2026-12-16T13:04:22.770Z"
+  },
+  {
+   "crop": "rice",
+   "version": "2026-12-14T02:24:21Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "bacterial_leaf_blight",
+    "bacterial_leaf_streak",
+    "bacterial_panicle_blight",
+    "blast",
+    "brown_spot",
+    "dead_heart",
+    "downy_mildew",
+    "healthy",
+    "hispa",
+    "leaf_folder",
+    "leaf_scald",
+    "narrow_brown_spot",
+    "sheath_blight",
+    "stripe_virus",
+    "tungro"
+   ],
+   "cut": 0.495,
+   "test": {
+    "n": 2446,
+    "accuracy": 0.9157808667211774,
+    "answered": 2373,
+    "right": 2209,
+    "coverage": 0.9701553556827474
+   },
+   "auto": [],
+   "possible": [
+    "bacterial_leaf_blight",
+    "bacterial_leaf_streak",
+    "bacterial_panicle_blight",
+    "blast",
+    "brown_spot",
+    "dead_heart",
+    "downy_mildew",
+    "healthy",
+    "hispa",
+    "leaf_folder",
+    "leaf_scald",
+    "narrow_brown_spot",
+    "sheath_blight",
+    "stripe_virus",
+    "tungro"
+   ],
+   "per_class_checked": false,
+   "field": [
+    {
+     "source": "vbookshelf/rice-leaf-diseases (UCI, India)",
+     "n": 71,
+     "accuracy": 0.1267605633802817
+    },
+    {
+     "source": "raihan150146/rice-leaf-diseases-dataset, Testing folder only (Bangladesh, 2023)",
+     "n": 257,
+     "accuracy": 0.8249027237354085
+    }
+   ],
+   "sources": [
+    {
+     "source": "huggingface.co/datasets/Project-AgML/rice_disease_classification_bangladesh",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/rice_leaf_disease_classification_bd",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/Dhan-Shomadhan_rice_leaf_disease_classification",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "imbikramsaha/paddy-doctor (Paddy Doctor, Petchiammal et al. 2023)",
+     "licence": "CC0-1.0 (as published on Kaggle)"
+    },
+    {
+     "source": "raihan150146/rice-leaf-diseases-dataset (Bangladesh, 2023)",
+     "licence": "as published on Kaggle"
+    }
+   ],
+   "onnx_sha256": "10cd5f4d5bbae11019f6773e7d38df7fa7fb9d057235c11bc4508445c2d9475b",
+   "onnx_bytes": 33827500,
+   "kernel": null,
+   "promoted": "bootstrap (shipped before the registry)",
+   "replaced": "2026-12-17T12:12:37.062Z"
   }
  ]
 }

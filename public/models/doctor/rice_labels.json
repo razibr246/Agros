@@ -29,14 +29,19 @@
   0.225
  ],
  "model": "ConvNeXt-Tiny \u00b7 rice",
- "cut": 0.495,
- "test_accuracy": 0.9145543744889616,
+ "cut": 0.34,
+ "test_accuracy": 0.940968443960827,
  "sources": [
   "huggingface.co/datasets/Project-AgML/rice_disease_classification_bangladesh",
   "huggingface.co/datasets/Project-AgML/rice_leaf_disease_classification_bd",
   "huggingface.co/datasets/Project-AgML/Dhan-Shomadhan_rice_leaf_disease_classification",
   "imbikramsaha/paddy-doctor (Paddy Doctor, Petchiammal et al. 2023)",
-  "raihan150146/rice-leaf-diseases-dataset (Bangladesh, 2023)"
+  "raihan150146/rice-leaf-diseases-dataset (Bangladesh, 2023)",
+  "shayanriyaz/riceleafs",
+  "shahiismyname/riceleafdiseasebd-dataset (RiceLeafDiseaseBD, Bangladesh smartphone field photos)",
+  "alamshihab075/rice-leaf-disease-an-images-dataset (Bangladesh)",
+  "promitsarker/complete-rice-disease-dataset-southern-asia (South Asia)",
+  "huggingface.co/datasets/Project-AgML/rice_leaf_bacterial_fungal (AgML, raw photos only)"
  ],
  "int8": true
 }

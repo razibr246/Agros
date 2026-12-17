@@ -9,6 +9,9 @@ import { Button, Note, Tags } from '../ui';
 import { num, bnDigits } from '../../engine/dates';
 import { MODELS, hasPhoneModel, runPhoneModel } from '../../ai/phoneDoctor';
 import { treatmentFor, CROP_MODEL_LIMITS, MODEL_FOR, GATE_NAMES } from '../../engine/cropModels';
+import { diseaseCard } from '../../engine/diseaseCard';
+import { officerRoute, officerRequest } from '../../engine/doctorRouting';
+import { visualEvidence } from '../../engine/visualEvidence';
 
 export { hasPhoneModel };
 
@@ -24,10 +27,28 @@ export default function PhoneCropModel({ crop, img }) {
 }
 
 function ModelCard({ crop, farmCrop, img }) {
-  const { s, T, L } = useStore();
+  const { s, T, L, dispatch, farmer, toast, today } = useStore();
   const lang = s.lang;
   const rec = MODELS[crop];
   const [st, setSt] = useState(null); // { img, phase: running | done | error, res }
+  const [sentFor, setSentFor] = useState(null); // the photo whose officer request was made (one per photo)
+  // the crop's own model routes the case; the insect model, shown beside it, does not send a second request
+  const routes = crop !== 'pest';
+  const caseOf = (out) => {
+    const visual = visualEvidence({ crop: farmCrop, quality: out?.quality ?? null, gate: out?.gate ?? null, phone: out?.res ?? null });
+    const card = out?.res?.sure && !out.res.healthy && out.res.top ? diseaseCard(farmCrop, out.res.top.id) : null;
+    return { visual, card, route: officerRoute(visual, card, { autoConsent: Boolean(s.doctorAutoOfficer) }) };
+  };
+  const sendToOfficer = (out, auto) => {
+    if (!farmer || sentFor === img) return;
+    const { visual, card, route } = caseOf(out);
+    const id = `CD-${farmer.id}-${Date.now().toString(36)}`;
+    dispatch({ type: 'addRequest', req: officerRequest({ farmer, crop: farmCrop, visual, card, route: { ...route, auto }, image: img,
+      today, id }) });
+    setSentFor(img);
+    toast(auto ? 'নিশ্চিত না হওয়া ছবিটি কর্মকর্তার তালিকায় গেছে (ডেমো: এই ব্রাউজারে রাখা)' : 'ছবিটি কর্মকর্তার তালিকায় গেছে (ডেমো: এই ব্রাউজারে রাখা)',
+      auto ? 'The unsure photo went to your officer’s list (demo: kept in this browser)' : 'The photo went to your officer’s list (demo: kept in this browser)');
+  };
   if (!rec || !img) return null;
   const now = st?.img === img ? st : null; // a result belongs to the photo it was run on
   const pct = (x) => (lang === 'bn' ? num(Math.round(x * 100), 'bn') : Math.round(x * 100));
@@ -41,6 +62,8 @@ function ModelCard({ crop, farmCrop, img }) {
       if (quality?.verdict === 'retake') { setSt((cur) => (cur?.img === img ? { img, phase: 'done', quality } : cur)); return; }
       if (gate && !gate.ok) { setSt((cur) => (cur?.img === img ? { img, phase: 'done', gate } : cur)); return; }
       setSt((cur) => (cur?.img === img ? { img, phase: 'done', res, gate } : cur));
+      // the farmer turned on "always send unsure photos": the case goes to the officer with no tap
+      if (routes) { const r = caseOf({ res, gate, quality }).route; if (r.auto) sendToOfficer({ res, gate, quality }, true); }
     } catch {
       setSt((cur) => (cur?.img === img ? { img, phase: 'error' } : cur));
     }
@@ -133,10 +156,59 @@ function ModelCard({ crop, farmCrop, img }) {
               ? T('এটি মডেলের অনুমান, রোগ নির্ণয় নয়। ওষুধ দেওয়ার আগে কৃষি কর্মকর্তাকে দেখান।', 'This is the model’s estimate, not a diagnosis. Show your agriculture officer before any spray.')
               : T('ছবিটি কর্মকর্তাকে দেখান বা অনলাইন ডাক্তারে পাঠান।', 'Show the photo to your officer or send it to the online doctor.')}
           </p>
-          {now.res.sure && !now.res.healthy && <Treatment cure={treatmentFor(farmCrop, now.res.top)} T={T} />}
+          {now.res.sure && !now.res.healthy && (diseaseCard(farmCrop, now.res.top.id)
+            ? <CardView card={diseaseCard(farmCrop, now.res.top.id)} T={T} />
+            : <Treatment cure={treatmentFor(farmCrop, now.res.top)} T={T} />)}
           </>)}
         </div>
       )}
+      {routes && now?.phase === 'done' && (() => {
+        const { route } = caseOf(now);
+        if (!route.send) return null;
+        return (
+          <div className="mt-2.5 rounded-lg border border-sky-200 bg-sky-50 p-2.5 text-[12.5px] leading-5 text-sky-950">
+            <p className="font-semibold">{L(route.why)}</p>
+            {sentFor === img
+              ? <p className="mt-1 font-bold text-emerald-800">{T('✓ কর্মকর্তার তালিকায় গেছে। ডেমো: অনুরোধটি এই ব্রাউজারে থাকে, কর্মকর্তার ফোনে যায় না।', '✓ Sent to your officer’s list. Demo: the request stays in this browser and does not reach an officer’s phone.')}</p>
+              : <Button className="mt-2" onClick={() => sendToOfficer(now, false)}>{T('ছবিটি কর্মকর্তাকে পাঠান', 'Send the photo to my officer')}</Button>}
+            <label className="mt-2 flex items-start gap-2 text-[12px]">
+              <input type="checkbox" className="mt-0.5" checked={Boolean(s.doctorAutoOfficer)}
+                onChange={(e) => dispatch({ type: 'set', patch: { doctorAutoOfficer: e.target.checked } })} />
+              <span>{T('মডেল নিশ্চিত না হলে ছবিটি সবসময় নিজে থেকেই আমার কৃষি কর্মকর্তার কাছে পাঠাও (ছবি ও ফলাফল যাবে; যেকোনো সময় বন্ধ করা যায়)',
+                'Always send the photo to my agriculture officer by itself when the model is not sure (the photo and result go; turn off any time)')}</span>
+            </label>
+          </div>
+        );
+      })()}
+    </div>
+  );
+}
+
+const KIND_BN = { fungus: 'ছত্রাক', bacterium: 'ব্যাকটেরিয়া', virus: 'ভাইরাস', phytoplasma: 'ফাইটোপ্লাজমা', alga: 'শৈবাল', pest: 'পোকা বা মাকড়' };
+
+/** The answer card: what the disease is, its cause, the weather it likes, and what to do, each line with its source. */
+function CardView({ card, T }) {
+  return (
+    <div className="mt-2 space-y-1.5 text-[12.5px] leading-5">
+      <p><b>{T('রোগ/সমস্যা: ', 'Problem: ')}</b>{T(card.name.bn, card.name.en)}</p>
+      <p><b>{T('কারণ: ', 'Cause: ')}</b>
+        {card.kind
+          ? <>{T(KIND_BN[card.kind], card.kindName.en)}{card.agent ? <i> ({card.agent})</i> : null} <span className="text-muted">· TNAU</span></>
+          : T('যাচাই করা কোনো উৎসে এর কারণ পাওয়া যায়নি; কর্মকর্তা বলবেন।', 'No checked source gives its cause in the app; your officer will say.')}
+      </p>
+      {card.weather && <p><b>{T('কোন আবহাওয়ায় বাড়ে: ', 'Weather it likes: ')}</b>{card.weather} <span className="text-muted">· {card.weatherSource}</span></p>}
+      {card.steps.length > 0 && (
+        <div>
+          <b>{T('যা করবেন (চাষের পদ্ধতি, TNAU, ভারত; ইংরেজিতে হুবহু):', 'Good practice (TNAU, India; quoted):')}</b>
+          <ul className="mt-0.5 list-disc pl-4">{card.steps.map((x) => <li key={x}>{x}</li>)}</ul>
+        </div>
+      )}
+      <Treatment cure={card.dae} T={T} />
+      {card.sprayLeftOut && !card.dae && (
+        <p className="text-[12px] text-amber-900">{T('ভারতীয় উৎসের ওষুধ ও মাত্রা এখানে দেখানো হয় না: কোন ওষুধ, কতটুকু, তা কৃষি কর্মকর্তা বলবেন।', 'Sprays and doses from the Indian source are not shown here: your agriculture officer will name any spray and dose.')}</p>
+      )}
+      <p className="text-[11.5px] text-muted">{T('উৎস: ', 'Sources: ')}{card.sources.map((x, i) => (
+        <span key={x.url}>{i ? ' · ' : ''}<a className="underline" href={x.url} target="_blank" rel="noreferrer">{x.name}</a></span>))}</p>
     </div>
   );
 }

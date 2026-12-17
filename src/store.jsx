@@ -95,7 +95,7 @@ const SAVED_KEYS = [
   'soilTests', 'callNotes', 'farmerMode', 'macosPortal', 'hazardLog', 'actionLog', 'farmerFeedback',
   'paniPipeLogs', 'pdpaConsent', 'rectifications', 'erasureReceipts', 'executionTraces', 'traceRetentionDays',
   'ledgers', 'dmrvLedger', 'offlineFailover', 'ffwcOfflineSim', 'dialect', 'lowBandwidth2g', 'art14Approvals',
-  'iotNodes', 'companion',
+  'iotNodes', 'companion', 'doctorAutoOfficer',
 ];
 const safeStorage = () => { try { return window.localStorage; } catch { return null; } };
 const readJSON = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };

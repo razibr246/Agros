@@ -38,7 +38,11 @@ def status(crop):
     """'none' (never pushed), 'running', 'queued', 'complete', 'error' or 'cancel'."""
     rc, out = sh('kaggle', 'kernels', 'status', ref(crop))
     low = out.lower()
-    if rc or '404' in low or 'not found' in low: return 'none'
+    # 'none' only when Kaggle itself says the notebook does not exist; a failed call (no network, rate limit,
+    # expired key) is 'unknown', so the queue never re-pushes a job that may be running or finished
+    # Kaggle answers a missing notebook of your own with 404 / not found or "Cannot access kernel"
+    if '404' in low or 'not found' in low or 'cannot access kernel' in low: return 'none'
+    if rc: return 'unknown'
     for s in ('complete', 'error', 'cancel', 'running', 'queued'):
         if s in low.split('has status')[-1]: return s
     return 'unknown'
@@ -73,11 +77,14 @@ def main():
         rec = st.setdefault(c, {'tries': 0, 'collected': False})
         if now[c] == 'complete' and not rec['collected'] and not DRY:
             rec['collected'] = collect(c)
-        elif now[c] in ('error', 'cancel') and rec['tries'] <= RETRIES and running < MAX_RUNNING and not DRY:
+        elif now[c] in ('error', 'cancel') and rec['tries'] <= RETRIES and running < MAX_RUNNING and not DRY \
+                and 'unknown' not in now.values():
             print(c, f'failed ({now[c]}): pushing again, try {rec["tries"] + 1}')
             if push(c): rec['tries'] += 1; running += 1; rec['collected'] = False
+    blind = 'unknown' in now.values()   # Kaggle did not answer for some job: push nothing, the count may be wrong
+    if blind: print('Kaggle did not answer for every job (network or key?); nothing is pushed this run.')
     for c in QUEUE:   # start the next crops not yet pushed, in order
-        if running >= MAX_RUNNING: break
+        if running >= MAX_RUNNING or blind: break
         if now[c] == 'none' and not DRY:
             if push(c): st[c]['tries'] = 1; running += 1
             time.sleep(5)

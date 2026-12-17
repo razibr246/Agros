@@ -1,0 +1,25 @@
+{
+ "id": "razibr246/agros-doctor-phone-r3rice",
+ "title": "agros-doctor-phone-r3rice",
+ "code_file": "agros_doctor_phone.py",
+ "language": "python",
+ "kernel_type": "script",
+ "is_private": true,
+ "enable_gpu": true,
+ "enable_tpu": false,
+ "enable_internet": true,
+ "dataset_sources": [
+  "alamshihab075/rice-leaf-disease-an-images-dataset",
+  "imbikramsaha/paddy-doctor",
+  "jonathanrjpereira/rice-disease",
+  "promitsarker/complete-rice-disease-dataset-southern-asia",
+  "raihan150146/rice-leaf-diseases-dataset",
+  "rtlmhjbn/ip02-dataset",
+  "shahiismyname/riceleafdiseasebd-dataset",
+  "shayanriyaz/riceleafs",
+  "vbookshelf/rice-leaf-diseases"
+ ],
+ "competition_sources": [],
+ "kernel_sources": [],
+ "model_sources": []
+}

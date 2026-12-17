@@ -1,0 +1,25 @@
+{
+ "id": "razibr246/agros-doctor-phone-r3wheat",
+ "title": "agros-doctor-phone-r3wheat",
+ "code_file": "agros_doctor_phone.py",
+ "language": "python",
+ "kernel_type": "script",
+ "is_private": true,
+ "enable_gpu": true,
+ "enable_tpu": false,
+ "enable_internet": true,
+ "dataset_sources": [
+  "freedomfighter1290/wheat-disease",
+  "jocelyndumlao/wheat-nitrogen-deficiency-and-leaf-rust-image",
+  "kushagra3204/wheat-plant-diseases",
+  "olyadgetch/wheat-leaf-dataset",
+  "salmaneunus/wheat-blast-new-dataset-train-val-test",
+  "shadabhussain/cgiar-computer-vision-for-crop-disease",
+  "srkuhin/new-wheat-leaf-disease-multiclass-dataset",
+  "yasserhessein/wheat-disease-dataset-small",
+  "yilikalfikru/wheat-leaf-disease-dataset-for-dl-classification"
+ ],
+ "competition_sources": [],
+ "kernel_sources": [],
+ "model_sources": []
+}
