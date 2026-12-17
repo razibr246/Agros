@@ -22,7 +22,7 @@ node scripts/export-editors.mjs   # out/editors/: scene clips, narration, SRT, E
 
 Change the words in `src/script.json`, re-voice that scene in ElevenLabs (same text, one take), save `<id>.mp3` and
 `<id>.words.json` in `assets/eleven/`, then run `python3 scripts/eleven-voice.py` and `npm run render`. The
-training-data figure (about 210 GB) is measured in `assets/evidence/training-data-sizes.tsv`. Every claim in the narration must
+training-data figure (about 210 GB) is measured in `docs/evidence/training-data-sizes.tsv` (`npm run data:training-size`). Every claim in the narration must
 be one the repo can back (see `docs/EVIDENCE.md`, `docs/BUSINESS_MODEL.md`, `src/data/team.js`); the farmers and
 the field trial rules in `AGENTS.md` apply here too.
 

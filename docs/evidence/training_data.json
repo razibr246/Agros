@@ -1,0 +1,486 @@
+{
+  "generated": "2026-12-17",
+  "method": "Sum of LFS file sizes on each Hugging Face dataset repo main branch (what snapshot_download fetches).",
+  "savedOn": "2026-12-15",
+  "sets": 78,
+  "cropSets": 75,
+  "speechSets": 3,
+  "bytes": 215838004236,
+  "gb": 215.8,
+  "gib": 201,
+  "cropGb": 206.7,
+  "speechGb": 9.2,
+  "liveOn": "2026-12-17",
+  "liveGb": 223,
+  "liveErrors": [],
+  "rows": [
+    {
+      "id": "Project-AgML/BrinjalFruitX_disease_classification",
+      "kind": "crop images",
+      "bytes": 1903443153,
+      "liveBytes": 1903447476
+    },
+    {
+      "id": "Project-AgML/COLD_chili_leaf_disease_classification",
+      "kind": "crop images",
+      "bytes": 112707736,
+      "liveBytes": 112712292
+    },
+    {
+      "id": "Project-AgML/COLD_onion_leaf_disease_classification",
+      "kind": "crop images",
+      "bytes": 52039923,
+      "liveBytes": 52044553
+    },
+    {
+      "id": "Project-AgML/CT_PestNet_crop_pest_classification",
+      "kind": "crop images",
+      "bytes": 3193695142,
+      "liveBytes": 3193707574
+    },
+    {
+      "id": "Project-AgML/Dhan-Shomadhan_rice_leaf_disease_classification",
+      "kind": "crop images",
+      "bytes": 669739389,
+      "liveBytes": 669743916
+    },
+    {
+      "id": "Project-AgML/IDDMSLD_spinach_leaf_disease_classification",
+      "kind": "crop images",
+      "bytes": 336636762,
+      "liveBytes": 336648076
+    },
+    {
+      "id": "Project-AgML/Luffa_disease_classification",
+      "kind": "crop images",
+      "bytes": 990926240,
+      "liveBytes": 990930359
+    },
+    {
+      "id": "Project-AgML/MH_SoyaHealthVision_disease_classification_leaf",
+      "kind": "crop images",
+      "bytes": 6127186815,
+      "liveBytes": 6127191014
+    },
+    {
+      "id": "Project-AgML/OkraDiseaseNet_disease_classification",
+      "kind": "crop images",
+      "bytes": 8792577872,
+      "liveBytes": 8792581944
+    },
+    {
+      "id": "Project-AgML/PFSD_Musa_banana_disease_classification",
+      "kind": "crop images",
+      "bytes": 93024786,
+      "liveBytes": 93028979
+    },
+    {
+      "id": "Project-AgML/PriBel_betel_leaf_disease_classification",
+      "kind": "crop images",
+      "bytes": 8944877000,
+      "liveBytes": 8944881062
+    },
+    {
+      "id": "Project-AgML/TOM2024_disease_classification",
+      "kind": "crop images",
+      "bytes": 913131129,
+      "liveBytes": 913138231
+    },
+    {
+      "id": "Project-AgML/VegNet_cauliflower_disease_classification",
+      "kind": "crop images",
+      "bytes": 3751923839,
+      "liveBytes": 3751928580
+    },
+    {
+      "id": "Project-AgML/ash_gourd_disease_classification",
+      "kind": "crop images",
+      "bytes": 1169242117,
+      "liveBytes": 1169245885
+    },
+    {
+      "id": "Project-AgML/banana_disease_classification_tanzania",
+      "kind": "crop images",
+      "bytes": 4631440578,
+      "liveBytes": 4631444662
+    },
+    {
+      "id": "Project-AgML/banana_leaf_disease_classification",
+      "kind": "crop images",
+      "bytes": 6920645,
+      "liveBytes": 6924501
+    },
+    {
+      "id": "Project-AgML/bean_cowpea_leaf_disease_classification",
+      "kind": "crop images",
+      "bytes": 1254776423,
+      "liveBytes": 1254780775
+    },
+    {
+      "id": "Project-AgML/bean_disease_classification_tanzania",
+      "kind": "crop images",
+      "bytes": 7519989401,
+      "liveBytes": 7519993413
+    },
+    {
+      "id": "Project-AgML/betel_leaf_disease_classification",
+      "kind": "crop images",
+      "bytes": 6067102967,
+      "liveBytes": 6067106693
+    },
+    {
+      "id": "Project-AgML/betel_leaf_disease_classification_2",
+      "kind": "crop images",
+      "bytes": 1397421582,
+      "liveBytes": 1397426118
+    },
+    {
+      "id": "Project-AgML/black_gram_disease_classification",
+      "kind": "crop images",
+      "bytes": 1961483365,
+      "liveBytes": 1961487506
+    },
+    {
+      "id": "Project-AgML/blackgram_plant_leaf_disease_classification",
+      "kind": "crop images",
+      "bytes": 121530545,
+      "liveBytes": 121534623
+    },
+    {
+      "id": "Project-AgML/carambola_disease_classification",
+      "kind": "crop images",
+      "bytes": 6632754390,
+      "liveBytes": 6632759183
+    },
+    {
+      "id": "Project-AgML/cauliflower_leaf_disease_classification",
+      "kind": "crop images",
+      "bytes": 5260015832,
+      "liveBytes": 5260019777
+    },
+    {
+      "id": "Project-AgML/chili_pepper_virus_classification",
+      "kind": "crop images",
+      "bytes": 89670846,
+      "liveBytes": 89675398
+    },
+    {
+      "id": "Project-AgML/citrus_fruit_leaf_disease_classification",
+      "kind": "crop images",
+      "bytes": 67462030,
+      "liveBytes": 67466450
+    },
+    {
+      "id": "Project-AgML/citrusuat_disease_classification",
+      "kind": "crop images",
+      "bytes": 1884130526,
+      "liveBytes": 1884135018
+    },
+    {
+      "id": "Project-AgML/corn_leaf_disease_classification",
+      "kind": "crop images",
+      "bytes": 69234645,
+      "liveBytes": 69239109
+    },
+    {
+      "id": "Project-AgML/corn_leaf_pest_classification",
+      "kind": "crop images",
+      "bytes": 7620489883,
+      "liveBytes": 7620494434
+    },
+    {
+      "id": "Project-AgML/cotton_disease_classification",
+      "kind": "crop images",
+      "bytes": 1294198933,
+      "liveBytes": 1294203357
+    },
+    {
+      "id": "Project-AgML/cotton_leaf_disease_classification_bangladesh_2",
+      "kind": "crop images",
+      "bytes": 1600195012,
+      "liveBytes": 1600200077
+    },
+    {
+      "id": "Project-AgML/crop_pest_disease_classification",
+      "kind": "crop images",
+      "bytes": 8427330367,
+      "liveBytes": 8427336902
+    },
+    {
+      "id": "Project-AgML/eggplant_disease_classification",
+      "kind": "crop images",
+      "bytes": 2846310060,
+      "liveBytes": 2846315002
+    },
+    {
+      "id": "Project-AgML/groundnut_leaf_disease_classification",
+      "kind": "crop images",
+      "bytes": 521022778,
+      "liveBytes": 521026752
+    },
+    {
+      "id": "Project-AgML/groundnut_leaf_disease_classification_2",
+      "kind": "crop images",
+      "bytes": 809834020,
+      "liveBytes": 809838012
+    },
+    {
+      "id": "Project-AgML/guava_damage_classification",
+      "kind": "crop images",
+      "bytes": 11174192302,
+      "liveBytes": 11174196630
+    },
+    {
+      "id": "Project-AgML/guava_disease_classification",
+      "kind": "crop images",
+      "bytes": 9772601323,
+      "liveBytes": 9772606254
+    },
+    {
+      "id": "Project-AgML/guava_disease_classification_bangladesh",
+      "kind": "crop images",
+      "bytes": 358740868,
+      "liveBytes": 358745705
+    },
+    {
+      "id": "Project-AgML/hog_plum_leaf_disease_classification",
+      "kind": "crop images",
+      "bytes": 4234056986,
+      "liveBytes": 4234061323
+    },
+    {
+      "id": "Project-AgML/jute_disease_classification",
+      "kind": "crop images",
+      "bytes": 391316029,
+      "liveBytes": 391319838
+    },
+    {
+      "id": "Project-AgML/lemon_leaf_disease_classification",
+      "kind": "crop images",
+      "bytes": 3214768053,
+      "liveBytes": 3215846119
+    },
+    {
+      "id": "Project-AgML/lentil_disease_classification",
+      "kind": "crop images",
+      "bytes": 73836213,
+      "liveBytes": 73840148
+    },
+    {
+      "id": "Project-AgML/maize_disease_classification",
+      "kind": "crop images",
+      "bytes": 7528242288,
+      "liveBytes": 7528246067
+    },
+    {
+      "id": "Project-AgML/maize_nitrogen_deficiency_classification",
+      "kind": "crop images",
+      "bytes": 514177576,
+      "liveBytes": 514181540
+    },
+    {
+      "id": "Project-AgML/malabar_spinach_disease_classification",
+      "kind": "crop images",
+      "bytes": 8577633204,
+      "liveBytes": 8577637650
+    },
+    {
+      "id": "Project-AgML/orange_leaf_HLB_classification",
+      "kind": "crop images",
+      "bytes": 1191169096,
+      "liveBytes": 1191172764
+    },
+    {
+      "id": "Project-AgML/papaya_leaf_disease_classification_bangladesh",
+      "kind": "crop images",
+      "bytes": 5038336997,
+      "liveBytes": 5038341846
+    },
+    {
+      "id": "Project-AgML/papaya_leaf_disease_classification_bd",
+      "kind": "crop images",
+      "bytes": 13399766511,
+      "liveBytes": 13399770780
+    },
+    {
+      "id": "Project-AgML/pepper_disease_pest_classification",
+      "kind": "crop images",
+      "bytes": 886186963,
+      "liveBytes": 886191165
+    },
+    {
+      "id": "Project-AgML/plant_leaf_disease_classification",
+      "kind": "crop images",
+      "bytes": 958168710,
+      "liveBytes": 958173871
+    },
+    {
+      "id": "Project-AgML/plantcity_leaf_disease_classification",
+      "kind": "crop images",
+      "bytes": 7308461497,
+      "liveBytes": 7308473155
+    },
+    {
+      "id": "Project-AgML/potato_disease_classification",
+      "kind": "crop images",
+      "bytes": 93064969,
+      "liveBytes": 93069718
+    },
+    {
+      "id": "Project-AgML/potato_leaf_blight_classification",
+      "kind": "crop images",
+      "bytes": 10515482,
+      "liveBytes": 7170482397
+    },
+    {
+      "id": "Project-AgML/potato_leaf_disease_classification",
+      "kind": "crop images",
+      "bytes": 754479813,
+      "liveBytes": 754561311
+    },
+    {
+      "id": "Project-AgML/radish_leaf_disease_classification",
+      "kind": "crop images",
+      "bytes": 472495756,
+      "liveBytes": 472499943
+    },
+    {
+      "id": "Project-AgML/rice_disease_classification_bangladesh",
+      "kind": "crop images",
+      "bytes": 3378056310,
+      "liveBytes": 3378061222
+    },
+    {
+      "id": "Project-AgML/rice_leaf_disease_classification_2",
+      "kind": "crop images",
+      "bytes": 464347363,
+      "liveBytes": 464351448
+    },
+    {
+      "id": "Project-AgML/rice_leaf_disease_classification_bd",
+      "kind": "crop images",
+      "bytes": 90205016,
+      "liveBytes": 90209644
+    },
+    {
+      "id": "Project-AgML/rice_leaf_disease_classification_india",
+      "kind": "crop images",
+      "bytes": 207795551,
+      "liveBytes": 207799545
+    },
+    {
+      "id": "Project-AgML/soybean_insect_classification",
+      "kind": "crop images",
+      "bytes": 865233446,
+      "liveBytes": 865236971
+    },
+    {
+      "id": "Project-AgML/soybean_leaf_disease_classification",
+      "kind": "crop images",
+      "bytes": 2848562521,
+      "liveBytes": 2848566564
+    },
+    {
+      "id": "Project-AgML/soybean_leaf_disease_classification_brazil",
+      "kind": "crop images",
+      "bytes": 865233140,
+      "liveBytes": 865237119
+    },
+    {
+      "id": "Project-AgML/sugarcane_leaf_disease_classification",
+      "kind": "crop images",
+      "bytes": 790225610,
+      "liveBytes": 790229964
+    },
+    {
+      "id": "Project-AgML/sunflower_disease_classification",
+      "kind": "crop images",
+      "bytes": 1836636286,
+      "liveBytes": 1836640386
+    },
+    {
+      "id": "Project-AgML/taro_leaf_disease_classification",
+      "kind": "crop images",
+      "bytes": 1669832471,
+      "liveBytes": 1669837845
+    },
+    {
+      "id": "Project-AgML/teaLeafBD_disease_classification",
+      "kind": "crop images",
+      "bytes": 1353360566,
+      "liveBytes": 1353364937
+    },
+    {
+      "id": "Project-AgML/tea_leaf_disease_classification_bangladesh",
+      "kind": "crop images",
+      "bytes": 258835659,
+      "liveBytes": 258839661
+    },
+    {
+      "id": "Project-AgML/tea_leaf_disease_classification_bangladesh_2",
+      "kind": "crop images",
+      "bytes": 2916600161,
+      "liveBytes": 2916604636
+    },
+    {
+      "id": "Project-AgML/tea_sickness_classification",
+      "kind": "crop images",
+      "bytes": 780957799,
+      "liveBytes": 780962239
+    },
+    {
+      "id": "Project-AgML/tomato_leaf_disease",
+      "kind": "crop images",
+      "bytes": 187050355,
+      "liveBytes": 187054387
+    },
+    {
+      "id": "Project-AgML/turmeric_disease_classification",
+      "kind": "crop images",
+      "bytes": 2873429688,
+      "liveBytes": 2873557437
+    },
+    {
+      "id": "Project-AgML/turmeric_leaf_disease_classification",
+      "kind": "crop images",
+      "bytes": 3329180292,
+      "liveBytes": 3329185013
+    },
+    {
+      "id": "Project-AgML/tuta_absoluta_tomato_damage_classification",
+      "kind": "crop images",
+      "bytes": 1870950208,
+      "liveBytes": 1870954747
+    },
+    {
+      "id": "Project-AgML/uci_rice_leaf_diseases_classification",
+      "kind": "crop images",
+      "bytes": 171416999,
+      "liveBytes": 171421405
+    },
+    {
+      "id": "Project-AgML/watermelon_disease_classification",
+      "kind": "crop images",
+      "bytes": 6812365621,
+      "liveBytes": 6812370074
+    },
+    {
+      "id": "santhi99/bengali_data_from_openslr37bn_bd",
+      "kind": "speech",
+      "bytes": 22129771,
+      "liveBytes": 22132769
+    },
+    {
+      "id": "santhi99/bengali_data_openslr53",
+      "kind": "speech",
+      "bytes": 175743610,
+      "liveBytes": 175746622
+    },
+    {
+      "id": "ylacombe/english_dialects",
+      "kind": "speech",
+      "bytes": 8983178426,
+      "liveBytes": 8983194976
+    }
+  ]
+}

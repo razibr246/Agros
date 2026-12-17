@@ -74,7 +74,8 @@
     "bot:30m": "node scripts/bot/agros_bot.mjs --continuous --interval-ms=1800000",
     "photos:crops": "node scripts/photos/crop_photos.mjs",
     "photos:paddy": "node scripts/photos/golden_paddy.mjs",
-    "data:llms": "node scripts/build/llms_full.mjs"
+    "data:llms": "node scripts/build/llms_full.mjs",
+    "data:training-size": "node scripts/fetch/training-data-size.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.135.0",
