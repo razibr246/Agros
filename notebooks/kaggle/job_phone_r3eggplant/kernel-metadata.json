@@ -1,0 +1,23 @@
+{
+ "id": "razibr246/agros-doctor-phone-r3eggplant",
+ "title": "agros-doctor-phone-r3eggplant",
+ "code_file": "agros_doctor_phone.py",
+ "language": "python",
+ "kernel_type": "script",
+ "is_private": true,
+ "enable_gpu": true,
+ "enable_tpu": false,
+ "enable_internet": true,
+ "dataset_sources": [
+  "ahsanurparul/brinjal-dataset",
+  "kamalmoha/eggplant-disease-recognition-dataset",
+  "mdrezaulkarimkyau/brinjal-leaf-dataset",
+  "ohmahler91/eggplant-leaf-disease-dataset-from-bangladesh",
+  "rakibrabbi/eggplant-leaf-disease-classification-dataset",
+  "researchforus/eggplant-leaf-disease-dataset",
+  "soysob/preprocessed-dataset"
+ ],
+ "competition_sources": [],
+ "kernel_sources": [],
+ "model_sources": []
+}
