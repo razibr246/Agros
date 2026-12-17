@@ -106,6 +106,10 @@ export const CROP_CLASS_NAMES = {
     white_mold: { bn: 'সাদা ছত্রাক', en: 'White mould' },
     wilt: { bn: 'ঢলে পড়া (উইল্ট)', en: 'Wilt' },
     insect_pest: { bn: 'পোকার আক্রমণ', en: 'Insect damage' },
+    fruit_shoot_borer: { bn: 'ডগা ও ফল ছিদ্রকারী পোকা', en: 'Shoot and fruit borer' },
+    phomopsis_blight: { bn: 'ফোমপসিস ব্লাইট (ফল পচা)', en: 'Phomopsis blight' },
+    fruit_rot: { bn: 'ফল পচা (ভেজা পচা)', en: 'Fruit rot (wet rot)' },
+    fruit_cracking: { bn: 'ফল ফেটে যাওয়া', en: 'Fruit cracking' },
     healthy: { bn: 'সুস্থ', en: 'Healthy' },
   },
   chili: {

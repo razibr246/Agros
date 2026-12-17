@@ -255,7 +255,10 @@ CANON = {
     'maize': [(('healthy',), 'healthy'), (('rust',), 'common_rust'), (('grayleaf', 'greyleaf', 'cercospora'), 'gray_leaf_spot'),
               (('leafblight', 'northern', 'nlb', 'blight'), 'leaf_blight'), (('mln', 'lethal'), 'maize_lethal_necrosis'),
               (('msv', 'streak'), 'maize_streak_virus')],
-    'eggplant': [(('healthy', 'fresh'), 'healthy'), (('insect', 'pest'), 'insect_pest'), (('mosaic',), 'mosaic_virus'),
+    # ahsanurparul/brinjal-dataset spells healthy "Healty" and names fruit problems; first match wins, borer before pest
+    'eggplant': [(('healthy', 'fresh', 'healty'), 'healthy'), (('fruitborer', 'shootborer'), 'fruit_shoot_borer'),
+                 (('phomopsis',), 'phomopsis_blight'), (('wetrot', 'fruitrot'), 'fruit_rot'), (('creaking', 'cracking'), 'fruit_cracking'),
+                 (('insect', 'pest'), 'insect_pest'), (('mosaic',), 'mosaic_virus'),
                  (('littleleaf', 'smallleaf'), 'little_leaf'), (('whitemold', 'sclerotinia'), 'white_mold'), (('wilt',), 'wilt'),
                  (('cercospora', 'leafspot'), 'leaf_spot')],
     'chili': [(('healthy', 'good'), 'healthy'), (('curl', 'chilcv'), 'leaf_curl'), (('whitefly',), 'whitefly'), (('yellow',), 'yellowish'),

@@ -22,7 +22,7 @@ const TNAU_FOR = {
   banana: { sigatoka: /sigatoka/i, panama_wilt: /^Panama/, bract_mosaic_virus: /Bract/ },
 };
 // classes that are a pest, not a disease: the cause is the animal itself
-const PESTS = new Set(['aphid', 'mite', 'stem_fly', 'hispa', 'leaf_folder', 'dead_heart', 'flea_beetle', 'cutting_weevil', 'gall_midge',
+const PESTS = new Set(['aphid', 'fruit_shoot_borer', 'mite', 'stem_fly', 'hispa', 'leaf_folder', 'dead_heart', 'flea_beetle', 'cutting_weevil', 'gall_midge',
   'insect_pest', 'whitefly', 'pest']);
 
 export const KIND_NAMES = {
