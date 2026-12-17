@@ -17,7 +17,7 @@ USER = os.environ.get('KAGGLE_USERNAME', 'razibr246')
 DRY = '--dry' in sys.argv
 MAX_RUNNING, RETRIES = 2, 2
 # the ten crops on the Crop Doctor page (tomato has its own model), most-grown first (FAOSTAT 2024 area), crop check last
-QUEUE = ['rice', 'wheat', 'potato', 'maize', 'mango', 'lentil', 'chili', 'banana', 'gate']   # eggplant runs on Colab (notebooks/colab/agros_r3eggplant_colab.ipynb)
+QUEUE = ['rice', 'wheat', 'potato', 'maize', 'mango', 'lentil', 'chili', 'banana', 'gate', 'eggplant']   # eggplant last: Colab (notebooks/colab/agros_r3eggplant_colab.ipynb) may finish it first
 SETTINGS = dict(AGROS_ARCH='convnext_t', AGROS_IMG='288', AGROS_EPOCHS_HEAD='2', AGROS_EPOCHS_FINE='25', AGROS_AUG='field')
 STATE = ROOT / '.cache' / 'kaggle_queue.json'   # local notes only (tries, collected); Kaggle stays the source of truth
 OUT = ROOT / '.cache' / 'kaggle_out'
