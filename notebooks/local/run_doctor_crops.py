@@ -233,6 +233,122 @@ FIELD = {
 }
 EXT = ('.jpg', '.jpeg', '.png', '.bmp', '.webp')
 
+# ---- Round 3 (Dec 2026): more public photos for the ten crops on the Crop Doctor page, found by searching Kaggle and
+# Hugging Face per crop. A new set's folders are read by keyword into the crop's own classes (CANON); a folder that names
+# none of them is left out and counted, never guessed. Augmented, annotated (boxes drawn on), mask and segmentation
+# folders are left out: they repeat or alter the same leaves. Photos repeated across sets share a difference-hash
+# group, so a copy never sits on both sides of the split, and the field check drops near-copies of training photos.
+CANON = {
+    'rice': [(('narrowbrown',), 'narrow_brown_spot'), (('leafstreak',), 'bacterial_leaf_streak'),
+             (('bacterialleafblight', 'bacterialblight', 'blb'), 'bacterial_leaf_blight'), (('brownspot',), 'brown_spot'),
+             (('sheathblight',), 'sheath_blight'), (('blast',), 'blast'), (('scald',), 'leaf_scald'), (('hispa',), 'hispa'),
+             (('tungro',), 'tungro'), (('leaffolder', 'leafroller'), 'leaf_folder'), (('healthy', 'normal'), 'healthy')],
+    'wheat': [(('healthy', 'control'), 'healthy'), (('blast',), 'blast'), (('leafrust', 'brownrust'), 'brown_rust'),
+              (('stemrust', 'blackrust'), 'black_rust'), (('yellowrust', 'striperust'), 'yellow_rust'), (('septoria',), 'septoria'),
+              (('aphid',), 'aphid'), (('mildew',), 'mildew'), (('smut',), 'smut'), (('mite',), 'mite'), (('stemfly',), 'stem_fly'),
+              (('fusarium', 'headblight', 'scab'), 'fusarium_head_blight'), (('tanspot',), 'tan_spot'),
+              (('rootrot',), 'common_root_rot'), (('leafblight',), 'leaf_blight')],
+    'lentil': [(('ascochyta',), 'ascochyta_blight'), (('rust',), 'rust'), (('mildew',), 'powdery_mildew'), (('normal', 'healthy'), 'healthy')],
+    'potato': [(('healthy',), 'healthy'), (('lateblight', 'phytop'), 'late_blight'), (('earlyblight', 'alternaria', 'fungi', 'fungal'), 'fungal'),
+               (('virus', 'viral', 'mosaic', 'leafroll'), 'viral'), (('bacteri', 'blackleg'), 'bacterial'), (('nematode',), 'nematode'),
+               (('pest', 'insect'), 'pest')],
+    'maize': [(('healthy',), 'healthy'), (('rust',), 'common_rust'), (('grayleaf', 'greyleaf', 'cercospora'), 'gray_leaf_spot'),
+              (('leafblight', 'northern', 'nlb', 'blight'), 'leaf_blight'), (('mln', 'lethal'), 'maize_lethal_necrosis'),
+              (('msv', 'streak'), 'maize_streak_virus')],
+    'eggplant': [(('healthy', 'fresh'), 'healthy'), (('insect', 'pest'), 'insect_pest'), (('mosaic',), 'mosaic_virus'),
+                 (('littleleaf', 'smallleaf'), 'little_leaf'), (('whitemold', 'sclerotinia'), 'white_mold'), (('wilt',), 'wilt'),
+                 (('cercospora', 'leafspot'), 'leaf_spot')],
+    'chili': [(('healthy', 'good'), 'healthy'), (('curl', 'chilcv'), 'leaf_curl'), (('whitefly',), 'whitefly'), (('yellow',), 'yellowish'),
+              (('cercospora', 'leafspot', 'bacterialspot'), 'leaf_spot')],
+    'mango': [(('healthy',), 'healthy'), (('anthracnose',), 'anthracnose'), (('canker',), 'bacterial_canker'), (('weevil',), 'cutting_weevil'),
+              (('dieback',), 'die_back'), (('gall',), 'gall_midge'), (('powdery', 'mildew'), 'powdery_mildew'), (('sooty',), 'sooty_mould')],
+    'banana': [(('healthy',), 'healthy'), (('cordana',), 'cordana'), (('sigatoka',), 'sigatoka'), (('panama', 'fusarium'), 'panama_wilt'),
+               (('moko',), 'moko'), (('bract', 'mosaic'), 'bract_mosaic_virus'), (('pestalotiopsis',), 'pestalotiopsis'),
+               (('insect', 'pest', 'weevil'), 'insect_pest')],
+}
+SKIP_WORDS = ('augment', 'annotat', 'visuali', 'mask', 'segment', 'bbox', 'yolo', 'label')
+clean = lambda p: not any(w in p.as_posix().lower() for w in SKIP_WORDS)
+
+
+def canon(crop):
+    """folder -> class by CANON[crop]: the photo's own folder first, then its parent (a set with Train/<class>/x.jpg or
+    <class>/Train/x.jpg); None when no folder names one of the crop's classes."""
+    table = CANON[crop]
+    def cls(f):
+        for d in (f.parent, f.parent.parent):
+            n = norm(d.name).replace('_', '')
+            for words, c in table:
+                if any(w in n for w in words): return c
+        return None
+    return cls
+
+
+kag = lambda slug, owner, note, crop, keep=clean, lic='as published on Kaggle': dict(
+    kind='folder', slug=slug, ref=f'{owner}/{slug}', source=f'{owner}/{slug} ({note})', licence=lic, keep=keep, cls=canon(crop))
+hfr = lambda repo, crop, note, lic='as published on Hugging Face': dict(
+    kind='hf', repo=repo, source=f'huggingface.co/datasets/{repo} ({note})', licence=lic, alias={}, cls=canon(crop))
+ROUND3 = {
+    'rice': [kag('riceleafdiseasebd-dataset', 'shahiismyname', 'RiceLeafDiseaseBD, Bangladesh smartphone field photos', 'rice'),
+             kag('rice-leaf-disease-an-images-dataset', 'alamshihab075', 'Bangladesh', 'rice'),
+             kag('complete-rice-disease-dataset-southern-asia', 'promitsarker', 'South Asia', 'rice'),
+             hfr('Project-AgML/rice_leaf_bacterial_fungal', 'rice', 'AgML, raw photos only', 'CC-BY-4.0')],
+    'wheat': [kag('wheat-disease', 'freedomfighter1290', 'wheat diseases and pests', 'wheat'),
+              kag('new-wheat-leaf-disease-multiclass-dataset', 'srkuhin', 'WLD multiclass', 'wheat')],
+    'lentil': [kag('lentil', 'truongnhatquangk18dn', 'Lentil Disease Dataset', 'lentil')],
+    'potato': [kag('potato-crop-disease-and-health-dataset', 'shuvokumarbasak4004', 'Bangladesh', 'potato'),
+               kag('potato-leaf-disease-dataset', 'nirmalsankalana', 'potato leaves', 'potato')],
+    'maize': [kag('maize-diseases', 'kaustavbiswal', 'maize leaves', 'maize'), kag('corn-leaf-disease', 'ndisan', 'corn leaves', 'maize'),
+              hfr('Project-AgML/maize_disease_classification', 'maize', 'AgML, East Africa: lethal necrosis and streak virus', 'CC-BY-4.0')],
+    'eggplant': [kag('eggplant-leaf-disease-classification-dataset', 'rakibrabbi', 'eggplant leaves', 'eggplant'),
+                 kag('eggplant-leaf-disease-dataset', 'researchforus', 'eggplant leaves', 'eggplant'),
+                 kag('brinjal-dataset', 'ahsanurparul', 'Bangladesh', 'eggplant')],
+    'chili': [kag('chili-leaf-disease-image-dataset', 'arniyusfin', 'chili leaves', 'chili'),
+              kag('chilli-plant-diseases-dataset', 'ravindubandara3002', 'Sri Lanka', 'chili'),
+              hfr('WaruniSHA/chilli-diseases', 'chili', 'Sri Lanka')],
+    'mango': [kag('mango-disease-dataset', 'sahilsinghchahar', 'mango leaves', 'mango'),
+              kag('leaf-disease-dataset-mango-rice-wheat', 'salehrafi', 'Bangladesh, mango folders', 'mango',
+                  keep=lambda p: clean(p) and 'mango' in p.as_posix().lower()),
+              kag('mango-leaf-dataset-bd', 'sayeedbinkamal', 'Bangladesh', 'mango')],
+    'banana': [kag('banana-leaf-disease', 'twakihasan', 'BLD', 'banana'), kag('banana-leaf-disease-dataset', 'twakihasan', 'banana leaves', 'banana'),
+               kag('banana-and-lychee-disease-dataset', 'mirshaon', 'banana folders only', 'banana',
+                   keep=lambda p: clean(p) and 'banana' in p.as_posix().lower())],
+}
+if os.environ.get('AGROS_ROUND3', '1') != '0':
+    for _c, _parts in ROUND3.items(): CROPS[_c]['parts'] = [*CROPS[_c]['parts'], *_parts]
+    # wheat's main set: read through the same names, so its stray "blast_test" folder joins blast
+    CROPS['wheat']['parts'][0] = {**CROPS['wheat']['parts'][0], 'cls': canon('wheat')}
+    # the crop check learns the new photos too, under each crop's name
+    CROPS['gate']['parts'] = [*CROPS['gate']['parts'], *[as_(p, c) for c, v in ROUND3.items() for p in v]]
+    # new field checks: sets never trained on, from other farms and cameras
+    FIELD['rice'] = [*FIELD['rice'], dict(slug='rice-disease', source='jonathanrjpereira/rice-disease (field photos)', map='canon')]
+    FIELD['wheat'] = [*FIELD['wheat'], dict(slug='wheat-leaf-disease-dataset-for-dl-classification',
+                                            source='yilikalfikru/wheat-leaf-disease-dataset-for-dl-classification', map='canon')]
+    FIELD['maize'] = [*FIELD['maize'], dict(slug='maize-leaf-disease-tanzania-planthead',
+                                            source='nelsonkiptanui/maize-leaf-disease-tanzania-planthead (Tanzania field)', map='canon')]
+    FIELD['potato'] = [dict(hf='InriaXagriscienceFM/potato_field_leaves_with_disease_symptom_classification',
+                            source='InriaXagriscienceFM potato field leaves (Alt = early blight, Mil = late blight, Vir = virus)',
+                            map={'alt': 'fungal', 'mil': 'late_blight', 'vir': 'viral', 'oth': None, 'syl': None})]
+# every Kaggle set each crop needs (training and field check), so a crop's job attaches only its own data
+SETS_FOR = {
+    'rice': ['rtlmhjbn/ip02-dataset', 'imbikramsaha/paddy-doctor', 'raihan150146/rice-leaf-diseases-dataset', 'shayanriyaz/riceleafs',
+             'vbookshelf/rice-leaf-diseases', 'jonathanrjpereira/rice-disease'],
+    'wheat': ['kushagra3204/wheat-plant-diseases', 'shadabhussain/cgiar-computer-vision-for-crop-disease', 'salmaneunus/wheat-blast-new-dataset-train-val-test',
+              'yasserhessein/wheat-disease-dataset-small', 'jocelyndumlao/wheat-nitrogen-deficiency-and-leaf-rust-image', 'olyadgetch/wheat-leaf-dataset',
+              'yilikalfikru/wheat-leaf-disease-dataset-for-dl-classification'],
+    'mustard': ['ruhul20/mustard-flea-beetle-dataset', 'rtlmhjbn/ip02-dataset'],
+    'lentil': [], 'pest': ['rtlmhjbn/ip02-dataset'],
+    'mango': ['aryashah2k/mango-leaf-disease-dataset', 'shuvokumarbasak4004/the-mango-leaf-disease-classification-dataset'],
+    'potato': ['srkuhin/field-based-potato-leaf-disease-dataset'],
+    'maize': ['smaranjitghose/corn-or-maize-leaf-disease-dataset', 'qramkrishna/corn-leaf-infection-dataset', 'nelsonkiptanui/maize-leaf-disease-tanzania-planthead'],
+    'eggplant': ['kamalmoha/eggplant-disease-recognition-dataset', 'ohmahler91/eggplant-leaf-disease-dataset-from-bangladesh',
+                 'soysob/preprocessed-dataset', 'mdrezaulkarimkyau/brinjal-leaf-dataset'],
+    'banana': ['shifatearman/bananalsd', 'sujaykapadnis/banana-disease-recognition-dataset', 'rayhanarlistya/banana-leaf-disease-dataset-v4'],
+    'chili': ['dhenyd/chili-plant-disease', 'crewsat/chili-leaf-disease-image-dataset', 'abdulrosyidkun/chili-leaf-disease-ponorogo-east-java'],
+}
+for _c, _parts in ROUND3.items():
+    SETS_FOR[_c] = [*SETS_FOR[_c], *[p['ref'] for p in _parts if p.get('ref')]]
+SETS_FOR['gate'] = sorted({r for c, v in SETS_FOR.items() for r in v} | {'emmarex/plantdisease', 'jessicali9530/caltech256'})
+
 
 def find_root(slug):
     """Kaggle mounts an attached dataset under /kaggle/input/<slug> (or deeper, by owner); locally under .cache/datasets."""
@@ -247,7 +363,7 @@ def hf_folder(repo, alias):
     from huggingface_hub import snapshot_download
     out = CACHE.parent / 'hf_folders' / repo
     if out.exists(): return out
-    src = snapshot_download(repo_id=f'Project-AgML/{repo}', repo_type='dataset', local_dir=str(CACHE.parent / 'hf' / repo),
+    src = snapshot_download(repo_id=repo if '/' in repo else f'Project-AgML/{repo}', repo_type='dataset', local_dir=str(CACHE.parent / 'hf' / repo),
                             ignore_patterns=['augmented/*', '*augmented*'])
     for f in sorted(pathlib.Path(src).rglob('*.parquet')):
         t = pq.read_table(f); meta = json.loads(t.schema.metadata[b'huggingface'])
@@ -279,13 +395,18 @@ def parts_of(crop):
 def photos_of(crop):
     rng = np.random.default_rng(SEED); by = {}
     for part in parts_of(crop):
-        root = (hf_folder(part['repo'], part['alias']) if part['kind'] == 'hf' else
-                pathlib.Path(part['path']) if part['kind'] == 'local' else find_root(part['slug']))
+        try:
+            root = (hf_folder(part['repo'], part['alias']) if part['kind'] == 'hf' else
+                    pathlib.Path(part['path']) if part['kind'] == 'local' else find_root(part['slug']))
+        except (Exception, SystemExit) as e:   # one missing or unreadable set must not cost the crop its run: logged, skipped
+            log(crop, 'SKIPPED source', part['source'], repr(e)[:200]); continue
+        n0 = sum(map(len, by.values()))
         keep, cls = part.get('keep', lambda p: True), part.get('cls', lambda f: norm(f.parent.name))
         for f in sorted(root.rglob('*')):
             if f.suffix.lower() in EXT and keep(f):
                 c = cls(f)
                 if c: by.setdefault(c, []).append(f)
+        log(crop, 'source', part['source'], 'photos kept', sum(map(len, by.values())) - n0)
     kept = {c: sorted(rng.choice(fs, MAX_PER_CLASS, replace=False).tolist()) if len(fs) > MAX_PER_CLASS else fs for c, fs in by.items()}
     log(crop, {c: f'{len(kept[c])}/{len(by[c])}' for c in sorted(by)})
     return {c: len(by[c]) for c in by}, [(f, c) for c in sorted(kept) for f in kept[c]]
@@ -377,15 +498,18 @@ def field_check(crop, m, classes, idx, cut, train_hashes=None):
     out = []
     for fs in FIELD.get(crop, []):
         try:
-            root = find_root(fs['slug'])
-        except Exception as e:
+            root = hf_folder(fs['hf'], {}) if fs.get('hf') else find_root(fs['slug'])
+        except (Exception, SystemExit) as e:
             out.append(dict(source=fs['source'], error=f'not found: {e!r}'[:200])); continue
         items = []
         for f in sorted(root.rglob('*')):
             if f.suffix.lower() not in EXT or not fs.get('keep', lambda p: True)(f): continue
             c = norm(f.parent.name); c = RICE.get(c, c) if crop == 'rice' else c
             c = 'healthy' if 'healthy' in c else c   # "Healthy Rice Leaf" and the like
-            want = fs['map'].get(c, 'skip') if isinstance(fs['map'], dict) else (c if c in idx else None)
+            if fs['map'] == 'canon':   # read by the crop's keywords; a folder naming none of its classes is not scored
+                k = canon(crop)(f); want = k if k in idx else 'skip'
+            else:
+                want = fs['map'].get(c, 'skip') if isinstance(fs['map'], dict) else (c if c in idx else None)
             if want != 'skip': items.append((f, want))
         # a photo almost the same as a training photo (a burst of shots of one leaf) is not a field test: left out, counted
         near = 0

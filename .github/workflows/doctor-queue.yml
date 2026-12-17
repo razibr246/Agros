@@ -1,0 +1,58 @@
+# Round 3 crop doctor queue (notebooks/kaggle/queue.py), every 2 hours, so training goes on while the laptop is off:
+# it starts the next crop's Kaggle GPU job when fewer than two are running, downloads finished ones and runs the
+# promotion check as a dry run. The report goes to the run summary and the files to an artifact. It never promotes a
+# model or commits: a person runs `node scripts/ml/promote_doctor.mjs <folder> --apply` on a downloaded artifact.
+# Needs repository secrets KAGGLE_USERNAME and KAGGLE_KEY (kaggle.com -> Settings -> API -> Create New Token);
+# without them it stops at the first step and says so.
+name: doctor-queue
+on:
+  schedule:
+    - cron: '17 */2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: doctor-queue
+  cancel-in-progress: false
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+    steps:
+      - name: Kaggle secrets present
+        run: |
+          if [ -z "$KAGGLE_USERNAME" ] || [ -z "$KAGGLE_KEY" ]; then
+            echo "Add the KAGGLE_USERNAME and KAGGLE_KEY repository secrets to run the queue from GitHub." | tee -a "$GITHUB_STEP_SUMMARY"; exit 1
+          fi
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install -q kaggle && npm ci
+      # the queue's own notes (tries, which jobs were collected) carried from one tick to the next
+      - uses: actions/cache@v5
+        with:
+          path: .cache/kaggle_queue.json
+          key: doctor-queue-${{ github.run_id }}
+          restore-keys: doctor-queue-
+      - name: Queue tick
+        run: python notebooks/kaggle/queue.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Promotion checks of collected jobs
+        run: cat .cache/kaggle_out/*/promotion_check.txt 2>/dev/null >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v6
+        with:
+          name: doctor-queue-${{ github.run_number }}
+          path: |
+            .cache/kaggle_out/**/*.json
+            .cache/kaggle_out/**/*.onnx
+            .cache/kaggle_out/**/*.log
+            .cache/kaggle_out/**/promotion_check.txt
+          if-no-files-found: ignore
+          retention-days: 30

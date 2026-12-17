@@ -56,6 +56,23 @@ if MODE == 'phone':   # phone-sized ONNX models for crops with no on-phone model
     crops = sys.argv[3:] or ['wheat', 'mustard']
     import ast, re as _re
     new_sets = ast.literal_eval(_re.search(r'NEW_CROP_SETS = (\[.*?\])', src, _re.S).group(1))
+    # round 3: a job attaches only the sets its crops need (SETS_FOR in run_doctor_crops.py), not every set at once
+    sys.path.insert(0, str(LOCAL)); os.environ.setdefault('AGROS_SETS_ONLY', '1')
+    sets_for = None
+    try:
+        import importlib.util as _iu
+        _m = _re.search(r"SETS_FOR = (\{.*?\n\})", src, _re.S)
+        sets_for = ast.literal_eval(_m.group(1)) if _m else None
+        r3 = {m.group(1): f"{m.group(2)}/{m.group(1)}" for m in _re.finditer(r"kag\('([^']+)', '([^']+)'", src)}
+        r3_by_crop = {}
+        _blk = _re.search(r"ROUND3 = \{(.*?)\n\}", src, _re.S).group(1)
+        _pieces = _re.split(r"\n    '(\w+)': \[", '\n' + _blk)
+        for _c, _body in zip(_pieces[1::2], _pieces[2::2]):
+            r3_by_crop[_c] = [r3[m] for m in _re.findall(r"kag\('([^']+)'", _body)]
+        for _c, _refs in r3_by_crop.items(): sets_for[_c] = [*sets_for.get(_c, []), *_refs]
+        sets_for['gate'] = sorted({r for v in sets_for.values() for r in v} | {'emmarex/plantdisease', 'jessicali9530/caltech256'})
+    except Exception as _e:
+        print('SETS_FOR not read, attaching every set:', _e); sets_for = None
     # training settings set here (AGROS_ARCH, AGROS_IMG, AGROS_EPOCHS_*, AGROS_LR_FINE, AGROS_BATCH, AGROS_MAX_PER_CLASS) go into the job
     tune = {k: v for k, v in os.environ.items() if k in ('AGROS_ARCH', 'AGROS_IMG', 'AGROS_EPOCHS_HEAD', 'AGROS_EPOCHS_FINE',
                                                          'AGROS_LR_FINE', 'AGROS_BATCH', 'AGROS_MAX_PER_CLASS', 'AGROS_AUG', 'AGROS_WHEAT_MORE')}
@@ -72,7 +89,7 @@ print('exit', r.returncode, 'outputs:', os.listdir('/kaggle/working'), flush=Tru
     (JOB / 'kernel-metadata.json').write_text(json.dumps({
         'id': f'{user}/agros-doctor-phone' + ('-' + sfx if sfx else ''), 'title': 'agros-doctor-phone' + ('-' + sfx if sfx else ''), 'code_file': 'agros_doctor_phone.py', 'language': 'python',
         'kernel_type': 'script', 'is_private': True, 'enable_gpu': True, 'enable_tpu': False, 'enable_internet': True,
-        'dataset_sources': ['kushagra3204/wheat-plant-diseases', 'ruhul20/mustard-flea-beetle-dataset', 'rtlmhjbn/ip02-dataset', 'imbikramsaha/paddy-doctor',
+        'dataset_sources': sorted({r for c in crops for r in sets_for[c]}) if sets_for and all(c in sets_for for c in crops) else ['kushagra3204/wheat-plant-diseases', 'ruhul20/mustard-flea-beetle-dataset', 'rtlmhjbn/ip02-dataset', 'imbikramsaha/paddy-doctor',
                             # field check (never trained on) and the crop check's plants and everyday things
                             'vbookshelf/rice-leaf-diseases', 'raihan150146/rice-leaf-diseases-dataset', 'olyadgetch/wheat-leaf-dataset',
                             'emmarex/plantdisease', 'jessicali9530/caltech256',
