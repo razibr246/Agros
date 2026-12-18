@@ -22,8 +22,10 @@ job = lambda crop: f'r3{crop}'
 assert "def job(crop): return f'r3{crop}'" in _q, 'queue.py job names changed: update make_local.py'
 
 args = sys.argv[1:]
-OUT = pathlib.Path(args.pop(0)).expanduser() if args and not args[0].isalpha() else pathlib.Path('~/Downloads/Agros_GPU_Training').expanduser()
-CROPS = args or ['mango', 'lentil', 'chili', 'banana', 'eggplant', 'gate']
+NEW = '--new' in args   # the 26 crops with no phone model yet (run_doctor_crops.NEW_CROPS)
+args = [a for a in args if a != '--new']
+OUT = pathlib.Path(args.pop(0)).expanduser() if args and not args[0].isalpha() else \
+    pathlib.Path('~/Downloads/Agros_GPU_Training_New_Crops' if NEW else '~/Downloads/Agros_GPU_Training').expanduser()
 
 # download size of each job's public sets, from the Kaggle and Hugging Face listings (Dec 2026, rounded)
 SIZE_GB = dict(mango=15.3, lentil=0.3, chili=8.9, banana=18.3, eggplant=20.4, gate=190)
@@ -32,10 +34,25 @@ NAMES = dict(mango='Mango (আম)', lentil='Lentil (মসুর)', chili='Chil
 # the training code's own class list for each crop: run_doctor_crops.CANON (crops) and the gate's labels
 src_code = (ROOT / 'notebooks' / 'local' / 'run_doctor_crops.py').read_text()
 ns = {'__file__': str(ROOT / 'notebooks' / 'local' / 'run_doctor_crops.py'), '__name__': 'agros_classes'}
-exec(src_code[:src_code.index('\n', src_code.index("SETS_FOR['gate']"))], ns)
+exec(src_code[:src_code.index('# end of crop tables')], ns)
+NEW_CROPS = ns['NEW_CROPS']
+CROPS = args or (list(NEW_CROPS) if NEW else ['mango', 'lentil', 'chili', 'banana', 'eggplant', 'gate'])
+for _c, (_repo, _bn, _en, _lic, _gb) in NEW_CROPS.items():
+    SIZE_GB[_c], NAMES[_c] = _gb, f'{_en} ({_bn})'
+
+
+def hf_classes(repo):
+    """A new crop's classes as the training code will name them: the AgML card's label names, normalised, healthy joined."""
+    from huggingface_hub import HfApi
+    cd = HfApi().dataset_info(f'Project-AgML/{repo}').card_data.to_dict()
+    di = cd['dataset_info']; di = di[0] if isinstance(di, list) else di
+    lab = next(f for f in di['features'] if f['name'] == 'label')['dtype']['class_label']['names'].values()
+    return sorted({ns['HEALTHY_ALIAS'].get(ns['norm'](n), ns['norm'](n)) for n in lab})
 GATE = json.loads((ROOT / 'public' / 'models' / 'doctor' / 'gate_labels.json').read_text())['classes']
-classes = lambda c: GATE if c == 'gate' else sorted({k for _, k in ns['CANON'][c]})
-HF_SETS = dict(lentil=['Project-AgML/lentil_disease_classification'], chili=['WaruniSHA/chilli-diseases'])
+_cls = {}
+classes = lambda c: GATE if c == 'gate' else _cls.setdefault(c, hf_classes(NEW_CROPS[c][0]) if c in NEW_CROPS else sorted({k for _, k in ns['CANON'][c]}))
+HF_SETS = dict(lentil=['Project-AgML/lentil_disease_classification'], chili=['WaruniSHA/chilli-diseases'],
+               **{c: [f'Project-AgML/{v[0]}'] for c, v in NEW_CROPS.items()})
 
 SETUP = r'''# 1. Where am I running? Settings and the trials to search (edit TRIALS to skip or add one)
 import os, pathlib, shutil, subprocess, sys
@@ -174,7 +191,7 @@ def guide(crop, sets):
         '(ConvNeXt-Tiny 288 px, ConvNeXt-Tiny 384 px, EfficientNetV2-S 384 px, ConvNeXt-Tiny with twice the photos a class; '
         '25 to 30 fine-tune epochs, field-style augmentation, int8 ONNX for the phone) and picks the best on **validation '
         'photos only**. Test and field-check photos are never used to pick, so their scores stay honest. Colab and Kaggle '
-        f'run only the first trial (the Kaggle round 3 job `{job(crop)}`; 12 epochs on free Colab). Edit `TRIALS` in cell 1 '
+        f'run only the first trial (the Kaggle round 3 settings; 12 epochs on free Colab). Edit `TRIALS` in cell 1 '
         'to skip or add a trial. A trial that finished is not run again if you restart.', '',
         f'**Classes ({len(cls)}):** ' + ', '.join(f'`{c}`' for c in cls), '',
         f'**Datasets ({len(sets) + len(hf)} public sets, about {SIZE_GB[crop]} GB to download, about {need:.0f} GB free disk needed):**', '',
@@ -215,8 +232,9 @@ for n, crop in enumerate(CROPS, 1):
     subprocess.run([sys.executable, str(ROOT / 'notebooks' / 'kaggle' / 'make_kernel.py'), 'razibr246', 'phone', crop],
                    env=env, cwd=ROOT, check=True, capture_output=True)
     jd = ROOT / 'notebooks' / 'kaggle' / f'job_phone_{job(crop)}'
-    sets = json.loads((jd / 'kernel-metadata.json').read_text())['dataset_sources']
+    sets = [] if crop in NEW_CROPS else json.loads((jd / 'kernel-metadata.json').read_text())['dataset_sources']
     jobsrc = (jd / 'agros_doctor_phone.py').read_text()
+    if crop in NEW_CROPS: shutil.rmtree(jd)   # a new crop has no Kaggle job: its folder was only a build step
     assert "'AGROS_EPOCHS_FINE': '25'" in jobsrc
     cells = [md(guide(crop, sets)), code(SETUP.format(crop=crop, need=SIZE_GB[crop])), code(GPU), code(DATA.format(sets=sets)),
              code('# The training code (the Kaggle job script, with run_doctor_crops.py inside). Run this cell; do not edit it.\n'
@@ -233,8 +251,11 @@ for n, crop in enumerate(CROPS, 1):
 where = lambda g: 'own PC only' if g * 2.2 > 70 else 'Colab, Kaggle or own PC'
 (OUT / 'README.md').write_text('\n'.join([
     '# Agros crop doctor: notebooks to train on Colab, Kaggle or your own GPU', '',
-    'One notebook per job still to improve after Kaggle round 3 (rice, potato and maize were promoted; wheat was trained '
-    'but kept the shipped model; mustard has no new open data). Each notebook has everything inside, with its own '
+    *(['26 crops that have no phone model yet. Each trains on one published Project AgML set (the biggest, Bangladesh first, '
+       'of the sets already scored in the app); the classes are that set\'s own labels. Run them in any order.']
+      if NEW else ['One notebook per job still to improve after Kaggle round 3 (rice, potato and maize were promoted; wheat '
+                   'was trained but kept the shipped model; mustard has no new open data).']),
+    'Each notebook has everything inside, with its own '
     'instructions in the first cell: upload it to Colab or Kaggle, or open it with Jupyter on a GPU PC, and Run All. '
     'Each ends with `results_<crop>.zip`: send those back.', '',
     '| Notebook | Job | Classes | Datasets | Download | Where |', '|---|---|---|---|---|---|',

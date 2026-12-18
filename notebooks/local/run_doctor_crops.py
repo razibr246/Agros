@@ -352,6 +352,44 @@ for _c, _parts in ROUND3.items():
     SETS_FOR[_c] = [*SETS_FOR[_c], *[p['ref'] for p in _parts if p.get('ref')]]
 SETS_FOR['gate'] = sorted({r for c, v in SETS_FOR.items() for r in v} | {'emmarex/plantdisease', 'jessicali9530/caltech256'})
 
+# 18 Dec 2026: 26 more crops get a phone model of their own, each from ONE Project AgML set (the biggest, Bangladesh first,
+# of the sets already scored in crop_disease_results.json; sets of one crop are not mixed, their class names differ).
+# Classes are the set's own label names; only the different spellings of a healthy leaf are joined. Not in the crop check.
+NEW_CROPS = {   # crop: (AgML repo, bn, en, licence on the card, GB of parquet)
+    'papaya': ('papaya_leaf_disease_classification_bd', 'পেঁপে', 'Papaya', 'Apache-2.0', 13.4),
+    'betel': ('betel_leaf_disease_classification', 'পান', 'Betel leaf', 'CC-BY-4.0', 6.07),
+    'cauliflower': ('cauliflower_leaf_disease_classification', 'ফুলকপি', 'Cauliflower', 'CC-BY-4.0', 5.26),
+    'turmeric': ('turmeric_disease_classification', 'হলুদ', 'Turmeric', 'CC-BY-4.0', 0.26),
+    'guava': ('guava_disease_classification', 'পেয়ারা', 'Guava', 'CC-BY-4.0', 2.16),
+    'ashgourd': ('ash_gourd_disease_classification', 'চালকুমড়া', 'Ash gourd', 'CC-BY-4.0', 1.17),
+    'bean': ('bean_cowpea_leaf_disease_classification', 'শিম ও বরবটি', 'Bean and cowpea', 'CC-BY-4.0', 1.25),
+    'malabar': ('malabar_spinach_disease_classification', 'পুঁইশাক', 'Malabar spinach', 'CC-BY-4.0', 0.71),
+    'jute': ('jute_disease_classification', 'পাট', 'Jute', 'CC-BY-4.0', 0.39),
+    'tea': ('teaLeafBD_disease_classification', 'চা', 'Tea', 'CC-BY-4.0', 1.35),
+    'onion': ('COLD_onion_leaf_disease_classification', 'পেঁয়াজ', 'Onion', 'CC-BY-4.0', 0.02),
+    'blackgram': ('black_gram_disease_classification', 'মাষকলাই', 'Black gram', 'CC-BY-4.0', 1.96),
+    'cotton': ('cotton_leaf_disease_classification_bangladesh_2', 'তুলা', 'Cotton', 'CC-BY-4.0', 0.3),
+    'groundnut': ('groundnut_leaf_disease_classification_2', 'চিনাবাদাম', 'Groundnut', 'CC-BY-4.0', 0.81),
+    'lemon': ('lemon_leaf_disease_classification', 'লেবু', 'Lemon', 'CC-BY-4.0', 0.36),
+    'okra': ('OkraDiseaseNet_disease_classification', 'ঢেঁড়স', 'Okra', 'CC-BY-4.0', 8.79),
+    'sunflower': ('sunflower_disease_classification', 'সূর্যমুখী', 'Sunflower', 'CC-BY-4.0', 1.84),
+    'radish': ('radish_leaf_disease_classification', 'মুলা', 'Radish', 'CC-BY-4.0', 0.47),
+    'watermelon': ('watermelon_disease_classification', 'তরমুজ', 'Watermelon', 'CC-BY-4.0', 2.39),
+    'sugarcane': ('sugarcane_leaf_disease_classification', 'আখ', 'Sugarcane', 'CC-BY-4.0', 0.79),
+    'spinach': ('IDDMSLD_spinach_leaf_disease_classification', 'পালংশাক', 'Spinach', 'CC-BY-4.0', 0.34),
+    'taro': ('taro_leaf_disease_classification', 'কচু', 'Taro', 'CC-BY-4.0', 0.61),
+    'carambola': ('carambola_disease_classification', 'কামরাঙা', 'Carambola', 'CC-BY-4.0', 2.58),
+    'hogplum': ('hog_plum_leaf_disease_classification', 'আমড়া', 'Hog plum', 'CC-BY-4.0', 2.75),
+    'luffa': ('Luffa_disease_classification', 'ধুন্দুল', 'Sponge gourd', 'CC-BY-4.0', 0.99),
+    'soybean': ('soybean_leaf_disease_classification_brazil', 'সয়াবিন', 'Soybean', 'CC-BY-4.0', 0.87),
+}
+HEALTHY_ALIAS = {'healthy_leaf': 'healthy', 'healthy-leaf': 'healthy', 'fresh_leaf': 'healthy', 'fresh': 'healthy'}
+for _c, (_repo, _bn, _en, _lic, _gb) in NEW_CROPS.items():
+    CROPS[_c] = dict(bn=_bn, en=_en, parts=[dict(kind='hf', repo=_repo, source=f'huggingface.co/datasets/Project-AgML/{_repo}',
+                                               licence=_lic, alias=HEALTHY_ALIAS)])
+    SETS_FOR[_c] = []   # Hugging Face only: no Kaggle set to attach
+# end of crop tables
+
 
 def find_root(slug):
     """Kaggle mounts an attached dataset under /kaggle/input/<slug> (or deeper, by owner); locally under .cache/datasets."""
