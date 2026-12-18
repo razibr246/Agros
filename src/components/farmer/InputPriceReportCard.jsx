@@ -1,6 +1,6 @@
 // Crowdsourced Agri-Input & Medicine Price Reporter (localStorage-backed, Bangla/English digits).
 // Adapted from agro-ai/Onkur's MedicinePriceReport.jsx for Agros.
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Tag, CheckCircle2, Plus } from 'lucide-react';
 import { useStore } from '../../store';
 import { STORAGE_PREFIX } from '../../config/brand';
@@ -25,6 +25,16 @@ export default function InputPriceReportCard() {
   const key = `${STORAGE_PREFIX}:input-prices:${upazila?.id || 'bd'}`;
 
   const [reports, setReports] = useState(() => readReports(key));
+  useEffect(() => {
+    const sync = () => setReports(readReports(key));
+    sync();
+    window.addEventListener('agros:input-prices-updated', sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener('agros:input-prices-updated', sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, [key]);
   const [itemId, setItemId] = useState(COMMON_INPUTS[0].id);
   const [price, setPrice] = useState('');
   const [saved, setSaved] = useState(false);
@@ -43,7 +53,10 @@ export default function InputPriceReportCard() {
     if (!res.valid) return;
     const next = [res.record, ...reports].slice(0, 100);
     setReports(next);
-    try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* ignore */ }
+    try {
+      localStorage.setItem(key, JSON.stringify(next));
+      window.dispatchEvent(new CustomEvent('agros:input-prices-updated', { detail: { key } }));
+    } catch { /* ignore */ }
     setPrice('');
     setSaved(true);
     setTimeout(() => setSaved(false), 3000);
