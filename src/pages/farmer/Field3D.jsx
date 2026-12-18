@@ -35,7 +35,7 @@ function useReduced() {
 }
 
 // The viewer: the canvas host, the HTML labels drawn over it and the view buttons.
-function Viewer({ field, soil, sceneRef, anchors, renderLabel, legend, children }) {
+function Viewer({ field, soil, sceneRef, anchors, renderLabel, legend, spacingHud, children }) {
   const { T } = useStore();
   const host = useRef(null);
   const labelEls = useRef({});
@@ -54,14 +54,28 @@ function Viewer({ field, soil, sceneRef, anchors, renderLabel, legend, children 
       } catch (e) { setFailed(true); return; }
       sceneRef.current = sc;
       sc.onFrame((pts) => {
+        const W = host.current?.clientWidth ?? 0, H = host.current?.clientHeight ?? 0;
+        const placed = [];
         for (const p of pts) {
           const el = labelEls.current[p.id];
           if (!el) continue;
-          const W = host.current?.clientWidth ?? 0, H = host.current?.clientHeight ?? 0;
-          const w = el.offsetWidth, h = el.offsetHeight, left = el.dataset.align === 'left';
-          // keep every label inside the frame and clear of the chips along the bottom
-          const x = left ? Math.max(8, Math.min(p.x + 14, W - w - 8)) : Math.max(8 + w / 2, Math.min(p.x, W - w / 2 - 8));
-          const y = Math.max(8 + h / 2 + (left ? 0 : 48), Math.min(p.y, H - h / 2 - 44));
+          const w = el.offsetWidth || 64, h = el.offsetHeight || 28, left = el.dataset.align === 'left';
+          // keep every label inside the frame with 16px margin and clear of top/bottom HUDs
+          const minY = 12 + h / 2 + (left ? 0 : 48);
+          const maxY = H - h / 2 - 48;
+          const x = left ? Math.max(16, Math.min(p.x + 14, W - w - 16)) : Math.max(16 + w / 2, Math.min(p.x, W - w / 2 - 16));
+          let y = Math.max(minY, Math.min(p.y, maxY));
+          if (!p.hidden && w > 0 && h > 0) {
+            const x1 = left ? x : x - w / 2, x2 = left ? x + w : x + w / 2;
+            for (const b of placed) {
+              if (x1 < b.x2 + 6 && x2 + 6 > b.x1 && y - h / 2 < b.y2 + 4 && y + h / 2 + 4 > b.y1) {
+                const down = b.y2 + h / 2 + 6;
+                const up = b.y1 - h / 2 - 6;
+                y = down <= maxY ? down : up >= minY ? up : y;
+              }
+            }
+            placed.push({ x1, y1: y - h / 2, x2, y2: y + h / 2 });
+          }
           el.style.transform = left ? `translate(${x}px, ${y}px) translate(0, -50%)` : `translate(${x}px, ${y}px) translate(-50%, -50%)`;
           el.style.opacity = p.hidden ? '0' : '1';
         }
@@ -79,7 +93,7 @@ function Viewer({ field, soil, sceneRef, anchors, renderLabel, legend, children 
   const go = (v) => { setView(v); sceneRef.current?.setView(v); };
   const btn = 'grid h-10 w-10 place-items-center rounded-xl bg-white/90 text-ink shadow-sm ring-1 ring-black/5 backdrop-blur transition hover:bg-white';
   return (
-    <div className="relative overflow-hidden rounded-[22px] bg-[radial-gradient(120%_90%_at_50%_15%,#f7faf3_0%,#e6eedf_55%,#d5e0cc_100%)] ring-1 ring-line">
+    <div className="relative overflow-hidden rounded-[22px] bg-[radial-gradient(110%_85%_at_50%_10%,#f8fbf5_0%,#e4efe0_52%,#cddcc6_100%)] ring-1 ring-primary-900/10 shadow-[0_18px_48px_-20px_rgba(13,38,20,0.22)]">
       <div ref={host} className="h-[min(62vh,560px)] min-h-[340px] w-full" />
       {failed && <div className="absolute inset-0 grid place-items-center p-6 text-center text-[14.5px] text-muted">{T('এই ফোন বা ব্রাউজারে ত্রিমাত্রিক ছবি চালু হয়নি (WebGL বন্ধ)।', 'This phone or browser could not start the 3D view (WebGL is off).')}</div>}
       <div className="pointer-events-none absolute inset-0">
@@ -100,13 +114,14 @@ function Viewer({ field, soil, sceneRef, anchors, renderLabel, legend, children 
         <button type="button" className={btn} onClick={() => sceneRef.current?.replay()} aria-label={T('গাছ আবার গজাক', 'Grow again')}><Sparkles size={16} /></button>
       </div>
       {view !== 'top' && legend}
+      {spacingHud}
       {children}
     </div>
   );
 }
 
 const Chip = ({ children, tone = 'dark' }) => (
-  <span className={`whitespace-nowrap rounded-full px-2.5 py-1 text-[12.5px] font-bold shadow-sm ${tone === 'dark' ? 'bg-primary-950/85 text-white' : tone === 'soil' ? 'bg-[#5b3a26] text-white' : tone === 'deep' ? 'bg-[#3f5e8c] text-white' : 'bg-white text-ink ring-1 ring-line'}`}>{children}</span>
+  <span className={`whitespace-nowrap rounded-full px-2.5 py-1 text-[12px] font-bold backdrop-blur-md ${tone === 'dark' ? 'bg-primary-950/90 text-mint-300 ring-1 ring-white/20 shadow-lg' : tone === 'soil' ? 'bg-[#5b3a26] text-white shadow-sm' : tone === 'deep' ? 'bg-[#3f5e8c] text-white shadow-sm' : 'bg-white/92 text-ink ring-1 ring-primary-900/12 shadow-[0_6px_18px_-6px_rgba(11,31,20,0.28)]'}`}>{children}</span>
 );
 
 export default function Field3D({ embed = false, initialMode = 'year' }) {
@@ -218,23 +233,23 @@ export default function Field3D({ embed = false, initialMode = 'year' }) {
   }, [dayPlay, daylight]);
   useEffect(() => { sceneRef.current?.setSun?.(sunAt); }, [sunAt, ready]);
 
-  // Labels: the longest edges, the soil layers at the corner nearest the viewer, and spacing on a plant.
+  // Labels: the longest edges and any sensor nodes (spacing sits in its own HUD pill so it never collides with an edge label).
   const anchors = useMemo(() => {
     if (!field) return [];
     const out = [...field.edges].map((e, i) => ({ ...e, i })).sort((a, b) => b.len - a.len).slice(0, 3)
       .map((e) => ({ id: `edge${e.i}`, kind: 'edge', x: (e.a[0] + e.b[0]) / 2, z: (e.a[1] + e.b[1]) / 2, y: 0.5, len: e.len }));
     if (showSensors) for (const n of sensorNodes) out.push({ id: `sensor-${n.id}`, kind: 'sensor', x: n.x, z: n.z, y: 1.4, node: n });
-    if (mode === 'plan' && planLayout?.positions.length) {
-      const mid = planLayout.positions[Math.floor(planLayout.positions.length / 2)];
-      out.push({ id: 'spacing', kind: 'spacing', x: mid[0], z: mid[1], y: 1.6 * plantScaleOf(planLayout) });
-    }
     return out;
-  }, [field, mode, planLayout, showSensors, sensorNodes]);
+  }, [field, showSensors, sensorNodes]);
   const renderLabel = (a) => {
     if (a.kind === 'edge') return <Chip tone="light">{num(a.len, lang, { dp: 1 })} {T('মি', 'm')}</Chip>;
-    if (a.kind === 'sensor') return <SensorChip node={a.node} />;
-    return <Chip>↔ {num(rowCm, lang)} {T('সেমি', 'cm')} · ↕ {num(plantCm, lang)} {T('সেমি', 'cm')}</Chip>;
+    return <SensorChip node={a.node} />;
   };
+  const spacingHud = mode === 'plan' && planLayout?.positions.length ? (
+    <div className="pointer-events-none absolute left-3 top-[62px] z-10">
+      <Chip>↔ {num(rowCm, lang)} {T('সেমি', 'cm')} · ↕ {num(plantCm, lang)} {T('সেমি', 'cm')}</Chip>
+    </div>
+  ) : null;
   // The soil layers' key sits in a corner of the viewer, so it never covers the field.
   const legend = (() => {
     const rows = [['top', T('উপরের মাটি', 'Topsoil'), '0–15', '#6b4428'], ['root', T('শিকড়ের স্তর', 'Root zone'), '15–60', '#8a5f3a'], ['deep', T('গভীর মাটি', 'Deep soil'), '60–120', '#3f5e8c']];
@@ -297,7 +312,7 @@ export default function Field3D({ embed = false, initialMode = 'year' }) {
 
       <div className={embed ? 'grid gap-4' : 'grid gap-5 xl:grid-cols-[1.6fr_1fr]'}>
         <div className="space-y-3">
-          <Viewer field={field} soil={soil} sceneRef={sceneRef} anchors={anchors} renderLabel={renderLabel} legend={legend}>
+          <Viewer field={field} soil={soil} sceneRef={sceneRef} anchors={anchors} renderLabel={renderLabel} legend={legend} spacingHud={spacingHud}>
             {mode === 'year' && stage && (
               <div className="pointer-events-none absolute left-1/2 top-[60px] hidden -translate-x-1/2 sm:block">
                 <div key={`${stage.band?.key ?? 'none'}-${stName.id}`} className="f3d-chip flex items-center gap-2 rounded-2xl bg-primary-950/85 px-3.5 py-2 text-white shadow-lg backdrop-blur">
