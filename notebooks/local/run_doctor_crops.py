@@ -44,7 +44,7 @@ LR_FINE = float(os.environ.get('AGROS_LR_FINE', '1e-4'))
 MAX_PER_CLASS = int(os.environ.get('AGROS_MAX_PER_CLASS', '2500'))
 EPOCHS_HEAD, EPOCHS_FINE = int(os.environ.get('AGROS_EPOCHS_HEAD', '2')), int(os.environ.get('AGROS_EPOCHS_FINE', '8'))
 DEV = torch.device('cuda' if torch.cuda.is_available() else 'mps' if torch.backends.mps.is_available() else 'cpu')
-WORKERS = 4 if DEV.type == 'cuda' else 0   # macOS workers re-run the script (spawn); Linux forks
+WORKERS = int(os.environ.get('AGROS_WORKERS') or (4 if DEV.type == 'cuda' else 0))   # macOS workers re-run the script (spawn); Linux forks; AGROS_WORKERS overrides (local GPU PCs)
 MEAN, STD = [0.485, 0.456, 0.406], [0.229, 0.224, 0.225]
 CUTS = [0.5, 0.6, 0.7, 0.8, 0.85, 0.9, 0.95]
 t0 = time.time()
