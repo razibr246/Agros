@@ -1248,8 +1248,8 @@ export default function CropDoctor() {
           </summary>
           <p className="mt-2 text-[13px] leading-5 text-muted">
             {T(
-              `${bnDigits(COVERAGE.sets)}টি প্রকাশিত ছবির সেটে (${bnDigits(COVERAGE.photos.toLocaleString('en-US'))}টি ছবি) মডেল মাপা হয়েছে; ${bnDigits(COVERAGE.pass[95])}টি সেটে নিশ্চিত হলে অন্তত ৯৫% ঠিক বলেছে (✓)। এগুলোর ফল রাখা আছে, মডেল নয়; তাই এই অ্যাপে এখন শুধু টমেটো পাতার মডেল চলে। প্রতিটি মাপ নিজের সেটের ভেতরে; অন্য মাঠের ছবিতে কম হতে পারে।`,
-              `Models were measured on ${COVERAGE.sets} published photo sets (${COVERAGE.photos.toLocaleString('en-US')} photos); on ${COVERAGE.pass[95]} sets they were right at least 95% of the time when sure (✓). Their results were kept, not the models, so the tomato leaf model is the only one this app runs now. Each score is within its own set and is expected to be lower on other fields’ photos.`,
+              `${bnDigits(COVERAGE.sets)}টি প্রকাশিত ছবির সেটে (${bnDigits(COVERAGE.photos.toLocaleString('en-US'))}টি ছবি) মডেল মাপা হয়েছে; ${bnDigits(COVERAGE.pass[95])}টি সেটে নিশ্চিত হলে অন্তত ৯৫% ঠিক বলেছে (✓)। ঐ ৭৩টি সেটের শুধু মাপ রাখা আছে (ওজন নয়); তবে আলাদাভাবে অ্যাপে এখন ১৩টি অন-ডিভাইস ONNX মডেল (১১টি ফসল, পোকা ও ফসল-যাচাই গেট) চালু আছে, যেগুলো কেবল স্বাধীন মাঠ-যাচাইয়ে উত্তীর্ণ হলেই নিশ্চিত রোগের নাম বলে।`,
+              `Models were measured on ${COVERAGE.sets} published photo sets (${COVERAGE.photos.toLocaleString('en-US')} photos); on ${COVERAGE.pass[95]} sets they were right at least 95% of the time when sure (✓). Those benchmark sets keep scores only (not weights); separately, this app ships 13 on-device ONNX models (11 crops, pest, and crop-check gate), naming a disease on their own only when independent field checks pass.`,
             )}
           </p>
           <div className="mt-3 flex flex-wrap gap-1.5">
