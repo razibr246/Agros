@@ -15,6 +15,8 @@ import { FIELD_EFF, ROOTS, estimateVirtualSoilWaterState, AWD_PIPE_THRESHOLD_CM 
 import { awdAllowed } from '../../engine/hazards';
 import { fertilizerPlan } from '../../engine/soil';
 import SprayCheck from '../../components/fields/SprayCheck';
+import DiseaseEarlyWarning from '../../components/fields/DiseaseEarlyWarning';
+import SymptomTriageWidget from '../../components/fields/SymptomTriageWidget';
 import ClimateSmartPlan from '../../components/fields/ClimateSmartPlan';
 import PhenologyFertilizerCard from '../../components/fields/PhenologyFertilizerCard';
 import AquiferDepthMeter from '../../components/charts/AquiferDepthMeter';
@@ -480,6 +482,8 @@ export default function Today() {
               {chosen.glut.level !== 'Low' && <Note tone="gold">{T(`ফসল তোলার সময় আপনার ইউনিয়নে দাম পড়ার ঝুঁকি ${chosen.glut.level === 'High' ? 'বেশি' : 'মাঝারি'}। পরিকল্পনার শেষ ধাপে তারিখ বদলে দেখুন।`, `${chosen.glut.level} price-drop risk in your union at harvest. Try another date in the last planning step.`)}</Note>}
             </div>
             <div className="mt-4"><SprayCheck lat={farmer.lat} lon={farmer.lon} /></div>
+            <div className="mt-4"><DiseaseEarlyWarning lat={farmer.lat} lon={farmer.lon} /></div>
+            <div className="mt-4"><SymptomTriageWidget weather={wx ? { temperature: wx.tmax?.[0], humidity: wx.rh?.[0] } : undefined} /></div>
             <div className="mt-4"><AquiferDepthMeter upazilaId={farmer.upazila} cropId={crop.id} /></div>
             <div className="mt-4 flex flex-wrap gap-2">
               <Button to="/farmer/doctor" variant="secondary"><ScanLine size={16} />{T('পাতার ছবি পরীক্ষা', 'Check a leaf photo')}</Button>

@@ -20,6 +20,8 @@ import {
   compareWithDam,
 } from '../../engine/farmerHatBazar';
 import { num, bnDigits, iso, todayDhaka } from '../../engine/dates';
+import FairPriceGuardCard from '../../components/farmer/FairPriceGuardCard';
+import InputPriceReportCard from '../../components/farmer/InputPriceReportCard';
 
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const save = (k, v) => {
@@ -426,6 +428,10 @@ export default function FarmerHatBazar() {
             </Card>
           )}
         </div>
+      </div>
+      <div className="mt-6 grid gap-5 lg:grid-cols-2">
+        <FairPriceGuardCard />
+        <InputPriceReportCard />
       </div>
     </div>
   );
