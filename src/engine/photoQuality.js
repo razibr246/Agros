@@ -98,7 +98,7 @@ export function photoQuality(img, orig = null) {
   else if (m.brightness < PQ.dim) warn.push({ id: 'dim', ...both('ছবি একটু অন্ধকার। পারলে আরও আলোয় তুলুন।', 'A little dark. More light would help.') });
   if (m.brightness > PQ.glare) retake.push({ id: 'glare', ...both('ছবিতে আলো বেশি, রং মুছে গেছে। ছায়ায় দাঁড়িয়ে, সূর্য পেছনে রেখে তুলুন।', 'Washed out by glare. Stand in shade with the sun behind you.') });
   else if (m.brightness > PQ.bright) warn.push({ id: 'bright', ...both('ছবি একটু বেশি উজ্জ্বল। সরাসরি রোদে না তুলে ছায়ায় তুলুন।', 'A little bright. Shade the leaf from direct sun.') });
-  if (m.clipped > PQ.clipRetake) retake.push({ id: 'clipped', ...both('ছবির অনেকটা পুরো কালো বা পুরো সাদা, দাগ দেখা যাবে না।', 'Much of the picture is pure black or white, so spots cannot be seen.') });
+  if (m.clipped > PQ.clipRetake) retake.push({ id: 'clipped', ...both('ছবির অনেকটা পুরো কালো বা পুরো সাদা, দাগ দেখা যাবে না। কাট-আউট বা কালো ব্যাকগ্রাউন্ডের বদলে সরাসরি মাঠে দিনের আলোয় পাতার ছবি তুলুন।', 'Much of the picture is pure black or white, so spots cannot be seen. Avoid cutout/black studio backgrounds; shoot the leaf directly in daylight.') });
   else if (m.clipped > PQ.clipWarn) warn.push({ id: 'clipped', ...both('কিছু জায়গা পুরো কালো বা সাদা হয়ে গেছে।', 'Some parts are pure black or white.') });
   if (m.sharpness < PQ.blurRetake) retake.push({ id: 'blur', ...both('ছবি ঝাপসা। ফোন স্থির রেখে, পাতায় আঙুল ছুঁইয়ে ফোকাস করে আবার তুলুন।', 'Blurred. Hold the phone still, tap the leaf on the screen to focus, and take it again.') });
   else if (m.sharpness < PQ.blurWarn) warn.push({ id: 'soft', ...both('ছবি একটু ঝাপসা। আরেকটু কাছে গিয়ে স্থির হাতে তুলুন।', 'A little soft. Move closer and hold steady.') });
