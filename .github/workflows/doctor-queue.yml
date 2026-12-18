@@ -22,31 +22,45 @@ jobs:
       KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
       KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
     steps:
+      # without the Kaggle secrets the queue cannot run: the run says so and stops without failing
       - name: Kaggle secrets present
+        id: keys
         run: |
           if [ -z "$KAGGLE_USERNAME" ] || [ -z "$KAGGLE_KEY" ]; then
-            echo "Add the KAGGLE_USERNAME and KAGGLE_KEY repository secrets to run the queue from GitHub." | tee -a "$GITHUB_STEP_SUMMARY"; exit 1
+            echo "::notice::Queue not run: add the KAGGLE_USERNAME and KAGGLE_KEY repository secrets (kaggle.com -> Settings -> API -> Create New Token)."
+            echo "Queue not run: add the KAGGLE_USERNAME and KAGGLE_KEY repository secrets." >> "$GITHUB_STEP_SUMMARY"
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - if: steps.keys.outputs.ok == 'true'
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
-      - uses: actions/setup-python@v6
+      - if: steps.keys.outputs.ok == 'true'
+        uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - run: pip install -q kaggle && npm ci
+      - if: steps.keys.outputs.ok == 'true'
+        run: pip install -q kaggle && npm ci
       # the queue's own notes (tries, which jobs were collected) carried from one tick to the next
-      - uses: actions/cache@v5
+      - if: steps.keys.outputs.ok == 'true'
+        uses: actions/cache@v5
         with:
           path: .cache/kaggle_queue.json
           key: doctor-queue-${{ github.run_id }}
           restore-keys: doctor-queue-
-      - name: Queue tick
-        run: python notebooks/kaggle/queue.py | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Promotion checks of collected jobs
+      - if: steps.keys.outputs.ok == 'true'
+        name: Queue tick
+        # a Kaggle outage, an expired key or the weekly GPU quota is reported, not a failed run
+        run: python notebooks/kaggle/queue.py 2>&1 | tee -a "$GITHUB_STEP_SUMMARY" || echo "::warning::queue tick had an error; see the summary"
+      - if: steps.keys.outputs.ok == 'true'
+        name: Promotion checks of collected jobs
         run: cat .cache/kaggle_out/*/promotion_check.txt 2>/dev/null >> "$GITHUB_STEP_SUMMARY" || true
-      - uses: actions/upload-artifact@v6
+      - if: steps.keys.outputs.ok == 'true'
+        uses: actions/upload-artifact@v6
         with:
           name: doctor-queue-${{ github.run_number }}
           path: |

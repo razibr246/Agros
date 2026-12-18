@@ -27,15 +27,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 150
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           token: ${{ secrets.AGROS_BOT_TOKEN || github.token }}
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: 'npm'
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - run: npm ci
@@ -49,8 +49,10 @@ jobs:
         continue-on-error: true
         run: bash scripts/refresh-data.sh ${{ inputs.full && 'full' || '' }}
 
-      - name: Tests and build must pass on the new data
-        run: npm test && npm run build
+      # new data that fails a test gets its committed copy back and the rest is kept (scripts/bot/verify_or_keep.sh);
+      # the run fails only if the committed code itself fails
+      - name: Tests and build must pass on the new data (keep the last good copy of any file that fails)
+        run: bash scripts/bot/verify_or_keep.sh
 
       - name: Open or update pull request if anything changed
         env:
@@ -83,7 +85,10 @@ jobs:
           elif ! gh pr create --title "Data refresh $(date -u +%Y-%m-%d)" --body-file body.md; then
             echo "PR creation not permitted by repository settings; pushing verified data commit directly to main."
             git checkout main
-            git pull --rebase origin main || true
-            git merge --ff-only "$branch" || git cherry-pick "$branch"
-            git push origin main
+            for i in 1 2 3 4 5; do
+              git pull --rebase origin main || true
+              { git merge --ff-only "$branch" || git cherry-pick -X theirs "$branch"; } && git push origin main && exit 0
+              git cherry-pick --abort 2>/dev/null || true; git reset -q --hard origin/main; sleep $((i * 10))
+            done
+            echo "::warning::main kept moving; the data stays on branch $branch"
           fi

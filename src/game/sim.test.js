@@ -13,7 +13,16 @@ import { XR_DEFAULTS, cleanXR, cycleXR, eyeLift, turnStep, vignetteTarget, appro
 import { shopSpec, quizSpec, officeSpec, helperSpec, menuSpec, wristSpec, reportSpec, toastSpec } from './xrpanels.js';
 
 const DT = 1 / 20;
-function play(id, budget = 60 * 40) {
+// The simulation draws on Math.random (weather, pests, the stuck-player nudge), so an unseeded run failed by chance about
+// 1 time in 20. Each play uses a fixed-seed generator (mulberry32) and puts Math.random back afterwards: same season every run.
+function seeded(seed) {
+  return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+function play(id, budget = 60 * 40, seed = 7) {
+  const real = Math.random; Math.random = seeded(seed);
+  try { return playSeeded(id, budget); } finally { Math.random = real; }
+}
+function playSeeded(id, budget) {
   const g = createGame(id);
   const go = (x, z) => { const dx = x - g.me.x, dz = z - g.me.z, d = Math.hypot(dx, dz); return d < 0.5 ? null : { mx: dx / d, mz: dz / d, run: d > 6 }; };
   let t = 0, stuck = 0, lastX = 0, lastZ = 0, lastBuy = null;

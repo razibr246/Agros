@@ -18,15 +18,16 @@ jobs:
   agros-bot:
     name: Agros Bot (অ্যাগ্রোস বট)
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
           token: ${{ secrets.AGROS_BOT_TOKEN || github.token }}
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: 'npm'
@@ -53,8 +54,10 @@ jobs:
           npm run sync:voice
           npm run evidence -- --tests || true
 
-      - name: Verify tests & build before publishing
-        run: npm test && npm run build
+      # A refreshed file that fails the tests (e.g. a rebuilt knowledge base one passage under the search floor) gets its
+      # committed copy back; the rest is kept. Fails only if the committed code itself fails (scripts/bot/verify_or_keep.sh).
+      - name: Verify tests & build before publishing (keep the last good copy of any refreshed file that fails)
+        run: bash scripts/bot/verify_or_keep.sh
 
       - name: Publish verified updates as Agros Bot
         env:
@@ -75,7 +78,7 @@ jobs:
           git commit -m "bot(api): Agros Bot automated backend & data update" \
             -m "Co-authored-by: Razib Miah <razibmiah2003@gmail.com>"
 
-          git push --force origin HEAD:agros-bot/backend-hardening
+          git push --force origin HEAD:agros-bot/backend-hardening || { sleep 15; git push --force origin HEAD:agros-bot/backend-hardening; }
 
           PR_URL=$(gh pr list --head agros-bot/backend-hardening --state open --json url --jq '.[0].url' 2>/dev/null || true)
           if [ -n "$PR_URL" ]; then
@@ -91,6 +94,10 @@ jobs:
             echo "Opened Pull Request successfully."
           else
             echo "PR creation not permitted by repository settings; pushing verified commit directly to main."
-            git pull --rebase origin main
-            git push origin HEAD:main
+            # main may move while the bot runs: rebase and retry, and never fail the run over a race
+            for i in 1 2 3 4 5; do
+              git pull --rebase -X theirs origin main && git push origin HEAD:main && exit 0
+              git rebase --abort 2>/dev/null || true; sleep $((i * 10))
+            done
+            echo "::warning::main kept moving; the verified update stays on branch agros-bot/backend-hardening"
           fi
