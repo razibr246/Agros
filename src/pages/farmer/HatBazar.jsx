@@ -430,7 +430,7 @@ export default function FarmerHatBazar() {
         </div>
       </div>
       <div className="mt-6 grid gap-5 lg:grid-cols-2">
-        <FairPriceGuardCard />
+        <FairPriceGuardCard localPrices={own.prices || []} />
         <InputPriceReportCard />
       </div>
     </div>

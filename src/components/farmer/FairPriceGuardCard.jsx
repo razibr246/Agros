@@ -19,14 +19,34 @@ const VOL_LABEL = {
   high: { bn: 'বেশি', en: 'High' },
 };
 
-export default function FairPriceGuardCard({ defaultCrop = 'potato' }) {
+export default function FairPriceGuardCard({ defaultCrop = 'potato', localPrices = [] }) {
   const { s, T, L } = useStore();
   const lang = s.lang;
   const [cropId, setCropId] = useState(defaultCrop);
   const crop = FAIR_PRICE_CROPS.find((c) => c.id === cropId) || FAIR_PRICE_CROPS[0];
   const [offerInput, setOfferInput] = useState(String(Math.max(1, crop.benchmark - 5)));
 
-  const res = useMemo(() => analyzeFairPrice({ cropId, offeredPrice: offerInput }), [cropId, offerInput]);
+  const localSamples = useMemo(() => {
+    if (!Array.isArray(localPrices) || !localPrices.length) return null;
+    const matched = localPrices
+      .filter((p) => p && (!p.unit || p.unit === 'kg'))
+      .filter((p) => {
+        const name = String(p.crop || '').toLowerCase();
+        return name.includes(crop.name.bn) || name.includes(crop.name.en.toLowerCase()) || name.includes(crop.id);
+      })
+      .map((p) => Number(p.priceTk))
+      .filter((n) => Number.isFinite(n) && n > 0);
+    return matched.length >= 3 ? matched : null;
+  }, [localPrices, crop]);
+
+  const res = useMemo(() => analyzeFairPrice({
+    cropId,
+    offeredPrice: offerInput,
+    samples: localSamples || undefined,
+    sourceLabel: localSamples
+      ? { bn: `স্থানীয় হাট-বাজারে কৃষকের জানানো ${num(localSamples.length, lang)}টি দরের ভিত্তিতে`, en: `Based on ${localSamples.length} local farmer-reported prices` }
+      : undefined,
+  }), [cropId, offerInput, localSamples, lang]);
   const ui = res.valid ? STATUS_UI[res.status] : STATUS_UI.watch;
   const Icon = ui.Icon;
 
@@ -42,8 +62,8 @@ export default function FairPriceGuardCard({ defaultCrop = 'potato' }) {
           </p>
           <h2 className="mt-1 text-[19px] font-bold text-ink">{T('পাইকার বা আড়তদারের দেওয়া দাম কি ন্যায্য?', 'Is the trader’s offer fair?')}</h2>
         </div>
-        <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-900">
-          {T('রেফারেন্স নমুনা দর', 'Reference range')}
+        <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${res.isReferenceDemo ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-900'}`}>
+          {res.isReferenceDemo ? T('রেফারেন্স নমুনা দর', 'Reference range') : T('স্থানীয় হাট-বাজার ডেটা', 'Local market data')}
         </span>
       </div>
 

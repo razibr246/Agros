@@ -111,6 +111,12 @@ export default function DiseaseEarlyWarning({ lat, lon, compact = false }) {
         </div>
       </div>
 
+      {typeof navigator !== 'undefined' && !navigator.onLine && (
+        <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50/90 px-3 py-2 text-[12px] font-semibold text-amber-950">
+          {T('আপনি এখন অফলাইনে আছেন — ইন্টারনেট ফিরে এলে রোগের ঝুঁকি ও যেকোনো স্প্রে সিদ্ধান্ত পুনরায় যাচাই করুন।', 'You are offline — re-verify disease risk and any spray decision once connected.')}
+        </p>
+      )}
+
       {err && !hourly && (
         <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-[12.5px] text-amber-900">
           {T('এখন লাইভ আবহাওয়া পাওয়া যাচ্ছে না; কোনো অনুমানকৃত ঝুঁকি দেখানো হচ্ছে না।', 'Live hourly forecast unavailable right now; no estimated risk is shown.')}
