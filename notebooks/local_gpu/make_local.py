@@ -37,15 +37,25 @@ GATE = json.loads((ROOT / 'public' / 'models' / 'doctor' / 'gate_labels.json').r
 classes = lambda c: GATE if c == 'gate' else sorted({k for _, k in ns['CANON'][c]})
 HF_SETS = dict(lentil=['Project-AgML/lentil_disease_classification'], chili=['WaruniSHA/chilli-diseases'])
 
-SETUP = r'''# 1. Where am I running? Settings (edit EPOCHS_FINE here if you need a shorter run)
+SETUP = r'''# 1. Where am I running? Settings and the trials to search (edit TRIALS to skip or add one)
 import os, pathlib, shutil, subprocess, sys
 CROP = {crop!r}
 NEED_GB = {need}   # download size; unpacking needs about the same again
 ON_COLAB = 'google.colab' in sys.modules
 ON_KAGGLE = os.path.isdir('/kaggle/working')
-# free Colab stops a session after a few hours: 12 fine-tune epochs end in time (validation was flat after 6 for eggplant);
-# Kaggle (12 h) and your own PC run the full 25
-EPOCHS_FINE = 12 if ON_COLAB else 25
+# The search for the best model: each trial trains the whole model again with other settings. The best is picked on
+# VALIDATION photos only (did it reach 95% when sure, and how many photos did it answer); test and field photos are
+# never used to pick, so their scores stay honest. Delete a line to skip a trial; the first is the Kaggle round 3 job.
+TRIALS = [
+    dict(name='t1_convnext288', AGROS_ARCH='convnext_t', AGROS_IMG='288', AGROS_EPOCHS_FINE='25', AGROS_LR_FINE='1e-4'),
+    dict(name='t2_convnext384', AGROS_ARCH='convnext_t', AGROS_IMG='384', AGROS_EPOCHS_FINE='30', AGROS_LR_FINE='1e-4'),
+    dict(name='t3_effv2s384', AGROS_ARCH='effv2s', AGROS_IMG='384', AGROS_EPOCHS_FINE='30', AGROS_LR_FINE='2e-4'),
+    dict(name='t4_convnext288_more', AGROS_ARCH='convnext_t', AGROS_IMG='288', AGROS_EPOCHS_FINE='30', AGROS_LR_FINE='1e-4',
+         AGROS_MAX_PER_CLASS='5000'),   # up to twice the photos a class
+]
+# free Colab stops after a few hours and Kaggle after 12: there, run only the first trial (12 epochs on Colab)
+if ON_COLAB: TRIALS = [dict(TRIALS[0], AGROS_EPOCHS_FINE='12')]
+elif ON_KAGGLE: TRIALS = TRIALS[:1]
 if ON_COLAB: WORK, OUT_ZIP = pathlib.Path('/content/agros'), pathlib.Path('/content')
 elif ON_KAGGLE: WORK, OUT_ZIP = pathlib.Path('/kaggle/tmp/agros'), pathlib.Path('/kaggle/working')
 else:
@@ -55,7 +65,7 @@ os.environ['KAGGLEHUB_CACHE'] = str(WORK / 'kagglehub')   # keep the big downloa
 os.environ['HF_HOME'] = str(WORK / 'hf')
 free = shutil.disk_usage(WORK).free / 1e9
 print('running on', 'Colab' if ON_COLAB else 'Kaggle' if ON_KAGGLE else 'this PC', '| WORK =', WORK)
-print(f'free {{free:.0f}} GB, this job needs about {{NEED_GB * 2.2:.0f}} GB | fine-tune epochs {{EPOCHS_FINE}}')
+print(f'free {{free:.0f}} GB, this job needs about {{NEED_GB * 2.2:.0f}} GB | trials:', [t['name'] for t in TRIALS])
 if free < NEED_GB * 2.2: print('WARNING: not enough free disk here (own PC: set AGROS_WORK to a bigger disk and restart)')
 '''
 
@@ -67,7 +77,6 @@ gpu = torch.cuda.get_device_name(0); mem = torch.cuda.get_device_properties(0).t
 print(gpu, f'{mem:.0f} GB')
 where = 'colab ' if ON_COLAB else 'kaggle ' if ON_KAGGLE else 'local GPU '
 os.environ['AGROS_RAN_ON'] = where + gpu.replace('Tesla ', '').replace('NVIDIA ', '').replace('GeForce ', '')
-if mem < 7: os.environ['AGROS_BATCH'] = '32'   # ConvNeXt-Tiny at 288 px: 64 a batch needs about 8 GB
 subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'numpy', 'pillow', 'scikit-learn', 'onnx', 'onnxruntime',
                 'huggingface_hub', 'pyarrow', 'kagglehub'], check=True)
 '''
@@ -91,25 +100,60 @@ for i, h in enumerate(SETS, 1):
     link(pathlib.Path(p), WORK / 'input' / h.split('/')[1]); print(f'[{{i}}/{{len(SETS)}}]', h, '->', p, flush=True)
 '''
 
-TRAIN = r'''# 4. Train and test (hours; the log shows each epoch). The training code is in JOB below: do not edit it here
-src = JOB.replace("'AGROS_EPOCHS_FINE': '25'", f"'AGROS_EPOCHS_FINE': '{EPOCHS_FINE}'")
-for a, b in (('/kaggle/tmp', WORK / 'tmp'), ('/kaggle/working', WORK / 'out'), ('/kaggle/input', WORK / 'input')):
-    src = src.replace(a, b.as_posix())
-assert '/kaggle/' not in src.replace('notebooks/kaggle/', ''), 'job still points at a Kaggle folder'
-(WORK / 'agros_job.py').write_text(src, encoding='utf-8')
+TRAIN = r'''# 4. Train and test every trial (hours each; the log shows each epoch). The training code is in JOB above
+import json
+BASE = "**{'AGROS_ARCH': 'convnext_t', 'AGROS_IMG': '288', 'AGROS_EPOCHS_HEAD': '2', 'AGROS_EPOCHS_FINE': '25', 'AGROS_AUG': 'field'}"
+assert BASE in JOB, 'training code changed: rebuild this notebook'
 os.environ['AGROS_DATA'] = (WORK / 'input').as_posix()
 os.environ['PYTHONUNBUFFERED'] = '1'
-p = subprocess.Popen([sys.executable, str(WORK / 'agros_job.py')], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                     text=True, encoding='utf-8', errors='replace')
-with open(WORK / 'train.log', 'a', encoding='utf-8') as log:
-    for line in p.stdout: print(line, end='', flush=True); log.write(line)
-print('exit code', p.wait())
+for t in TRIALS:
+    out = WORK / 'out' / t['name']
+    if (out / f'doctor_{CROP}_results.json').exists(): print('already done:', t['name']); continue
+    out.mkdir(parents=True, exist_ok=True)
+    env = dict(AGROS_EPOCHS_HEAD='2', AGROS_AUG='field', **{k: v for k, v in t.items() if k != 'name'})
+    if int(env['AGROS_IMG']) >= 384 and mem < 16: env.setdefault('AGROS_BATCH', '32')   # bigger photos need more GPU memory
+    if mem < 7: env.setdefault('AGROS_BATCH', '16' if int(env['AGROS_IMG']) >= 384 else '32')
+    src = JOB.replace(BASE, '**' + repr(env))
+    # photos stay in one shared cache (tmp); each trial's results go to its own folder
+    for a, b in (('/kaggle/tmp', WORK / 'tmp'), ('/kaggle/working', out), ('/kaggle/input', WORK / 'input')):
+        src = src.replace(a, b.as_posix())
+    assert '/kaggle/' not in src.replace('notebooks/kaggle/', ''), 'job still points at a Kaggle folder'
+    (WORK / 'agros_job.py').write_text(src, encoding='utf-8')
+    print('=' * 20, t['name'], env, flush=True)
+    p = subprocess.Popen([sys.executable, str(WORK / 'agros_job.py')], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                         text=True, encoding='utf-8', errors='replace')
+    with open(out / 'train.log', 'a', encoding='utf-8') as log:
+        for line in p.stdout: print(line, end='', flush=True); log.write(line)
+    print(t['name'], 'exit code', p.wait(), flush=True)
 '''
 
-ZIP = r'''# 5. Results: results_<crop>.zip (scores JSON, ONNX model, labels, log). Send this file back
-shutil.copy(WORK / 'train.log', WORK / 'out' / 'train.log')
+ZIP = r'''# 5. Pick the best trial on VALIDATION photos only, then pack everything: send results_<crop>.zip back
+import json
+rows = []
+for t in TRIALS:
+    f = WORK / 'out' / t['name'] / f'doctor_{CROP}_results.json'
+    if not f.exists(): print(t['name'], 'has no results (failed or not run)'); continue
+    r = json.loads(f.read_text()); v = r.get('validation') or {}; at = v.get('at_cut') or {}
+    test = r['results'][r['best']]['test']; tc = test.get('at_cut') or {}
+    rows.append(dict(trial=t['name'], reached_95_on_validation=r.get('cut_from_validation') is not None,
+                     val_coverage=at.get('coverage') or 0, val_accuracy=v.get('accuracy') or 0,
+                     test_accuracy=test['accuracy'], test_sure_accuracy=tc.get('accuracy'), test_sure_coverage=tc.get('coverage')))
+assert rows, 'no trial finished'
+# rule: reached 95% when sure on validation, then the most validation photos answered, then validation accuracy
+best = max(rows, key=lambda x: (x['reached_95_on_validation'], x['val_coverage'], x['val_accuracy']))
+print(f"{'trial':24} 95%val  val-answered  val-acc | test-acc  test-sure(acc, answered)")
+for x in rows:
+    print(f"{x['trial']:24} {str(x['reached_95_on_validation']):6} {x['val_coverage']:12.0%} {x['val_accuracy']:8.1%} | "
+          f"{x['test_accuracy']:8.1%}  {x['test_sure_accuracy'] or 0:.1%}, {x['test_sure_coverage'] or 0:.0%}" + ('   <- best' if x is best else ''))
+print('Test and field scores are shown for information; they played no part in the pick.')
+if not best['reached_95_on_validation']: print('No trial reached 95% when sure on validation: the app would name no disease from this model.')
+bd = WORK / 'out' / 'best'
+if bd.exists(): shutil.rmtree(bd)
+shutil.copytree(WORK / 'out' / best['trial'], bd)
+(WORK / 'out' / 'choice.json').write_text(json.dumps(dict(best=best['trial'], rule='validation only: reached 95% when sure, '
+    'then coverage, then accuracy', trials=rows, trial_settings=TRIALS), indent=1))
 z = shutil.make_archive(str(OUT_ZIP / f'results_{CROP}'), 'zip', WORK / 'out')
-print('done:', z, sorted(os.listdir(WORK / 'out')))
+print('done:', z)
 if ON_COLAB:
     from google.colab import files; files.download(z)
 '''
@@ -125,9 +169,13 @@ def guide(crop, sets):
     colab_ok = need < 90
     return '\n'.join([
         f'# Agros crop doctor training: {NAMES[crop]}', '',
-        f'Everything is in this one notebook: the training code, the steps and these notes. Same job as the Kaggle round 3 '
-        f'queue (`{job(crop)}`): ConvNeXt-Tiny, 288 px, 2 head epochs + 25 fine-tune epochs (12 on free Colab), field-style '
-        'augmentation, int8 ONNX export for the phone.', '',
+        'Everything is in this one notebook: the training code, the steps and these notes. It searches for the best model, '
+        'aiming at 95% right when the model is sure: on your own GPU PC it trains 4 trials one after another '
+        '(ConvNeXt-Tiny 288 px, ConvNeXt-Tiny 384 px, EfficientNetV2-S 384 px, ConvNeXt-Tiny with twice the photos a class; '
+        '25 to 30 fine-tune epochs, field-style augmentation, int8 ONNX for the phone) and picks the best on **validation '
+        'photos only**. Test and field-check photos are never used to pick, so their scores stay honest. Colab and Kaggle '
+        f'run only the first trial (the Kaggle round 3 job `{job(crop)}`; 12 epochs on free Colab). Edit `TRIALS` in cell 1 '
+        'to skip or add a trial. A trial that finished is not run again if you restart.', '',
         f'**Classes ({len(cls)}):** ' + ', '.join(f'`{c}`' for c in cls), '',
         f'**Datasets ({len(sets) + len(hf)} public sets, about {SIZE_GB[crop]} GB to download, about {need:.0f} GB free disk needed):**', '',
         *[f'- [{s}](https://www.kaggle.com/datasets/{s})' for s in sets],
@@ -150,7 +198,12 @@ def guide(crop, sets):
         'Photos are grouped by a difference hash and split 70/15/15 before training, so copies of one photo never sit in both '
         'training and test. Validation picks the confidence cut-off; the test photos are scored once. Sets used as field checks '
         'are never trained on. A model goes into the app only through `node scripts/ml/promote_doctor.mjs` in the Agros '
-        'repository, which keeps the shipped model unless the new one is no worse anywhere measured.'])
+        'repository, which keeps the shipped model unless the new one is no worse anywhere measured. 95% is the goal, not a '
+        'promise: if no trial reaches it on validation, the notebook says so and the app names no disease from that model.', '',
+        '## Send back', '',
+        f'`results_{crop}.zip`: every trial (scores, ONNX, labels, log), `best/` (the pick) and `choice.json` (the table and '
+        f'the rule). In the repository: `node scripts/ml/promote_doctor.mjs <unzipped>/best` (dry run), then `--apply` only '
+        'if it says promote.'])
 
 
 OUT.mkdir(parents=True, exist_ok=True)

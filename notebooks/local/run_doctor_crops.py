@@ -614,6 +614,9 @@ def train_crop(crop):
     yv, pv = probs(sp['val']); fine = [*np.arange(0.30, 0.995, 0.005), 0.995, 0.998, 0.999]
     cut = next((round(float(r['cut']), 3) for r in selective(yv, pv, fine)
                 if r['answered'] >= MIN_ANSWERED and r['accuracy'] >= TARGET), None)
+    # kept so several runs can be compared on validation photos only (notebooks/local_gpu: picking by test or field would leak)
+    validation = dict(accuracy=float((pv.argmax(1) == yv).mean()), n=int(len(yv)),
+                      at_cut=selective(yv, pv, [cut])[0] if cut is not None else None)
     yt, pt = probs(sp['test']); p = pt.argmax(1); k = int((p == yt).sum())
     at = selective(yt, pt, [cut])[0] if cut is not None else None
     test = dict(accuracy=k / len(yt), ci95=wilson(k, len(yt)), n=int(len(yt)), selective=selective(yt, pt, CUTS),
@@ -643,7 +646,7 @@ def train_crop(crop):
                          split={k: len(v) for k, v in sp.items()},
                          split_rule='70/15/15 by difference-hash group, seed 7; test from the same dataset as training (not other farms)'),
                classes=classes, model=name, image_size=IMG, epochs=dict(head=EPOCHS_HEAD, fine=EPOCHS_FINE), history=history,
-               target=TARGET, cut_from_validation=cut, results={name: dict(test=test)}, best=name, augmentation=AUG, field_check=field,
+               target=TARGET, cut_from_validation=cut, validation=validation, results={name: dict(test=test)}, best=name, augmentation=AUG, field_check=field,
                note='Epoch and cut-off chosen on validation photos only; test photos scored once after training.')
     OUT.mkdir(parents=True, exist_ok=True); EXPORT.mkdir(parents=True, exist_ok=True)
     out = OUT / f'doctor_{crop}_results.json'; json.dump(res, open(out, 'w'), indent=1); log('saved', out)
