@@ -18,14 +18,25 @@ export const mapboxLayer = () => ({
 
 // ---- Google Map Tiles API: a session token is created once and reused until it expires (about two weeks). ----
 const SESSION_KEY = 'fs360.gmapSession.v1';
-async function googleSession(labels, lang = 'en') {
+async function googleSession(labels, lang = 'en', mapType = 'satellite') {
   const locale = lang === 'bn' ? 'bn-BD' : 'en-US';
-  const id = `${labels ? 'hybrid' : 'satellite'}:${locale}`;
+  const mt = ['satellite', 'terrain', 'roadmap'].includes(mapType) ? mapType : 'satellite';
+  const id = `${mt}:${labels ? 'hybrid' : 'plain'}:${locale}`;
   try {
     const cached = JSON.parse(localStorage.getItem(SESSION_KEY) || '{}')[id];
     if (cached && cached.expiry * 1000 > Date.now() + 3600e3) return cached.session;
   } catch { /* storage unavailable */ }
-  const body = { mapType: 'satellite', language: locale, region: 'BD', scale: 'scaleFactor2x', highDpi: true, ...(labels ? { layerTypes: ['layerRoadmap'] } : {}) };
+  const layerTypes = mt === 'terrain'
+    ? ['layerRoadmap']
+    : (mt === 'satellite' && labels ? ['layerRoadmap'] : undefined);
+  const body = {
+    mapType: mt,
+    language: locale,
+    region: 'BD',
+    scale: 'scaleFactor2x',
+    highDpi: true,
+    ...(layerTypes ? { layerTypes } : {}),
+  };
   const r = await fetch(`https://tile.googleapis.com/v1/createSession?key=${GOOGLE_KEY}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   if (!r.ok) throw new Error(`Google session ${r.status}`);
   const j = await r.json();
@@ -39,7 +50,7 @@ async function googleSession(labels, lang = 'en') {
 
 // Google satellite (with Google's own road/place labels when `labels` is on). Shows the copyright Google
 // returns for the current view, and reports how far the imagery really goes here through onMaxZoom.
-export function GoogleSatelliteLayer({ labels, lang: langProp, maxZoom, nativeZoom = 22, onMaxZoom, onError }) {
+export function GoogleSatelliteLayer({ labels, lang: langProp, mapType = 'satellite', maxZoom, nativeZoom = 22, onMaxZoom, onError }) {
   const map = useMap();
   const store = useStore();
   const lang = langProp || store?.s?.lang || 'en';
@@ -48,9 +59,9 @@ export function GoogleSatelliteLayer({ labels, lang: langProp, maxZoom, nativeZo
   useEffect(() => {
     let alive = true;
     setSession(null);
-    googleSession(labels, lang).then((s) => alive && setSession(s)).catch(() => alive && onError?.());
+    googleSession(labels, lang, mapType).then((s) => alive && setSession(s)).catch(() => alive && onError?.());
     return () => { alive = false; };
-  }, [labels, lang]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [labels, lang, mapType]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!session) return undefined;

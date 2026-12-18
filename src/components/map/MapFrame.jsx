@@ -7,9 +7,10 @@ import L from 'leaflet';
 import { MapContainer, TileLayer, Circle, Marker, useMap, useMapEvents } from 'react-leaflet';
 import StopOnLeave from './StopOnLeave';
 import 'leaflet/dist/leaflet.css';
-import { Layers, X, LocateFixed, Locate, Maximize2, Minimize2, ZoomIn, Sparkles, Loader2 } from 'lucide-react';
+import { Layers, X, LocateFixed, Locate, Maximize2, Minimize2, ZoomIn, Sparkles, Loader2, ExternalLink, Compass } from 'lucide-react';
 import { useStore } from '../../store';
 import { num, fmtBangla, fmtDate, parseISO, bnDigits, todayDhaka } from '../../engine/dates';
+import { googleMapViewUrl, formatCoordPair } from '../../engine/googleMapsLinks';
 import { GOOGLE_KEY, MAPBOX_TOKEN, mapboxLayer, GoogleSatelliteLayer } from './hdSatellite';
 import VectorBasemap from './VectorBasemap';
 import { Sentinel2Layer, s2Windows, s2Tile } from './sentinelMosaic';
@@ -82,7 +83,10 @@ export const BASEMAPS = {
     labels: ESRI_LABELS,
     thumb: `${GIBS_HLS}/2026-02-07/GoogleMapsCompatible_Level12/9/220/381.png`,
   },
-  ...(GOOGLE_KEY ? { google: { bn: 'গুগল HD', en: 'Google HD', google: true, labels: true, hd: true, thumb: ESRI_THUMB } } : {}),
+  ...(GOOGLE_KEY ? {
+    google: { bn: 'গুগল HD', en: 'Google HD', google: true, googleMapType: 'satellite', labels: true, hd: true, thumb: ESRI_THUMB },
+    google_terrain: { bn: 'গুগল ভূমি', en: 'Google Terrain', google: true, googleMapType: 'terrain', labels: true, hd: true, thumb: ESRI_THUMB },
+  } : {}),
   ...(MAPBOX_TOKEN ? { mapbox: { bn: 'Mapbox HD', en: 'Mapbox HD', layers: [mapboxLayer()], labels: ESRI_LABELS, hd: true, thumb: ESRI_THUMB } } : {}),
 };
 // "Satellite" anywhere in the app means the sharpest source that is switched on.
@@ -219,8 +223,22 @@ function Extras({ full }) {
   return null;
 }
 
-function ZoomWatch({ onZoom }) {
-  useMapEvents({ zoomend: (e) => onZoom(e.target.getZoom()) });
+function ZoomWatch({ onZoom, onMove }) {
+  useMapEvents({
+    zoomend: (e) => onZoom(e.target.getZoom()),
+    moveend: (e) => {
+      const c = e.target.getCenter();
+      onMove?.([c.lat, c.lng]);
+    },
+  });
+  return null;
+}
+
+function RecenterTrigger({ center, zoom, trigger }) {
+  const map = useMap();
+  useEffect(() => {
+    if (trigger > 0) map.flyTo(center, zoom, { duration: 0.7 });
+  }, [trigger]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
 }
 
@@ -283,6 +301,9 @@ export default function MapFrame({ center, zoom = 15, height = 400, className = 
   const { T, L: tr, s } = useStore();
   const [type, setType] = useState(resolveType(basemap));
   const [zoomNow, setZoomNow] = useState(zoom);
+  const [viewCenter, setViewCenter] = useState(center);
+  const [recenterTick, setRecenterTick] = useState(0);
+  useEffect(() => { setViewCenter(center); }, [center[0], center[1]]); // eslint-disable-line react-hooks/exhaustive-deps
   const [googleMax, setGoogleMax] = useState(21);
   const [esriMax, setEsriMax] = useState(18);
   const [labels, setLabels] = useState(true);
@@ -345,14 +366,15 @@ export default function MapFrame({ center, zoom = 15, height = 400, className = 
         wheelPxPerZoomLevel={90} wheelDebounceTime={25} inertiaDeceleration={2600} easeLinearity={0.2} zoomAnimationThreshold={6}>
         <StopOnLeave />
         {base.google
-          ? <GoogleSatelliteLayer labels={labels} maxZoom={MAX_ZOOM} nativeZoom={googleMax} onMaxZoom={setGoogleMax} onError={() => setType('satellite')} />
+          ? <GoogleSatelliteLayer labels={labels} mapType={base.googleMapType || 'satellite'} maxZoom={MAX_ZOOM} nativeZoom={googleMax} onMaxZoom={setGoogleMax} onError={() => setType('satellite')} />
           : base.s2 ? <Sentinel2Layer bbox={s2Box} win={s2Wins[s2Win]} onError={() => setType('satellite')} onSearch={setS2Sid} />
           : base.vector && !vectorFailed
             ? <VectorBasemap key={type} styleUrl={base.vector} attribution={base.vectorAttribution} onError={() => setVectorFailed(true)} />
             : base.layers.map((l, i) => <TileLayer key={`${type}-${i}${L.Browser.retina ? 'r' : ''}${base.nasaDates ? nasaDate : ''}${l.esriDepth ? esriMax : ''}`} {...layerProps(l.esriDepth ? { ...l, maxNativeZoom: esriMax } : l)} {...(base.nasaDates ? { time: nasaDate, className: 'swap-in' } : {})} />)}
         {esri && <EsriDepth onDepth={setEsriMax} />}
         {labels && Array.isArray(base.labels) && base.labels.map((l, i) => <TileLayer key={`${type}-l${i}`} {...l} maxZoom={MAX_ZOOM} zIndex={5} />)}
-        <ZoomWatch onZoom={setZoomNow} />
+        <ZoomWatch onZoom={setZoomNow} onMove={setViewCenter} />
+        <RecenterTrigger center={center} zoom={zoom} trigger={recenterTick} />
         {ai && overZoom && aiSource && <AiSharpen source={aiSource} onState={setAiState} />}
         {children}
         {live.fix && <LiveDot fix={live.fix} />}
@@ -395,10 +417,28 @@ export default function MapFrame({ center, zoom = 15, height = 400, className = 
         <div className="absolute inset-x-3 top-3 z-[500] mx-auto max-w-md rounded-xl bg-white/95 px-3.5 py-2.5 text-[13px] leading-5 text-clay-700 shadow-md">{tr(LOC_ERR[live.error])}</div>
       )}
 
+      {/* Google Maps quick-launch & live coordinates HUD (clears Leaflet top-left zoom buttons) */}
+      <div className="pointer-events-none absolute left-14 top-3 z-[500] hidden sm:flex items-center gap-1.5">
+        <a
+          href={googleMapViewUrl({ lat: viewCenter[0], lon: viewCenter[1], zoom: zoomNow, basemap: type === 'terrain' || type === 'google_terrain' ? 'terrain' : type === 'map' ? 'roadmap' : 'satellite' })}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-[11.5px] font-semibold text-ink shadow-md ring-1 ring-black/10 backdrop-blur hover:bg-primary-50 hover:text-primary-800"
+          title={T('গুগল ম্যাপে এই স্থানটি খুলুন', 'Open this location in Google Maps')}
+        >
+          <span className="font-mono text-[11px] text-muted">{formatCoordPair(viewCenter[0], viewCenter[1], s.lang, 3)}</span>
+          <span className="text-primary-700">· {T('গুগল ম্যাপ', 'Google Maps')}</span>
+          <ExternalLink size={11} className="text-primary-700" />
+        </a>
+      </div>
+
       <div className="pointer-events-none absolute right-3 top-3 z-[600]">
         <TypePicker type={type} setType={setType} labels={labels} setLabels={setLabels} />
       </div>
       <div className="pointer-events-none absolute bottom-8 right-3 z-[500] flex flex-col gap-2.5">
+        <button type="button" onClick={() => setRecenterTick((t) => t + 1)} className={btn} aria-label={T('কেন্দ্রে ফিরুন', 'Recenter map')} title={T('জমি/উপজেলার কেন্দ্রে ফিরুন', 'Recenter to field / upazila')}>
+          <Compass size={19} className="text-primary-800" />
+        </button>
         <button type="button" onClick={() => setFull((f) => !f)} className={btn} aria-label={full ? T('ছোট করুন', 'Exit full screen') : T('পুরো পর্দায় দেখুন', 'Full screen')}>
           {full ? <Minimize2 size={19} /> : <Maximize2 size={19} />}
         </button>

@@ -3,7 +3,8 @@
 // roads, the measured 2-year comparison of the three versions, and a quote for any pair of upazilas from the cited
 // truck rate and speed. Calculations live in engine/exchange.js; this page only draws them.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Play, Pause, RotateCcw, Truck, MapPin, Route as RouteIcon, Gauge, PackageCheck, AlertTriangle, Layers, Cpu } from 'lucide-react';
+import { Play, Pause, RotateCcw, Truck, MapPin, Route as RouteIcon, Gauge, PackageCheck, AlertTriangle, Layers, Cpu, ExternalLink } from 'lucide-react';
+import { googleDirectionsUrl } from '../../engine/googleMapsLinks';
 import { useStore } from '../../store';
 import { PageHeader, Card, Badge, Button, Tags, Note, Select, Input, Segmented } from '../../components/ui';
 import { num } from '../../engine/dates';
@@ -527,6 +528,20 @@ export default function NationalExchange() {
                 <div className="col-span-2">
                   <Badge tone={quote.q.fresh ? 'green' : 'red'}>{quote.q.fresh ? T('টাটকা পৌঁছাবে', 'Arrives fresh') : T('টাটকা পৌঁছাবে না', 'Will not arrive fresh')}</Badge>
                   <span className="ml-2 text-[13px] text-muted">{T(`যাত্রা রাখার সময়ের ${n(quote.q.shelfShare * 100)}% নেয় (সীমা ৫০%)`, `the trip uses ${n(quote.q.shelfShare * 100)}% of the keeping time (limit 50%)`)}</span>
+                </div>
+              )}
+              {quote.from && quote.to && (
+                <div className="col-span-2">
+                  <a
+                    href={googleDirectionsUrl({ originLat: quote.from.lat, originLon: quote.from.lon, destLat: quote.to.lat, destLon: quote.to.lon })}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-primary-200 bg-primary-50 px-3 py-1.5 text-[12.5px] font-semibold text-primary-800 hover:bg-primary-100"
+                  >
+                    <RouteIcon size={14} />
+                    {T('গুগল ম্যাপে ট্রাক রুট খুলুন', 'Open truck route in Google Maps')}
+                    <ExternalLink size={12} />
+                  </a>
                 </div>
               )}
             </dl>
