@@ -22,6 +22,7 @@ import {
 import { num, bnDigits, iso, todayDhaka } from '../../engine/dates';
 import FairPriceGuardCard from '../../components/farmer/FairPriceGuardCard';
 import InputPriceReportCard from '../../components/farmer/InputPriceReportCard';
+import BreakEvenCard from '../../components/shared/BreakEvenCard';
 
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const save = (k, v) => {
@@ -432,6 +433,9 @@ export default function FarmerHatBazar() {
       <div className="mt-6 grid gap-5 lg:grid-cols-2">
         <FairPriceGuardCard localPrices={own.prices || []} />
         <InputPriceReportCard />
+      </div>
+      <div className="mt-5">
+        <BreakEvenCard roleLabel={T('কৃষকের হিসাব', 'Farmer economics')} />
       </div>
     </div>
   );

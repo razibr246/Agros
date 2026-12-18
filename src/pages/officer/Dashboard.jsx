@@ -13,6 +13,8 @@ import { PRICE_DIP } from '../../engine/glut';
 import { num, fmtDate, fmtBangla, todayDhaka } from '../../engine/dates';
 import { useOfficerUnion, sortRequests, PRIORITY, CROP_COLOR, ClusterCard, ageLabel, unionGlut, cropsByArea } from './shared';
 import TriangleLoopCard from '../../components/triangle/TriangleLoopCard';
+import PesticideComplianceCard from '../../components/shared/PesticideComplianceCard';
+import OrderTrackerCard from '../../components/shared/OrderTrackerCard';
 import { BotanicalSprig } from '../../components/art/AgrosArt';
 
 const areaChip = (union, T, lang) => {
@@ -127,6 +129,10 @@ export default function OfficerDashboard() {
       </Card>
 
       {/* the rules behind every recommendation, for an officer to check */}
+      <div className="mt-6 space-y-5">
+        <PesticideComplianceCard roleLabel={T('অফিসার যাচাই', 'Officer verification')} />
+        <OrderTrackerCard roleLabel={T('অফিসার মনিটরিং', 'Officer tracking')} />
+      </div>
       <Card className="lift mt-6 flex flex-wrap items-start gap-3 border-l-4 !border-l-amber-500 border-amber-200 bg-amber-50/70 p-5 transition-all duration-200 hover:shadow-md">
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-100 text-amber-800 shadow-2xs"><ClipboardCheck size={20} /></span>
         <div className="min-w-0 flex-1">

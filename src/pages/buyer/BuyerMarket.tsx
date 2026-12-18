@@ -13,6 +13,8 @@ import { num } from '../../engine/dates';
 import { getDivisions, getDistricts, getUpazilas, getUpazilaInfo, buildUpazilaFarmerProfile } from '../../engine/bdGeo';
 import { q10ShelfLife, spotVsStorageCircuitBreaker, rankBuyerHubBids, underwriteWarehouseCredit } from '../../engine/coldChain';
 import { dispatchZapierEvent, readZapierLog } from '../../engine/zapierBridge';
+import TradeInvoiceCard from '../../components/shared/TradeInvoiceCard';
+import OrderTrackerCard from '../../components/shared/OrderTrackerCard';
 import { dispatchN8nEvent } from '../../engine/n8nBridge';
 import { cropImageFor, farmerPortraitFor } from '../../data/cropMedia';
 import CropPicture from '../../components/CropPicture';
@@ -2031,6 +2033,10 @@ export default function BuyerMarket() {
           T={T}
         />
       )}
+      <div className="mt-8 space-y-6">
+        <TradeInvoiceCard roleBadge={T('বায়ার / পাইকারি ক্রেতা', 'Buyer / Wholesale')} />
+        <OrderTrackerCard roleLabel={T('বায়ার / কাস্টমার', 'Buyer / Customer')} />
+      </div>
     </div>
   );
 }

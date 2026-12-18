@@ -4,6 +4,7 @@ import { useStore } from '../../store';
 import { GAMES, START_HERE } from '../../data/games';
 import usePageMeta from '../../components/usePageMeta';
 import { GAME_ART } from '../../components/art/GameArt';
+import AgroQuizCard from '../../components/shared/AgroQuizCard';
 
 // Each game's icon, colours and a short "what you do" line; its animated cover comes from components/art/GameArt.
 const DETAILS = {
@@ -128,6 +129,9 @@ export default function Games() {
           })}
         </ol>
 
+        <div className="mt-10">
+          <AgroQuizCard />
+        </div>
       </section>
     </main>
   );

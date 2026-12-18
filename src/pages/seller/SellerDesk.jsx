@@ -11,6 +11,8 @@ import { dokan, useDokan } from '../../shop/dokanStore';
 import { CATEGORIES, LICENCES, UNITS, MACHINE_TYPES, machineOf, categoryOf, licenceState, listingProblems, sellerAdvance, sellerRefuse, deliver, sellerScore, OPEN } from '../../engine/krishiDokan';
 import { UPAZILAS } from '../../data/upazilas';
 import { num } from '../../engine/dates';
+import PesticideComplianceCard from '../../components/shared/PesticideComplianceCard';
+import OrderTrackerCard from '../../components/shared/OrderTrackerCard';
 
 const PROBLEM = {
   NO_NAME: ['নাম দিন', 'Give a name'], BAD_UNIT: ['একক ঠিক করুন (যন্ত্র ভাড়া: ঘণ্টা, দিন বা বিঘা)', 'Pick a unit (machine hire: hour, day or bigha)'],
@@ -222,6 +224,10 @@ function SellerGate({ T, L, db }) {
           </ul>
           <p className="mt-2 text-[12.5px] text-muted">{T('অর্ডার দেখতে আরেক ট্যাবে কৃষক হয়ে ', 'To see orders arrive, in another tab open ')}<Link to="/farmer/shop" className="font-bold underline">{T('কৃষি দোকান', 'Krishi Dokan')}</Link>{T(' খুলে কিনুন।', ' as a farmer and buy.')}</p>
         </Card>
+      </div>
+      <div className="mt-5 space-y-5">
+        <PesticideComplianceCard roleLabel={T('বিক্রেতা যাচাই', 'Seller compliance')} />
+        <OrderTrackerCard roleLabel={T('সেলার / ডেলিভারি', 'Seller / Dispatch')} />
       </div>
     </div>
   );

@@ -12,6 +12,8 @@ import { useFmt } from '../../supply/useFmt';
 import { ledgerSummary, KINDS } from '../../engine/bankLedger';
 import { UNIONS } from '../../data/demo';
 import { UPAZILAS, UPAZILA_IDS } from '../../data/upazilas';
+import TradeInvoiceCard from '../../components/shared/TradeInvoiceCard';
+import BreakEvenCard from '../../components/shared/BreakEvenCard';
 
 const KIND_COLOR = { truck_fare: '#d97706', store_rent: '#0284c7', loan: '#7c3aed' };
 
@@ -102,6 +104,10 @@ export default function Finance() {
           </ul>
           <p className="mt-3 text-[12.5px] text-muted">{T('কোনো আসল ব্যাংক এখনো যুক্ত নয়। যুক্ত হলে ব্যাংক অ্যাকাউন্ট খুলে উপজেলা অফিসের যাচাইয়ের পরে কাজ করবে।', 'No real bank has joined yet. A bank that joins opens a bank account here and works once the upazila office has checked it.')}</p>
         </Card>
+      </div>
+      <div className="mt-6 space-y-5">
+        <TradeInvoiceCard roleBadge={T('ব্যাংকার / ট্রেড ফাইন্যান্স', 'Banker / Trade Finance')} />
+        <BreakEvenCard roleLabel={T('ব্যাংকার / ঋণ যাচাই', 'Banker / Underwriting')} />
       </div>
     </div>
   );
