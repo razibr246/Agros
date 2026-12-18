@@ -44,6 +44,11 @@ import { UPAZILA_FACTS } from '../../src/data/upazila_facts.js';
 import { UPAZILAS } from '../../src/data/upazilas.js';
 import { UNIONS, buildDemo } from '../../src/data/demo.js';
 import { BN_STOPWORDS } from '../../src/engine/chakraLLM.js';
+import { BANNED_INGREDIENTS, COMMON_SAFE_REFERENCE } from '../../src/engine/pesticideCompliance.js';
+import { PATHOGEN_LINKS } from '../../src/engine/diseaseAlerts.js';
+import { BD_CROP_DICTIONARY } from '../../src/engine/symptomTriage.js';
+import { FAIR_PRICE_CROPS } from '../../src/engine/fairPriceGuard.js';
+import { DELIVERY_ZONES, PAYMENT_METHODS } from '../../src/engine/tradeTraceability.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (p) => JSON.parse(readFileSync(path.join(ROOT, p), 'utf8'));
@@ -556,6 +561,76 @@ for (const e of allEntries()) {
     { cite: { id: e.id, org: 'DAE', year: 2026, page: null, section: e.kind === 'pest' ? 'বালাই তথ্য' : 'রোগ তথ্য', title: `BAMIS ${e.kind === 'pest' ? 'বালাই তথ্য' : 'রোগ তথ্য'} - ${e.cropBn}`, url: e.url, label: `DAE BAMIS: ${e.name}`, reviewed: false } }
   );
 }
+
+// Chunks: WHO / DAE pesticide compliance (banned & restricted active ingredients + low-risk IPM options)
+const asciiOnly = (list) => list.filter((x) => /^[\x00-\x7F]+$/.test(x));
+for (const b of BANNED_INGREDIENTS) {
+  const enNames = asciiOnly(b.names);
+  addChunk(
+    'compliance',
+    `${b.key.toUpperCase()} — ${b.status === 'banned' ? 'Banned' : 'Restricted'} (${b.class})`,
+    `${b.names.join(', ')}: ${b.status === 'banned' ? 'বাংলাদেশে নিষিদ্ধ।' : 'উচ্চ ঝুঁকি/সীমিত ব্যবহার।'} (${b.class})। ${b.reason.bn}`,
+    `${b.key}${enNames.length ? ` (${enNames.join(', ')})` : ''}: ${b.status} (${b.class}). ${b.reason.en}`,
+    ['compliance', 'pesticide', b.status, b.key, ...enNames.slice(0, 2)],
+  );
+}
+for (const s of COMMON_SAFE_REFERENCE) {
+  addChunk(
+    'compliance',
+    `${s.key} — Low-risk IPM option`,
+    `${s.names.join(', ')}: কম ঝুঁকিপূর্ণ IPM/জৈব বিকল্প। ${s.note.bn}`,
+    `${s.key}: low-risk IPM/organic option. ${s.note.en}`,
+    ['compliance', 'ipm', 'organic', s.key],
+  );
+}
+
+// Chunks: Epidemiological disease early-warning rules (Hutton Criteria, Rice Blast, Early Blight + GBIF taxonomy)
+addChunk(
+  'disease_warning',
+  'Weather-Based Fungal Disease Early Warning (Hutton Criteria)',
+  'আলুর নাবি ধসা (হাটন ক্রাইটেরিয়া, নভেম্বর–ফেব্রুয়ারি): টানা ২ দিন সর্বনিম্ন তাপ ≥১০°সে ও ৬+ ঘণ্টা ≥৯০% আর্দ্রতা। ধানের ব্লাস্ট: গড় তাপ ১৭.৫–২৮.৫°সে ও ৮+ ঘণ্টা ≥৮৫% আর্দ্রতা। আগাম ধসা: সর্বোচ্চ তাপ ২০–৩৩°সে ও ৭+ ঘণ্টা ≥৮০% আর্দ্রতা।',
+  'Weather-based fungal alerts: Potato Late Blight (Hutton Criteria, Nov–Feb: 2 straight days min >=10C and 6+ hrs >=90% RH), Rice Blast (mean 17.5–28.5C and 8+ hrs >=85% RH), Early Blight (max 20–33C and 7+ hrs >=80% RH). Taxonomy via GBIF.',
+  ['early-warning', 'hutton', 'gbif', 'weather-risk'],
+);
+
+// Note: 28-crop bilingual aliases stay in src/engine/symptomTriage.js so they don't dilute BM25 retrieval on cited passages.
+
+// Chunks: Fair-price reference ranges (reference sample benchmarks, not live DAM)
+for (const fp of FAIR_PRICE_CROPS) {
+  addChunk(
+    'market_benchmark',
+    `${fp.name.en} — Fair-Price Guard`,
+    `${fp.name.bn} (${fp.name.en}) রেফারেন্স নমুনা দর: ৳${fp.benchmark}/কেজি (সীমা: ৳${fp.samples[0]}–৳${fp.samples[fp.samples.length - 1]}/কেজি)। Z-score ও IQR দিয়ে কম দাম যাচাই করুন।`,
+    `${fp.name.en} reference sample benchmark: BDT ${fp.benchmark}/kg (range ${fp.samples[0]}–${fp.samples[fp.samples.length - 1]}). Checked via Z-score and IQR.`,
+    ['market', 'price', 'fair-price', fp.id, fp.name.en.toLowerCase()],
+  );
+}
+
+// Chunks: Direct farm-to-buyer cold-chain zones & payment rails
+for (const z of DELIVERY_ZONES) {
+  addChunk(
+    'trade_logistics',
+    `Delivery Zone: ${z.label.en}`,
+    `কোল্ড-চেইন জোন (${z.label.bn}): চার্জ ৳${z.fee}, ফ্রি ডেলিভারি সীমা ৳${z.freeAt}। পেমেন্ট: ${PAYMENT_METHODS.map((p) => p.label.bn).join(', ')}।`,
+    `Cold-chain zone (${z.label.en}): fee BDT ${z.fee}, free shipping at BDT ${z.freeAt}. Payments: ${PAYMENT_METHODS.map((p) => p.label.en).join(', ')}.`,
+    ['trade', 'logistics', 'cold-chain', z.id],
+  );
+}
+
+// Chunks: 13 shipped on-device ONNX Crop Doctor models (exact registry record)
+try {
+  const reg = read('src/data/models/doctor_registry.json');
+  const entries = reg?.models && typeof reg.models === 'object' ? Object.entries(reg.models) : [];
+  for (const [modelName, info] of entries) {
+    addChunk(
+      'doctor_models',
+      `On-device ONNX Model: ${modelName}`,
+      `ক্রপ ডক্টর অন-ডিভাইস মডেল (${modelName}): ${info?.file || modelName}। স্বাধীন মাঠ-যাচাইয়ে ৯৫% না পৌঁছানো পর্যন্ত নিশ্চিত রোগের নাম বলা হয় না।`,
+      `Crop Doctor on-device ONNX model (${modelName}): ${info?.file || modelName}. Only names a disease autonomously when independent field checks reach 95%.`,
+      ['doctor', 'onnx', 'model', modelName],
+    );
+  }
+} catch { /* registry optional */ }
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 9. Build Inverted Index for BM25 Retrieval
