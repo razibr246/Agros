@@ -1,28 +1,47 @@
 // Interactive Agros Decision Sandbox (Home Page).
 // Lets farmers, officers, and NASA Space Apps judges interactively test how
 // NASA POWER climate, soil physics, and farmer priorities dynamically drive crop rotation decisions in 0ms.
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Sprout, Droplets, Coins, ShieldCheck, Layers, Timer, ChevronRight, Sparkles, SlidersHorizontal, MapPin } from 'lucide-react';
-import { useStore, climates, soilData } from '../../store';
+import { Sprout, Droplets, Coins, ShieldCheck, Layers, Timer, ChevronRight, Sparkles, SlidersHorizontal, MapPin, Loader2 } from 'lucide-react';
+import { useStore, climates, soilData, loadClimate } from '../../store';
 import { ScoreRing, Tags, LABEL_STYLE, climateTag } from '../ui';
 import SeasonRibbon from '../charts/SeasonRibbon';
-import { decide, PRIORITIES } from '../../engine/decision';
-import { RABI_CROPS } from '../../engine/crops';
+import { decide } from '../../engine/decision';
 import { buildDemo } from '../../data/demo';
 import { makeUnion } from '../../engine/world';
 import { recommendRotation } from '../../engine/rotation';
-import { PLAN_SEASON } from '../../engine/climate';
+import { PLAN_SEASON, THEN, NOW } from '../../engine/climate';
 import amanNormals from '../../data/radar/aman_normals.json';
 import { num, fmtDate, fmtBangla, banglaDate, daysBetween, bnDigits } from '../../engine/dates';
-import { THEN, NOW } from '../../engine/climate';
 
 const DEMO = buildDemo();
 
 const SIM_PLACES = [
-  { id: 'godagari', farmerId: 'RAHIM', unionId: 'Deopara', nameBn: 'গোদাগাড়ী (রাজশাহী · বরেন্দ্র খরা)', nameEn: 'Godagari (Rajshahi · Barind)' },
-  { id: 'dhamrai', farmerId: 'RAZIB', unionId: 'Chauhat', nameBn: 'ধামরাই (ঢাকা · পলল অববাহিকা)', nameEn: 'Dhamrai (Dhaka · Floodplain)' },
+  { id: 'godagari', farmerId: 'RAHIM', unionId: 'Deopara', nameBn: 'গোদাগাড়ী · বরেন্দ্র', nameEn: 'Godagari · Barind' },
+  { id: 'dhamrai', farmerId: 'RAZIB', unionId: 'Chauhat', nameBn: 'ধামরাই · পলল', nameEn: 'Dhamrai · Floodplain' },
+  { id: 'gowainghat', farmerId: 'RAHIMA', unionId: 'Rustampur', nameBn: 'গোয়াইনঘাট · হাওর', nameEn: 'Gowainghat · Haor' },
+  { id: 'dacope', farmerId: 'PRAHLAD', unionId: 'Tildanga', nameBn: 'দাকোপ · উপকূল', nameEn: 'Dacope · Coast' },
+  { id: 'bakerganj', farmerId: 'KADER', unionId: 'Garuria', nameBn: 'বাকেরগঞ্জ · জোয়ার', nameEn: 'Bakerganj · Tidal' },
+  { id: 'gangachara', farmerId: 'MOFIZUL', unionId: 'Kolkanda', nameBn: 'গঙ্গাচড়া · চর', nameEn: 'Gangachara · Char' },
+  { id: 'sitakunda', farmerId: 'DIDARUL', unionId: 'Saidpur', nameBn: 'সীতাকুণ্ড · পাহাড়', nameEn: 'Sitakunda · Hills' },
 ];
+
+const DS_CSS = `
+@keyframes ds-pop{0%{opacity:0;transform:translateY(8px) scale(.97)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes ds-bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes ds-ping{0%{transform:scale(1);opacity:.72}100%{transform:scale(2.5);opacity:0}}
+@keyframes ds-sheen{0%{transform:translateX(-110%)}100%{transform:translateX(120%)}}
+.ds-pop{animation:ds-pop .42s cubic-bezier(.2,.85,.25,1) both}
+.ds-bar{transform-origin:0% 50%;animation:ds-bar .65s cubic-bezier(.2,.8,.2,1) both}
+.ds-ping{animation:ds-ping 1.7s ease-out infinite}
+.ds-pill{transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .2s,background-color .2s,color .2s,border-color .2s}
+.ds-pill:hover{transform:translateY(-1px)}
+.ds-card{position:relative;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.ds-card::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.32) 50%,transparent 65%);transform:translateX(-110%);border-radius:inherit}
+.ds-card:hover::before{animation:ds-sheen .9s cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion:reduce){.ds-pop,.ds-bar,.ds-ping,.ds-card::before{animation:none!important}.ds-pill:hover{transform:none}}
+`;
 
 const SIM_PRIORITIES = [
   { id: 'water', icon: Droplets, nameBn: 'সেচ কম', nameEn: 'Water Saver' },
@@ -50,13 +69,35 @@ export default function DecisionSandbox() {
   const [placeId, setPlaceId] = useState('godagari');
   const [priorityId, setPriorityId] = useState('water');
   const [cropId, setCropId] = useState('wheat');
+  const [climMap, setClimMap] = useState(() => ({ ...climates }));
+  const [loadingClim, setLoadingClim] = useState(false);
 
   const place = SIM_PLACES.find((p) => p.id === placeId) ?? SIM_PLACES[0];
   const farmer = DEMO.farmers.find((f) => f.id === place.farmerId) ?? DEMO.farmers[0];
 
+  // Lazily load NASA POWER climate data when switching to any of the 7 divisions
+  useEffect(() => {
+    if (climMap[placeId] || climates[placeId]) {
+      setLoadingClim(false);
+      if (!climMap[placeId] && climates[placeId]) setClimMap((prev) => ({ ...prev, [placeId]: climates[placeId] }));
+      return undefined;
+    }
+    let alive = true;
+    setLoadingClim(true);
+    loadClimate(placeId)
+      .then((loaded) => {
+        if (!alive) return;
+        const c = loaded || climates[placeId];
+        if (c) setClimMap((prev) => (prev[placeId] === c ? prev : { ...prev, [placeId]: c }));
+        setLoadingClim(false);
+      })
+      .catch(() => { if (alive) setLoadingClim(false); });
+    return () => { alive = false; };
+  }, [placeId, climMap]);
+
   // Run pure decision engine in real-time
   const simDecision = useMemo(() => {
-    const clim = climates[placeId] ?? climates.godagari;
+    const clim = climMap[placeId] ?? climates[placeId] ?? climates.godagari;
     if (!clim) return d;
     const soil = soilData.unions[place.unionId] ?? soilData.unions.Deopara;
     const union = makeUnion(clim, DEMO, place.unionId);
@@ -70,21 +111,26 @@ export default function DecisionSandbox() {
       econ,
       today,
     });
-  }, [placeId, priorityId, cropId, place.unionId, farmer, econ, today, d]);
+  }, [placeId, priorityId, cropId, place.unionId, farmer, econ, today, d, climMap]);
 
   // The calendar under the answer follows the same settings: the crop above, what comes after it, then T. Aman on the
   // place's usual transplanting day (Sentinel-1 radar), exactly as the farmer pages work it out.
   const simPlan = useMemo(() => {
-    const clim = climates[placeId] ?? climates.godagari;
+    const clim = climMap[placeId] ?? climates[placeId] ?? climates.godagari;
     if (!clim || simDecision === d) return null;
     const soil = soilData.unions[place.unionId] ?? soilData.unions.Deopara;
     const doy = amanNormals.transplantNormal[placeId];
     const rotation = recommendRotation({ clim, soil, plot: { ...farmer, last_crop: cropId }, chosen: simDecision.rec, priorities: [priorityId], amanT: doy ? Date.UTC(PLAN_SEASON, 0, doy) : null });
     return { chosen: simDecision.rec, rotation };
-  }, [simDecision, d, placeId, place.unionId, farmer, cropId, priorityId]);
+  }, [simDecision, d, placeId, place.unionId, farmer, cropId, priorityId, climMap]);
 
   const activeDec = tab === 'field' ? d : simDecision;
   const st = LABEL_STYLE[activeDec.label] ?? LABEL_STYLE.KEEP;
+  const animKey = tab === 'field' ? `field-${d.rec.crop.id}` : `${placeId}-${priorityId}-${cropId}-${climMap[placeId] ? '1' : '0'}`;
+  const btThen = activeDec.rec?.bt?.then;
+  const btNow = activeDec.rec?.bt?.now;
+  const thenPct = btThen?.n ? Math.round((btThen.safe / btThen.n) * 100) : 0;
+  const nowPct = btNow?.n ? Math.round((btNow.safe / btNow.n) * 100) : 0;
 
   // Apply simulated settings and navigate to Planner
   const handleApplyToPlanner = () => {
@@ -95,9 +141,10 @@ export default function DecisionSandbox() {
 
   return (
     <div
-      className="surface-card spotlight-card lift mt-6 overflow-hidden rounded-[28px] border border-primary-200/80 bg-white/95 p-5 sm:p-7 shadow-[var(--shadow-card)] transition-all duration-300 hover:shadow-xl"
+      className="ds-card surface-card spotlight-card lift mt-6 overflow-hidden rounded-[28px] border border-primary-200/80 bg-white/95 p-5 sm:p-7 shadow-[var(--shadow-card)] transition-all duration-300 hover:shadow-xl"
       style={{ animation: 'rise 1.2s var(--ease-smooth) .65s both' }}
     >
+      <style>{DS_CSS}</style>
       {/* Tab Switcher & Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-4">
         <div className="flex items-center gap-2" role="tablist">
@@ -134,8 +181,10 @@ export default function DecisionSandbox() {
 
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11.5px] font-bold text-emerald-800 ring-1 ring-emerald-200">
-            <span className="telemetry-pulse" />
-            <span>{T('আপনার ব্রাউজারেই হিসাব', 'Worked out in your browser')}</span>
+            {loadingClim
+              ? <Loader2 size={12} className="animate-spin text-emerald-700" aria-hidden />
+              : <span className="relative inline-flex h-2 w-2"><span className="ds-ping absolute inset-0 rounded-full bg-emerald-500" /><span className="relative h-2 w-2 rounded-full bg-emerald-500" /></span>}
+            <span>{loadingClim ? T('আবহাওয়া আসছে…', 'Loading climate…') : T('আপনার ব্রাউজারেই হিসাব', 'Worked out in your browser')}</span>
           </span>
           <Tags list={[climateTag(), 'RULE']} />
         </div>
@@ -165,7 +214,7 @@ export default function DecisionSandbox() {
                   key={p.id}
                   type="button"
                   onClick={() => setPlaceId(p.id)}
-                  className={`rounded-full px-3 py-1 text-[12.5px] font-semibold transition-all duration-150 active:scale-95 ${
+                  className={`ds-pill rounded-full px-3 py-1 text-[12.5px] font-semibold active:scale-95 ${
                     placeId === p.id
                       ? 'border border-primary-600 bg-primary-600 text-white shadow-xs'
                       : 'border border-border bg-white text-muted hover:border-primary-300 hover:text-ink'
@@ -190,7 +239,7 @@ export default function DecisionSandbox() {
                     key={pr.id}
                     type="button"
                     onClick={() => setPriorityId(pr.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12.5px] font-semibold transition-all duration-150 active:scale-95 ${
+                    className={`ds-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12.5px] font-semibold active:scale-95 ${
                       priorityId === pr.id
                         ? 'border border-sky-600 bg-sky-600 text-white shadow-xs'
                         : 'border border-border bg-white text-muted hover:border-sky-300 hover:text-ink'
@@ -215,7 +264,7 @@ export default function DecisionSandbox() {
                   key={cr.id}
                   type="button"
                   onClick={() => setCropId(cr.id)}
-                  className={`rounded-full px-3 py-1 text-[12px] font-semibold transition-all duration-150 active:scale-95 ${
+                  className={`ds-pill rounded-full px-3 py-1 text-[12px] font-semibold active:scale-95 ${
                     cropId === cr.id
                       ? 'border border-amber-600 bg-amber-600 text-white shadow-xs'
                       : 'border border-border bg-white text-muted hover:border-amber-300 hover:text-ink'
@@ -230,25 +279,30 @@ export default function DecisionSandbox() {
       )}
 
       {/* Main Dynamic Decision Viewport */}
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-5">
+      <div key={animKey} className="ds-pop mt-5 flex flex-wrap items-center justify-between gap-5">
         <div className="flex min-w-0 grow basis-[18rem] items-center gap-4">
           <div className="flex flex-col items-center">
-            <div className="rounded-2xl p-1 shadow-2xs">
-              <ScoreRing value={activeDec.rec.score} size={62} />
+            <div className="rounded-2xl bg-gradient-to-br from-emerald-50/80 to-white p-1.5 shadow-2xs ring-1 ring-primary-100">
+              <ScoreRing value={activeDec.rec.score} size={64} />
             </div>
             <span className="mt-1 whitespace-nowrap text-[11px] font-semibold text-muted">
               {T('১০০-এর মধ্যে', 'out of 100')}
             </span>
           </div>
 
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className={`rounded-full px-2.5 py-0.5 text-[12px] font-bold text-white ${st.bg}`}>
+              <span className={`rounded-full px-2.5 py-0.5 text-[12px] font-bold text-white shadow-2xs ${st.bg}`}>
                 {L(st)}
               </span>
               <p className="font-display text-[22px] font-bold leading-tight sm:text-[26px]">
                 {L(activeDec.rec.crop.name)}
               </p>
+              {tab === 'sim' && (
+                <span className="rounded-full bg-canvas px-2 py-0.5 text-[11.5px] font-semibold text-muted ring-1 ring-border/70">
+                  {L({ bn: place.nameBn, en: place.nameEn })}
+                </span>
+              )}
             </div>
 
             <p className="mt-1.5 text-[15px] font-semibold text-ink/85">
@@ -276,21 +330,29 @@ export default function DecisionSandbox() {
               })()}
             </p>
 
-            <p className="mt-1 text-[13.5px] leading-relaxed text-muted">
-              {(() => {
-                const r = (a) => `${a[0]}–${a[a.length - 1]}`;
-                const { then, now } = activeDec.rec.bt;
-                return T(
-                  `এই দিনে লাগালে আবহাওয়া ঠিক ছিল: এখন (${bnDigits(r(NOW))}) ${num(now.n, 'bn')} মৌসুমের ${num(
-                    now.safe,
-                    'bn'
-                  )}টিতে, আগে (${bnDigits(r(THEN))}) ${num(then.n, 'bn')}টির ${num(then.safe, 'bn')}টিতে`,
-                  `Planted on this day, the weather was fine in ${now.safe} of ${now.n} seasons now (${r(
-                    NOW
-                  )}) and ${then.safe} of ${then.n} before (${r(THEN)})`
-                );
-              })()}
-            </p>
+            {/* Animated 25-season reliability bars: THEN vs NOW */}
+            {btThen && btNow && (
+              <div className="mt-2.5 grid max-w-md grid-cols-1 gap-1.5 sm:grid-cols-2">
+                <div className="rounded-xl bg-canvas/85 px-2.5 py-1.5 ring-1 ring-border/60">
+                  <div className="flex items-center justify-between text-[11px] font-semibold text-muted">
+                    <span>{T(`আগে (${bnDigits(`${THEN[0]}–${THEN[THEN.length - 1]}`)})`, `Before (${THEN[0]}–${THEN[THEN.length - 1]})`)}</span>
+                    <span className="tabular font-bold text-ink">{T(`${num(btThen.safe, 'bn')}/${num(btThen.n, 'bn')}`, `${btThen.safe}/${btThen.n}`)}</span>
+                  </div>
+                  <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-border/60">
+                    <div className="ds-bar h-full rounded-full bg-sky-500" style={{ width: `${thenPct}%` }} />
+                  </div>
+                </div>
+                <div className="rounded-xl bg-canvas/85 px-2.5 py-1.5 ring-1 ring-border/60">
+                  <div className="flex items-center justify-between text-[11px] font-semibold text-muted">
+                    <span>{T(`এখন (${bnDigits(`${NOW[0]}–${NOW[NOW.length - 1]}`)})`, `Now (${NOW[0]}–${NOW[NOW.length - 1]})`)}</span>
+                    <span className="tabular font-bold text-primary-800">{T(`${num(btNow.safe, 'bn')}/${num(btNow.n, 'bn')}`, `${btNow.safe}/${btNow.n}`)}</span>
+                  </div>
+                  <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-border/60">
+                    <div className="ds-bar h-full rounded-full bg-emerald-600" style={{ width: `${nowPct}%`, animationDelay: '100ms' }} />
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 

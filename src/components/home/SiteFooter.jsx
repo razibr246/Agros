@@ -18,9 +18,21 @@ const RITU = [
   { bn: 'হেমন্ত', en: 'late autumn' }, { bn: 'শীত', en: 'winter' }, { bn: 'বসন্ত', en: 'spring' },
 ];
 
-const FLIES = Array.from({ length: 14 }, (_, i) => {
+const FLIES = Array.from({ length: 24 }, (_, i) => {
   const r = (n) => { const x = Math.sin((i + 1) * 91.7 + n * 13.3) * 43758.5; return x - Math.floor(x); };
-  return { left: `${(r(1) * 96 + 2).toFixed(1)}%`, top: `${(r(2) * 80 + 8).toFixed(1)}%`, d: `${(-r(3) * 9).toFixed(1)}s`, t: `${(7 + r(4) * 7).toFixed(1)}s` };
+  const sz = i % 5 === 0 ? 5.5 : i % 3 === 0 ? 4.2 : 3.2;
+  return {
+    left: `${(r(1) * 96 + 2).toFixed(1)}%`,
+    top: `${(r(2) * 82 + 6).toFixed(1)}%`,
+    d: `${(-r(3) * 11).toFixed(1)}s`,
+    t: `${(6.5 + r(4) * 7.5).toFixed(1)}s`,
+    w: `${sz}px`,
+  };
+});
+
+const STARS = Array.from({ length: 18 }, (_, i) => {
+  const r = (n) => { const x = Math.sin((i + 7) * 57.3 + n * 19.7) * 28419.1; return x - Math.floor(x); };
+  return { cx: (r(1) * 1400 + 20).toFixed(1), cy: (r(2) * 130 + 12).toFixed(1), r: (0.8 + r(3) * 1.4).toFixed(2), d: `${(-r(4) * 5).toFixed(1)}s` };
 });
 
 function useDhakaClock() {
@@ -86,16 +98,83 @@ export default function SiteFooter() {
   ];
 
   return (
-    <footer ref={ref} data-dark-band="true" data-seen={seen} className="site-foot dot-matrix-footer pb-20 pt-12 text-primary-100">
+    <footer ref={ref} data-dark-band="true" data-seen={seen} className="site-foot dot-matrix-footer relative overflow-hidden pb-20 pt-12 text-primary-100">
       <div className="bg-grid-fade pointer-events-none absolute inset-0 opacity-35" aria-hidden="true" />
+      <div className="sf-horizon-glow pointer-events-none absolute inset-x-0 bottom-0 h-56" aria-hidden="true" />
+
+      {/* Living twilight sky: twinkling stars, soft moon glow & gliding dusk birds */}
+      <svg className="pointer-events-none absolute inset-x-0 top-0 h-44 w-full" viewBox="0 0 1440 180" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+        <defs>
+          <radialGradient id="sf-moon-glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#fef3c7" stopOpacity=".35" />
+            <stop offset="60%" stopColor="#fde68a" stopOpacity=".08" />
+            <stop offset="100%" stopColor="#fde68a" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        {STARS.map((st, i) => (
+          <circle key={i} className="sf-star" cx={st.cx} cy={st.cy} r={st.r} fill="#fef3c7" style={{ animationDelay: st.d }} />
+        ))}
+        <g transform="translate(1260 56)">
+          <circle r="48" fill="url(#sf-moon-glow)" className="sf-moon-halo" />
+          <path d="M-4 -14 A14 14 0 1 0 12 10 A11 11 0 1 1 -4 -14 Z" fill="#fef3c7" opacity=".82" />
+        </g>
+        <line className="sf-shoot" x1="220" y1="22" x2="310" y2="54" stroke="#fef3c7" strokeWidth="1.6" strokeLinecap="round" />
+        <g className="sf-birds">
+          {/* Lead dusk bird with streamlined body, beak, flared tail & articulated flapping wings */}
+          <g transform="translate(0 78)">
+            <g className="sf-bird-bob">
+              {/* Far wing */}
+              <path className="sf-wing-back" d="M-2 -1 Q-9 -12 -18 -9 Q-12 -3 -2 1 Z" fill="#c9a452" opacity=".72" />
+              {/* Streamlined body, head, beak & notched tail */}
+              <path d="M-16 1 Q-10 -2 -2 -1.6 Q5 -2.5 11 -1.8 L16 -0.8 L11 0.8 Q5 2.6 -4 2.2 Q-11 2.4 -17 4.2 L-14.5 1.4 Z" fill="#f6e2b3" opacity=".88" />
+              <circle cx="9.2" cy="-1.2" r=".7" fill="#10251c" />
+              {/* Near wing with feathered trailing edge */}
+              <path className="sf-wing-front" d="M-1 0.5 Q-4 -10 -15 -14 Q-13 -6 -7 -2 Q-4 0 -1 1.4 Z" fill="#fde68a" opacity=".92" />
+            </g>
+          </g>
+          {/* Second trailing bird slightly higher/smaller */}
+          <g transform="translate(-32 90) scale(0.78)">
+            <g className="sf-bird-bob" style={{ animationDelay: '.35s' }}>
+              <path className="sf-wing-back" style={{ animationDelay: '.18s' }} d="M-2 -1 Q-9 -12 -18 -9 Q-12 -3 -2 1 Z" fill="#9cdbc1" opacity=".6" />
+              <path d="M-16 1 Q-10 -2 -2 -1.6 Q5 -2.5 11 -1.8 L16 -0.8 L11 0.8 Q5 2.6 -4 2.2 Q-11 2.4 -17 4.2 L-14.5 1.4 Z" fill="#d4f4e4" opacity=".8" />
+              <path className="sf-wing-front" style={{ animationDelay: '.18s' }} d="M-1 0.5 Q-4 -10 -15 -14 Q-13 -6 -7 -2 Q-4 0 -1 1.4 Z" fill="#ecfdf5" opacity=".86" />
+            </g>
+          </g>
+          {/* Third distant bird for natural V-formation depth */}
+          <g transform="translate(-54 70) scale(0.58)">
+            <g className="sf-bird-bob" style={{ animationDelay: '.7s' }}>
+              <path className="sf-wing-back" style={{ animationDelay: '.36s' }} d="M-2 -1 Q-9 -12 -18 -9 Q-12 -3 -2 1 Z" fill="#c9a452" opacity=".5" />
+              <path d="M-16 1 Q-10 -2 -2 -1.6 Q5 -2.5 11 -1.8 L16 -0.8 L11 0.8 Q5 2.6 -4 2.2 Q-11 2.4 -17 4.2 L-14.5 1.4 Z" fill="#f6e2b3" opacity=".68" />
+              <path className="sf-wing-front" style={{ animationDelay: '.36s' }} d="M-1 0.5 Q-4 -10 -15 -14 Q-13 -6 -7 -2 Q-4 0 -1 1.4 Z" fill="#fde68a" opacity=".74" />
+            </g>
+          </g>
+        </g>
+      </svg>
+
+      {/* Living golden fireflies (জোনাকি পোকা) */}
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-        {FLIES.map((f, i) => <span key={i} className="sf-fly" style={{ left: f.left, top: f.top, animationDelay: f.d, animationDuration: f.t }} />)}
+        {FLIES.map((f, i) => <span key={i} className="sf-fly" style={{ left: f.left, top: f.top, width: f.w, height: f.w, animationDelay: f.d, animationDuration: f.t }} />)}
       </div>
+
+      {/* Dusk paddy field horizon with gently swaying golden stalks */}
+      <svg className="pointer-events-none absolute inset-x-0 bottom-0 h-28 w-full" viewBox="0 0 1440 112" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <path d="M0 78 Q220 58 460 72 T960 68 T1440 74 V112 H0 Z" fill="#0c281c" opacity=".78" />
+        <path d="M0 88 Q280 72 560 86 T1120 80 T1440 86 V112 H0 Z" fill="#081d14" opacity=".92" />
+        {[48, 92, 168, 240, 326, 412, 510, 628, 742, 856, 974, 1088, 1196, 1292, 1384].map((x, i) => (
+          <g key={x} transform={`translate(${x} ${90 + (i % 3) * 4})`}>
+            <g className="sf-stalk" style={{ transformOrigin: '0px 0px', animationDelay: `${(-i * 0.37).toFixed(2)}s`, animationDuration: `${(3.2 + (i % 4) * 0.5).toFixed(2)}s` }}>
+              <path d="M0 0 Q-2 -16 4 -28" fill="none" stroke={i % 2 === 0 ? '#e9c46a' : '#85c79e'} strokeWidth="1.5" strokeLinecap="round" opacity=".32" />
+              <ellipse cx="4" cy="-28" rx="2.4" ry="5" transform="rotate(24 4 -28)" fill="#e9c46a" opacity=".28" />
+            </g>
+          </g>
+        ))}
+      </svg>
 
       {/* The kantha stitch that draws across when the footer comes into view */}
       <svg className="sf-stitch page-shell relative z-10 block h-4 w-full" viewBox="0 0 1200 16" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 8 H1200" pathLength="1" className="sf-stitch-run" />
         <path d="M0 8 H1200" pathLength="1" className="sf-stitch-glow" />
+        <path d="M0 8 H1200" pathLength="1" className="sf-stitch-shimmer" />
       </svg>
 
       <div className="page-shell relative z-10 mt-8 grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1.25fr]">

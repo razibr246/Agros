@@ -19,6 +19,12 @@ export default function DataLayersScene() {
         <path d="M-35 247c144 14 177 64 302 69 119 5 173 53 296 52 147-1 187-67 321-34 117 29 180 90 332 73 101-11 171 4 311 47"/>
         <path d="M-10 292c144 14 177 64 302 69 119 5 173 53 296 52 147-1 187-67 321-34 117 29 180 90 332 73 101-11 171 4 311 47"/>
       </g>
+      {/* Soft upper-atmosphere stars above the orbital horizon */}
+      <g className="data-stars" fill="#e9f5dc">
+        {[[120, 46, 1.6], [285, 32, 1.2], [430, 68, 1.4], [580, 28, 1.8], [735, 56, 1.2], [890, 38, 1.5], [1165, 54, 1.6], [1310, 34, 1.3], [1390, 82, 1.5]].map(([cx, cy, r], i) => (
+          <circle key={i} cx={cx} cy={cy} r={r} opacity=".45" style={{ animationDelay: `${(i * 0.45).toFixed(2)}s` }} />
+        ))}
+      </g>
       <path d="M0 0h1440v760H0z" fill="url(#data-grid)"/>
       {/* Agricultural parcels glow under the passing sensor */}
       <g className="data-parcels" stroke="#d1d889" strokeWidth="2">
@@ -30,7 +36,7 @@ export default function DataLayersScene() {
         <path d="m710 547 143-44 95 36-147 48-91-40Z" fill="#c1be6e" fillOpacity=".62"/>
       </g>
       {/* Scanner track and its moving light curtain */}
-      <path d="M226 91c240-68 516-23 724 112 129 84 222 187 325 329" stroke="#edc067" strokeOpacity=".48" strokeWidth="2" strokeDasharray="6 12" fill="none"/>
+      <path d="M226 91c240-68 516-23 724 112 129 84 222 187 325 329" stroke="#edc067" strokeOpacity=".48" strokeWidth="2" strokeDasharray="6 12" fill="none" className="data-orbit-track"/>
       <path className="data-scan-beam" d="m1008 202 432 284v108L936 234Z" fill="url(#data-scan)" fillOpacity=".22"/>
       <path className="data-scan-line" d="M970 207 1440 516" stroke="#edc067" strokeWidth="2" strokeOpacity=".85"/>
       <g className="data-satellite" transform="translate(952 192)">
@@ -39,16 +45,24 @@ export default function DataLayersScene() {
         <rect x="-24" y="-22" width="48" height="60" rx="12" fill="#e5e8d2" stroke="#f0d07c" strokeWidth="3"/>
         <path d="M-12-22c2-18 22-19 24 0" stroke="#c5e6d4" strokeWidth="4" strokeLinecap="round"/>
         <circle cx="-8" cy="1" r="3" fill="#397a8a"/><circle cx="8" cy="1" r="3" fill="#397a8a"/><path d="M-7 13q7 5 14 0" stroke="#9d6950" strokeWidth="2.5" strokeLinecap="round"/>
+        <circle cx="0" cy="-31" r="11" fill="none" stroke="#edc067" strokeWidth="1.6" className="data-beacon-ring"/>
         <circle cx="0" cy="-31" r="5" fill="#edc067" className="data-beacon"/>
       </g>
       {/* Observation traces resolve into separate, clearly bounded layers */}
       <g className="data-streams" fill="none" strokeLinecap="round">
-        <path d="M996 247c100 75 158 104 254 121" stroke="#d4c078" strokeWidth="2" strokeDasharray="4 10"/>
-        <path d="M1002 257c80 118 125 193 218 244" stroke="#77c0ad" strokeWidth="2" strokeDasharray="4 10"/>
-        <path d="M986 261c34 139 47 221 122 326" stroke="#9cc77c" strokeWidth="2" strokeDasharray="4 10"/>
+        <path id="dl-s1" d="M996 247c100 75 158 104 254 121" stroke="#d4c078" strokeWidth="2" strokeDasharray="4 10"/>
+        <path id="dl-s2" d="M1002 257c80 118 125 193 218 244" stroke="#77c0ad" strokeWidth="2" strokeDasharray="4 10"/>
+        <path id="dl-s3" d="M986 261c34 139 47 221 122 326" stroke="#9cc77c" strokeWidth="2" strokeDasharray="4 10"/>
       </g>
-      <g className="data-nodes" stroke="#f0d07c" strokeWidth="2"><circle cx="1250" cy="368" r="9"/><circle cx="1220" cy="501" r="9"/><circle cx="1108" cy="587" r="9"/></g>
-      <g className="data-layer-pulses" fill="none" stroke="#edc067"><circle cx="1250" cy="368" r="19"/><circle cx="1220" cy="501" r="19"/><circle cx="1108" cy="587" r="19"/></g>
+      {/* Traveling glowing telemetry packets along the three observation streams */}
+      <g className="data-packets" fill="#fef08a">
+        <circle r="4.5" opacity=".9"><animateMotion dur="3.4s" repeatCount="indefinite"><mpath href="#dl-s1"/></animateMotion></circle>
+        <circle r="4" fill="#99f6e4" opacity=".9"><animateMotion dur="4.1s" begin="-1.4s" repeatCount="indefinite"><mpath href="#dl-s2"/></animateMotion></circle>
+        <circle r="4.2" fill="#bef264" opacity=".9"><animateMotion dur="4.6s" begin="-2.6s" repeatCount="indefinite"><mpath href="#dl-s3"/></animateMotion></circle>
+      </g>
+      <g className="data-nodes" stroke="#f0d07c" strokeWidth="2"><circle cx="1250" cy="368" r="9" fill="#173e2f"/><circle cx="1220" cy="501" r="9" fill="#173e2f"/><circle cx="1108" cy="587" r="9" fill="#173e2f"/></g>
+      <g className="data-layer-pulses" fill="none" stroke="#edc067" strokeWidth="1.8"><circle cx="1250" cy="368" r="19"/><circle cx="1220" cy="501" r="19"/><circle cx="1108" cy="587" r="19"/></g>
+      <g className="data-layer-pulses data-layer-pulses--b" fill="none" stroke="#83c7ad" strokeWidth="1.2"><circle cx="1250" cy="368" r="19"/><circle cx="1220" cy="501" r="19"/><circle cx="1108" cy="587" r="19"/></g>
     </svg>
   );
 }

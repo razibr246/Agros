@@ -3487,29 +3487,39 @@ html { scrollbar-color: #638344 #edf1e9; }
 
 /* Data section backdrop: satellite scan over field parcels, with separate observation traces. */
 .data-layers-scene { opacity: .94; }
+.data-stars circle { animation: data-star-twinkle 3.8s ease-in-out infinite; }
 .data-contours { animation: data-contour-shift 18s ease-in-out infinite alternate; }
-.data-parcels path { animation: data-parcel-glow 7s ease-in-out infinite; }
-.data-parcels path:nth-child(2n) { animation-delay: -3.5s; }
-.data-satellite { animation: data-satellite-float 6s ease-in-out infinite; }
-.data-scan-beam { animation: data-beam 7s ease-in-out infinite alternate; }
-.data-scan-line { animation: data-line 7s ease-in-out infinite alternate; }
-.data-beacon { animation: play-glow 2s ease-in-out infinite; }
-.data-streams path { stroke-dasharray: 4 10; animation: data-stream 6s linear infinite; }
-.data-streams path:nth-child(2) { animation-delay: -2s; }
-.data-streams path:nth-child(3) { animation-delay: -4s; }
-.data-layer-pulses circle { animation: data-pulse 3s ease-in-out infinite; }
+.data-parcels path { animation: data-parcel-glow 6.4s ease-in-out infinite; }
+.data-parcels path:nth-child(2n) { animation-delay: -2.2s; }
+.data-parcels path:nth-child(3n) { animation-delay: -4.1s; }
+.data-orbit-track { animation: data-track-flow 12s linear infinite; }
+.data-satellite { transform-box: fill-box; transform-origin: center; animation: data-satellite-float 6.4s ease-in-out infinite; }
+.data-scan-beam { animation: data-beam 6.4s ease-in-out infinite alternate; }
+.data-scan-line { animation: data-line 6.4s ease-in-out infinite alternate; }
+.data-beacon { animation: play-glow 1.8s ease-in-out infinite; }
+.data-beacon-ring { transform-box: fill-box; transform-origin: center; animation: data-ring-expand 2.2s ease-out infinite; }
+.data-streams path { stroke-dasharray: 4 10; animation: data-stream 5.2s linear infinite; }
+.data-streams path:nth-child(2) { animation-delay: -1.7s; }
+.data-streams path:nth-child(3) { animation-delay: -3.4s; }
+.data-layer-pulses circle { transform-box: fill-box; transform-origin: center; animation: data-ring-expand 3s ease-out infinite; }
 .data-layer-pulses circle:nth-child(2) { animation-delay: 1s; }
 .data-layer-pulses circle:nth-child(3) { animation-delay: 2s; }
-@keyframes data-contour-shift { from { translate: -6px 0; opacity: .62; } to { translate: 8px 0; opacity: 1; } }
-@keyframes data-parcel-glow { 0%, 100% { fill-opacity: .44; } 50% { fill-opacity: .9; } }
-@keyframes data-satellite-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
-@keyframes data-beam { from { opacity: .16; } to { opacity: .42; } }
-@keyframes data-line { from { translate: -24px -16px; opacity: .35; } to { translate: 22px 16px; opacity: .95; } }
+.data-layer-pulses--b circle { animation-delay: -1.5s; }
+.data-layer-pulses--b circle:nth-child(2) { animation-delay: -.5s; }
+.data-layer-pulses--b circle:nth-child(3) { animation-delay: .5s; }
+@keyframes data-star-twinkle { 0%, 100% { opacity: .22; } 50% { opacity: .92; } }
+@keyframes data-contour-shift { from { translate: -8px 0; opacity: .58; } to { translate: 10px 0; opacity: 1; } }
+@keyframes data-parcel-glow { 0%, 100% { fill-opacity: .4; } 50% { fill-opacity: .94; } }
+@keyframes data-track-flow { to { stroke-dashoffset: -72; } }
+@keyframes data-satellite-float { 0%, 100% { translate: 0 0; rotate: -1.5deg; } 50% { translate: 6px -10px; rotate: 2deg; } }
+@keyframes data-beam { from { opacity: .16; } to { opacity: .48; } }
+@keyframes data-line { from { translate: -26px -17px; opacity: .35; } to { translate: 24px 17px; opacity: .96; } }
 @keyframes data-stream { to { stroke-dashoffset: -70; } }
-@keyframes data-pulse { 0%, 100% { opacity: .24; } 50% { opacity: .9; } }
+@keyframes data-ring-expand { 0% { opacity: .85; transform: scale(.65); } 100% { opacity: 0; transform: scale(2.2); } }
 @media (prefers-reduced-motion: reduce) {
-  .data-contours, .data-parcels path, .data-satellite, .data-scan-beam, .data-scan-line,
-  .data-beacon, .data-streams path, .data-layer-pulses circle { animation: none; }
+  .data-stars circle, .data-contours, .data-parcels path, .data-orbit-track, .data-satellite, .data-scan-beam,
+  .data-scan-line, .data-beacon, .data-beacon-ring, .data-streams path, .data-layer-pulses circle, .data-packets { animation: none; }
+  .data-packets { display: none; }
 }
 
 /* Agros mark motion (components/brand/BrandMark.jsx). Intro, once: the sunrise-coral orb rises behind the interlocking
