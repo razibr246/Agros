@@ -214,7 +214,7 @@ export default function HeroTypedLine() {
       <span className="shrink-0 text-[11.5px] font-semibold uppercase tracking-[0.05em] text-coral-600 [text-shadow:0_0_12px_rgba(232,89,58,0.34)]">
         {lang === 'bn' ? 'মাঠের বার্তা' : 'Field brief'}
       </span>
-      <span className="inline-flex min-w-0 items-center truncate text-[14.5px] font-medium tracking-[-0.011em] text-primary-950 [text-shadow:0_0_12px_rgba(19,38,27,0.16)] sm:text-[15px]">
+      <span className="inline-flex min-w-0 items-center text-[14.5px] font-medium tracking-[-0.011em] text-primary-950 [text-shadow:0_0_12px_rgba(19,38,27,0.16)] sm:text-[15px]">
         <span className={`htl-text truncate ${deleting ? 'htl-text--out' : 'htl-text--in'}`}>{text}</span>
         <DoyelCaret deleting={deleting} resting={resting} />
       </span>
