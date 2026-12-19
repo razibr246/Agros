@@ -29,9 +29,9 @@ const BIRD_CSS = `
 .htl-bird--back{animation:htl-turn-back .64s cubic-bezier(.34,1.2,.64,1) forwards}
 @keyframes htl-turn-back{0%{transform:translate(0,0) rotate(0deg) scaleX(1)}18%{transform:translate(2px,1.5px) rotate(6deg) scaleX(.95)}40%{transform:translate(5px,-7px) rotate(-20deg) scaleX(.22)}62%{transform:translate(2px,-8px) rotate(14deg) scaleX(-.38)}82%{transform:translate(0,-2px) rotate(-4deg) scaleX(-.94)}100%{transform:translate(0,0) rotate(0deg) scaleX(-1)}}
 @keyframes htl-turn-fwd{0%{transform:translate(0,0) rotate(0deg) scaleX(-1)}18%{transform:translate(-2px,1.5px) rotate(-6deg) scaleX(-.95)}40%{transform:translate(-5px,-7px) rotate(20deg) scaleX(-.22)}62%{transform:translate(-2px,-8px) rotate(-14deg) scaleX(.38)}82%{transform:translate(0,-2px) rotate(4deg) scaleX(.94)}100%{transform:translate(0,0) rotate(0deg) scaleX(1)}}
-.htl-text{transition:opacity .32s ease,color .32s ease,filter .32s ease}
-.htl-text--in{opacity:1;filter:none}
-.htl-text--out{opacity:.72;filter:blur(.15px)}
+.htl-text{transition:opacity .32s ease,color .32s ease}
+.htl-text--in{opacity:1}
+.htl-text--out{opacity:.68}
 .htl-bird-bob{animation:htl-bob .46s cubic-bezier(.42,0,.58,1) infinite}
 .htl-bird-bob--rest{animation:htl-rest 1.7s ease-in-out infinite}
 .htl-wing{transform-box:fill-box;transform-origin:80% 82%;animation:htl-flap .32s cubic-bezier(.37,0,.63,1) infinite}
