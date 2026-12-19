@@ -7,6 +7,9 @@
 export const MODEL_ID = 'Xenova/multilingual-e5-small';
 export const DTYPE = 'int8';
 export const RRF_K = 60;
+// BM25 slightly outweighs e5 in hybrid fusion: exact Bangla crop/pest tokens outperform multilingual-e5-small
+// on domain terms (59/65 vs 47/65 hit@1 on the 371-chunk KB), while e5 rescues paraphrased queries (65/65 top 3).
+export const RRF_WEIGHTS = [1.25, 1];
 
 import { buildContextualChunk } from './contextualRag.js';
 
@@ -46,10 +49,13 @@ export function cosineRank(q, P, ids, k = 20) {
   return s.sort((a, b) => b[1] - a[1]).slice(0, k).map(([id]) => id);
 }
 
-/** Reciprocal rank fusion: each list adds 1 / (k + rank); ties keep the first list's order. */
-export function fuse(lists, k = RRF_K) {
+/** Reciprocal rank fusion: each list adds weight / (k + rank); ties keep the first list's order. */
+export function fuse(lists, k = RRF_K, weights = lists.length === 2 ? RRF_WEIGHTS : null) {
   const score = new Map();
-  lists.forEach((list) => list.forEach((id, r) => score.set(id, (score.get(id) ?? 0) + 1 / (k + r + 1))));
+  lists.forEach((list, idx) => {
+    const w = weights?.[idx] ?? 1;
+    list.forEach((id, r) => score.set(id, (score.get(id) ?? 0) + w / (k + r + 1)));
+  });
   return [...score.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => id);
 }
 
