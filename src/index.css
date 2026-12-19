@@ -265,7 +265,9 @@ p, li, dd { text-wrap: pretty; }
 body { font-optical-sizing: auto; }
 :lang(bn) h1 { letter-spacing: -0.014em !important; line-height: 1.16; }
 
-.page-shell { width: min(1200px, calc(100% - 32px)); margin-inline: auto; }
+.page-shell { width: min(1360px, calc(100% - 32px)); margin-inline: auto; }
+@media (min-width: 1800px) { .page-shell { width: min(1480px, calc(100% - 64px)); } }
+html, body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
 
 /* Big screens (wide monitors, TVs, projectors): the whole interface scales up so text and controls stay readable from
    across a room instead of sitting small in the middle. Phones, tablets and laptops (up to 1679 px) are unchanged.

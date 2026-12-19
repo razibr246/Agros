@@ -300,18 +300,18 @@ export default function PublicLayout() {
 
       {/* Floating Liquid Glass capsule with coupled symplectic spring pill + horizon line */}
       <header className="fixed inset-x-0 top-[var(--ag-bar-h,0px)] z-50 pt-3 transition-[top] duration-300 sm:pt-4">
-        <div className="page-shell">
+        <div className="mx-auto w-[min(1440px,calc(100%-24px))] sm:w-[min(1440px,calc(100%-32px))]">
           <div
             ref={barRef}
             onPointerMove={glide}
             onPointerLeave={unglide}
-            className={`lg-bar flex h-[64px] w-full max-w-full items-center justify-between gap-1.5 overflow-x-clip rounded-[26px] pl-2.5 pr-2 sm:pl-3 2xl:gap-3 ${solid || open ? 'is-solid' : ''} ${busy ? 'is-busy' : ''}`}
+            className={`lg-bar flex h-[64px] w-full max-w-full items-center justify-between gap-2 rounded-[26px] pl-2.5 pr-2 sm:pl-3.5 sm:pr-2.5 ${solid || open ? 'is-solid' : ''} ${busy ? 'is-busy' : ''}`}
           >
             <Link to="/" aria-label={T('প্রথম পাতা', 'Home')} onClick={toTop} className="flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-2xl">
               <BrandMark size={38} />
             </Link>
 
-            <nav ref={navRef} className="relative hidden shrink-0 items-center whitespace-nowrap xl:flex" aria-label={T('প্রধান', 'Main')}>
+            <nav ref={navRef} className="relative hidden min-w-0 shrink items-center whitespace-nowrap xl:flex" aria-label={T('প্রধান', 'Main')}>
               {/* Ghost hover pill */}
               <span ref={hoverRef} aria-hidden="true" className="nav-hover-ind opacity-0" />
               {/* Liquid droplet active pill */}
@@ -326,35 +326,35 @@ export default function PublicLayout() {
                     data-nav={id}
                     onClick={() => go(id)}
                     aria-current={active === id ? 'true' : undefined}
-                    className="relative rounded-full px-1.5 py-1.5 text-[12px] font-semibold text-ink/75 transition-colors duration-200 hover:text-primary-900 cursor-pointer 2xl:px-2.5 2xl:py-2 2xl:text-[13.5px]"
+                    className="relative rounded-full px-1.5 py-1.5 text-[12px] font-semibold text-ink/85 transition-colors duration-200 hover:text-primary-900 cursor-pointer min-[1400px]:px-2.5 min-[1400px]:py-2 min-[1400px]:text-[13.5px]"
                   >
                     {label}
                   </button>
                 ))}
-                {playLink('relative ml-0.5 inline-flex min-h-9 items-center gap-1 rounded-full bg-primary-600/10 px-2 py-1.5 text-[12px] font-semibold text-primary-800 ring-1 ring-primary-600/20 transition-colors duration-200 hover:bg-primary-600/15 2xl:ml-1 2xl:min-h-10 2xl:gap-1.5 2xl:px-3 2xl:py-2 2xl:text-[13.5px]', true, false)}
+                {playLink('relative ml-0.5 inline-flex min-h-9 items-center gap-1 rounded-full bg-primary-600/10 px-2 py-1.5 text-[12px] font-semibold text-primary-800 ring-1 ring-primary-600/20 transition-colors duration-200 hover:bg-primary-600/15 min-[1400px]:ml-1 min-[1400px]:min-h-10 min-[1400px]:gap-1.5 min-[1400px]:px-3 min-[1400px]:py-2 min-[1400px]:text-[13.5px]', true, false)}
               </div>
 
               {/* Zero-fringe inverted white text layer clipped to exact pill bounds */}
               <div ref={litLayerRef} aria-hidden="true" className="nav-links-lit" style={{ clipPath: 'inset(0 100% 0 0)' }}>
                 {nav.map(([id, label]) => (
-                  <span key={id} className="rounded-full px-1.5 py-1.5 text-[12px] font-semibold text-white 2xl:px-2.5 2xl:py-2 2xl:text-[13.5px]">
+                  <span key={id} className="rounded-full px-1.5 py-1.5 text-[12px] font-semibold text-white min-[1400px]:px-2.5 min-[1400px]:py-2 min-[1400px]:text-[13.5px]">
                     {label}
                   </span>
                 ))}
-                {playLink('relative ml-0.5 inline-flex min-h-9 items-center gap-1 rounded-full px-2 py-1.5 text-[12px] font-semibold text-white 2xl:ml-1 2xl:min-h-10 2xl:gap-1.5 2xl:px-3 2xl:py-2 2xl:text-[13.5px]', true, true)}
+                {playLink('relative ml-0.5 inline-flex min-h-9 items-center gap-1 rounded-full px-2 py-1.5 text-[12px] font-semibold text-white min-[1400px]:ml-1 min-[1400px]:min-h-10 min-[1400px]:gap-1.5 min-[1400px]:px-3 min-[1400px]:py-2 min-[1400px]:text-[13.5px]', true, true)}
               </div>
             </nav>
 
-            <div className="ml-auto hidden shrink-0 items-center gap-1 whitespace-nowrap sm:flex xl:ml-0 2xl:gap-1.5">
-              <span className="hidden lg:inline xl:hidden">{playLink('inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary-600/10 px-3.5 py-2 text-[15px] font-semibold text-primary-800 ring-1 ring-primary-600/20 transition hover:bg-primary-600/20')}</span>
+            <div className="ml-auto hidden shrink-0 items-center gap-1.5 whitespace-nowrap sm:flex xl:ml-0">
+              <span className="hidden lg:inline xl:hidden">{playLink('inline-flex min-h-10 items-center gap-1.5 rounded-full bg-primary-600/10 px-3 py-1.5 text-[13.5px] font-semibold text-primary-800 ring-1 ring-primary-600/20 transition hover:bg-primary-600/20')}</span>
               <button
                 type="button"
                 onClick={openCommandPalette}
-                className="glass-pill inline-flex h-9 items-center gap-1.5 rounded-full px-2.5 text-[12.5px] font-semibold text-ink/85 transition-all hover:bg-white/85 hover:text-ink hover:scale-105 active:scale-95 shadow-2xs cursor-pointer 2xl:h-10 2xl:gap-2 2xl:px-3.5 2xl:text-[13.5px]"
+                className="glass-pill inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[12.5px] font-semibold text-ink/90 transition-all hover:bg-white/90 hover:text-ink hover:scale-105 active:scale-95 shadow-2xs cursor-pointer 2xl:h-10 2xl:gap-2 2xl:px-3.5 2xl:text-[13.5px]"
                 aria-label={T('খুঁজুন (Cmd+K)', 'Search (Cmd+K)')}
               >
                 <Search size={14} className="text-primary-700" />
-                <span className="hidden sm:inline">{T('খুঁজুন', 'Search')}</span>
+                <span className="hidden 2xl:inline">{T('খুঁজুন', 'Search')}</span>
                 <kbd className="hidden 2xl:inline-flex items-center rounded border border-border/70 bg-black/[0.04] px-1.5 py-0.5 font-mono text-[10px] font-bold text-muted">
                   ⌘K
                 </kbd>
@@ -364,7 +364,7 @@ export default function PublicLayout() {
               <LangToggle glass />
               <Link
                 to="/login"
-                className={`btn-gloss kx-shine btn-rim-spin group inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-[13.5px] font-semibold text-white transition-all hover:scale-[1.03] active:scale-[0.97] shadow-sm 2xl:h-11 2xl:px-5 2xl:text-[15px] ${ctaActive ? 'ring-2 ring-coral-400/70 shadow-[0_0_24px_rgba(242,105,74,.45)]' : ''}`}
+                className={`btn-gloss kx-shine btn-rim-spin group inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-[13.5px] font-semibold text-white transition-all hover:scale-[1.03] active:scale-[0.97] shadow-sm whitespace-nowrap min-[1400px]:h-11 min-[1400px]:px-5 min-[1400px]:text-[15px] ${ctaActive ? 'ring-2 ring-coral-400/70 shadow-[0_0_24px_rgba(242,105,74,.45)]' : ''}`}
               >
                 <span>{T('শুরু করুন', 'Get started')}</span>
                 <ArrowRight size={15} className="-rotate-45 transition-transform duration-300 ease-[var(--ag-ease)] group-hover:rotate-0" />
