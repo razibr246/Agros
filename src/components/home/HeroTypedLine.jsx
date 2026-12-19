@@ -56,9 +56,9 @@ function DoyelCaret({ deleting, resting }) {
     >
       <svg
         viewBox="-17 -15 36 27"
-        width="28"
-        height="21"
-        className={`overflow-visible drop-shadow-[0_1.5px_3.5px_rgba(13,38,20,0.3)] ${resting ? 'htl-bird-bob--rest' : 'htl-bird-bob'}`}
+        width="32"
+        height="24"
+        className={`overflow-visible drop-shadow-[0_1.5px_3.5px_rgba(13,38,20,0.28)] ${resting ? 'htl-bird-bob--rest' : 'htl-bird-bob'}`}
       >
         <defs>
           <linearGradient id="htl-doyel-back" x1="0" y1="0" x2="1" y2="1">
@@ -205,8 +205,8 @@ export default function HeroTypedLine() {
         <span className="ag-ping absolute inline-flex h-full w-full rounded-full bg-coral-400" />
         <span className="relative inline-flex h-2 w-2 rounded-full bg-coral-500" />
       </span>
-      <span className="shrink-0 text-[11.5px] font-semibold uppercase tracking-[0.04em] text-coral-600 [text-shadow:0_0_12px_rgba(232,89,58,0.34)]">
-        {lang === 'bn' ? 'এগ্রোস জানায়' : 'Agros tells you'}
+      <span className="shrink-0 text-[11.5px] font-semibold uppercase tracking-[0.05em] text-coral-600 [text-shadow:0_0_12px_rgba(232,89,58,0.34)]">
+        {lang === 'bn' ? 'মাঠের বার্তা' : 'Field brief'}
       </span>
       <span className="inline-flex min-w-0 items-center truncate text-[14.5px] font-medium tracking-[-0.011em] text-primary-950 [text-shadow:0_0_12px_rgba(19,38,27,0.16)] sm:text-[15px]">
         <span className="truncate">{text}</span>
