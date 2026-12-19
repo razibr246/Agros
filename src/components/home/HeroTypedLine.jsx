@@ -24,8 +24,14 @@ const PHRASES = {
 };
 
 const BIRD_CSS = `
-.htl-bird{display:inline-flex;align-items:center;vertical-align:middle;margin-left:4px;transition:transform .26s cubic-bezier(.34,1.56,.64,1);transform-origin:center;flex-shrink:0}
-.htl-bird--back{transform:scaleX(-1)}
+.htl-bird{display:inline-flex;align-items:center;vertical-align:middle;margin-left:5px;transform-origin:center;flex-shrink:0;will-change:transform}
+.htl-bird--fwd{animation:htl-turn-fwd .64s cubic-bezier(.34,1.2,.64,1) forwards}
+.htl-bird--back{animation:htl-turn-back .64s cubic-bezier(.34,1.2,.64,1) forwards}
+@keyframes htl-turn-back{0%{transform:translate(0,0) rotate(0deg) scaleX(1)}18%{transform:translate(2px,1.5px) rotate(6deg) scaleX(.95)}40%{transform:translate(5px,-7px) rotate(-20deg) scaleX(.22)}62%{transform:translate(2px,-8px) rotate(14deg) scaleX(-.38)}82%{transform:translate(0,-2px) rotate(-4deg) scaleX(-.94)}100%{transform:translate(0,0) rotate(0deg) scaleX(-1)}}
+@keyframes htl-turn-fwd{0%{transform:translate(0,0) rotate(0deg) scaleX(-1)}18%{transform:translate(-2px,1.5px) rotate(-6deg) scaleX(-.95)}40%{transform:translate(-5px,-7px) rotate(20deg) scaleX(-.22)}62%{transform:translate(-2px,-8px) rotate(-14deg) scaleX(.38)}82%{transform:translate(0,-2px) rotate(4deg) scaleX(.94)}100%{transform:translate(0,0) rotate(0deg) scaleX(1)}}
+.htl-text{transition:opacity .32s ease,color .32s ease,filter .32s ease}
+.htl-text--in{opacity:1;filter:none}
+.htl-text--out{opacity:.72;filter:blur(.15px)}
 .htl-bird-bob{animation:htl-bob .46s cubic-bezier(.42,0,.58,1) infinite}
 .htl-bird-bob--rest{animation:htl-rest 1.7s ease-in-out infinite}
 .htl-wing{transform-box:fill-box;transform-origin:80% 82%;animation:htl-flap .32s cubic-bezier(.37,0,.63,1) infinite}
@@ -52,7 +58,7 @@ function DoyelCaret({ deleting, resting }) {
   return (
     <span
       aria-hidden="true"
-      className={`htl-bird ${deleting ? 'htl-bird--back' : ''}`}
+      className={`htl-bird ${deleting ? 'htl-bird--back' : 'htl-bird--fwd'}`}
     >
       <svg
         viewBox="-17 -15 36 27"
@@ -209,7 +215,7 @@ export default function HeroTypedLine() {
         {lang === 'bn' ? 'মাঠের বার্তা' : 'Field brief'}
       </span>
       <span className="inline-flex min-w-0 items-center truncate text-[14.5px] font-medium tracking-[-0.011em] text-primary-950 [text-shadow:0_0_12px_rgba(19,38,27,0.16)] sm:text-[15px]">
-        <span className="truncate">{text}</span>
+        <span className={`htl-text truncate ${deleting ? 'htl-text--out' : 'htl-text--in'}`}>{text}</span>
         <DoyelCaret deleting={deleting} resting={resting} />
       </span>
     </div>
