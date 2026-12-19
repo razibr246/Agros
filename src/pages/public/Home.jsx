@@ -89,6 +89,7 @@ export default function Home() {
       {/* Hero: 2-column stage with dawn aerial photography + orbital 3D telemetry core */}
       <section className="relative isolate overflow-hidden" {...swipe(gallery)}>
         <HeroBackdrop gallery={gallery} />
+        <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-white/55 via-white/35 to-transparent lg:hidden" aria-hidden="true" />
         <div className="bg-grid-fade-light pointer-events-none absolute inset-0 -z-10" aria-hidden="true" />
 
         {/* Above-the-fold Hero Screen */}
@@ -143,8 +144,11 @@ export default function Home() {
 
               {/* Quick-Jump Action Ribbon */}
               <div className="mt-7 flex flex-wrap items-center gap-2 text-[12.5px] font-semibold">
-                <span className="inline-flex items-center gap-1 rounded-full bg-void-900 px-3 py-1 font-mono text-[11px] font-bold text-mint-300 shrink-0 shadow-xs">
-                  <Compass size={13} className="text-coral-400" />
+                <span className="group/qj kx-shine inline-flex shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-r from-[#072617] via-[#0d3b24] to-[#072617] px-3.5 py-1.5 font-mono text-[11px] font-bold tracking-[0.06em] text-mint-300 shadow-[0_6px_18px_-8px_rgba(7,38,23,0.65)] ring-1 ring-mint-400/35 transition-all duration-300 hover:scale-[1.03] hover:ring-mint-300/60">
+                  <span className="relative grid h-4 w-4 place-items-center rounded-full bg-coral-500/20 ring-1 ring-coral-400/50">
+                    <span className="ag-ping absolute inset-0 rounded-full bg-coral-400/40" aria-hidden="true" />
+                    <Compass size={11} className="relative text-coral-300 transition-transform duration-500 ease-[var(--ease-spring)] group-hover/qj:rotate-90 motion-safe:animate-[spin_10s_linear_infinite]" aria-hidden="true" />
+                  </span>
                   {T('দ্রুত নেভিগেশন', 'QUICK JUMP')}
                 </span>
                 <Link to="/farmer" state={{ chakra: true }} title={T('চক্র এজেন্ট: কৃষকের পাতায় এআই সহকারী খুলবে', 'Chakra Agent: opens AI assistant on the farmer page')} className="glass-pill rounded-full px-3.5 py-1.5 text-ink hover:text-primary-800 hover:border-primary-300 hover:shadow-xs transition-all flex items-center gap-1.5 active:scale-95"><ChakraLogo size={15} />{T('চক্র এজেন্ট', 'Chakra Agent')}</Link>

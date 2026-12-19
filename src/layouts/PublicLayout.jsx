@@ -233,8 +233,7 @@ export default function PublicLayout() {
       className={`${cls} ${lit ? '!text-white !bg-transparent !ring-transparent' : onGames ? (slide ? '!bg-transparent !ring-transparent' : 'bg-primary-700 !text-white shadow-[inset_0_1px_0_rgba(255,255,255,.3)]') : ''}`}
     >
       <Swords size={14} />
-      <span className="2xl:hidden">{T('গেমস', 'Games')}</span>
-      <span className="hidden 2xl:inline">{T('খেলে শিখুন', 'Learn by playing')}</span>
+      <span>{T('গেমস', 'Games')}</span>
     </NavLink>
   );
 
@@ -311,7 +310,7 @@ export default function PublicLayout() {
               <BrandMark size={38} />
             </Link>
 
-            <nav ref={navRef} className="relative hidden min-w-0 shrink items-center whitespace-nowrap xl:flex" aria-label={T('প্রধান', 'Main')}>
+            <nav ref={navRef} className="relative hidden shrink-0 items-center whitespace-nowrap xl:flex" aria-label={T('প্রধান', 'Main')}>
               {/* Ghost hover pill */}
               <span ref={hoverRef} aria-hidden="true" className="nav-hover-ind opacity-0" />
               {/* Liquid droplet active pill */}
