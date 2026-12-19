@@ -55,7 +55,7 @@
         "p99": 139,
         "ret2": 142,
         "years": 29,
-        "n": 10943
+        "n": 10944
       },
       "small": true,
       "applies": true,
@@ -74,12 +74,12 @@
       ],
       "median2022": 33,
       "levels": {
-        "p50": 39.3,
+        "p50": 39.2,
         "p90": 131,
         "p99": 196,
         "ret2": 163,
         "years": 29,
-        "n": 10943
+        "n": 10944
       },
       "small": true,
       "applies": true,
@@ -138,7 +138,7 @@
         "p99": 4284,
         "ret2": 4774,
         "years": 29,
-        "n": 10943
+        "n": 10944
       },
       "small": false,
       "applies": true,
@@ -162,7 +162,7 @@
         "p99": 812,
         "ret2": 747,
         "years": 29,
-        "n": 10943
+        "n": 10944
       },
       "small": false,
       "applies": true,
