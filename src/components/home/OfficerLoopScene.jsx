@@ -217,9 +217,19 @@ export default function OfficerLoopScene({ onPhase }) {
       <g style={{ ...a('ol-sun'), animationDuration: '6s', animationTimingFunction: 'ease-in-out' }}><circle cx="420" cy="80" r="22" fill="#ffcf6b" /></g>
       <path d="M0 150 Q 90 110 180 142 T 360 136 T 540 128 T 620 140 V 200 H 0 Z" fill="#a9c99a" opacity=".55" />
       <path d="M0 176 Q 120 150 240 170 T 470 160 T 620 168 V 230 H 0 Z" fill="#8fb97f" opacity=".6" />
-      {/* a flight of birds, slow */}
-      <g transform="translate(640 70)"><g style={{ ...a('ol-bird'), animationDuration: '46s', animationTimingFunction: 'linear' }}>
-        {[0, 18, 34, 52].map((dx, i) => <g key={i} style={{ ...a('ol-flap'), animationDuration: `${.42 + (i % 2) * .08}s`, animationDirection: 'alternate', animationTimingFunction: 'ease-in-out', animationDelay: `${-i * .13}s`, transformOrigin: '50% 100%' }}><path d={`M${dx} ${(i % 2) * 6} q4 -4 8 0 q4 -4 8 0`} fill="none" stroke="#5b5b4e" strokeWidth="1.4" opacity=".55" /></g>)}
+      {/* a flight of articulated birds gliding slowly across the dusk sky */}
+      <g transform="translate(640 70)"><g style={{ ...a('ol-bird'), animationDuration: '42s', animationTimingFunction: 'linear' }}>
+        {[[0, 0, 1.05], [26, 10, 0.85], [52, -4, 0.72], [74, 14, 0.62]].map(([dx, dy, s], i) => (
+          <g key={i} transform={`translate(${dx} ${dy}) scale(${s})`}>
+            <g style={{ ...a('ol-bob'), animationDuration: `${0.85 + (i % 2) * 0.14}s`, animationTimingFunction: 'ease-in-out', animationDelay: `${-i * 0.18}s` }}>
+              <path style={{ ...a('ol-flap'), animationDuration: `${0.52 + (i % 2) * 0.1}s`, animationDirection: 'alternate', animationTimingFunction: 'ease-in-out', animationDelay: `${-i * 0.15}s`, transformOrigin: '80% 80%' }}
+                d="M-1 -.5 Q-5 -6.5 -11 -5.2 Q-7 -1.5 -1 .8 Z" fill="#6b6856" opacity=".58" />
+              <path d="M-9 .7 Q-5 -1.4 -1 -1 Q3 -1.8 6.5 -1 L10 -.3 L6.2 .6 Q3 1.6 -2.2 1.2 Q-6 1.5 -9.5 2.5 L-7.8 .8 Z" fill="#4f4d3f" opacity=".76" />
+              <path style={{ ...a('ol-flap'), animationDuration: `${0.52 + (i % 2) * 0.1}s`, animationDirection: 'alternate', animationTimingFunction: 'ease-in-out', animationDelay: `${-i * 0.15}s`, transformOrigin: '85% 85%' }}
+                d="M-.4 .3 Q-2.2 -6 -8.6 -8.2 Q-7.5 -3.6 -3.8 -1 Q-2 0 -.4 .8 Z" fill="#3f3d31" opacity=".82" />
+            </g>
+          </g>
+        ))}
       </g></g>
       {/* field rows */}
       {Array.from({ length: 14 }, (_, i) => <path key={i} d={`M-20 ${216 + i * 20} Q 310 ${206 + i * 20} 640 ${220 + i * 20}`} fill="none" stroke="#3f7a32" strokeWidth="1" opacity=".16" />)}
@@ -232,14 +242,34 @@ export default function OfficerLoopScene({ onPhase }) {
           <ellipse cx="0" cy="0" rx="5.5" ry="3" fill="#fffaf0" /><circle cx="4.5" cy="-3" r="2.2" fill="#fffaf0" /><path d="M6.5 -3 l2.5 .6 l-2.5 .8z" fill="#f0a030" /><path d="M-6 0 q4 3 11 0" fill="none" stroke="#8ec5dc" strokeWidth="1" />
         </g></g>
       ))}
-      {/* a nouka rowing down the river */}
+      {/* a nouka rowing down the river with an expressive boatman (মাঝি), mathal hat, gamchha & wake */}
       <g transform={running ? undefined : 'translate(300 446)'}>
         <g transform="translate(0 -6)">
-          <path d="M-20 0 Q0 9 20 0 L16 -3 L-16 -3 Z" fill="#6b3f1e" /><path d="M-9 -3 Q0 -15 9 -3 Z" fill="#c9733a" />
-          <circle cx="13" cy="-12" r="2.6" fill="#8a5a3a" /><path d="M13 -10 V-3" stroke="#e9eef2" strokeWidth="3" />
-          <g style={{ ...a('ol-row'), animationDuration: '1.6s', animationDirection: 'alternate', animationTimingFunction: 'ease-in-out', transformOrigin: '0% 0%' }}><path d="M14 -7 L24 6" stroke="#5a3a1a" strokeWidth="1.3" /></g>
+          <ellipse cx="-24" cy="3" rx="10" ry="1.8" fill="#e0f2fe" opacity=".58" />
+          {/* Expressive boatman at the bow */}
+          <g transform="translate(14 -2)">
+            <path d="M-3.5 -9 Q0 -10.5 3.5 -9 L4 0 H-4 Z" fill="#f8fafc" stroke="#cbd5e1" strokeWidth=".4" />
+            <path d="M-3 -8.5 L0 -3 L1.5 -3.5 L-1 -9 Z" fill="#dc2626" opacity=".9" />
+            <circle cx="0" cy="-12.5" r="3.6" fill="#9c6234" />
+            <g style={{ ...a('ol-blinkk'), animationDuration: '4.2s', animationTimingFunction: 'ease-in-out', transformOrigin: 'center' }}>
+              <circle cx="-1.2" cy="-12.7" r=".55" fill="#1e120a" />
+              <circle cx="1.2" cy="-12.7" r=".55" fill="#1e120a" />
+            </g>
+            <path d="M-1.2 -10.9 Q0 -9.9 1.2 -10.9" stroke="#3b1d0d" strokeWidth=".55" fill="none" strokeLinecap="round" />
+            <path d="M-6.4 -14.4 Q0 -19.5 6.4 -14.4 Z" fill="#daa453" stroke="#926323" strokeWidth=".5" />
+            <g style={{ ...a('ol-row'), animationDuration: '1.6s', animationDirection: 'alternate', animationTimingFunction: 'ease-in-out', transformOrigin: '0% 0%' }}>
+              <path d="M2 -6 L11 9" stroke="#4a2e1a" strokeWidth="1.35" strokeLinecap="round" />
+              <ellipse cx="11.5" cy="9.5" rx="1.6" ry="3.2" transform="rotate(-28 11.5 9.5)" fill="#5c3921" />
+              <path d="M2 -6 L-2 -8" stroke="#9c6234" strokeWidth="1.6" strokeLinecap="round" />
+            </g>
+          </g>
+          {/* Wooden hull & bamboo curved chhoi with woven ribs */}
+          <path d="M-24 0 Q0 10 24 0 L18 -3.2 L-18 -3.2 Z" fill="#6b3f1e" />
+          <path d="M-19 0 Q0 5.5 19 0" stroke="#9a643c" strokeWidth=".8" fill="none" />
+          <path d="M-14 -3 Q-3 -17 8 -3 Z" fill="#c9854a" />
+          <path d="M-10 -3 Q-3 -13 4 -3" stroke="#8a5426" strokeWidth=".7" fill="none" />
         </g>
-        {running && <animateMotion dur="46s" repeatCount="indefinite" rotate="auto"><mpath href="#ol-riverpath" /></animateMotion>}
+        {running && <animateMotion dur="44s" repeatCount="indefinite" rotate="auto"><mpath href="#ol-riverpath" /></animateMotion>}
       </g>
       {/* paddy tufts in the foreground, swaying */}
       {[[30, 398], [176, 384], [330, 392], [520, 380], [596, 398], [262, 412]].map(([x, y], i) => (
@@ -272,9 +302,17 @@ export default function OfficerLoopScene({ onPhase }) {
           <g style={{ ...a('ol-flutter'), animationDuration: '.22s', animationDirection: 'alternate', animationTimingFunction: 'ease-in-out' }}><path d="M0 0 q-6 -7 -7 -1 q1 4 7 1 q6 -7 7 -1 q-1 4 -7 1z" fill={c} stroke="#8a6a2a" strokeWidth=".4" /></g>
         </g></g>
       ))}
-      {/* trees along the road */}
+      {/* trees along the road, swaying gently in the dusk breeze */}
       {[[388, 268], [416, 262], [596, 262], [40, 230], [70, 224]].map(([x, y], i) => (
-        <g key={i} transform={`translate(${x} ${y})`}><rect x="-2" y="0" width="4" height="18" fill="#6b4a2b" /><circle cx="0" cy="-6" r="13" fill="#3f7a32" /><circle cx="-7" cy="-1" r="9" fill="#4c8a3c" /><circle cx="8" cy="-2" r="9" fill="#4c8a3c" /></g>
+        <g key={i} transform={`translate(${x} ${y})`}>
+          <rect x="-2" y="0" width="4" height="18" fill="#6b4a2b" />
+          <g style={{ ...a('ol-sway'), animationDuration: `${4.6 + (i % 3) * 0.8}s`, animationTimingFunction: 'ease-in-out', animationDelay: `${-i * 0.7}s`, transformOrigin: '50% 100%' }}>
+            <circle cx="0" cy="-6" r="13" fill="#3f7a32" />
+            <circle cx="-7" cy="-1" r="9" fill="#4c8a3c" />
+            <circle cx="8" cy="-2" r="9" fill="#4c8a3c" />
+            <circle cx="-3" cy="-11" r="5" fill="#6ca852" opacity=".45" />
+          </g>
+        </g>
       ))}
 
       {/* palms on the horizon, their crowns moving in the breeze */}

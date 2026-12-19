@@ -15,24 +15,24 @@
 .hl .hl-lock { filter: drop-shadow(0 0 3px rgba(13,38,20,.6)); }
 
 /* Telemetry ring and orbit */
-.hl .hl-ticks { transform-origin: 50px 50px; animation: hl-spin 140s linear infinite reverse; }
-.hl .hl-orbit-ring { transform-origin: 50px 50px; animation: hl-spin 90s linear infinite; }
-.hl .hl-sat { transform-origin: 50px 50px; animation: hl-spin 36s linear infinite; }
-.hl .hl-trail { stroke-dasharray: 18 100; }
+.hl .hl-ticks { transform-origin: 50px 50px; animation: hl-spin 110s linear infinite reverse; }
+.hl .hl-orbit-ring { transform-origin: 50px 50px; animation: hl-spin 64s linear infinite; }
+.hl .hl-sat { transform-origin: 50px 50px; animation: hl-spin 24s linear infinite; filter: drop-shadow(0 0 2.5px rgba(246,196,69,.85)); }
+.hl .hl-trail { stroke-dasharray: 22 100; filter: drop-shadow(0 0 1.6px rgba(77,219,153,.55)); }
 
 /* The beam to the chip being read draws out, then a pulse runs along it; a ring spreads where it lands. */
-.hl .hl-beam { stroke-dasharray: 1; stroke-dashoffset: 1; animation: hl-draw .6s cubic-bezier(.22,1,.36,1) forwards; filter: drop-shadow(0 0 .6px rgba(246,196,69,.9)); }
+.hl .hl-beam { stroke-dasharray: 1; stroke-dashoffset: 1; animation: hl-draw .55s cubic-bezier(.22,1,.36,1) forwards; filter: drop-shadow(0 0 1.2px rgba(246,196,69,.95)); }
 @keyframes hl-draw { to { stroke-dashoffset: 0; } }
-.hl .hl-pulse { filter: drop-shadow(0 0 .8px #fff); }
-.hl .hl-hit { transform-box: fill-box; transform-origin: 50% 50%; animation: hl-hit 1.4s cubic-bezier(.22,1,.36,1) .5s infinite; }
-@keyframes hl-hit { from { transform: scale(.6); opacity: .9; } to { transform: scale(3.4); opacity: 0; } }
+.hl .hl-pulse { filter: drop-shadow(0 0 1.4px #fff); }
+.hl .hl-hit { transform-box: fill-box; transform-origin: 50% 50%; animation: hl-hit 1.25s cubic-bezier(.22,1,.36,1) .4s infinite; }
+@keyframes hl-hit { from { transform: scale(.55); opacity: .95; } to { transform: scale(3.8); opacity: 0; } }
 
 /* Inside the glass: a ring that breathes outwards, and the target lock gliding and snapping on. */
-.hl .hl-ripple { animation: hl-ripple 3.6s cubic-bezier(.22,1,.36,1) infinite; }
-@keyframes hl-ripple { from { transform: scale(.4); opacity: .8; } to { transform: scale(2.3); opacity: 0; } }
-.hl .hl-lock { transition: transform .9s cubic-bezier(.65,0,.25,1); }
-.hl .hl-lock-in { animation: hl-lock .7s cubic-bezier(.34,1.5,.64,1) .45s backwards; }
-@keyframes hl-lock { from { transform: scale(1.8) rotate(45deg); opacity: 0; } }
+.hl .hl-ripple { animation: hl-ripple 2.8s cubic-bezier(.22,1,.36,1) infinite; }
+@keyframes hl-ripple { from { transform: scale(.38); opacity: .88; } to { transform: scale(2.45); opacity: 0; } }
+.hl .hl-lock { transition: transform .78s cubic-bezier(.65,0,.25,1); filter: drop-shadow(0 0 4px rgba(77,219,153,.45)) drop-shadow(0 0 3px rgba(13,38,20,.65)); }
+.hl .hl-lock-in { animation: hl-lock .62s cubic-bezier(.34,1.5,.64,1) .38s backwards; }
+@keyframes hl-lock { from { transform: scale(1.85) rotate(45deg); opacity: 0; } }
 
 /* The readout: a recording dot that blinks, the text that flips in. */
 .hl .hl-rec { animation: hl-blink 1.2s steps(2, jump-none) infinite; }
