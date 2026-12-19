@@ -269,6 +269,29 @@ body { font-optical-sizing: auto; }
 @media (min-width: 1800px) { .page-shell { width: min(1480px, calc(100% - 64px)); } }
 html, body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
 
+/* Live animated icons inside the Hero Quick-Jump ribbon */
+.qj-ico { transform-origin: center; will-change: transform, opacity; transition: transform .25s cubic-bezier(.34,1.56,.64,1); }
+.group:hover .qj-ico { transform: scale(1.18); }
+@media (prefers-reduced-motion: no-preference) {
+  .qj-spin-slow { animation: qj-spin 9s linear infinite; }
+  .qj-radar { animation: qj-spin 6s linear infinite; }
+  .qj-sway { transform-origin: 50% 90%; animation: qj-sway 2.8s ease-in-out infinite; }
+  .qj-breeze { transform-origin: 50% 90%; animation: qj-breeze 3.2s ease-in-out infinite; }
+  .qj-scan { animation: qj-scan 2.2s ease-in-out infinite; }
+  .qj-float { animation: qj-float 2.6s ease-in-out infinite; }
+  .qj-mic { animation: qj-mic 2s ease-in-out infinite; }
+  .qj-mic-ring { animation: qj-ring 2s ease-out infinite; }
+  .qj-sparkle { animation: qj-sparkle 2.4s ease-in-out infinite; }
+}
+@keyframes qj-spin { to { transform: rotate(360deg); } }
+@keyframes qj-sway { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+@keyframes qj-breeze { 0%, 100% { transform: rotate(-6deg) translateY(0); } 50% { transform: rotate(8deg) translateY(-1px); } }
+@keyframes qj-scan { 0%, 100% { transform: scale(1); opacity: .88; } 50% { transform: scale(1.14); opacity: 1; } }
+@keyframes qj-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.8px); } }
+@keyframes qj-mic { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+@keyframes qj-ring { 0% { transform: scale(.7); opacity: .75; } 100% { transform: scale(1.75); opacity: 0; } }
+@keyframes qj-sparkle { 0%, 100% { transform: scale(.96) rotate(-6deg); opacity: .82; } 50% { transform: scale(1.16) rotate(8deg); opacity: 1; } }
+
 /* Big screens (wide monitors, TVs, projectors): the whole interface scales up so text and controls stay readable from
    across a room instead of sitting small in the middle. Phones, tablets and laptops (up to 1679 px) are unchanged.
    Maps and pointer positions stay correct under zoom (Leaflet and MapLibre correct for it); the full-screen game
