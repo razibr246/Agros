@@ -168,13 +168,13 @@ function RadarPage() {
             </Card>
           </div>
 
-          <div id="rd-hazards"><LazyMount height={900}><AmanHazards key={view} id={view} /></LazyMount></div>
+          <div id="rd-hazards" className="scroll-mt-24"><LazyMount height={900}><AmanHazards key={view} id={view} /></LazyMount></div>
 
-          <div id="rd-cyclone"><LazyMount height={650}><CycloneTrajectoryRadar key={view} upazilaId={view} /></LazyMount></div>
+          <div id="rd-cyclone" className="scroll-mt-24"><LazyMount height={650}><CycloneTrajectoryRadar key={view} upazilaId={view} /></LazyMount></div>
 
-          <div id="rd-fields"><LazyMount height={620}><FieldsSection key={view} detail={detail.data} row={row} year={year} /></LazyMount></div>
+          <div id="rd-fields" className="scroll-mt-24"><LazyMount height={620}><FieldsSection key={view} detail={detail.data} row={row} year={year} /></LazyMount></div>
 
-          <div id="rd-history" className="mt-6 grid gap-6 xl:grid-cols-[1.1fr_1fr]">
+          <div id="rd-history" className="mt-6 grid scroll-mt-24 gap-6 xl:grid-cols-[1.1fr_1fr]">
             <Card className="p-5 sm:p-6">
               <h3 className="flex items-center gap-2 text-[18px] font-bold"><Satellite size={18} className="text-primary-600" />{T(`রাডারের চোখে ${yr(LATEST)} মৌসুম`, `The ${LATEST} season through radar`)}</h3>
               <p className="mt-1 text-[13.5px] text-muted">{T('সেন্টিনেল-১-এর আসল ছবি, প্রতিটি পাস। হলুদ বিন্দু: যে নমুনা জমিতে রোপণ ধরা পড়েছে।', 'Real Sentinel-1 images, every pass. Gold dots: sample fields where transplanting was detected.')}</p>
