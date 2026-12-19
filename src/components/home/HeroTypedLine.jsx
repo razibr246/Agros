@@ -24,20 +24,28 @@ const PHRASES = {
 };
 
 const BIRD_CSS = `
-.htl-bird{display:inline-flex;align-items:center;vertical-align:middle;margin-left:3px;transition:transform .24s cubic-bezier(.34,1.56,.64,1);transform-origin:center}
+.htl-bird{display:inline-flex;align-items:center;vertical-align:middle;margin-left:4px;transition:transform .26s cubic-bezier(.34,1.56,.64,1);transform-origin:center;flex-shrink:0}
 .htl-bird--back{transform:scaleX(-1)}
-.htl-bird-bob{animation:htl-bob .48s ease-in-out infinite}
-.htl-bird-bob--rest{animation:htl-rest 1.6s ease-in-out infinite}
-.htl-wing{transform-box:fill-box;transform-origin:75% 85%;animation:htl-flap .3s ease-in-out infinite}
-.htl-wing--rest{transform-box:fill-box;transform-origin:75% 85%;animation:htl-flap-slow 2.2s ease-in-out infinite}
-.htl-wing-back{transform-box:fill-box;transform-origin:75% 85%;animation:htl-flap-back .3s ease-in-out infinite}
+.htl-bird-bob{animation:htl-bob .46s cubic-bezier(.42,0,.58,1) infinite}
+.htl-bird-bob--rest{animation:htl-rest 1.7s ease-in-out infinite}
+.htl-wing{transform-box:fill-box;transform-origin:80% 82%;animation:htl-flap .32s cubic-bezier(.37,0,.63,1) infinite}
+.htl-wing--rest{transform-box:fill-box;transform-origin:80% 82%;animation:htl-flap-slow 2.8s ease-in-out infinite}
+.htl-wing-back{transform-box:fill-box;transform-origin:80% 82%;animation:htl-flap-back .32s cubic-bezier(.37,0,.63,1) infinite}
 .htl-wing-back--rest{animation:none;opacity:.45}
-@keyframes htl-bob{0%,100%{transform:translateY(-1.5px) rotate(-4deg)}50%{transform:translateY(1.8px) rotate(3deg)}}
-@keyframes htl-rest{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-1px) rotate(-2deg)}}
-@keyframes htl-flap{0%,100%{transform:rotate(14deg) scaleY(1)}50%{transform:rotate(-34deg) scaleY(-.68)}}
-@keyframes htl-flap-back{0%,100%{transform:rotate(6deg) scaleY(.92)}50%{transform:rotate(-26deg) scaleY(-.6)}}
-@keyframes htl-flap-slow{0%,86%,100%{transform:rotate(0deg)}93%{transform:rotate(-18deg)}}
-@media (prefers-reduced-motion:reduce){.htl-bird,.htl-bird-bob,.htl-bird-bob--rest,.htl-wing,.htl-wing--rest,.htl-wing-back{animation:none!important;transition:none!important}}
+.htl-tail{transform-box:fill-box;transform-origin:92% 48%;animation:htl-tail-flick .64s ease-in-out infinite}
+.htl-tail--rest{transform-box:fill-box;transform-origin:92% 48%;animation:htl-tail-rest 2.4s ease-in-out infinite}
+.htl-eye{transform-box:fill-box;transform-origin:center;animation:htl-blink 4.6s ease-in-out infinite}
+.htl-puff{animation:htl-puff .65s ease-out infinite}
+@keyframes htl-bob{0%,100%{transform:translateY(-1.8px) rotate(-5deg)}50%{transform:translateY(2px) rotate(4deg)}}
+@keyframes htl-rest{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-1.2px) rotate(-2.5deg)}}
+@keyframes htl-flap{0%,100%{transform:rotate(18deg) scaleY(1)}45%{transform:rotate(-38deg) scaleY(-.72)}70%{transform:rotate(-20deg) scaleY(-.35)}}
+@keyframes htl-flap-back{0%,100%{transform:rotate(8deg) scaleY(.9)}45%{transform:rotate(-30deg) scaleY(-.65)}70%{transform:rotate(-14deg) scaleY(-.28)}}
+@keyframes htl-flap-slow{0%,84%,100%{transform:rotate(0deg)}92%{transform:rotate(-22deg)}}
+@keyframes htl-tail-flick{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(12deg)}}
+@keyframes htl-tail-rest{0%,70%,100%{transform:rotate(-4deg)}82%{transform:rotate(14deg)}}
+@keyframes htl-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes htl-puff{0%{opacity:.55;transform:translateX(0) scale(.6)}100%{opacity:0;transform:translateX(-8px) scale(1.4)}}
+@media (prefers-reduced-motion:reduce){.htl-bird,.htl-bird-bob,.htl-bird-bob--rest,.htl-wing,.htl-wing--rest,.htl-wing-back,.htl-tail,.htl-tail--rest,.htl-eye,.htl-puff{animation:none!important;transition:none!important}}
 `;
 
 function DoyelCaret({ deleting, resting }) {
@@ -47,47 +55,97 @@ function DoyelCaret({ deleting, resting }) {
       className={`htl-bird ${deleting ? 'htl-bird--back' : ''}`}
     >
       <svg
-        viewBox="-14 -14 32 24"
-        width="22"
-        height="17"
-        className={`overflow-visible drop-shadow-[0_1px_3px_rgba(13,38,20,0.28)] ${resting ? 'htl-bird-bob--rest' : 'htl-bird-bob'}`}
+        viewBox="-17 -15 36 27"
+        width="28"
+        height="21"
+        className={`overflow-visible drop-shadow-[0_1.5px_3.5px_rgba(13,38,20,0.3)] ${resting ? 'htl-bird-bob--rest' : 'htl-bird-bob'}`}
       >
-        {/* Subtle trailing motion glow when actively flying */}
+        <defs>
+          <linearGradient id="htl-doyel-back" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#0f291e" />
+            <stop offset="55%" stopColor="#1b4332" />
+            <stop offset="100%" stopColor="#071710" />
+          </linearGradient>
+        </defs>
+
+        {/* Delicate trailing breeze puffs while flying */}
         {!resting && (
-          <ellipse cx="-8" cy="1" rx="6" ry="2.2" fill={deleting ? '#e8593a' : '#2f855a'} opacity=".18" />
+          <g>
+            <circle className="htl-puff" cx="-10" cy="0.5" r="2.2" fill={deleting ? '#e8593a' : '#2f855a'} opacity=".3" />
+            <circle className="htl-puff" style={{ animationDelay: '.28s' }} cx="-12.5" cy="2.5" r="1.5" fill={deleting ? '#f4a261' : '#52b788'} opacity=".25" />
+          </g>
         )}
-        {/* Far wing */}
+
+        {/* Cocked expressive doyel tail with white outer feathers */}
+        <g className={resting ? 'htl-tail--rest' : 'htl-tail'}>
+          <path d="M-8.5 1.2 L-16.5 -1.6 L-15.2 0.8 L-17.2 2.4 L-9 2.6 Z" fill="#0b2016" />
+          <path d="M-9.5 1.9 L-16.6 1.8 L-15.6 3.1 L-9 2.8 Z" fill="#f8fafc" opacity=".92" />
+        </g>
+
+        {/* Far articulated wing */}
         <path
           className={resting ? 'htl-wing-back--rest' : 'htl-wing-back'}
-          d="M-1 -1 Q-5 -9 -11 -7 Q-7 -2 -1 1 Z"
-          fill="#1b4332"
-          opacity=".75"
+          d="M-0.5 -1 Q-4 -9.5 -11.5 -8.5 Q-9 -3.2 -4.2 -0.8 Q-2 0 -0.5 0.9 Z"
+          fill="#1f4d3a"
+          opacity=".78"
         />
-        {/* Doyel body: sleek dark-emerald/charcoal back & crisp white breast */}
+
+        {/* Tucked tiny feet (visible slightly lower when resting) */}
         <path
-          d="M-10 1.2 Q-6 -2 -1 -1.8 Q4 -2.8 8.5 -1.8 L13.2 -0.6 L8.8 1.2 Q4.5 3.6 -2.5 2.8 Q-7.5 3.2 -12.5 4.8 L-10.2 1.6 Z"
-          fill="#0d2614"
-        />
-        {/* Classic white doyel belly stripe */}
-        <path d="M-4 1.6 Q1 3.4 7.5 1.2 Q2 1.8 -4 1.6 Z" fill="#ffffff" />
-        {/* Warm golden-coral beak & bright eye */}
-        <path d="M9.6 -1.1 L13.6 -0.6 L9.5 0.3 Z" fill="#e8593a" />
-        <circle cx="7.4" cy="-1.2" r=".85" fill="#ffffff" />
-        <circle cx="7.65" cy="-1.2" r=".48" fill="#0d2614" />
-        {/* Near articulated wing with white doyel wing-bar */}
-        <path
-          className={resting ? 'htl-wing--rest' : 'htl-wing'}
-          d="M0 0.4 Q-2.2 -8.2 -10 -10.8 Q-8.4 -4.4 -3.8 -1.2 Q-1.8 0 0 1.3 Z"
-          fill="#15382b"
-        />
-        <path
-          className={resting ? 'htl-wing--rest' : 'htl-wing'}
-          d="M-1.5 -0.2 Q-4 -4 -7 -5.2"
-          fill="none"
-          stroke="#ffffff"
-          strokeWidth=".95"
+          d={resting ? 'M-1.5 3.6 L-2.4 5.8 M-2.4 5.8 L-1 6.1 M1.2 3.5 L0.6 5.8 M0.6 5.8 L2 6.1' : 'M-2.2 3.4 L-4.5 4.8 M-0.5 3.5 L-2.5 5'}
+          stroke="#4a3728"
+          strokeWidth=".85"
           strokeLinecap="round"
+          fill="none"
         />
+
+        {/* Streamlined glossy body & rounded head */}
+        <path
+          d="M-9.8 1.5 Q-6.5 -2.2 -1 -2.2 Q3.5 -3.6 7.8 -2.8 Q10.8 -2.2 11.4 0.1 Q11.8 1.6 9.5 2.4 Q5 4.6 -2.2 3.4 Q-6.8 3.6 -9.8 1.5 Z"
+          fill="url(#htl-doyel-back)"
+        />
+        {/* Iridescent crown/neck sheen */}
+        <path d="M1.5 -2.6 Q5 -3.5 8.5 -2.2" fill="none" stroke="#52b788" strokeWidth=".65" opacity=".45" strokeLinecap="round" />
+
+        {/* Signature crisp white doyel belly & breast */}
+        <path
+          d="M-4.8 1.8 Q0.5 4.7 8.4 2.1 Q9.8 1.6 9.2 0.9 Q4.5 2.2 -1.2 1.8 Q-3.2 1.7 -4.8 1.8 Z"
+          fill="#ffffff"
+        />
+
+        {/* Delicate slightly curved beak */}
+        <path d="M10.4 -1.4 L15.2 -0.5 L10.2 0.35 Z" fill="#1e293b" />
+        <path d="M10.5 -1.1 L14.6 -0.5" stroke="#f59e0b" strokeWidth=".35" opacity=".7" />
+
+        {/* Bright blinking eye with white catchlight */}
+        <g className="htl-eye">
+          <circle cx="8.1" cy="-1.25" r="1.15" fill="#071710" />
+          <circle cx="8.45" cy="-1.55" r=".38" fill="#ffffff" />
+        </g>
+
+        {/* Near sculpted wing with primary feather notches & white doyel wing-bar */}
+        <g className={resting ? 'htl-wing--rest' : 'htl-wing'}>
+          <path
+            d="M1 0.5 Q-1.5 -8.5 -9.8 -12 Q-11.2 -9 -8.8 -6.6 Q-10.2 -5 -7.5 -3.8 Q-5.5 -1.4 -0.4 1.6 Z"
+            fill="#102b1f"
+          />
+          {/* White doyel wing-bar */}
+          <path
+            d="M-0.8 -0.1 Q-3.8 -3.6 -7.6 -5.5"
+            fill="none"
+            stroke="#ffffff"
+            strokeWidth="1.25"
+            strokeLinecap="round"
+          />
+          <path
+            d="M-2.2 0.6 Q-5.2 -1.6 -7.8 -2.8"
+            fill="none"
+            stroke="#a7f3d0"
+            strokeWidth=".5"
+            opacity=".65"
+            strokeLinecap="round"
+          />
+        </g>
       </svg>
     </span>
   );
