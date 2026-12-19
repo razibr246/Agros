@@ -35,9 +35,9 @@ const BIRD_CSS = `
 .htl-bird-bob{animation:htl-bob .46s cubic-bezier(.42,0,.58,1) infinite}
 .htl-bird-bob--rest{animation:htl-rest 1.7s ease-in-out infinite}
 .htl-wing{transform-box:fill-box;transform-origin:80% 82%;animation:htl-flap .32s cubic-bezier(.37,0,.63,1) infinite}
-.htl-wing--rest{transform-box:fill-box;transform-origin:80% 82%;animation:htl-flap-slow 2.8s ease-in-out infinite}
+.htl-wing--rest{transform-box:fill-box;transform-origin:80% 82%;animation:htl-flap .48s cubic-bezier(.37,0,.63,1) infinite}
 .htl-wing-back{transform-box:fill-box;transform-origin:80% 82%;animation:htl-flap-back .32s cubic-bezier(.37,0,.63,1) infinite}
-.htl-wing-back--rest{animation:none;opacity:.45}
+.htl-wing-back--rest{transform-box:fill-box;transform-origin:80% 82%;animation:htl-flap-back .48s cubic-bezier(.37,0,.63,1) infinite;opacity:.72}
 .htl-tail{transform-box:fill-box;transform-origin:92% 48%;animation:htl-tail-flick .64s ease-in-out infinite}
 .htl-tail--rest{transform-box:fill-box;transform-origin:92% 48%;animation:htl-tail-rest 2.4s ease-in-out infinite}
 .htl-eye{transform-box:fill-box;transform-origin:center;animation:htl-blink 4.6s ease-in-out infinite}
@@ -187,9 +187,9 @@ export default function HeroTypedLine() {
       return undefined;
     }
     const target = list[idx % list.length];
-    let delay = deleting ? 22 : 44;
-    if (!deleting && text === target) delay = 1350;
-    if (deleting && text === '') delay = 160;
+    let delay = deleting ? 20 : 42;
+    if (!deleting && text === target) delay = 650;
+    if (deleting && text === '') delay = 140;
 
     const t = setTimeout(() => {
       if (!deleting && text === target) {
