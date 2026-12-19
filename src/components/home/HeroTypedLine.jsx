@@ -24,11 +24,11 @@ const PHRASES = {
 };
 
 const BIRD_CSS = `
-.htl-bird{display:inline-flex;align-items:center;vertical-align:middle;margin-left:5px;transform-origin:center;flex-shrink:0;will-change:transform}
-.htl-bird--fwd{animation:htl-turn-fwd .64s cubic-bezier(.34,1.2,.64,1) forwards}
-.htl-bird--back{animation:htl-turn-back .64s cubic-bezier(.34,1.2,.64,1) forwards}
-@keyframes htl-turn-back{0%{transform:translate(0,0) rotate(0deg) scaleX(1)}18%{transform:translate(2px,1.5px) rotate(6deg) scaleX(.95)}40%{transform:translate(5px,-7px) rotate(-20deg) scaleX(.22)}62%{transform:translate(2px,-8px) rotate(14deg) scaleX(-.38)}82%{transform:translate(0,-2px) rotate(-4deg) scaleX(-.94)}100%{transform:translate(0,0) rotate(0deg) scaleX(-1)}}
-@keyframes htl-turn-fwd{0%{transform:translate(0,0) rotate(0deg) scaleX(-1)}18%{transform:translate(-2px,1.5px) rotate(-6deg) scaleX(-.95)}40%{transform:translate(-5px,-7px) rotate(20deg) scaleX(-.22)}62%{transform:translate(-2px,-8px) rotate(-14deg) scaleX(.38)}82%{transform:translate(0,-2px) rotate(4deg) scaleX(.94)}100%{transform:translate(0,0) rotate(0deg) scaleX(1)}}
+.htl-bird{display:inline-flex;align-items:center;vertical-align:middle;margin-left:5px;transform-origin:center;flex-shrink:0;will-change:transform;backface-visibility:visible}
+.htl-bird--fwd{animation:htl-turn-fwd .38s cubic-bezier(.22,1,.36,1) forwards}
+.htl-bird--back{animation:htl-turn-back .38s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes htl-turn-back{0%{transform:translate3d(0,0,0) rotate(0deg) scaleX(1)}30%{transform:translate3d(4px,-5px,0) rotate(-14deg) scaleX(.32)}60%{transform:translate3d(2px,-6px,0) rotate(10deg) scaleX(-.48)}100%{transform:translate3d(0,0,0) rotate(0deg) scaleX(-1)}}
+@keyframes htl-turn-fwd{0%{transform:translate3d(0,0,0) rotate(0deg) scaleX(-1)}30%{transform:translate3d(-4px,-5px,0) rotate(14deg) scaleX(-.32)}60%{transform:translate3d(-2px,-6px,0) rotate(-10deg) scaleX(.48)}100%{transform:translate3d(0,0,0) rotate(0deg) scaleX(1)}}
 .htl-text{transition:opacity .32s ease,color .32s ease}
 .htl-text--in{opacity:1}
 .htl-text--out{opacity:.68}
@@ -68,8 +68,13 @@ function DoyelCaret({ deleting, resting }) {
       >
         <defs>
           <linearGradient id="htl-doyel-back" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#0f291e" />
-            <stop offset="55%" stopColor="#1b4332" />
+            <stop offset="0%" stopColor="#061a12" />
+            <stop offset="48%" stopColor="#145339" />
+            <stop offset="100%" stopColor="#091f16" />
+          </linearGradient>
+          <linearGradient id="htl-doyel-wing" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#0a2419" />
+            <stop offset="65%" stopColor="#1b4332" />
             <stop offset="100%" stopColor="#071710" />
           </linearGradient>
         </defs>
@@ -133,22 +138,22 @@ function DoyelCaret({ deleting, resting }) {
         <g className={resting ? 'htl-wing--rest' : 'htl-wing'}>
           <path
             d="M1 0.5 Q-1.5 -8.5 -9.8 -12 Q-11.2 -9 -8.8 -6.6 Q-10.2 -5 -7.5 -3.8 Q-5.5 -1.4 -0.4 1.6 Z"
-            fill="#102b1f"
+            fill="url(#htl-doyel-wing)"
           />
           {/* White doyel wing-bar */}
           <path
             d="M-0.8 -0.1 Q-3.8 -3.6 -7.6 -5.5"
             fill="none"
             stroke="#ffffff"
-            strokeWidth="1.25"
+            strokeWidth="1.35"
             strokeLinecap="round"
           />
           <path
             d="M-2.2 0.6 Q-5.2 -1.6 -7.8 -2.8"
             fill="none"
-            stroke="#a7f3d0"
-            strokeWidth=".5"
-            opacity=".65"
+            stroke="#6ee7b7"
+            strokeWidth=".55"
+            opacity=".72"
             strokeLinecap="round"
           />
         </g>
@@ -182,9 +187,9 @@ export default function HeroTypedLine() {
       return undefined;
     }
     const target = list[idx % list.length];
-    let delay = deleting ? 28 : 52;
-    if (!deleting && text === target) delay = 2200;
-    if (deleting && text === '') delay = 280;
+    let delay = deleting ? 22 : 44;
+    if (!deleting && text === target) delay = 1350;
+    if (deleting && text === '') delay = 160;
 
     const t = setTimeout(() => {
       if (!deleting && text === target) {
