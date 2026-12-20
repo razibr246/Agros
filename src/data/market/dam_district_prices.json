@@ -3,7 +3,7 @@
   "status": "REAL",
   "dataset": "Daily district retail prices posted by each DAM district office (dam.<district>.gov.bd)",
   "note": "District prices, not a single hat’s; items and numbers as the office wrote them.",
-  "retrieved": "2026-12-19"
+  "retrieved": "2026-12-20"
  },
  "districts": {
   "dhaka": {
@@ -1001,7 +1001,8 @@
      "changePct": 0,
      "said": "ফল-কলা (সবরী) (প্রতি ৪টি) : ৩০ - ৪০ ≃ ০.০০%"
     }
-   ]
+   ],
+   "stale": true
   },
   "chattogram": {
    "office": "dam.chittagong.gov.bd",

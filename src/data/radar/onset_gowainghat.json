@@ -55,8 +55,8 @@
   "climateFile": "src/data/climate/climate_gowainghat.json",
   "lat": 25.105,
   "lon": 91.967,
-  "rainThrough": "2026-11-23",
-  "generated": "2026-11-27"
+  "rainThrough": "2026-12-15",
+  "generated": "2026-12-20"
  },
  "years": [
   {
