@@ -136,6 +136,7 @@ added there.
   `officerNeeded`. `engine/doctorRouting.js` sends every answer below 95% (likely/possible/unknown) to the officer, by tap or,
   only after the farmer's consent (`doctorAutoOfficer`), by itself; one request per photo. Kaggle round 3 runs unattended
   through `notebooks/kaggle/queue.py` (launchd + `.github/workflows/doctor-queue.yml`); it only collects and dry-runs promotion.
+  It also trains the 26 `NEW_CROPS`, with one larger second run for a weak crop (`choice.json`, picked on validation photos only).
 - Government support (`/farmer/support`): the programmes are hand-entered records in
   `src/data/support/` (each with its source URL and the `CHECKED` date; re-check them, never guess a figure), matched
   to the farmer's land, crops, water and place by `src/engine/support.js`. A pilot, announced or ended programme is never

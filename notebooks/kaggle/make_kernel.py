@@ -72,6 +72,8 @@ if MODE == 'phone':   # phone-sized ONNX models for crops with no on-phone model
         for _c, _refs in r3_by_crop.items(): sets_for[_c] = [*sets_for.get(_c, []), *_refs]
         _skip = ast.literal_eval(_re.search(r'GATE_SKIP = (\[.*?\])', src, _re.S).group(1))
         sets_for['gate'] = sorted(({r for v in sets_for.values() for r in v} | {'emmarex/plantdisease', 'jessicali9530/caltech256'}) - set(_skip))
+        # crops with one Project-AgML set each: read from Hugging Face inside the job, so no Kaggle set is attached
+        for _c in _re.findall(r"^    '(\w+)': \(", _re.search(r'NEW_CROPS = \{.*?\n(.*?)\n\}', src, _re.S).group(1), _re.M): sets_for.setdefault(_c, [])
     except Exception as _e:
         print('SETS_FOR not read, attaching every set:', _e); sets_for = None
     # training settings set here (AGROS_ARCH, AGROS_IMG, AGROS_EPOCHS_*, AGROS_LR_FINE, AGROS_BATCH, AGROS_MAX_PER_CLASS) go into the job

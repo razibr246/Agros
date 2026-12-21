@@ -42,3 +42,6 @@ android/
 firmware/*/config.h
 native/*/target/
 scripts/eval/redteam/results.json
+
+# Kaggle job folders the queue writes again at every push (built by notebooks/kaggle/make_kernel.py)
+notebooks/kaggle/job_phone_r3*/
