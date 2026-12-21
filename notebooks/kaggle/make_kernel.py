@@ -70,7 +70,8 @@ if MODE == 'phone':   # phone-sized ONNX models for crops with no on-phone model
         for _c, _body in zip(_pieces[1::2], _pieces[2::2]):
             r3_by_crop[_c] = [r3[m] for m in _re.findall(r"kag\('([^']+)'", _body)]
         for _c, _refs in r3_by_crop.items(): sets_for[_c] = [*sets_for.get(_c, []), *_refs]
-        sets_for['gate'] = sorted({r for v in sets_for.values() for r in v} | {'emmarex/plantdisease', 'jessicali9530/caltech256'})
+        _skip = ast.literal_eval(_re.search(r'GATE_SKIP = (\[.*?\])', src, _re.S).group(1))
+        sets_for['gate'] = sorted(({r for v in sets_for.values() for r in v} | {'emmarex/plantdisease', 'jessicali9530/caltech256'}) - set(_skip))
     except Exception as _e:
         print('SETS_FOR not read, attaching every set:', _e); sets_for = None
     # training settings set here (AGROS_ARCH, AGROS_IMG, AGROS_EPOCHS_*, AGROS_LR_FINE, AGROS_BATCH, AGROS_MAX_PER_CLASS) go into the job

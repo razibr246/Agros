@@ -323,7 +323,7 @@ What runs in the app, and how well:
 - **Chakra agent:** Agros's fine-tuned Gemma ([docs/AGROS_LLM.md](docs/AGROS_LLM.md)), Gemini and Claude by API,
   retrieval over a checked knowledge base, and the LangGraph answer check. Measured: retrieval 60/65 first, live answers
   24/24 through the number check ([docs/EVIDENCE.md](docs/EVIDENCE.md)).
-- **Size is not accuracy.** Held-back scores do not transfer to field photos (mango: 100% held back, 44% on another
+- **Size is not accuracy.** Held-back scores do not transfer to field photos (mango: 100% held back, 71% on another
   farm's photos); the field numbers in [docs/EVIDENCE.md](docs/EVIDENCE.md) are the ones to judge.
 
 ## Real, estimated or sample: the truthfulness rule

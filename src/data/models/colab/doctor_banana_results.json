@@ -1,8 +1,8 @@
 {
  "status": "MODEL",
- "generated": "2026-12-16T10:11:59Z",
- "ran_on": "ea78594134e4 x86_64, cuda (Tesla T4)",
- "seconds": 4393,
+ "generated": "2026-12-18T04:48:19Z",
+ "ran_on": "colab T4, a99b4f59decb x86_64, cuda (Tesla T4)",
+ "seconds": 2275,
  "crop": "banana",
  "name": {
   "bn": "\u0995\u09b2\u09be",
@@ -17,26 +17,38 @@
    {
     "source": "sujaykapadnis/banana-disease-recognition-dataset (Bangladesh), original images",
     "licence": "CC BY 4.0"
+   },
+   {
+    "source": "twakihasan/banana-leaf-disease (BLD)",
+    "licence": "as published on Kaggle"
+   },
+   {
+    "source": "twakihasan/banana-leaf-disease-dataset (banana leaves)",
+    "licence": "as published on Kaggle"
+   },
+   {
+    "source": "mirshaon/banana-and-lychee-disease-dataset (banana folders only)",
+    "licence": "as published on Kaggle"
    }
   ],
   "photos_in_source": {
-   "cordana": 162,
-   "healthy": 215,
+   "cordana": 1870,
+   "healthy": 5235,
    "pestalotiopsis": 173,
-   "sigatoka": 563,
+   "sigatoka": 4906,
    "bract_mosaic_virus": 50,
-   "insect_pest": 86,
-   "moko": 55,
-   "panama_wilt": 41
+   "insect_pest": 1718,
+   "moko": 1656,
+   "panama_wilt": 2611
   },
-  "used": 1345,
+  "used": 12967,
   "unreadable": 0,
-  "copies_grouped": 40,
+  "copies_grouped": 8354,
   "max_per_class": 2500,
   "split": {
-   "train": 942,
-   "val": 202,
-   "test": 201
+   "train": 8971,
+   "val": 1983,
+   "test": 2013
   },
   "split_rule": "70/15/15 by difference-hash group, seed 7; test from the same dataset as training (not other farms)"
  },
@@ -54,217 +66,152 @@
  "image_size": 288,
  "epochs": {
   "head": 2,
-  "fine": 25
+  "fine": 12
  },
  "history": [
   {
    "stage": "head",
    "epoch": 1,
-   "val": 0.6485148514851485
+   "val": 0.8633383761976803
   },
   {
    "stage": "head",
    "epoch": 2,
-   "val": 0.7376237623762376
+   "val": 0.8804841149773072
   },
   {
    "stage": "fine-tune",
    "epoch": 1,
-   "val": 0.7425742574257426
+   "val": 0.8956127080181543
   },
   {
    "stage": "fine-tune",
    "epoch": 2,
-   "val": 0.7920792079207921
+   "val": 0.9218356026222895
   },
   {
    "stage": "fine-tune",
    "epoch": 3,
-   "val": 0.8415841584158416
+   "val": 0.9329299041855774
   },
   {
    "stage": "fine-tune",
    "epoch": 4,
-   "val": 0.9207920792079208
+   "val": 0.9344427634896622
   },
   {
    "stage": "fine-tune",
    "epoch": 5,
-   "val": 0.9554455445544554
+   "val": 0.9480584972264247
   },
   {
    "stage": "fine-tune",
    "epoch": 6,
-   "val": 0.9801980198019802
+   "val": 0.9399899142713061
   },
   {
    "stage": "fine-tune",
    "epoch": 7,
-   "val": 0.9801980198019802
+   "val": 0.9430156328794755
   },
   {
    "stage": "fine-tune",
    "epoch": 8,
-   "val": 0.9603960396039604
+   "val": 0.9440242057488654
   },
   {
    "stage": "fine-tune",
    "epoch": 9,
-   "val": 0.9851485148514851
+   "val": 0.9455370650529501
   },
   {
    "stage": "fine-tune",
    "epoch": 10,
-   "val": 0.9851485148514851
+   "val": 0.9440242057488654
   },
   {
    "stage": "fine-tune",
    "epoch": 11,
-   "val": 0.9900990099009901
+   "val": 0.9470499243570348
   },
   {
    "stage": "fine-tune",
    "epoch": 12,
-   "val": 0.995049504950495
-  },
-  {
-   "stage": "fine-tune",
-   "epoch": 13,
-   "val": 0.9851485148514851
-  },
-  {
-   "stage": "fine-tune",
-   "epoch": 14,
-   "val": 0.995049504950495
-  },
-  {
-   "stage": "fine-tune",
-   "epoch": 15,
-   "val": 0.995049504950495
-  },
-  {
-   "stage": "fine-tune",
-   "epoch": 16,
-   "val": 0.9851485148514851
-  },
-  {
-   "stage": "fine-tune",
-   "epoch": 17,
-   "val": 0.995049504950495
-  },
-  {
-   "stage": "fine-tune",
-   "epoch": 18,
-   "val": 0.9900990099009901
-  },
-  {
-   "stage": "fine-tune",
-   "epoch": 19,
-   "val": 0.9900990099009901
-  },
-  {
-   "stage": "fine-tune",
-   "epoch": 20,
-   "val": 0.995049504950495
-  },
-  {
-   "stage": "fine-tune",
-   "epoch": 21,
-   "val": 0.9801980198019802
-  },
-  {
-   "stage": "fine-tune",
-   "epoch": 22,
-   "val": 0.9851485148514851
-  },
-  {
-   "stage": "fine-tune",
-   "epoch": 23,
-   "val": 0.9851485148514851
-  },
-  {
-   "stage": "fine-tune",
-   "epoch": 24,
-   "val": 0.9851485148514851
-  },
-  {
-   "stage": "fine-tune",
-   "epoch": 25,
-   "val": 0.9851485148514851
+   "val": 0.9475542107917297
   }
  ],
  "target": 0.95,
- "cut_from_validation": 0.3,
+ "cut_from_validation": 0.46,
  "results": {
   "ConvNeXt-Tiny": {
    "test": {
-    "accuracy": 0.9900497512437811,
+    "accuracy": 0.9557873820168902,
     "ci95": [
-     0.9644516279680263,
-     0.9972670854183171
+     0.9459056257257857,
+     0.9639328068015877
     ],
-    "n": 201,
+    "n": 2013,
     "selective": [
      {
       "cut": 0.5,
-      "coverage": 0.9900497512437811,
-      "answered": 199,
-      "right": 198,
-      "accuracy": 0.9949748743718593
+      "coverage": 0.9766517635370094,
+      "answered": 1966,
+      "right": 1906,
+      "accuracy": 0.9694811800610377
      },
      {
       "cut": 0.6,
-      "coverage": 0.9900497512437811,
-      "answered": 199,
-      "right": 198,
-      "accuracy": 0.9949748743718593
+      "coverage": 0.9473422752111277,
+      "answered": 1907,
+      "right": 1866,
+      "accuracy": 0.9785002621919245
      },
      {
       "cut": 0.7,
-      "coverage": 0.9850746268656716,
-      "answered": 198,
-      "right": 197,
-      "accuracy": 0.9949494949494949
+      "coverage": 0.9165424739195231,
+      "answered": 1845,
+      "right": 1818,
+      "accuracy": 0.9853658536585366
      },
      {
       "cut": 0.8,
-      "coverage": 0.9502487562189055,
-      "answered": 191,
-      "right": 191,
-      "accuracy": 1.0
+      "coverage": 0.8663686040735221,
+      "answered": 1744,
+      "right": 1735,
+      "accuracy": 0.9948394495412844
      },
      {
       "cut": 0.85,
-      "coverage": 0.9353233830845771,
-      "answered": 188,
-      "right": 188,
-      "accuracy": 1.0
+      "coverage": 0.7983109786388475,
+      "answered": 1607,
+      "right": 1604,
+      "accuracy": 0.9981331673926571
      },
      {
       "cut": 0.9,
-      "coverage": 0.6019900497512438,
-      "answered": 121,
-      "right": 121,
+      "coverage": 0.6408345752608048,
+      "answered": 1290,
+      "right": 1290,
       "accuracy": 1.0
      },
      {
       "cut": 0.95,
-      "coverage": 0.029850746268656716,
-      "answered": 6,
-      "right": 6,
+      "coverage": 0.12021857923497267,
+      "answered": 242,
+      "right": 242,
       "accuracy": 1.0
      }
     ],
     "at_cut": {
-     "cut": 0.3,
-     "coverage": 1.0,
-     "answered": 201,
-     "right": 199,
-     "accuracy": 0.9900497512437811
+     "cut": 0.46,
+     "coverage": 0.9860904123199206,
+     "answered": 1985,
+     "right": 1914,
+     "accuracy": 0.9642317380352645
     },
     "at_cut_ci95": [
-     0.9644516279680263,
-     0.9972670854183171
+     0.9551239481359852,
+     0.9715461295615047
     ],
     "confusion": [
      [
@@ -279,40 +226,30 @@
      ],
      [
       0,
-      25,
+      305,
       0,
       0,
       0,
       0,
-      1,
-      0
+      0,
+      7
      ],
      [
       0,
       0,
-      31,
+      415,
       0,
       0,
       0,
       0,
-      0
-     ],
-     [
-      0,
-      0,
-      0,
-      7,
-      0,
-      0,
-      0,
-      0
+      8
      ],
      [
       0,
       0,
       0,
+      279,
       0,
-      9,
       0,
       0,
       0
@@ -322,30 +259,40 @@
       0,
       0,
       0,
+      285,
       0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      4,
+      0,
+      0,
+      283,
+      0,
+      45
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      30,
+      3
+     ],
+     [
+      0,
+      4,
+      4,
+      0,
+      0,
+      8,
       6,
-      0,
-      0
-     ],
-     [
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      16,
-      0
-     ],
-     [
-      0,
-      0,
-      0,
-      1,
-      0,
-      0,
-      0,
-      97
+      319
      ]
     ],
     "at_cut_per_class": {
@@ -355,39 +302,39 @@
       "n": 8
      },
      "cordana": {
-      "named": 25,
-      "right": 25,
-      "n": 26
+      "named": 305,
+      "right": 305,
+      "n": 312
      },
      "healthy": {
-      "named": 31,
-      "right": 31,
-      "n": 31
+      "named": 414,
+      "right": 408,
+      "n": 423
      },
      "insect_pest": {
-      "named": 8,
-      "right": 7,
-      "n": 7
+      "named": 279,
+      "right": 279,
+      "n": 279
      },
      "moko": {
-      "named": 9,
-      "right": 9,
-      "n": 9
+      "named": 285,
+      "right": 285,
+      "n": 285
      },
      "panama_wilt": {
-      "named": 6,
-      "right": 6,
-      "n": 6
+      "named": 288,
+      "right": 281,
+      "n": 332
      },
      "pestalotiopsis": {
-      "named": 17,
-      "right": 16,
-      "n": 16
+      "named": 30,
+      "right": 30,
+      "n": 33
      },
      "sigatoka": {
-      "named": 97,
-      "right": 97,
-      "n": 98
+      "named": 376,
+      "right": 318,
+      "n": 341
      }
     },
     "per_class": {
@@ -396,32 +343,32 @@
       "right": 8
      },
      "cordana": {
-      "n": 26,
-      "right": 25
+      "n": 312,
+      "right": 305
      },
      "healthy": {
-      "n": 31,
-      "right": 31
+      "n": 423,
+      "right": 415
      },
      "insect_pest": {
-      "n": 7,
-      "right": 7
+      "n": 279,
+      "right": 279
      },
      "moko": {
-      "n": 9,
-      "right": 9
+      "n": 285,
+      "right": 285
      },
      "panama_wilt": {
-      "n": 6,
-      "right": 6
+      "n": 332,
+      "right": 283
      },
      "pestalotiopsis": {
-      "n": 16,
-      "right": 16
+      "n": 33,
+      "right": 30
      },
      "sigatoka": {
-      "n": 98,
-      "right": 97
+      "n": 341,
+      "right": 319
      }
     }
    }
@@ -432,30 +379,30 @@
  "field_check": [
   {
    "source": "rayhanarlistya/banana-leaf-disease-dataset-v4",
-   "photos": 4167,
-   "near_copies_of_training_left_out": 508,
-   "own_classes": 4167,
-   "accuracy": 0.5236381089512839,
-   "sure": 3722,
-   "sure_right": 2094,
+   "photos": 4101,
+   "near_copies_of_training_left_out": 574,
+   "own_classes": 4101,
+   "accuracy": 0.6905632772494513,
+   "sure": 3651,
+   "sure_right": 2643,
    "unknown_problem": 0,
    "false_alarms": 0,
    "per_class": {
     "cordana": {
-     "n": 96,
-     "right": 93
+     "n": 51,
+     "right": 51
     },
     "healthy": {
-     "n": 902,
-     "right": 776
+     "n": 886,
+     "right": 834
     },
     "panama_wilt": {
-     "n": 771,
-     "right": 180
+     "n": 761,
+     "right": 325
     },
     "sigatoka": {
-     "n": 2398,
-     "right": 1133
+     "n": 2403,
+     "right": 1622
     }
    }
   }

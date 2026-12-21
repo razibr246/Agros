@@ -20,10 +20,13 @@
  ],
  "model": "ConvNeXt-Tiny \u00b7 chili",
  "cut": 0.3,
- "test_accuracy": 0.9812332439678284,
+ "test_accuracy": 0.9887798036465638,
  "sources": [
   "dhenyd/chili-plant-disease (Indonesia)",
-  "crewsat/chili-leaf-disease-image-dataset"
+  "crewsat/chili-leaf-disease-image-dataset",
+  "arniyusfin/chili-leaf-disease-image-dataset (chili leaves)",
+  "ravindubandara3002/chilli-plant-diseases-dataset (Sri Lanka)",
+  "huggingface.co/datasets/WaruniSHA/chilli-diseases (Sri Lanka)"
  ],
  "int8": true
 }

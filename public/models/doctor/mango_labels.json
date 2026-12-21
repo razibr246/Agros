@@ -25,7 +25,10 @@
  "cut": 0.3,
  "test_accuracy": 1.0,
  "sources": [
-  "aryashah2k/mango-leaf-disease-dataset (MangoLeafBD, Bangladesh)"
+  "aryashah2k/mango-leaf-disease-dataset (MangoLeafBD, Bangladesh)",
+  "sahilsinghchahar/mango-disease-dataset (mango leaves)",
+  "salehrafi/leaf-disease-dataset-mango-rice-wheat (Bangladesh, mango folders)",
+  "sayeedbinkamal/mango-leaf-dataset-bd (Bangladesh)"
  ],
  "int8": true
 }

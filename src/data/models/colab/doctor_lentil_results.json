@@ -1,8 +1,8 @@
 {
  "status": "MODEL",
- "generated": "2026-12-16T09:16:56Z",
- "ran_on": "b3c296747ab7 x86_64, cuda (Tesla T4)",
- "seconds": 1089,
+ "generated": "2026-12-19T04:16:07Z",
+ "ran_on": "468138f10f2a x86_64, cuda (Tesla T4)",
+ "seconds": 2588,
  "crop": "lentil",
  "name": {
   "bn": "\u09ae\u09b8\u09c1\u09b0",
@@ -13,22 +13,26 @@
    {
     "source": "huggingface.co/datasets/Project-AgML/lentil_disease_classification",
     "licence": "CC-BY-4.0"
+   },
+   {
+    "source": "truongnhatquangk18dn/lentil (Lentil Disease Dataset)",
+    "licence": "as published on Kaggle"
    }
   ],
   "photos_in_source": {
-   "ascochyta_blight": 1229,
-   "healthy": 1569,
-   "powdery_mildew": 1303,
-   "rust": 1248
+   "ascochyta_blight": 2480,
+   "healthy": 3175,
+   "powdery_mildew": 2633,
+   "rust": 2514
   },
-  "used": 5349,
+  "used": 9980,
   "unreadable": 0,
-  "copies_grouped": 0,
+  "copies_grouped": 4000,
   "max_per_class": 2500,
   "split": {
-   "train": 3745,
-   "val": 802,
-   "test": 802
+   "train": 6981,
+   "val": 1493,
+   "test": 1506
   },
   "split_rule": "70/15/15 by difference-hash group, seed 7; test from the same dataset as training (not other farms)"
  },
@@ -48,276 +52,287 @@
   {
    "stage": "head",
    "epoch": 1,
-   "val": 0.669576059850374
+   "val": 0.6450100468854655
   },
   {
    "stage": "head",
    "epoch": 2,
-   "val": 0.6982543640897756
+   "val": 0.679839249832552
   },
   {
    "stage": "fine-tune",
    "epoch": 1,
-   "val": 0.7369077306733167
+   "val": 0.7414601473543202
   },
   {
    "stage": "fine-tune",
    "epoch": 2,
-   "val": 0.7643391521197007
+   "val": 0.7870060281312793
   },
   {
    "stage": "fine-tune",
    "epoch": 3,
-   "val": 0.7992518703241895
+   "val": 0.8164768921634293
   },
   {
    "stage": "fine-tune",
    "epoch": 4,
-   "val": 0.8054862842892768
+   "val": 0.8238446081714669
   },
   {
    "stage": "fine-tune",
    "epoch": 5,
-   "val": 0.7456359102244389
+   "val": 0.8640321500334897
   },
   {
    "stage": "fine-tune",
    "epoch": 6,
-   "val": 0.8366583541147132
+   "val": 0.8439383791024783
   },
   {
    "stage": "fine-tune",
    "epoch": 7,
-   "val": 0.8391521197007481
+   "val": 0.8801071667782987
   },
   {
    "stage": "fine-tune",
    "epoch": 8,
-   "val": 0.8428927680798005
+   "val": 0.8955123911587408
   },
   {
    "stage": "fine-tune",
    "epoch": 9,
-   "val": 0.8491271820448878
+   "val": 0.8747488278633624
   },
   {
    "stage": "fine-tune",
    "epoch": 10,
-   "val": 0.8591022443890274
+   "val": 0.8868050904219692
   },
   {
    "stage": "fine-tune",
    "epoch": 11,
-   "val": 0.8665835411471322
+   "val": 0.9015405224380442
   },
   {
    "stage": "fine-tune",
    "epoch": 12,
-   "val": 0.8678304239401496
+   "val": 0.9062290689886136
   },
   {
    "stage": "fine-tune",
    "epoch": 13,
-   "val": 0.8640897755610972
+   "val": 0.9169457468184863
   },
   {
    "stage": "fine-tune",
    "epoch": 14,
-   "val": 0.871571072319202
+   "val": 0.9162759544541192
   },
   {
    "stage": "fine-tune",
    "epoch": 15,
-   "val": 0.8753117206982544
+   "val": 0.9209645010046885
   },
   {
    "stage": "fine-tune",
    "epoch": 16,
-   "val": 0.8740648379052369
+   "val": 0.9068988613529806
   },
   {
    "stage": "fine-tune",
    "epoch": 17,
-   "val": 0.8690773067331671
+   "val": 0.9169457468184863
   },
   {
    "stage": "fine-tune",
    "epoch": 18,
-   "val": 0.8765586034912718
+   "val": 0.9082384460817147
   },
   {
    "stage": "fine-tune",
    "epoch": 19,
-   "val": 0.8765586034912718
+   "val": 0.9129269926322839
   },
   {
    "stage": "fine-tune",
    "epoch": 20,
-   "val": 0.885286783042394
+   "val": 0.9209645010046885
   },
   {
    "stage": "fine-tune",
    "epoch": 21,
-   "val": 0.8740648379052369
+   "val": 0.9196249162759544
   },
   {
    "stage": "fine-tune",
    "epoch": 22,
-   "val": 0.8778054862842892
+   "val": 0.9149363697253852
   },
   {
    "stage": "fine-tune",
    "epoch": 23,
-   "val": 0.8827930174563591
+   "val": 0.9189551239115874
   },
   {
    "stage": "fine-tune",
    "epoch": 24,
-   "val": 0.8827930174563591
+   "val": 0.9182853315472204
   },
   {
    "stage": "fine-tune",
    "epoch": 25,
-   "val": 0.8840399002493765
+   "val": 0.9182853315472204
   }
  ],
  "target": 0.95,
- "cut_from_validation": 0.71,
+ "cut_from_validation": 0.645,
+ "validation": {
+  "accuracy": 0.9209645010046885,
+  "n": 1493,
+  "at_cut": {
+   "cut": 0.645,
+   "coverage": 0.9109176155391828,
+   "answered": 1360,
+   "right": 1292,
+   "accuracy": 0.95
+  }
+ },
  "results": {
   "ConvNeXt-Tiny": {
    "test": {
-    "accuracy": 0.8890274314214464,
+    "accuracy": 0.9096945551128818,
     "ci95": [
-     0.865406853138324,
-     0.908938874359487
+     0.8941570434473487,
+     0.9231472353591168
     ],
-    "n": 802,
+    "n": 1506,
     "selective": [
      {
       "cut": 0.5,
-      "coverage": 0.9750623441396509,
-      "answered": 782,
-      "right": 703,
-      "accuracy": 0.8989769820971867
+      "coverage": 0.9900398406374502,
+      "answered": 1491,
+      "right": 1365,
+      "accuracy": 0.9154929577464789
      },
      {
       "cut": 0.6,
-      "coverage": 0.9251870324189526,
-      "answered": 742,
-      "right": 681,
-      "accuracy": 0.9177897574123989
+      "coverage": 0.9428950863213812,
+      "answered": 1420,
+      "right": 1333,
+      "accuracy": 0.9387323943661972
      },
      {
       "cut": 0.7,
-      "coverage": 0.8566084788029925,
-      "answered": 687,
-      "right": 649,
-      "accuracy": 0.9446870451237264
+      "coverage": 0.9023904382470119,
+      "answered": 1359,
+      "right": 1295,
+      "accuracy": 0.9529065489330389
      },
      {
       "cut": 0.8,
-      "coverage": 0.7755610972568578,
-      "answered": 622,
-      "right": 599,
-      "accuracy": 0.9630225080385852
+      "coverage": 0.8273572377158035,
+      "answered": 1246,
+      "right": 1206,
+      "accuracy": 0.9678972712680578
      },
      {
       "cut": 0.85,
-      "coverage": 0.7082294264339152,
-      "answered": 568,
-      "right": 550,
-      "accuracy": 0.9683098591549296
+      "coverage": 0.7762284196547145,
+      "answered": 1169,
+      "right": 1149,
+      "accuracy": 0.9828913601368692
      },
      {
       "cut": 0.9,
-      "coverage": 0.5448877805486284,
-      "answered": 437,
-      "right": 429,
-      "accuracy": 0.9816933638443935
+      "coverage": 0.649402390438247,
+      "answered": 978,
+      "right": 972,
+      "accuracy": 0.9938650306748467
      },
      {
       "cut": 0.95,
-      "coverage": 0.0773067331670823,
-      "answered": 62,
-      "right": 61,
-      "accuracy": 0.9838709677419355
+      "coverage": 0.13545816733067728,
+      "answered": 204,
+      "right": 202,
+      "accuracy": 0.9901960784313726
      }
     ],
     "at_cut": {
-     "cut": 0.71,
-     "coverage": 0.8466334164588528,
-     "answered": 679,
-     "right": 645,
-     "accuracy": 0.9499263622974963
+     "cut": 0.645,
+     "coverage": 0.9196547144754316,
+     "answered": 1385,
+     "right": 1309,
+     "accuracy": 0.9451263537906137
     },
     "at_cut_ci95": [
-     0.9308418624898686,
-     0.9639483787608109
+     0.9318547606461252,
+     0.9559354668355402
     ],
     "confusion": [
      [
-      152,
-      6,
-      0,
-      7
+      364,
+      22,
+      4,
+      9
      ],
      [
-      19,
-      192,
-      19,
-      10
-     ],
-     [
-      2,
-      16,
-      197,
-      5
+      20,
+      286,
+      27,
+      13
      ],
      [
       2,
-      1,
-      2,
-      172
+      24,
+      338,
+      0
+     ],
+     [
+      4,
+      3,
+      8,
+      382
      ]
     ],
     "at_cut_per_class": {
      "ascochyta_blight": {
-      "named": 142,
-      "right": 134,
-      "n": 165
+      "named": 363,
+      "right": 349,
+      "n": 399
      },
      "healthy": {
-      "named": 178,
-      "right": 172,
-      "n": 240
+      "named": 300,
+      "right": 276,
+      "n": 346
      },
      "powdery_mildew": {
-      "named": 187,
-      "right": 178,
-      "n": 220
+      "named": 347,
+      "right": 320,
+      "n": 364
      },
      "rust": {
-      "named": 172,
-      "right": 161,
-      "n": 177
+      "named": 375,
+      "right": 364,
+      "n": 397
      }
     },
     "per_class": {
      "ascochyta_blight": {
-      "n": 165,
-      "right": 152
+      "n": 399,
+      "right": 364
      },
      "healthy": {
-      "n": 240,
-      "right": 192
+      "n": 346,
+      "right": 286
      },
      "powdery_mildew": {
-      "n": 220,
-      "right": 197
+      "n": 364,
+      "right": 338
      },
      "rust": {
-      "n": 177,
-      "right": 172
+      "n": 397,
+      "right": 382
      }
     }
    }

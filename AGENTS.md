@@ -126,7 +126,7 @@ added there.
   shared by the Crop Doctor page and Chakra. `cropModels.classGate` names a disease on its own only when it passed 95% on
   held-back photos AND the model's sure answers reached 95% on every independent field set; a model whose pooled field
   sure answers are right under half the time (`UNFIT_BELOW`) shows no guesses at all. Held-back scores do not transfer
-  (mango 100% held back, 44% on another farm's photos): never relax this to the held-back score. Chakra gets the result as
+  (mango 100% held back, 71% on another farm's photos): never relax this to the held-back score. Chakra gets the result as
   `crop_doctor_last.visual` (`engine/visualEvidence.js`); replyCheck `V1_`/`V2_` stop it sounding surer than that record
   or naming a spray without a confirmed diagnosis. Models change only through `node scripts/ml/promote_doctor.mjs <run>
   --apply` (Kaggle/Colab output; rules in its header), which writes `src/data/models/doctor_registry.json`; a model file

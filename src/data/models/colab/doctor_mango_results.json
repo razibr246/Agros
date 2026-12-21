@@ -1,8 +1,8 @@
 {
  "status": "MODEL",
- "generated": "2026-12-16T03:49:31Z",
- "ran_on": "b727e17e5084 x86_64, cuda (Tesla T4)",
- "seconds": 1345,
+ "generated": "2026-12-19T05:03:06Z",
+ "ran_on": "6c7c71d81951 x86_64, cuda (Tesla T4)",
+ "seconds": 5414,
  "crop": "mango",
  "name": {
   "bn": "\u0986\u09ae",
@@ -13,26 +13,38 @@
    {
     "source": "aryashah2k/mango-leaf-disease-dataset (MangoLeafBD, Bangladesh)",
     "licence": "CC BY-NC 4.0"
+   },
+   {
+    "source": "sahilsinghchahar/mango-disease-dataset (mango leaves)",
+    "licence": "as published on Kaggle"
+   },
+   {
+    "source": "salehrafi/leaf-disease-dataset-mango-rice-wheat (Bangladesh, mango folders)",
+    "licence": "as published on Kaggle"
+   },
+   {
+    "source": "sayeedbinkamal/mango-leaf-dataset-bd (Bangladesh)",
+    "licence": "as published on Kaggle"
    }
   ],
   "photos_in_source": {
-   "anthracnose": 500,
-   "bacterial_canker": 500,
-   "cutting_weevil": 500,
-   "die_back": 500,
-   "gall_midge": 500,
-   "healthy": 500,
-   "powdery_mildew": 500,
-   "sooty_mould": 500
+   "anthracnose": 2502,
+   "bacterial_canker": 1000,
+   "cutting_weevil": 1000,
+   "die_back": 1000,
+   "gall_midge": 1569,
+   "healthy": 4038,
+   "powdery_mildew": 1000,
+   "sooty_mould": 1500
   },
-  "used": 4000,
+  "used": 12069,
   "unreadable": 0,
-  "copies_grouped": 294,
+  "copies_grouped": 4998,
   "max_per_class": 2500,
   "split": {
-   "train": 2806,
-   "val": 590,
-   "test": 604
+   "train": 8445,
+   "val": 1793,
+   "test": 1831
   },
   "split_rule": "70/15/15 by difference-hash group, seed 7; test from the same dataset as training (not other farms)"
  },
@@ -56,82 +68,82 @@
   {
    "stage": "head",
    "epoch": 1,
-   "val": 0.9033898305084745
+   "val": 0.9263803680981595
   },
   {
    "stage": "head",
    "epoch": 2,
-   "val": 0.940677966101695
+   "val": 0.9492470719464584
   },
   {
    "stage": "fine-tune",
    "epoch": 1,
-   "val": 0.9932203389830508
+   "val": 0.9882877858337981
   },
   {
    "stage": "fine-tune",
    "epoch": 2,
-   "val": 1.0
+   "val": 0.9977691020635806
   },
   {
    "stage": "fine-tune",
    "epoch": 3,
-   "val": 1.0
+   "val": 0.9988845510317903
   },
   {
    "stage": "fine-tune",
    "epoch": 4,
-   "val": 1.0
+   "val": 0.9988845510317903
   },
   {
    "stage": "fine-tune",
    "epoch": 5,
-   "val": 1.0
+   "val": 0.9988845510317903
   },
   {
    "stage": "fine-tune",
    "epoch": 6,
-   "val": 1.0
+   "val": 0.9988845510317903
   },
   {
    "stage": "fine-tune",
    "epoch": 7,
-   "val": 0.9847457627118644
+   "val": 0.9994422755158952
   },
   {
    "stage": "fine-tune",
    "epoch": 8,
-   "val": 1.0
+   "val": 0.9994422755158952
   },
   {
    "stage": "fine-tune",
    "epoch": 9,
-   "val": 0.9898305084745763
+   "val": 0.9994422755158952
   },
   {
    "stage": "fine-tune",
    "epoch": 10,
-   "val": 1.0
+   "val": 0.9994422755158952
   },
   {
    "stage": "fine-tune",
    "epoch": 11,
-   "val": 0.9932203389830508
+   "val": 0.9994422755158952
   },
   {
    "stage": "fine-tune",
    "epoch": 12,
-   "val": 1.0
+   "val": 0.9988845510317903
   },
   {
    "stage": "fine-tune",
    "epoch": 13,
-   "val": 0.9949152542372881
+   "val": 0.9994422755158952
   },
   {
    "stage": "fine-tune",
    "epoch": 14,
-   "val": 1.0
+   "val": 0.9994422755158952
   },
   {
    "stage": "fine-tune",
@@ -141,12 +153,12 @@
   {
    "stage": "fine-tune",
    "epoch": 16,
-   "val": 1.0
+   "val": 0.9977691020635806
   },
   {
    "stage": "fine-tune",
    "epoch": 17,
-   "val": 0.9983050847457627
+   "val": 1.0
   },
   {
    "stage": "fine-tune",
@@ -191,80 +203,91 @@
  ],
  "target": 0.95,
  "cut_from_validation": 0.3,
+ "validation": {
+  "accuracy": 1.0,
+  "n": 1793,
+  "at_cut": {
+   "cut": 0.3,
+   "coverage": 1.0,
+   "answered": 1793,
+   "right": 1793,
+   "accuracy": 1.0
+  }
+ },
  "results": {
   "ConvNeXt-Tiny": {
    "test": {
     "accuracy": 1.0,
     "ci95": [
-     0.993679932403442,
+     0.9979063042826148,
      1.0
     ],
-    "n": 604,
+    "n": 1831,
     "selective": [
      {
       "cut": 0.5,
       "coverage": 1.0,
-      "answered": 604,
-      "right": 604,
+      "answered": 1831,
+      "right": 1831,
       "accuracy": 1.0
      },
      {
       "cut": 0.6,
-      "coverage": 0.9983443708609272,
-      "answered": 603,
-      "right": 603,
+      "coverage": 0.9994538503549972,
+      "answered": 1830,
+      "right": 1830,
       "accuracy": 1.0
      },
      {
       "cut": 0.7,
-      "coverage": 0.9735099337748344,
-      "answered": 588,
-      "right": 588,
+      "coverage": 0.997815401419989,
+      "answered": 1827,
+      "right": 1827,
       "accuracy": 1.0
      },
      {
       "cut": 0.8,
-      "coverage": 0.9254966887417219,
-      "answered": 559,
-      "right": 559,
+      "coverage": 0.9972692517749864,
+      "answered": 1826,
+      "right": 1826,
       "accuracy": 1.0
      },
      {
       "cut": 0.85,
-      "coverage": 0.8625827814569537,
-      "answered": 521,
-      "right": 521,
+      "coverage": 0.9956308028399782,
+      "answered": 1823,
+      "right": 1823,
       "accuracy": 1.0
      },
      {
       "cut": 0.9,
-      "coverage": 0.6854304635761589,
-      "answered": 414,
-      "right": 414,
+      "coverage": 0.9787001638448936,
+      "answered": 1792,
+      "right": 1792,
       "accuracy": 1.0
      },
      {
       "cut": 0.95,
-      "coverage": 0.3211920529801324,
-      "answered": 194,
-      "right": 194,
+      "coverage": 0.0005461496450027307,
+      "answered": 1,
+      "right": 1,
       "accuracy": 1.0
      }
     ],
     "at_cut": {
      "cut": 0.3,
      "coverage": 1.0,
-     "answered": 604,
-     "right": 604,
+     "answered": 1831,
+     "right": 1831,
      "accuracy": 1.0
     },
     "at_cut_ci95": [
-     0.993679932403442,
+     0.9979063042826148,
      1.0
     ],
     "confusion": [
      [
-      87,
+      386,
       0,
       0,
       0,
@@ -275,7 +298,7 @@
      ],
      [
       0,
-      61,
+      160,
       0,
       0,
       0,
@@ -286,7 +309,7 @@
      [
       0,
       0,
-      77,
+      146,
       0,
       0,
       0,
@@ -297,7 +320,7 @@
       0,
       0,
       0,
-      65,
+      150,
       0,
       0,
       0,
@@ -308,7 +331,7 @@
       0,
       0,
       0,
-      86,
+      214,
       0,
       0,
       0
@@ -319,7 +342,7 @@
       0,
       0,
       0,
-      58,
+      397,
       0,
       0
      ],
@@ -330,7 +353,7 @@
       0,
       0,
       0,
-      97,
+      168,
       0
      ],
      [
@@ -341,83 +364,83 @@
       0,
       0,
       0,
-      73
+      210
      ]
     ],
     "at_cut_per_class": {
      "anthracnose": {
-      "named": 87,
-      "right": 87,
-      "n": 87
+      "named": 386,
+      "right": 386,
+      "n": 386
      },
      "bacterial_canker": {
-      "named": 61,
-      "right": 61,
-      "n": 61
+      "named": 160,
+      "right": 160,
+      "n": 160
      },
      "cutting_weevil": {
-      "named": 77,
-      "right": 77,
-      "n": 77
+      "named": 146,
+      "right": 146,
+      "n": 146
      },
      "die_back": {
-      "named": 65,
-      "right": 65,
-      "n": 65
+      "named": 150,
+      "right": 150,
+      "n": 150
      },
      "gall_midge": {
-      "named": 86,
-      "right": 86,
-      "n": 86
+      "named": 214,
+      "right": 214,
+      "n": 214
      },
      "healthy": {
-      "named": 58,
-      "right": 58,
-      "n": 58
+      "named": 397,
+      "right": 397,
+      "n": 397
      },
      "powdery_mildew": {
-      "named": 97,
-      "right": 97,
-      "n": 97
+      "named": 168,
+      "right": 168,
+      "n": 168
      },
      "sooty_mould": {
-      "named": 73,
-      "right": 73,
-      "n": 73
+      "named": 210,
+      "right": 210,
+      "n": 210
      }
     },
     "per_class": {
      "anthracnose": {
-      "n": 87,
-      "right": 87
+      "n": 386,
+      "right": 386
      },
      "bacterial_canker": {
-      "n": 61,
-      "right": 61
+      "n": 160,
+      "right": 160
      },
      "cutting_weevil": {
-      "n": 77,
-      "right": 77
+      "n": 146,
+      "right": 146
      },
      "die_back": {
-      "n": 65,
-      "right": 65
+      "n": 150,
+      "right": 150
      },
      "gall_midge": {
-      "n": 86,
-      "right": 86
+      "n": 214,
+      "right": 214
      },
      "healthy": {
-      "n": 58,
-      "right": 58
+      "n": 397,
+      "right": 397
      },
      "powdery_mildew": {
-      "n": 97,
-      "right": 97
+      "n": 168,
+      "right": 168
      },
      "sooty_mould": {
-      "n": 73,
-      "right": 73
+      "n": 210,
+      "right": 210
      }
     }
    }
@@ -428,22 +451,22 @@
  "field_check": [
   {
    "source": "shuvokumarbasak4004/the-mango-leaf-disease-classification-dataset, test folder",
-   "photos": 2282,
-   "near_copies_of_training_left_out": 595,
-   "own_classes": 2051,
-   "accuracy": 0.41199414919551436,
-   "sure": 1784,
-   "sure_right": 785,
-   "unknown_problem": 231,
-   "false_alarms": 205,
+   "photos": 2238,
+   "near_copies_of_training_left_out": 639,
+   "own_classes": 2018,
+   "accuracy": 0.7051536174430129,
+   "sure": 1989,
+   "sure_right": 1414,
+   "unknown_problem": 220,
+   "false_alarms": 217,
    "per_class": {
     "anthracnose": {
-     "n": 1423,
-     "right": 460
+     "n": 1407,
+     "right": 1068
     },
     "healthy": {
-     "n": 628,
-     "right": 385
+     "n": 611,
+     "right": 355
     }
    }
   }

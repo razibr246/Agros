@@ -22,11 +22,14 @@
   0.225
  ],
  "model": "ConvNeXt-Tiny \u00b7 banana",
- "cut": 0.3,
- "test_accuracy": 0.9900497512437811,
+ "cut": 0.46,
+ "test_accuracy": 0.9562841530054644,
  "sources": [
   "shifatearman/bananalsd (BananaLSD, Bangladesh), OriginalSet",
-  "sujaykapadnis/banana-disease-recognition-dataset (Bangladesh), original images"
+  "sujaykapadnis/banana-disease-recognition-dataset (Bangladesh), original images",
+  "twakihasan/banana-leaf-disease (BLD)",
+  "twakihasan/banana-leaf-disease-dataset (banana leaves)",
+  "mirshaon/banana-and-lychee-disease-dataset (banana folders only)"
  ],
  "int8": true
 }

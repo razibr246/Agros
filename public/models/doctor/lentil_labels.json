@@ -18,10 +18,11 @@
   0.225
  ],
  "model": "ConvNeXt-Tiny \u00b7 lentil",
- "cut": 0.71,
- "test_accuracy": 0.8877805486284289,
+ "cut": 0.645,
+ "test_accuracy": 0.9103585657370518,
  "sources": [
-  "huggingface.co/datasets/Project-AgML/lentil_disease_classification"
+  "huggingface.co/datasets/Project-AgML/lentil_disease_classification",
+  "truongnhatquangk18dn/lentil (Lentil Disease Dataset)"
  ],
  "int8": true
 }

@@ -350,7 +350,13 @@ SETS_FOR = {
 }
 for _c, _parts in ROUND3.items():
     SETS_FOR[_c] = [*SETS_FOR[_c], *[p['ref'] for p in _parts if p.get('ref')]]
-SETS_FOR['gate'] = sorted({r for c, v in SETS_FOR.items() for r in v} | {'emmarex/plantdisease', 'jessicali9530/caltech256'})
+# other crops' field checks: the crop check never reads them, and Kaggle refuses a job with more than 50 sets (it had 53)
+GATE_SKIP = ['abdulrosyidkun/chili-leaf-disease-ponorogo-east-java', 'jonathanrjpereira/rice-disease', 'mdrezaulkarimkyau/brinjal-leaf-dataset',
+             'nelsonkiptanui/maize-leaf-disease-tanzania-planthead', 'olyadgetch/wheat-leaf-dataset', 'qramkrishna/corn-leaf-infection-dataset',
+             'rayhanarlistya/banana-leaf-disease-dataset-v4', 'shuvokumarbasak4004/the-mango-leaf-disease-classification-dataset',
+             'soysob/preprocessed-dataset', 'vbookshelf/rice-leaf-diseases', 'yilikalfikru/wheat-leaf-disease-dataset-for-dl-classification']
+SETS_FOR['gate'] = sorted(({r for c, v in SETS_FOR.items() for r in v} | {'emmarex/plantdisease', 'jessicali9530/caltech256'}) - set(GATE_SKIP))
+assert not {r.split('/')[1] for r in GATE_SKIP} & {p.get('slug') for p in CROPS['gate']['parts']}, 'GATE_SKIP leaves out a set the crop check trains on'
 
 # 18 Dec 2026: 26 more crops get a phone model of their own, each from ONE Project AgML set (the biggest, Bangladesh first,
 # of the sets already scored in crop_disease_results.json; sets of one crop are not mixed, their class names differ).

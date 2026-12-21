@@ -150,7 +150,7 @@
   },
   "lentil": {
    "crop": "lentil",
-   "version": "2026-12-16T09:16:56Z",
+   "version": "2026-12-19T04:16:07Z",
    "model": "ConvNeXt-Tiny",
    "image_size": 288,
    "classes": [
@@ -159,13 +159,13 @@
     "powdery_mildew",
     "rust"
    ],
-   "cut": 0.71,
+   "cut": 0.645,
    "test": {
-    "n": 802,
-    "accuracy": 0.8890274314214464,
-    "answered": 679,
-    "right": 645,
-    "coverage": 0.8466334164588528
+    "n": 1506,
+    "accuracy": 0.9096945551128818,
+    "answered": 1385,
+    "right": 1309,
+    "coverage": 0.9196547144754316
    },
    "auto": [],
    "possible": [
@@ -180,12 +180,16 @@
     {
      "source": "huggingface.co/datasets/Project-AgML/lentil_disease_classification",
      "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "truongnhatquangk18dn/lentil (Lentil Disease Dataset)",
+     "licence": "as published on Kaggle"
     }
    ],
-   "onnx_sha256": "b9de3662f92fe4876157337b1ff73d3eb4b9f32a7cb296964cb878de20b05018",
+   "onnx_sha256": "8d21d5829ce712737fd9a9d655a8ef92efb2e20bc903cfd8f89ab07b884056d7",
    "onnx_bytes": 33819008,
-   "kernel": "razibr246/agros-doctor-phone-v10lentil",
-   "promoted": "2026-12-16T13:01:50.795Z"
+   "kernel": "razibr246/agros-doctor-phone-r3lentil",
+   "promoted": "2026-12-21T23:22:40.034Z"
   },
   "mustard": {
    "crop": "mustard",
@@ -491,7 +495,7 @@
   },
   "banana": {
    "crop": "banana",
-   "version": "2026-12-16T10:11:59Z",
+   "version": "2026-12-18T04:48:19Z",
    "model": "ConvNeXt-Tiny",
    "image_size": 288,
    "classes": [
@@ -504,13 +508,13 @@
     "pestalotiopsis",
     "sigatoka"
    ],
-   "cut": 0.3,
+   "cut": 0.46,
    "test": {
-    "n": 201,
-    "accuracy": 0.9900497512437811,
-    "answered": 201,
-    "right": 199,
-    "coverage": 1
+    "n": 2013,
+    "accuracy": 0.9557873820168902,
+    "answered": 1985,
+    "right": 1914,
+    "coverage": 0.9860904123199206
    },
    "auto": [],
    "possible": [
@@ -527,8 +531,8 @@
    "field": [
     {
      "source": "rayhanarlistya/banana-leaf-disease-dataset-v4",
-     "n": 4167,
-     "accuracy": 0.5236381089512839
+     "n": 4101,
+     "accuracy": 0.6905632772494513
     }
    ],
    "sources": [
@@ -539,16 +543,28 @@
     {
      "source": "sujaykapadnis/banana-disease-recognition-dataset (Bangladesh), original images",
      "licence": "CC BY 4.0"
+    },
+    {
+     "source": "twakihasan/banana-leaf-disease (BLD)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "twakihasan/banana-leaf-disease-dataset (banana leaves)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "mirshaon/banana-and-lychee-disease-dataset (banana folders only)",
+     "licence": "as published on Kaggle"
     }
    ],
-   "onnx_sha256": "40c093ac9f5463de6b83a4bfe67fae4e22cad59fd0fe544e321f803a0d77815f",
+   "onnx_sha256": "47ed1d7b250d27999e3ddf689db493f7eb5514d95c58cb1da829844aeaad606b",
    "onnx_bytes": 33822096,
-   "kernel": "razibr246/agros-doctor-phone-v10mix",
-   "promoted": "2026-12-16T13:04:22.276Z"
+   "kernel": null,
+   "promoted": "2026-12-21T23:22:40.248Z"
   },
   "chili": {
    "crop": "chili",
-   "version": "2026-12-16T09:54:19Z",
+   "version": "2026-12-19T07:28:29Z",
    "model": "ConvNeXt-Tiny",
    "image_size": 288,
    "classes": [
@@ -560,10 +576,10 @@
    ],
    "cut": 0.3,
    "test": {
-    "n": 373,
-    "accuracy": 0.9812332439678284,
-    "answered": 373,
-    "right": 366,
+    "n": 713,
+    "accuracy": 0.9873772791023843,
+    "answered": 713,
+    "right": 704,
     "coverage": 1
    },
    "auto": [],
@@ -579,7 +595,7 @@
     {
      "source": "abdulrosyidkun/chili-leaf-disease-ponorogo-east-java (Indonesia)",
      "n": 394,
-     "accuracy": 0.7309644670050761
+     "accuracy": 0.7817258883248731
     }
    ],
    "sources": [
@@ -590,12 +606,24 @@
     {
      "source": "crewsat/chili-leaf-disease-image-dataset",
      "licence": "not stated on Kaggle"
+    },
+    {
+     "source": "arniyusfin/chili-leaf-disease-image-dataset (chili leaves)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "ravindubandara3002/chilli-plant-diseases-dataset (Sri Lanka)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "huggingface.co/datasets/WaruniSHA/chilli-diseases (Sri Lanka)",
+     "licence": "as published on Hugging Face"
     }
    ],
-   "onnx_sha256": "abcd4ad6feb8117cec213b9f35c97b5d0f9a225ecdb29ce7dfce040ea333a6c3",
+   "onnx_sha256": "beb1b06961084e79e2df4218075d0c611af5b1cdd3fd5df9c8c85588134fc7f2",
    "onnx_bytes": 33819780,
-   "kernel": "razibr246/agros-doctor-phone-v10mix",
-   "promoted": "2026-12-16T13:04:22.526Z"
+   "kernel": "razibr246/agros-doctor-phone-r3chili",
+   "promoted": "2026-12-21T23:22:39.934Z"
   },
   "eggplant": {
    "crop": "eggplant",
@@ -716,7 +744,7 @@
   },
   "mango": {
    "crop": "mango",
-   "version": "2026-12-16T03:49:31Z",
+   "version": "2026-12-19T05:03:06Z",
    "model": "ConvNeXt-Tiny",
    "image_size": 288,
    "classes": [
@@ -731,10 +759,10 @@
    ],
    "cut": 0.3,
    "test": {
-    "n": 604,
+    "n": 1831,
     "accuracy": 1,
-    "answered": 604,
-    "right": 604,
+    "answered": 1831,
+    "right": 1831,
     "coverage": 1
    },
    "auto": [],
@@ -752,20 +780,32 @@
    "field": [
     {
      "source": "shuvokumarbasak4004/the-mango-leaf-disease-classification-dataset, test folder",
-     "n": 2051,
-     "accuracy": 0.41199414919551436
+     "n": 2018,
+     "accuracy": 0.7051536174430129
     }
    ],
    "sources": [
     {
      "source": "aryashah2k/mango-leaf-disease-dataset (MangoLeafBD, Bangladesh)",
      "licence": "CC BY-NC 4.0"
+    },
+    {
+     "source": "sahilsinghchahar/mango-disease-dataset (mango leaves)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "salehrafi/leaf-disease-dataset-mango-rice-wheat (Bangladesh, mango folders)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "sayeedbinkamal/mango-leaf-dataset-bd (Bangladesh)",
+     "licence": "as published on Kaggle"
     }
    ],
-   "onnx_sha256": "77d2f68796d5854f699011c43e230187601f9730a374b207b1d9ffb8cdaa8fa4",
+   "onnx_sha256": "9b5509e6a5dafd43e8dc658ca619daaab61c18b5f31ac5b48d1e8d73788e381c",
    "onnx_bytes": 33822096,
-   "kernel": "razibr246/agros-doctor-phone-v9new",
-   "promoted": "2026-12-16T08:40:47.666Z"
+   "kernel": "razibr246/agros-doctor-phone-r3mango",
+   "promoted": "2026-12-21T23:22:40.136Z"
   },
   "potato": {
    "crop": "potato",
@@ -1484,6 +1524,210 @@
    "kernel": "razibr246/agros-doctor-phone-v10mix",
    "promoted": "2026-12-16T13:04:22.770Z",
    "replaced": "2026-12-17T15:38:41.449Z"
+  },
+  {
+   "crop": "chili",
+   "version": "2026-12-16T09:54:19Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "healthy",
+    "leaf_curl",
+    "leaf_spot",
+    "whitefly",
+    "yellowish"
+   ],
+   "cut": 0.3,
+   "test": {
+    "n": 373,
+    "accuracy": 0.9812332439678284,
+    "answered": 373,
+    "right": 366,
+    "coverage": 1
+   },
+   "auto": [],
+   "possible": [
+    "healthy",
+    "leaf_curl",
+    "leaf_spot",
+    "whitefly",
+    "yellowish"
+   ],
+   "per_class_checked": true,
+   "field": [
+    {
+     "source": "abdulrosyidkun/chili-leaf-disease-ponorogo-east-java (Indonesia)",
+     "n": 394,
+     "accuracy": 0.7309644670050761
+    }
+   ],
+   "sources": [
+    {
+     "source": "dhenyd/chili-plant-disease (Indonesia)",
+     "licence": "not stated on Kaggle"
+    },
+    {
+     "source": "crewsat/chili-leaf-disease-image-dataset",
+     "licence": "not stated on Kaggle"
+    }
+   ],
+   "onnx_sha256": "abcd4ad6feb8117cec213b9f35c97b5d0f9a225ecdb29ce7dfce040ea333a6c3",
+   "onnx_bytes": 33819780,
+   "kernel": "razibr246/agros-doctor-phone-v10mix",
+   "promoted": "2026-12-16T13:04:22.526Z",
+   "replaced": "2026-12-21T23:22:39.934Z"
+  },
+  {
+   "crop": "lentil",
+   "version": "2026-12-16T09:16:56Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "ascochyta_blight",
+    "healthy",
+    "powdery_mildew",
+    "rust"
+   ],
+   "cut": 0.71,
+   "test": {
+    "n": 802,
+    "accuracy": 0.8890274314214464,
+    "answered": 679,
+    "right": 645,
+    "coverage": 0.8466334164588528
+   },
+   "auto": [],
+   "possible": [
+    "ascochyta_blight",
+    "healthy",
+    "powdery_mildew",
+    "rust"
+   ],
+   "per_class_checked": true,
+   "field": [],
+   "sources": [
+    {
+     "source": "huggingface.co/datasets/Project-AgML/lentil_disease_classification",
+     "licence": "CC-BY-4.0"
+    }
+   ],
+   "onnx_sha256": "b9de3662f92fe4876157337b1ff73d3eb4b9f32a7cb296964cb878de20b05018",
+   "onnx_bytes": 33819008,
+   "kernel": "razibr246/agros-doctor-phone-v10lentil",
+   "promoted": "2026-12-16T13:01:50.795Z",
+   "replaced": "2026-12-21T23:22:40.034Z"
+  },
+  {
+   "crop": "mango",
+   "version": "2026-12-16T03:49:31Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "anthracnose",
+    "bacterial_canker",
+    "cutting_weevil",
+    "die_back",
+    "gall_midge",
+    "healthy",
+    "powdery_mildew",
+    "sooty_mould"
+   ],
+   "cut": 0.3,
+   "test": {
+    "n": 604,
+    "accuracy": 1,
+    "answered": 604,
+    "right": 604,
+    "coverage": 1
+   },
+   "auto": [],
+   "possible": [
+    "anthracnose",
+    "bacterial_canker",
+    "cutting_weevil",
+    "die_back",
+    "gall_midge",
+    "healthy",
+    "powdery_mildew",
+    "sooty_mould"
+   ],
+   "per_class_checked": true,
+   "field": [
+    {
+     "source": "shuvokumarbasak4004/the-mango-leaf-disease-classification-dataset, test folder",
+     "n": 2051,
+     "accuracy": 0.41199414919551436
+    }
+   ],
+   "sources": [
+    {
+     "source": "aryashah2k/mango-leaf-disease-dataset (MangoLeafBD, Bangladesh)",
+     "licence": "CC BY-NC 4.0"
+    }
+   ],
+   "onnx_sha256": "77d2f68796d5854f699011c43e230187601f9730a374b207b1d9ffb8cdaa8fa4",
+   "onnx_bytes": 33822096,
+   "kernel": "razibr246/agros-doctor-phone-v9new",
+   "promoted": "2026-12-16T08:40:47.666Z",
+   "replaced": "2026-12-21T23:22:40.136Z"
+  },
+  {
+   "crop": "banana",
+   "version": "2026-12-16T10:11:59Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "bract_mosaic_virus",
+    "cordana",
+    "healthy",
+    "insect_pest",
+    "moko",
+    "panama_wilt",
+    "pestalotiopsis",
+    "sigatoka"
+   ],
+   "cut": 0.3,
+   "test": {
+    "n": 201,
+    "accuracy": 0.9900497512437811,
+    "answered": 201,
+    "right": 199,
+    "coverage": 1
+   },
+   "auto": [],
+   "possible": [
+    "bract_mosaic_virus",
+    "cordana",
+    "healthy",
+    "insect_pest",
+    "moko",
+    "panama_wilt",
+    "pestalotiopsis",
+    "sigatoka"
+   ],
+   "per_class_checked": true,
+   "field": [
+    {
+     "source": "rayhanarlistya/banana-leaf-disease-dataset-v4",
+     "n": 4167,
+     "accuracy": 0.5236381089512839
+    }
+   ],
+   "sources": [
+    {
+     "source": "shifatearman/bananalsd (BananaLSD, Bangladesh), OriginalSet",
+     "licence": "CC-BY-SA-4.0"
+    },
+    {
+     "source": "sujaykapadnis/banana-disease-recognition-dataset (Bangladesh), original images",
+     "licence": "CC BY 4.0"
+    }
+   ],
+   "onnx_sha256": "40c093ac9f5463de6b83a4bfe67fae4e22cad59fd0fe544e321f803a0d77815f",
+   "onnx_bytes": 33822096,
+   "kernel": "razibr246/agros-doctor-phone-v10mix",
+   "promoted": "2026-12-16T13:04:22.276Z",
+   "replaced": "2026-12-21T23:22:40.248Z"
   }
  ]
 }
