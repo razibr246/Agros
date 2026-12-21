@@ -55,8 +55,8 @@
   "climateFile": "src/data/climate/climate_dhamrai.json",
   "lat": 23.93,
   "lon": 90.14,
-  "rainThrough": "2026-12-15",
-  "generated": "2026-12-20"
+  "rainThrough": "2026-12-17",
+  "generated": "2026-12-21"
  },
  "years": [
   {

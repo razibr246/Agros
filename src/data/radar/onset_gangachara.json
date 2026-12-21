@@ -55,8 +55,8 @@
   "climateFile": "src/data/climate/climate_gangachara.json",
   "lat": 25.85,
   "lon": 89.2167,
-  "rainThrough": "2026-12-15",
-  "generated": "2026-12-20"
+  "rainThrough": "2026-12-17",
+  "generated": "2026-12-21"
  },
  "years": [
   {
