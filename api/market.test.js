@@ -110,4 +110,49 @@ describe('api/market', () => {
     assert.equal(verifyAuditChain([validRow]).ok, true);
     assert.equal(verifyAuditChain([{ ...validRow, chain_sha256: 'tampered' }]).ok, false);
   });
+
+  it('prevents self-orders, rolls back stock on insert failure, locks OTP after 5 misses, and blocks duplicate reviews', async () => {
+    const queries = [];
+    const hRollback = makeMarketHandler({
+      env: LIVE_ENV,
+      rateLimit: async () => ({ ok: true }),
+      verify: async () => 'auth0|buyer1',
+      sql: async (q, p) => {
+        queries.push({ q, p });
+        if (q.includes('FROM agros_users')) return [{ sub: 'auth0|buyer1', role: 'buyer', name_en: 'Nadia', upazila_en: 'Dhaka' }];
+        if (q.includes('SELECT * FROM agros_harvest_lots')) return [{ id: 'LOT-1', farmer_sub: 'auth0|farmer2', quantity_kg: 500, farm_gate_price_tk: 30, bulk_discount_pct: 5, version: 1 }];
+        if (q.includes('quantity_kg = quantity_kg - $2')) return [{ id: 'LOT-1' }];
+        if (q.includes('INSERT INTO agros_orders')) throw new Error('simulated db blip');
+        return [];
+      },
+    });
+    const failedOrder = mockRes();
+    await hRollback({ method: 'POST', body: { op: 'place_order', lotId: 'LOT-1', quantityKg: 100 } }, failedOrder);
+    assert.equal(failedOrder.out.statusCode, 500);
+    assert.ok(queries.some((x) => x.q.includes('quantity_kg = quantity_kg + $2')));
+
+    const hGuards = makeMarketHandler({
+      env: LIVE_ENV,
+      rateLimit: async () => ({ ok: true }),
+      verify: async () => 'auth0|u1',
+      sql: async (q) => {
+        if (q.includes('FROM agros_users')) return [{ sub: 'auth0|u1', role: 'farmer', name_en: 'Rahim', upazila_en: 'Godagari' }];
+        if (q.includes('SELECT * FROM agros_harvest_lots')) return [{ id: 'LOT-OWN', farmer_sub: 'auth0|u1', quantity_kg: 200, version: 1 }];
+        if (q.includes('SELECT * FROM agros_orders') && q.includes("escrow_status = 'released'")) return [{ id: 'ORD-REV', buyer_sub: 'auth0|u1', buyer_rating: 5 }];
+        if (q.includes('SELECT * FROM agros_orders')) return [{ id: 'ORD-LOCK', buyer_sub: 'auth0|u1', escrow_status: 'held-bkash', otp_hash: sha256Hex('9999'), otp_attempts: 5, otp_locked_until: new Date(Date.now() + 600_000).toISOString(), version: 1 }];
+        return [];
+      },
+    });
+    const selfBuy = mockRes();
+    await hGuards({ method: 'POST', body: { op: 'place_order', lotId: 'LOT-OWN', quantityKg: 10 } }, selfBuy);
+    assert.equal(selfBuy.out.statusCode, 403);
+
+    const lockedOtp = mockRes();
+    await hGuards({ method: 'POST', body: { op: 'confirm_delivery', orderId: 'ORD-LOCK', otpCode: '9999' } }, lockedOtp);
+    assert.equal(lockedOtp.out.statusCode, 429);
+
+    const dupReview = mockRes();
+    await hGuards({ method: 'POST', body: { op: 'submit_review', orderId: 'ORD-REV', rating: 1 } }, dupReview);
+    assert.equal(dupReview.out.statusCode, 409);
+  });
 });

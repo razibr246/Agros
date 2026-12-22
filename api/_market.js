@@ -3,6 +3,7 @@
 //   GET  /api/market?op=lots&district=...&crop=...&cursor=...
 //   GET  /api/market?op=orders
 //   POST /api/market { op: 'publish_lot' | 'send_message' | 'place_order' | 'confirm_delivery' | 'submit_review' | 'log_call' }
+import { randomInt } from 'node:crypto';
 import { parseBody } from './_body.js';
 import { consumeRateLimit } from './_rateLimit.js';
 import {
@@ -14,10 +15,13 @@ import {
   getCacheVersion,
   bumpCacheVersion,
   setSecurityHeaders,
+  attachRequestId,
   encodeCursor,
   decodeCursor,
   verifyAuditChain,
   appendAuditLog,
+  newEntityId,
+  safeEqualHex,
   sha256Hex,
   sendErr,
   cleanText,
@@ -36,6 +40,7 @@ export function makeMarketHandler({
 } = {}) {
   return async function handler(req, res) {
     setSecurityHeaders(res);
+    attachRequestId(req, res);
     const missing = missingPlatformConfig(env);
     if (req.method === 'GET' && req.query?.health) {
       res.setHeader('Cache-Control', 'no-store');
@@ -159,7 +164,7 @@ export function makeMarketHandler({
         if (!cropId || !cropEn || quantityKg < 10 || priceTk < 5) {
           return sendErr(res, 400, 'Invalid lot details (crop, quantity >= 10 kg, price >= 5 Tk).');
         }
-        const id = `LOT-${me.upazila_id.toUpperCase().slice(0, 3)}-${Date.now().toString().slice(-5)}`;
+        const id = newEntityId(`LOT-${me.upazila_id.toUpperCase().slice(0, 3)}`);
         const provenanceHash = sha256Hex({ id, farmerSub: sub, cropId, quantityKg, priceTk, at: new Date().toISOString() });
         const shelfLifeHours = Math.max(12, Math.min(8760, Number(body.value.shelfLifeHours) || 720));
 
@@ -182,9 +187,19 @@ export function makeMarketHandler({
         const lotId = cleanText(body.value.lotId, 60);
         const text = cleanText(body.value.text, 900);
         if (!lotId || !text) return sendErr(res, 400, 'lotId and text are required.');
-        const msgId = `lm-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
-        const offerPriceTk = body.value.offerPriceTk ? Math.round(Number(body.value.offerPriceTk)) : null;
-        const offerQtyKg = body.value.offerQtyKg ? Math.round(Number(body.value.offerQtyKg)) : null;
+        const [lot] = await sql('SELECT id FROM agros_harvest_lots WHERE id = $1', [lotId]);
+        if (!lot) return sendErr(res, 404, 'Harvest lot not found.');
+        const msgId = newEntityId('lm');
+        const rawOfferPrice = body.value.offerPriceTk !== undefined && body.value.offerPriceTk !== null ? Number(body.value.offerPriceTk) : null;
+        const rawOfferQty = body.value.offerQtyKg !== undefined && body.value.offerQtyKg !== null ? Number(body.value.offerQtyKg) : null;
+        if (rawOfferPrice !== null && (!Number.isFinite(rawOfferPrice) || rawOfferPrice <= 0 || rawOfferPrice > 100000)) {
+          return sendErr(res, 400, 'Invalid offerPriceTk.');
+        }
+        if (rawOfferQty !== null && (!Number.isFinite(rawOfferQty) || rawOfferQty <= 0 || rawOfferQty > 1000000)) {
+          return sendErr(res, 400, 'Invalid offerQtyKg.');
+        }
+        const offerPriceTk = rawOfferPrice !== null ? Math.round(rawOfferPrice) : null;
+        const offerQtyKg = rawOfferQty !== null ? Math.round(rawOfferQty) : null;
         const [msg] = await sql(
           `INSERT INTO agros_lot_messages (id, lot_id, sender_sub, sender_name, sender_role, body, offer_price_tk, offer_qty_kg)
            VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *`,
@@ -209,6 +224,7 @@ export function makeMarketHandler({
 
         const [lot] = await sql('SELECT * FROM agros_harvest_lots WHERE id = $1', [lotId]);
         if (!lot) return sendErr(res, 404, 'Harvest lot not found.');
+        if (lot.farmer_sub === sub) return sendErr(res, 403, 'You cannot place an order on your own harvest lot.', 'নিজের ফসলের লটে অর্ডার করা যাবে না।');
         if (lot.quantity_kg < quantityKg) return sendErr(res, 409, 'Insufficient stock remaining for this lot.', 'পর্যাপ্ত মজুদ নেই।');
 
         // Optimistic lock update prevents race conditions across 1M+ concurrent buyers
@@ -225,17 +241,27 @@ export function makeMarketHandler({
         const deliveryCostTk = Math.round(quantityKg * perKgShip);
         const totalTk = goodsTk + deliveryCostTk;
         const farmerSharePct = totalTk > 0 ? Math.round((goodsTk / totalTk) * 100) : 82;
-        const otpPlain = String(Math.floor(1000 + Math.random() * 9000));
+        const otpPlain = String(randomInt(1000, 10000));
         const otpHash = sha256Hex(otpPlain);
-        const ordId = `ORD-2026-${Date.now().toString().slice(-6)}`;
+        const ordId = newEntityId('ORD-2026');
 
-        const [order] = await sql(
-          `INSERT INTO agros_orders (
-            id, lot_id, buyer_sub, farmer_sub, buyer_name, buyer_upazila, quantity_kg, unit_price_tk,
-            delivery_tier, delivery_cost_tk, total_tk, farmer_share_pct, escrow_status, pipeline_step, otp_hash
-          ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING *`,
-          [ordId, lotId, sub, lot.farmer_sub, me.name_en, me.upazila_en, quantityKg, unitPriceTk, deliveryTier, deliveryCostTk, totalTk, farmerSharePct, escrowMethod, deliveryTier === 'pooled-truck' ? 2 : 1, otpHash],
-        );
+        let order;
+        try {
+          [order] = await sql(
+            `INSERT INTO agros_orders (
+              id, lot_id, buyer_sub, farmer_sub, buyer_name, buyer_upazila, quantity_kg, unit_price_tk,
+              delivery_tier, delivery_cost_tk, total_tk, farmer_share_pct, escrow_status, pipeline_step, otp_hash, idempotency_key
+            ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) RETURNING *`,
+            [ordId, lotId, sub, lot.farmer_sub, me.name_en, me.upazila_en, quantityKg, unitPriceTk, deliveryTier, deliveryCostTk, totalTk, farmerSharePct, escrowMethod, deliveryTier === 'pooled-truck' ? 2 : 1, otpHash, idemKey || null],
+          );
+        } catch (insertErr) {
+          // Compensating rollback: restore deducted stock so inventory is never leaked on transient DB failures.
+          await sql(
+            'UPDATE agros_harvest_lots SET quantity_kg = quantity_kg + $2, version = version + 1, updated_at = now() WHERE id = $1',
+            [lotId, quantityKg],
+          ).catch(() => {});
+          throw insertErr;
+        }
         await appendAuditLog(sql, { entityType: 'order', entityId: ordId, actorSub: sub, actorRole: me.role, action: 'place_order', payload: { lotId, quantityKg, totalTk } });
         await bumpVer('lots', env);
         const respBody = { order: { ...order, otpCode: otpPlain } };
@@ -254,11 +280,23 @@ export function makeMarketHandler({
         const [ord] = await sql('SELECT * FROM agros_orders WHERE id = $1 AND buyer_sub = $2', [orderId, sub]);
         if (!ord) return sendErr(res, 404, 'Order not found.');
         if (ord.escrow_status === 'released') return res.status(200).json({ order: ord });
-        if (!otpCode || sha256Hex(otpCode) !== ord.otp_hash) {
+        if (ord.escrow_status === 'refunded' || ord.escrow_status === 'disputed') {
+          return sendErr(res, 409, `Cannot release escrow while order is ${ord.escrow_status}.`);
+        }
+        if (ord.otp_locked_until && new Date(ord.otp_locked_until).getTime() > Date.now()) {
+          return sendErr(res, 429, 'Too many wrong OTP attempts; wait 15 minutes before retrying.', 'অনেকবার ভুল OTP দেওয়া হয়েছে; ১৫ মিনিট পর আবার চেষ্টা করুন।');
+        }
+        if (!otpCode || !safeEqualHex(sha256Hex(otpCode), ord.otp_hash)) {
+          const attempts = Number(ord.otp_attempts ?? 0) + 1;
+          const lockClause = attempts >= 5 ? ", otp_locked_until = now() + interval '15 minutes'" : '';
+          await sql(
+            `UPDATE agros_orders SET otp_attempts = $2${lockClause}, updated_at = now() WHERE id = $1`,
+            [orderId, attempts],
+          ).catch(() => {});
           return sendErr(res, 403, 'Invalid delivery OTP code.', 'ডেলিভারি OTP কোড সঠিক নয়।');
         }
         const [updated] = await sql(
-          "UPDATE agros_orders SET escrow_status = 'released', pipeline_step = 4, destination_qr_scanned = TRUE, version = version + 1, updated_at = now() WHERE id = $1 AND version = $2 RETURNING *",
+          "UPDATE agros_orders SET escrow_status = 'released', escrow_released_at = now(), pipeline_step = 4, destination_qr_scanned = TRUE, otp_attempts = 0, otp_locked_until = NULL, version = version + 1, updated_at = now() WHERE id = $1 AND version = $2 AND escrow_status NOT IN ('released', 'refunded') RETURNING *",
           [orderId, ord.version],
         );
         if (!updated) return sendErr(res, 409, 'Order was updated concurrently.');
@@ -272,12 +310,16 @@ export function makeMarketHandler({
         const review = cleanText(body.value.review, 300);
         const [ord] = await sql("SELECT * FROM agros_orders WHERE id = $1 AND buyer_sub = $2 AND escrow_status = 'released'", [orderId, sub]);
         if (!ord) return sendErr(res, 404, 'Delivered order not found.');
+        if (ord.buyer_rating !== null && ord.buyer_rating !== undefined) {
+          return sendErr(res, 409, 'A review has already been submitted for this order.', 'এই অর্ডারে ইতিমধ্যে রিভিউ দেওয়া হয়েছে।');
+        }
         const [updated] = await sql(
-          'UPDATE agros_orders SET buyer_rating = $2, buyer_review = $3, updated_at = now() WHERE id = $1 RETURNING *',
+          'UPDATE agros_orders SET buyer_rating = $2, buyer_review = $3, updated_at = now() WHERE id = $1 AND buyer_rating IS NULL RETURNING *',
           [orderId, rating, review],
         );
+        if (!updated) return sendErr(res, 409, 'Review already submitted.');
         await sql(
-          'UPDATE agros_users SET rating = ROUND(((rating * 4 + $2) / 5.0)::numeric, 2), updated_at = now() WHERE sub = $1',
+          'UPDATE agros_users SET rating = LEAST(5.00, GREATEST(1.00, ROUND(((rating * 4 + $2) / 5.0)::numeric, 2))), updated_at = now() WHERE sub = $1',
           [ord.farmer_sub, rating],
         );
         await appendAuditLog(sql, { entityType: 'order', entityId: orderId, actorSub: sub, actorRole: me.role, action: 'submit_review', payload: { rating } });
@@ -289,7 +331,7 @@ export function makeMarketHandler({
         const farmerName = cleanText(body.value.farmerName, 100);
         const outcome = cleanText(body.value.outcome, 160);
         if (!farmerSub || !farmerName) return sendErr(res, 400, 'farmerSub and farmerName required.');
-        const id = `call-${Date.now()}`;
+        const id = newEntityId('call');
         const [log] = await sql(
           'INSERT INTO agros_call_logs (id, caller_sub, farmer_sub, farmer_name, outcome) VALUES ($1,$2,$3,$4,$5) RETURNING *',
           [id, sub, farmerSub, farmerName, outcome || null],

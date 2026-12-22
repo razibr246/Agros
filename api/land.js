@@ -12,10 +12,9 @@
 // IP (api/rateLimit.js, Upstash), and the audit log is append-only with a SHA-256 chain.
 // Required env: AUTH0_DOMAIN, AUTH0_AUDIENCE, DATABASE_URL (Postgres reachable over Neon's HTTP /sql endpoint),
 // KV_REST_API_URL + KV_REST_API_TOKEN (or UPSTASH_*). Schema: db/postgres/land.sql.
-import { createHash } from 'node:crypto';
-import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { parseBody } from './_body.js';
 import { consumeRateLimit } from './_rateLimit.js';
+import { sqlClient, setSecurityHeaders, attachRequestId, verifyPlatformToken, sha256Hex } from './_platform.js';
 import { validateAccount, validateApplication, buildApplication, applyAction, applicationId, addWitness } from '../src/engine/landApplication.js';
 import { UPAZILAS } from '../src/data/upazilas.js';
 import { UNIONS } from '../src/data/demo.js';
@@ -25,34 +24,14 @@ export function missingConfig(env = process.env) {
   return Object.entries(need).filter(([, v]) => !v).map(([k]) => k);
 }
 
-// ---- auth
-let jwks = null;
-export async function verifyToken(req, env = process.env, { keySet } = {}) {
-  const h = String(req.headers?.authorization ?? '');
-  const m = /^Bearer ([\w-]+\.[\w-]+\.[\w-]+)$/.exec(h);
-  if (!m) return null;
-  const domain = env.AUTH0_DOMAIN.replace(/^https?:\/\//, '').replace(/\/$/, '');
-  jwks ??= createRemoteJWKSet(new URL(`https://${domain}/.well-known/jwks.json`));
-  try {
-    const { payload } = await jwtVerify(m[1], keySet ?? jwks, { issuer: `https://${domain}/`, audience: env.AUTH0_AUDIENCE, algorithms: ['RS256'] });
-    return typeof payload.sub === 'string' && payload.sub ? payload.sub : null;
-  } catch { return null; }
+// Re-export the hardened shared Neon HTTP client (retry + backoff + timeout + protocol validation)
+// and per-domain JWKS RS256 token verifier from api/_platform.js.
+export { sqlClient };
+export async function verifyToken(req, env = process.env, opts = {}) {
+  return verifyPlatformToken(req, env, opts);
 }
 
-// ---- database: Postgres over Neon's HTTP endpoint (POST https://<host>/sql), one statement per call, no driver.
-export function sqlClient(url, fetchFn = fetch) {
-  const host = new URL(url).host;
-  return async (query, params = []) => {
-    const r = await fetchFn(`https://${host}/sql`, { method: 'POST', headers: { 'Neon-Connection-String': url, 'Content-Type': 'application/json' }, body: JSON.stringify({ query, params }) });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(`db ${r.status}`);
-    const rows = j.rows ?? [];
-    if (rows.length && Array.isArray(rows[0])) return rows.map((row) => Object.fromEntries((j.fields ?? []).map((f, i) => [f.name, row[i]])));
-    return rows;
-  };
-}
-
-const sha = (s) => createHash('sha256').update(s).digest('hex');
+const sha = (s) => sha256Hex(s);
 const err = (res, status, en, bn = en) => res.status(status).json({ error: { en, bn } });
 const UPZ = Object.keys(UPAZILAS);
 const docOf = (row) => (typeof row.doc === 'string' ? JSON.parse(row.doc) : row.doc);
@@ -73,6 +52,8 @@ async function writeAudit(sql, app, prevSha) {
 
 export function makeHandler({ env = process.env, sql: sqlIn, verify = verifyToken, rateLimit = consumeRateLimit } = {}) {
   return async function handler(req, res) {
+    setSecurityHeaders(res);
+    attachRequestId(req, res);
     res.setHeader('Cache-Control', 'no-store');
     const missing = missingConfig(env);
     if (req.method === 'GET' && req.query?.health) return res.status(200).json({ mode: missing.length ? 'demo' : 'live', missing });

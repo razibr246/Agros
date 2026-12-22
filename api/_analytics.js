@@ -10,6 +10,7 @@ import {
   redisCacheGet,
   redisCacheSet,
   setSecurityHeaders,
+  attachRequestId,
   sendErr,
 } from './_platform.js';
 
@@ -23,6 +24,7 @@ export function makeAnalyticsHandler({
 } = {}) {
   return async function handler(req, res) {
     setSecurityHeaders(res);
+    attachRequestId(req, res);
     res.setHeader('Cache-Control', 'no-store');
     const missing = missingPlatformConfig(env);
     if (req.method === 'GET' && req.query?.health) {
@@ -48,40 +50,56 @@ export function makeAnalyticsHandler({
       const cached = await cacheGet(cacheKey, env);
       if (cached) return res.status(200).json(cached);
 
-      const [userCounts] = await sql(
-        `SELECT
-           COUNT(*) FILTER (WHERE role = 'farmer')::int AS farmers,
-           COUNT(*) FILTER (WHERE role = 'buyer')::int AS buyers,
-           COUNT(*)::int AS total_users
-         FROM agros_users`,
-      );
-      const [officerCounts] = await sql('SELECT COUNT(*)::int AS officers FROM agros_officers WHERE active = TRUE');
-      const [marketCounts] = await sql(
-        `SELECT
-           COUNT(*) FILTER (WHERE quantity_kg > 0)::int AS active_lots,
-           COALESCE(SUM(quantity_kg) FILTER (WHERE quantity_kg > 0), 0)::int AS total_kg
-         FROM agros_harvest_lots`,
-      );
-      const [orderCounts] = await sql(
-        `SELECT
-           COUNT(*)::int AS total_orders,
-           COALESCE(SUM(total_tk), 0)::int AS total_volume_tk
-         FROM agros_orders`,
-      );
-      const districtBreakdown = await sql(
-        `SELECT district_id, district_bn, district_en,
-                COUNT(*) FILTER (WHERE role = 'farmer')::int AS farmers,
-                COUNT(*) FILTER (WHERE role = 'buyer')::int AS buyers
-         FROM agros_users
-         GROUP BY district_id, district_bn, district_en
-         ORDER BY farmers DESC`,
-      );
-      const recentUsers = await sql(
-        'SELECT sub, role, name_bn, name_en, district_en, upazila_en, call_available, created_at FROM agros_users ORDER BY created_at DESC LIMIT 20',
-      );
-      const recentActivity = await sql(
-        'SELECT seq, entity_type, entity_id, actor_sub, actor_role, action, chain_sha256, created_at FROM agros_audit_log ORDER BY seq DESC LIMIT 30',
-      );
+      const [
+        userCountRows,
+        officerCountRows,
+        marketCountRows,
+        orderCountRows,
+        districtBreakdown,
+        recentUsers,
+        recentActivity,
+      ] = await Promise.all([
+        sql(
+          `SELECT
+             COUNT(*) FILTER (WHERE role = 'farmer')::int AS farmers,
+             COUNT(*) FILTER (WHERE role = 'buyer')::int AS buyers,
+             COUNT(*)::int AS total_users
+           FROM agros_users`,
+        ),
+        sql('SELECT COUNT(*)::int AS officers FROM agros_officers WHERE active = TRUE'),
+        sql(
+          `SELECT
+             COUNT(*) FILTER (WHERE quantity_kg > 0)::int AS active_lots,
+             COALESCE(SUM(quantity_kg) FILTER (WHERE quantity_kg > 0), 0)::int AS total_kg
+           FROM agros_harvest_lots`,
+        ),
+        sql(
+          `SELECT
+             COUNT(*)::int AS total_orders,
+             COALESCE(SUM(total_tk), 0)::int AS total_volume_tk,
+             COALESCE(SUM(total_tk) FILTER (WHERE escrow_status IN ('held-bkash', 'held-nagad')), 0)::int AS escrow_held_tk,
+             COUNT(*) FILTER (WHERE escrow_status = 'disputed')::int AS disputed_orders
+           FROM agros_orders`,
+        ),
+        sql(
+          `SELECT district_id, district_bn, district_en,
+                  COUNT(*) FILTER (WHERE role = 'farmer')::int AS farmers,
+                  COUNT(*) FILTER (WHERE role = 'buyer')::int AS buyers
+           FROM agros_users
+           GROUP BY district_id, district_bn, district_en
+           ORDER BY farmers DESC`,
+        ),
+        sql(
+          'SELECT sub, role, name_bn, name_en, district_en, upazila_en, call_available, created_at FROM agros_users ORDER BY created_at DESC LIMIT 20',
+        ),
+        sql(
+          'SELECT seq, entity_type, entity_id, actor_sub, actor_role, action, chain_sha256, created_at FROM agros_audit_log ORDER BY seq DESC LIMIT 30',
+        ),
+      ]);
+      const userCounts = userCountRows[0];
+      const officerCounts = officerCountRows[0];
+      const marketCounts = marketCountRows[0];
+      const orderCounts = orderCountRows[0];
 
       const payload = {
         mode: 'live',
@@ -95,6 +113,8 @@ export function makeAnalyticsHandler({
           totalKg: marketCounts?.total_kg ?? 0,
           totalOrders: orderCounts?.total_orders ?? 0,
           totalVolumeTk: orderCounts?.total_volume_tk ?? 0,
+          escrowHeldTk: orderCounts?.escrow_held_tk ?? 0,
+          disputedOrders: orderCounts?.disputed_orders ?? 0,
         },
         districtBreakdown,
         recentUsers,

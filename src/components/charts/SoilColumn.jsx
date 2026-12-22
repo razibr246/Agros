@@ -309,8 +309,8 @@ export default function SoilColumn({ row, season, soc0, soil = {}, health, title
   const ps = Array.from({ length: plantsN }, (_, i) => Math.round(gap * (i + 1)));
   return (
     <figure className="min-w-0">
-      <div className="mb-1.5 flex items-center justify-between gap-2">
-        <figcaption className="truncate text-[14px] font-bold" style={{ color: tone }}>{title}</figcaption>
+      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-1.5">
+        <figcaption className="min-w-0 text-[13.5px] font-bold leading-snug" style={{ color: tone }}>{title}</figcaption>
         {badge}
       </div>
       <div className="relative overflow-hidden rounded-2xl border border-border bg-[#eaf3fb]">
@@ -487,15 +487,19 @@ export default function SoilColumn({ row, season, soc0, soil = {}, health, title
           <text x={W - 6} y={ycm(26)} textAnchor="end" fontSize="7" fontWeight="600" fill="#fff" opacity=".7">B</text>
           <text x="6" y={H - 8} fontSize="8.5" fill="#fff" opacity=".85">{T('০–৩০ সেমি মাটি (ICBM + SoilGrids)', 'Topsoil 0–30 cm (ICBM + SoilGrids)')}</text>
         </svg>
-        <div className="pointer-events-none absolute left-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-[12px] font-bold text-ink shadow-sm">{L(crop.name)}</div>
-        <div className="pointer-events-none absolute right-2 top-2 rounded-full bg-black/55 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-[2px]">
-          {flooded
-            ? T(`CH₄ ~${num(Math.round(ch4Rate * 10) / 10, 'bn')} · অক্সিজেনশূন্য`, `CH₄ ~${ch4Rate.toFixed(1)} · Anoxic`)
-            : nodules
-              ? T('N₂ স্থিরীকরণ (রাইজোবিয়াম)', 'Rhizobium N₂ Fixation')
-              : T(`স্বাস্থ্য ${num(Math.round(health), 'bn')}/১০০`, `Aerobic · ${Math.round(health)}/100`)}
+        <div className="pointer-events-none absolute inset-x-1.5 top-1.5 flex flex-wrap items-center justify-between gap-1">
+          <span className="max-w-full rounded-full bg-white/95 px-2 py-0.5 text-[11px] font-bold leading-tight text-ink shadow-sm ring-1 ring-black/5">
+            {L(crop.name)}
+          </span>
+          <span className="max-w-full rounded-full bg-slate-900/75 px-2 py-0.5 text-[10px] font-semibold leading-tight text-white shadow-sm">
+            {flooded
+              ? T(`CH₄ ~${num(Math.round(ch4Rate * 10) / 10, 'bn')} · অক্সিজেনশূন্য`, `CH₄ ~${ch4Rate.toFixed(1)} · Anoxic`)
+              : nodules
+                ? T('N₂ স্থিরীকরণ', 'N₂ Fixation')
+                : T(`স্বাস্থ্য ${num(Math.round(health), 'bn')}/১০০`, `Aerobic · ${Math.round(health)}/100`)}
+          </span>
         </div>
-        <div className="pointer-events-none absolute bottom-2 right-1.5 rounded-lg bg-black/45 px-1.5 py-0.5 text-right text-white backdrop-blur-[2px] sm:bottom-7 sm:right-2 sm:px-2 sm:py-1">
+        <div className="pointer-events-none absolute bottom-2 right-1.5 rounded-lg bg-slate-900/65 px-2 py-1 text-right text-white shadow-sm sm:bottom-6 sm:right-2">
           <div className="hidden text-[10.5px] leading-none opacity-85 sm:block">{T('জৈব পদার্থ', 'Organic matter')}</div>
           <div className="font-display text-[13px] font-bold leading-tight tabular sm:text-[17px]">{num(om, lang, { dp: 2 })}%</div>
           <div className={`hidden text-[10.5px] font-semibold leading-none tabular sm:block ${dOm >= 0 ? 'text-lime-200' : 'text-red-200'}`}>{Math.abs(dOm) < 0.005 ? T('শুরুর মতো', 'as at start') : `${dOm > 0 ? '+' : '−'}${num(Math.abs(dOm), lang, { dp: 2 })} ${T('শুরু থেকে', 'since start')}`}</div>

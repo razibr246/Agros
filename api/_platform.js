@@ -1,25 +1,47 @@
 // Shared production platform layer for Agros (1M-10M user scale):
-//   - Auth0 RS256 JWT verification via jose (never trusts request body for identity)
-//   - Neon Serverless Postgres parameterized /sql HTTP client
-//   - Upstash Redis read-through cache for hot marketplace & directory queries
-//   - Tamper-evident SHA-256 hash-chained append-only audit log
-import { createHash } from 'node:crypto';
+//   - Auth0 RS256 JWT verification via jose (per-domain JWKS cache, never trusts request body for identity)
+//   - Neon Serverless Postgres parameterized /sql HTTP client with transient retry + exponential backoff
+//   - Upstash Redis read-through cache with O(1) namespace versioning
+//   - Tamper-evident SHA-256 hash-chained append-only audit log + timing-safe comparisons
+//   - Double-entry escrow ledger & transactional outbox helpers
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 
 export const sha256Hex = (value) =>
   createHash('sha256').update(typeof value === 'string' ? value : JSON.stringify(value)).digest('hex');
 
+export function safeEqualHex(a, b) {
+  const bufA = Buffer.from(String(a ?? '').trim().toLowerCase(), 'utf8');
+  const bufB = Buffer.from(String(b ?? '').trim().toLowerCase(), 'utf8');
+  if (bufA.length === 0 || bufA.length !== bufB.length) return false;
+  return timingSafeEqual(bufA, bufB);
+}
+
+export function newEntityId(prefix, bytes = 4) {
+  return `${prefix}-${Date.now().toString(36).toUpperCase()}-${randomBytes(bytes).toString('hex').toUpperCase()}`;
+}
+
 export const sendErr = (res, status, en, bn = en) => res.status(status).json({ error: { en, bn } });
+
+export function attachRequestId(req, res) {
+  const incoming = String(req?.headers?.['x-request-id'] ?? '').replace(/[^a-zA-Z0-9._-]/g, '').slice(0, 64);
+  const id = incoming || `req-${randomBytes(8).toString('hex')}`;
+  if (typeof res?.setHeader === 'function') res.setHeader('X-Request-Id', id);
+  return id;
+}
 
 export function setSecurityHeaders(res) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('X-DNS-Prefetch-Control', 'off');
+  res.setHeader('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
+  res.setHeader('Permissions-Policy', 'camera=(self), microphone=(self), geolocation=(self)');
 }
 
-export function encodeCursor(ts, id) {
-  if (!ts || !id) return null;
-  return Buffer.from(JSON.stringify([String(ts), String(id)]), 'utf8').toString('base64url');
+export function encodeCursor(a, b) {
+  if (a === undefined || a === null || a === '' || b === undefined || b === null || b === '') return null;
+  return Buffer.from(JSON.stringify([String(a), String(b)]), 'utf8').toString('base64url');
 }
 
 export function decodeCursor(raw) {
@@ -47,16 +69,29 @@ export function missingPlatformConfig(env = process.env) {
     .map(([k]) => k);
 }
 
-let cachedJwks = null;
+const HOSTNAME_RE = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i;
+const jwksByDomain = new Map();
+
+export function isValidBareHostname(domain) {
+  return typeof domain === 'string' && domain.length <= 253 && HOSTNAME_RE.test(domain);
+}
+
 export async function verifyPlatformToken(req, env = process.env, { keySet } = {}) {
   const h = String(req.headers?.authorization ?? '');
   const m = /^Bearer ([\w-]+\.[\w-]+\.[\w-]+)$/.exec(h);
   if (!m) return null;
-  const domain = String(env.AUTH0_DOMAIN || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
-  if (!domain && !keySet) return null;
-  cachedJwks ??= createRemoteJWKSet(new URL(`https://${domain}/.well-known/jwks.json`));
+  const domain = String(env.AUTH0_DOMAIN || '').replace(/^https?:\/\//, '').replace(/\/$/, '').trim();
+  if ((!domain || !isValidBareHostname(domain)) && !keySet) return null;
+  let resolvedKeySet = keySet;
+  if (!resolvedKeySet) {
+    resolvedKeySet = jwksByDomain.get(domain);
+    if (!resolvedKeySet) {
+      resolvedKeySet = createRemoteJWKSet(new URL(`https://${domain}/.well-known/jwks.json`));
+      jwksByDomain.set(domain, resolvedKeySet);
+    }
+  }
   try {
-    const { payload } = await jwtVerify(m[1], keySet ?? cachedJwks, {
+    const { payload } = await jwtVerify(m[1], resolvedKeySet, {
       issuer: `https://${domain}/`,
       audience: env.AUTH0_AUDIENCE,
       algorithms: ['RS256'],
@@ -67,23 +102,66 @@ export async function verifyPlatformToken(req, env = process.env, { keySet } = {
   }
 }
 
-export function sqlClient(url, fetchFn = fetch) {
-  const host = new URL(url).host;
-  return async (query, params = []) => {
-    const r = await fetchFn(`https://${host}/sql`, {
-      method: 'POST',
-      headers: { 'Neon-Connection-String': url, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query, params }),
-      signal: AbortSignal.timeout(8000),
-    });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(`db ${r.status}`);
-    const rows = j.rows ?? [];
-    if (rows.length && Array.isArray(rows[0])) {
-      return rows.map((row) => Object.fromEntries((j.fields ?? []).map((f, i) => [f.name, row[i]])));
+export function isRetryableSqlStatus(status, pgCode = '') {
+  if ([429, 502, 503, 504].includes(status)) return true;
+  // PostgreSQL serialization_failure (40001) and deadlock_detected (40P01)
+  return pgCode === '40001' || pgCode === '40P01';
+}
+
+const defaultSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+export function sqlClient(url, fetchFn = fetch, { maxRetries = 2, timeoutMs = 8000, sleep = defaultSleep } = {}) {
+  const parsed = new URL(url);
+  if (!['postgres:', 'postgresql:'].includes(parsed.protocol)) {
+    throw new Error('Invalid PostgreSQL connection URL protocol');
+  }
+  const host = parsed.host;
+  if (!host) throw new Error('Missing database host');
+
+  const exec = async (query, params = []) => {
+    if (typeof query !== 'string' || !query.trim()) throw new Error('Query must be a non-empty string');
+    if (!Array.isArray(params)) throw new Error('Query params must be an array');
+
+    let attempt = 0;
+    while (true) {
+      try {
+        const r = await fetchFn(`https://${host}/sql`, {
+          method: 'POST',
+          headers: { 'Neon-Connection-String': url, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query, params }),
+          signal: AbortSignal.timeout(timeoutMs),
+        });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) {
+          const pgCode = String(j?.code ?? '');
+          if (attempt < maxRetries && isRetryableSqlStatus(r.status, pgCode)) {
+            attempt += 1;
+            await sleep(40 * (2 ** (attempt - 1)) + Math.floor(Math.random() * 25));
+            continue;
+          }
+          const err = new Error(`db ${r.status}${pgCode ? ` (${pgCode})` : ''}`);
+          err.status = r.status;
+          err.pgCode = pgCode;
+          throw err;
+        }
+        const rows = j.rows ?? [];
+        if (rows.length && Array.isArray(rows[0])) {
+          return rows.map((row) => Object.fromEntries((j.fields ?? []).map((f, i) => [f.name, row[i]])));
+        }
+        return rows;
+      } catch (err) {
+        const isTransient = !err?.status && (err?.name === 'AbortError' || err?.name === 'TimeoutError' || err?.name === 'TypeError');
+        if (attempt < maxRetries && isTransient) {
+          attempt += 1;
+          await sleep(40 * (2 ** (attempt - 1)) + Math.floor(Math.random() * 25));
+          continue;
+        }
+        throw err;
+      }
     }
-    return rows;
   };
+
+  return exec;
 }
 
 function redisCreds(env) {
@@ -114,13 +192,13 @@ export async function redisCacheSet(key, value, ttlSeconds = 20, env = process.e
   const creds = redisCreds(env);
   if (!creds) return false;
   try {
-    await fetchFn(creds.url, {
+    const r = await fetchFn(creds.url, {
       method: 'POST',
       headers: { Authorization: `Bearer ${creds.token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify(['SET', key, JSON.stringify(value), 'EX', String(ttlSeconds)]),
+      body: JSON.stringify(['SET', key, JSON.stringify(value), 'EX', String(Math.max(1, Math.round(ttlSeconds)))]),
       signal: AbortSignal.timeout(2000),
     });
-    return true;
+    return r.ok;
   } catch {
     return false;
   }
@@ -130,13 +208,13 @@ export async function redisCacheDel(key, env = process.env, fetchFn = fetch) {
   const creds = redisCreds(env);
   if (!creds) return false;
   try {
-    await fetchFn(creds.url, {
+    const r = await fetchFn(creds.url, {
       method: 'POST',
       headers: { Authorization: `Bearer ${creds.token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify(['DEL', key]),
       signal: AbortSignal.timeout(2000),
     });
-    return true;
+    return r.ok;
   } catch {
     return false;
   }
@@ -184,7 +262,7 @@ export function verifyAuditChain(rows = []) {
     const expectedChain = sha256Hex(
       `${row.prev_sha256}|${row.entity_type}|${row.entity_id}|${row.actor_sub}|${row.actor_role}|${row.action}|${row.payload_sha256}`,
     );
-    if (row.chain_sha256 !== expectedChain) return { ok: false, brokenAtSeq: row.seq };
+    if (!safeEqualHex(row.chain_sha256, expectedChain)) return { ok: false, brokenAtSeq: row.seq };
     expectedPrev = row.chain_sha256;
   }
   return { ok: true, count: rows.length };
@@ -203,6 +281,48 @@ export async function appendAuditLog(sql, { entityType, entityId, actorSub, acto
     [entityType, entityId, actorSub, actorRole, action, payloadSha, prevSha, chainSha],
   );
   return chainSha;
+}
+
+export async function recordLedgerEntry(sql, {
+  txId,
+  orderId = null,
+  debitAccount,
+  creditAccount,
+  amountTk,
+  entryKind,
+  idempotencyKey,
+  meta = {},
+}) {
+  const amt = Number(amountTk);
+  if (!Number.isFinite(amt) || amt <= 0) throw new Error('Ledger amount must be > 0');
+  if (!debitAccount || !creditAccount || debitAccount === creditAccount) {
+    throw new Error('Ledger debit and credit accounts must be distinct');
+  }
+  const [row] = await sql(
+    `INSERT INTO agros_ledger_entries (tx_id, order_id, debit_account, credit_account, amount_tk, entry_kind, idempotency_key, meta)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8::jsonb)
+     ON CONFLICT (idempotency_key) DO NOTHING
+     RETURNING seq, tx_id, idempotency_key`,
+    [txId, orderId, debitAccount, creditAccount, amt, entryKind, idempotencyKey, JSON.stringify(meta)],
+  );
+  return row ?? null;
+}
+
+export async function enqueueOutboxEvent(sql, {
+  eventType,
+  aggregateType,
+  aggregateId,
+  dedupeKey = null,
+  payload = {},
+}) {
+  const [row] = await sql(
+    `INSERT INTO agros_outbox_events (event_type, aggregate_type, aggregate_id, dedupe_key, payload)
+     VALUES ($1,$2,$3,$4,$5::jsonb)
+     ON CONFLICT (dedupe_key) DO NOTHING
+     RETURNING id, status`,
+    [eventType, aggregateType, aggregateId, dedupeKey, JSON.stringify(payload)],
+  );
+  return row ?? null;
 }
 
 export function cleanText(v, max = 160) {

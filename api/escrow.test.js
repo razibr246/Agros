@@ -47,5 +47,28 @@ describe('api/escrow', () => {
     assert.equal(good.out.statusCode, 200);
     assert.equal(good.out.body.ok, true);
     assert.equal(good.out.body.trxId, 'TRX-99');
+
+    // Timestamped replay guard rejects stale webhooks
+    const nowSec = Math.floor(Date.now() / 1000);
+    const staleSec = String(nowSec - 900);
+    const staleSig = createHmac('sha256', SECRET).update(`${staleSec}.${JSON.stringify(payload)}`).digest('hex');
+    assert.equal(verifyWebhookSignature(payload, staleSig, SECRET, { timestamp: staleSec }), false);
+    const freshSec = String(nowSec);
+    const freshSig = createHmac('sha256', SECRET).update(`${freshSec}.${JSON.stringify(payload)}`).digest('hex');
+    assert.equal(verifyWebhookSignature(payload, freshSig, SECRET, { timestamp: freshSec }), true);
+
+    // Released orders cannot be reverted by delayed/replayed webhooks
+    const hReleased = makeEscrowHandler({
+      env: LIVE_ENV,
+      rateLimit: async () => ({ ok: true }),
+      sql: async (q) => {
+        if (q.includes('FROM agros_idempotency')) return [];
+        if (q.includes('SELECT id, total_tk')) return [{ id: 'ORD-REL', total_tk: 1900, escrow_status: 'released', version: 4 }];
+        return [];
+      },
+    });
+    const relRes = mockRes();
+    await hReleased({ method: 'POST', headers: { 'x-agros-signature': freshSig, 'x-agros-timestamp': freshSec }, body: payload }, relRes);
+    assert.equal(relRes.out.statusCode, 409);
   });
 });

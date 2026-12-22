@@ -119,7 +119,19 @@ const devAccountsApi = (env) => ({
   configureServer(server) {
     for (const k of ['DATABASE_URL', 'AGROS_SESSION_SECRET']) if (env[k] && !process.env[k]) process.env[k] = env[k];
     // /api/accounts and /api/trade share one in-memory store in dev (api/_accounts.js devStore), so records see accounts.
-    for (const [route, file] of [['/api/accounts', './api/_accounts.js'], ['/api/trade', './api/_trade.js'], ['/api/bazar', './api/_bazar.js'], ['/api/agents', './api/_agents.js']]) {
+    for (const [route, file] of [
+      ['/api/accounts', './api/_accounts.js'],
+      ['/api/trade', './api/_trade.js'],
+      ['/api/bazar', './api/_bazar.js'],
+      ['/api/agents', './api/_agents.js'],
+      ['/api/health', './api/_health.js'],
+      ['/api/users', './api/_users.js'],
+      ['/api/market', './api/_market.js'],
+      ['/api/community', './api/_community.js'],
+      ['/api/escrow', './api/_escrow.js'],
+      ['/api/analytics', './api/_analytics.js'],
+      ['/api/platform', './api/platform.js'],
+    ]) {
       server.middlewares.use(route, async (req, res) => {
         // Resolve from this config's own folder: Vite runs a bundled copy from node_modules/.vite-temp, where a bare
         // './api/...' would point at the wrong place (ERR_MODULE_NOT_FOUND). Vite keeps import.meta.url as the original file.

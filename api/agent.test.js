@@ -44,6 +44,25 @@ test('a good first answer goes out as it is, checked once', () => withGemini([{ 
   assert.equal(res.body.check.ceiling, 1);
 }));
 
+test('English replies are normalised to pure British English spelling without breaking grounding', () => withGemini([
+  { reply: 'Skip irrigation today because 12 mm of rain is forecast; hold fertilizer and check color.', proposals: [] },
+], async () => {
+  const res = response();
+  await handler({ method: 'POST', headers: {}, body: { role: 'farmer', lang: 'en', message: 'Should I irrigate today?', data } }, res);
+  assert.equal(res.statusCode, 200);
+  assert.ok(res.body.reply.includes('fertiliser'));
+  assert.ok(res.body.reply.includes('colour'));
+}));
+
+test('Bangla replies swap standalone Kolkata lexicon for pure Bangladeshi Bangla words', () => withGemini([
+  { reply: 'আজ জল দেবেন না, আগামী ৩ দিনে ১২ মিমি বৃষ্টি আসছে।', proposals: [] },
+], async () => {
+  const res = response();
+  await ask(res);
+  assert.equal(res.statusCode, 200);
+  assert.ok(res.body.reply.includes('পানি দেবেন না'));
+}));
+
 test('a failed answer is asked for again with the rule ids, and the second one is used', () => withGemini([
   { reply: 'আজই সেচ দিন, মাটিতে ৪০ মিমি ঘাটতি।', proposals: [] },
   { reply: 'আজ সেচ দেবেন না, আগামী ৩ দিনে ১২ মিমি বৃষ্টি আসছে।', proposals: [] },

@@ -1,6 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import handler, { wav, downsampleWav, ttsBandwidthProfile, spokenTranscript } from './tts.js';
+import handler, {
+  wav,
+  downsampleWav,
+  ttsBandwidthProfile,
+  spokenTranscript,
+  normalizeBritishEnglish,
+  normalizeBangladeshiBangla,
+  STYLE,
+  FALLBACK_STYLE,
+} from './tts.js';
 import { resetPool } from './_keypool.js';
 
 function response() {
@@ -278,4 +287,35 @@ test('fast voice-agent mode prefers gemini-3.8-flash-lite-tts first', async () =
     assert.equal(res.statusCode, 200);
     assert.deepEqual(calls, ['gemini-3.8-flash-lite-tts']);
   });
+});
+
+test('enforces pure British English (UK RP) and pure Bangladeshi Bangla lexicon without breaking compounds', () => {
+  assert.match(STYLE.en, /British English/i);
+  assert.match(STYLE.en, /Received Pronunciation/i);
+  assert.match(STYLE.en, /non-rhotic/i);
+  assert.match(FALLBACK_STYLE.en, /fluent British English/i);
+  assert.match(STYLE.bn, /pure standard Bangladeshi Bangla/i);
+  assert.match(STYLE.bn, /Dhaka/i);
+  assert.match(STYLE.bn, /West Bengal\/Kolkata/i);
+
+  // British spelling & unit normalization (URLs untouched)
+  assert.equal(
+    normalizeBritishEnglish('Apply fertilizer at the center and check https://example.com/color-program'),
+    'Apply fertiliser at the centre and check https://example.com/color-program',
+  );
+  const enSpoken = spokenTranscript('Use 5 liters of fertilizer on 2 ha with 12 mm rain at 15 km/h.', 'en');
+  assert.equal(enSpoken, 'Use 5 litres of fertiliser on 2 hectares with 12 millimetres rain at 15 kilometres per hour.');
+
+  // Bangladeshi Bangla lexicon normalization preserves compounds like জলবায়ু / জলাবদ্ধতা
+  const bnNorm = normalizeBangladeshiBangla('জমিতে জল দিন, স্নান করে দাওয়াত খেয়ে নিন; তবে জলবায়ু ও জলাবদ্ধতা আলাদা।');
+  assert.ok(bnNorm.includes('পানি দিন'));
+  assert.ok(bnNorm.includes('গোসল করে'));
+  assert.ok(bnNorm.includes('জলবায়ু ও জলাবদ্ধতা'));
+
+  const bnSpoken = spokenTranscript('FFWC এবং BARC অনুযায়ী pH 6.5, ET0 4 mm এবং 18 km/h বাতাস।', 'bn');
+  assert.ok(bnSpoken.includes('বন্যা পূর্বাভাস ও সতর্কীকরণ কেন্দ্র'));
+  assert.ok(bnSpoken.includes('বাংলাদেশ কৃষি গবেষণা কাউন্সিল'));
+  assert.ok(bnSpoken.includes('পিএইচ'));
+  assert.ok(bnSpoken.includes('ইটি জিরো'));
+  assert.ok(bnSpoken.includes('কিলোমিটার প্রতি ঘণ্টা'));
 });

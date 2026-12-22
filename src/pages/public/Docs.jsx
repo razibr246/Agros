@@ -30,7 +30,7 @@ const API_ENDPOINTS = [
   { method: 'POST', path: '/api/mcp', auth: 'Stateless JSON-RPC 2.0', desc: { en: 'Agros MCP 2025-06-18 Streamable HTTP server (10 read-only agronomy & market tools)', bn: 'অ্যাগ্রোস MCP 2025-06-18 সার্ভার (১০টি রিড-অনলি টুল)' } },
   { method: 'POST', path: '/api/doctor', auth: 'Rate-limited (Upstash)', desc: { en: 'Crop Doctor multimodal leaf/pest diagnosis paired with on-device ONNX models', bn: 'ক্রপ ডক্টর রোগ ও পোকা শনাক্তকরণ এন্ডপয়েন্ট' } },
   { method: 'POST', path: '/api/sensors', auth: 'Role-gated', desc: { en: 'Officer IoT soil moisture, EC, pH, and temperature live telemetry ingestion', bn: 'অফিসার IoT সেন্সর লাইভ ডেটা সিঙ্ক' } },
-  { method: 'ALL', path: '/api/platform', auth: 'Auth0 RS256 + Audit Log', desc: { en: '13 platform domains (users, market, community, escrow, analytics, bazar, n8n, zapier, srdi)', bn: '১৩টি প্ল্যাটফর্ম ডোমেইন রাউটার ও SHA-256 অডিট লগ' } },
+  { method: 'ALL', path: '/api/platform', auth: 'Auth0 RS256 + Audit Log', desc: { en: '14 platform domains (users, market, community, escrow, analytics, bazar, health, n8n, zapier, sensors, srdi, agents) with immutable SHA-256 audit log & double-entry ledger', bn: '১৪টি প্ল্যাটফর্ম ডোমেইন রাউটার, SHA-256 অডিট লগ ও ডাবল-এন্ট্রি লেজার' } },
 ];
 
 function resizePhotoToDataUrl(file) {

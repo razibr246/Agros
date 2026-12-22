@@ -21,9 +21,19 @@ export default function OfficerAnalytics() {
   const lang = s.lang;
 
   const [liveData, setLiveData] = useState(null);
+  const [health, setHealth] = useState(null);
   const [autonomy, setAutonomy] = useState('L2');
   const [killSwitch, setKillSwitch] = useState(false);
   const [incidents, setIncidents] = useState(() => [injectOpsScenario('SCN-D', { autonomy: 'L2', killSwitch: false })]);
+
+  useEffect(() => {
+    fetch('/api/health')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (j && j.service === 'agros-api') setHealth(j);
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (backendMode !== 'live') return;
@@ -113,6 +123,59 @@ export default function OfficerAnalytics() {
         </div>
         <Badge tone={liveData ? 'green' : 'amber'}>{liveData ? 'LIVE DB' : 'DEMO'}</Badge>
       </Card>
+
+      {/* Enterprise Backend Security & Schema Posture (live from /api/health) */}
+      {health && (
+        <Card className="p-5 bg-white space-y-3 border-emerald-200/80">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 font-bold text-ink text-[15.5px]">
+              <ShieldCheck size={17} className="text-emerald-700" />
+              {T('এন্টারপ্রাইজ ব্যাকএন্ড ও ডাটাবেস নিরাপত্তা অবস্থা', 'Enterprise Backend & Database Security Posture')}
+            </div>
+            <div className="flex flex-wrap items-center gap-2 text-[11.5px] font-mono">
+              <Badge tone="green">{health.schemaVersion}</Badge>
+              <Badge tone="blue">{num(health.platformDomains ?? 14, lang)} {T('ডোমেইন', 'domains')}</Badge>
+              <Badge tone={health.capabilities?.platformLive ? 'green' : 'amber'}>
+                {health.capabilities?.platformLive ? 'PLATFORM LIVE' : `RATE STORE: ${String(health.rateStore || 'none').toUpperCase()}`}
+              </Badge>
+            </div>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              ['sha256AuditChain', T('SHA-256 হ্যাশ চেইন অডিট', 'SHA-256 Hash-Chained Audit')],
+              ['immutableAuditTriggers', T('অপরিবর্তনীয় অডিট ট্রিগার', 'Immutable DB Triggers')],
+              ['doubleEntryLedger', T('ডাবল-এন্ট্রি এসক্রো লেজার', 'Double-Entry Escrow Ledger')],
+              ['transactionalOutbox', T('ট্রানজ্যাকশনাল আউটবক্স কিউ', 'Transactional Outbox Queue')],
+              ['optimisticLocking', T('অপটিমিস্টিক কনকারেন্সি লক', 'Optimistic Concurrency Lock')],
+              ['idempotencyKeys', T('আইডেম্পোটেন্সি কী গার্ড', 'Idempotency Key Guard')],
+              ['timingSafeOtp', T('টাইমিং-সেফ OTP যাচাই', 'Timing-Safe CSPRNG OTP')],
+              ['otpBruteForceLockout', T('OTP ব্রুট-ফোর্স লকআউট', 'OTP Brute-Force Lockout')],
+              ['webhookReplayGuard', T('ওয়েবহুক রিপ্লে সুরক্ষা', 'Webhook Replay Guard')],
+              ['compositeKeysetPagination', T('কম্পোজিট কীসেট পেজিনেশন', 'Composite Keyset Pagination')],
+              ['sqlTransientRetry', T('SQL অটো-রিট্রাই ব্যাকঅফ', 'Transient SQL Retry Backoff')],
+            ].map(([key, label]) => {
+              const on = Boolean(health.security?.[key]);
+              return (
+                <div
+                  key={key}
+                  className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-[12px] font-semibold ${
+                    on ? 'border-emerald-200 bg-emerald-50/70 text-emerald-950' : 'border-border bg-canvas text-muted'
+                  }`}
+                >
+                  {on ? <CheckCircle2 size={14} className="text-emerald-700 shrink-0" /> : <XCircle size={14} className="text-muted shrink-0" />}
+                  <span className="truncate">{label}</span>
+                </div>
+              );
+            })}
+          </div>
+          <div className="text-[11.5px] text-muted">
+            {T(
+              'ডেটা সোর্স: /api/health (লাইভ)। এটি শুধু সিস্টেমের কনফিগারেশন ও গার্ড ফ্ল্যাগ দেখায়, কোনো সিক্রেট কী প্রকাশ করে না।',
+              'Source: live /api/health. Reports only boolean readiness and hardening flags — never exposes secrets or connection strings.',
+            )}
+          </div>
+        </Card>
+      )}
 
       {/* Top KPI Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

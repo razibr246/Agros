@@ -14,6 +14,9 @@ import {
   getCacheVersion,
   bumpCacheVersion,
   setSecurityHeaders,
+  attachRequestId,
+  encodeCursor,
+  decodeCursor,
   appendAuditLog,
   sendErr,
   cleanText,
@@ -70,6 +73,7 @@ export function makeUsersHandler({
 } = {}) {
   return async function handler(req, res) {
     setSecurityHeaders(res);
+    attachRequestId(req, res);
     const missing = missingPlatformConfig(env);
     if (req.method === 'GET' && req.query?.health) {
       res.setHeader('Cache-Control', 'no-store');
@@ -127,8 +131,20 @@ export function makeUsersHandler({
         }
         if (callOnly) where.push('call_available = TRUE');
         if (cursor) {
-          params.push(cursor);
-          where.push(`sub > $${params.length}`);
+          const cur = decodeCursor(cursor);
+          if (cur) {
+            const ratingNum = Number(cur.ts);
+            if (Number.isFinite(ratingNum)) {
+              params.push(ratingNum, cur.id);
+              where.push(`(rating < $${params.length - 1} OR (rating = $${params.length - 1} AND sub > $${params.length}))`);
+            } else {
+              params.push(cur.id);
+              where.push(`sub > $${params.length}`);
+            }
+          } else {
+            params.push(cursor);
+            where.push(`sub > $${params.length}`);
+          }
         }
         params.push(limitN);
 
@@ -144,7 +160,8 @@ export function makeUsersHandler({
           params,
         );
 
-        const nextCursor = rows.length === limitN ? rows[rows.length - 1].sub : null;
+        const last = rows[rows.length - 1];
+        const nextCursor = rows.length === limitN && last ? encodeCursor(last.rating ?? 5, last.sub) : null;
         const payload = { profiles: rows, nextCursor };
         await cacheSet(cacheKey, payload, 20, env);
         res.setHeader('Cache-Control', 'public, s-maxage=15, stale-while-revalidate=60');

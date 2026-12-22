@@ -41,15 +41,15 @@ export function voiceSupport(nav = w.navigator ?? {}) {
   return { stt: sttSupported(), tts: ttsSupported(), online: nav.onLine !== false, secure: w.isSecureContext !== false, ios, ...net };
 }
 
-// Keep recognition tuned to the caller, and speech tuned to the voice the user asked for.
-const RECOGNITION_LANG = { bn: 'bn-BD', en: 'en-US' };
-const SPEECH_LANG = { bn: 'bn-BD', en: 'en-GB' };
+// Keep recognition and speech tuned strictly to pure Bangladeshi Bangla (bn-BD) and pure British English (en-GB).
+export const RECOGNITION_LANG = { bn: 'bn-BD', en: 'en-GB' };
+export const SPEECH_LANG = { bn: 'bn-BD', en: 'en-GB' };
 
 export function createRecognizer({ lang, onInterim, onFinal, onStart, onEnd, onError }) {
   const Rec = w.SpeechRecognition || w.webkitSpeechRecognition;
   if (!Rec) return null;
   const rec = new Rec();
-  rec.lang = RECOGNITION_LANG[lang] ?? 'en-US';
+  rec.lang = RECOGNITION_LANG[lang] ?? 'en-GB';
   rec.interimResults = true;
   rec.continuous = false;
   rec.maxAlternatives = 1;
@@ -184,8 +184,10 @@ const NATURAL = /natural|neural|online|enhanced|premium|google/i;
 export function pickVoice(voices, lang) {
   const want = lang === 'bn' ? ['bn-bd', 'bn', 'bn-in'] : ['en-gb', 'en', 'en-us', 'en-in'];
   const code = (x) => x.lang.toLowerCase().replace('_', '-');
-  // Edge's Bangla women are Nabanita (Bangladesh) and Tanishaa (India), bn-BD first so Nabanita wins; its British women Sonia, Libby, Maisie.
-  const feminine = /\b(female|woman|nabanita|tanishaa|sonia|libby|maisie|samantha|karen|moira|victoria|zira|susan|hazel|sara|tessa|serena)\b/i;
+  // Edge's Bangladeshi woman is Nabanita (bn-BD); UK British women: Sonia, Libby, Maisie, Serena, Martha, Kate, Stephanie, Hazel, Susan, Google UK English Female.
+  const preferredBn = /\b(nabanita|bangladesh|female|woman)\b/i;
+  const preferredGb = /\b(sonia|libby|maisie|serena|martha|kate|stephanie|hazel|susan|google uk english female|female|woman|uk english)\b/i;
+  const feminine = lang === 'bn' ? preferredBn : preferredGb;
   for (const c of want) {
     const here = voices.filter((x) => c.length === 2 ? code(x) === c : code(x) === c || code(x).startsWith(`${c}-`));
     if (here.length) return here.find((x) => feminine.test(x.name) && NATURAL.test(x.name))
@@ -248,7 +250,7 @@ export const naturalVoiceState = () => {
   return ttsOff;
 };
 export const resetNaturalVoice = () => { ttsOff = null; ttsCooldownUntil = 0; };
-const VOICE_CACHE = 'fs360-voice-v2'; // v2: the Bangladeshi designed voice (v1 clips may hold the old bn-IN voice) // a new name when the voice itself changes, so old clips are not replayed
+const VOICE_CACHE = 'fs360-voice-v3'; // v3: pure British English (RP) + pure Bangladeshi Bangla (bn-BD) voice & transcript normalization
 const cleanForSpeech = (t) => String(t ?? '').replace(/\[(?:cite|f):[^\]]+\]/gi, '').replace(/[*_`~]+/g, '').replace(/\s+/g, ' ').trim();
 // Replays (the children's "Dream again", a repeated briefing) should not wait for the network again: up to 64 clips,
 // and at most ~16 MB of audio text in memory, the oldest dropped first.

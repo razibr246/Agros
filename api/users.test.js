@@ -79,6 +79,30 @@ describe('api/users', () => {
     assert.equal(ok.out.body.user.call_available, false);
     assert.equal(ok.out.headers['X-Content-Type-Options'], 'nosniff');
     assert.equal(ok.out.headers['X-Frame-Options'], 'DENY');
+    assert.ok(ok.out.headers['X-Request-Id']);
     assert.ok(queries.some((x) => x.q.includes('INSERT INTO agros_audit_log')));
+  });
+
+  it('uses composite (rating, sub) keyset pagination instead of skipping rows', async () => {
+    const { encodeCursor } = await import('./_platform.js');
+    let capturedSql = '';
+    let capturedParams = [];
+    const h = makeUsersHandler({
+      env: LIVE_ENV,
+      rateLimit: async () => ({ ok: true }),
+      cacheGet: async () => null,
+      cacheSet: async () => true,
+      sql: async (q, params) => {
+        capturedSql = q;
+        capturedParams = params;
+        return [{ sub: 'auth0|u2', rating: '4.50' }];
+      },
+    });
+    const r = mockRes();
+    await h({ method: 'GET', query: { op: 'profiles', cursor: encodeCursor('4.80', 'auth0|u1'), limit: '10' } }, r);
+    assert.equal(r.out.statusCode, 200);
+    assert.ok(capturedSql.includes('(rating < $1 OR (rating = $1 AND sub > $2))'));
+    assert.equal(capturedParams[0], 4.8);
+    assert.equal(capturedParams[1], 'auth0|u1');
   });
 });

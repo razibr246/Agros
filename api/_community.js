@@ -13,6 +13,10 @@ import {
   getCacheVersion,
   bumpCacheVersion,
   setSecurityHeaders,
+  attachRequestId,
+  encodeCursor,
+  decodeCursor,
+  newEntityId,
   appendAuditLog,
   sendErr,
   cleanText,
@@ -30,6 +34,7 @@ export function makeCommunityHandler({
 } = {}) {
   return async function handler(req, res) {
     setSecurityHeaders(res);
+    attachRequestId(req, res);
     const missing = missingPlatformConfig(env);
     if (req.method === 'GET' && req.query?.health) {
       res.setHeader('Cache-Control', 'no-store');
@@ -83,8 +88,14 @@ export function makeCommunityHandler({
           where.push(`category = $${params.length}`);
         }
         if (cursor) {
-          params.push(cursor);
-          where.push(`id > $${params.length}`);
+          const cur = decodeCursor(cursor);
+          if (cur) {
+            params.push(cur.ts, cur.id);
+            where.push(`(created_at < $${params.length - 1}::timestamptz OR (created_at = $${params.length - 1}::timestamptz AND id > $${params.length}))`);
+          } else {
+            params.push(cursor);
+            where.push(`id > $${params.length}`);
+          }
         }
         params.push(limitN);
 
@@ -92,7 +103,8 @@ export function makeCommunityHandler({
           `SELECT * FROM agros_community_posts WHERE ${where.join(' AND ')} ORDER BY created_at DESC, id ASC LIMIT $${params.length}`,
           params,
         );
-        const payload = { posts, nextCursor: posts.length === limitN ? posts[posts.length - 1].id : null };
+        const last = posts[posts.length - 1];
+        const payload = { posts, nextCursor: posts.length === limitN && last ? encodeCursor(last.created_at, last.id) : null };
         await cacheSet(cacheKey, payload, 20, env);
         res.setHeader('Cache-Control', 'public, s-maxage=15, stale-while-revalidate=60');
         return res.status(200).json(payload);
@@ -114,7 +126,7 @@ export function makeCommunityHandler({
         const title = cleanText(body.value.title, 160);
         const text = cleanText(body.value.body, 1200);
         if (!title || !text) return sendErr(res, 400, 'Title and body are required.');
-        const id = `POST-${Date.now()}`;
+        const id = newEntityId('POST');
         const poolTarget = category === 'truck-pool' ? Math.max(500, Math.min(20000, Number(body.value.poolTargetKg) || 5000)) : null;
         const [post] = await sql(
           `INSERT INTO agros_community_posts (
@@ -132,7 +144,7 @@ export function makeCommunityHandler({
         const postId = cleanText(body.value.postId, 60);
         const text = cleanText(body.value.text, 900);
         if (!postId || !text) return sendErr(res, 400, 'postId and text are required.');
-        const id = `rep-${Date.now()}`;
+        const id = newEntityId('rep');
         const [reply] = await sql(
           'INSERT INTO agros_community_replies (id, post_id, author_sub, author_name, author_role, body) VALUES ($1,$2,$3,$4,$5,$6) RETURNING *',
           [id, postId, sub, me.name_en, 'farmer', text],

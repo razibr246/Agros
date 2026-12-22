@@ -41,5 +41,23 @@ describe('api/community', () => {
     await h({ method: 'POST', body: { op: 'join_pool', postId: 'POST-1', addKg: 200 } }, r1);
     assert.equal(r1.out.statusCode, 200);
     assert.equal(r1.out.body.post.pool_current_kg, 1200);
+
+    // Composite (created_at, id) keyset pagination
+    const { encodeCursor } = await import('./_platform.js');
+    let capturedSql = '';
+    const hRead = makeCommunityHandler({
+      env: LIVE_ENV,
+      rateLimit: async () => ({ ok: true }),
+      cacheGet: async () => null,
+      cacheSet: async () => true,
+      sql: async (q) => {
+        capturedSql = q;
+        return [{ id: 'POST-2', created_at: '2026-12-10T00:00:00Z' }];
+      },
+    });
+    const r2 = mockRes();
+    await hRead({ method: 'GET', query: { cursor: encodeCursor('2026-12-11T00:00:00Z', 'POST-1') } }, r2);
+    assert.equal(r2.out.statusCode, 200);
+    assert.ok(capturedSql.includes('(created_at < $1::timestamptz OR (created_at = $1::timestamptz AND id > $2))'));
   });
 });

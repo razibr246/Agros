@@ -53,18 +53,18 @@ export function downsampleWav(buf, targetRate = 8000) {
   return wav(outPcm, targetRate);
 }
 
-const STYLE = {
-  bn: 'A naturally warm, expressive adult Bangladeshi woman speaking clear, everyday standard Bangla from Bangladesh. Use native Bangladeshi pronunciation, gentle local intonation, flowing speech, naturally varied pitch, soft sentence endings, realistic rhythm and short breaths. Sound like a kind, confident woman talking to one person, not a newsreader, announcer, advertisement, synthetic assistant, or West Bengali speaker. Keep the delivery relaxed, clear, and human; do not exaggerate the accent.',
-  en: 'Warm, friendly British English with relaxed, conversational pacing.',
+export const STYLE = {
+  bn: 'A naturally warm, expressive adult Bangladeshi woman speaking pure standard Bangladeshi Bangla (Dhaka accent, প্রমিত বাংলাদেশি বাংলা). Use authentic Bangladeshi pronunciation, natural rounded vowels, soft dental and retroflex consonants, gentle Dhaka rising-falling intonation, smooth flowing rhythm, soft sentence endings, and realistic short breaths. Sound like a kind, confident Bangladeshi woman speaking face to face — never like a newsreader, announcer, synthetic assistant, or West Bengal/Kolkata speaker. Keep the delivery relaxed, clear, and deeply human.',
+  en: 'Pure, authentic modern British English (UK Received Pronunciation / Southern British accent). Warm, articulate, relaxed conversational pacing with natural non-rhotic British vowels, crisp clear consonants (no American flapping), gentle falling British intonation, and short natural breaths. Sound like a kind, reassuring British speaker talking one-to-one — never American, Australian, newsreader-stiff, or synthetic.',
 };
-const FALLBACK_STYLE = {
-  bn: 'A warm, natural Bangladeshi female voice speaking clear, everyday Bangladeshi Bangla at a relaxed conversational pace.',
-  en: 'Warm, fluent British English, spoken naturally with relaxed pacing.',
+export const FALLBACK_STYLE = {
+  bn: 'Warm, natural pure Bangladeshi Bangla (Dhaka accent), spoken clearly by a native Bangladeshi woman with gentle local intonation, natural breaths, and relaxed everyday pacing — never West Bengal/Kolkata accent or robotic.',
+  en: 'Warm, fluent British English with pure UK Received Pronunciation (modern Southern British accent), natural non-rhotic vowels, crisp phrasing, short breaths, and relaxed conversational pacing — never American or synthetic.',
 };
 // Google's guidance: a designed voice carries its accent and age itself, so its style stays empty for Bangla (tested so).
-const DESIGNED_VOICE_STYLE = {
+export const DESIGNED_VOICE_STYLE = {
   bn: '',
-  en: 'Warm, conversational and gently expressive, with natural pauses.',
+  en: 'Warm, fluent British English with modern UK Received Pronunciation, natural non-rhotic vowels, gentle pauses, and conversational clarity.',
 };
 const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
 const INTERACTIONS_API = 'https://generativelanguage.googleapis.com/v1beta/interactions';
@@ -92,52 +92,52 @@ export const VOICE_GENDER = { Iapetus: 'male', Achernar: 'female', Leda: 'female
 // British English in English. null = the default voice for that language.
 export const SPEAKERS = {
   agent: { bn: null, en: null },
-  tara: { bn: null, en: { voice: 'Leda', style: 'A bright, kind young woman, delighted and gently playful, in warm, natural British English.' } },
+  tara: { bn: null, en: { voice: 'Leda', style: 'A bright, kind young woman, delighted and gently playful, speaking pure, warm British English (UK accent, never American).' } },
   father: {
-    bn: { voice: 'Iapetus', style: 'A Bangladeshi farmer in his forties from a village, warm and a little weary, speaking everyday Bangladeshi Bangla.' },
-    en: { voice: 'Iapetus', style: 'A warm, slightly weary farmer in his forties, in natural British English.' },
+    bn: { voice: 'Iapetus', style: 'A Bangladeshi farmer in his forties from a village, warm and a little weary, speaking pure everyday Bangladeshi Bangla (never Kolkata accent).' },
+    en: { voice: 'Iapetus', style: 'A warm, slightly weary farmer in his forties, speaking authentic British English (UK accent).' },
   },
   mother: {
-    bn: { voice: 'Achernar', style: 'A Bangladeshi farming mother in her late thirties, soft and caring, speaking everyday Bangladeshi Bangla.' },
-    en: { voice: 'Achernar', style: 'A soft, caring mother in her late thirties, in natural British English.' },
+    bn: { voice: 'Achernar', style: 'A Bangladeshi farming mother in her late thirties, soft and caring, speaking pure everyday Bangladeshi Bangla (never Kolkata accent).' },
+    en: { voice: 'Achernar', style: 'A soft, caring mother in her late thirties, speaking pure British English (UK accent).' },
   },
   // Google has no child voices: a boy speaks with a male voice of medium pitch, a girl with a female voice of high pitch,
   // each steered young by the style line. (Genders from Google's voice catalogue, GET /v1beta/voices, Nov 2026.)
   boy: {
-    bn: { voice: 'Rasalgethi', style: 'A curious, lively nine-year-old Bangladeshi boy with a light young voice, speaking simple everyday Bangladeshi Bangla.' },
-    en: { voice: 'Rasalgethi', style: 'A curious, lively nine-year-old boy with a light young voice, in natural British English.' },
+    bn: { voice: 'Rasalgethi', style: 'A curious, lively nine-year-old Bangladeshi boy with a light young voice, speaking pure everyday Bangladeshi Bangla (never Kolkata accent).' },
+    en: { voice: 'Rasalgethi', style: 'A curious, lively nine-year-old boy with a light young voice, speaking pure British English (UK accent).' },
   },
   girl: {
-    bn: { voice: 'Leda', style: 'A curious, lively nine-year-old Bangladeshi girl, speaking simple everyday Bangladeshi Bangla.' },
-    en: { voice: 'Leda', style: 'A curious, lively nine-year-old girl, in natural British English.' },
+    bn: { voice: 'Leda', style: 'A curious, lively nine-year-old Bangladeshi girl, speaking pure everyday Bangladeshi Bangla (never Kolkata accent).' },
+    en: { voice: 'Leda', style: 'A curious, lively nine-year-old girl, speaking pure British English (UK accent).' },
   },
   youngman: {
-    bn: { voice: 'Achird', style: 'A friendly Bangladeshi young farmer of about thirty, speaking everyday Bangladeshi Bangla.' },
-    en: { voice: 'Achird', style: 'A friendly young farmer of about thirty, in natural British English.' },
+    bn: { voice: 'Achird', style: 'A friendly Bangladeshi young farmer of about thirty, speaking pure everyday Bangladeshi Bangla (never Kolkata accent).' },
+    en: { voice: 'Achird', style: 'A friendly young farmer of about thirty, speaking pure British English (UK accent).' },
   },
   cousin: {
-    bn: { voice: 'Zubenelgenubi', style: 'A relaxed Bangladeshi young man who works in a Dhaka factory, speaking casual everyday Bangladeshi Bangla.' },
-    en: { voice: 'Zubenelgenubi', style: 'A relaxed young man who works in a city factory, in casual British English.' },
+    bn: { voice: 'Zubenelgenubi', style: 'A relaxed Bangladeshi young man who works in a Dhaka factory, speaking natural everyday Bangladeshi Bangla (Dhaka accent).' },
+    en: { voice: 'Zubenelgenubi', style: 'A relaxed young man who works in a city factory, speaking casual British English (UK accent).' },
   },
   oldman: {
-    bn: { voice: 'Algenib', style: 'A Bangladeshi farmer in his sixties, slow and grounded, speaking everyday village Bangladeshi Bangla.' },
-    en: { voice: 'Algenib', style: 'An old farmer in his sixties, slow and grounded, in natural British English.' },
+    bn: { voice: 'Algenib', style: 'A Bangladeshi farmer in his sixties, slow and grounded, speaking pure village Bangladeshi Bangla (never Kolkata accent).' },
+    en: { voice: 'Algenib', style: 'An old farmer in his sixties, slow and grounded, speaking pure British English (UK accent).' },
   },
   oldwoman: {
-    bn: { voice: 'Gacrux', style: 'A Bangladeshi grandmother in her eighties, slow, warm and wise, speaking village Bangladeshi Bangla.' },
-    en: { voice: 'Gacrux', style: 'A grandmother in her eighties, slow, warm and wise, in natural British English.' },
+    bn: { voice: 'Gacrux', style: 'A Bangladeshi grandmother in her eighties, slow, warm and wise, speaking pure village Bangladeshi Bangla (never Kolkata accent).' },
+    en: { voice: 'Gacrux', style: 'A grandmother in her eighties, slow, warm and wise, speaking pure British English (UK accent).' },
   },
   teengirl: {
-    bn: { voice: 'Laomedeia', style: 'A bright Bangladeshi girl of fifteen, eager and hopeful, speaking everyday Bangladeshi Bangla.' },
-    en: { voice: 'Laomedeia', style: 'A bright girl of fifteen, eager and hopeful, in natural British English.' },
+    bn: { voice: 'Laomedeia', style: 'A bright Bangladeshi girl of fifteen, eager and hopeful, speaking pure everyday Bangladeshi Bangla (Dhaka accent).' },
+    en: { voice: 'Laomedeia', style: 'A bright girl of fifteen, eager and hopeful, speaking pure British English (UK accent).' },
   },
   youngwoman: {
-    bn: { voice: 'Leda', style: 'A confident Bangladeshi young woman of eighteen, speaking modern everyday Bangladeshi Bangla.' },
-    en: { voice: 'Leda', style: 'A confident young woman of eighteen, in natural British English.' },
+    bn: { voice: 'Leda', style: 'A confident Bangladeshi young woman of eighteen, speaking pure modern Bangladeshi Bangla (Dhaka accent).' },
+    en: { voice: 'Leda', style: 'A confident young woman of eighteen, speaking pure British English (UK accent).' },
   },
   frog: {
-    bn: { voice: 'Puck', style: 'A cheeky cartoon frog, playful and a little croaky, speaking Bangladeshi Bangla.' },
-    en: { voice: 'Puck', style: 'A cheeky cartoon frog, playful and a little croaky, in British English.' },
+    bn: { voice: 'Puck', style: 'A cheeky cartoon frog, playful and a little croaky, speaking pure Bangladeshi Bangla.' },
+    en: { voice: 'Puck', style: 'A cheeky cartoon frog, playful and a little croaky, speaking pure British English (UK accent).' },
   },
 };
 // The full model first; the free tier allows each TTS model 10 requests a day, so the Lite model takes over when it is used.
@@ -146,6 +146,48 @@ const models = (fast = false) => {
   if (process.env.GEMINI_TTS_MODEL) return [...new Set([process.env.GEMINI_TTS_MODEL, 'gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts'])];
   return fast ? ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts'] : ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts'];
 };
+
+// Normalize accidental American spellings to pure British English (preserves case; skips URLs).
+const UK_SPELLINGS = [
+  [/\bfertilizers\b/gi, 'fertilisers'], [/\bfertilizer\b/gi, 'fertiliser'],
+  [/\bcolors\b/gi, 'colours'], [/\bcolor\b/gi, 'colour'],
+  [/\bneighbors\b/gi, 'neighbours'], [/\bneighbor\b/gi, 'neighbour'],
+  [/\bliters\b/gi, 'litres'], [/\bliter\b/gi, 'litre'],
+  [/\bkilometers\b/gi, 'kilometres'], [/\bkilometer\b/gi, 'kilometre'],
+  [/\bmeters\b/gi, 'metres'], [/\bmeter\b/gi, 'metre'],
+  [/\bmillimeters\b/gi, 'millimetres'], [/\bmillimeter\b/gi, 'millimetre'],
+  [/\bprograms\b/gi, 'programmes'], [/\bprogram\b/gi, 'programme'],
+  [/\banalyzing\b/gi, 'analysing'], [/\banalyze\b/gi, 'analyse'],
+  [/\bbehaviors\b/gi, 'behaviours'], [/\bbehavior\b/gi, 'behaviour'],
+  [/\bfavorite\b/gi, 'favourite'], [/\bcenters\b/gi, 'centres'], [/\bcenter\b/gi, 'centre'],
+  [/\bmolds\b/gi, 'moulds'], [/\bmold\b/gi, 'mould'],
+  [/\bgray\b/gi, 'grey'], [/\brealize\b/gi, 'realise'],
+];
+const matchCase = (src, target) => (src[0] && src[0] === src[0].toUpperCase() ? target[0].toUpperCase() + target.slice(1) : target);
+
+export function normalizeBritishEnglish(text) {
+  const s = String(text ?? '');
+  // Keep URLs untouched while converting prose words to British spelling.
+  return s.split(/(https?:\/\/\S+)/gi).map((part, idx) => {
+    if (idx % 2 === 1) return part;
+    let out = part;
+    for (const [re, rep] of UK_SPELLINGS) {
+      out = out.replace(re, (m) => matchCase(m, rep));
+    }
+    return out;
+  }).join('');
+}
+
+// Replace standalone West Bengal/Kolkata lexicon with pure Bangladeshi Bangla terms without altering compounds (e.g. জলবায়ু, জলাবদ্ধতা).
+export function normalizeBangladeshiBangla(text) {
+  return String(text ?? '')
+    .replace(/(^|[\s,।?!;:'"(\[])জল(?=$|[\s,।?!;:'")\]])/g, '$1পানি')
+    .replace(/(^|[\s,।?!;:'"(\[])জলের(?=$|[\s,।?!;:'")\]])/g, '$1পানির')
+    .replace(/(^|[\s,।?!;:'"(\[])জলে(?=$|[\s,।?!;:'")\]])/g, '$1পানিতে')
+    .replace(/(^|[\s,।?!;:'"(\[])স্নান(?=$|[\s,।?!;:'")\]])/g, '$1গোসল')
+    .replace(/(^|[\s,।?!;:'"(\[])নিমন্ত্রণ(?=$|[\s,।?!;:'")\]])/g, '$1দাওয়াত')
+    .replace(/(^|[\s,।?!;:'"(\[])জলখাবার(?=$|[\s,।?!;:'")\]])/g, '$1নাস্তা');
+}
 
 export function spokenTranscript(text, lang) {
   let clean = String(text ?? '')
@@ -156,13 +198,20 @@ export function spokenTranscript(text, lang) {
     .replace(/\s+/g, ' ')
     .trim();
   if (lang !== 'bn') {
-    return clean
+    return normalizeBritishEnglish(clean)
       .replace(/°\s*C\b/gi, ' degrees Celsius')
+      .replace(/°\s*F\b/gi, ' degrees Fahrenheit')
+      .replace(/\bkm\/h\b/gi, 'kilometres per hour')
+      .replace(/\bmm\/d(?:ay)?\b/gi, 'millimetres a day')
+      .replace(/(\d+(?:\.\d+)?)\s*mm\b/gi, '$1 millimetres')
+      .replace(/(\d+(?:\.\d+)?)\s*kg\b/gi, '$1 kilograms')
+      .replace(/(\d+(?:\.\d+)?)\s*ha\b/gi, '$1 hectares')
+      .replace(/\bET0\b/g, 'E-T zero')
       .replace(/৳\s*(\d[\d,]*(?:\.\d+)?)/g, '$1 taka')
       .replace(/\s+/g, ' ')
       .trim();
   }
-  return clean
+  return normalizeBangladeshiBangla(clean)
     .replace(/\bNASA\s+POWER\b/gi, 'নাসা পাওয়ার')
     .replace(/\bNASA\s+IMERG\b/gi, 'নাসা আইমার্জ')
     .replace(/\bNASA\b/gi, 'নাসা')
@@ -171,6 +220,8 @@ export function spokenTranscript(text, lang) {
     .replace(/\bMODIS\b/gi, 'মোডিস')
     .replace(/\bSoilGrids?\b/gi, 'সয়েলগ্রিডস')
     .replace(/\bBMD\b/gi, 'আবহাওয়া অধিদপ্তর')
+    .replace(/\bFFWC\b/gi, 'বন্যা পূর্বাভাস ও সতর্কীকরণ কেন্দ্র')
+    .replace(/\bBARC\b/gi, 'বাংলাদেশ কৃষি গবেষণা কাউন্সিল')
     .replace(/\bBRRI\b/gi, 'ব্রি')
     .replace(/\bBARI\b/gi, 'বারি')
     .replace(/\bDAE\b/gi, 'কৃষি সম্প্রসারণ অধিদপ্তর')
@@ -183,9 +234,16 @@ export function spokenTranscript(text, lang) {
     .replace(/\bFAO-?56\b/gi, 'এফএও ছাপ্পান্ন')
     .replace(/\bNDVI\b/gi, 'এনডিভিআই')
     .replace(/\bSPI\b/gi, 'এসপিআই')
+    .replace(/\bIPM\b/gi, 'সমন্বিত বালাই ব্যবস্থাপনা')
+    .replace(/\bAWD\b/gi, 'পর্যায়ক্রমিক ভেজানো ও শুকানো পদ্ধতি')
+    .replace(/\bNPK\b/gi, 'এনপিকে')
+    .replace(/\bET0\b/g, 'ইটি জিরো')
+    .replace(/\bpH\b/g, 'পিএইচ')
+    .replace(/\bkm\/h\b/gi, 'কিলোমিটার প্রতি ঘণ্টা')
     .replace(/°\s*(?:C|সে\.?)/gi, ' ডিগ্রি সেলসিয়াস')
     .replace(/(\d+(?:\.\d+)?)\s*mm\b/gi, '$1 মিলিমিটার')
     .replace(/(\d+(?:\.\d+)?)\s*kg\b/gi, '$1 কেজি')
+    .replace(/(\d+(?:\.\d+)?)\s*ha\b/gi, '$1 হেক্টর')
     .replace(/৳\s*([0-9০-৯,.]+)/g, '$1 টাকা')
     .replace(/(\d+(?:\.\d+)?)\s*%/g, '$1 শতাংশ')
     .replace(/[0-9]/g, (digit) => BN_DIGITS[Number(digit)])
@@ -219,11 +277,13 @@ async function voiceFor(lang, key = process.env.GEMINI_API_KEY) {
       const preferredPersona = (voice) => /warm|friendly|gentle|casual|easy-going|breezy|companion|assistant/i.test(`${voice.persona ?? ''} ${voice.description ?? ''}`);
       const preferredRegion = (voice) => lang === 'bn'
         ? /^bd$/i.test(voice.region_code ?? '') || /^bn-bd$/i.test(voice.language_code ?? '')
-        : /^gb$/i.test(voice.region_code ?? '') || /british/i.test(voice.accent ?? '');
-      const voice = matches.find((item) => preferredRegion(item) && preferredPersona(item))
-        ?? matches.find(preferredRegion)
-        ?? matches.find(preferredPersona)
-        ?? matches[0];
+        : /^gb$/i.test(voice.region_code ?? '') || /^en-gb$/i.test(voice.language_code ?? '') || /british|uk\b/i.test(`${voice.accent ?? ''} ${voice.description ?? ''}`);
+      // Strictly avoid silently selecting non-British voices when English is requested.
+      const regionalMatches = lang === 'en' ? matches.filter(preferredRegion) : matches;
+      const voice = regionalMatches.find((item) => preferredRegion(item) && preferredPersona(item))
+        ?? regionalMatches.find(preferredRegion)
+        ?? regionalMatches.find(preferredPersona)
+        ?? regionalMatches[0];
       return voice?.id ? { name: voice.id, regional: true } : { name: DEFAULT_VOICE, regional: false };
     } catch {
       return { name: DEFAULT_VOICE, regional: false };

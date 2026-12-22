@@ -62,6 +62,10 @@ CREATE INDEX IF NOT EXISTS idx_users_district_upazila_call
 CREATE INDEX IF NOT EXISTS idx_users_role_updated
   ON agros_users (role, updated_at DESC);
 
+CREATE INDEX IF NOT EXISTS idx_users_farmer_rating_sub
+  ON agros_users (rating DESC, sub ASC)
+  WHERE role = 'farmer';
+
 -- 2. Admin-appointed Agriculture Officers (DAE / SAAO / UAO)
 CREATE TABLE IF NOT EXISTS agros_officers (
   sub          TEXT PRIMARY KEY,
@@ -176,11 +180,17 @@ CREATE TABLE IF NOT EXISTS agros_orders (
   delivery_cost_tk       INT NOT NULL CHECK (delivery_cost_tk >= 0),
   total_tk               INT NOT NULL CHECK (total_tk > 0),
   farmer_share_pct       INT NOT NULL CHECK (farmer_share_pct BETWEEN 0 AND 100),
-  escrow_status          TEXT NOT NULL CHECK (escrow_status IN ('held-bkash', 'held-nagad', 'released')),
+  escrow_status          TEXT NOT NULL CHECK (escrow_status IN ('pending', 'held-bkash', 'held-nagad', 'disputed', 'released', 'refunded')),
+  escrow_trx_id          TEXT UNIQUE,
+  escrow_funded_at       TIMESTAMPTZ,
+  escrow_released_at     TIMESTAMPTZ,
   pipeline_step          INT NOT NULL DEFAULT 1 CHECK (pipeline_step BETWEEN 0 AND 4),
   origin_qr_scanned      BOOLEAN NOT NULL DEFAULT TRUE,
   destination_qr_scanned BOOLEAN NOT NULL DEFAULT FALSE,
   otp_hash               TEXT NOT NULL,
+  otp_attempts           INT NOT NULL DEFAULT 0 CHECK (otp_attempts >= 0),
+  otp_locked_until       TIMESTAMPTZ,
+  idempotency_key        TEXT,
   buyer_rating           INT CHECK (buyer_rating BETWEEN 1 AND 5),
   buyer_review           TEXT,
   version                INT NOT NULL DEFAULT 1,
@@ -190,6 +200,8 @@ CREATE TABLE IF NOT EXISTS agros_orders (
 
 CREATE INDEX IF NOT EXISTS idx_orders_buyer ON agros_orders (buyer_sub, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_orders_farmer ON agros_orders (farmer_sub, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_orders_escrow_status ON agros_orders (escrow_status, updated_at DESC);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_orders_idem_key ON agros_orders (idempotency_key) WHERE idempotency_key IS NOT NULL;
 
 -- 7. Krishi Chatal Community Posts & Replies
 CREATE TABLE IF NOT EXISTS agros_community_posts (
@@ -217,6 +229,9 @@ CREATE TABLE IF NOT EXISTS agros_community_posts (
 
 CREATE INDEX IF NOT EXISTS idx_community_feed
   ON agros_community_posts (upazila_id, category, created_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_community_feed_keyset
+  ON agros_community_posts (created_at DESC, id ASC);
 
 CREATE TABLE IF NOT EXISTS agros_community_replies (
   id           TEXT PRIMARY KEY,
