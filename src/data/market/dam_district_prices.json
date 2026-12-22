@@ -3,7 +3,7 @@
   "status": "REAL",
   "dataset": "Daily district retail prices posted by each DAM district office (dam.<district>.gov.bd)",
   "note": "District prices, not a single hat’s; items and numbers as the office wrote them.",
-  "retrieved": "2026-12-21"
+  "retrieved": "2026-12-22"
  },
  "districts": {
   "dhaka": {
@@ -2075,8 +2075,8 @@
   "rangpur": {
    "office": "dam.rangpur.gov.bd",
    "url": "https://dam.rangpur.gov.bd/",
-   "heading": "রংপুর জেলার আজকের (২০/১২/২০২৬) খ্রি. তারিখের বাজারদর",
-   "date": "2026-12-20",
+   "heading": "রংপুর জেলার আজকের (২১/১২/২০২৬) খ্রি. তারিখের বাজারদর",
+   "date": "2026-12-21",
    "items": [
     {
      "name": "চাল গুটি স্বর্না-মোটা (প্রতি কেজি)",
