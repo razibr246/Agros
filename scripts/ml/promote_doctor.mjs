@@ -16,7 +16,7 @@
 import { readFileSync, writeFileSync, existsSync, copyFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
-import { heldOutRecord, classGate, wilson } from '../../src/engine/cropModels.js';
+import { heldOutRecord, classGate, wilson, SHARED_MODELS } from '../../src/engine/cropModels.js';
 
 const ROOT = new URL('../../', import.meta.url).pathname;
 const RESULTS = join(ROOT, 'src/data/models/colab');
@@ -62,6 +62,7 @@ const runs = [];
 for (const f of readdirSync(dir).filter((x) => /^doctor_[a-z]+_results\.json$/.test(x))) {
   const crop = f.slice(7, -13);
   const res = read(join(dir, f)); const rec = heldOutRecord(res); const g = classGate(res);
+  if (res.shared && !SHARED_MODELS.includes(res.shared.file)) { lines.push(`| ${crop} | refused | n/a | n/a | unknown shared model name |`); continue; }
   const file = res.shared?.file ?? crop;
   const onnx = join(dir, `${file}_doctor.onnx`), labels = join(dir, `${file}_labels.json`);
   const why = [];

@@ -193,4 +193,5 @@ test('a model shared by many crops is read at this crop\'s own places only', () 
   r.shared.at = r.classes.map((_, i) => i + 4);
   assert.deepEqual(heldOutRecord(r).shared, { file: 'many', at: r.shared.at });
   assert.equal(heldOutRecord({ ...r, shared: { file: 'many', at: [1] } }).shared, null); // a list that does not fit the classes
+  assert.equal(heldOutRecord({ ...r, shared: { ...r.shared, file: '../../x' } }).shared, null); // only a known name becomes a path
 });

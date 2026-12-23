@@ -206,6 +206,9 @@ export function namesFor(crop, classes = []) {
   return Object.fromEntries(classes.map((c) => [c, known[c] ?? known[base(c)] ?? { bn: prettyClass(c), en: prettyClass(c) }]));
 }
 
+/** The only shared networks there are: the name comes from a downloaded results file and becomes a path and a URL. */
+export const SHARED_MODELS = ['many'];
+
 /**
  * A model's measured record from doctor_<crop>_results.json: the held-back test at the cut-off validation chose.
  * Returns null when the file is missing or malformed. `cut` null means no cut-off reached the target on validation,
@@ -219,7 +222,7 @@ export function heldOutRecord(results) {
   const at = cut != null ? t.at_cut : null;
   return {
     // one network shared by many crops (train_many): the file's name and where this crop's classes sit in its output
-    shared: results.shared?.file && results.shared.at?.length === results.classes?.length ? { file: results.shared.file, at: results.shared.at } : null,
+    shared: SHARED_MODELS.includes(results.shared?.file) && results.shared.at?.length === results.classes?.length ? { file: results.shared.file, at: results.shared.at } : null,
     crop: results.crop, n: t.n, accuracy: t.accuracy, ci95: t.ci95 ?? null, cut, target: results.target ?? 0.95,
     answered: at?.answered ?? 0, right: at?.right ?? 0, coverage: at?.coverage ?? 0,
     // photos from another source (other farms and cameras) the model never trained on; only sets with photos it knows
