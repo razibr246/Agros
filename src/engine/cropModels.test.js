@@ -186,6 +186,9 @@ test('new crops: every class of a trained set has a name in both languages, and 
 test('new crops: the crop check never learned them, so it does not turn their photos away', () => {
   assert.deepEqual(gateVerdict('lemon', { sure: true, ranked: [{ id: 'mango', prob: 0.99 }] }), { ok: true, checked: true, unsure: true, seen: 'mango' });
   assert.equal(gateVerdict('wheat', { sure: true, ranked: [{ id: 'mango', prob: 0.99 }] }).ok, false);
+  // chili: the check calls real field chili "mango", so it may not turn a chili photo away
+  assert.deepEqual(gateVerdict('chili', { sure: true, ranked: [{ id: 'mango', prob: 0.99 }] }), { ok: true, checked: true, unsure: true, seen: 'mango' });
+  assert.equal(gateVerdict('chili', { sure: true, ranked: [{ id: 'chili', prob: 0.99 }] }).unsure, undefined);
 });
 
 test('a model shared by many crops is read at this crop\'s own places only', () => {

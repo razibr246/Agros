@@ -280,13 +280,17 @@ export const GATE_NAMES = {
 // (UCI, India) and 2% of real wheat (Ethiopia); at 0.85 it wrongly stopped 0-1.7% and still caught 62-82% of photos of
 // the wrong crop (scripts/eval/doctor_field_check.mjs). Turning a farmer's real photo away costs more than a missed check.
 export const GATE_STOP = 0.85;
+// Crops the check cannot recognise in the field. Chili (23 Dec 2026, 100 field photos from Indonesia it never trained on):
+// none were called chili and 17 would have been turned away, so for chili it only says it is unsure. The round 3 check
+// (r3gate, 98% held back) was not shipped: it knew more field rice (94 of 100, not 81) but turned away 50 of the 100 chili.
+export const GATE_BLIND = ['chili'];
 
 export function gateVerdict(modelCrop, res) {
   if (!res?.ranked?.length) return { ok: true, checked: false };
   const seen = res.ranked[0].id;
   if (!res.sure || !(res.ranked[0].prob >= GATE_STOP)) return { ok: true, checked: true, unsure: true, seen };
   // the check never learned these crops: it may call a lemon leaf "mango" or "another plant", so it only says it is unsure
-  if (isNewCrop(modelCrop)) return { ok: true, checked: true, unsure: true, seen };
+  if (isNewCrop(modelCrop) || (GATE_BLIND.includes(modelCrop) && seen !== modelCrop)) return { ok: true, checked: true, unsure: true, seen };
   if (modelCrop === 'pest') return { ok: seen !== 'not_plant', checked: true, seen };
   return { ok: seen === modelCrop, checked: true, seen, insect: seen === 'insect' };
 }
