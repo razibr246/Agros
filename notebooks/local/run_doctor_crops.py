@@ -712,9 +712,117 @@ def train_crop(crop):
     if DEV.type == 'cuda': torch.cuda.empty_cache()
 
 
+def train_many():
+    """One network for all NEW_CROPS (crop "many"), so the app carries one file and not 26. Each crop keeps the split of its
+    own single model (same photos, seed and hash groups), so the two are scored on the same test photos. The farmer has
+    chosen the crop, so an answer is read among that crop's classes only (softmax over those logits); each crop has its own
+    cut-off from its own validation photos. Writes doctor_<crop>_results.json per crop, many_doctor.onnx, many_labels.json."""
+    import shutil
+    crops = [c for c in (os.environ.get('AGROS_MANY') or ' '.join(NEW_CROPS)).split()]
+    sp, info, classes = {'train': [], 'val': [], 'test': []}, {}, []
+    for c in crops:
+        try:
+            totals, items = photos_of(c); rows, bad = cached(c, items); s, dup = split_groups(rows)
+        except Exception as e:
+            log(c, 'LEFT OUT:', repr(e)[:300]); continue
+        own = sorted({k for _, k, _ in rows})
+        info[c] = dict(totals=totals, used=len(rows), bad=bad, dup=dup, classes=own, at=[len(classes) + i for i in range(len(own))], split={k: len(v) for k, v in s.items()})
+        classes += [f'{c}:{k}' for k in own]
+        for k in sp: sp[k] += [(f, f'{c}:{k2}') for f, k2 in s[k]]
+        for d in ('hf', 'hf_folders'): shutil.rmtree(CACHE.parent / d, ignore_errors=True)   # the small copies are enough
+        log(c, info[c]['split'], own)
+    idx = {k: i for i, k in enumerate(classes)}; crop_of = [k.split(':')[0] for k in classes]
+    log('many:', len(info), 'crops', len(classes), 'classes', {k: len(v) for k, v in sp.items()})
+    mask = torch.zeros(len(classes), len(classes), dtype=torch.bool)   # row = true class, columns = the classes of its crop
+    for i, a in enumerate(crop_of):
+        for j, b in enumerate(crop_of): mask[i, j] = a == b
+    load = lambda it, tr: DataLoader(Photos(it, idx, train_tf if tr else test_tf), batch_size=BATCH, shuffle=tr, num_workers=WORKERS,
+                                     drop_last=tr, generator=torch.Generator().manual_seed(SEED))
+    m, name = build(len(classes)); m = m.to(DEV)
+    net = nn.DataParallel(m) if DEV.type == 'cuda' and torch.cuda.device_count() > 1 else m
+
+    @torch.no_grad()
+    def probs(items):
+        """Probabilities among the photo's own crop's classes (the farmer chose the crop); zero elsewhere."""
+        m.eval(); P, Y = [], []
+        for x, y in load(items, False):
+            z = net(x.to(DEV)).float().cpu().masked_fill(~mask[y], -1e9)
+            P.append(torch.softmax(z, 1).numpy()); Y.append(y.numpy())
+        return np.concatenate(Y), np.concatenate(P)
+
+    def per_crop(y, pr):
+        who = np.array(crop_of)[y]; ok = pr.argmax(1) == y
+        return {c: float(ok[who == c].mean()) for c in info if (who == c).any()}
+
+    lossf = nn.CrossEntropyLoss(label_smoothing=0.1); tr = load(sp['train'], True); history = []; scaler = torch.amp.GradScaler(enabled=AMP)
+    def run(params, lr, epochs, tag):
+        opt = torch.optim.AdamW(params, lr=lr, weight_decay=1e-4)
+        sched = torch.optim.lr_scheduler.OneCycleLR(opt, lr, total_steps=epochs * len(tr)); best, state = -1, None
+        for ep in range(epochs):
+            net.train()
+            for x, y in tr:
+                opt.zero_grad()
+                with torch.autocast(DEV.type, enabled=AMP): loss = lossf(net(x.to(DEV)), y.to(DEV))
+                scaler.scale(loss).backward(); scaler.step(opt); scaler.update(); sched.step()
+            pc = per_crop(*probs(sp['val'])); acc = float(np.mean(list(pc.values())))   # every crop counts the same
+            history.append(dict(stage=tag, epoch=ep + 1, val=acc)); log(f'  many {tag} {ep + 1}/{epochs}: validation, mean of crops {acc:.1%}, lowest {min(pc, key=pc.get)} {min(pc.values()):.1%}')
+            if acc > best: best, state = acc, {k: v.detach().clone() for k, v in m.state_dict().items()}
+        m.load_state_dict(state)
+    for q in m.parameters(): q.requires_grad = False
+    for q in m.classifier.parameters(): q.requires_grad = True
+    run(m.classifier.parameters(), 1e-3, EPOCHS_HEAD, 'head')
+    for q in m.parameters(): q.requires_grad = True
+    run(m.parameters(), LR_FINE, EPOCHS_FINE, 'fine-tune')
+
+    OUT.mkdir(parents=True, exist_ok=True); EXPORT.mkdir(parents=True, exist_ok=True)
+    yv, pv = probs(sp['val']); yt, pt = probs(sp['test']); when = datetime.datetime.utcnow().isoformat(timespec='seconds') + 'Z'
+    fine = [*np.arange(0.30, 0.995, 0.005), 0.995, 0.998, 0.999]; index = {}; files = []
+    for c, d in info.items():
+        at = d['at']; pick = lambda y, pr: (y[np.isin(y, at)] - at[0], pr[np.isin(y, at)][:, at])
+        v, V = pick(yv, pv); t, Q = pick(yt, pt); p = Q.argmax(1); k = int((p == t).sum()); n = len(d['classes'])
+        cut = next((round(float(r['cut']), 3) for r in selective(v, V, fine) if r['answered'] >= MIN_ANSWERED and r['accuracy'] >= TARGET), None)
+        a = selective(t, Q, [cut])[0] if cut is not None else None; sure = Q.max(1) >= (cut if cut is not None else 2)
+        test = dict(accuracy=k / len(t), ci95=wilson(k, len(t)), n=int(len(t)), selective=selective(t, Q, CUTS), at_cut=a,
+                    at_cut_ci95=wilson(a['right'], a['answered']) if a and a['answered'] else None,
+                    confusion=confusion_matrix(t, p, labels=range(n)).tolist(),
+                    at_cut_per_class={x: dict(named=int((sure & (p == i)).sum()), right=int((sure & (p == i) & (t == i)).sum()), n=int((t == i).sum()))
+                                      for i, x in enumerate(d['classes'])} if cut is not None else None,
+                    per_class={x: dict(n=int((t == i).sum()), right=int(((p == t) & (t == i)).sum())) for i, x in enumerate(d['classes'])})
+        res = dict(status='MODEL', generated=when, ran_on=f'{platform.node()} {platform.machine()}, {DEV}', seconds=round(time.time() - t0), crop=c, name=dict(bn=CROPS[c]['bn'], en=CROPS[c]['en']),
+                   data=dict(sources=[dict(source=x['source'], licence=x['licence']) for x in parts_of(c)], photos_in_source=d['totals'], used=d['used'], unreadable=d['bad'],
+                             copies_grouped=d['dup'], max_per_class=MAX_PER_CLASS, split=d['split'],
+                             split_rule='70/15/15 by difference-hash group, seed 7; test from the same dataset as training (not other farms)'),
+                   classes=d['classes'], model=name, image_size=IMG, epochs=dict(head=EPOCHS_HEAD, fine=EPOCHS_FINE), history=history, target=TARGET, cut_from_validation=cut,
+                   validation=dict(accuracy=float((V.argmax(1) == v).mean()), n=int(len(v)), at_cut=selective(v, V, [cut])[0] if cut is not None else None),
+                   results={name: dict(test=test)}, best=name, augmentation=AUG, field_check=[], shared=dict(file='many', at=at),
+                   note='One network shared by all these crops; read among this crop\'s classes only. Epoch and cut-off chosen on validation photos only; test photos scored once after training.')
+        f = OUT / f'doctor_{c}_results.json'; json.dump(res, open(f, 'w'), indent=1); files.append(f); index[c] = dict(classes=d['classes'], at=at, cut=cut)
+        log(f"{c} TEST {k}/{len(t)} = {k / len(t):.1%}; at cut-off {cut}: " + (f"right {a['right']}/{a['answered']}, answered {a['coverage']:.0%}" if a else 'names nothing'))
+    torch.save(m.state_dict(), EXPORT / 'many_doctor.pt')
+    onnx, lab = EXPORT / 'many_doctor.onnx', EXPORT / 'many_labels.json'; small = EXPORT / 'many_doctor.int8.onnx'
+    m = m.cpu().eval()
+    torch.onnx.export(m, torch.zeros(1, 3, IMG, IMG), onnx, input_names=['image'], output_names=['logits'],
+                      dynamic_axes={'image': {0: 'n'}, 'logits': {0: 'n'}}, opset_version=17, dynamo=False)
+    # int8 for the phone, kept only if it is right as often (within half a point) on every 4th test photo
+    import onnxruntime as rt
+    from onnxruntime.quantization import quantize_dynamic, QuantType
+    quantize_dynamic(str(onnx), str(small), weight_type=QuantType.QInt8, op_types_to_quantize=['MatMul', 'Gemm'])
+    net8 = rt.InferenceSession(str(small), providers=['CPUExecutionProvider']); some = range(0, len(sp['test']), 4); r8 = 0
+    for i in some:
+        z = net8.run(None, {'image': test_tf(Image.open(sp['test'][i][0]).convert('RGB')).unsqueeze(0).numpy()})[0][0]
+        r8 += int(np.where(mask[yt[i]].numpy(), z, -1e9).argmax() == yt[i])
+    r32 = int((pt.argmax(1) == yt)[list(some)].sum()); n8 = len(some); int8 = r8 / n8 >= r32 / n8 - 0.005
+    log(f'many int8: {small.stat().st_size / 1e6:.0f} MB, right {r8}/{n8} against {r32}/{n8} at full size; {"kept" if int8 else "not kept"}')
+    small.replace(onnx) if int8 else small.unlink()
+    json.dump(dict(crop='many', classes=classes, crops=index, size=IMG, mean=MEAN, std=STD, model=f'{name} · many', cut=None, int8=int8,
+                   int8_check=dict(photos=n8, right=r8, full_size_right=r32)), open(lab, 'w'), indent=1)
+    if COPY_TO:
+        for f in [*files, onnx, lab]: shutil.copy(f, COPY_TO)
+
+
 if __name__ == '__main__':
     for crop in sys.argv[1:] or list(CROPS):
         try:   # one crop's failure (a missing set, a download error) must not cost the others their run
-            train_crop(crop)
+            train_many() if crop == 'many' else train_crop(crop)
         except Exception as e:
             import traceback; traceback.print_exc(); log(crop, 'FAILED:', repr(e)[:300])

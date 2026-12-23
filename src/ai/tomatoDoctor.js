@@ -72,8 +72,9 @@ async function cropSession(crop) {
   return cropReady[crop];
 }
 
-/** Run one crop's phone model on a photo (data URL); `names` from cropModels.namesFor(). Returns readOut()'s answer. */
-export async function checkCropPhoto(dataUrl, crop, { cut, names } = {}) {
+/** Run one crop's phone model on a photo (data URL); `names` from cropModels.namesFor(). Returns readOut()'s answer.
+ *  `only` ({ at, classes }) reads one crop out of the network shared by many crops: its own classes and no others. */
+export async function checkCropPhoto(dataUrl, crop, { cut, names, only } = {}) {
   const { ort, labels, s } = await cropSession(crop);
   const im = await loadImage(dataUrl);
   const size = labels.size ?? 224;
@@ -84,5 +85,6 @@ export async function checkCropPhoto(dataUrl, crop, { cut, names } = {}) {
   ctx.drawImage(im, sx, sy, sw, sh, 0, 0, size, size);
   const data = toTensor(ctx.getImageData(0, 0, size, size).data, size, labels.mean, labels.std);
   const out = await s.run({ [s.inputNames[0]]: new ort.Tensor('float32', data, [1, 3, size, size]) });
-  return { ...readOut(out[s.outputNames[0]].data, labels.classes, { cut: cut ?? Infinity, names }), model: labels.model };
+  const all = out[s.outputNames[0]].data;
+  return { ...readOut(only ? only.at.map((i) => all[i]) : all, only ? only.classes : labels.classes, { cut: cut ?? Infinity, names }), model: labels.model };
 }

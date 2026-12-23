@@ -137,6 +137,10 @@ added there.
   only after the farmer's consent (`doctorAutoOfficer`), by itself; one request per photo. Kaggle round 3 runs unattended
   through `notebooks/kaggle/queue.py` (launchd + `.github/workflows/doctor-queue.yml`); it only collects and dry-runs promotion.
   It also trains the 26 `NEW_CROPS`, with one larger second run for a weak crop (`choice.json`, picked on validation photos only).
+  They run in batches (`batch_runner.py`): one long Kaggle session trains many crops, a worker per GPU, so the next crop starts
+  with the laptop off and no key on GitHub. The app carries them as ONE network (`train_many`, job `r3many`, `many_doctor.onnx`):
+  each crop has its own results file with `shared: { file, at }` and is read at its own places only. Do not ship the 26
+  single models (34 MB each). Names are in `engine/newCropNames.js`; test for a healthy class with `isHealthyClass`.
 - Government support (`/farmer/support`): the programmes are hand-entered records in
   `src/data/support/` (each with its source URL and the `CHECKED` date; re-check them, never guess a figure), matched
   to the farmer's land, crops, water and place by `src/engine/support.js`. A pilot, announced or ended programme is never

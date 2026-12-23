@@ -41,7 +41,8 @@ export async function runPhoneModel(dataUrl, model) {
     ? gateVerdict(model, await checkCropPhoto(dataUrl, 'gate', { cut: MODELS.gate.cut ?? Infinity, names: GATE_NAMES }))
     : null;
   if (gate && !gate.ok) return { quality, gate, phone: null };
-  const phone = gatedAnswer(await checkCropPhoto(dataUrl, model, { cut: rec.cut ?? Infinity, names: namesFor(model, rec.classes) }), CLASS_GATES[model]);
+  const phone = gatedAnswer(await checkCropPhoto(dataUrl, rec.shared?.file ?? model,
+    { cut: rec.cut ?? Infinity, names: namesFor(model, rec.classes), only: rec.shared && { at: rec.shared.at, classes: rec.classes } }), CLASS_GATES[model]);
   return { quality, gate, phone };
 }
 

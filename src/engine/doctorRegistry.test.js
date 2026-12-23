@@ -13,10 +13,12 @@ const OWN_PIPELINE = new Set(['tomato']);
 test('every shipped crop model is in the registry with the file it recorded', () => {
   const shipped = readdirSync(new URL('public/models/doctor/', root)).filter((f) => f.endsWith('_doctor.onnx')).map((f) => f.slice(0, -12));
   for (const crop of shipped.filter((c) => !OWN_PIPELINE.has(c))) {
-    const m = reg.models[crop];
+    // one file may serve many crops (train_many): every crop on it must have recorded this very file
+    const on = Object.values(reg.models).filter((e) => (e.shared ?? e.crop) === crop);
+    const m = on[0];
     assert.ok(m, `${crop}_doctor.onnx is shipped but not in doctor_registry.json: run scripts/ml/promote_doctor.mjs`);
     const sha = createHash('sha256').update(readFileSync(new URL(`public/models/doctor/${crop}_doctor.onnx`, root))).digest('hex');
-    assert.equal(sha, m.onnx_sha256, `${crop}_doctor.onnx changed without promotion`);
+    for (const e of on) assert.equal(sha, e.onnx_sha256, `${crop}_doctor.onnx changed without promotion`);
   }
 });
 

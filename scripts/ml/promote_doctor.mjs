@@ -6,6 +6,8 @@
 //   3. it names at least as many diseases on their own (cropModels.classGate: held back and on field photos) as the
 //      shipped one, and, when both measured it per disease, passes the held-back check on as many;
 //   4. on every field-check source both runs scored, it is not more than 2 points worse.
+// The network shared by the new crops (train_many) is one file with a results file per crop: it replaces the shipped one
+// only when every crop in it passes; a crop with no cut-off is left out of the app and does not stop the others.
 // Training or validation accuracy plays no part. A new crop (nothing shipped) needs only rule 1.
 // Every promotion is written to src/data/models/doctor_registry.json with the ONNX file's SHA-256, so a model file that
 // changes without passing here fails npm test (src/engine/doctorRegistry.test.js).
@@ -55,17 +57,19 @@ const lowerSure = (r) => wilson(r.right, r.answered)[0] ?? 0;
 const lines = ['| Crop | Decision | Sure-answer test score | Diseases named on their own | Why |', '|---|---|---|---|---|'];
 const pct = (x) => (x == null ? 'n/a' : `${(100 * x).toFixed(1)}%`);
 let promoted = 0;
+const runs = [];
 
 for (const f of readdirSync(dir).filter((x) => /^doctor_[a-z]+_results\.json$/.test(x))) {
   const crop = f.slice(7, -13);
   const res = read(join(dir, f)); const rec = heldOutRecord(res); const g = classGate(res);
-  const onnx = join(dir, `${crop}_doctor.onnx`), labels = join(dir, `${crop}_labels.json`);
+  const file = res.shared?.file ?? crop;
+  const onnx = join(dir, `${file}_doctor.onnx`), labels = join(dir, `${file}_labels.json`);
   const why = [];
   if (!rec) why.push('results file has no test record');
   else if (rec.cut == null) why.push('no cut-off reached 95% on validation: it would name nothing');
   if (!existsSync(onnx) || !existsSync(labels)) why.push('ONNX or labels missing from the run');
   const curFile = join(RESULTS, f);
-  const cur = existsSync(curFile) && existsSync(join(MODELS, `${crop}_doctor.onnx`)) ? read(curFile) : null;
+  const cur = existsSync(curFile) && existsSync(join(MODELS, `${file}_doctor.onnx`)) ? read(curFile) : null;
   if (!why.length && cur && cur.generated !== res.generated) {
     const c = heldOutRecord(cur); const cg = classGate(cur);
     if (c?.cut != null && lowerSure(rec) < lowerSure(c) - 0.01) why.push(`sure-answer lower bound ${pct(lowerSure(rec))} < shipped ${pct(lowerSure(c))}`);
@@ -79,12 +83,17 @@ for (const f of readdirSync(dir).filter((x) => /^doctor_[a-z]+_results\.json$/.t
   }
   const ok = !why.length;
   lines.push(`| ${crop} | ${ok ? (cur ? 'promote' : 'promote (new crop)') : 'keep shipped'} | ${rec?.answered ? `${pct(rec.right / rec.answered)} on ${rec.answered} (${pct(rec.coverage)} answered)` : 'n/a'} | ${g ? `${g.auto.length}/${rec.classes.length}${g.auto.length ? `: ${g.auto.join(', ')}` : ''}` : 'n/a'} | ${why.join('; ') || 'no worse anywhere measured'} |`);
-  if (ok && flag('--apply')) {
-    copyFileSync(onnx, join(MODELS, `${crop}_doctor.onnx`)); copyFileSync(labels, join(MODELS, `${crop}_labels.json`)); copyFileSync(join(dir, f), curFile);
-    const e = { ...entry(crop, res, join(MODELS, `${crop}_doctor.onnx`), opt('--kernel')), promoted: new Date().toISOString() };
-    if (registry.models[crop]) registry.history.push({ ...registry.models[crop], replaced: e.promoted });
-    registry.models[crop] = e; promoted++;
-  }
+  runs.push({ crop, res, file, onnx, labels, from: join(dir, f), curFile, ok, had: Boolean(cur) });
+}
+// the shared file goes out whole or not at all: a crop already in the app that would get worse stops it
+const blocked = new Set(runs.filter((r) => r.res.shared && r.had && !r.ok).map((r) => r.file));
+for (const b of blocked) lines.push(`| ${b} (shared) | keep shipped | n/a | n/a | a crop above would get worse, so the shared file stays |`);
+for (const { crop, res, file, onnx, labels, from, curFile, ok } of runs) {
+  if (!ok || blocked.has(file) || !flag('--apply')) continue;
+  copyFileSync(onnx, join(MODELS, `${file}_doctor.onnx`)); copyFileSync(labels, join(MODELS, `${file}_labels.json`)); copyFileSync(from, curFile);
+  const e = { ...entry(crop, res, join(MODELS, `${file}_doctor.onnx`), opt('--kernel')), ...(res.shared && { shared: file }), promoted: new Date().toISOString() };
+  if (registry.models[crop]) registry.history.push({ ...registry.models[crop], replaced: e.promoted });
+  registry.models[crop] = e; promoted++;
 }
 if (flag('--apply')) writeFileSync(REGISTRY, JSON.stringify(registry, null, 1) + '\n');
 const report = `## Crop doctor promotion${flag('--apply') ? '' : ' (dry run)'}\n\n${lines.join('\n')}\n\n${flag('--apply') ? `${promoted} model(s) promoted.` : 'Nothing copied; pass --apply to promote.'}\n`;

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readOut } from './doctorModel.js';
+import { readOut, isHealthyClass } from './doctorModel.js';
+import { NEW_CROP_LIST, NEW_CROP_CLASS_NAMES } from './newCropNames.js';
 import { gateVerdict, treatmentFor, namesFor, prettyClass, heldOutRecord, phoneModels, CROP_MODEL_LIMITS, MODEL_FOR } from './cropModels.js';
 
 const results = (over = {}) => ({
@@ -167,4 +168,29 @@ test('a model more often wrong than right on field photos shows no guesses at al
   // pooled: rice's 7 of 52 (India) and 201 of 231 (Bangladesh) make 208 of 283, below target but not unfit
   const rice = fieldRecord({ field_check: [{ source: 'UCI', sure: 52, sure_right: 7 }, { source: 'BD', sure: 231, sure_right: 201 }] });
   assert.deepEqual([rice.unfit, rice.reason, rice.pooled.right, rice.pooled.sure], [false, 'field-below-target', 208, 283]);
+});
+
+test('new crops: every class of a trained set has a name in both languages, and "not healthy" is never read as healthy', () => {
+  for (const { id } of NEW_CROP_LIST) {
+    const names = NEW_CROP_CLASS_NAMES[id];
+    assert.ok(names && MODEL_FOR[id] === id && CROP_MODEL_LIMITS[id], id);
+    for (const [k, n] of Object.entries(names)) assert.ok(/[\u0980-\u09ff]/.test(n.bn) && n.en, `${id}:${k}`);
+    assert.ok(Object.keys(names).some(isHealthyClass), `${id}: no healthy class`);
+  }
+  for (const k of ['healthy', 'healthy_leaves', 'rhizome_healthy_root']) assert.equal(isHealthyClass(k), true, k);
+  for (const k of ['not_healthy', 'unhealthy_fruits', 'rust', undefined]) assert.equal(isHealthyClass(k), false, String(k));
+  const hog = readOut([0, 5], ['healthy', 'not_healthy'], { cut: 0.5, names: namesFor('hogplum', ['healthy', 'not_healthy']) });
+  assert.deepEqual([hog.sure, hog.healthy, hog.top.id], [true, false, 'not_healthy']);
+});
+
+test('new crops: the crop check never learned them, so it does not turn their photos away', () => {
+  assert.deepEqual(gateVerdict('lemon', { sure: true, ranked: [{ id: 'mango', prob: 0.99 }] }), { ok: true, checked: true, unsure: true, seen: 'mango' });
+  assert.equal(gateVerdict('wheat', { sure: true, ranked: [{ id: 'mango', prob: 0.99 }] }).ok, false);
+});
+
+test('a model shared by many crops is read at this crop\'s own places only', () => {
+  const r = perClass({ shared: { file: 'many', at: [4, 5, 6] } });
+  r.shared.at = r.classes.map((_, i) => i + 4);
+  assert.deepEqual(heldOutRecord(r).shared, { file: 'many', at: r.shared.at });
+  assert.equal(heldOutRecord({ ...r, shared: { file: 'many', at: [1] } }).shared, null); // a list that does not fit the classes
 });

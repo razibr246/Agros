@@ -50,6 +50,21 @@ print('outputs:', os.listdir('/kaggle/working'))
         'kernel_type': 'script', 'is_private': True, 'enable_gpu': True, 'enable_tpu': False, 'enable_internet': True,
         'dataset_sources': [], 'competition_sources': [], 'kernel_sources': [], 'model_sources': []}, indent=1))
     print('built', JOB, 'for', user); sys.exit(0)
+if MODE == 'batch':   # many crops in one session (batch_runner.py); BATCH = its JSON, JOB_SUFFIX = the batch's name
+    sfx = os.environ['JOB_SUFFIX']; JOB = HERE / f'job_phone_{sfx}'; JOB.mkdir(exist_ok=True)
+    (JOB / 'agros_doctor_batch.py').write_text(f'''# Agros crop doctor models, many crops in one Kaggle session (built by notebooks/kaggle/make_kernel.py batch; edit batch_runner.py, not this).
+import os, pathlib, subprocess, sys
+CODE = pathlib.Path('/kaggle/tmp/code'); CODE.mkdir(parents=True, exist_ok=True)
+(CODE / 'run_doctor_crops.py').write_text({json.dumps((LOCAL / 'run_doctor_crops.py').read_text())})
+(CODE / 'batch_runner.py').write_text({json.dumps((HERE / 'batch_runner.py').read_text())})
+subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'onnx', 'onnxruntime', 'huggingface_hub', 'pyarrow'])
+subprocess.run([sys.executable, 'batch_runner.py'], cwd=CODE, env=dict(os.environ, BATCH_CODE=str(CODE), BATCH={os.environ['BATCH']!r}))
+''')
+    (JOB / 'kernel-metadata.json').write_text(json.dumps({
+        'id': f'{user}/agros-doctor-phone-{sfx}', 'title': f'agros-doctor-phone-{sfx}', 'code_file': 'agros_doctor_batch.py', 'language': 'python',
+        'kernel_type': 'script', 'is_private': True, 'enable_gpu': True, 'enable_tpu': False, 'enable_internet': True,
+        'dataset_sources': [], 'competition_sources': [], 'kernel_sources': [], 'model_sources': []}, indent=1))
+    print('built', JOB, 'for', user); sys.exit(0)
 if MODE == 'phone':   # phone-sized ONNX models for crops with no on-phone model (notebooks/local/run_doctor_crops.py)
     sfx = os.environ.get('JOB_SUFFIX'); JOB = HERE / ('job_phone' + ('_' + sfx if sfx else '')); JOB.mkdir(exist_ok=True)
     src = (LOCAL / 'run_doctor_crops.py').read_text()
@@ -74,6 +89,7 @@ if MODE == 'phone':   # phone-sized ONNX models for crops with no on-phone model
         sets_for['gate'] = sorted(({r for v in sets_for.values() for r in v} | {'emmarex/plantdisease', 'jessicali9530/caltech256'}) - set(_skip))
         # crops with one Project-AgML set each: read from Hugging Face inside the job, so no Kaggle set is attached
         for _c in _re.findall(r"^    '(\w+)': \(", _re.search(r'NEW_CROPS = \{.*?\n(.*?)\n\}', src, _re.S).group(1), _re.M): sets_for.setdefault(_c, [])
+        sets_for['many'] = []   # one network for all of them (train_many)
     except Exception as _e:
         print('SETS_FOR not read, attaching every set:', _e); sets_for = None
     # training settings set here (AGROS_ARCH, AGROS_IMG, AGROS_EPOCHS_*, AGROS_LR_FINE, AGROS_BATCH, AGROS_MAX_PER_CLASS) go into the job

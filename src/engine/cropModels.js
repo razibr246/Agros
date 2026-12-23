@@ -6,10 +6,13 @@
 // cameras as training), so the page calls it a held-back test, never a field trial.
 
 import { controlFor } from './diseaseControl.js';
+import { isHealthyClass } from './doctorModel.js';
+import { NEW_CROP_LIST, NEW_CROP_CLASS_NAMES, isNewCrop } from './newCropNames.js';
 
 // Class folder (as run_doctor_crops.py names it) -> name shown, and the app's problem key (src/data/crop_problems.js)
 // where one exists. A class missing here is shown by its folder name.
 export const CROP_CLASS_NAMES = {
+  ...NEW_CROP_CLASS_NAMES,
   wheat: {
     healthy: { bn: 'সুস্থ গম', en: 'Healthy wheat' },
     blast: { bn: 'গমের ব্লাস্ট', en: 'Wheat blast', key: 'wheat_blast' },
@@ -156,6 +159,7 @@ export const CROP_CLASS_NAMES = {
 export const MODEL_FOR = {
   boro: 'rice', aman: 'rice', aus: 'rice', rice: 'rice', wheat: 'wheat', mustard: 'mustard', lentil: 'lentil',
   potato: 'potato', maize: 'maize', mango: 'mango', banana: 'banana', eggplant: 'eggplant', chili: 'chili',
+  ...Object.fromEntries(NEW_CROP_LIST.map((c) => [c.id, c.id])),
 };
 
 // Crops with a phone photo model but no place in the rotation engine (engine/crops.js): offered on the Crop Doctor page
@@ -164,6 +168,7 @@ export const PHOTO_MODEL_CROPS = [
   { id: 'potato', name: { bn: 'আলু', en: 'Potato' } }, { id: 'maize', name: { bn: 'ভুট্টা', en: 'Maize' } },
   { id: 'eggplant', name: { bn: 'বেগুন', en: 'Eggplant' } }, { id: 'chili', name: { bn: 'মরিচ', en: 'Chili' } },
   { id: 'mango', name: { bn: 'আম', en: 'Mango' } }, { id: 'banana', name: { bn: 'কলা', en: 'Banana' } },
+  ...NEW_CROP_LIST,
 ];
 
 // What each model cannot see, said beside every answer.
@@ -177,10 +182,13 @@ export const CROP_MODEL_LIMITS = {
   rice: { bn: 'বাংলাদেশের ধানক্ষেতের ছবিতে শেখা; ধানের পাতার রোগ চেনে, পোকা নয়।', en: 'Trained on Bangladeshi rice field photos; it knows rice leaf diseases, not insects.' },
   potato: { bn: 'বাংলাদেশের মাঠের আলুর পাতার ছবিতে শেখা; অন্য খামারের ছবিতে এখনো মাপা হয়নি।', en: 'Trained on field photos of potato leaves from Bangladesh; not yet measured on photos from other farms.' },
   maize: { bn: 'ভুট্টার পাতার চারটি অবস্থা চেনে; অন্য খামারের ছবিতে এখনো মাপা হয়নি।', en: 'It knows four maize leaf conditions; not yet measured on photos from other farms.' },
-  mango: { bn: 'অন্য খামারের ছবিতে এর নিশ্চিত উত্তর ৪৪% ঠিক হয়েছে; তাই এটি শুধু সম্ভাব্য রোগ দেখায়।', en: 'On photos from other farms its sure answers were right 44% of the time, so it shows possibilities only.' },
-  banana: { bn: 'কলার পাতার রোগ চেনে; অন্য খামারের ছবিতে এখনো মাপা হয়নি।', en: 'It knows banana leaf diseases; not yet measured on photos from other farms.' },
+  mango: { bn: 'অন্য উৎসের ছবিতে এর নিশ্চিত উত্তর ৭১% ঠিক হয়েছে; তাই এটি শুধু সম্ভাব্য রোগ দেখায়।', en: 'On photos from another source its sure answers were right 71% of the time, so it shows possibilities only.' },
+  banana: { bn: 'কলার পাতার রোগ চেনে; অন্য উৎসের ছবিতে এর নিশ্চিত উত্তর ৭২% ঠিক হয়েছে।', en: 'It knows banana leaf diseases; on photos from another source its sure answers were right 72% of the time.' },
   eggplant: { bn: 'মাত্র ৩৯২টি ছবিতে শেখা; বাংলাদেশের অন্য একটি ছবির সেটে নিশ্চিত উত্তর ৪৬% ঠিক হয়েছে।', en: 'Trained on only 392 photos; on another Bangladeshi photo set its sure answers were right 46% of the time.' },
-  chili: { bn: 'মাত্র ৫০০টি ছবিতে শেখা; ইন্দোনেশিয়ার মাঠের ছবিতে সুস্থ পাতা প্রায়ই চিনতে পারেনি।', en: 'Trained on only 500 photos; on field photos from Indonesia it rarely recognised healthy leaves.' },
+  chili: { bn: 'মরিচ পাতার পাঁচটি অবস্থা চেনে; ইন্দোনেশিয়ার আলাদা ছবিতে এর নিশ্চিত উত্তর ৭৯% ঠিক হয়েছে।', en: 'It knows five chili leaf conditions; on separate photos from Indonesia its sure answers were right 79% of the time.' },
+  ...Object.fromEntries(NEW_CROP_LIST.map((c) => [c.id, c.id === 'soybean'
+    ? { bn: 'ব্রাজিলের একটি ছবির সেটে শেখা; বাংলাদেশের মাঠের ছবিতে মাপা হয়নি।', en: 'Trained on one photo set from Brazil; not measured on field photos from Bangladesh.' }
+    : { bn: 'একটি ছবির সেটে শেখা; অন্য খামারের ছবিতে এখনো মাপা হয়নি।', en: 'Trained on one photo set; not yet measured on photos from other farms.' }])),
   pest: { bn: 'পোকাটির কাছের ছবি দিন; বাংলাদেশের মাঠ-ফসলের প্রধান পোকা চেনে (IP102)।', en: 'Use a close-up of the insect; it knows the main pests of Bangladesh field crops (IP102).' },
 };
 
@@ -210,6 +218,8 @@ export function heldOutRecord(results) {
   const cut = Number.isFinite(results.cut_from_validation) ? results.cut_from_validation : null;
   const at = cut != null ? t.at_cut : null;
   return {
+    // one network shared by many crops (train_many): the file's name and where this crop's classes sit in its output
+    shared: results.shared?.file && results.shared.at?.length === results.classes?.length ? { file: results.shared.file, at: results.shared.at } : null,
     crop: results.crop, n: t.n, accuracy: t.accuracy, ci95: t.ci95 ?? null, cut, target: results.target ?? 0.95,
     answered: at?.answered ?? 0, right: at?.right ?? 0, coverage: at?.coverage ?? 0,
     // photos from another source (other farms and cameras) the model never trained on; only sets with photos it knows
@@ -238,7 +248,7 @@ export function phoneModels(files) {
  * crop, so its answer is looked up on the farmer's crop page.
  */
 export function treatmentFor(farmCrop, top) {
-  if (!top || /healthy$/i.test(top.id ?? '')) return null;
+  if (!top || isHealthyClass(top.id)) return null;
   const crop = MODEL_FOR[farmCrop] ?? farmCrop;
   const season = crop === 'rice' && farmCrop !== 'rice' ? farmCrop : undefined;
   for (const label of [top.id, top.key]) {
@@ -272,6 +282,8 @@ export function gateVerdict(modelCrop, res) {
   if (!res?.ranked?.length) return { ok: true, checked: false };
   const seen = res.ranked[0].id;
   if (!res.sure || !(res.ranked[0].prob >= GATE_STOP)) return { ok: true, checked: true, unsure: true, seen };
+  // the check never learned these crops: it may call a lemon leaf "mango" or "another plant", so it only says it is unsure
+  if (isNewCrop(modelCrop)) return { ok: true, checked: true, unsure: true, seen };
   if (modelCrop === 'pest') return { ok: seen !== 'not_plant', checked: true, seen };
   return { ok: seen === modelCrop, checked: true, seen, insect: seen === 'insect' };
 }

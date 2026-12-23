@@ -32,6 +32,9 @@ export function softmax(logits) {
  * logits: the network's 10 outputs; classes: labels.json `classes` (same order). Returns the top three with their
  * probabilities, and `sure` only when the top one reaches `cut`.
  */
+/** Is this class a healthy plant? "not_healthy" and "unhealthy_fruits" are not, "healthy_leaves" and "rhizome_healthy_root" are. */
+export const isHealthyClass = (id) => /(^|[_-])healthy([_-]|$)/i.test(id ?? '') && !/(^|[_-])not[_-]healthy/i.test(id ?? '');
+
 export function readOut(logits, classes, { cut = CUT, names = CLASSES } = {}) {
   if (!logits?.length || logits.length !== classes?.length) return null;
   const p = softmax(Array.from(logits));
@@ -43,7 +46,7 @@ export function readOut(logits, classes, { cut = CUT, names = CLASSES } = {}) {
     top: top.prob >= cut ? top : null,
     ranked: ranked.slice(0, 3),
     cut,
-    healthy: top.prob >= cut && /healthy$/i.test(top.id),
+    healthy: top.prob >= cut && isHealthyClass(top.id),
     tags: ['MODEL'],
   };
 }

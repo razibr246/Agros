@@ -18,6 +18,8 @@
 //   unknown    nothing named.
 //   not_this_crop / unreadable  no problem may be named at all.
 
+import { isHealthyClass } from './doctorModel.js';
+
 export const LEVELS = ['confirmed', 'healthy', 'likely', 'possible', 'unknown', 'not_this_crop', 'unreadable'];
 const both = (bn, en) => ({ bn, en });
 
@@ -35,7 +37,7 @@ const fromCloud = (f) => f && { key: f.key, id: f.key, bn: f.bn ?? f.key, en: f.
 export function visualEvidence({ crop = null, quality = null, gate = null, phone = null, cloud = null } = {}) {
   const base = { crop, phoneModel: Boolean(phone), cloudModel: Boolean(cloud), named: null, conflict: false };
   const candidates = [];
-  for (const r of phone?.ranked ?? (phone?.top ? [phone.top] : [])) if (!/healthy$/i.test(r.id ?? '')) candidates.push(fromPhone(r));
+  for (const r of phone?.ranked ?? (phone?.top ? [phone.top] : [])) if (!isHealthyClass(r.id)) candidates.push(fromPhone(r));
   for (const f of cloud?.findings ?? []) if (f.key !== 'healthy' && f.key !== 'other' && !candidates.some((c) => same(c, f))) candidates.push(fromCloud(f));
   const out = (level, named, say, extra = {}) => ({
     ...base, ...extra, level, named, candidates: candidates.slice(0, 4),
