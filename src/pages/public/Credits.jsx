@@ -4,6 +4,7 @@
 // live "crop growing in the field" photos are listed by Commons file, since their author is read from Commons.
 import { IMAGES } from '../../assets/images';
 import CROPS from '../../data/media/crop_photos.json' with { type: 'json' };
+import SAMPLES from '../../data/media/crop_samples.json' with { type: 'json' };
 import DOCTOR from '../../data/media/doctor_examples.json' with { type: 'json' };
 import { CROP_PHOTOS } from '../../data/crop_photos';
 import { CROP_CLASS_NAMES } from '../../engine/cropModels';
@@ -50,6 +51,12 @@ export default function Credits() {
       <ul className="divide-y divide-line">
         {Object.entries(DOCTOR.photos).map(([k, c]) => { const [crop, id] = [k.slice(0, k.indexOf('-')), k.slice(k.indexOf('-') + 1)];
           return <Row key={k} img={`${base}doctor/${k}.webp`} title={L(CROP_CLASS_NAMES[crop]?.[id] ?? { bn: id, en: id })} who={c.author || null} licence={c.licence} page={c.page} />; })}
+      </ul>
+
+      <h2 className="mt-8 text-[16px] font-bold text-ink">{T('নমুনা ছবি (ফসলের ডাক্তার)', 'Sample photos (Crop Doctor)')}</h2>
+      <p className="text-[13px] text-muted">{T('ছবিগুলো ছোট করা হয়েছে; আর কিছু বদলানো হয়নি।', 'The photos were made smaller; nothing else was changed.')}</p>
+      <ul className="divide-y divide-line">
+        {Object.entries(SAMPLES.photos).map(([k, c]) => <Row key={k} img={`${base}samples/${k}.webp`} title={L(c)} who={c.author} licence={c.licence} page={c.page} />)}
       </ul>
 
       <h2 className="mt-8 text-[16px] font-bold text-ink">{T('খেতে ফসলের ছবি (উইকিমিডিয়া কমন্স থেকে সরাসরি)', 'Crops in the field (loaded live from Wikimedia Commons)')}</h2>

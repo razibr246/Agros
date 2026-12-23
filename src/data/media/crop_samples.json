@@ -1,0 +1,147 @@
+{
+ "source": "Project AgML (Gazipur, Bangladesh) and iNaturalist",
+ "fetched": "2026-12-23",
+ "note": "The problem is the name given at the source, not a lab result. No phone model learned from these photos.",
+ "photos": {
+  "rice-leaf-blight": {
+   "crop": "rice",
+   "bn": "পাতা পোড়া (ব্যাকটেরিয়া)",
+   "en": "Bacterial leaf blight",
+   "author": "Project AgML",
+   "licence": "CC BY 4.0",
+   "page": "https://huggingface.co/datasets/Project-AgML/rice_leaf_bacterial_fungal",
+   "place": {
+    "bn": "গাজীপুর, বাংলাদেশ",
+    "en": "Gazipur, Bangladesh"
+   }
+  },
+  "rice-brown-spot": {
+   "crop": "rice",
+   "bn": "বাদামি দাগ",
+   "en": "Brown spot",
+   "author": "Project AgML",
+   "licence": "CC BY 4.0",
+   "page": "https://huggingface.co/datasets/Project-AgML/rice_leaf_bacterial_fungal",
+   "place": {
+    "bn": "গাজীপুর, বাংলাদেশ",
+    "en": "Gazipur, Bangladesh"
+   }
+  },
+  "rice-hispa": {
+   "crop": "rice",
+   "bn": "পামরি পোকা",
+   "en": "Rice hispa",
+   "author": "Project AgML",
+   "licence": "CC BY 4.0",
+   "page": "https://huggingface.co/datasets/Project-AgML/rice_leaf_bacterial_fungal",
+   "place": {
+    "bn": "গাজীপুর, বাংলাদেশ",
+    "en": "Gazipur, Bangladesh"
+   }
+  },
+  "rice-sheath-blight": {
+   "crop": "rice",
+   "bn": "খোল পোড়া",
+   "en": "Sheath blight",
+   "author": "Project AgML",
+   "licence": "CC BY 4.0",
+   "page": "https://huggingface.co/datasets/Project-AgML/rice_leaf_bacterial_fungal",
+   "place": {
+    "bn": "গাজীপুর, বাংলাদেশ",
+    "en": "Gazipur, Bangladesh"
+   }
+  },
+  "rice-healthy": {
+   "crop": "rice",
+   "bn": "সুস্থ পাতা",
+   "en": "Healthy leaf",
+   "author": "Project AgML",
+   "licence": "CC BY 4.0",
+   "page": "https://huggingface.co/datasets/Project-AgML/rice_leaf_bacterial_fungal",
+   "place": {
+    "bn": "গাজীপুর, বাংলাদেশ",
+    "en": "Gazipur, Bangladesh"
+   }
+  },
+  "potato-late-blight": {
+   "crop": "potato",
+   "bn": "নাবি ধসা (মড়ক)",
+   "en": "Late blight",
+   "author": "Eugene Popov",
+   "licence": "CC BY 4.0",
+   "page": "https://www.inaturalist.org/observations/300611510"
+  },
+  "potato-early-blight": {
+   "crop": "potato",
+   "bn": "আগাম ধসা",
+   "en": "Early blight",
+   "author": "Collier Sparks",
+   "licence": "CC0",
+   "page": "https://www.inaturalist.org/observations/296639588"
+  },
+  "tomato-early-blight": {
+   "crop": "tomato",
+   "bn": "আগাম ধসা",
+   "en": "Early blight",
+   "author": "Bryan Rennick",
+   "licence": "CC BY 4.0",
+   "page": "https://www.inaturalist.org/observations/52612208"
+  },
+  "tomato-septoria": {
+   "crop": "tomato",
+   "bn": "সেপ্টোরিয়া পাতার দাগ",
+   "en": "Septoria leaf spot",
+   "author": "B. Phalan",
+   "licence": "CC BY 4.0",
+   "page": "https://www.inaturalist.org/observations/195427704"
+  },
+  "tomato-leaf-mold": {
+   "crop": "tomato",
+   "bn": "পাতার ছাতা রোগ",
+   "en": "Leaf mould",
+   "author": "Eugene Popov",
+   "licence": "CC BY 4.0",
+   "page": "https://www.inaturalist.org/observations/303173872"
+  },
+  "eggplant-epilachna": {
+   "crop": "eggplant",
+   "bn": "কাঁঠালে পোকা",
+   "en": "Epilachna beetle",
+   "author": "Aravinth",
+   "licence": "CC BY 4.0",
+   "page": "https://www.inaturalist.org/observations/58595960"
+  },
+  "taro-leaf-blight": {
+   "crop": "taro",
+   "bn": "পাতা ধসা",
+   "en": "Leaf blight",
+   "author": "mfeaver",
+   "licence": "CC BY 4.0",
+   "page": "https://www.inaturalist.org/observations/161526205"
+  },
+  "bean-rust": {
+   "crop": "bean",
+   "bn": "মরিচা রোগ",
+   "en": "Rust",
+   "author": "Jan Sheppard",
+   "licence": "CC BY 4.0",
+   "page": "https://www.inaturalist.org/observations/181404426"
+  },
+  "maize-rust": {
+   "crop": "maize",
+   "bn": "মরিচা রোগ",
+   "en": "Common rust",
+   "author": "Senna Bryce Robeson",
+   "licence": "CC BY 4.0",
+   "page": "https://www.inaturalist.org/observations/308322258"
+  },
+  "wheat-yellow-rust": {
+   "crop": "wheat",
+   "bn": "হলুদ মরিচা",
+   "en": "Yellow rust",
+   "author": "Gilles San Martin",
+   "licence": "CC BY-SA 4.0",
+   "page": "https://www.inaturalist.org/observations/23502486"
+  }
+ }
+}

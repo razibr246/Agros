@@ -22,17 +22,17 @@ import { combine, optionsWith, asCloud, RECORD } from '../../engine/secondLook';
 export { hasPhoneModel };
 
 /** The crop's own model (rice for every rice season) and the pest model, which serves every crop. */
-export default function PhoneCropModel({ crop, img, onCrop = null }) {
+export default function PhoneCropModel({ crop, img, onCrop = null, sample = false }) {
   const model = MODEL_FOR[crop];
   return (
     <>
-      {model && <ModelCard crop={model} farmCrop={crop} img={img} onCrop={onCrop} />}
+      {model && <ModelCard crop={model} farmCrop={crop} img={img} onCrop={onCrop} sample={sample} />}
       <ModelCard crop="pest" farmCrop={crop} img={img} />
     </>
   );
 }
 
-function ModelCard({ crop, farmCrop, img, onCrop }) {
+function ModelCard({ crop, farmCrop, img, onCrop, sample }) {
   const { s, T, L, dispatch, farmer, toast, today } = useStore();
   const lang = s.lang;
   const rec = MODELS[crop];
@@ -75,8 +75,8 @@ function ModelCard({ crop, farmCrop, img, onCrop }) {
       if (quality?.verdict === 'retake') { finish({ phase: 'done', quality }); return; }
       if (gate && !gate.ok) { finish({ phase: 'done', gate }); return; }
       finish({ phase: 'done', res, gate });
-      // the farmer turned on "always send unsure photos": the case goes to the officer with no tap
-      if (routes) { const r = caseOf({ res, gate, quality }).route; if (r.auto) sendToOfficer({ res, gate, quality }, true); }
+      // the farmer turned on "always send unsure photos": the case goes to the officer with no tap (never a sample photo)
+      if (routes) { const r = caseOf({ res, gate, quality }).route; if (r.auto && !sample) sendToOfficer({ res, gate, quality }, true); }
     } catch {
       finish({ phase: 'error' });
     }

@@ -146,6 +146,8 @@ added there.
   never write a sign from memory). The farmer's tap is an observation, never a diagnosis: no spray text, and it goes to the officer.
   Measure with `node scripts/eval/doctor_web_score.mjs --fast --compare` after a model changes and update the sentence on the card.
   The web photos in `scripts/eval/doctor_web_photos.json` are a test: never train on them.
+  The 15 sample photos on the page (`data/crop_samples.js`, `public/samples/`, `node scripts/photos/crop_samples.mjs`) are real, credited field photos no
+  phone model learned from, picked by eye before any model ran: keep the ones the models get wrong, and never train on them.
   What to do (`engine/cropSolution.js` over `data/knowledge/disease_remedies.js`): farming steps in our own words, each checked against
   the page of that problem in Krishoker Janala or BARI's handbook (`node scripts/fetch/krishoker_janala.mjs --check`,
   `node scripts/fetch/bari_handbook.mjs`). Never add a step, cause or video from memory, and never a spray, product, dose or variety.

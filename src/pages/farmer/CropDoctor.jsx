@@ -96,7 +96,10 @@ export default function CropDoctor() {
   const [lwMm, setLwMm] = useState('14');
   const [lnMm, setLnMm] = useState('11.2');
   const [lesionCrop, setLesionCrop] = useState(null);
-  const cropObj = crop === 'aman' ? AMAN : RABI_CROPS[crop] ?? PHOTO_MODEL_CROPS.find((c) => c.id === crop) ?? chosen.crop;
+  const cropById = (id) => (id === 'aman' ? AMAN : RABI_CROPS[id] ?? PHOTO_MODEL_CROPS.find((c) => c.id === id));
+  const cropObj = cropById(crop) ?? chosen.crop;
+  const sampleCrop = (smp) => (smp.crop === 'rice' ? (amanNow ? 'aman' : 'boro') : smp.crop); // this season's rice
+  const sampleCropName = (smp) => (smp.crop === 'rice' ? { bn: 'ধান', en: 'Rice' } : cropById(smp.crop).name);
   const fw = useFieldWatch(activeParcel); // the same latest pass the Today page shows
   const sat = useMemo(() => (fw.watch ? readField(fw.watch, { today }) : null), [fw.watch, today]);
   const w = liveWeather ? s.live : null;
@@ -188,8 +191,6 @@ export default function CropDoctor() {
     if (langRef.current === lang) return;
     langRef.current = lang;
     clearResult();
-    const sample = CROP_SAMPLES.find((item) => item.id === selectedSample);
-    if (sample && [sample.note.bn, sample.note.en].includes(note.trim())) setNote(sample.note[lang] || sample.note.en);
   }, [lang]);
 
   const chooseCrop = (id) => {
@@ -215,15 +216,18 @@ export default function CropDoctor() {
     const id = invalidateWork();
     setSelectedSample(smp.id);
     setCloudConsent(false);
-    setCrop(smp.crop);
+    setCrop(sampleCrop(smp));
     setImg(null);
-    setNote(smp.note[lang] || smp.note.en);
+    setNote('');
     setSt({ phase: 'idle' });
     setSentId(null);
     setErr(null);
     try {
-      const image = await shrink(smp.image);
-      if (id === workRef.current) setImg(image);
+      const image = await shrink(`${import.meta.env.BASE_URL || '/'}${smp.file}`);
+      if (id === workRef.current) {
+        setImg(image);
+        runOfflineAssessment(id, false, image, sampleCrop(smp));
+      }
     } catch {
       if (id === workRef.current) setErr({ bn: 'নমুনা ছবিটি খোলা যায়নি। আবার চেষ্টা করুন।', en: 'Could not prepare the sample image. Please try again.' });
     }
@@ -290,20 +294,19 @@ export default function CropDoctor() {
     });
   };
 
-  const runOfflineAssessment = async (ownerId = null, cloudUnavailable = false, imgOverride = null) => {
+  const runOfflineAssessment = async (ownerId = null, cloudUnavailable = false, imgOverride = null, forCrop = crop) => {
     const id = typeof ownerId === 'number' ? ownerId : invalidateWork();
     clearTimeout(timerRef.current);
     setSt({ phase: 'checking' });
 
     const targetImg = imgOverride || img;
     let visionReport = null;
-    // a picked sample is a drawing: its colours say nothing about a field, so it is matched on its symptoms only
-    if (targetImg && !selectedSample) {
+    if (targetImg) {
       try {
         const pixels = await extractCanvasPixels(targetImg);
         if (pixels) {
           const metrics = extractLeafMetrics(pixels);
-          visionReport = classifyLeafPixels({ metrics, crop, lang });
+          visionReport = classifyLeafPixels({ metrics, crop: forCrop, lang });
         }
       } catch {
         visionReport = null;
@@ -313,10 +316,9 @@ export default function CropDoctor() {
     timerRef.current = setTimeout(() => {
       if (id !== workRef.current) return;
       timerRef.current = null;
-      const sample = CROP_SAMPLES.find((item) => item.id === selectedSample);
       const fallback = visionReport ?? localCropAssessment({
-        crop,
-        symptomKey: sample && [sample.note.bn, sample.note.en].includes(note.trim()) ? sample.symptomKey : null,
+        crop: forCrop,
+        symptomKey: null,
         context,
         lang,
       });
@@ -333,8 +335,7 @@ export default function CropDoctor() {
   };
 
   const check = async () => {
-    // the samples are drawn illustrations: the cloud doctor can only answer "not a crop photo" for them
-    if (!img || !cloudConsent || selectedSample || st.phase === 'checking') return;
+    if (!img || !cloudConsent || st.phase === 'checking') return;
     const id = invalidateWork();
     const controller = new AbortController();
     requestRef.current = controller;
@@ -366,6 +367,7 @@ export default function CropDoctor() {
     }
   };
 
+  const sample = CROP_SAMPLES.find((item) => item.id === selectedSample) ?? null;
   const rep = st.phase === 'done' ? st.report : null;
   useEffect(() => {
     let alive = true;
@@ -665,12 +667,12 @@ export default function CropDoctor() {
                   </div>
                 )}
 
-                {selectedSample && st.phase !== 'checking' && (
-                  <p className="mx-auto mt-3 max-w-xl rounded-xl border border-amber-200 bg-amber-50 p-3 text-left text-[12.5px] leading-5 text-amber-900">
-                    {T('এটি আঁকা নমুনা ছবি, মাঠের ছবি নয়। তাই এটি শুধু লক্ষণ-তালিকার সঙ্গে মেলানো হয়; AI ডাক্তার ও ফোনের মডেল শুধু আসল ছবি দেখে।', 'This is a drawn sample, not a field photo, so it is only matched against the symptom list. The AI doctor and the phone model look at real photos only.')}
+                {sample && (
+                  <p className="mx-auto mt-3 max-w-xl rounded-xl border border-border bg-white/80 p-3 text-left text-[12.5px] leading-5 text-ink/80">
+                    {T(`নমুনা ছবি, আপনার খেতের নয়। ছবির উৎসে লেখা: `, 'A sample photo, not your field. Its source says: ')}<b>{L(sample.name)}</b>{sample.place ? ` (${L(sample.place)})` : ''}{T('। মডেলকে এই নাম জানানো হয় না; নিচের উত্তরের সঙ্গে মিলিয়ে দেখুন।', '. The models are not told this; compare it with their answer below.')}
                   </p>
                 )}
-                {(st.phase !== 'done' || st.offlineFallback) && !selectedSample && (
+                {(st.phase !== 'done' || st.offlineFallback) && (
                   <label className="mx-auto mt-3 flex min-h-11 max-w-xl cursor-pointer items-start gap-2 rounded-xl border border-border bg-white/80 p-3 text-left text-[12.5px] leading-5 text-ink/80">
                     <input
                       type="checkbox"
@@ -684,8 +686,8 @@ export default function CropDoctor() {
                 <div className="mt-4 flex flex-wrap justify-center gap-2.5">
                   {st.phase !== 'checking' && (st.phase !== 'done' || st.offlineFallback) && (
                     <>
-                      {!selectedSample && <Button disabled={!cloudConsent} onClick={check} className="btn-gloss min-h-[48px] shadow-sm"><ScanLine size={17} />{T('ক্লাউড AI-তে দেখান', 'Ask cloud AI')}</Button>}
-                      <Button variant={selectedSample ? 'primary' : 'secondary'} onClick={() => runOfflineAssessment()} className="min-h-[48px]"><Sparkles size={16} />{T('অফলাইনে দেখুন', 'Check offline')}</Button>
+                      <Button disabled={!cloudConsent} onClick={check} className="btn-gloss min-h-[48px] shadow-sm"><ScanLine size={17} />{T('ক্লাউড AI-তে দেখান', 'Ask cloud AI')}</Button>
+                      <Button variant="secondary" onClick={() => runOfflineAssessment()} className="min-h-[48px]"><Sparkles size={16} />{T('অফলাইনে দেখুন', 'Check offline')}</Button>
                     </>
                   )}
                   {st.phase === 'checking' && (
@@ -717,11 +719,11 @@ export default function CropDoctor() {
             <div className="flex items-center justify-between gap-2">
               <span className="text-[13px] font-bold text-primary-950 flex items-center gap-1.5">
                 <Sparkles size={14} className="text-primary-700" />
-                {T('নমুনা ছবি দিয়ে ফর্মটি দেখে নিন:', 'Try the form with a sample illustration:')}
+                {T('নিজের ছবি নেই? আসল মাঠের ছবি দিয়ে দেখুন', 'No photo of your own? Try a real field photo')}
               </span>
-              <span className="text-[11.5px] text-muted">{T('এক ক্লিকে যাচাই', 'One-tap check')}</span>
+              <span className="shrink-0 whitespace-nowrap text-[11.5px] text-muted">{T(`${num(CROP_SAMPLES.length, 'bn')}টি ছবি`, `${CROP_SAMPLES.length} photos`)}</span>
             </div>
-            <div className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-3">
+            <div className="mt-2.5 grid grid-cols-3 gap-2 sm:grid-cols-5">
               {CROP_SAMPLES.map((smp) => {
                 const active = selectedSample === smp.id;
                 return (
@@ -735,17 +737,16 @@ export default function CropDoctor() {
                         : 'border-border/80 bg-white/70 hover:border-primary-300 hover:bg-white'
                     }`}
                   >
-                    <div className="relative h-14 w-full overflow-hidden rounded-lg bg-black/5">
-                      <img src={smp.image} alt={L(smp.name)} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                    <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-black/5">
+                      <img src={`${import.meta.env.BASE_URL || '/'}${smp.file}`} alt={`${L(sampleCropName(smp))}: ${L(smp.name)}`} title={smp.credit} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
                       {active && (
                         <span className="absolute top-1 right-1 grid h-4 w-4 place-items-center rounded-full bg-primary-600 text-white shadow-xs">
                           <CheckCircle2 size={12} />
                         </span>
                       )}
                     </div>
-                    <span className="mt-1.5 line-clamp-2 text-[12.5px] font-bold leading-snug text-ink">{L(smp.name)}</span>
-                    <span className="line-clamp-2 text-[11px] leading-snug text-muted">{L(smp.desc)}</span>
-                    <span className="mt-0.5 text-[10.5px] font-medium text-amber-800">{T('নমুনা আঁকা ছবি', 'Illustration, not a field photo')}</span>
+                    <span className="mt-1.5 text-[12.5px] font-bold leading-snug text-ink">{L(sampleCropName(smp))}</span>
+                    <span className="line-clamp-2 text-[11.5px] leading-snug text-muted">{L(smp.name)}</span>
                   </button>
                 );
               })}
@@ -754,7 +755,7 @@ export default function CropDoctor() {
 
           {/* the crop's own phone model (rice, wheat, mustard, lentil) and the insect model, each shown once a Kaggle or
               Colab run has written its results (a real photo only) */}
-          {!selectedSample && <PhoneCropModel crop={crop} img={img} onCrop={(id) => chooseCrop(id === 'rice' ? (amanNow ? 'aman' : 'boro') : id)} />}
+          <PhoneCropModel crop={crop} img={img} sample={Boolean(sample)} onCrop={(id) => chooseCrop(id === 'rice' ? (amanNow ? 'aman' : 'boro') : id)} />
 
           <label className="mt-4 block" htmlFor="cd-note">
             <span className="text-[14px] font-semibold text-ink">
@@ -913,7 +914,7 @@ export default function CropDoctor() {
                 {st.offlineFallback && !safeRep.on_device_pixel_check && (
                   <div className="mt-3.5 flex items-center gap-2 rounded-xl border border-primary-200 bg-primary-50/70 p-3 text-[12.5px] leading-5 text-primary-950 shadow-2xs">
                     <Sparkles size={16} className="shrink-0 text-primary-700" />
-                    <span>{T('অফলাইনে ছবির ভেতর দেখা যায় না। এই ফল শুধু আপনার বাছাই করা নমুনা বা লেখা লক্ষণের সঙ্গে ফসলের সমস্যা-তালিকা মিলিয়ে দেখায়; রোগ নির্ণয় বা সম্ভাবনার শতাংশ নয়।', 'Offline mode cannot inspect image pixels. This only matches your selected sample or written symptom against a crop reference list; it is not a diagnosis or a probability score.')}</span>
+                    <span>{T('অফলাইনে ছবির ভেতর দেখা যায় না। এই ফল শুধু আপনার লেখা লক্ষণের সঙ্গে ফসলের সমস্যা-তালিকা মিলিয়ে দেখায়; রোগ নির্ণয় বা সম্ভাবনার শতাংশ নয়।', 'Offline mode cannot inspect image pixels. This only matches your written symptom against a crop reference list; it is not a diagnosis or a probability score.')}</span>
                   </div>
                 )}
 

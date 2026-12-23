@@ -40,3 +40,17 @@ test('the phone models start under the live security policy: their runtime is se
   assert.ok(readFileSync(at('public/vendor/ort/ort.wasm.min.mjs'), 'utf8').includes(`v${version}`));
   for (const f of ['ort-wasm-simd-threaded.mjs', 'ort-wasm-simd-threaded.wasm']) assert.ok(readFileSync(at(`public/vendor/ort/${f}`)).length > 10_000, f);
 });
+
+test('every sample photo is a real file with an open licence, a source page and a phone model, and none was trained on', async () => {
+  const fs = await import('node:fs'), { MODEL_FOR } = await import('./cropModels.js');
+  const at = (p) => new URL(`../../${p}`, import.meta.url), read = (p) => JSON.parse(fs.readFileSync(at(p), 'utf8'));
+  const photos = Object.entries(read('src/data/media/crop_samples.json').photos);
+  const trained = new Set(read('notebooks/local/web_train_photos.json').rows.map((r) => String(r[1])));
+  assert.ok(photos.length >= 10);
+  for (const [id, p] of photos) {
+    assert.ok(fs.existsSync(at(`public/samples/${id}.webp`)), id);
+    assert.match(p.licence, /^CC(0| BY(-SA)? 4\.0)$/, id);
+    assert.ok(p.author && p.page.startsWith('https://') && MODEL_FOR[p.crop], id);
+    assert.ok(!trained.has(p.page.split('/').pop()), `${id} is in the training list`);
+  }
+});

@@ -21,4 +21,4 @@ dates for every file: [docs/DATA_SOURCES.md](../../docs/DATA_SOURCES.md).
 The `.js` files here are data modules the app imports directly: `upazilas.js` (the seven upazilas and their officers),
 `demo.js` (**sample** farmers and requests), `stories.js` (the seven upazilas' order and division names),
 `parcels.js` (the register, with its satellite pictures), `advice.js`, `crop_problems.js` (BARI, BRRI and
-DAE guidance), `crop_photos.js`, `crop_samples.js` (sample symptom leaves for the Crop Doctor) and `upazila_facts.js`.
+DAE guidance), `crop_photos.js`, `crop_samples.js` (real, credited sample photos for the Crop Doctor) and `upazila_facts.js`.

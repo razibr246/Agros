@@ -441,6 +441,14 @@ for _c, (_repo, _bn, _en, _lic, _gb) in NEW_CROPS.items():
     CROPS[_c] = dict(bn=_bn, en=_en, parts=[dict(kind='hf', repo=_repo, source=f'huggingface.co/datasets/Project-AgML/{_repo}',
                                                licence=_lic, alias=HEALTHY_ALIAS)])
     SETS_FOR[_c] = []   # Hugging Face only: no Kaggle set to attach
+# Round 5 (23 Dec 2026): on 422 iNaturalist photos of whole plants the crop check named 23 of 130 of its crops, because it had
+# seen leaves close up only. AGROS_GATE_WILD=1 teaches it all 37 crops, from the disease sets (a cap each) and from field photos
+# of whole plants (web_train_photos.json, crop "gate"; no photographer of the test in scripts/eval/crop_photos.json).
+if os.environ.get('AGROS_GATE_WILD') == '1':
+    # rice alone has some 15 sets: a small cap each keeps the crops even, and keeps the field photos from being drowned out
+    _per = int(os.environ.get('AGROS_GATE_CAP', '60'))
+    CROPS['gate']['parts'] = [*[{**p, 'files': 2, 'cap': 900 if p.get('slug') in ('caltech256', 'plantdisease', 'ip02-dataset') else _per} for p in CROPS['gate']['parts']],
+                              *[{**as_(CROPS[c]['parts'][0], c), 'cap': 500, 'files': 2} for c in NEW_CROPS], web('gate', 3)]
 # end of crop tables
 
 
@@ -451,13 +459,18 @@ def find_root(slug):
     raise SystemExit(f'dataset {slug} not found under {DATA}')
 
 
-def hf_folder(repo, alias):
+def hf_folder(repo, alias, files=None):
     """An AgML parquet set written out as class folders once (label names from the parquet's own feature metadata)."""
     import pyarrow.parquet as pq, io
     from huggingface_hub import snapshot_download
     out = CACHE.parent / 'hf_folders' / repo
     if out.exists(): return out
-    src = snapshot_download(repo_id=repo if '/' in repo else f'Project-AgML/{repo}', repo_type='dataset', local_dir=str(CACHE.parent / 'hf' / repo),
+    rid = repo if '/' in repo else f'Project-AgML/{repo}'; only = None
+    if files:   # a part of a big set: its first parquet files (their rows are shuffled across classes or not: 'cap' evens the crops)
+        from huggingface_hub import HfApi
+        only = [f for f in sorted(HfApi().list_repo_files(rid, repo_type='dataset')) if f.endswith('.parquet') and 'augmented' not in f]
+        only = only[::max(1, len(only) // files)][:files]
+    src = snapshot_download(repo_id=rid, repo_type='dataset', local_dir=str(CACHE.parent / 'hf' / repo), allow_patterns=only,
                             ignore_patterns=['augmented/*', '*augmented*'])
     for f in sorted(pathlib.Path(src).rglob('*.parquet')):
         t = pq.read_table(f); meta = json.loads(t.schema.metadata[b'huggingface'])
@@ -516,7 +529,7 @@ def photos_of(crop):
     rng = np.random.default_rng(SEED); by = {}
     for part in parts_of(crop):
         try:
-            root = (hf_folder(part['repo'], part['alias']) if part['kind'] == 'hf' else web_folder(crop) if part['kind'] == 'web' else
+            root = (hf_folder(part['repo'], part['alias'], part.get('files')) if part['kind'] == 'hf' else web_folder(crop) if part['kind'] == 'web' else
                     hf_files(part['repo']) if part['kind'] == 'hf_files' else
                     pathlib.Path(part['path']) if part['kind'] == 'local' else find_root(part['slug']))
         except (Exception, SystemExit) as e:   # one missing or unreadable set must not cost the crop its run: logged, skipped
