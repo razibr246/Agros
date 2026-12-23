@@ -46,9 +46,9 @@ const JOBS = {
     const shown = Object.values(read(`${ROOT}src/data/media/crop_samples.json`, { photos: {} }).photos).map((p) => Number(p.page.split('/').pop()));
     const mine = read(NEW_LIST, []), known = new Set([...read(REPO_LIST, { rows: [] }).rows, ...mine].map((r) => r[0]));
     const page = Math.floor((st.turn.photos - 1) / SEEK.length) % 3 + 1;
-    const r = await get(`${API}?taxon_name=${encodeURIComponent(seek.taxon)}&photos=true&photo_license=cc0,cc-by,cc-by-sa,cc-by-nc,cc-by-nc-sa&per_page=200&page=${page}&order_by=id`);
+    const r = await get(`${API}?taxon_name=${encodeURIComponent(seek.taxon)}&photos=true&quality_grade=research&photo_license=cc0,cc-by,cc-by-sa,cc-by-nc,cc-by-nc-sa&per_page=200&page=${page}&order_by=id`);
     if (!r) return log('photos', 'iNaturalist did not answer; nothing added');
-    const rows = usable(r.results.filter((o) => !shown.includes(o.id)), seek, { banned, known });
+    const rows = usable(r.results.filter((o) => !shown.includes(o.id)), seek, { banned, known, waiting: mine });
     fs.writeFileSync(NEW_LIST, JSON.stringify([...mine, ...rows]));
     log('photos', `${seek.crop} ${seek.cls}: ${rows.length} new photos (${mine.length + rows.length} waiting in all)`);
   },

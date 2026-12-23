@@ -21,12 +21,13 @@ export const SEEK = [
 export const LICENCES = ['cc0', 'cc-by', 'cc-by-sa', 'cc-by-nc', 'cc-by-nc-sa'];
 const LAB = /\bPDA\b|conidi|microscop|spore|\bagar\b|µm|in culture/i; // a dish or a slide is not a sick leaf in a field
 
-/** Rows to add from iNaturalist observations: open licence, right host, not a lab picture, no test photographer, not listed yet. */
-export function usable(observations, seek, { banned, known, perUser = 3 }) {
-  const rows = [], users = {};
+/** Rows to add from iNaturalist observations: a name several people agreed on (research grade), open licence, right host, not a lab picture, no test photographer, not listed yet. */
+export function usable(observations, seek, { banned, known, waiting = [], perUser = 5 }) {
+  const rows = [], users = {}; // one person's photos stay few over all turns, so nobody can teach the model alone
+  waiting.forEach((r) => { if (r[3] === seek.crop) users[r[2]] = (users[r[2]] ?? 0) + 1; });
   for (const o of observations ?? []) {
     const text = [o.description, ...(o.tags ?? []), ...(o.ofvs ?? []).map((f) => `${f.value ?? ''} ${f.taxon?.name ?? ''}`)].join(' ');
-    if (!o.user || banned.has(o.user.id) || LAB.test(text) || (seek.host && !seek.host.test(text))) continue;
+    if (!o.user || o.quality_grade !== 'research' || banned.has(o.user.id) || LAB.test(text) || (seek.host && !seek.host.test(text))) continue;
     for (const p of (o.photos ?? []).slice(0, 2)) {
       const ext = /\.(jpe?g|png)/i.exec(p.url ?? '')?.[1];
       if (!ext || !LICENCES.includes(p.license_code) || known.has(p.id) || (users[o.user.id] ?? 0) >= perUser) continue;

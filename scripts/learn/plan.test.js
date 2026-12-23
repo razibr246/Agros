@@ -4,7 +4,7 @@ import { SEEK, usable, nextJob, trainNext, mayApply, EVERY_H, TRAIN } from './pl
 import { CROP_CLASS_NAMES } from '../../src/engine/cropModels.js';
 
 const H = 3600e3, seek = SEEK.find((s) => s.crop === 'rice' && s.cls === 'blast');
-const obs = (id, user, more = {}) => ({ id, user: { id: user }, description: 'on rice', photos: [{ id: id * 10, license_code: 'cc-by', url: 'https://x/square.jpg' }], ...more });
+const obs = (id, user, more = {}) => ({ id, user: { id: user }, quality_grade: 'research', description: 'on rice', photos: [{ id: id * 10, license_code: 'cc-by', url: 'https://x/square.jpg' }], ...more });
 
 test('the loop looks only for classes the doctor knows', () => {
   for (const s of SEEK) assert.ok(CROP_CLASS_NAMES[s.crop]?.[s.cls], `${s.crop} ${s.cls}`);
@@ -12,8 +12,13 @@ test('the loop looks only for classes the doctor knows', () => {
 
 test('a photo is taken only with an open licence, on the right plant, from no test photographer, once', () => {
   const list = [obs(1, 7), obs(2, 8), obs(3, 9, { description: 'On Leersia hexandra grass' }), obs(4, 9, { photos: [{ id: 40, license_code: null, url: 'a.jpg' }] }),
-    obs(5, 9, { description: 'rice, colony on PDA' }), obs(6, 9), obs(6, 9)];
+    obs(5, 9, { description: 'rice, colony on PDA' }), obs(6, 9), obs(6, 9), obs(7, 9, { quality_grade: 'needs_id' })];
   assert.deepEqual(usable(list, seek, { banned: new Set([7]), known: new Set([20]) }).map((r) => r[1]), [6]);
+});
+
+test('one person cannot fill the list, even over many turns', () => {
+  const waiting = Array.from({ length: 5 }, (_, i) => [i, i, 9, 'rice', 'blast', 'cc-by', 'jpg']);
+  assert.deepEqual(usable([obs(11, 9), obs(12, 10)], seek, { banned: new Set(), known: new Set(), waiting }).map((r) => r[1]), [12]);
 });
 
 test('one job a turn, the most overdue first, and heavy work waits while the computer is busy', () => {
