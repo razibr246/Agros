@@ -311,6 +311,21 @@ function normalizeBbox(box) {
   return null;
 }
 
+/** The abstention codes in a farmer's words. A code with no sentence is left out, never shown raw. */
+export const NO_SPRAY_WHY = {
+  not_crop_photo: { bn: 'ছবিটি ফসলের মনে হচ্ছে না', en: 'it does not look like a crop photo' },
+  unusable_image: { bn: 'ছবিটি যথেষ্ট পরিষ্কার নয়', en: 'the photo is not clear enough' },
+  stage1_crop_unverified: { bn: 'কোন ফসল তা এই পরীক্ষায় মেলানো যায়নি', en: 'this check could not confirm the crop' },
+  no_findings: { bn: 'এই পরীক্ষা কোনো রোগের নাম বলে না', en: 'this check names no disease' },
+  low_confidence: { bn: 'উত্তরটি যথেষ্ট নিশ্চিত নয়', en: 'the answer is not sure enough' },
+  low_margin: { bn: 'দুটি কারণ প্রায় সমান সম্ভাব্য', en: 'two causes are almost equally likely' },
+};
+export function whyNoSpray(reasons = [], lang = 'bn') {
+  const said = reasons.filter((r) => NO_SPRAY_WHY[r] && !(r === 'low_confidence' && reasons.includes('no_findings'))).map((r) => NO_SPRAY_WHY[r][lang === 'en' ? 'en' : 'bn']);
+  if (!said.length) return lang === 'en' ? 'the answer is not sure enough' : NO_SPRAY_WHY.low_confidence.bn;
+  return said.length === 1 ? said[0] : `${said.slice(0, -1).join(', ')} ${lang === 'en' ? 'and' : 'আর'} ${said.at(-1)}`;
+}
+
 /**
  * Build a compact cropped lesion escalation payload for the union SAAO when the model abstains
  * or flags urgent/ambiguous field symptoms. Never embeds raw untrusted instructions or oversized blobs.
@@ -377,8 +392,8 @@ export function buildSaaoEscalation({
     safeFarmerNote: noteCheck.flagged ? '' : noteCheck.clean,
     noteFlagged: noteCheck.flagged,
     escalationSummary: lang === 'en'
-      ? `SAAO verification needed for ${cropInfo.en}: automated check abstained (${reasons.join(', ') || 'low certainty'}). Spray prescription withheld.`
-      : `${cropInfo.bn}-এর ছবিতে স্বয়ংক্রিয় নিশ্চয়তা কম থাকায় (${reasons.join(', ') || 'অনিশ্চিত'}) বালাইনাশক পরামর্শ বন্ধ রাখা হয়েছে; উপসহকারী কৃষি কর্মকর্তার (SAAO) যাচাই প্রয়োজন।`,
+      ? `No spray is suggested for this ${cropInfo.en} photo, because ${whyNoSpray(reasons, 'en')}. Ask your agriculture officer (SAAO) to look at it.`
+      : `${cropInfo.bn}-এর এই ছবিতে কোনো স্প্রের পরামর্শ দেওয়া হলো না, কারণ ${whyNoSpray(reasons, 'bn')}। উপসহকারী কৃষি কর্মকর্তাকে (SAAO) ছবিটি দেখান।`,
   };
 }
 

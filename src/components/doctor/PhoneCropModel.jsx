@@ -91,7 +91,7 @@ function ModelCard({ crop, farmCrop, img, onCrop, sample, ask = 0, onAnswer = nu
       : !r ? '' : r.withheld ? T('নাম বলা যাচ্ছে না', 'No name from this model')
       : r.sure ? T(`সম্ভবত: ${r.top.bn} ${p}`, `Likely: ${r.top.en} ${p}`)
       : r.gated ? T(`হতে পারে: ${r.top.bn} ${p}`, `Possibly: ${r.top.en} ${p}`) : T('নিশ্চিত নয়, বিস্তারিত দেখুন', 'Not sure, see the details');
-    onAnswer({ img, phase: shown.phase, text, sure: Boolean(r?.sure) });
+    onAnswer({ img, phase: shown.phase, text, sure: Boolean(r?.sure), gate: shown.gate ?? null, read: Boolean(r) && !r.withheld });
   }, [st, img, lang]);
   if (!rec || !img) return null;
   // a result belongs to the photo and the crop it was run on: after a change of crop the photo is checked again

@@ -85,6 +85,11 @@ export default function CropDoctor() {
   useEffect(() => { if (img && s.doctorAutoAsk && hasPhoneModel(crop)) setAsk((a) => ({ img, n: (a?.n ?? 0) + 1 })); }, [img, crop, s.doctorAutoAsk]);
   // on a wide screen the answer fills the right-hand card, on a phone it sits right under the photo; fixed per photo, so turning the screen never runs it twice
   const wide = useMemo(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches, [img]);
+  const cropSeen = !answer ? null // what Agros AI's crop check said about this photo
+    : answer.phase === 'running' ? { ok: false, text: T('Agros AI দেখছে…', 'Agros AI is looking…') }
+    : answer.gate && !answer.gate.ok ? { ok: false, text: T('Agros AI: এই ফসলের ছবি মনে হচ্ছে না।', 'Agros AI: this does not look like the crop you chose.') }
+    : answer.gate?.checked && !answer.gate.unsure ? { ok: true, text: T('Agros AI: হ্যাঁ, ছবিটি এই ফসলেরই মনে হচ্ছে।', 'Agros AI: yes, it looks like the crop you chose.') }
+    : answer.read ? { ok: false, text: T('Agros AI নিশ্চিত নয়; ফসল ঠিক বেছেছেন কিনা দেখে নিন।', 'Agros AI is not sure; check that you chose the right crop.') } : null;
   const askAgros = hasPhoneModel(crop) && ( // one control: the green button is the tick. Ticked, this photo and every later one is answered by itself
     <label className="btn-gloss inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2.5 rounded-xl bg-primary-700 px-4 text-[15px] font-semibold text-white shadow-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary-700">
       <input type="checkbox" checked={Boolean(s.doctorAutoAsk)} onChange={(e) => dispatch({ type: 'set', patch: { doctorAutoAsk: e.target.checked } })} title={T('টিক দিলে প্রতিটি ছবি Agros AI নিজে দেখবে', 'Ticked, Agros AI checks every photo by itself')} className="h-5 w-5 shrink-0 cursor-pointer accent-white" />
@@ -241,7 +246,7 @@ export default function CropDoctor() {
       if (id === workRef.current) {
         setImg(image);
         setTimeout(() => photoRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); // the photo and its answer are above the samples
-        if (!hasPhoneModel(sampleCrop(smp))) runOfflineAssessment(id, false, image, sampleCrop(smp)); // the colour check names nothing: only where Agros AI has no model
+        runOfflineAssessment(id, false, image, sampleCrop(smp)); // the colour check, shown under Agros AI's answer
       }
     } catch {
       if (id === workRef.current) setErr({ bn: 'নমুনা ছবিটি খোলা যায়নি। আবার চেষ্টা করুন।', en: 'Could not prepare the sample image. Please try again.' });
@@ -266,7 +271,7 @@ export default function CropDoctor() {
         const image = await shrink(reader.result);
         if (id === workRef.current) {
           setImg(image);
-          if (!hasPhoneModel(crop)) runOfflineAssessment(id, false, image);
+          runOfflineAssessment(id, false, image);
         }
       } catch {
         if (id === workRef.current) setErr({ bn: 'ছবিটি খোলা যাচ্ছে না। JPG বা PNG ছবি দিয়ে আবার চেষ্টা করুন।', en: 'Could not read that image. Please try a JPG or PNG photo.' });
@@ -321,7 +326,7 @@ export default function CropDoctor() {
         const pixels = await extractCanvasPixels(targetImg);
         if (pixels) {
           const metrics = extractLeafMetrics(pixels);
-          visionReport = classifyLeafPixels({ metrics, crop: forCrop, lang });
+          visionReport = { ...classifyLeafPixels({ metrics, crop: forCrop, lang }), colour_shares: generateFalseColorSpectralMap(pixels).stats };
         }
       } catch {
         visionReport = null;
@@ -838,7 +843,7 @@ export default function CropDoctor() {
 
         <Card data-tour="doc-result" className={`spotlight-card p-5 sm:p-6 lg:sticky! lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto ${asked && !wide && st.phase === 'idle' ? 'hidden' : ''}`}>
           {wide && agrosAnswer}
-          <div key={st.phase} className="swap-in">
+          <div key={st.phase} className={`swap-in ${wide && asked && st.phase !== 'idle' ? 'mt-6' : ''}`}>
             {st.phase === 'idle' && !asked && (
               <div className="grid h-full min-h-76 place-items-center text-center">
                 <div>
@@ -907,8 +912,8 @@ export default function CropDoctor() {
                   </div>
                   <div className="flex shrink-0 flex-col items-end gap-1.5">
                     <Tags list={st.offlineFallback ? ['RULE'] : ['AI']} />
-                    {/* no urgency for a photo the doctor could not read: there is nothing to act on yet */}
-                    {(st.offlineFallback || safeRep.is_crop_photo !== false) && (
+                    {/* no urgency for a photo the doctor could not read: there is nothing to act on yet; and colours alone never say "not urgent" */}
+                    {(st.offlineFallback || safeRep.is_crop_photo !== false) && !(safeRep.on_device_pixel_check && (safeRep.urgency ?? 'low') === 'low') && (
                       <Badge tone={URGENCY[safeRep.urgency ?? 'low'].tone} dot={safeRep.urgency === 'high'}>
                         {safeRep.urgency === 'high' && <AlertTriangle size={12} />}
                         {L(URGENCY[safeRep.urgency ?? 'low'])}
@@ -919,25 +924,25 @@ export default function CropDoctor() {
 
                 {/* Two-Stage Hierarchical Crop -> Disease Readout */}
                 <div className="mt-3.5 grid gap-2 sm:grid-cols-2">
-                  <div className={`rounded-xl border p-3 text-[12.5px] ${safeRep.stage1?.passed ? 'border-emerald-200 bg-emerald-50/60' : 'border-amber-200 bg-amber-50/70'}`}>
+                  <div className={`rounded-xl border p-3 text-[12.5px] ${safeRep.stage1?.passed || (safeRep.on_device_pixel_check && cropSeen?.ok) ? 'border-emerald-200 bg-emerald-50/60' : 'border-amber-200 bg-amber-50/70'}`}>
                     <div className="font-bold text-ink">
-                      {T('ধাপ ১: ফসল যাচাই', 'Stage 1: Crop Verification')}
+                      {T('ধাপ ১: এটা কি এই ফসল?', 'Step 1: Is it this crop?')}
                     </div>
                     <div className="mt-1 text-ink/85">
                       {safeRep.stage1?.passed
                         ? T(`নিশ্চিত (${L(cropObj.name)}${safeRep.stage1.cropConfidence != null ? `, ${num(Math.round(safeRep.stage1.cropConfidence * 100), 'bn')}%` : ''})`, `Verified (${L(cropObj.name)}${safeRep.stage1.cropConfidence != null ? `, ${Math.round(safeRep.stage1.cropConfidence * 100)}%` : ''})`)
-                        : safeRep.on_device_pixel_check ? T('যাচাই হয়নি: রঙ-পরীক্ষা ফসল চেনে না; সেটা মেলায় উপরের ফোনের মডেল।', 'Not checked: the colour test cannot recognise a crop; the phone model above does that.')
+                        : safeRep.on_device_pixel_check ? (cropSeen ? cropSeen.text : T('Agros AI-তে টিক দিন, সে ছবি দেখে ফসল মিলিয়ে দেবে।', 'Tick Ask Agros AI and it will check the crop from the photo.'))
                         : T(`যাচাই সম্পূর্ণ হয়নি (${safeRep.stage1?.reason || 'unverified'})`, `Unverified (${safeRep.stage1?.reason || 'unverified'})`)}
                     </div>
                   </div>
                   <div className={`rounded-xl border p-3 text-[12.5px] ${!sprayHidden ? 'border-emerald-200 bg-emerald-50/60' : 'border-amber-200 bg-amber-50/70'}`}>
                     <div className="font-bold text-ink">
-                      {T('ধাপ ২: রোগ ও স্প্রে গেট', 'Stage 2: Disease & Spray Gate')}
+                      {T('ধাপ ২: রোগ ও স্প্রে', 'Step 2: Disease and spray')}
                     </div>
                     <div className="mt-1 text-ink/85">
                       {!sprayHidden
                         ? T(`নিশ্চিত সীমার উপরে (≥${bnDigits(Math.round(CONFORMAL_CONFIDENCE_THRESHOLD * 100))}%, ব্যবধান ≥${bnDigits(Math.round(CONFORMAL_MARGIN_THRESHOLD * 100))}%)`, `Passed conformal gate (≥${Math.round(CONFORMAL_CONFIDENCE_THRESHOLD * 100)}%, margin ≥${Math.round(CONFORMAL_MARGIN_THRESHOLD * 100)}%)`)
-                        : T('কনফর্মাল বিরতি (Abstention): বালাইনাশক পরামর্শ লুকানো', 'Conformal abstention: pesticide advice hidden')}
+                        : <>{safeRep.on_device_pixel_check && answer?.read && <b className="block">Agros AI: {answer.text}</b>}{T('কর্মকর্তা নিশ্চিত না করা পর্যন্ত স্প্রের পরামর্শ দেখানো হয় না।', 'No spray advice until an officer confirms it.')}</>}
                     </div>
                   </div>
                 </div>
@@ -955,12 +960,18 @@ export default function CropDoctor() {
                       <Sparkles size={15} className="text-primary-700" />
                       <span>{T('অফলাইন পিক্সেল রঙ-পরীক্ষা · রোগ নির্ণয় নয়', 'Offline pixel-colour check · not a diagnosis')}</span>
                     </div>
-                    <p className="mt-1 text-primary-900/90">
-                      {T(
-                        `ছবির রঙের মান থেকে সবুজ সূচক (GLI) ${num(safeRep.vision_metrics.gli, lang, { dp: 2 })}, হলুদ-লাল অনুপাত ${num(safeRep.vision_metrics.chlorosis, lang, { dp: 2 })}, আর গাঢ় বাদামি পিক্সেলের ভাগ ${num(safeRep.vision_metrics.necroticPct, lang, { dp: 1 })}% হিসাব করা হয়েছে। আলো ও পেছনের রং ফল বদলাতে পারে।`,
-                        `RGB pixel values only: green index (GLI) ${num(safeRep.vision_metrics.gli, lang, { dp: 2 })}, yellow-red ratio ${num(safeRep.vision_metrics.chlorosis, lang, { dp: 2 })}, and dark-brown pixel share ${num(safeRep.vision_metrics.necroticPct, lang, { dp: 1 })}%. Lighting and background can change these values.`
-                      )}
-                    </p>
+                    {safeRep.colour_shares && (
+                      <dl className="mt-2 grid gap-1.5">
+                        {[[T('সবুজ', 'Green'), safeRep.colour_shares.greenPct, 'bg-emerald-600'], [T('হলুদ', 'Yellow'), safeRep.colour_shares.chlorosisPct, 'bg-amber-500'], [T('বাদামি বা কালচে', 'Brown or dark'), safeRep.colour_shares.necroticPct, 'bg-red-700'], [T('অন্য রং', 'Other'), safeRep.colour_shares.otherPct, 'bg-slate-400']].map(([name, v, bar]) => (
+                          <div key={name} className="grid grid-cols-[7.5rem_1fr_3rem] items-center gap-2">
+                            <dt>{name}</dt>
+                            <dd aria-hidden="true" className="h-2.5 overflow-hidden rounded-full bg-black/[.07]"><span className={`block h-full rounded-full ${bar}`} style={{ width: `${v}%` }} /></dd>
+                            <dd className="text-right font-bold tabular">{num(Math.round(v), lang)}%</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    )}
+                    <p className="mt-2 text-primary-900/90">{T('ছবির কতটা জুড়ে কোন রং। আলো, মাটি ও পেছনের জিনিসের রংও এতে ধরা পড়ে।', 'How much of the photo each colour covers. Light, soil and the background count too.')}</p>
                   </div>
                 )}
 
@@ -1044,7 +1055,7 @@ export default function CropDoctor() {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="flex items-center gap-2 font-bold text-amber-900">
                         <ShieldAlert size={18} />
-                        {T('কনফর্মাল অ্যাবস্টেনশন: কীটনাশক/স্প্রে পরামর্শ লুকানো হয়েছে', 'Conformal Abstention: Pesticide/Spray Advice Withheld')}
+                        {T('স্প্রের পরামর্শ দেওয়া হলো না', 'No spray advice from this photo')}
                       </span>
                       <Tags list={['RULE']} />
                     </div>
@@ -1056,7 +1067,7 @@ export default function CropDoctor() {
                       <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-amber-200 bg-white/85 p-2.5">
                         <img src={lesionCrop.dataUrl} alt={T('SAAO-তে পাঠানোর জন্য আক্রান্ত অংশের কাটা ছবি', 'Cropped lesion photo for SAAO escalation')} className="h-16 w-16 rounded-lg object-cover border border-border" />
                         <div className="min-w-0 flex-1 text-[12.5px] leading-5 text-ink/85">
-                          <div className="font-bold">{T('SAAO এস্কেলেশন পেলোড প্রস্তুত', 'SAAO Cropped Lesion Escalation Ready')}</div>
+                          <div className="font-bold">{T('দাগের কাটা ছবি পাঠানোর জন্য তৈরি', 'The cropped spot is ready to send')}</div>
                           <div className="text-muted">
                             {T(`আক্রান্ত অংশ ≤৩৮৪ পিক্সেল (${num(Math.round((safeRep.saao_escalation?.lesionCrop?.byteLength ?? 0) / 1024), 'bn')} KB)`, `Cropped lesion ≤384 px (${Math.round((safeRep.saao_escalation?.lesionCrop?.byteLength ?? 0) / 1024)} KB)`)}
                           </div>

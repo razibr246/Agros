@@ -8,6 +8,7 @@ import {
   shouldAbstain,
   evaluateAbstention,
   buildSaaoEscalation,
+  whyNoSpray,
   checkDoctorRedLines,
   enforceDoctorSafety,
 } from './cropDoctor.js';
@@ -269,3 +270,14 @@ test('api/doctor defaults to gemini-4-hydrogen and includes VPD and Chokh pre-wi
   assert.match(prompt, /Chokh pre-wilting check: LRI 20%, VPD 1\.85 kPa, status PRE_WILTING/);
 });
 
+test('why no spray is suggested is said in plain words, never as a code', () => {
+  const all = ['not_crop_photo', 'unusable_image', 'stage1_crop_unverified', 'no_findings', 'low_confidence', 'low_margin'];
+  for (const lang of ['bn', 'en']) {
+    for (const reasons of [all, [], ['a_new_code'], ...all.map((r) => [r])]) {
+      const said = whyNoSpray(reasons, lang);
+      assert.ok(said.length > 10 && !said.includes('_'), said);
+    }
+    const summary = buildSaaoEscalation({ crop: 'boro', report: {}, abstention: { abstain: true, reasons: all }, lang }).escalationSummary;
+    assert.ok(!/[a-z]_[a-z]/.test(summary), summary);
+  }
+});

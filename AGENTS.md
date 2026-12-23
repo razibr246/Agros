@@ -167,7 +167,7 @@ added there.
   Kaggle runs and starts one for the weakest crop once it has 60 new photos and GPU hours. Rules in `plan.js` (tested): research-grade records only, at most 5 photos a person per crop, never a test photographer's photo, never a sample photo. It works in its own
   worktree `.cache/learn/live`, and commits a photo model by itself only through `mayApply()` (promotion gate, better on both halves of the web photos, all tests, build). Do not loosen that.
 - Harvested parts (`tomatofruit`, `potatotuber` in `engine/cropModels.js` `HARVEST`): models of the fruit or tuber, not the leaf; offered only once their results file exists. "Ask Agros AI" on the
-  Crop Doctor (or its tick, `doctorAutoAsk`, for every photo) runs Agros's own phone model and writes the answer on the photo, the full answer in the right-hand card (under the photo on a phone); the old colour check starts by itself only for a crop with no model; Google's AI is the optional one below it and must stay named as Google's.
+  Crop Doctor (or its tick, `doctorAutoAsk`, for every photo) runs Agros's own phone model and writes the answer on the photo, the full answer in the right-hand card (under the photo on a phone); the colour check runs by itself under it (asked for by the owner: do not remove it) and takes its crop and disease lines from Agros AI's answer; Google's AI is the optional one below it and must stay named as Google's.
 - Government support (`/farmer/support`): the programmes are hand-entered records in
   `src/data/support/` (each with its source URL and the `CHECKED` date; re-check them, never guess a figure), matched
   to the farmer's land, crops, water and place by `src/engine/support.js`. A pilot, announced or ended programme is never
