@@ -213,6 +213,7 @@ export function useChakra(role) {
   const newChat = useCallback(() => { const id = newThreadId(); threadIdRef.current = id; setThreadId(id); setMessages([]); }, []);
   const deleteThread = useCallback((id) => {
     setThreads((st) => { const next = dropThread(st, id); persist(next); return next; });
+    if (pending.current?.home === id) pending.current = null;
     if (id === threadIdRef.current) { setThreadId(newThreadId()); setMessages([]); }
   }, [persist]);
   const renameThread = useCallback((id, title) => setThreads((st) => { const next = nameThread(st, id, title); persist(next); return next; }), [persist]);
@@ -223,6 +224,7 @@ export function useChakra(role) {
   }, [persist]);
   const clearHistory = useCallback(() => {
     try { localStorage.removeItem(thKey); localStorage.removeItem(histKey); } catch { /* blocked */ }
+    pending.current = null;
     setThreads(emptyThreads()); setThreadId(newThreadId()); setMessages([]);
   }, [thKey, histKey]);
   const history = useMemo(() => allMessages(threads), [threads]);
@@ -270,7 +272,7 @@ export function useChakra(role) {
   const [geminiMic, setGeminiMic] = useState(false); // force Gemini audio transcription (/api/transcribe) for regional Bangla dialects
   const reqAbortRef = useRef(null);
   const userAbortedRef = useRef(false);
-  const pending = useRef(null); // a problem report waiting for the farmer's yes
+  const pending = useRef(null); // { task, home }: a problem report waiting for the farmer's yes, in the chat that asked
   const rec = useRef(null);
   const audioRecRef = useRef(null);
   const flags = useRef({});
@@ -402,7 +404,7 @@ export function useChakra(role) {
     const gate = gateFor(role, flags.current.mode, task);
     if (gate === 'auto') { run(task, 'auto'); return T('পাঠিয়ে দিয়েছি।', 'Done, it has been sent.'); }
     if (gate === 'verdict') { setMessages((m) => [...m, mk('task', '', { task: { ...task, gate } })]); return T('খসড়া তৈরি, আপনার অনুমোদনের অপেক্ষায়।', 'Draft ready; it waits for your approval.'); }
-    pending.current = task;
+    pending.current = { task, home: threadIdRef.current };
     return T('পাঠাব? "হ্যাঁ" বা "না" বলুন।', 'Shall I send it? Say yes or no.');
   }, [T, role, run]);
 
@@ -424,8 +426,10 @@ export function useChakra(role) {
     session.current.lang = lang;
     setMessages((m) => [...m, mk('user', text, { spoken })]);
     // A yes or no to a report the agent prepared.
-    if (pending.current) {
-      const p = pending.current;
+    // It counts only in the chat where the question was put: a "yes" in another chat must never send it.
+    if (session.current.home !== home) { session.current.state = null; session.current.home = home; }
+    if (pending.current?.home === home) {
+      const p = pending.current.task;
       if (YES.test(text) && p.kind === 'goal') { pending.current = null; run(p, 'confirm'); return reply(T('পরিকল্পনাটা এই লক্ষ্যের দিকে ঝুঁকিয়ে দিয়েছি। পরিকল্পনা পাতায় নতুন সুপারিশ দেখুন।', 'I have weighted the plan towards this goal. See the new recommendation on the plan page.'), { nav: '/farmer/plan' }); }
       if (YES.test(text)) { pending.current = null; run(p, 'confirm'); return reply(T(`পাঠিয়ে দিয়েছি। উপজেলা কৃষি অফিসার ${c.upazila.officer.bn} দেখে উত্তর দেবেন।`, `Sent. The upazila agriculture officer, ${c.upazila.officer.en}, will reply.`)); }
       if (NO.test(text)) { pending.current = null; log(p.id, 'decline', 'confirm', 'not sent'); return reply(p.kind === 'goal' ? T('ঠিক আছে, পরিকল্পনা যেমন ছিল তেমনই থাকল।', 'Okay, the plan stays as it was.') : T('ঠিক আছে, পাঠাইনি।', 'Okay, I did not send it.')); }
@@ -523,6 +527,11 @@ export function useChakra(role) {
           setAi('on');
           const made = (j.proposals ?? []).map(fromProposal).filter(Boolean);
           const nav = made.find((x) => x.nav)?.nav;
+          // The person has moved to another chat (or another farmer was chosen): nothing is sent or put up for a yes there.
+          if (home !== threadIdRef.current) {
+            const held = made.some((x) => !x.nav);
+            return reply([j.reply, held ? T('এর সঙ্গে একটি কাজও ছিল, সেটি পাঠাইনি। চাইলে নিচে চেপে আবার বলুন।', 'There was also something to send; I did not send it. Tap below to ask again.') : ''].filter(Boolean).join(' '), { home, nav, chips: held ? [text] : j.followUps ?? [], sources: j.sources, cites: j.cites, tags: ['AI'], model: j.model, deep: !!j.deep, checkOk: j.check?.ok, redLineBlocked: j.redLine?.blocked, latencyMs });
+          }
           const extra = made.filter((x) => !x.nav).map(offer);
           for (const t of made.filter((x) => x.effects && gateFor(role, flags.current.mode, x) !== 'verdict')) setMessages((m) => [...m, mk('task', '', { task: { ...t, gate: gateFor(role, flags.current.mode, t) } })]);
           return reply([j.reply, ...extra].filter(Boolean).join(' '), { home, nav, chips: j.followUps ?? [], sources: j.sources, cites: j.cites, tags: ['AI'], model: j.model, deep: !!j.deep, checkOk: j.check?.ok, redLineBlocked: j.redLine?.blocked, latencyMs });
@@ -530,14 +539,16 @@ export function useChakra(role) {
       } catch {
         if (userAbortedRef.current) { // the person pressed stop: say so, and keep the question one tap away
           userAbortedRef.current = false;
-          setMessages((m) => [...m, mk('bot', T('থামিয়ে দিয়েছি। আবার জানতে চাইলে নিচে চাপুন।', 'Stopped. Tap below to ask it again.'), { chips: [text] })]);
+          if (home === threadIdRef.current) setMessages((m) => [...m, mk('bot', T('থামিয়ে দিয়েছি। আবার জানতে চাইলে নিচে চাপুন।', 'Stopped. Tap below to ask it again.'), { chips: [text] })]);
           setPhase('idle');
           return;
         }
         /* offline or unreachable: the local brain answers below */
       }
     }
-    const res = respond(text, snap(), session.current);
+    // answered for a chat that is no longer open: a session of its own, so it cannot take or leave a yes/no in the open one
+    const away = home !== threadIdRef.current;
+    const res = respond(text, snap(), away ? createSession({ role: brainRole, lang }) : session.current);
     // On-device AI (farmer, a plain question): the brain keeps any turn with an action or a yes/no it is waiting on; the
     // model may only answer. It answers from the same app data and passages, every answer is checked, and when it cannot
     // pass the brain's own answer stands.
@@ -556,7 +567,7 @@ export function useChakra(role) {
         }
       } catch { /* the model failed to run: the brain's answer below */ }
     }
-    for (const e of res.effects) {
+    for (const e of home === threadIdRef.current ? res.effects : []) {
       if (e.type === 'setLang') dispatch({ type: 'set', patch: { lang: e.lang } });
       // the brain only returns these after the person said yes, so they count as confirmed
       else if (e.type !== 'stop' && authorize(role, e, scope()).ok) {
@@ -568,19 +579,20 @@ export function useChakra(role) {
       }
     }
     return reply(res.say || T('এই প্রশ্নের উত্তর আমার কাছে নেই। একটু অন্যভাবে জিজ্ঞেস করুন, বা অফিসারকে জানান।', 'I do not have an answer to this. Try asking it another way, or tell your officer.'), { home, chips: res.chips, nav: res.nav, tags: res.tags ?? ['MODEL', 'RULE'] });
-  }, [T, ai, caseList, crew, dispatch, fctx, fromProposal, log, messages, offer, reply, role, run, scope, snap, tasks]);
+  }, [T, ai, caseList, crew, dispatch, brainRole, fctx, fromProposal, log, messages, offer, reply, role, run, scope, snap, tasks]);
   // A question always gets an answer: if anything in the turn breaks, the app's own brain answers, and if that breaks too
   // the person is told and can ask again with one tap.
   const send = useCallback(async (raw, spoken = false, opts = {}) => {
+    const home = threadIdRef.current;
     try { return await answer(raw, spoken, opts); } catch (e) {
       console.error('Chakra turn failed', e);
       const text = sanitize(raw);
       let res = null;
-      try { res = respond(text, snap(), session.current); } catch { /* told below */ }
-      return res?.say && !res.effects?.length ? reply(res.say, { chips: res.chips, nav: res.nav, tags: res.tags ?? ['MODEL', 'RULE'] })
-        : reply(T('দুঃখিত, এবার উত্তর দিতে পারলাম না। নিচে চেপে আবার জিজ্ঞেস করুন।', 'Sorry, I could not answer this time. Tap below to ask again.'), { chips: [text] });
+      try { res = respond(text, snap(), createSession({ role: brainRole, lang: ref.current.s.lang })); } catch { /* told below */ }
+      return res?.say && !res.effects?.length ? reply(res.say, { home, chips: res.chips, nav: res.nav, tags: res.tags ?? ['MODEL', 'RULE'] })
+        : reply(T('দুঃখিত, এবার উত্তর দিতে পারলাম না। নিচে চেপে আবার জিজ্ঞেস করুন।', 'Sorry, I could not answer this time. Tap below to ask again.'), { home, chips: [text] });
     }
-  }, [T, answer, reply, snap]);
+  }, [T, answer, brainRole, reply, snap]);
   const sendRef = useRef(send);
   sendRef.current = send;
 

@@ -329,8 +329,9 @@ function voiceOf(speaker, lang, index) {
 // The same voice read as it is made (Interactions API, server-sent events): resolves at the first sound with an async
 // iterator over the PCM, so a key that refuses or hangs is passed over before the listener hears anything.
 async function openStream({ key, signal, model, voice, transcript, style }) {
+  const stop = new AbortController(); // the pool's own limit ends at the first sound; this one lasts as long as the stream
   const r = await fetch(`${INTERACTIONS_API}?alt=sse`, {
-    method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, signal,
+    method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, signal: AbortSignal.any([signal, stop.signal]),
     body: JSON.stringify({
       model,
       input: [{ type: 'user_input', content: [{ type: 'text', text: transcript, ...(style ? { annotations: [{ type: 'speech_metadata', style }] } : {}) }] }],
@@ -343,7 +344,38 @@ async function openStream({ key, signal, model, voice, transcript, style }) {
   const pcm = pcmOf(r.body);
   const first = await pcm.next();
   if (first.done) return { status: 502 };
-  return { status: 200, value: { model, voice, pcm: (async function* () { yield first.value; yield* pcm; })() } };
+  return { status: 200, value: { model, voice, stop, pcm: (async function* () { yield first.value; yield* pcm; })() } };
+}
+
+/** Sends the sound on as it comes. It ends the request to Google when the sound stops coming, the listener has gone or
+ *  stops taking it, or the whole line takes too long, so one hung line cannot hold the function open. */
+export async function sendPcm(pcm, res, { stop = new AbortController(), idleMs = 10_000, totalMs = 90_000 } = {}) {
+  const it = pcm[Symbol.asyncIterator]();
+  const cut = new Promise((_, no) => {
+    if (stop.signal.aborted) no(stop.signal.reason);
+    stop.signal.addEventListener('abort', () => no(stop.signal.reason), { once: true });
+  });
+  cut.catch(() => {}); // it may fire after the line is done
+  const total = setTimeout(() => stop.abort(new Error('line took too long')), totalMs);
+  const gone = () => stop.abort(new Error('listener left'));
+  let idle;
+  const moving = () => { clearTimeout(idle); idle = setTimeout(() => stop.abort(new Error('sound stopped coming')), idleMs); };
+  res.on?.('close', gone);
+  try {
+    for (;;) {
+      moving();
+      const { value, done } = await Promise.race([it.next(), cut]);
+      if (done) return;
+      if (res.write(value) === false && typeof res.once === 'function') {
+        moving();
+        await Promise.race([new Promise((ok) => res.once('drain', ok)), cut]);
+      }
+    }
+  } finally {
+    clearTimeout(total); clearTimeout(idle);
+    res.off?.('close', gone);
+    stop.abort();
+  }
 }
 
 /** The audio chunks in a stream of Interactions events. */
@@ -406,7 +438,7 @@ export default async function handler(req, res) {
           res.setHeader('X-Voice-Key', String(all.indexOf(r.key) + 1));
           res.setHeader('X-Voice', r.value.voice);
           // cut off part-way: the connection is dropped, so the browser knows the line did not finish
-          try { for await (const chunk of r.value.pcm) res.write(chunk); } catch (e) { if (typeof res.destroy === 'function') return res.destroy(e); }
+          try { await sendPcm(r.value.pcm, res, { stop: r.value.stop }); } catch (e) { if (typeof res.destroy === 'function') return res.destroy(e); }
           return res.end();
         }
         last = r.status;

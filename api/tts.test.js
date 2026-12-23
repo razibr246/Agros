@@ -1,3 +1,4 @@
+import { EventEmitter } from 'node:events';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import handler, {
@@ -10,6 +11,7 @@ import handler, {
   STYLE,
   FALLBACK_STYLE,
 } from './tts.js';
+import { sendPcm } from './tts.js';
 import { resetPool } from './_keypool.js';
 
 function response() {
@@ -345,4 +347,17 @@ test('streams the voice as it is made; a used-up key hands over at once, and a k
   const got = [];
   for await (const b of pcmOf((async function* () { yield Buffer.from('data: not json\n'); })())) got.push(b);
   assert.deepEqual(got, []);
+});
+
+test('a voice line that hangs, or whose listener leaves, is cut off and its request ended', async () => {
+  const one = async function* () { yield Buffer.from([1, 2]); await new Promise(() => {}); };
+  const hung = new AbortController(), got = [];
+  await assert.rejects(sendPcm(one(), { write(b) { got.push(b); } }, { stop: hung, idleMs: 20 }), /stopped coming/);
+  assert.equal(got.length, 1);
+  assert.ok(hung.signal.aborted);
+  const endless = async function* () { for (;;) { await new Promise((ok) => setTimeout(ok, 2)); yield Buffer.from([0, 0]); } };
+  await assert.rejects(sendPcm(endless(), { write() {} }, { idleMs: 1000, totalMs: 30 }), /too long/);
+  const left = Object.assign(new EventEmitter(), { write() { setTimeout(() => this.emit('close'), 5); return false; } });
+  await assert.rejects(sendPcm(endless(), left), /listener left/);
+  assert.equal(left.listenerCount('close'), 0);
 });
