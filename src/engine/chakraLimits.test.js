@@ -40,6 +40,10 @@ test('fitMessages keeps the system prompt and the current question, and drops th
   const ask = `Do I water today?${APP_DATA_MARK}`;
   const d = fitMessages([{ role: 'system', content: 'SS' }, { role: 'user', content: `${ask}${'x'.repeat(500)}END` }], 100)[1].content;
   assert.ok(d.startsWith(ask) && d.endsWith('END')); assert.equal(d.length, 98);
+  // a question longer than the whole limit cannot push the copy past it, and the end (the language rule) still stands
+  const big = fitMessages([{ role: 'system', content: 'SS' }, { role: 'user', content: `${'q'.repeat(900)}${APP_DATA_MARK}${'x'.repeat(500)}END` }], 300)[1].content;
+  assert.equal(big.length, 298); assert.ok(big.includes(APP_DATA_MARK) && big.endsWith('END'));
+  assert.equal(fitMessages([{ role: 'system', content: 'S'.repeat(50) }, { role: 'user', content: ask }], 20)[1].content, '');
   assert.equal(m[5].content.length, 15, 'input unchanged');
   assert.deepEqual(fitMessages(null, 10), []);
 });

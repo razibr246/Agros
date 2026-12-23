@@ -66,9 +66,13 @@ export function fitMessages(messages, maxChars, len = (m) => String(m?.content ?
   if (room < 0) {
     const text = String(last.content ?? '');
     const at = text.indexOf(APP_DATA_MARK);
-    const ask = at > 0 ? text.slice(0, at + APP_DATA_MARK.length) : '';
-    const keep = Math.max(0, len(last) + room - ask.length);
-    tail = { ...last, content: ask + (keep ? text.slice(ask.length).slice(-keep) : '') };
+    const budget = Math.max(0, len(last) + room);
+    // a long question is clipped too (its end stays), so the copy never passes the limit; a quarter is left for the data's end
+    const askRoom = budget - Math.min(400, Math.floor(budget / 4));
+    const ask = at > 0 && askRoom > 0 ? text.slice(0, at + APP_DATA_MARK.length).slice(-askRoom) : '';
+    const keep = budget - ask.length;
+    const rest = at > 0 ? text.slice(at + APP_DATA_MARK.length) : text;
+    tail = { ...last, content: ask + (keep > 0 ? rest.slice(-keep) : '') };
     room = 0;
   }
   const kept = [];

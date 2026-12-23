@@ -216,7 +216,7 @@ async function geminiChain({ role, contents, deep = false, dialect = null }) {
 async function hfAnswer({ role, contents, dialect = null }) {
   const token = process.env.HF_TOKEN;
   if (!token) return null;
-  const messages = [{ role: 'system', content: geminiSystem(role, dialect) }, ...contents.map((c) => ({ role: c.role === 'model' ? 'assistant' : 'user', content: c.parts.map((p) => p.text).join('') }))];
+  const messages = [{ role: 'system', content: geminiSystem(role, dialect) + JSON_SHAPE }, ...contents.map((c) => ({ role: c.role === 'model' ? 'assistant' : 'user', content: c.parts.map((p) => p.text).join('') }))];
   const deadline = Date.now() + HF_BUDGET_MS;
   for (const model of HF_MODELS) {
     const left = deadline - Date.now();
@@ -266,10 +266,12 @@ export function openHost(env = process.env) {
   const token = env.AI_GATEWAY_API_KEY;
   return token ? { id: 'vercel', url: 'https://ai-gateway.vercel.sh/v1/chat/completions', token, models: { qwen: env.QWEN_MODEL || 'alibaba/qwen4-35b-a3b', llama: env.LLAMA_MODEL || 'meta/llama-4-scout' } } : null;
 }
+// Gemini gets the answer's shape as a schema; these models must be told it, or they pick key names of their own and the answer is lost.
+export const JSON_SHAPE = '\n\nThe JSON is one object with exactly these keys: {"reply": "<your whole answer to the person>", "proposals": [{"action": "<one of the possible actions>", "text": "", "target": ""}], "follow_ups": ["<a short next question>"]}. Use [] for proposals when none fits.';
 const OPEN_THINKS = /qwen3\.8|gpt-oss/; // models that take reasoning_effort; without it GPT-OSS spent its whole output on thinking
 async function openAnswer(name, host, { role, contents, dialect = null, deep = false }) {
   const model = host.models[name];
-  const messages = [{ role: 'system', content: geminiSystem(role, dialect) }, ...contents.map((c) => ({ role: c.role === 'model' ? 'assistant' : 'user', content: c.parts.map((p) => p.text).join('') }))];
+  const messages = [{ role: 'system', content: geminiSystem(role, dialect) + JSON_SHAPE }, ...contents.map((c) => ({ role: c.role === 'model' ? 'assistant' : 'user', content: c.parts.map((p) => p.text).join('') }))];
   const r = await poolCall(`${host.id}:${model}`, async (key, index, signal) => {
     const resp = await fetch(host.url, {
       method: 'POST', headers: { authorization: `Bearer ${host.token}`, 'content-type': 'application/json' }, signal,
@@ -363,7 +365,7 @@ function parseAnswer(text, grounding, model) {
     .filter((p) => PROPOSALS.properties.action.enum.includes(p?.action)).map((p) => ({ action: p.action, text: clip(p.text, 600), target: clip(p.target, 120) }));
   const followUps = (Array.isArray(out.follow_ups) ? out.follow_ups : []).slice(0, 2).map((q) => clip(q, 120).trim()).filter(Boolean);
   const sources = (grounding?.groundingChunks ?? []).map((c) => c.web).filter((w) => w?.uri).slice(0, 4).map((w) => ({ url: w.uri, title: w.title || w.uri }));
-  return { reply: clip(out.reply, CHAKRA_LIMITS.replyChars).trim(), proposals, followUps, sources, model };
+  return { reply: clip(out.reply ?? [out.answer, out.response, out.message].find((x) => typeof x === 'string'), CHAKRA_LIMITS.replyChars).trim(), proposals, followUps, sources, model };
 }
 
 export default async function handler(req, res) {

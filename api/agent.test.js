@@ -355,12 +355,13 @@ async function helped(replies, { host = false } = {}) {
   const saved = { g: process.env.GEMINI_API_KEY, gs: process.env.GEMINI_API_KEYS, m: process.env.GEMMA_MODELS, a: process.env.CHAKRA_HELP_AFTER_MS, c: process.env.CLOUDFLARE_ACCOUNT_ID, t: process.env.CLOUDFLARE_AI_TOKEN, f: globalThis.fetch };
   process.env.GEMINI_API_KEY = `help-${Math.round(performance.now() * 1000)}`; delete process.env.GEMINI_API_KEYS; process.env.GEMMA_MODELS = 'gemma-test'; process.env.CHAKRA_HELP_AFTER_MS = '40'; if (host) { process.env.CLOUDFLARE_ACCOUNT_ID = 'a'.repeat(32); process.env.CLOUDFLARE_AI_TOKEN = 't'; }
   const asked = [];
-  globalThis.fetch = async (url) => {
+  globalThis.fetch = async (url, init) => {
     const who = String(url).includes('api.cloudflare.com') ? 'host' : String(url).includes('gemma-test') ? 'gemma' : 'gemini';
     asked.push(who);
+    if (who === 'host') asked.system = JSON.parse(init.body).messages[0].content;
     const reply = replies[who];
     if (typeof reply !== 'string') return new Response('busy', { status: reply ?? 503 });
-    const text = JSON.stringify({ reply, proposals: [] });
+    const text = JSON.stringify({ [who === 'host' ? replies.key ?? 'reply' : 'reply']: reply, proposals: [] });
     return who === 'host' ? Response.json({ choices: [{ message: { content: text } }] }) : new Response(`data: ${JSON.stringify({ candidates: [{ content: { parts: [{ text }] } }] })}\n\n`);
   };
   const res = { statusCode: 200, headers: {}, setHeader(k, v) { this.headers[k] = v; }, status(c) { this.statusCode = c; return this; }, json(b) { this.body = b; return this; } };
@@ -390,6 +391,12 @@ test('Qwen, Llama and GPT-OSS help once their free host is set up, and are never
   assert.equal(on.res.statusCode, 200); assert.ok(['qwen', 'llama', 'gptoss'].includes(on.res.body.provider));
   const none = await helped({ gemini: 503, gemma: 503, host: GOOD });
   assert.ok(!none.asked.includes('host')); assert.notEqual(none.res.statusCode, 200);
+});
+
+test('an open model is told the shape of the answer, and one that names it differently is still heard', async () => {
+  const { res, asked } = await helped({ gemini: 503, gemma: 503, host: GOOD, key: 'answer' }, { host: true });
+  assert.match(asked.system, /exactly these keys: \{"reply"/);
+  assert.equal(res.statusCode, 200); assert.equal(res.body.reply, GOOD);
 });
 
 test('the free Cloudflare host comes first, and nothing that needs a card starts by itself', () => {
