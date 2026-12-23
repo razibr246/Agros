@@ -42,11 +42,11 @@ export const councilSummary = (ranked) => ranked.map((c) => ({
 //   entries: [{ name, run: () => Promise<answer | { error }>, after: ms }]   `after`: a helper that starts then, or at once when an
 //            earlier model fails or its answer does not pass clean; a clean answer before that means it is never asked
 //   check:   (answer) => checkReply result
-// → { ranked: [best first], tried: [names], late: [names still running] }
+// → { ranked: [best first], tried: [names], late: [names still running], missed: [{ name, status }] that failed, so a dead model is seen }
 export function runCouncil(entries, { check, cites = () => [], budgetMs = 20_000, graceMs = 3_000, now = () => Date.now() } = {}) {
   const t0 = now();
   return new Promise((resolve) => {
-    const got = [];
+    const got = [], missed = [];
     const running = new Set(entries.map((e) => e.name));
     const waiting = new Map(); // helpers not started yet: entry -> timer
     let done = false, grace = null, budget = null;
@@ -55,7 +55,7 @@ export function runCouncil(entries, { check, cites = () => [], budgetMs = 20_000
       done = true;
       clearTimeout(grace); clearTimeout(budget);
       waiting.forEach((t, e) => { clearTimeout(t); running.delete(e.name); }); waiting.clear();
-      resolve({ ranked: rankCandidates(got), tried: entries.map((e) => e.name), late: [...running] });
+      resolve({ ranked: rankCandidates(got), tried: entries.map((e) => e.name), late: [...running], missed });
     };
     if (!entries.length) { end(); return; }
     budget = setTimeout(end, budgetMs);
@@ -71,9 +71,10 @@ export function runCouncil(entries, { check, cites = () => [], budgetMs = 20_000
           got.push(c);
           if (!grace && isClean(c)) { if (graceMs <= 0) { end(); return; } grace = setTimeout(end, graceMs); }
         }
+        else missed.push({ name: e.name, status: out?.status ?? null });
         if (!grace) helpNow();
         if (!running.size) end();
-      }, () => { running.delete(e.name); if (!done && !running.size) end(); else helpNow(); });
+      }, () => { running.delete(e.name); missed.push({ name: e.name, status: null }); if (!done && !running.size) end(); else helpNow(); });
     };
     for (const e of entries) if (e.after > 0) waiting.set(e, setTimeout(() => { waiting.delete(e); start(e); }, e.after)); else start(e);
   });

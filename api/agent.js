@@ -273,7 +273,11 @@ async function openAnswer(name, host, { role, contents, dialect = null }) {
       method: 'POST', headers: { authorization: `Bearer ${host.token}`, 'content-type': 'application/json' }, signal,
       body: JSON.stringify({ model, messages: fitMessages(messages, CHAKRA_LIMITS.smallModelChars), max_tokens: 2_000, temperature: 0.3 }),
     });
-    if (!resp.ok) return { status: resp.status, body: await resp.text().catch(() => ''), ...([401, 402, 403].includes(resp.status) ? { restMs: 30 * 60_000 } : {}) };
+    if (!resp.ok) {
+      const body = await resp.text().catch(() => '');
+      console.warn(`open model ${name} on ${host.id}: ${resp.status} ${body.replaceAll(host.token, '***').slice(0, 200)}`); // the host's own reason, for the log; never the token
+      return { status: resp.status, body, ...([401, 402, 403].includes(resp.status) ? { restMs: 30 * 60_000 } : {}) };
+    }
     const said = String((await resp.json().catch(() => ({}))).choices?.[0]?.message?.content ?? '').replace(/<think>[\s\S]*?<\/think>/g, '').trim(); // a thinking model's notes are not the answer
     const value = parseAnswer(said, null, model);
     return value.error ? { status: 502, body: value.error } : { status: 200, value: { ...value, provider: name } };
@@ -565,12 +569,12 @@ export default async function handler(req, res) {
   // with no Gemini, Claude or Ollama the other models answer through the council, even alone
   const councilOnly = !gemini && !hasClaude && !ollama.enabled;
   if (members.length && (councilOnly || only.length || (members.length >= 2 && (councilMode === 'all' || helping || (councilMode !== 'off' && deep))))) {
-    let council = [];
+    let council = [], missed = [];
     try {
       const { out: g, c, attempts, stopped } = await runAnswerGraph({
         first: async () => {
-          const { ranked } = await runCouncil(members, { check, cites: (a) => citationsOf(a.reply, data), budgetMs: deep ? 55_000 : 20_000, graceMs: deep ? 6_000 : helping ? 0 : 3_000 });
-          council = councilSummary(ranked);
+          const { ranked, missed: failed } = await runCouncil(members, { check, cites: (a) => citationsOf(a.reply, data), budgetMs: deep ? 55_000 : 20_000, graceMs: deep ? 6_000 : helping ? 0 : 3_000 });
+          council = councilSummary(ranked); missed = failed;
           return ranked[0] ?? { stop: true, status: 502, error: 'AI service unreachable' };
         },
         check,
@@ -581,7 +585,7 @@ export default async function handler(req, res) {
       });
       if (stopped) return res.status(g.status).json({ error: g.error });
       if (c.problems.some((p) => p.id === 'R7_LANGUAGE' && p.level === 'fix')) return res.status(502).json({ error: 'wrong language', check: { problems: c.problems, attempts } });
-      return res.status(200).json({ ...finish(g, c, attempts), council });
+      return res.status(200).json({ ...finish(g, c, attempts), council, ...(missed.length ? { missed } : {}) });
     } catch {
       return res.status(502).json({ error: 'AI service unreachable' });
     }

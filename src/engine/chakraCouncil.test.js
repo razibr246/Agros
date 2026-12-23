@@ -78,3 +78,11 @@ test('a helper waits: never asked after a clean answer, asked at once after a fa
   const clean = await run({ reply: 'good' }); assert.deepEqual([clean.asked, clean.best], [0, 'a']);
   for (const x of [{ reply: 'bad' }, { error: 'down' }]) { const r = await run(x); assert.deepEqual([r.asked, r.best], [1, 'h']); assert.ok(r.ms < 300, `${r.ms} ms`); }
 });
+
+test('a model that fails is named with its status, never silently dropped', async () => {
+  const { ranked, missed } = await runCouncil([
+    { name: 'good', run: async () => ({ reply: 'ok' }) }, { name: 'refused', run: async () => ({ error: 'refused unavailable', status: 403 }) }, { name: 'broken', run: async () => { throw new Error('x'); } },
+  ], { check: () => ({ ok: true, problems: [] }), graceMs: 50 });
+  assert.equal(ranked.length, 1);
+  assert.deepEqual(missed.sort((a, b) => a.name.localeCompare(b.name)), [{ name: 'broken', status: null }, { name: 'refused', status: 403 }]);
+});
