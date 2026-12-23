@@ -82,6 +82,12 @@ export default function CropDoctor() {
   const [said, setSaid] = useState(null); // { img, phase, text }: the phone model's short answer, written on the photo
   const answer = said?.img === img ? said : null;
   useEffect(() => { if (img && s.doctorAutoAsk && hasPhoneModel(crop)) setAsk((a) => ({ img, n: (a?.n ?? 0) + 1 })); }, [img, crop, s.doctorAutoAsk]);
+  const autoTick = hasPhoneModel(crop) && ( // seen before a photo is chosen and right under it, above the buttons
+    <label className="mx-auto mt-3 flex min-h-12 max-w-xl cursor-pointer items-center gap-3 rounded-xl border-2 border-primary-600 bg-white p-3 text-left text-[14px] font-semibold leading-5 text-ink">
+      <input type="checkbox" checked={Boolean(s.doctorAutoAsk)} onChange={(e) => dispatch({ type: 'set', patch: { doctorAutoAsk: e.target.checked } })} className="h-6 w-6 shrink-0 accent-primary-700" />
+      <span>{T('টিক দিলে ছবি দিলেই Agros AI নিজে দেখে উত্তর দেবে', 'Tick to have Agros AI check every photo by itself')}</span>
+    </label>
+  );
   const [cloudConsent, setCloudConsent] = useState(false);
   const [note, setNote] = useState('');
   const [st, setSt] = useState({ phase: 'idle' }); // idle | checking | done | off | error
@@ -676,6 +682,7 @@ export default function CropDoctor() {
                   </div>
                 )}
 
+                {autoTick}
                 {sample && (
                   <p className="mx-auto mt-3 max-w-xl rounded-xl border border-border bg-white/80 p-3 text-left text-[12.5px] leading-5 text-ink/80">
                     {T(`নমুনা ছবি, আপনার খেতের নয়। ছবির উৎসে লেখা: `, 'A sample photo, not your field. Its source says: ')}<b>{L(sample.name)}</b>{sample.place ? ` (${L(sample.place)})` : ''}{T('। মডেলকে এই নাম জানানো হয় না; নিচের উত্তরের সঙ্গে মিলিয়ে দেখুন।', '. The models are not told this; compare it with their answer below.')}
@@ -693,12 +700,6 @@ export default function CropDoctor() {
                   )}
                   <Button variant="secondary" onClick={reset}><X size={16} />{T('অন্য ছবি', 'Another photo')}</Button>
                 </div>
-                {hasPhoneModel(crop) && (
-                  <label className="mx-auto mt-3 flex min-h-11 max-w-xl cursor-pointer items-center gap-2.5 rounded-xl border border-primary-200 bg-white/80 p-3 text-left text-[13.5px] font-semibold leading-5 text-ink">
-                    <input type="checkbox" checked={Boolean(s.doctorAutoAsk)} onChange={(e) => dispatch({ type: 'set', patch: { doctorAutoAsk: e.target.checked } })} className="h-5 w-5 shrink-0 accent-primary-700" />
-                    <span>{T('টিক দিলে ছবি দিলেই Agros AI নিজে দেখে উত্তর দেবে', 'Tick to have Agros AI check every photo by itself')}</span>
-                  </label>
-                )}
                 <div className="mx-auto max-w-xl text-left">
                   <PhoneCropModel crop={crop} img={img} sample={sample} ask={ask?.img === img ? ask.n : 0} onAnswer={setSaid} onCrop={(id) => chooseCrop(id === 'rice' ? (amanNow ? 'aman' : 'boro') : id)} />
                 </div>
@@ -736,6 +737,7 @@ export default function CropDoctor() {
                   <Button onClick={() => camRef.current?.click()} className="btn-gloss"><Camera size={17} />{T('ছবি তুলুন', 'Take a photo')}</Button>
                   <Button variant="secondary" onClick={() => fileRef.current?.click()}><ImagePlus size={17} />{T('গ্যালারি থেকে দিন', 'Choose from gallery')}</Button>
                 </div>
+                {autoTick}
               </div>
             )}
           </div>
