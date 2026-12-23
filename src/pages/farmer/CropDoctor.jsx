@@ -85,14 +85,11 @@ export default function CropDoctor() {
   useEffect(() => { if (img && s.doctorAutoAsk && hasPhoneModel(crop)) setAsk((a) => ({ img, n: (a?.n ?? 0) + 1 })); }, [img, crop, s.doctorAutoAsk]);
   // on a wide screen the answer fills the right-hand card, on a phone it sits right under the photo; fixed per photo, so turning the screen never runs it twice
   const wide = useMemo(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches, [img]);
-  const askRow = hasPhoneModel(crop) && ( // the tick on the left, "Ask Agros AI" beside it; before a photo is chosen only the tick
-    <div className="mx-auto mt-3 flex min-h-14 w-full max-w-md items-center gap-2 rounded-2xl border-2 border-primary-600 bg-white p-1.5 pl-3 text-left">
-      <label className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2.5">
-      <input type="checkbox" checked={Boolean(s.doctorAutoAsk)} onChange={(e) => dispatch({ type: 'set', patch: { doctorAutoAsk: e.target.checked } })} aria-label={T('টিক দিলে ছবি দিলেই Agros AI নিজে দেখে উত্তর দেবে', 'Tick to have Agros AI check every photo by itself')} className="h-6 w-6 shrink-0 accent-primary-700" />
-      <span className="min-w-0 flex-1 text-[12.5px] font-semibold leading-[1.3] text-ink">{img ? T('সব ছবিতে নিজে', 'Every photo') : T('টিক দিলে ছবি দিলেই Agros AI নিজে দেখে উত্তর দেবে', 'Tick to have Agros AI check every photo by itself')}</span>
-      </label>
-      {img && <Button onClick={() => setAsk({ img, n: (ask?.n ?? 0) + 1 })} className="btn-gloss min-h-[48px] shrink-0 shadow-sm"><ScanLine size={17} />Ask Agros AI</Button>}
-    </div>
+  const askAgros = hasPhoneModel(crop) && ( // one control: the green button is the tick. Ticked, this photo and every later one is answered by itself
+    <label className="btn-gloss inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2.5 rounded-xl bg-primary-700 px-4 text-[15px] font-semibold text-white shadow-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary-700">
+      <input type="checkbox" checked={Boolean(s.doctorAutoAsk)} onChange={(e) => dispatch({ type: 'set', patch: { doctorAutoAsk: e.target.checked } })} title={T('টিক দিলে প্রতিটি ছবি Agros AI নিজে দেখবে', 'Ticked, Agros AI checks every photo by itself')} className="h-5 w-5 shrink-0 cursor-pointer accent-white" />
+      Ask Agros AI
+    </label>
   );
   const [cloudConsent, setCloudConsent] = useState(false);
   const [note, setNote] = useState('');
@@ -690,8 +687,8 @@ export default function CropDoctor() {
                   </div>
                 )}
 
-                {askRow}
-                <div className="mt-2.5 flex flex-wrap justify-center gap-2.5">
+                <div className="mt-3 flex flex-wrap justify-center gap-2.5">
+                  {askAgros}
                   {st.phase !== 'checking' && (st.phase !== 'done' || st.offlineFallback) && (
                     <>
                       <Button variant="secondary" onClick={() => runOfflineAssessment()} className="min-h-[48px]"><Sparkles size={16} />{T('অফলাইনে দেখুন', 'Check offline')}</Button>
@@ -744,7 +741,7 @@ export default function CropDoctor() {
                   <Button onClick={() => camRef.current?.click()} className="btn-gloss"><Camera size={17} />{T('ছবি তুলুন', 'Take a photo')}</Button>
                   <Button variant="secondary" onClick={() => fileRef.current?.click()}><ImagePlus size={17} />{T('গ্যালারি থেকে দিন', 'Choose from gallery')}</Button>
                 </div>
-                {askRow}
+                <div className="mt-2.5 flex justify-center">{askAgros}</div>
               </div>
             )}
           </div>
