@@ -34,9 +34,9 @@ function ModelCard({ crop, farmCrop, img }) {
   const { s, T, L, dispatch, farmer, toast, today } = useStore();
   const lang = s.lang;
   const rec = MODELS[crop];
-  const [st, setSt] = useState(null); // { img, phase: running | done | error, res }
+  const [st, setSt] = useState(null); // { img, crop, phase: running | done | error, res }
   const [sentFor, setSentFor] = useState(null); // the photo whose officer request was made (one per photo)
-  const [match, setMatch] = useState(null); // { img, pick }: the example the farmer said looks like this photo
+  const [match, setMatch] = useState(null); // { img, crop, pick }: the example the farmer said looks like this photo
   // the crop's own model routes the case; the insect model, shown beside it, does not send a second request
   const routes = crop !== 'pest';
   const caseOf = (out) => {
@@ -48,29 +48,31 @@ function ModelCard({ crop, farmCrop, img }) {
     if (!farmer || sentFor === img) return;
     const { visual, card, route } = caseOf(out);
     const id = `CD-${farmer.id}-${Date.now().toString(36)}`;
-    dispatch({ type: 'addRequest', req: officerRequest({ farmer, crop: farmCrop, visual, card, route: { ...route, auto }, image: img, match: match?.img === img ? match.pick : null,
+    dispatch({ type: 'addRequest', req: officerRequest({ farmer, crop: farmCrop, visual, card, route: { ...route, auto }, image: img, match: match?.img === img && match.crop === crop ? match.pick : null,
       today, id }) });
     setSentFor(img);
     toast(auto ? 'নিশ্চিত না হওয়া ছবিটি কর্মকর্তার তালিকায় গেছে (ডেমো: এই ব্রাউজারে রাখা)' : 'ছবিটি কর্মকর্তার তালিকায় গেছে (ডেমো: এই ব্রাউজারে রাখা)',
       auto ? 'The unsure photo went to your officer’s list (demo: kept in this browser)' : 'The photo went to your officer’s list (demo: kept in this browser)');
   };
   if (!rec || !img) return null;
-  const now = st?.img === img ? st : null; // a result belongs to the photo it was run on
+  // a result belongs to the photo and the crop it was run on: after a change of crop the photo is checked again
+  const now = st?.img === img && st.crop === crop ? st : null;
+  const finish = (more) => setSt((cur) => (cur?.img === img && cur.crop === crop ? { img, crop, ...more } : cur));
   const pct = (x) => (lang === 'bn' ? num(Math.round(x * 100), 'bn') : Math.round(x * 100));
 
   const run = async () => {
     if (now?.phase === 'running') return;
-    setSt({ img, phase: 'running' });
+    setSt({ img, crop, phase: 'running' });
     try {
       const out = await runPhoneModel(img, crop);
       const { quality, gate, phone: res } = out ?? {};
-      if (quality?.verdict === 'retake') { setSt((cur) => (cur?.img === img ? { img, phase: 'done', quality } : cur)); return; }
-      if (gate && !gate.ok) { setSt((cur) => (cur?.img === img ? { img, phase: 'done', gate } : cur)); return; }
-      setSt((cur) => (cur?.img === img ? { img, phase: 'done', res, gate } : cur));
+      if (quality?.verdict === 'retake') { finish({ phase: 'done', quality }); return; }
+      if (gate && !gate.ok) { finish({ phase: 'done', gate }); return; }
+      finish({ phase: 'done', res, gate });
       // the farmer turned on "always send unsure photos": the case goes to the officer with no tap
       if (routes) { const r = caseOf({ res, gate, quality }).route; if (r.auto) sendToOfficer({ res, gate, quality }, true); }
     } catch {
-      setSt((cur) => (cur?.img === img ? { img, phase: 'error' } : cur));
+      finish({ phase: 'error' });
     }
   };
 
@@ -169,10 +171,10 @@ function ModelCard({ crop, farmCrop, img }) {
       )}
       {routes && now?.phase === 'done' && now.res && <LadderCard answer={ladder(farmCrop, now.res)} named={Boolean(now.res.sure)} />}
       {routes && now?.phase === 'done' && now.res && (() => {
-        const options = compareOptions(farmCrop, now.res), pick = match?.img === img ? match.pick : null;
+        const options = compareOptions(farmCrop, now.res), pick = match?.img === img && match.crop === crop ? match.pick : null;
         const card = pick && pick.id !== 'none' ? diseaseCard(farmCrop, pick.id) : null;
         return (
-          <CompareCard options={options} img={img} picked={pick} onPick={(p) => setMatch(p && { img, pick: p })}>
+          <CompareCard options={options} img={img} picked={pick} onPick={(p) => setMatch(p && { img, crop, pick: p })}>
             {card && <CardView card={card} T={T} observed />}
           </CompareCard>
         );
@@ -209,7 +211,7 @@ function CardView({ card, T, observed = false }) {
       <p><b>{T('রোগ/সমস্যা: ', 'Problem: ')}</b>{T(card.name.bn, card.name.en)}</p>
       <p><b>{T('কারণ: ', 'Cause: ')}</b>
         {card.kind
-          ? <>{T(KIND_BN[card.kind], card.kindName.en)}{card.agent ? <i> ({card.agent})</i> : null}{card.agent && <span className="text-muted"> · TNAU</span>}</>
+          ? <>{T(KIND_BN[card.kind] ?? card.kindName.bn, card.kindName.en)}{card.agent ? <i> ({card.agent})</i> : null}{card.agent && <span className="text-muted"> · TNAU</span>}</>
           : T('যাচাই করা কোনো উৎসে এর কারণ পাওয়া যায়নি; কর্মকর্তা বলবেন।', 'No checked source gives its cause in the app; your officer will say.')}
       </p>
       {card.weather && <p><b>{T('কোন আবহাওয়ায় বাড়ে: ', 'Weather it likes: ')}</b>{card.weather} <span className="text-muted">· {card.weatherSource}</span></p>}

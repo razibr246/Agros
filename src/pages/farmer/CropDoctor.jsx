@@ -962,6 +962,7 @@ export default function CropDoctor() {
                     <div className="mt-1 text-ink/85">
                       {safeRep.stage1?.passed
                         ? T(`নিশ্চিত (${L(cropObj.name)}${safeRep.stage1.cropConfidence != null ? `, ${num(Math.round(safeRep.stage1.cropConfidence * 100), 'bn')}%` : ''})`, `Verified (${L(cropObj.name)}${safeRep.stage1.cropConfidence != null ? `, ${Math.round(safeRep.stage1.cropConfidence * 100)}%` : ''})`)
+                        : safeRep.on_device_pixel_check ? T('যাচাই হয়নি: রঙ-পরীক্ষা ফসল চেনে না; সেটা মেলায় উপরের ফোনের মডেল।', 'Not checked: the colour test cannot recognise a crop; the phone model above does that.')
                         : T(`যাচাই সম্পূর্ণ হয়নি (${safeRep.stage1?.reason || 'unverified'})`, `Unverified (${safeRep.stage1?.reason || 'unverified'})`)}
                     </div>
                   </div>

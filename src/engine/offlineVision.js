@@ -104,14 +104,14 @@ export function classifyLeafPixels({ metrics, crop = '', lang = 'en' }) {
 
   const summary = lang === 'bn'
     ? necroticPct >= 8
-      ? `${cropName}-এর ছবিতে উল্লেখযোগ্য গাঢ় বাদামি/কালো দাগ (${necroticPct}%) ও হলদেটে ভাব (${chlorosis}) দেখা গেছে। এটি রোগ শনাক্ত করে না, তবে ব্লাস্ট/খোলপচা হতে পারে — নিশ্চিত হতে দ্রুত কৃষি কর্মকর্তাকে (SAAO) পাঠান।`
+      ? `${cropName}-এর ছবিতে উল্লেখযোগ্য গাঢ় বাদামি/কালো দাগ (${necroticPct}%) ও হলদেটে ভাব (${chlorosis}) দেখা গেছে। এটি রোগ শনাক্ত করে না, রং দেখে ফসলও চেনা যায় না; নিশ্চিত হতে দ্রুত কৃষি কর্মকর্তাকে (SAAO) পাঠান।`
       : hasGreenSignal
         ? chlorosis >= 0.98
           ? `${cropName}-এর পাতায় হলদেটে ভাব (${chlorosis}) বেশি। এটি রোগ শনাক্ত করে না; পুষ্টির ঘাটতি বা পানির চাপ হতে পারে — কৃষি কর্মকর্তার পরামর্শ নিন।`
           : 'ছবির কিছু পিক্সেলে সবুজ বা হলুদাভ রঙের ইঙ্গিত আছে। এই সহজ রঙ-পরীক্ষা ফসল বা রোগ শনাক্ত করে না; কর্মকর্তার পরামর্শ নিন।'
         : 'ছবিতে যথেষ্ট সবুজ রঙের ইঙ্গিত পাওয়া যায়নি। পরিষ্কার আলোতে শুধু পাতা ও দাগের অংশের কাছ থেকে ছবি তুলে দেখুন।'
     : necroticPct >= 8
-      ? `Noticeable dark-brown necrotic lesions (${necroticPct}%) and yellowing ratio (${chlorosis}) detected on this ${cropName} photo. Lookalikes include ${isRice ? 'sheath blight, blast, or brown spot' : 'fungal blight or leaf spot'} — escalate the cropped lesion to your SAAO to confirm.`
+      ? `Noticeable dark-brown necrotic lesions (${necroticPct}%) and yellowing ratio (${chlorosis}) detected on this ${cropName} photo. Colour alone cannot name the crop or the disease; escalate the cropped lesion to your SAAO to confirm.`
       : hasGreenSignal
         ? chlorosis >= 0.98
           ? `Elevated yellowing/chlorosis ratio (${chlorosis}) detected on this ${cropName} photo. This colour check cannot identify a crop or disease; ask an agriculture officer.`
@@ -137,6 +137,7 @@ export function classifyLeafPixels({ metrics, crop = '', lang = 'en' }) {
   return {
     is_crop_photo: hasGreenSignal || necroticPct >= 5,
     crop_seen: '',
+    crop_confidence: 0, // colours cannot tell one crop from another, so the crop is never "verified" here
     image_analyzed: true,
     on_device_pixel_check: true,
     method: 'rgb-thresholds',

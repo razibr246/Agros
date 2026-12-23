@@ -7,6 +7,7 @@ import {
   assessPreWilting,
   assessOfflineLeafPreWilt,
 } from './offlineVision.js';
+import { evaluateStage1Crop } from './cropDoctor.js';
 
 test('offline colour check: neutral pixels do not produce a green signal or a diagnosis', () => {
   const width = 10, height = 10;
@@ -183,3 +184,12 @@ test('offlineVision re-exports assessPreWilting and runs combined pixel + LRI/VP
   assert.match(combined.summary, /LRI is 20%/);
 });
 
+
+test('the colour check names no disease and never counts the crop as verified', () => {
+  const metrics = { isCrop: true, gli: 0.11, chlorosis: 1.04, necroticPct: 33.9 };
+  for (const crop of ['wheat', 'boro']) for (const lang of ['bn', 'en']) {
+    const r = classifyLeafPixels({ metrics, crop, lang });
+    assert.doesNotMatch(r.summary, /ব্লাস্ট|খোলপচা|blast|blight|leaf spot|brown spot/i);
+    assert.equal(evaluateStage1Crop({ ...r, claimedCrop: crop }).passed, false);
+  }
+});
