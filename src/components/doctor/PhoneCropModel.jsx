@@ -13,8 +13,8 @@ import { diseaseCard } from '../../engine/diseaseCard';
 import { officerRoute, officerRequest } from '../../engine/doctorRouting';
 import { visualEvidence } from '../../engine/visualEvidence';
 import { compareOptions } from '../../engine/doctorCompare';
-import { ladder } from '../../engine/cropLadder';
-import LadderCard from './LadderCard';
+import { ladder, KINDS } from '../../engine/cropLadder';
+import LadderCard, { LadderRecord } from './LadderCard';
 import CompareCard from './CompareCard';
 import SecondLook from './SecondLook';
 import { combine, optionsWith, asCloud, RECORD } from '../../engine/secondLook';
@@ -126,7 +126,7 @@ function ModelCard({ crop, farmCrop, img, onCrop, sample, ask = 0, onAnswer = nu
           <Smartphone size={15} className="text-primary-700" />
           {crop === 'pest'
             ? T('কোন পোকা? ফোনের মডেলে চিনুন · ইন্টারনেট লাগে না', 'Which insect? Phone model · no internet needed')
-            : T('Agros AI · এই ফোনেই চলে, ইন্টারনেট লাগে না', 'Agros AI · runs on this phone, no internet needed')}
+            : T('Agros AI-এর উত্তর', 'Agros AI’s answer')}
         </span>
         <Tags list={['MODEL']} />
       </div>
@@ -154,10 +154,8 @@ function ModelCard({ crop, farmCrop, img, onCrop, sample, ask = 0, onAnswer = nu
               `This does not look like a ${GATE_NAMES[crop]?.en ?? crop} photo (it looks like ${GATE_NAMES[now.gate.seen]?.en ?? now.gate.seen}), so no disease is named. ${now.gate.insect ? 'For an insect, use the insect model below. ' : ''}Choose the right crop or take a close-up of the affected leaf.`)}
         </Note>
       ) : (
-        <div className="mt-2.5 rounded-lg border border-primary-200/80 bg-white/80 p-2.5">
-          {now.gate?.unsure && (
-            <p className="mb-1 text-[12px] text-amber-800">{T('ফসল যাচাই নিশ্চিত নয় যে এটি এই ফসলের ছবি; উত্তরটি সাবধানে দেখুন।', 'The crop check is not sure this photo shows this crop; read the answer with care.')}</p>
-          )}
+        <div className="mt-2.5 rounded-xl border border-primary-200/80 bg-white p-3.5">
+          {now.gate?.unsure && !routes && <p className="mb-1 text-[12px] text-amber-800">{T('পোকা কি না, নিশ্চিত নয়; উত্তরটি সাবধানে দেখুন।', 'Not certain this is an insect; read the answer with care.')}</p>}
           {now.res.withheld ? (
             <>
               <p className="text-[14px] font-bold text-ink">{T('এই মডেল কোনো নাম বলবে না', 'No name from this model')}</p>
@@ -167,62 +165,42 @@ function ModelCard({ crop, farmCrop, img, onCrop, sample, ask = 0, onAnswer = nu
               </p>
             </>
           ) : (<>
-          <p className="text-[14px] font-bold text-ink">
-            {now.res.sure
-              ? T(`সম্ভবত: ${now.res.top.bn} (${pct(now.res.top.prob)}%)`, `Likely: ${now.res.top.en} (${pct(now.res.top.prob)}%)`)
-              : now.res.gated ? T(`হতে পারে: ${now.res.top.bn} (${pct(now.res.top.prob)}%)`, `Possibly: ${now.res.top.en} (${pct(now.res.top.prob)}%)`)
-              : rec.cut != null ? T('মডেল নিশ্চিত নয়', 'The model is not sure') : T('মডেল নাম বলবে না, শুধু অনুমান', 'No name from this model, only guesses')}
-          </p>
-          {now.res.gated && (
-            <p className="mt-0.5 text-[12px] text-amber-800">
-              {now.res.gateReason === 'no-field-check'
-                ? T('মডেলটি অন্য খামারের ছবিতে এখনো মাপা হয়নি, তাই কোনো রোগকে নিশ্চিত বলা হলো না। আরেকটি ছবি দিন বা কর্মকর্তাকে দেখান।',
-                  'This model has not yet been measured on photos from other farms, so no disease is given as certain. Add another photo or show your officer.')
-                : now.res.gateReason === 'field-below-target'
-                  ? T('অন্য খামারের ছবিতে এই মডেলের নিশ্চিত উত্তর ৯৫% ঠিক হয়নি, তাই একে নিশ্চিত বলা হলো না। আরেকটি ছবি দিন বা কর্মকর্তাকে দেখান।',
-                    'On photos from other farms this model’s sure answers were not 95% right, so this is not given as certain. Add another photo or show your officer.')
-                  : T('পরীক্ষার ছবিতে এই রোগটি এখনো ৯৫% নির্ভুলভাবে চেনা যাচাই হয়নি, তাই একে নিশ্চিত বলা হলো না। আরেকটি ছবি দিন বা কর্মকর্তাকে দেখান।',
-                    'This disease has not yet been shown to be named 95% right on test photos, so it is not given as certain. Add another photo or show your officer.')}
-            </p>
-          )}
-          <p className="mt-0.5 text-muted">{T('কাছাকাছি: ', 'Closest: ')}{now.res.ranked.map((x) => `${L(x)} ${pct(x.prob)}%`).join(' · ')}</p>
-          <p className="mt-1 text-[12px] text-primary-900/80">
-            {now.res.sure
-              ? T('এটি মডেলের অনুমান, রোগ নির্ণয় নয়। ওষুধ দেওয়ার আগে কৃষি কর্মকর্তাকে দেখান।', 'This is the model’s estimate, not a diagnosis. Show your agriculture officer before any spray.')
-              : T('ছবিটি কর্মকর্তাকে দেখান বা অনলাইন ডাক্তারে পাঠান।', 'Show the photo to your officer or send it to the online doctor.')}
-          </p>
-          {now.res.sure && !now.res.healthy && (diseaseCard(farmCrop, now.res.top.id)
-            ? <CardView card={diseaseCard(farmCrop, now.res.top.id)} T={T} />
-            : <Treatment cure={treatmentFor(farmCrop, now.res.top)} T={T} />)}
+          {(() => {
+            const r = now.res, top = r.top ?? r.ranked[0], named = r.sure || r.gated, card = named && !r.healthy ? diseaseCard(farmCrop, top.id) : null;
+            const sickKind = !named && !isHarvest(crop) && routes ? ladder(farmCrop, r)?.kind : null;
+            return (
+              <>
+                {routes && (
+                  <p className="text-[13px] text-muted">{T('ফসল: ', 'Crop: ')}<b className="text-ink">{L(isHarvest(crop) ? rec.name : GATE_NAMES[crop] ?? rec.name)}</b>
+                    {now.gate?.checked && !now.gate.unsure ? T(' ✓ ছবির সঙ্গে মিলেছে', ' ✓ matches the photo') : now.gate?.unsure ? T(' · ছবি দেখে নিশ্চিত নয়, ঠিক ফসল বেছেছেন কিনা দেখুন', ' · not certain from the photo, check that you chose the right crop') : ''}</p>
+                )}
+                <p className="mt-0.5 text-[19px] font-bold leading-tight text-ink">
+                  {r.sure ? T(`সম্ভবত: ${top.bn}`, `Likely: ${top.en}`) : r.gated ? T(`হতে পারে: ${top.bn}`, `Possibly: ${top.en}`)
+                    : sickKind ? T(`সম্ভবত ${KINDS[sickKind.id].bn}, তবে রোগের নাম নিশ্চিত নয়`, `Probably ${KINDS[sickKind.id].en}, but the exact disease is not certain`)
+                    : T('রোগের নাম নিশ্চিত নয়', 'The exact problem is not certain')}
+                </p>
+                <ul className="mt-2 grid gap-1" aria-label={T('কাছাকাছি নাম', 'Closest names')}>
+                  {r.ranked.slice(0, 3).map((x, i) => (
+                    <li key={x.id} className="grid grid-cols-[minmax(0,1fr)_minmax(4.5rem,1.6fr)_2.75rem] items-center gap-2 text-[12.5px]">
+                      <span className={i ? 'text-muted' : 'font-semibold text-ink'}>{L(x)}</span>
+                      <span aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-black/[.07]"><span className={`block h-full rounded-full ${i ? 'bg-primary-300' : 'bg-primary-700'}`} style={{ width: `${Math.round(x.prob * 100)}%` }} /></span>
+                      <span className="text-right font-bold tabular">{pct(x.prob)}%</span>
+                    </li>
+                  ))}
+                </ul>
+                {/* only a sure answer may show control text that can name a spray */}
+                {card ? <CardView card={card} T={T} observed={!r.sure} /> : r.sure && !r.healthy ? <Treatment cure={treatmentFor(farmCrop, top)} T={T} /> : null}
+                {!r.healthy && <p className="mt-2 text-[12.5px] font-semibold text-amber-900">{named
+                  ? T('এটি অনুমান, রোগ নির্ণয় নয়। ওষুধ দেওয়ার আগে কৃষি কর্মকর্তাকে দেখান।', 'This is an estimate, not a diagnosis. Show your agriculture officer before any spray.')
+                  : T('নিশ্চিত হতে নিচে দ্বিতীয় দেখা নিন, বা ছবিটি কর্মকর্তাকে পাঠান।', 'To be surer, take the second look below or send the photo to your officer.')}</p>}
+              </>
+            );
+          })()}
           </>)}
         </div>
       )}
-      <details className="mt-2 text-[12px]">
-        <summary className="flex min-h-[44px] cursor-pointer items-center text-primary-900/80 underline">
-          {rec.field?.length
-            ? T(`এই মডেল কতটা ঠিক? অন্য উৎসের ছবিতে ${fieldRange('bn')}% ঠিক`, `How often is it right? ${fieldRange('en')}% on photos from other sources`)
-            : T(`এই মডেল কতটা ঠিক? আলাদা রাখা ছবিতে ${pct(rec.accuracy)}% ঠিক`, `How often is it right? ${pct(rec.accuracy)}% on held-back photos`)}
-        </summary>
-      <p className="mt-1 text-primary-900/90">
-        {rec.cut != null
-          ? T(
-            `আলাদা রাখা ${bnDigits(rec.n)}টি পরীক্ষার ছবিতে (একই ডেটাসেট, অন্য খামার নয়): সব ধরলে ${pct(rec.accuracy)}% ঠিক; নিশ্চিত হয়ে উত্তর দিয়েছে ${bnDigits(rec.answered)}টিতে, তার ${bnDigits(rec.right)}টি ঠিক। ${CROP_MODEL_LIMITS[crop]?.bn ?? ''} ছবি ফোনের বাইরে যায় না।`,
-            `On ${rec.n} held-back test photos (same dataset, not other farms): ${pct(rec.accuracy)}% right over all; it was sure on ${rec.answered} and right on ${rec.right} of those. ${CROP_MODEL_LIMITS[crop]?.en ?? ''} The photo stays on the phone.`,
-          )
-          : T(
-            `আলাদা রাখা ${bnDigits(rec.n)}টি পরীক্ষার ছবিতে ${pct(rec.accuracy)}% ঠিক, কিন্তু যাচাইয়ের ছবিতে কোনো স্তরেই ${pct(rec.target)}% নিশ্চিত-ঠিক হয়নি, তাই এটি নাম বলে না, শুধু কাছাকাছি অনুমান দেখায়। ${CROP_MODEL_LIMITS[crop]?.bn ?? ''}`,
-            `${pct(rec.accuracy)}% right on ${rec.n} held-back test photos, but on validation photos it never reached ${pct(rec.target)}% when sure, so it names nothing and shows only its closest guesses. ${CROP_MODEL_LIMITS[crop]?.en ?? ''}`,
-          )}
-      </p>
-      {rec.field?.map((f) => (
-        <p key={f.source} className="mt-1 text-[12px] text-primary-900/80">
-          {T(`মাঠ যাচাই: অন্য উৎসের ${bnDigits(f.n)}টি ছবিতে (${f.source}, এই মডেল এগুলো থেকে শেখেনি) ${pct(f.accuracy)}% ঠিক।`,
-            `Field check: ${pct(f.accuracy)}% right on ${f.n} photos from another source (${f.source}) it never trained on.`)}
-        </p>
-      ))}
-      </details>
       {/* the ladder's record was measured on leaves only */}
-      {routes && !isHarvest(crop) && now?.phase === 'done' && now.res && <LadderCard answer={ladder(farmCrop, now.res)} named={Boolean(now.res.sure)} />}
+      {routes && !isHarvest(crop) && now?.phase === 'done' && now.res && !(now.res.sure || now.res.gated) && <LadderCard answer={ladder(farmCrop, now.res)} />}
       {routes && now && (now.phase === 'error' || (now.phase === 'done' && !now.quality)) && (
         <SecondLook key={`${farmCrop}:${img.length}`} farmCrop={farmCrop} img={img} vote={vote} result={combine(farmCrop, now.res ?? null, vote)}
           onVote={(v) => {
@@ -260,6 +238,31 @@ function ModelCard({ crop, farmCrop, img, onCrop, sample, ask = 0, onAnswer = nu
           </div>
         );
       })()}
+      <details className="mt-2 text-[12px]">
+        <summary className="flex min-h-[44px] cursor-pointer items-center text-primary-900/80 underline">
+          {rec.field?.length
+            ? T(`এই মডেল কতটা ঠিক? অন্য উৎসের ছবিতে ${fieldRange('bn')}% ঠিক`, `How often is it right? ${fieldRange('en')}% on photos from other sources`)
+            : T(`এই মডেল কতটা ঠিক? আলাদা রাখা ছবিতে ${pct(rec.accuracy)}% ঠিক`, `How often is it right? ${pct(rec.accuracy)}% on held-back photos`)}
+        </summary>
+      <p className="mt-1 text-primary-900/90">
+        {rec.cut != null
+          ? T(
+            `আলাদা রাখা ${bnDigits(rec.n)}টি পরীক্ষার ছবিতে (একই ডেটাসেট, অন্য খামার নয়): সব ধরলে ${pct(rec.accuracy)}% ঠিক; নিশ্চিত হয়ে উত্তর দিয়েছে ${bnDigits(rec.answered)}টিতে, তার ${bnDigits(rec.right)}টি ঠিক। ${CROP_MODEL_LIMITS[crop]?.bn ?? ''} ছবি ফোনের বাইরে যায় না।`,
+            `On ${rec.n} held-back test photos (same dataset, not other farms): ${pct(rec.accuracy)}% right over all; it was sure on ${rec.answered} and right on ${rec.right} of those. ${CROP_MODEL_LIMITS[crop]?.en ?? ''} The photo stays on the phone.`,
+          )
+          : T(
+            `আলাদা রাখা ${bnDigits(rec.n)}টি পরীক্ষার ছবিতে ${pct(rec.accuracy)}% ঠিক, কিন্তু যাচাইয়ের ছবিতে কোনো স্তরেই ${pct(rec.target)}% নিশ্চিত-ঠিক হয়নি, তাই এটি নাম বলে না, শুধু কাছাকাছি অনুমান দেখায়। ${CROP_MODEL_LIMITS[crop]?.bn ?? ''}`,
+            `${pct(rec.accuracy)}% right on ${rec.n} held-back test photos, but on validation photos it never reached ${pct(rec.target)}% when sure, so it names nothing and shows only its closest guesses. ${CROP_MODEL_LIMITS[crop]?.en ?? ''}`,
+          )}
+      </p>
+      {rec.field?.map((f) => (
+        <p key={f.source} className="mt-1 text-[12px] text-primary-900/80">
+          {T(`মাঠ যাচাই: অন্য উৎসের ${bnDigits(f.n)}টি ছবিতে (${f.source}, এই মডেল এগুলো থেকে শেখেনি) ${pct(f.accuracy)}% ঠিক।`,
+            `Field check: ${pct(f.accuracy)}% right on ${f.n} photos from another source (${f.source}) it never trained on.`)}
+        </p>
+      ))}
+        {routes && !isHarvest(crop) && now?.phase === 'done' && now.res && <LadderRecord answer={ladder(farmCrop, now.res)} />}
+      </details>
     </div>
   );
 }
@@ -271,7 +274,7 @@ const KIND_BN = { fungus: 'ছত্রাক', bacterium: 'ব্যাকট�
 // `observed`: the farmer matched it by eye, so no control text that names a spray is shown (only a confirmed name may).
 function CardView({ card, T, observed = false }) {
   return (
-    <div className="mt-2 space-y-1.5 text-[12.5px] leading-5">
+    <div className="mt-3 space-y-1.5 border-t border-border/70 pt-3 text-[14px] leading-6">
       <p><b>{T('রোগ/সমস্যা: ', 'Problem: ')}</b>{T(card.name.bn, card.name.en)}</p>
       <p><b>{T('কারণ: ', 'Cause: ')}</b>
         {card.kind
