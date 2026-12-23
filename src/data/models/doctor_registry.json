@@ -3,48 +3,100 @@
  "models": {
   "gate": {
    "crop": "gate",
-   "version": "2026-12-16T04:25:32Z",
-   "model": "MobileNetV3-Large",
-   "image_size": 224,
+   "version": "2026-12-23T13:42:14Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
    "classes": [
+    "ashgourd",
     "banana",
+    "bean",
+    "betel",
+    "blackgram",
+    "carambola",
+    "cauliflower",
     "chili",
+    "cotton",
     "eggplant",
+    "groundnut",
+    "guava",
+    "hogplum",
     "insect",
+    "jute",
+    "lemon",
     "lentil",
+    "luffa",
     "maize",
+    "malabar",
     "mango",
     "mustard",
     "not_plant",
+    "okra",
+    "onion",
     "other_plant",
+    "papaya",
     "potato",
+    "radish",
     "rice",
+    "soybean",
+    "spinach",
+    "sugarcane",
+    "sunflower",
+    "taro",
+    "tea",
     "tomato",
+    "turmeric",
+    "watermelon",
     "wheat"
    ],
    "cut": 0.3,
    "test": {
-    "n": 4441,
-    "accuracy": 0.9707273136680927,
-    "answered": 4434,
-    "right": 4308,
-    "coverage": 0.9984237784282819
+    "n": 3758,
+    "accuracy": 0.9526343799893561,
+    "answered": 3664,
+    "right": 3543,
+    "coverage": 0.9749866950505588
    },
    "auto": [],
    "possible": [
+    "ashgourd",
     "banana",
+    "bean",
+    "betel",
+    "blackgram",
+    "carambola",
+    "cauliflower",
     "chili",
+    "cotton",
     "eggplant",
+    "groundnut",
+    "guava",
+    "hogplum",
     "insect",
+    "jute",
+    "lemon",
     "lentil",
+    "luffa",
     "maize",
+    "malabar",
     "mango",
     "mustard",
     "not_plant",
+    "okra",
+    "onion",
     "other_plant",
+    "papaya",
     "potato",
+    "radish",
     "rice",
+    "soybean",
+    "spinach",
+    "sugarcane",
+    "sunflower",
+    "taro",
+    "tea",
     "tomato",
+    "turmeric",
+    "watermelon",
     "wheat"
    ],
    "per_class_checked": true,
@@ -119,6 +171,10 @@
      "licence": "not stated on Kaggle"
     },
     {
+     "source": "ohmahler91/eggplant-leaf-disease-dataset-from-bangladesh, Cleaned folders",
+     "licence": "not stated on Kaggle"
+    },
+    {
      "source": "shifatearman/bananalsd (BananaLSD, Bangladesh), OriginalSet",
      "licence": "CC-BY-SA-4.0"
     },
@@ -128,6 +184,10 @@
     },
     {
      "source": "dhenyd/chili-plant-disease (Indonesia)",
+     "licence": "not stated on Kaggle"
+    },
+    {
+     "source": "crewsat/chili-leaf-disease-image-dataset",
      "licence": "not stated on Kaggle"
     },
     {
@@ -141,12 +201,216 @@
     {
      "source": "jessicali9530/caltech256 (Caltech-256, Griffin et al. 2007)",
      "licence": "research use"
+    },
+    {
+     "source": "shahiismyname/riceleafdiseasebd-dataset (RiceLeafDiseaseBD, Bangladesh smartphone field photos)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "alamshihab075/rice-leaf-disease-an-images-dataset (Bangladesh)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "promitsarker/complete-rice-disease-dataset-southern-asia (South Asia)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/rice_leaf_bacterial_fungal (AgML, raw photos only)",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "freedomfighter1290/wheat-disease (wheat diseases and pests)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "srkuhin/new-wheat-leaf-disease-multiclass-dataset (WLD multiclass)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "truongnhatquangk18dn/lentil (Lentil Disease Dataset)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "shuvokumarbasak4004/potato-crop-disease-and-health-dataset (Bangladesh)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "nirmalsankalana/potato-leaf-disease-dataset (potato leaves)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "kaustavbiswal/maize-diseases (maize leaves)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "ndisan/corn-leaf-disease (corn leaves)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/maize_disease_classification (AgML, East Africa: lethal necrosis and streak virus)",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "rakibrabbi/eggplant-leaf-disease-classification-dataset (eggplant leaves)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "researchforus/eggplant-leaf-disease-dataset (eggplant leaves)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "ahsanurparul/brinjal-dataset (Bangladesh)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "arniyusfin/chili-leaf-disease-image-dataset (chili leaves)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "ravindubandara3002/chilli-plant-diseases-dataset (Sri Lanka)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "huggingface.co/datasets/WaruniSHA/chilli-diseases (Sri Lanka)",
+     "licence": "as published on Hugging Face"
+    },
+    {
+     "source": "sahilsinghchahar/mango-disease-dataset (mango leaves)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "salehrafi/leaf-disease-dataset-mango-rice-wheat (Bangladesh, mango folders)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "sayeedbinkamal/mango-leaf-dataset-bd (Bangladesh)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "twakihasan/banana-leaf-disease (BLD)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "twakihasan/banana-leaf-disease-dataset (banana leaves)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "mirshaon/banana-and-lychee-disease-dataset (banana folders only)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/papaya_leaf_disease_classification_bd",
+     "licence": "Apache-2.0"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/betel_leaf_disease_classification",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/cauliflower_leaf_disease_classification",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/turmeric_disease_classification",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/guava_disease_classification",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/ash_gourd_disease_classification",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/bean_cowpea_leaf_disease_classification",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/malabar_spinach_disease_classification",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/jute_disease_classification",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/teaLeafBD_disease_classification",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/COLD_onion_leaf_disease_classification",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/black_gram_disease_classification",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/cotton_leaf_disease_classification_bangladesh_2",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/groundnut_leaf_disease_classification_2",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/lemon_leaf_disease_classification",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/OkraDiseaseNet_disease_classification",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/sunflower_disease_classification",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/radish_leaf_disease_classification",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/watermelon_disease_classification",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/sugarcane_leaf_disease_classification",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/IDDMSLD_spinach_leaf_disease_classification",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/taro_leaf_disease_classification",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/carambola_disease_classification",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/hog_plum_leaf_disease_classification",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/Luffa_disease_classification",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/soybean_leaf_disease_classification_brazil",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "iNaturalist open data (web_train_photos.json)",
+     "licence": "CC0, CC BY, CC BY-SA, CC BY-NC, CC BY-NC-SA"
     }
    ],
-   "onnx_sha256": "98362a5db2bf76b19bbc3b059a39e26d10e1f20e7a45b8b79fea4e3cf759453f",
-   "onnx_bytes": 13144249,
-   "kernel": "razibr246/agros-doctor-phone-v9gate",
-   "promoted": "2026-12-16T08:40:47.059Z"
+   "onnx_sha256": "3b1200e64cf566a0a54c49915df81245ad3e6aa1b2d51718f9f17c861be74fa8",
+   "onnx_bytes": 33846804,
+   "kernel": "razibr246/agros-doctor-phone-r5",
+   "promoted": "2026-12-23T17:49:29.292Z"
   },
   "lentil": {
    "crop": "lentil",
@@ -3249,6 +3513,154 @@
    "kernel": null,
    "promoted": "2026-12-21T23:22:40.248Z",
    "replaced": "2026-12-23T10:23:26.504Z"
+  },
+  {
+   "crop": "gate",
+   "version": "2026-12-16T04:25:32Z",
+   "model": "MobileNetV3-Large",
+   "image_size": 224,
+   "classes": [
+    "banana",
+    "chili",
+    "eggplant",
+    "insect",
+    "lentil",
+    "maize",
+    "mango",
+    "mustard",
+    "not_plant",
+    "other_plant",
+    "potato",
+    "rice",
+    "tomato",
+    "wheat"
+   ],
+   "cut": 0.3,
+   "test": {
+    "n": 4441,
+    "accuracy": 0.9707273136680927,
+    "answered": 4434,
+    "right": 4308,
+    "coverage": 0.9984237784282819
+   },
+   "auto": [],
+   "possible": [
+    "banana",
+    "chili",
+    "eggplant",
+    "insect",
+    "lentil",
+    "maize",
+    "mango",
+    "mustard",
+    "not_plant",
+    "other_plant",
+    "potato",
+    "rice",
+    "tomato",
+    "wheat"
+   ],
+   "per_class_checked": true,
+   "field": [],
+   "sources": [
+    {
+     "source": "huggingface.co/datasets/Project-AgML/rice_disease_classification_bangladesh",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/rice_leaf_disease_classification_bd",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/Dhan-Shomadhan_rice_leaf_disease_classification",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "imbikramsaha/paddy-doctor (Paddy Doctor, Petchiammal et al. 2023)",
+     "licence": "CC0-1.0 (as published on Kaggle)"
+    },
+    {
+     "source": "raihan150146/rice-leaf-diseases-dataset (Bangladesh, 2023)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "shayanriyaz/riceleafs",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "kushagra3204/wheat-plant-diseases",
+     "licence": "CC0-1.0"
+    },
+    {
+     "source": "shadabhussain/cgiar-computer-vision-for-crop-disease (CGIAR / Zindi, Ethiopia)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "salmaneunus/wheat-blast-new-dataset-train-val-test (Bangladesh)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "yasserhessein/wheat-disease-dataset-small",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "jocelyndumlao/wheat-nitrogen-deficiency-and-leaf-rust-image (Mendeley)",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/lentil_disease_classification",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "ruhul20/mustard-flea-beetle-dataset",
+     "licence": "MIT"
+    },
+    {
+     "source": "aryashah2k/mango-leaf-disease-dataset (MangoLeafBD, Bangladesh)",
+     "licence": "CC BY-NC 4.0"
+    },
+    {
+     "source": "srkuhin/field-based-potato-leaf-disease-dataset (uncontrolled field photos)",
+     "licence": "Apache-2.0"
+    },
+    {
+     "source": "smaranjitghose/corn-or-maize-leaf-disease-dataset (PlantVillage + PlantDoc)",
+     "licence": "copyright authors (as published on Kaggle)"
+    },
+    {
+     "source": "kamalmoha/eggplant-disease-recognition-dataset (Bangladesh), original images",
+     "licence": "not stated on Kaggle"
+    },
+    {
+     "source": "shifatearman/bananalsd (BananaLSD, Bangladesh), OriginalSet",
+     "licence": "CC-BY-SA-4.0"
+    },
+    {
+     "source": "sujaykapadnis/banana-disease-recognition-dataset (Bangladesh), original images",
+     "licence": "CC BY 4.0"
+    },
+    {
+     "source": "dhenyd/chili-plant-disease (Indonesia)",
+     "licence": "not stated on Kaggle"
+    },
+    {
+     "source": "rtlmhjbn/ip02-dataset (IP102, Wu et al. 2019)",
+     "licence": "research use (copyright authors)"
+    },
+    {
+     "source": "emmarex/plantdisease (PlantVillage: tomato, pepper, potato)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "jessicali9530/caltech256 (Caltech-256, Griffin et al. 2007)",
+     "licence": "research use"
+    }
+   ],
+   "onnx_sha256": "98362a5db2bf76b19bbc3b059a39e26d10e1f20e7a45b8b79fea4e3cf759453f",
+   "onnx_bytes": 13144249,
+   "kernel": "razibr246/agros-doctor-phone-v9gate",
+   "promoted": "2026-12-16T08:40:47.059Z",
+   "replaced": "2026-12-23T17:49:29.292Z"
   }
  ]
 }

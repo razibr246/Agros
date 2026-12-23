@@ -158,6 +158,7 @@ added there.
   problem. It is a vote: `combine()` says what may be shown with its measured `RECORD`, it never confirms, never shows a spray, and
   the case still goes to the officer. Re-measure with `scripts/eval/second_look_eval.mjs` after changing the prompt or model, and
   update `RECORD`. `scripts/eval/crop_photos.json` (iNaturalist) is a test of crop recognition: never train on it.
+  The crop check (`gate`, 37 crops since 23 Dec 2026) is compared with a candidate on both photo tests by `node scripts/eval/gate_compare.mjs <folder>` (`PHOTO_CACHE` names the photo cache in a worktree).
   The phone models' runtime is served from `public/vendor/ort/` through `src/ai/ort.js`: the live site's security policy blocks
   scripts from a CDN, which the dev server does not show, so check a model change on the built app (`npm run build`, then serve `dist/` with the headers of `vercel.json`).
   The ladder (`engine/cropLadder.js`, its record in `LadderCard.jsx`) says sick or not, then the sort of problem, from summed probabilities, each with

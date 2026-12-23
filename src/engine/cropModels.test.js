@@ -1,8 +1,9 @@
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readOut, isHealthyClass } from './doctorModel.js';
 import { NEW_CROP_LIST, NEW_CROP_CLASS_NAMES } from './newCropNames.js';
-import { gateVerdict, treatmentFor, namesFor, prettyClass, heldOutRecord, phoneModels, CROP_MODEL_LIMITS, MODEL_FOR, HARVEST, baseCrop, isHarvest, harvestAnswer, CROP_CLASS_NAMES } from './cropModels.js';
+import { GATE_NAMES, gateVerdict, treatmentFor, namesFor, prettyClass, heldOutRecord, phoneModels, CROP_MODEL_LIMITS, MODEL_FOR, HARVEST, baseCrop, isHarvest, harvestAnswer, CROP_CLASS_NAMES } from './cropModels.js';
 import { problemsFor } from './secondLook.js';
 import { solutionFor } from './cropSolution.js';
 
@@ -82,6 +83,12 @@ test('the crop check stops a crop model on a photo of something else, never when
   assert.equal(gateVerdict('rice', null).checked, false);       // no crop check installed: nothing stopped
   const weak = { sure: true, ranked: [{ id: 'rice', prob: 0.6 }] };
   assert.deepEqual(gateVerdict('wheat', weak), { ok: true, checked: true, unsure: true, seen: 'rice' });   // below GATE_STOP: warn, don't stop
+  // a newer crop: recognised when seen, never turned away; every class of the shipped check has a name in both languages
+  assert.deepEqual(gateVerdict('jute', r('jute')), { ok: true, checked: true, seen: 'jute', insect: false });
+  assert.deepEqual(gateVerdict('jute', r('tea')), { ok: true, checked: true, unsure: true, seen: 'tea' });
+  assert.equal(gateVerdict('wheat', r('jute')).ok, false);
+  const shipped = JSON.parse(readFileSync(new URL('../../public/models/doctor/gate_labels.json', import.meta.url), 'utf8')).classes;
+  for (const c of shipped) assert.ok(GATE_NAMES[c]?.bn && GATE_NAMES[c]?.en, c);
 });
 
 test('the record carries the field check, photos from another source only', () => {

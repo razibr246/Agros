@@ -333,6 +333,7 @@ export const GATE_NAMES = {
   other_plant: { bn: 'অন্য কোনো গাছ', en: 'another plant' }, not_plant: { bn: 'গাছ বা ফসল নয়', en: 'not a plant' },
   potato: { bn: 'আলু', en: 'potato' }, maize: { bn: 'ভুট্টা', en: 'maize' }, mango: { bn: 'আম', en: 'mango' },
   banana: { bn: 'কলা', en: 'banana' }, eggplant: { bn: 'বেগুন', en: 'eggplant' }, chili: { bn: 'মরিচ', en: 'chili' },
+  ...Object.fromEntries(NEW_CROP_LIST.map((c) => [c.id, c.name])), // the 26 crops the check learned on 23 Dec 2026
 };
 
 /**
@@ -348,14 +349,17 @@ export const GATE_STOP = 0.85;
 // Crops the check cannot recognise in the field. Chili (23 Dec 2026, 100 field photos from Indonesia it never trained on):
 // none were called chili and 17 would have been turned away, so for chili it only says it is unsure. The round 3 check
 // (r3gate, 98% held back) was not shipped: it knew more field rice (94 of 100, not 81) but turned away 50 of the 100 chili.
+// The 37-crop check that is shipped since then (r4gate37, 95.3% held back) was not scored on those chili photos, so chili stays here.
+// On photos it never learned from (scripts/eval/gate_compare.mjs) it named the crop on 338 of 422 whole plants, 102 of 130 of the main
+// crops (the check before it: 23), and 147 of 265 sick leaves (102); at GATE_STOP it wrongly stopped 12 of the 265 (25).
 export const GATE_BLIND = ['chili'];
 
 export function gateVerdict(modelCrop, res) {
   if (!res?.ranked?.length) return { ok: true, checked: false };
   const seen = res.ranked[0].id;
   if (!res.sure || !(res.ranked[0].prob >= GATE_STOP)) return { ok: true, checked: true, unsure: true, seen };
-  // the check never learned these crops: it may call a lemon leaf "mango" or "another plant", so it only says it is unsure
-  if (isNewCrop(modelCrop) || (GATE_BLIND.includes(modelCrop) && seen !== modelCrop)) return { ok: true, checked: true, unsure: true, seen };
+  // sick leaves of the newer crops have no independent photo test yet: the check may recognise one, but it never turns one away
+  if ((isNewCrop(modelCrop) || GATE_BLIND.includes(modelCrop)) && seen !== modelCrop) return { ok: true, checked: true, unsure: true, seen };
   if (modelCrop === 'pest') return { ok: seen !== 'not_plant', checked: true, seen };
   return { ok: seen === modelCrop, checked: true, seen, insect: seen === 'insect' };
 }
