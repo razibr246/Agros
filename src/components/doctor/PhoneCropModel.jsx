@@ -69,13 +69,16 @@ export default function AgrosAnswer({ farmCrop, img, sample = null, online, note
   };
   useEffect(() => { read(); }, []);
 
+  const allowed = useRef(online); allowed.current = online; // read at the moment of sending: a photo leaves the phone only while the farmer allows it
   const askOnline = () => {
-    if (!problemsFor(farmCrop).length) return;
+    if (!allowed.current || !problemsFor(farmCrop).length) return;
     const c = new AbortController(), timer = setTimeout(() => c.abort(), 90_000);
     aborts.current.push(c); setLook({ phase: 'asking', vote: null });
-    lookOnline(img, farmCrop, c.signal).then((vote) => { if (alive.current) setLook({ phase: 'done', vote }); })
-      .catch(() => { if (alive.current) setLook({ phase: 'failed', vote: null }); }).finally(() => clearTimeout(timer));
+    lookOnline(img, farmCrop, c.signal).then((vote) => { if (alive.current && allowed.current) setLook({ phase: 'done', vote }); })
+      .catch(() => { if (alive.current && allowed.current) setLook({ phase: 'failed', vote: null }); }).finally(() => clearTimeout(timer));
   };
+  // "phone only" ticked: a request on its way is stopped, and what the online look said is dropped
+  useEffect(() => { if (!online) { aborts.current.forEach((c) => c.abort()); aborts.current = []; setLook({ phase: 'idle', vote: null }); } }, [online]);
   // the online look starts once the phone has seen that the photo can be read at all, and only while the farmer allows it
   const settled = phone.phase !== 'running', unreadable = phone.out?.quality?.verdict === 'retake';
   useEffect(() => { if (online && settled && !unreadable && look.phase === 'idle') askOnline(); }, [online, settled, unreadable]);
@@ -135,7 +138,7 @@ export default function AgrosAnswer({ farmCrop, img, sample = null, online, note
   const L_ = ladder(farmCrop, out?.phone ?? null);
   return (
     <AnswerCard a={a} quality={out?.quality} harvestMiss={out?.gate?.harvest && !vote?.crop_ok ? HARVEST[baseCrop(farmCrop)].part : null} withheld={out?.phone?.withheld && !a.problem ? out.phone.fieldMiss : null}
-      online={look.phase === 'done' || look.phase === 'idle' ? null : look.phase} onRetryOnline={askOnline} onCrop={onCrop} onKeepCrop={keepCrop} onChakra={askChakra}
+      online={!online || look.phase === 'done' || look.phase === 'idle' ? null : look.phase} onRetryOnline={askOnline} onCrop={onCrop} onKeepCrop={keepCrop} onChakra={askChakra}
       dae={daeCure && <Treatment cure={daeCure} T={T} />}
       compare={all.length > 1 && (
         <CompareCard options={all} img={img} picked={match} onPick={setMatch}
