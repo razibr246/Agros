@@ -28,7 +28,8 @@
   "aryashah2k/mango-leaf-disease-dataset (MangoLeafBD, Bangladesh)",
   "sahilsinghchahar/mango-disease-dataset (mango leaves)",
   "salehrafi/leaf-disease-dataset-mango-rice-wheat (Bangladesh, mango folders)",
-  "sayeedbinkamal/mango-leaf-dataset-bd (Bangladesh)"
+  "sayeedbinkamal/mango-leaf-dataset-bd (Bangladesh)",
+  "iNaturalist open data (web_train_photos.json)"
  ],
  "int8": true
 }

@@ -193,9 +193,9 @@
   },
   "mustard": {
    "crop": "mustard",
-   "version": "2026-12-16T05:08:53Z",
-   "model": "EfficientNet-B2",
-   "image_size": 260,
+   "version": "2026-12-23T10:08:10Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
    "classes": [
     "aphid",
     "flea_beetle",
@@ -203,10 +203,10 @@
    ],
    "cut": 0.3,
    "test": {
-    "n": 1124,
-    "accuracy": 0.9537366548042705,
-    "answered": 1124,
-    "right": 1072,
+    "n": 1125,
+    "accuracy": 0.9591111111111111,
+    "answered": 1125,
+    "right": 1079,
     "coverage": 1
    },
    "auto": [],
@@ -225,12 +225,16 @@
     {
      "source": "rtlmhjbn/ip02-dataset (IP102, Wu et al. 2019)",
      "licence": "research use (copyright authors)"
+    },
+    {
+     "source": "iNaturalist open data (web_train_photos.json)",
+     "licence": "CC0, CC BY, CC BY-SA, CC BY-NC, CC BY-NC-SA"
     }
    ],
-   "onnx_sha256": "9d551ccbffabb7ada1a999c1f471d0c92313c7d0a7378af9834e0d0a25bf9566",
-   "onnx_bytes": 30791569,
-   "kernel": "razibr246/agros-doctor-phone-v9eff",
-   "promoted": "2026-12-16T08:40:47.842Z"
+   "onnx_sha256": "4bd0ea2c9937ab2e7ecb258510c097ab899d608c739552d028507d3ecd700bd8",
+   "onnx_bytes": 33818236,
+   "kernel": "razibr246/agros-doctor-phone-r4a",
+   "promoted": "2026-12-23T10:14:24.654Z"
   },
   "pest": {
    "crop": "pest",
@@ -744,7 +748,7 @@
   },
   "mango": {
    "crop": "mango",
-   "version": "2026-12-19T05:03:06Z",
+   "version": "2026-12-23T08:32:33Z",
    "model": "ConvNeXt-Tiny",
    "image_size": 288,
    "classes": [
@@ -759,10 +763,10 @@
    ],
    "cut": 0.3,
    "test": {
-    "n": 1831,
+    "n": 1827,
     "accuracy": 1,
-    "answered": 1831,
-    "right": 1831,
+    "answered": 1827,
+    "right": 1827,
     "coverage": 1
    },
    "auto": [],
@@ -781,7 +785,7 @@
     {
      "source": "shuvokumarbasak4004/the-mango-leaf-disease-classification-dataset, test folder",
      "n": 2018,
-     "accuracy": 0.7051536174430129
+     "accuracy": 0.7234886025768087
     }
    ],
    "sources": [
@@ -800,12 +804,16 @@
     {
      "source": "sayeedbinkamal/mango-leaf-dataset-bd (Bangladesh)",
      "licence": "as published on Kaggle"
+    },
+    {
+     "source": "iNaturalist open data (web_train_photos.json)",
+     "licence": "CC0, CC BY, CC BY-SA, CC BY-NC, CC BY-NC-SA"
     }
    ],
-   "onnx_sha256": "9b5509e6a5dafd43e8dc658ca619daaab61c18b5f31ac5b48d1e8d73788e381c",
+   "onnx_sha256": "ad947c2203a4e0a6ad36ebc2b60d8c362f6f98bc06d9f9c6870ed8d837557478",
    "onnx_bytes": 33822096,
-   "kernel": "razibr246/agros-doctor-phone-r3mango",
-   "promoted": "2026-12-21T23:22:40.136Z"
+   "kernel": "razibr246/agros-doctor-phone-r4a",
+   "promoted": "2026-12-23T10:14:24.533Z"
   },
   "potato": {
    "crop": "potato",
@@ -2910,6 +2918,114 @@
    "kernel": "razibr246/agros-doctor-phone-v10mix",
    "promoted": "2026-12-16T13:04:22.276Z",
    "replaced": "2026-12-21T23:22:40.248Z"
+  },
+  {
+   "crop": "mango",
+   "version": "2026-12-19T05:03:06Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "anthracnose",
+    "bacterial_canker",
+    "cutting_weevil",
+    "die_back",
+    "gall_midge",
+    "healthy",
+    "powdery_mildew",
+    "sooty_mould"
+   ],
+   "cut": 0.3,
+   "test": {
+    "n": 1831,
+    "accuracy": 1,
+    "answered": 1831,
+    "right": 1831,
+    "coverage": 1
+   },
+   "auto": [],
+   "possible": [
+    "anthracnose",
+    "bacterial_canker",
+    "cutting_weevil",
+    "die_back",
+    "gall_midge",
+    "healthy",
+    "powdery_mildew",
+    "sooty_mould"
+   ],
+   "per_class_checked": true,
+   "field": [
+    {
+     "source": "shuvokumarbasak4004/the-mango-leaf-disease-classification-dataset, test folder",
+     "n": 2018,
+     "accuracy": 0.7051536174430129
+    }
+   ],
+   "sources": [
+    {
+     "source": "aryashah2k/mango-leaf-disease-dataset (MangoLeafBD, Bangladesh)",
+     "licence": "CC BY-NC 4.0"
+    },
+    {
+     "source": "sahilsinghchahar/mango-disease-dataset (mango leaves)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "salehrafi/leaf-disease-dataset-mango-rice-wheat (Bangladesh, mango folders)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "sayeedbinkamal/mango-leaf-dataset-bd (Bangladesh)",
+     "licence": "as published on Kaggle"
+    }
+   ],
+   "onnx_sha256": "9b5509e6a5dafd43e8dc658ca619daaab61c18b5f31ac5b48d1e8d73788e381c",
+   "onnx_bytes": 33822096,
+   "kernel": "razibr246/agros-doctor-phone-r3mango",
+   "promoted": "2026-12-21T23:22:40.136Z",
+   "replaced": "2026-12-23T10:14:24.533Z"
+  },
+  {
+   "crop": "mustard",
+   "version": "2026-12-16T05:08:53Z",
+   "model": "EfficientNet-B2",
+   "image_size": 260,
+   "classes": [
+    "aphid",
+    "flea_beetle",
+    "healthy"
+   ],
+   "cut": 0.3,
+   "test": {
+    "n": 1124,
+    "accuracy": 0.9537366548042705,
+    "answered": 1124,
+    "right": 1072,
+    "coverage": 1
+   },
+   "auto": [],
+   "possible": [
+    "aphid",
+    "flea_beetle",
+    "healthy"
+   ],
+   "per_class_checked": true,
+   "field": [],
+   "sources": [
+    {
+     "source": "ruhul20/mustard-flea-beetle-dataset",
+     "licence": "MIT"
+    },
+    {
+     "source": "rtlmhjbn/ip02-dataset (IP102, Wu et al. 2019)",
+     "licence": "research use (copyright authors)"
+    }
+   ],
+   "onnx_sha256": "9d551ccbffabb7ada1a999c1f471d0c92313c7d0a7378af9834e0d0a25bf9566",
+   "onnx_bytes": 30791569,
+   "kernel": "razibr246/agros-doctor-phone-v9eff",
+   "promoted": "2026-12-16T08:40:47.842Z",
+   "replaced": "2026-12-23T10:14:24.654Z"
   }
  ]
 }

@@ -17,7 +17,7 @@ import { signsOf } from '../data/knowledge/disease_signs.js';
 // and optionsWith() below; `shown` is how often the real problem was among the options, `phone` the phone model's first guess.
 // Crop: 110 iNaturalist photos of the 37 crops, half of them with a wrong crop chosen. Small tests on public photos the cloud
 // model may have seen before, so they are a little generous; the diseases of the other 28 crops were not measured at all.
-export const RECORD = { agree: { right: 25, n: 29 }, second: { right: 26, n: 36 }, shown: { right: 71, n: 75 }, phone: { right: 34, n: 75 },
+export const RECORD = { agree: { right: 32, n: 35 }, second: { right: 19, n: 30 }, shown: { right: 71, n: 75 }, phone: { right: 41, n: 75 },
   crop: { right: 98, n: 110 }, wrongCropCaught: { right: 54, n: 54 }, rightCropDoubted: { n: 56, wrong: 5 } };
 export const MEASURED_CROPS = new Set(['tomato', 'potato', 'rice', 'maize', 'wheat', 'banana', 'mango', 'mustard', 'eggplant']);
 

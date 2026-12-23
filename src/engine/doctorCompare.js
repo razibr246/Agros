@@ -12,11 +12,11 @@ export const MAX_OPTIONS = 4;
 
 // Mix-ups seen when the shipped models read web photos whose problem is known (scripts/eval/doctor_web_score.mjs). The first of
 // each pair is what the model said, the second what it was. Measured with `--compare` (23 Dec 2026, 8 crops): the real problem
-// was the first guess on 37 of the 100 'held' photos, in the model's three guesses on 66 and among the options shown on 91.
+// was the first guess on 61 of the 100 'held' photos, in the model's three guesses on 79 and among the options shown on 91.
 // The pairs were written after the totals of both halves had been seen, so read 91 as a little generous. After a model changes,
 // measure again and update the sentence in components/doctor/CompareCard.jsx.
 export const LOOK_ALIKES = {
-  mango: { anthracnose: ['gall_midge', 'powdery_mildew'], bacterial_canker: ['gall_midge'], die_back: ['anthracnose'], cutting_weevil: ['gall_midge'] },
+  mango: { gall_midge: ['anthracnose', 'powdery_mildew'], anthracnose: ['gall_midge', 'powdery_mildew'], bacterial_canker: ['gall_midge'], die_back: ['anthracnose'], cutting_weevil: ['gall_midge'] },
   wheat: { brown_rust: ['yellow_rust', 'black_rust'], black_rust: ['brown_rust', 'yellow_rust'], tan_spot: ['septoria'], blast: ['fusarium_head_blight'] },
   banana: { panama_wilt: ['sigatoka'], pestalotiopsis: ['sigatoka'] },
   rice: { brown_spot: ['blast'], narrow_brown_spot: ['blast'] },

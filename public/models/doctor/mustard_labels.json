@@ -5,7 +5,7 @@
   "flea_beetle",
   "healthy"
  ],
- "size": 260,
+ "size": 288,
  "mean": [
   0.485,
   0.456,
@@ -16,12 +16,13 @@
   0.224,
   0.225
  ],
- "model": "EfficientNet-B2 \u00b7 mustard",
+ "model": "ConvNeXt-Tiny \u00b7 mustard",
  "cut": 0.3,
- "test_accuracy": 0.9537366548042705,
+ "test_accuracy": 0.9582222222222222,
  "sources": [
   "ruhul20/mustard-flea-beetle-dataset",
-  "rtlmhjbn/ip02-dataset (IP102, Wu et al. 2019)"
+  "rtlmhjbn/ip02-dataset (IP102, Wu et al. 2019)",
+  "iNaturalist open data (web_train_photos.json)"
  ],
- "int8": false
+ "int8": true
 }

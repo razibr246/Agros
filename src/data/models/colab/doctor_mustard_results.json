@@ -1,8 +1,8 @@
 {
  "status": "MODEL",
- "generated": "2026-12-16T05:08:53Z",
- "ran_on": "b1a37782661b x86_64, cuda (Tesla T4)",
- "seconds": 2156,
+ "generated": "2026-12-23T10:08:10Z",
+ "ran_on": "972b92381330 x86_64, cuda (Tesla T4)",
+ "seconds": 1583,
  "crop": "mustard",
  "name": {
   "bn": "\u09b8\u09b0\u09bf\u09b7\u09be",
@@ -17,21 +17,25 @@
    {
     "source": "rtlmhjbn/ip02-dataset (IP102, Wu et al. 2019)",
     "licence": "research use (copyright authors)"
+   },
+   {
+    "source": "iNaturalist open data (web_train_photos.json)",
+    "licence": "CC0, CC BY, CC BY-SA, CC BY-NC, CC BY-NC-SA"
    }
   ],
   "photos_in_source": {
    "healthy": 32432,
-   "flea_beetle": 3516,
-   "aphid": 6547
+   "flea_beetle": 3647,
+   "aphid": 7262
   },
   "used": 7500,
   "unreadable": 0,
-  "copies_grouped": 30,
+  "copies_grouped": 83,
   "max_per_class": 2500,
   "split": {
-   "train": 5252,
-   "val": 1124,
-   "test": 1124
+   "train": 5488,
+   "val": 1128,
+   "test": 1125
   },
   "split_rule": "70/15/15 by difference-hash group, seed 7; test from the same dataset as training (not other farms)"
  },
@@ -40,254 +44,235 @@
   "flea_beetle",
   "healthy"
  ],
- "model": "EfficientNet-B2",
- "image_size": 260,
+ "model": "ConvNeXt-Tiny",
+ "image_size": 288,
  "epochs": {
-  "head": 3,
-  "fine": 20
+  "head": 2,
+  "fine": 15
  },
  "history": [
   {
    "stage": "head",
    "epoch": 1,
-   "val": 0.9154804270462633
+   "val": 0.9095744680851063
   },
   {
    "stage": "head",
    "epoch": 2,
-   "val": 0.9261565836298933
-  },
-  {
-   "stage": "head",
-   "epoch": 3,
-   "val": 0.9234875444839857
+   "val": 0.9113475177304965
   },
   {
    "stage": "fine-tune",
    "epoch": 1,
-   "val": 0.9270462633451957
+   "val": 0.9273049645390071
   },
   {
    "stage": "fine-tune",
    "epoch": 2,
-   "val": 0.9350533807829181
+   "val": 0.9388297872340425
   },
   {
    "stage": "fine-tune",
    "epoch": 3,
-   "val": 0.9377224199288257
+   "val": 0.9414893617021277
   },
   {
    "stage": "fine-tune",
    "epoch": 4,
-   "val": 0.9412811387900356
+   "val": 0.9414893617021277
   },
   {
    "stage": "fine-tune",
    "epoch": 5,
-   "val": 0.9457295373665481
+   "val": 0.9290780141843972
   },
   {
    "stage": "fine-tune",
    "epoch": 6,
-   "val": 0.9466192170818505
+   "val": 0.950354609929078
   },
   {
    "stage": "fine-tune",
    "epoch": 7,
-   "val": 0.9466192170818505
+   "val": 0.9476950354609929
   },
   {
    "stage": "fine-tune",
    "epoch": 8,
-   "val": 0.9555160142348754
+   "val": 0.9539007092198581
   },
   {
    "stage": "fine-tune",
    "epoch": 9,
-   "val": 0.952846975088968
+   "val": 0.9459219858156028
   },
   {
    "stage": "fine-tune",
    "epoch": 10,
-   "val": 0.9501779359430605
+   "val": 0.9556737588652482
   },
   {
    "stage": "fine-tune",
    "epoch": 11,
-   "val": 0.952846975088968
+   "val": 0.9556737588652482
   },
   {
    "stage": "fine-tune",
    "epoch": 12,
-   "val": 0.9599644128113879
+   "val": 0.9556737588652482
   },
   {
    "stage": "fine-tune",
    "epoch": 13,
-   "val": 0.9564056939501779
+   "val": 0.9565602836879432
   },
   {
    "stage": "fine-tune",
    "epoch": 14,
-   "val": 0.9572953736654805
+   "val": 0.9556737588652482
   },
   {
    "stage": "fine-tune",
    "epoch": 15,
-   "val": 0.9599644128113879
-  },
-  {
-   "stage": "fine-tune",
-   "epoch": 16,
-   "val": 0.9590747330960854
-  },
-  {
-   "stage": "fine-tune",
-   "epoch": 17,
-   "val": 0.9608540925266904
-  },
-  {
-   "stage": "fine-tune",
-   "epoch": 18,
-   "val": 0.9608540925266904
-  },
-  {
-   "stage": "fine-tune",
-   "epoch": 19,
-   "val": 0.9572953736654805
-  },
-  {
-   "stage": "fine-tune",
-   "epoch": 20,
-   "val": 0.9599644128113879
+   "val": 0.9556737588652482
   }
  ],
  "target": 0.95,
  "cut_from_validation": 0.3,
+ "validation": {
+  "accuracy": 0.9565602836879432,
+  "n": 1128,
+  "at_cut": {
+   "cut": 0.3,
+   "coverage": 1.0,
+   "answered": 1128,
+   "right": 1079,
+   "accuracy": 0.9565602836879432
+  }
+ },
  "results": {
-  "EfficientNet-B2": {
+  "ConvNeXt-Tiny": {
    "test": {
-    "accuracy": 0.9537366548042705,
+    "accuracy": 0.9591111111111111,
     "ci95": [
-     0.9398348498603551,
-     0.9645474676565727
+     0.9458909998165284,
+     0.9692063885150144
     ],
-    "n": 1124,
+    "n": 1125,
     "selective": [
      {
       "cut": 0.5,
-      "coverage": 0.998220640569395,
-      "answered": 1122,
-      "right": 1070,
-      "accuracy": 0.9536541889483066
+      "coverage": 0.9946666666666667,
+      "answered": 1119,
+      "right": 1074,
+      "accuracy": 0.9597855227882037
      },
      {
       "cut": 0.6,
-      "coverage": 0.9741992882562278,
-      "answered": 1095,
-      "right": 1051,
-      "accuracy": 0.9598173515981735
+      "coverage": 0.9813333333333333,
+      "answered": 1104,
+      "right": 1069,
+      "accuracy": 0.9682971014492754
      },
      {
       "cut": 0.7,
-      "coverage": 0.9448398576512456,
-      "answered": 1062,
-      "right": 1027,
-      "accuracy": 0.9670433145009416
+      "coverage": 0.9644444444444444,
+      "answered": 1085,
+      "right": 1059,
+      "accuracy": 0.976036866359447
      },
      {
       "cut": 0.8,
-      "coverage": 0.9030249110320284,
-      "answered": 1015,
-      "right": 990,
-      "accuracy": 0.9753694581280788
+      "coverage": 0.944,
+      "answered": 1062,
+      "right": 1039,
+      "accuracy": 0.9783427495291902
      },
      {
       "cut": 0.85,
-      "coverage": 0.8460854092526691,
-      "answered": 951,
-      "right": 936,
-      "accuracy": 0.9842271293375394
+      "coverage": 0.896,
+      "answered": 1008,
+      "right": 990,
+      "accuracy": 0.9821428571428571
      },
      {
       "cut": 0.9,
-      "coverage": 0.7153024911032029,
-      "answered": 804,
-      "right": 801,
-      "accuracy": 0.996268656716418
+      "coverage": 0.7013333333333334,
+      "answered": 789,
+      "right": 785,
+      "accuracy": 0.9949302915082383
      },
      {
       "cut": 0.95,
-      "coverage": 0.11654804270462633,
-      "answered": 131,
-      "right": 131,
+      "coverage": 0.060444444444444446,
+      "answered": 68,
+      "right": 68,
       "accuracy": 1.0
      }
     ],
     "at_cut": {
      "cut": 0.3,
      "coverage": 1.0,
-     "answered": 1124,
-     "right": 1072,
-     "accuracy": 0.9537366548042705
+     "answered": 1125,
+     "right": 1079,
+     "accuracy": 0.9591111111111111
     },
     "at_cut_ci95": [
-     0.9398348498603551,
-     0.9645474676565727
+     0.9458909998165284,
+     0.9692063885150144
     ],
     "confusion": [
      [
-      390,
-      1,
+      371,
+      0,
       0
      ],
      [
-      0,
-      358,
-      35
+      2,
+      346,
+      33
      ],
      [
       0,
-      16,
-      324
+      11,
+      362
      ]
     ],
     "at_cut_per_class": {
      "aphid": {
-      "named": 390,
-      "right": 390,
-      "n": 391
+      "named": 373,
+      "right": 371,
+      "n": 371
      },
      "flea_beetle": {
-      "named": 375,
-      "right": 358,
-      "n": 393
+      "named": 357,
+      "right": 346,
+      "n": 381
      },
      "healthy": {
-      "named": 359,
-      "right": 324,
-      "n": 340
+      "named": 395,
+      "right": 362,
+      "n": 373
      }
     },
     "per_class": {
      "aphid": {
-      "n": 391,
-      "right": 390
+      "n": 371,
+      "right": 371
      },
      "flea_beetle": {
-      "n": 393,
-      "right": 358
+      "n": 381,
+      "right": 346
      },
      "healthy": {
-      "n": 340,
-      "right": 324
+      "n": 373,
+      "right": 362
      }
     }
    }
   }
  },
- "best": "EfficientNet-B2",
+ "best": "ConvNeXt-Tiny",
  "augmentation": "field",
  "field_check": [],
  "note": "Epoch and cut-off chosen on validation photos only; test photos scored once after training."

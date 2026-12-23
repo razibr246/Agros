@@ -196,7 +196,7 @@ export const CROP_MODEL_LIMITS = {
   rice: { bn: 'বাংলাদেশের ধানক্ষেতের ছবিতে শেখা; ধানের পাতার রোগ চেনে, পোকা নয়।', en: 'Trained on Bangladeshi rice field photos; it knows rice leaf diseases, not insects.' },
   potato: { bn: 'বাংলাদেশের মাঠের আলুর পাতার ছবিতে শেখা; অন্য খামারের ছবিতে এখনো মাপা হয়নি।', en: 'Trained on field photos of potato leaves from Bangladesh; not yet measured on photos from other farms.' },
   maize: { bn: 'ভুট্টার পাতার চারটি অবস্থা চেনে; অন্য খামারের ছবিতে এখনো মাপা হয়নি।', en: 'It knows four maize leaf conditions; not yet measured on photos from other farms.' },
-  mango: { bn: 'অন্য উৎসের ছবিতে এর নিশ্চিত উত্তর ৭১% ঠিক হয়েছে; তাই এটি শুধু সম্ভাব্য রোগ দেখায়।', en: 'On photos from another source its sure answers were right 71% of the time, so it shows possibilities only.' },
+  mango: { bn: 'অন্য উৎসের ছবিতে এর নিশ্চিত উত্তর ৭৩% ঠিক হয়েছে; তাই এটি শুধু সম্ভাব্য রোগ দেখায়।', en: 'On photos from another source its sure answers were right 73% of the time, so it shows possibilities only.' },
   banana: { bn: 'কলার পাতার রোগ চেনে; অন্য উৎসের ছবিতে এর নিশ্চিত উত্তর ৭২% ঠিক হয়েছে।', en: 'It knows banana leaf diseases; on photos from another source its sure answers were right 72% of the time.' },
   eggplant: { bn: 'মাত্র ৩৯২টি ছবিতে শেখা; বাংলাদেশের অন্য একটি ছবির সেটে নিশ্চিত উত্তর ৪৬% ঠিক হয়েছে।', en: 'Trained on only 392 photos; on another Bangladeshi photo set its sure answers were right 46% of the time.' },
   chili: { bn: 'মরিচ পাতার পাঁচটি অবস্থা চেনে; ইন্দোনেশিয়ার আলাদা ছবিতে এর নিশ্চিত উত্তর ৭৯% ঠিক হয়েছে।', en: 'It knows five chili leaf conditions; on separate photos from Indonesia its sure answers were right 79% of the time.' },
