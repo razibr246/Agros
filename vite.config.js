@@ -103,7 +103,7 @@ const devDoctorApi = (env) => ({
       const { default: handler } = await import(`./api/${name}.js`);
       let raw = '';
       for await (const c of req) raw += c;
-      const out = { statusCode: 200, setHeader: (k, v) => res.setHeader(k, v), status(c) { this.statusCode = c; return this; }, json(b) { res.statusCode = this.statusCode; res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(b)); }, end() { res.statusCode = this.statusCode; res.end(); } };
+      const out = { statusCode: 200, setHeader: (k, v) => res.setHeader(k, v), status(c) { this.statusCode = c; return this; }, json(b) { res.statusCode = this.statusCode; res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(b)); }, write(b) { res.statusCode = this.statusCode; return res.write(b); }, destroy(e) { res.destroy(e); }, end() { res.statusCode = this.statusCode; res.end(); } };
       let body = {};
       try { body = JSON.parse(raw || '{}'); } catch { /* handler reports it */ }
       await handler({ method: req.method, body, query: {} }, out);

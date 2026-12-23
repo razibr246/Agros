@@ -319,3 +319,30 @@ test('enforces pure British English (UK RP) and pure Bangladeshi Bangla lexicon 
   assert.ok(bnSpoken.includes('ইটি জিরো'));
   assert.ok(bnSpoken.includes('কিলোমিটার প্রতি ঘণ্টা'));
 });
+
+test('streams the voice as it is made; a used-up key hands over at once, and a key without the Bangladeshi voice is never used', async () => {
+  const { keyOrder, pcmOf } = await import('./tts.js');
+  await withEnv({ GEMINI_API_KEY: undefined, GEMINI_API_KEYS: 'stream-key-1,stream-key-2,stream-key-3', GEMINI_TTS_VOICES_BN: 'voice_s1,,voice_s3', GEMINI_TTS_MODEL: undefined, GEMINI_TTS_VOICE: undefined, GEMINI_TTS_VOICE_BN: undefined }, async () => {
+    const calls = [];
+    const event = (d) => `data: ${JSON.stringify({ event_type: 'step.delta', delta: { type: 'audio', data: Buffer.from(d).toString('base64') } })}\n\n`;
+    globalThis.fetch = async (_u, o) => {
+      const voice = JSON.parse(o.body).generation_config.speech_config[0].voice;
+      calls.push(voice);
+      if (voice === 'voice_s1') return { ok: false, status: 429, text: async () => 'requests per day' };
+      const sse = event([1, 2]) + event([3, 4]);
+      return { ok: true, status: 200, body: (async function* () { yield Buffer.from(sse.slice(0, 50)); yield Buffer.from(sse.slice(50)); })() };
+    };
+    const res = { ...response(), chunks: [], headers: {}, setHeader(k, v) { this.headers[k] = v; }, write(b) { this.chunks.push(b); }, end() { this.ended = true; } };
+    await handler({ method: 'POST', body: { text: 'শুভ সকাল', lang: 'bn', fast: true, stream: true } }, res);
+    assert.deepEqual(calls, ['voice_s1', 'voice_s3']);
+    assert.deepEqual([...Buffer.concat(res.chunks)], [1, 2, 3, 4]);
+    assert.equal(res.headers['X-Voice-Key'], '3');
+    assert.ok(res.ended);
+    const keys = ['stream-key-1', 'stream-key-2', 'stream-key-3'];
+    assert.deepEqual(keyOrder(keys, { lang: 'bn', last: 3 }), ['stream-key-3', 'stream-key-1']); // the key that spoke last goes first
+    assert.equal(keyOrder(keys, { lang: 'en', last: 2 }).length, 3); // the British voice is the same on every key
+  });
+  const got = [];
+  for await (const b of pcmOf((async function* () { yield Buffer.from('data: not json\n'); })())) got.push(b);
+  assert.deepEqual(got, []);
+});

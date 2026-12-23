@@ -1,7 +1,7 @@
 // Ties চক্র এজেন্ট (engine/chakra.js) to the app: the tasks it sees from the store, the actions it takes on its own in
 // agent mode, the officer's verdict queue, and the conversation (Claude through api/agent.js when it is switched on,
 // otherwise the app's own voice brain), spoken both ways through the browser.
-import { historyKey, chatMemory } from '../../engine/chatMemory';
+import { historyKey, chatMemory, relatedPast } from '../../engine/chatMemory';
 import { threadsKey, normaliseThreads, upsertThread, deleteThread as dropThread, renameThread as nameThread, allMessages, importThreads, threadsToCSV, threadsToJSON, emptyThreads } from '../../engine/chatThreads';
 import { photoCard, CLOUD_NAME_LIKELIHOOD } from '../../engine/chakraPhoto';
 import { visualEvidence } from '../../engine/visualEvidence';
@@ -23,7 +23,7 @@ import { replyTemplate, advisoryText } from '../../engine/advice';
 import { unionsOf } from '../../data/demo';
 import { createSession, greeting, respond } from '../../voice/brain';
 import { farmerSnapshot, officerSnapshot } from '../../voice/snapshot';
-import { createRecognizer, sttSupported, recorderSupported, createAudioRecorder, transcribeVoiceTurn, speakNatural, stopSpeaking } from '../../voice/speech';
+import { createRecognizer, sttSupported, recorderSupported, createAudioRecorder, transcribeVoiceTurn, speakNatural, prefetchNatural, stopSpeaking } from '../../voice/speech';
 import { searchRAG, correctiveSearch } from '../../engine/chakraLLM';
 import knowledgeBase from '../../data/models/chakra_knowledge_base.json';
 import { hybridHits } from '../../engine/semanticSearch';
@@ -40,14 +40,15 @@ const mk = (who, text, extra = {}) => ({ id: `c${SESSION}-${++uid}`, who, text, 
 // A season goal is said with a wish word: "... চাই", "... লাগুক", "... হোক".
 const GOAL_Q = /চাই|লাগুক|হোক|লক্ষ্য|কীভাবে|কিভাবে|i want|goal|how can i|how do i/i;
 const both = (bn, en) => ({ bn, en });
-// Questions that need weighing, not a lookup, go to the largest model with deep thinking (api/agent.js `deep`).
-const DEEP_Q = /কেন|কারণ|তুলনা|কোনটা ভালো|কোনটা লাগাব|কী করলে|কীভাবে|কিভাবে|পরিকল্পনা|ভবিষ্যৎ|লাভ বেশি|ঝুঁকি|why|compare|which is better|should i|how can|plan|future|risk/i;
 const BRIEF_Q = /আজ(কে)? কী (কী )?কর|কী করা (উচিত|দরকার)|কী করতে হবে|আজকের কাজ|সব (ঠিক|ভালো) আছে|কী অবস্থা|পরামর্শ দি|what should i do|what to do|today|briefing|how is my field/i;
 const YES = /^(হ্যাঁ|হা|জি|ঠিক আছে|পাঠান|পাঠাও|yes|ok|send)/i;
 const NO = /^(না|থাক|no|cancel)/i;
 // Problems advice.js answers with field practice the farmer can follow today (the rest are the officer's own words).
 const PRACTICE = new Set(['bph', 'stem_borer', 'blast', 'sheath_blight', 'rodent', 'aphid', 'leaf_spot', 'cold']);
 const adviceFn = (r) => (PRACTICE.has(r.symptom) ? { bn: replyTemplate(r, (b) => b), en: replyTemplate(r, (b, e) => e) } : null);
+
+/** p's result, or `other` when it takes longer than ms or fails: a slow helper must not hold up an answer. */
+const within = (p, ms, other) => Promise.race([Promise.resolve(p).catch(() => other), new Promise((r) => setTimeout(() => r(other), ms))]);
 
 export function useChakra(role) {
   const store = useStore();
@@ -201,10 +202,15 @@ export function useChakra(role) {
   const openThread = useCallback((id) => {
     const t = threadsRef.current.threads.find((x) => x.id === id);
     if (!t) return;
+    threadIdRef.current = id;
     setThreadId(id);
-    setMessages(t.messages.map((m) => ({ ...m })));
+    // a question left without an answer (the page was reloaded or closed too soon) can be asked again with one tap
+    const last = t.messages.at(-1);
+    setMessages([...t.messages.map((m) => ({ ...m })), ...(last?.who === 'user' && last.text
+      ? [mk('bot', ref.current.s.lang === 'en' ? 'This question did not get its answer. Tap below to ask it again.' : 'এই প্রশ্নের উত্তর আসেনি। নিচে চেপে আবার জিজ্ঞেস করুন।', { greeting: true, chips: [last.text] })] : [])]);
   }, []);
-  const newChat = useCallback(() => { reqAbortRef.current?.abort(); reqAbortRef.current = null; setThreadId(newThreadId()); setMessages([]); }, []);
+  // an answer still on its way is not cancelled: it is saved in the chat it belongs to (reply's `home`)
+  const newChat = useCallback(() => { const id = newThreadId(); threadIdRef.current = id; setThreadId(id); setMessages([]); }, []);
   const deleteThread = useCallback((id) => {
     setThreads((st) => { const next = dropThread(st, id); persist(next); return next; });
     if (id === threadIdRef.current) { setThreadId(newThreadId()); setMessages([]); }
@@ -322,9 +328,9 @@ export function useChakra(role) {
       onStart: () => setPhase('listening'),
       onInterim: setInterim,
       onFinal: (t) => { setInterim(''); sendRef.current(t, true); },
-      onEnd: (got) => { setInterim(''); if (!got) setPhase('idle'); },
+      onEnd: (got) => { setInterim(''); if (!got) setPhase((p) => (p === 'listening' ? 'idle' : p)); },
       onError: (err) => {
-        setPhase('idle');
+        setPhase((p) => (p === 'listening' ? 'idle' : p));
         if (err === 'not-allowed' || err === 'service-not-allowed') toast('মাইক্রোফোনের অনুমতি নেই; লিখে প্রশ্ন করুন', 'Microphone permission blocked; please type instead');
         else if (err === 'network') toast('কথা শুনতে ইন্টারনেট দরকার; লিখে প্রশ্ন করুন', 'Voice recognition needs internet; please type instead');
       },
@@ -336,23 +342,43 @@ export function useChakra(role) {
     if (audioRecRef.current) { audioRecRef.current.stop(); return; }
     try { rec.current?.stop(); } catch { setPhase('idle'); }
   }, []);
+  // Every question and every spoken line takes the next number; only the newest may change the phase. (The greeting's end
+  // used to set "idle" while an answer was still on its way, so the question looked forgotten.)
+  const turn = useRef(0);
+  const hushed = useRef(false); // the panel is closed or minimised: answers are written, not spoken
   const say = useCallback(async (text) => {
-    if (!flags.current.voiceOn || !text) { setPhase('idle'); return; }
+    const me = ++turn.current;
+    const done = () => { if (me === turn.current) setPhase('idle'); };
+    if (!flags.current.voiceOn || hushed.current || !text) { done(); return; }
     setPhase('speaking');
-    const r = await speakNatural(text, ref.current.s.lang, { fast: true, onEnd: () => { setPhase('idle'); if (flags.current.voiceOn) listen(); } });
+    const r = await speakNatural(text, ref.current.s.lang, { fast: true, onEnd: () => { if (me !== turn.current) return; setPhase('idle'); if (flags.current.voiceOn && !hushed.current) listen(); } });
     if (r.natural) setVoiceNote(null);
-    else if (r.fallback === 'quota' || r.fallback === 'no-key') setVoiceNote(r.fallback);
-    if (!r.ok) setPhase('idle');
+    else if (r.fallback && r.fallback !== 'stopped') setVoiceNote({ why: r.fallback, silent: !!r.silent });
+    if (!r.ok) done();
   }, [listen]);
   const speakMessage = useCallback(async (text) => {
     if (!text) return;
+    const me = ++turn.current;
+    const done = () => { if (me === turn.current) setPhase('idle'); };
     setPhase('speaking');
-    const r = await speakNatural(text, ref.current.s.lang, { fast: true, onEnd: () => setPhase('idle') });
+    const r = await speakNatural(text, ref.current.s.lang, { fast: true, onEnd: done });
     if (r.natural) setVoiceNote(null);
-    else if (r.fallback === 'quota' || r.fallback === 'no-key') setVoiceNote(r.fallback);
-    if (!r.ok) setPhase('idle');
+    else if (r.fallback && r.fallback !== 'stopped') setVoiceNote({ why: r.fallback, silent: !!r.silent });
+    if (!r.ok) done();
   }, []);
-  const reply = useCallback((text, extra = {}) => { setMessages((m) => [...m, mk('bot', text, extra)]); say(text); }, [say]);
+  const reply = useCallback((text, { home, ...extra } = {}) => {
+    if (home && home !== threadIdRef.current) { // the person has opened another chat meanwhile
+      setThreads((st) => {
+        const t = st.threads.find((x) => x.id === home);
+        if (!t) return st; // that chat was deleted
+        const next = upsertThread(st, home, [...t.messages, mk('bot', text, extra)], { lang: ref.current?.s?.lang });
+        persist(next);
+        return next;
+      });
+      return;
+    }
+    setMessages((m) => [...m, mk('bot', text, extra)]); say(text);
+  }, [persist, say]);
 
   // A proposal from Claude becomes a task, and goes through the same gates and checks as the agent's own.
   const fromProposal = useCallback((p) => {
@@ -381,12 +407,20 @@ export function useChakra(role) {
   }, [T, role, run]);
 
   const lastDoctorRef = useRef(null);
-  const send = useCallback(async (raw, spoken = false, opts = {}) => {
+  const answer = useCallback(async (raw, spoken = false, opts = {}) => {
     const text = sanitize(raw);
     if (!text) return;
+    // whatever was being said or heard gives way to this question, and an old "stop" no longer counts
+    turn.current++;
+    stopSpeaking();
+    try { rec.current?.abort(); } catch { /* idle */ }
+    userAbortedRef.current = false;
+    hushed.current = false;
+    const home = threadIdRef.current;
     if (opts?.doctorContext) lastDoctorRef.current = opts.doctorContext;
     const c = ref.current;
-    const lang = c.s.lang;
+    // a question in Bangla script is answered (and spoken) in Bangla, whatever language the screen is in
+    const lang = /[\u0980-\u09FF]{2,}/.test(text) ? 'bn' : c.s.lang;
     session.current.lang = lang;
     setMessages((m) => [...m, mk('user', text, { spoken })]);
     // A yes or no to a report the agent prepared.
@@ -441,8 +475,12 @@ export function useChakra(role) {
           : { area: sn.area, upazila: sn.upazila, crew_findings: crew.top.map((n) => ({ by: n.member, text: n.text })), agent_tasks: tasks.map((t) => ({ id: t.id, kind: t.kind, request: t.request, title: t.title, body: t.body })) };
         if (lastDoctorRef.current) data.crop_doctor_last = lastDoctorRef.current;
         const memory = flags.current.memoryOn ? chatMemory(historyRef.current, { recent: 20 }) : null;
-        if (memory) data.chat_memory = memory;
-        // Gemini can be slow to start; after half a minute the app's own engine answers instead of keeping the farmer waiting.
+        if (memory) {
+          const past = relatedPast(historyRef.current, text, { skip: new Set(messages.map((m) => m.id)) });
+          if (past.length) memory.related = { note: 'What this person asked before about the same thing, and what was answered then. Numbers in an old answer may be out of date: use the app data for today.', turns: past };
+          data.chat_memory = memory;
+        }
+        // Gemini can be slow to start; after 20 s the app's own engine answers instead of keeping the farmer waiting.
         // More to think with: every season option, soil, price seasons, the crop's problems, programmes, cases.
         const pack = knowledgePack({ options: c.decision?.options, chosen: c.chosen, soil: c.soil, cropNow: c.daysAfter >= 0 ? c.chosen.crop.id : 'aman', cases: caseList, farmer: role === 'farmer' ? c.farmer : null, upazila: role === 'farmer' ? c.upazila : c.officerUpazila });
         Object.assign(data, pack.sections);
@@ -450,7 +488,7 @@ export function useChakra(role) {
         // [cite:<id>]; api/agent.js checks every citation against this list (replyCheck C1).
         // With "Better search" on, the passages are BM25 and the e5 meaning search fused (src/engine/semanticSearch.js);
         // otherwise, or if the model is not ready, BM25 alone.
-        const enc = flags.current.smart === 'on' ? await encodeQuery(text) : null;
+        const enc = flags.current.smart === 'on' ? await within(encodeQuery(text), 4000, null) : null;
         // corrective retrieval: the grade goes with the passages (data.rag_grade); nothing is dropped on it
         const crag = correctiveSearch(text, { topK: 3 });
         if (crag.grade !== 'confident') data.rag_grade = crag.grade;
@@ -461,16 +499,16 @@ export function useChakra(role) {
           data.rag_context = hits.map((h) => ({ id: h.id, type: h.type, title: h.title, bn: h.bn, en: h.en, score: h.score, ...(h.found ? { found: h.found } : {}), ...(h.metadata?.cite ? { cite: h.metadata.cite } : {}) }));
         }
         // the KrishiGyan reference library (AI-drafted, human-checked sample 96.5%): background only, never citable
-        const lib = await libraryHits(text, enc?.qVec ?? null);
+        const lib = await within(libraryHits(text, enc?.qVec ?? null), 3000, []);
         if (lib.length) data.rag_context = [...(data.rag_context ?? []), ...lib];
-        const deep = flags.current.deepOn || DEEP_Q.test(text);
+        // only when the person turned it on: a question was once sent there for the "plan" in "What to plant?" and took 41 s
+        const deep = flags.current.deepOn;
         setThinkingDeep(deep);
         const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
         reqAbortRef.current?.abort();
         const ctl = new AbortController();
         reqAbortRef.current = ctl;
-        userAbortedRef.current = false;
-        const timer = setTimeout(() => ctl.abort(), deep ? 70000 : 32000);
+        const timer = setTimeout(() => ctl.abort(), deep ? 60000 : 20000);
         let r;
         try {
           r = await fetch('/api/agent', { signal: ctl.signal, method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ role, lang, deep, message: text, history: trimHistory(messages.filter((m) => (m.who === 'user' || m.who === 'bot') && !m.greeting && m.text)), data }) });
@@ -479,18 +517,23 @@ export function useChakra(role) {
           if (reqAbortRef.current === ctl) reqAbortRef.current = null;
         }
         if (r.status === 503 || r.status === 404) setAi('off');
-        else if (r.ok) {
-          const j = await r.json();
+        const j = r.ok ? await r.json() : null;
+        if (j?.reply?.trim() || j?.proposals?.length) {
           const latencyMs = Math.max(1, Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0));
           setAi('on');
           const made = (j.proposals ?? []).map(fromProposal).filter(Boolean);
           const nav = made.find((x) => x.nav)?.nav;
           const extra = made.filter((x) => !x.nav).map(offer);
           for (const t of made.filter((x) => x.effects && gateFor(role, flags.current.mode, x) !== 'verdict')) setMessages((m) => [...m, mk('task', '', { task: { ...t, gate: gateFor(role, flags.current.mode, t) } })]);
-          return reply([j.reply, ...extra].filter(Boolean).join(' '), { nav, chips: j.followUps ?? [], sources: j.sources, cites: j.cites, tags: ['AI'], model: j.model, deep: !!j.deep, checkOk: j.check?.ok, redLineBlocked: j.redLine?.blocked, latencyMs });
+          return reply([j.reply, ...extra].filter(Boolean).join(' '), { home, nav, chips: j.followUps ?? [], sources: j.sources, cites: j.cites, tags: ['AI'], model: j.model, deep: !!j.deep, checkOk: j.check?.ok, redLineBlocked: j.redLine?.blocked, latencyMs });
         }
       } catch {
-        if (userAbortedRef.current) { userAbortedRef.current = false; setPhase('idle'); return; }
+        if (userAbortedRef.current) { // the person pressed stop: say so, and keep the question one tap away
+          userAbortedRef.current = false;
+          setMessages((m) => [...m, mk('bot', T('থামিয়ে দিয়েছি। আবার জানতে চাইলে নিচে চাপুন।', 'Stopped. Tap below to ask it again.'), { chips: [text] })]);
+          setPhase('idle');
+          return;
+        }
         /* offline or unreachable: the local brain answers below */
       }
     }
@@ -509,7 +552,7 @@ export function useChakra(role) {
         const { localLLM, localModelLoaded } = await import('../../ai/localLLM');
         const n = await answerNeural({ question: text, data, lang, role, llm: localLLM({ temperature: 0, maxTokens: 300 }), rules: () => res.say });
         if (n.source !== 'rules' && n.reply) {
-          return reply(stripCitations(n.reply), { cites: citationsOf(n.reply, data), tags: ['AI'], model: `${localModelLoaded()} · ${T('এই যন্ত্রে', 'on this device')}` });
+          return reply(stripCitations(n.reply), { home, cites: citationsOf(n.reply, data), tags: ['AI'], model: `${localModelLoaded()} · ${T('এই যন্ত্রে', 'on this device')}` });
         }
       } catch { /* the model failed to run: the brain's answer below */ }
     }
@@ -524,8 +567,20 @@ export function useChakra(role) {
         log(null, e.type, 'confirm', 'done');
       }
     }
-    return reply(res.say, { chips: res.chips, nav: res.nav, tags: res.tags ?? ['MODEL', 'RULE'] });
+    return reply(res.say || T('এই প্রশ্নের উত্তর আমার কাছে নেই। একটু অন্যভাবে জিজ্ঞেস করুন, বা অফিসারকে জানান।', 'I do not have an answer to this. Try asking it another way, or tell your officer.'), { home, chips: res.chips, nav: res.nav, tags: res.tags ?? ['MODEL', 'RULE'] });
   }, [T, ai, caseList, crew, dispatch, fctx, fromProposal, log, messages, offer, reply, role, run, scope, snap, tasks]);
+  // A question always gets an answer: if anything in the turn breaks, the app's own brain answers, and if that breaks too
+  // the person is told and can ask again with one tap.
+  const send = useCallback(async (raw, spoken = false, opts = {}) => {
+    try { return await answer(raw, spoken, opts); } catch (e) {
+      console.error('Chakra turn failed', e);
+      const text = sanitize(raw);
+      let res = null;
+      try { res = respond(text, snap(), session.current); } catch { /* told below */ }
+      return res?.say && !res.effects?.length ? reply(res.say, { chips: res.chips, nav: res.nav, tags: res.tags ?? ['MODEL', 'RULE'] })
+        : reply(T('দুঃখিত, এবার উত্তর দিতে পারলাম না। নিচে চেপে আবার জিজ্ঞেস করুন।', 'Sorry, I could not answer this time. Tap below to ask again.'), { chips: [text] });
+    }
+  }, [T, answer, reply, snap]);
   const sendRef = useRef(send);
   sendRef.current = send;
 
@@ -581,21 +636,46 @@ export function useChakra(role) {
     sendRef.current(`${ask} ${note || (visual.mayAdviseControl ? T('এখন আমার মাঠে কী করব?', 'What should I do in my field now?') : T('এখন কী খেয়াল রাখব, কাকে দেখাব?', 'What should I watch for, and who should see it?'))}`, false, { doctorContext: lastDoctorRef.current });
   }, [T, reply]);
 
+  // The crew's three most important points, with a word on the agent when it is on.
+  const briefing = useCallback(() => (crew.top.length ? T(`${crew.say.bn}${flags.current.mode === 'agent' && role === 'farmer' ? ' এজেন্ট চালু আছে, জরুরি কিছু হলে আমি নিজেই অফিসে জানাব।' : ''}`,
+    `${crew.say.en}${flags.current.mode === 'agent' && role === 'farmer' ? ' The agent is on: I will tell the office myself if something is urgent.' : ''}`) : null), [T, crew, role]);
+  // The opening words' voice (the briefing, or the greeting when nothing is waiting) is made while the page sits idle, so Chakra speaks as soon as it is opened. The clip is kept
+  // on the device, so each new briefing costs one request, not one per visit.
+  const brief = briefing();
+  const snapRef = useRef(snap);
+  snapRef.current = snap;
+  useEffect(() => {
+    if (!voiceOn) return undefined;
+    // a throwaway session: the real greeting, when the panel opens, starts the conversation
+    const timer = setTimeout(() => prefetchNatural(brief ?? greeting(snapRef.current(), createSession({ role: brainRole, lang: s.lang })).say, s.lang, 'agent', { fast: true, wholeVoice: true }), 2500);
+    return () => clearTimeout(timer);
+  }, [brief, voiceOn, brainRole, s.lang]);
+
   // Opening the panel: the greeting, then a short spoken briefing of what is waiting (the tap that opened it lets the
   // browser play sound).
   const start = useCallback(() => {
+    hushed.current = false;
     if (messages.length) return;
     if (session.current) session.current.lang = ref.current.s.lang;
     const g = greeting(snap(), session.current);
-    // The crew's three most important points, with a word on the agent when it is on.
-    const brief = crew.top.length ? T(`${crew.say.bn}${flags.current.mode === 'agent' && role === 'farmer' ? ' এজেন্ট চালু আছে, জরুরি কিছু হলে আমি নিজেই অফিসে জানাব।' : ''}`,
-      `${crew.say.en}${flags.current.mode === 'agent' && role === 'farmer' ? ' The agent is on: I will tell the office myself if something is urgent.' : ''}`) : null;
+    const brief = briefing();
     // the last part of the saved conversation first (marked past, so it is not saved twice), then today's greeting
     setMessages([mk('bot', g.say, { chips: g.chips, greeting: true }), ...(brief ? [mk('bot', brief, { greeting: true })] : [])]);
     say(brief ?? g.say);
-  }, [T, crew, messages.length, role, say, snap]);
+  }, [briefing, messages.length, say, snap]);
+  // Quiet, not cancelled: the voice and the microphone stop, an answer on its way still arrives in the chat.
+  const quiet = useCallback(({ leaving = false } = {}) => {
+    if (leaving) hushed.current = true;
+    stopSpeaking();
+    try { audioRecRef.current?.cancel(); } catch { /* idle */ }
+    audioRecRef.current = null;
+    try { rec.current?.abort(); } catch { /* idle */ }
+    setInterim('');
+    setPhase((p) => (p === 'thinking' ? p : 'idle'));
+  }, []);
   const stopAll = useCallback(() => {
-    userAbortedRef.current = true;
+    turn.current++;
+    userAbortedRef.current = !!reqAbortRef.current; // only when an answer was on its way
     reqAbortRef.current?.abort();
     reqAbortRef.current = null;
     stopSpeaking();
@@ -609,7 +689,7 @@ export function useChakra(role) {
 
   return {
     role, mode, setMode, tasks, verdicts, crew, caseList, deepOn, setDeepOn, smart, smartPct, setSmart, onDevice, onDevicePct, setOnDevice, geminiMic, setGeminiMic, thinkingDeep, approve, act, reject, dismiss, audit, auditOk: verifyAudit(audit),
-    messages, phase, interim, voiceOn, setVoiceOn, voiceNote, ai, send, listen, stopListening, speakMessage, stopAll, start, history, clearHistory,
+    messages, phase, interim, voiceOn, setVoiceOn, voiceNote, ai, send, listen, stopListening, speakMessage, stopAll, quiet, start, history, clearHistory,
     threads: threads.threads, threadId, openThread, newChat, deleteThread, renameThread, importHistory, exportFiles, memoryOn, setMemoryOn, sendPhoto,
   };
 }

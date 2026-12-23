@@ -1,7 +1,7 @@
 // Speech I/O for the voice assistant: try the configured natural voice service, then fall back to installed browser
 // voices. The Soniox pipeline in services/voice-agent remains the production phone-line path.
 
-import { segmentsByLanguage } from '../engine/langseg.js';
+import { segmentsByLanguage, mainLanguage, speechPieces } from '../engine/langseg.js';
 
 const w = typeof window !== 'undefined' ? window : {};
 export const sttSupported = () => !!(w.SpeechRecognition || w.webkitSpeechRecognition);
@@ -198,6 +198,12 @@ export function pickVoice(voices, lang) {
   }
   return null;
 }
+// A device voice good enough to stand in for Chakra's: a natural one of the right country (Edge's Nabanita from Bangladesh, a
+// British one). An Indian Bangla, American or robotic voice is not used in its place.
+export function standInVoice(voices, lang) {
+  const v = pickVoice(voices, lang);
+  return v && isNaturalVoice(v) && v.lang.toLowerCase().replace('_', '-').startsWith(lang === 'bn' ? 'bn-bd' : 'en-gb') ? v : null;
+}
 export const isNaturalVoice = (v) => !!v && NATURAL.test(v.name);
 
 // Chrome cuts long utterances off after ~15 s, so speak sentence by sentence; "…" marks a longer, deliberate pause.
@@ -250,7 +256,7 @@ export const naturalVoiceState = () => {
   return ttsOff;
 };
 export const resetNaturalVoice = () => { ttsOff = null; ttsCooldownUntil = 0; };
-const VOICE_CACHE = 'fs360-voice-v3'; // v3: pure British English (RP) + pure Bangladeshi Bangla (bn-BD) voice & transcript normalization
+const VOICE_CACHE = 'fs360-voice-v4'; // v4: one Bangladeshi and one British voice; older clips may hold the stand-in voice
 const cleanForSpeech = (t) => String(t ?? '').replace(/\[(?:cite|f):[^\]]+\]/gi, '').replace(/[*_`~]+/g, '').replace(/\s+/g, ' ').trim();
 // Replays (the children's "Dream again", a repeated briefing) should not wait for the network again: up to 64 clips,
 // and at most ~16 MB of audio text in memory, the oldest dropped first.
@@ -274,9 +280,15 @@ async function storeClip(key, src) {
 }
 
 // One clip: memory, then Cache Storage, then api/tts.js with one retry on a slow or failed request.
-async function fetchClip(text, lang, speaker = 'agent', opts = {}) {
+let voiceKey = 0; // the key that spoke last, sent back so the next line has the same voice
+const making = new Map(); // clips being made now, so opening Chakra joins the one already on its way
+function fetchClip(text, lang, speaker = 'agent', opts = {}) {
+  const key = `${lang}|${speaker}|${isLowBandwidth(opts) ? '2g' : 'std'}|${text}`;
+  if (!making.has(key)) making.set(key, makeClip(key, text, lang, speaker, opts).finally(() => making.delete(key)));
+  return making.get(key);
+}
+async function makeClip(key, text, lang, speaker, opts) {
   const lowBw = isLowBandwidth(opts);
-  const key = `${lang}|${speaker}|${lowBw ? '2g' : 'std'}|${text}`;
   const mem = clips.get(key);
   if (mem) return { src: mem };
   const kept = await storedClip(key);
@@ -284,7 +296,7 @@ async function fetchClip(text, lang, speaker = 'agent', opts = {}) {
   if (naturalVoiceState() || w.navigator?.onLine === false) return { fail: naturalVoiceState() ?? 'offline' };
   const payload = lowBw
     ? { text, lang, speaker, bandwidth: '2g', codec: 'opus', maxBitrateKbps: 12 }
-    : { text, lang, speaker, ...(opts.fast ? { fast: true } : {}) };
+    : { text, lang, speaker, ...(opts.fast ? { fast: true } : {}), ...(speaker === 'agent' && voiceKey ? { key: voiceKey } : {}) };
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const r = await fetch('/api/tts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload), signal: AbortSignal.timeout(25000) });
@@ -292,6 +304,7 @@ async function fetchClip(text, lang, speaker = 'agent', opts = {}) {
       if (r.status === 429) { ttsOff = 'quota'; ttsCooldownUntil = Date.now() + QUOTA_COOLDOWN_MS; return { fail: 'quota' }; }
       if (r.ok) {
         const j = await r.json();
+        if (speaker === 'agent' && j.key) voiceKey = j.key;
         const src = `data:${j.mime};base64,${j.audio}`;
         keepClip(key, src); storeClip(key, src);
         return { src };
@@ -311,10 +324,129 @@ function speechParts(t, lang, lowBw = false) {
   return [...splitFirst(head.text).map((x) => ({ text: x, lang: head.lang })), ...rest];
 }
 
+// Chakra's own voice, played as it is made (api/tts.js with stream: true): the first sound comes in about half the time of a
+// whole clip, and the rest arrives faster than it is spoken, so there is no gap. Web Audio, so the pieces join exactly.
+let ctx = null;
+const audioCtx = () => {
+  if (!ctx) {
+    const C = w.AudioContext || w.webkitAudioContext;
+    if (!C) return null;
+    try { if (w.navigator?.audioSession) w.navigator.audioSession.type = 'playback'; } catch { /* older iPhone */ }
+    ctx = new C();
+  }
+  return ctx;
+};
+const RATE = 24000, LEAD = 0.12; // seconds kept in hand before the first sound, against a slow packet
+let asking = []; // requests still open, dropped at once on a stop
+let playing = []; // sound pieces waiting or playing, so a stop is immediate
+
+function wavDataUrl(chunks) {
+  const size = chunks.reduce((n, c) => n + c.length, 0), out = new Uint8Array(44 + size), v = new DataView(out.buffer);
+  const tag = (at, t) => { for (let i = 0; i < 4; i++) out[at + i] = t.charCodeAt(i); };
+  tag(0, 'RIFF'); v.setUint32(4, 36 + size, true); tag(8, 'WAVE'); tag(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, RATE, true); v.setUint32(28, RATE * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); tag(36, 'data'); v.setUint32(40, size, true);
+  let at = 44;
+  for (const c of chunks) { out.set(c, at); at += c.length; }
+  let bin = '';
+  for (let i = 0; i < out.length; i += 32768) bin += String.fromCharCode(...out.subarray(i, i + 32768));
+  return `data:audio/wav;base64,${btoa(bin)}`;
+}
+
+// One piece of a reply: { chunks } fills as sound arrives; `more` resolves on each arrival, `end` is null | 'done' | why it failed.
+function openVoice(text, lang) {
+  const st = { chunks: [], end: null, wake: null };
+  const poke = () => { st.wake?.(); st.wake = null; };
+  st.next = () => new Promise((r) => { st.wake = r; });
+  const key = `${lang}|agent|std|${text}`;
+  const pcmFrom = (src) => { const bin = atob(src.split(',')[1]); return Uint8Array.from({ length: bin.length - 44 }, (_, i) => bin.charCodeAt(i + 44)); };
+  const ctl = new AbortController();
+  st.cancel = () => { if (!st.end) ctl.abort(); };
+  asking = [...asking.filter((x) => !x.end), st];
+  (async () => {
+    const kept = clips.get(key) ?? await making.get(key)?.then((r) => r.src) ?? await storedClip(key);
+    if (kept) { keepClip(key, kept); st.chunks.push(pcmFrom(kept)); st.end = 'done'; return poke(); }
+    for (let attempt = 0; attempt < 2; attempt++) {
+      if (naturalVoiceState() || w.navigator?.onLine === false) { st.end = naturalVoiceState() ?? 'offline'; return poke(); }
+      // no sound in 20 s: give up on it, so the screen never waits on a voice
+      const slow = setTimeout(() => { if (!st.chunks.length) ctl.abort(); }, 20_000);
+      try {
+        const r = await fetch('/api/tts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, lang, speaker: 'agent', fast: true, stream: true, key: voiceKey }), signal: ctl.signal });
+        if (r.status === 503 || r.status === 404) { ttsOff = 'no-key'; st.end = ttsOff; return poke(); }
+        if (r.status === 429) { ttsOff = 'quota'; ttsCooldownUntil = Date.now() + QUOTA_COOLDOWN_MS; st.end = 'quota'; return poke(); }
+        if (!r.ok) continue;
+        voiceKey = Number(r.headers.get('x-voice-key')) || voiceKey;
+        const reader = r.body.getReader();
+        let odd = null; // half a sample left over from the last packet
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          let b = value;
+          if (odd !== null) { b = new Uint8Array(value.length + 1); b[0] = odd; b.set(value, 1); odd = null; }
+          if (b.length % 2) { odd = b[b.length - 1]; b = b.slice(0, -1); }
+          if (b.length) { st.chunks.push(b); poke(); }
+        }
+        const src = wavDataUrl(st.chunks);
+        keepClip(key, src); storeClip(key, src);
+        st.end = 'done'; return poke();
+      } catch {
+        if (ctl.signal.aborted) { st.end = 'stopped'; return poke(); }
+        if (st.chunks.length) { st.end = 'cut'; return poke(); } // already speaking: starting again would repeat the words
+      } finally { clearTimeout(slow); }
+    }
+    st.end = 'error'; poke();
+  })();
+  return st;
+}
+
+// A whole reply in one voice, from the first word to the last. If the voice cannot be had, a device voice speaks only when it
+// is a natural one of the right country, and then for the whole reply; otherwise the words stay on the screen, unread.
+async function speakAgent(t, uiLang, opts, me) {
+  const lang = mainLanguage(t, uiLang), ac = audioCtx();
+  const texts = speechPieces(t), parts = [openVoice(texts[0], lang)];
+  await Promise.race([ac.resume().catch(() => {}), new Promise((r) => setTimeout(r, 400))]);
+  while (!parts[0].chunks.length && !parts[0].end) await parts[0].next();
+  if (me !== chain) { parts[0].cancel(); return { ok: false, reason: 'stopped' }; }
+  if (!parts[0].chunks.length) {
+    const why = parts[0].end;
+    if (standInVoice(await loadVoices(), lang)) return { ...(await speak(t, lang, opts)), fallback: why };
+    opts.onEnd?.();
+    return { ok: false, fallback: why, silent: true };
+  }
+  if (ac.state !== 'running') { parts[0].cancel(); opts.onEnd?.(); return { ok: false, reason: 'autoplay' }; }
+  let at = ac.currentTime + LEAD;
+  const put = (b) => {
+    const n = b.length >> 1, v = new DataView(b.buffer, b.byteOffset, b.length), buf = ac.createBuffer(1, n, RATE), out = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) out[i] = v.getInt16(i * 2, true) / 32768;
+    const node = ac.createBufferSource();
+    node.buffer = buf; node.connect(ac.destination);
+    at = Math.max(at, ac.currentTime + 0.02);
+    node.start(at); at += buf.duration;
+    playing.push(node); node.onended = () => { playing = playing.filter((x) => x !== node); };
+  };
+  (async () => {
+    for (let i = 0; i < texts.length; i++) {
+      const p = parts[i] ??= openVoice(texts[i], lang);
+      for (let k = 0; ;) {
+        if (me !== chain) { parts.forEach((x) => x.cancel()); return; }
+        if (k < p.chunks.length) { put(p.chunks[k++]); continue; }
+        if (p.end) break;
+        await p.next();
+      }
+      if (p.end !== 'done') break; // the rest is on the screen; another voice would not finish the sentence
+      if (texts[i + 1]) parts[i + 1] = openVoice(texts[i + 1], lang); // made while this piece is still being heard
+    }
+    await new Promise((r) => setTimeout(r, Math.max(0, at - ac.currentTime) * 1000 + 60));
+    if (me === chain) opts.onEnd?.();
+  })();
+  return { ok: true, voice: 'gemini', natural: true };
+}
+const streamable = (opts) => (opts.speaker ?? 'agent') === 'agent' && !opts.rate && !isLowBandwidth(opts) && !!(w.AudioContext || w.webkitAudioContext);
+
 // Make a line's audio ahead of time (the next line of a story while this one plays): it waits in the clip cache.
 export function prefetchNatural(text, lang, speaker = 'agent', opts = {}) {
   const t = cleanForSpeech(text);
   if (!t || typeof Audio === 'undefined' || naturalVoiceState() || isLowBandwidth(opts)) return Promise.resolve(false);
+  if (opts.wholeVoice) { const one = mainLanguage(t, lang); return fetchClip(speechPieces(t)[0], one, speaker, opts).then((r) => !!r.src, () => false); }
   return Promise.all(speechParts(t, lang, false).map((p) => fetchClip(p.text, p.lang, speaker, opts))).then((r) => r.every((x) => x.src), () => false);
 }
 
@@ -344,6 +476,7 @@ export async function speakNatural(text, lang, opts = {}) {
   if (typeof Audio === 'undefined') return speak(t, lang, opts);
   stopSpeaking();
   const me = ++chain;
+  if (streamable(opts)) return speakAgent(t, lang, opts, me);
   const lowBw = isLowBandwidth(opts);
   const parts = speechParts(t, lang, lowBw);
   const speaker = opts.speaker ?? 'agent';
@@ -371,6 +504,10 @@ export async function speakNatural(text, lang, opts = {}) {
 export const stopSpeaking = () => {
   run++; chain++;
   try { audio?.pause(); } catch { /* not playing */ }
+  for (const n of playing) { try { n.stop(); } catch { /* ended */ } }
+  playing = [];
+  for (const x of asking) x.cancel();
+  asking = [];
   audio = null;
   try { w.speechSynthesis?.cancel(); } catch { /* nothing playing */ }
 };

@@ -12,11 +12,11 @@ export default function ChakraHistory({ c, onPick, onClose, drawer = false }) {
   const [editing, setEditing] = useState(null);
   const [name, setName] = useState('');
   const groups = useMemo(() => groupThreads(searchThreads(c.threads, q)), [c.threads, q]);
-  const pick = (id) => { c.stopAll(); c.openThread(id); onPick?.(); };
+  const pick = (id) => { c.quiet(); c.openThread(id); onPick?.(); };
   return (
     <aside className={`flex min-h-0 flex-col border-white/10 bg-black/20 ${drawer ? 'absolute inset-y-0 left-0 z-30 w-[86%] max-w-[320px] border-r shadow-2xl backdrop-blur-xl' : 'w-[250px] shrink-0 border-r'}`} aria-label={T('আগের কথা', 'Chat history')}>
       <div className="flex items-center gap-2 px-3 pb-2 pt-3">
-        <button type="button" onClick={() => { c.stopAll(); c.newChat(); setTimeout(() => c.start(), 30); onPick?.(); }}
+        <button type="button" onClick={() => { c.quiet(); c.newChat(); setTimeout(() => c.start(), 30); onPick?.(); }}
           className="flex flex-1 items-center gap-2 rounded-xl border border-white/15 bg-white/[.08] px-3 py-2 text-[14px] font-semibold text-white hover:bg-white/15">
           <SquarePen size={16} />{T('নতুন কথা', 'New chat')}
         </button>

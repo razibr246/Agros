@@ -286,6 +286,10 @@ added there.
   on PlantDoc field photos) and BM25 against multilingual embeddings on `scripts/build/chakra_retrieval_eval.json`.
   `npm run colab:data` writes its inputs to `notebooks/data/`; rerun it after retraining. Its results go to
   `src/data/models/colab/` as measured; the retrieval floor is tested in `src/engine/chakraRetrieval.test.js`.
+- Chakra's voice and turns (`docs/VOICE.md`): one Bangladeshi and one British voice on every key, streamed; never fall back to
+  an Indian Bangla or robotic voice, and never clone a real person's. In `useChakra.js` only the newest `turn` may set the
+  phase, `quiet()` (mute, minimise, close, another chat) never cancels a question, only `stopAll()` does, and every question
+  ends in an answer or a message with a one-tap retry. Deep thinking runs only when the person turns it on.
 - `src/voice/brain.js` answers voice and SMS from the same engine numbers; `services/voice-agent/` is a separate
   project with its own guide. After editing `src/voice/{bn,lexicon,brain}.js`, run `npm run sync:voice`; the copies in
   `services/voice-agent/lib/agent/field/shared/` are generated, never edit them. `public/radar/` is the original Ropon

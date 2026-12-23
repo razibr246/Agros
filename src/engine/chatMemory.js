@@ -49,3 +49,24 @@ export function chatMemory(history, { recent = 5 } = {}) {
     recentQuestions: asked.slice(-recent).map((m) => m.text.slice(0, 200)),
   };
 }
+
+const WORD = /[\p{L}\p{M}\p{N}]{2,}/gu;
+const STOP = new Set('কি কী কখন কোন কেন কীভাবে আমার আমি আপনি এই সেই এখন আজ করব হবে আছে নেই লাগবে the is my to of in for and what when how do should can it'.split(' '));
+// Bangla endings differ between two askings of one thing (ধান, ধানে, ধানের), so words are matched by their first letters.
+const stems = (t) => new Set((String(t ?? '').toLowerCase().match(WORD) ?? []).filter((x) => !STOP.has(x)).map((x) => x.slice(0, 4)));
+
+/**
+ * Earlier questions, with the answers given, that are about the same thing as this question: how Chakra remembers another
+ * chat. Rare words count more than ones the person uses all the time. `skip`: ids already sent with the open chat.
+ */
+export function relatedPast(history, question, { max = 5, skip = new Set() } = {}) {
+  const list = history ?? [], want = stems(question);
+  const asked = list.map((m, i) => ({ m, i })).filter(({ m }) => m?.who === 'user' && m.text && !skip.has(m.id)).map((x) => ({ ...x, words: stems(x.m.text) }));
+  if (!want.size || !asked.length) return [];
+  const seenIn = (x) => asked.filter((a) => a.words.has(x)).length;
+  const weight = new Map([...want].map((x) => [x, Math.log(1 + asked.length / (1 + seenIn(x))) + 0.2]));
+  const total = [...weight.values()].reduce((a, b) => a + b, 0);
+  return asked.map((a) => ({ ...a, score: [...weight].reduce((n, [x, w]) => n + (a.words.has(x) ? w : 0), 0) / total }))
+    .filter((a) => a.score >= 0.3).sort((a, b) => b.score - a.score || b.i - a.i).slice(0, max)
+    .map(({ m, i }) => ({ at: m.at ?? null, question: m.text.slice(0, 600), answer: list[i + 1]?.who === 'bot' ? list[i + 1].text.slice(0, 1500) : null }));
+}

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { keepable, mergeHistory, chatMemory, historyKey, HISTORY_MAX } from './chatMemory.js';
+import { keepable, mergeHistory, chatMemory, relatedPast, historyKey, HISTORY_MAX } from './chatMemory.js';
 
 const msg = (id, who, text, extra = {}) => ({ id, who, text, ...extra });
 
@@ -30,4 +30,13 @@ test('memory names the crops and problems the person keeps asking about, most as
   assert.equal(m.since, '2026-11-01');
   assert.equal(chatMemory([msg('1', 'bot', 'hello')]), null);
   assert.equal(historyKey('agros', 'farmer', 'f1'), 'agros.chakra-history.farmer.f1');
+});
+
+test('an earlier chat about the same thing comes back with its answer; others and the open chat do not', () => {
+  const h = [msg('1', 'user', 'বোরো ধানে মাজরা পোকা লেগেছে'), msg('2', 'bot', 'পোকার গর্ত দেখুন'), msg('3', 'user', 'আলুর দাম কত?'), msg('4', 'bot', 'দাম দেখুন'), msg('5', 'user', 'ধানের মাজরা এখন?')];
+  const r = relatedPast(h, 'মাজরা পোকা আবার ধানের ক্ষেতে', { skip: new Set(['5']) });
+  assert.deepEqual(r.map((x) => x.question), ['বোরো ধানে মাজরা পোকা লেগেছে']);
+  assert.equal(r[0].answer, 'পোকার গর্ত দেখুন');
+  assert.deepEqual(relatedPast(h, 'পেঁয়াজ সংরক্ষণ'), []);
+  assert.deepEqual(relatedPast([], 'ধান'), []);
 });

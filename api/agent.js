@@ -24,7 +24,7 @@ import { runAnswerGraph } from './_answerGraph.js';
 import { runCouncil, councilSummary } from '../src/engine/chakraCouncil.js';
 import { CHAKRA_LIMITS, trimHistory, fitMessages, fitTokens } from '../src/engine/chakraLimits.js';
 
-const RETRY_BEFORE = 12_000; // ms: a second try only if the first answer came quickly (the browser gives up at 32 s)
+const RETRY_BEFORE = 9_000; // ms: a second try only if the first answer came quickly (the browser gives up at 20 s)
 
 export const MODEL = 'claude-opus-5-5';
 // Fast answers: Flash-Lite answered in 1.6–1.9 s on a fresh key (Nov 2026), where 3.8 Flash hung for 90 s and is left

@@ -7,8 +7,11 @@ import { poolCall, geminiKeys } from './_keypool.js';
 // and GEMINI_TTS_MODEL override the choices below. Without a key, or once the day's quota is used, it answers an error
 // and the browser speaks with its own voice (src/voice/speech.js).
 //   POST /api/tts  { text, lang: 'bn'|'en', speaker? }  → { audio: <base64 WAV>, mime: 'audio/wav', voice, model }
+//   POST /api/tts  { ..., stream: true, key? }  → raw 16-bit 24 kHz mono PCM as it is made, so speech starts in about half
+//     the time; X-Voice-Key says which key spoke, and sending it back as `key` keeps the same voice for the next line.
 // Every key in GEMINI_API_KEYS is tried in turn (api/_keypool.js); each key's project has its own copy of the designed
-// Bangladeshi voice, listed in GEMINI_TTS_VOICES_BN in the same order.
+// Bangladeshi voice, listed in GEMINI_TTS_VOICES_BN in the same order. The agent never changes to another voice when a
+// key is used up: keys without a copy are passed over in Bangla, and English uses one catalogue voice on every key.
 const API = 'https://generativelanguage.googleapis.com/v1beta/models';
 const MAX_TEXT = 900;
 export const OPUS_2G_PROFILE = {
@@ -69,7 +72,9 @@ export const DESIGNED_VOICE_STYLE = {
 const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
 const INTERACTIONS_API = 'https://generativelanguage.googleapis.com/v1beta/interactions';
 const DEFAULT_VOICE = 'Aoede';
-const regionalVoices = new Map();
+// The agent's English voice: a British woman from Google's catalogue ("Winchester English", southern British; a digital
+// assistant persona). Named here, not looked up, because a look-up that failed used to change the voice.
+export const EN_VOICE = 'en-gb-assistant-1';
 
 // The Bangla voice was designed for this app with Gemini voice design (language bn-BD), because Google's catalogue has
 // only West Bengal (Kolkata) Bangla voices. Its description: "A cheerful, expressive young Bangladeshi woman of
@@ -80,12 +85,15 @@ const regionalVoices = new Map();
 // Google project and expires on 2027-10-30; with another key, or after that, the prebuilt fallback speaks instead.
 const BN_DESIGNED = 'voice_zajpkutxwrdt';
 const BN_FALLBACK = 'Sulafat'; // a warm prebuilt voice, steered towards Bangladeshi Bangla by the style line
+// Streaming: the first sound came in 2.7 to 5.3 s on every key measured (23 Dec 2026), but now and then a key never answers
+// (one line took 24 s). A second key starts at 4.5 s and a silent one is dropped at 7.5 s.
+const FIRST_SOUND = { hedgeMs: 4_500, timeoutMs: 7_500 };
 const HEDGE_MS = 5_000; // a key that has not answered by then gets a second key alongside
 
 // The gender of each speaker, and of each prebuilt voice in Google's catalogue (GET /v1beta/voices, Nov 2026): a man
 // must speak with a male voice and a woman with a female one (checked in api/tts.test.js).
 export const SPEAKER_GENDER = { agent: 'female', tara: 'female', father: 'male', mother: 'female', boy: 'male', girl: 'female', frog: 'male', youngman: 'male', cousin: 'male', oldman: 'male', oldwoman: 'female', teengirl: 'female', youngwoman: 'female' };
-export const VOICE_GENDER = { Iapetus: 'male', Achernar: 'female', Leda: 'female', Puck: 'male', Rasalgethi: 'male', Achird: 'male', Zubenelgenubi: 'male', Algenib: 'male', Gacrux: 'female', Laomedeia: 'female', Sulafat: 'female', Aoede: 'female' };
+export const VOICE_GENDER = { Iapetus: 'male', Achernar: 'female', Leda: 'female', Puck: 'male', Rasalgethi: 'male', Achird: 'male', Zubenelgenubi: 'male', Algenib: 'male', Gacrux: 'female', Laomedeia: 'female', Sulafat: 'female', Aoede: 'female', 'en-gb-assistant-1': 'female' };
 
 // Who is speaking. The agent and Tara (the satellite in the children's dream) use the designed Bangladeshi woman's voice
 // in Bangla; the other characters have their own prebuilt voices, steered by a short style line, and everyone speaks
@@ -251,48 +259,6 @@ export function spokenTranscript(text, lang) {
     .trim();
 }
 
-async function voiceFor(lang, key = process.env.GEMINI_API_KEY) {
-  const override = lang === 'bn' ? process.env.GEMINI_TTS_VOICE_BN : process.env.GEMINI_TTS_VOICE_EN;
-  if (override || process.env.GEMINI_TTS_VOICE) {
-    const name = override || process.env.GEMINI_TTS_VOICE;
-    return { name, regional: false, designed: /^voice_[\w-]+$/i.test(name) };
-  }
-  if (lang === 'bn') return { name: BN_DESIGNED, designed: true };
-  if (regionalVoices.has(lang)) return regionalVoices.get(lang);
-
-  const pending = (async () => {
-    try {
-      const params = new URLSearchParams({ type: 'prebuilt', gender: 'female', page_size: '100' });
-      const locales = lang === 'bn' ? ['bn-BD', 'bn-IN', 'bn'] : ['en-GB'];
-      for (const locale of locales) params.append('language_code', locale);
-      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/voices?${params}`, {
-        headers: { 'x-goog-api-key': key },
-        signal: AbortSignal.timeout(1800),
-      });
-      if (!response.ok) return { name: DEFAULT_VOICE, regional: false };
-      const { voices = [] } = await response.json();
-      const locale = lang === 'bn' ? /^bn(?:-|$)/i : /^en-GB$/i;
-      const femaleVoices = voices.filter((voice) => voice.id && (!voice.gender || /^female$/i.test(voice.gender)));
-      const matches = femaleVoices.filter((voice) => locale.test(voice.language_code ?? ''));
-      const preferredPersona = (voice) => /warm|friendly|gentle|casual|easy-going|breezy|companion|assistant/i.test(`${voice.persona ?? ''} ${voice.description ?? ''}`);
-      const preferredRegion = (voice) => lang === 'bn'
-        ? /^bd$/i.test(voice.region_code ?? '') || /^bn-bd$/i.test(voice.language_code ?? '')
-        : /^gb$/i.test(voice.region_code ?? '') || /^en-gb$/i.test(voice.language_code ?? '') || /british|uk\b/i.test(`${voice.accent ?? ''} ${voice.description ?? ''}`);
-      // Strictly avoid silently selecting non-British voices when English is requested.
-      const regionalMatches = lang === 'en' ? matches.filter(preferredRegion) : matches;
-      const voice = regionalMatches.find((item) => preferredRegion(item) && preferredPersona(item))
-        ?? regionalMatches.find(preferredRegion)
-        ?? regionalMatches.find(preferredPersona)
-        ?? regionalMatches[0];
-      return voice?.id ? { name: voice.id, regional: true } : { name: DEFAULT_VOICE, regional: false };
-    } catch {
-      return { name: DEFAULT_VOICE, regional: false };
-    }
-  })();
-  regionalVoices.set(lang, pending);
-  return pending;
-}
-
 // Gemini 3.8 returns WAV; older configurable models may return headerless PCM.
 export function wav(pcm, rate = 24000) {
   const h = Buffer.alloc(44);
@@ -347,17 +313,62 @@ async function synthesize({ key, signal, model, voice, designed, transcript, sty
 }
 
 // The voice for this speaker, language and key: the Bangladeshi designed voice of that key's project for the agent and
-// Tara in Bangla, the British catalogue voice for the agent in English, a character's own voice otherwise.
-async function voiceFor2(speaker, lang, index, key) {
+// Tara in Bangla, the British catalogue voice for the agent in English, a character's own voice otherwise. null when this
+// key's project has no copy of the Bangladeshi voice.
+function voiceOf(speaker, lang, index) {
   const role = SPEAKERS[speaker]?.[lang];
   if (role) return { name: role.voice, designed: false, style: role.style };
-  if (lang === 'bn') {
-    const own = String(process.env.GEMINI_TTS_VOICES_BN ?? '').split(',').map((v) => v.trim())[index];
-    const id = process.env.GEMINI_TTS_VOICE_BN || own || (index === 0 ? BN_DESIGNED : '');
-    return id ? { name: id, designed: /^voice_[\w-]+$/i.test(id), style: DESIGNED_VOICE_STYLE.bn } : { name: BN_FALLBACK, designed: false, style: FALLBACK_STYLE.bn };
+  const any = lang === 'bn' ? process.env.GEMINI_TTS_VOICE_BN : process.env.GEMINI_TTS_VOICE_EN;
+  const own = lang === 'bn' ? String(process.env.GEMINI_TTS_VOICES_BN ?? '').split(',').map((v) => v.trim())[index] : '';
+  const id = own || any || process.env.GEMINI_TTS_VOICE || (lang === 'en' ? EN_VOICE : index === 0 ? BN_DESIGNED : '');
+  if (!id) return null;
+  const designed = /^voice_[\w-]+$/i.test(id);
+  return { name: id, designed, style: designed ? DESIGNED_VOICE_STYLE[lang] : FALLBACK_STYLE[lang] };
+}
+
+// The same voice read as it is made (Interactions API, server-sent events): resolves at the first sound with an async
+// iterator over the PCM, so a key that refuses or hangs is passed over before the listener hears anything.
+async function openStream({ key, signal, model, voice, transcript, style }) {
+  const r = await fetch(`${INTERACTIONS_API}?alt=sse`, {
+    method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, signal,
+    body: JSON.stringify({
+      model,
+      input: [{ type: 'user_input', content: [{ type: 'text', text: transcript, ...(style ? { annotations: [{ type: 'speech_metadata', style }] } : {}) }] }],
+      response_format: { type: 'audio', mime_type: 'audio/l16', sample_rate: 24000 },
+      generation_config: { speech_config: [{ voice }] },
+      stream: true,
+    }),
+  });
+  if (!r.ok) return { status: r.status, body: await r.text().catch(() => '') };
+  const pcm = pcmOf(r.body);
+  const first = await pcm.next();
+  if (first.done) return { status: 502 };
+  return { status: 200, value: { model, voice, pcm: (async function* () { yield first.value; yield* pcm; })() } };
+}
+
+/** The audio chunks in a stream of Interactions events. */
+export async function* pcmOf(body) {
+  const text = new TextDecoder();
+  let buf = '';
+  for await (const part of body) {
+    buf += text.decode(part, { stream: true });
+    for (let i = buf.indexOf('\n'); i >= 0; i = buf.indexOf('\n')) {
+      const line = buf.slice(0, i).trim();
+      buf = buf.slice(i + 1);
+      if (!line.startsWith('data:')) continue;
+      let j;
+      try { j = JSON.parse(line.slice(5)); } catch { continue; }
+      if (j.delta?.type === 'audio' && j.delta.data) yield Buffer.from(j.delta.data, 'base64');
+    }
   }
-  const v = await voiceFor('en', key);
-  return { name: v.name, designed: !!v.designed, style: v.designed ? DESIGNED_VOICE_STYLE.en : v.regional ? STYLE.en : FALLBACK_STYLE.en };
+}
+
+/** The keys in the order to try for this voice: the one that spoke last first, and only keys that have the voice. */
+export function keyOrder(keys, { speaker = 'agent', lang = 'bn', last = 0 } = {}) {
+  const able = keys.filter((_, i) => voiceOf(speaker, lang, i));
+  const at = able.indexOf(keys[last - 1]);
+  // no key has a copy of the Bangladeshi voice at all: the prebuilt one, steered to Bangladeshi Bangla, on any key
+  return !able.length ? keys : at > 0 ? [able[at], ...able.slice(0, at), ...able.slice(at + 1)] : able;
 }
 
 export default async function handler(req, res) {
@@ -376,21 +387,45 @@ export default async function handler(req, res) {
   const blocked = await rateLimitResponse(req, res, { scope: 'tts', limit: 240, windowSeconds: 3600 });
   if (blocked) return blocked;
   const fast = body?.fast === true || profile.lowBandwidth;
+  const all = geminiKeys();
+  const keys = keyOrder(all, { speaker, lang, last: Number(body?.key) || 0 });
   try {
     const transcript = spokenTranscript(text, lang);
     let last = 502;
+    if (body?.stream === true && !profile.lowBandwidth && typeof res.write === 'function') {
+      for (const model of models(fast)) {
+        const r = await poolCall(`tts:${model}`, (key, _, signal) => {
+          const v = voiceOf(speaker, lang, all.indexOf(key));
+          if (!v) return { status: 404 };
+          return openStream({ key, signal, model, voice: v.name, transcript, style: v.style }).then((o) => (o.status === 400 && v.designed ? { ...o, status: 404 } : o));
+        }, { keys, ...FIRST_SOUND });
+        if (r.ok) {
+          res.statusCode = 200;
+          res.setHeader('Content-Type', 'audio/l16; rate=24000; channels=1');
+          res.setHeader('X-Accel-Buffering', 'no');
+          res.setHeader('X-Voice-Key', String(all.indexOf(r.key) + 1));
+          res.setHeader('X-Voice', r.value.voice);
+          // cut off part-way: the connection is dropped, so the browser knows the line did not finish
+          try { for await (const chunk of r.value.pcm) res.write(chunk); } catch (e) { if (typeof res.destroy === 'function') return res.destroy(e); }
+          return res.end();
+        }
+        last = r.status;
+      }
+      return res.status(last === 429 ? 429 : 502).json({ error: last === 429 ? 'voice quota used for today' : `voice service error ${last}` });
+    }
     // Each model in turn, each key in turn within it. A designed voice this key's project does not have (another key,
     // or expired) is replaced by the prebuilt one on the same key, so the line is still spoken.
     for (const model of models(fast)) {
-      const r = await poolCall(`tts:${model}`, async (key, index, signal) => {
-        const v = await voiceFor2(speaker, lang, index, key);
+      const r = await poolCall(`tts:${model}`, async (key, _, signal) => {
+        const v = voiceOf(speaker, lang, all.indexOf(key)) ?? { name: BN_FALLBACK, designed: false, style: FALLBACK_STYLE.bn };
         let out = await synthesize({ key, signal, model, voice: v.name, designed: v.designed, transcript, style: v.style });
-        if ((out.status === 400 || out.status === 404) && v.designed) {
+        if (out.status === 400 && v.designed && keys.length > 1) out.status = 404; // this copy is gone: the next key has its own
+        if ((out.status === 400 || out.status === 404) && v.designed && keys.length === 1) {
           out = await synthesize({ key, signal, model, voice: lang === 'bn' ? BN_FALLBACK : DEFAULT_VOICE, designed: false, transcript, style: FALLBACK_STYLE[lang] });
           if (out.status === 200) out.voice = lang === 'bn' ? BN_FALLBACK : DEFAULT_VOICE;
         }
         return out.status === 200 ? { status: 200, value: { ...out, voice: out.voice ?? v.name } } : { status: out.status, body: out.body };
-      }, { hedgeMs: HEDGE_MS, timeoutMs: 25_000 });
+      }, { keys, hedgeMs: HEDGE_MS, timeoutMs: 25_000 });
       if (r.ok) {
         const originalBytes = r.value.audio.length;
         const isOpus = /opus|ogg/i.test(r.value.mime ?? '');
@@ -403,7 +438,7 @@ export default async function handler(req, res) {
           voice: r.value.voice,
           model: r.value.model,
           speaker,
-          key: r.index + 1,
+          key: all.indexOf(r.key) + 1,
           bandwidth: profile.mode,
           lowBandwidth: profile.lowBandwidth,
           codec,

@@ -465,7 +465,7 @@ function Panel({ c, onClose, onMinimize }) {
             <button
               type="button"
               onClick={() => {
-                c.stopAll();
+                c.quiet();
                 c.newChat();
                 setTab('talk');
                 setTimeout(() => c.start(), 40);
@@ -676,11 +676,11 @@ function Panel({ c, onClose, onMinimize }) {
           </form>
         )}
         <div className={`relative z-10 flex items-center justify-between px-6 pt-1 ${typing ? 'pb-3' : 'pb-5'}`}>
-          <button type="button" onClick={() => { c.setVoiceOn(!c.voiceOn); if (c.voiceOn) c.stopAll(); }} className="grid h-12 w-12 place-items-center rounded-full bg-white/10 hover:bg-white/20" aria-pressed={c.voiceOn} aria-label={c.voiceOn ? T('কথা বলা বন্ধ', 'Mute voice') : T('কথা বলা চালু', 'Turn voice on')}>{c.voiceOn ? <Volume2 size={20} /> : <VolumeX size={20} />}</button>
+          <button type="button" onClick={() => { c.setVoiceOn(!c.voiceOn); if (c.voiceOn) c.quiet(); }} className="grid h-12 w-12 place-items-center rounded-full bg-white/10 hover:bg-white/20" aria-pressed={c.voiceOn} aria-label={c.voiceOn ? T('কথা বলা বন্ধ', 'Mute voice') : T('কথা বলা চালু', 'Turn voice on')}>{c.voiceOn ? <Volume2 size={20} /> : <VolumeX size={20} />}</button>
           <div className="flex flex-col items-center gap-1">
             <ChakraOrb phase={c.phase} size={typing ? 52 : 76} onClick={talk} label={c.phase === 'listening' ? T('শোনা থামান', 'Stop listening') : T('কথা বলুন', 'Talk')} />
             <span className="text-[11.5px] text-white/50">{{ listening: T('শুনছি…', 'Listening…'), thinking: T('ভাবছি…', 'Thinking…'), speaking: T('বলছি… থামাতে ছুঁয়ে দিন', 'Speaking… tap to stop') }[c.phase] ?? T('ছুঁয়ে কথা বলুন', 'Tap and speak')}</span>
-            {c.voiceNote && <span className="max-w-[200px] text-center text-[10.5px] leading-4 text-amber-200/80">{c.voiceNote === 'quota' ? T('আজকের স্বাভাবিক কণ্ঠের সীমা শেষ; কাল আবার ফিরবে। এখন ডিভাইসের কণ্ঠ।', 'Today’s natural-voice limit is used; it is back tomorrow. Device voice for now.') : T('স্বাভাবিক কণ্ঠ চালু নেই; ডিভাইসের কণ্ঠ বলছে।', 'Natural voice is off; the device voice speaks.')}</span>}
+            {c.voiceNote && <span className="max-w-[200px] text-center text-[10.5px] leading-4 text-amber-200/80">{c.voiceNote.why === 'quota' ? T('আজকের কণ্ঠের সীমা শেষ, পরে আবার ফিরবে।', 'Today’s voice limit is used; it comes back later.') : c.voiceNote.why === 'no-key' ? T('কণ্ঠ চালু নেই।', 'The voice is not set up.') : T('কণ্ঠ আনা গেল না, নেটওয়ার্ক দেখুন।', 'The voice could not be reached; check the network.')} {c.voiceNote.silent ? T('উত্তর লেখায় আছে।', 'The answer is on the screen.') : T('এখন ডিভাইসের কণ্ঠ।', 'Device voice for now.')}</span>}
           </div>
           <button type="button" onClick={() => { setTyping(!typing); setTab('talk'); }} className={`grid h-12 w-12 place-items-center rounded-full ${typing ? 'bg-white text-primary-950' : 'bg-white/10 hover:bg-white/20'}`} aria-pressed={typing} aria-label={T('লিখে বলুন', 'Type instead')}><Keyboard size={20} /></button>
         </div>
@@ -970,7 +970,7 @@ function BangladeshChakraAgent({ role }) {
   const loc = useLocation();
   useEffect(() => { if (loc.state?.chakra) { setPanelMinimized(false); setOpen(true); } }, [loc.key, loc.state]);
   c.openVerdict = (t) => { setVerdictMinimized(false); setVerdict(t); };
-  c.close = () => { c.stopAll(); setPanelMinimized(false); setOpen(false); };
+  c.close = () => { c.quiet({ leaving: true }); setPanelMinimized(false); setOpen(false); };
 
   // Agent mode on the officer side: the next draft pops up for a verdict unless snoozed or minimized.
   const next = nextAutoVerdict(c.verdicts, {
@@ -1017,8 +1017,8 @@ function BangladeshChakraAgent({ role }) {
     setPanelMinimized(false);
     setOpen(true);
   };
-  const closePanel = () => { c.stopAll(); setPanelMinimized(false); setOpen(false); };
-  const minimizePanel = () => { c.stopAll(); setOpen(false); setPanelMinimized(true); };
+  const closePanel = () => { c.quiet({ leaving: true }); setPanelMinimized(false); setOpen(false); };
+  const minimizePanel = () => { c.quiet({ leaving: true }); setOpen(false); setPanelMinimized(true); };
 
   const badge = role === 'officer' ? c.verdicts.length : c.tasks.filter((t) => t.gate !== 'auto' || t.kind === 'water' || t.kind === 'weather').length;
 

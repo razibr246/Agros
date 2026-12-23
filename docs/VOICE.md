@@ -43,6 +43,23 @@ The confidence rule did not find a safe automatic-accept threshold for the fine-
 does not replace the browser's current speech recognizer or ship a model in the app. Keep transcripts editable and
 ask the person to confirm before any action.
 
+## One voice, sooner (23 Dec 2026)
+
+- **Streaming.** Chakra's voice is played as it is made (`stream: true` in `api/tts.js`, Web Audio in
+  `src/voice/speech.js`). Measured on 17 free keys: first sound after 2.7–5.3 s, against 5.4–8.1 s for the whole clip.
+  The opening words are made while the page is idle, so they start about 0.1 s after Chakra is opened. A key that
+  has made no sound gets a second one beside it at 4.5 s and is dropped at 7.5 s.
+- **One Bangladeshi woman on every key.** A designed voice exists only in the project of the key that made it, and the same
+  description gives a different speaker each time. `npm run design:voice` designs some on each key and
+  `scripts/build/voice_match.py` compares each with the original by speaker embedding (WavLM); two recordings of the
+  original score 0.967–0.977 and only voices at 0.965 or more are listed (`npm run design:voice -- --env` prints
+  `GEMINI_TTS_VOICES_BN`). A key without a match is not used for Bangla. This is a machine's measure of likeness: people
+  should listen too.
+- **One British woman.** English is the catalogue voice `en-gb-assistant-1` on every key, named in the code.
+- **No switching.** A reply is read in one language's voice from start to end. If the voice cannot be had, only a natural
+  device voice of the same country (`standInVoice`) reads the whole reply; otherwise the answer stays on the screen and
+  a note says why. No voice is copied from a video or a real person: that needs the speaker's recorded consent.
+
 ## Several keys, one voice, every character (Nov 2026)
 
 - **Keys in turn.** `GEMINI_API_KEYS` lists the Gemini keys in priority order; `api/_keypool.js` tries them one after
