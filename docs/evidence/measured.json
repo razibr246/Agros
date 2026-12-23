@@ -2,13 +2,13 @@
  "generated": "2026-12-23",
  "retrieval": {
   "n": 65,
-  "passages": 397,
-  "hit1": 59,
+  "passages": 360,
+  "hit1": 60,
   "hit3": 63,
   "byLang": {
    "bn": {
     "n": 32,
-    "hit1": 30
+    "hit1": 31
    },
    "en": {
     "n": 33,
@@ -78,7 +78,7 @@
      "lang": "en",
      "ok": true,
      "problems": [],
-     "reply": "At about two weeks after transplanting, the field is left to dry out until the water level is at 15 cm below the soil surface. Then, the field is flooded again to a water depth of approximately 3–5 cm before draining again. This irrigation scheme is repeated except during flowering time, when the field is maintained at a flooded water depth of 3–5 cm. … A drainage level of 15 cm is called “safe AWD” because this level will not cause a yield decline"
+     "reply": "\"The next two weeks\" on the Today page: from the 16-day forecast and the field's soil water, it picks the day and millimetres to irrigate (dynamic programming, counting rain arriving as forecast, half or none). It warns ahead when the crop's heat limit falls in the forecast at the sensitive stage (e.g. Boro: 3 days at 36 °C or more during flowering). For a urea top-dress it picks a day with no heavy rain (20 mm+) that day or the next two. It is redone every day."
     },
     {
      "q": "What is my soil like? Is it acidic?",

@@ -65,7 +65,7 @@ Generated 2026-12-23 by `npm run evidence` (`scripts/build/evidence.mjs`); raw r
 
 | Check | Result | Command |
 | --- | --- | --- |
-| Chakra retrieval (BM25, as the app runs it), 65 hand-written farmer questions, 397-passage knowledge base | right passage first 59/65 (91%), in the top three 63/65 (97%); first, Bangla 30/32, English 29/33 | `npm run evidence`; floor in `src/engine/chakraRetrieval.test.js` |
+| Chakra retrieval (BM25, as the app runs it), 65 hand-written farmer questions, 360-passage knowledge base | right passage first 60/65 (92%), in the top three 63/65 (97%); first, Bangla 31/32, English 29/33 | `npm run evidence`; floor in `src/engine/chakraRetrieval.test.js` |
 | Retrieval comparison, local arm64 (macOS-27.2.1-arm64-arm-64bit), cpu, 2026-12-04: 60 questions, 194-passage knowledge base (the set as it was then, not today's) | right passage first: BM25 75%, best BM25 + e5 + BGE-M3 → reranker (bge-reranker-v2-m3) 97% (95% range 92–100%). The app still runs BM25 (with optional e5 in the browser) | `src/data/models/colab/retrieval_colab_results.json` |
 | Retrieval comparison, Gemini API (embedContent), scored locally, 2026-12-10: 60 questions, 194-passage knowledge base (the set as it was then, not today's) | right passage first: BM25 75%, best gemini-embedding-001 95% (95% range 88–100%). The app still runs BM25 (with optional e5 in the browser) | `src/data/models/colab/retrieval_gemini_results.json` |
 | Crop doctor photo classifiers, 95% bar on the photos each model answers (frozen DINOv2 + logistic regression, 5 grouped folds, one published dataset per crop) | 52 of 73 crop sets may answer on their own; scored on a fixed per-class sample: potato2 6000 of 58709, pests_ct 10100 of 75222 photos. Scores are within each dataset and are expected to be lower on other fields' photos; only the results were kept, not the models, so no page runs them (the crop doctor lists them as measured) | `src/data/models/colab/crop_disease_results.json` |
@@ -85,7 +85,7 @@ Generated 2026-12-23 by `npm run evidence` (`scripts/build/evidence.mjs`); raw r
 | Mobile run, 390×844, 10 pages, 2026-12-16 | 10/10 with no console error and no sideways scroll | `npm run check:mobile` |
 | Offline run, same date: server stopped, pages reloaded from the service worker | 3/3 pages opened offline | `npm run check:mobile` |
 | All recorded mobile and offline runs (4) | 3 fully clean; 2026-12-03 12:30: /farmer/impact | `docs/evidence/mobile.json` |
-| Automated tests (`npm test`, the file list in package.json), 2026-12-23, commit 2341734 with uncommitted changes in the folder | null/null passed, null failed. They check the engines' logic, not agronomic validity or user acceptance | `npm run evidence -- --tests` |
+| Automated tests (`npm test`, the file list in package.json), 2026-12-23, commit cc1055b with uncommitted changes in the folder | null/null passed, null failed. They check the engines' logic, not agronomic validity or user acceptance | `npm run evidence -- --tests` |
 
 Not measured here: field outcomes (no harvest of a field that followed the app has been recorded), and any user numbers beyond the sessions written in `docs/USER_TESTING.md`.
 <!-- evidence:end -->
