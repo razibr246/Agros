@@ -436,14 +436,13 @@
   },
   "wheat": {
    "crop": "wheat",
-   "version": "2026-12-16T05:53:06Z",
-   "model": "EfficientNet-B2",
-   "image_size": 260,
+   "version": "2026-12-23T09:51:55Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
    "classes": [
     "aphid",
     "black_rust",
     "blast",
-    "blast_test",
     "brown_rust",
     "common_root_rot",
     "fusarium_head_blight",
@@ -457,20 +456,19 @@
     "tan_spot",
     "yellow_rust"
    ],
-   "cut": 0.63,
+   "cut": 0.715,
    "test": {
-    "n": 2112,
-    "accuracy": 0.8536931818181818,
-    "answered": 1625,
-    "right": 1561,
-    "coverage": 0.7694128787878788
+    "n": 4446,
+    "accuracy": 0.8328834907782277,
+    "answered": 3390,
+    "right": 3200,
+    "coverage": 0.7624831309041835
    },
    "auto": [],
    "possible": [
     "aphid",
     "black_rust",
     "blast",
-    "blast_test",
     "brown_rust",
     "common_root_rot",
     "fusarium_head_blight",
@@ -485,21 +483,84 @@
     "yellow_rust"
    ],
    "per_class_checked": true,
-   "field": [],
+   "field": [
+    {
+     "source": "olyadgetch/wheat-leaf-dataset (Ethiopia), Hugging Face copy",
+     "n": 86,
+     "accuracy": 0.37209302325581395
+    },
+    {
+     "source": "yilikalfikru/wheat-leaf-disease-dataset-for-dl-classification",
+     "n": 1468,
+     "accuracy": 0.6478201634877384
+    }
+   ],
    "sources": [
     {
      "source": "kushagra3204/wheat-plant-diseases",
      "licence": "CC0-1.0"
+    },
+    {
+     "source": "shadabhussain/cgiar-computer-vision-for-crop-disease (CGIAR / Zindi, Ethiopia)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "salmaneunus/wheat-blast-new-dataset-train-val-test (Bangladesh)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "yasserhessein/wheat-disease-dataset-small",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "jocelyndumlao/wheat-nitrogen-deficiency-and-leaf-rust-image (Mendeley)",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "freedomfighter1290/wheat-disease (wheat diseases and pests)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "srkuhin/new-wheat-leaf-disease-multiclass-dataset (WLD multiclass)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "iNaturalist open data (web_train_photos.json)",
+     "licence": "CC0, CC BY, CC BY-SA, CC BY-NC, CC BY-NC-SA"
+    },
+    {
+     "source": "huggingface.co/datasets/InriaXagriscienceFM/bread_wheat_yellow_rust_19_wheat_classification (MS and S leaves)",
+     "licence": "CC0-1.0"
     }
    ],
-   "onnx_sha256": "f7f4f4dcd04c2f5d0d112783a500b8300dc0722a21c0959c68ae61f4e04c9e6d",
-   "onnx_bytes": 30864837,
-   "kernel": "razibr246/agros-doctor-phone-v9eff",
-   "promoted": "2026-12-16T08:40:47.904Z"
+   "onnx_sha256": "4085c74de81edab3ce696e26813fa35ff9eda8f0609941d762e7ef2a71d205b3",
+   "onnx_bytes": 33827500,
+   "kernel": "razibr246/agros-doctor-phone-r4a",
+   "accepted": {
+    "losses": [
+     "sure-answer lower bound 93.6% < shipped 95.0%",
+     "9 diseases pass held back, shipped 10"
+    ],
+    "web": [
+     {
+      "split": "tune",
+      "n": 23,
+      "shipped": 8,
+      "new": 12
+     },
+     {
+      "split": "held",
+      "n": 30,
+      "shipped": 11,
+      "new": 14
+     }
+    ]
+   },
+   "promoted": "2026-12-23T10:23:25.731Z"
   },
   "banana": {
    "crop": "banana",
-   "version": "2026-12-18T04:48:19Z",
+   "version": "2026-12-23T09:36:19Z",
    "model": "ConvNeXt-Tiny",
    "image_size": 288,
    "classes": [
@@ -512,13 +573,13 @@
     "pestalotiopsis",
     "sigatoka"
    ],
-   "cut": 0.46,
+   "cut": 0.3,
    "test": {
-    "n": 2013,
-    "accuracy": 0.9557873820168902,
-    "answered": 1985,
-    "right": 1914,
-    "coverage": 0.9860904123199206
+    "n": 1977,
+    "accuracy": 0.9494183105715731,
+    "answered": 1977,
+    "right": 1877,
+    "coverage": 1
    },
    "auto": [],
    "possible": [
@@ -535,8 +596,8 @@
    "field": [
     {
      "source": "rayhanarlistya/banana-leaf-disease-dataset-v4",
-     "n": 4101,
-     "accuracy": 0.6905632772494513
+     "n": 3837,
+     "accuracy": 0.8136565024758926
     }
    ],
    "sources": [
@@ -559,12 +620,40 @@
     {
      "source": "mirshaon/banana-and-lychee-disease-dataset (banana folders only)",
      "licence": "as published on Kaggle"
+    },
+    {
+     "source": "iNaturalist open data (web_train_photos.json)",
+     "licence": "CC0, CC BY, CC BY-SA, CC BY-NC, CC BY-NC-SA"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/banana_disease_classification_tanzania (Tanzania, field photos)",
+     "licence": "CC0-1.0"
     }
    ],
-   "onnx_sha256": "47ed1d7b250d27999e3ddf689db493f7eb5514d95c58cb1da829844aeaad606b",
+   "onnx_sha256": "cebd70c9ccd8d5474ba3aede1c97dab877492b304aac7dc4f3a618fbcca941f6",
    "onnx_bytes": 33822096,
-   "kernel": null,
-   "promoted": "2026-12-21T23:22:40.248Z"
+   "kernel": "razibr246/agros-doctor-phone-r4a",
+   "accepted": {
+    "losses": [
+     "sure-answer lower bound 93.9% < shipped 95.5%",
+     "5 diseases pass held back, shipped 6"
+    ],
+    "web": [
+     {
+      "split": "tune",
+      "n": 12,
+      "shipped": 4,
+      "new": 6
+     },
+     {
+      "split": "held",
+      "n": 13,
+      "shipped": 4,
+      "new": 6
+     }
+    ]
+   },
+   "promoted": "2026-12-23T10:23:26.504Z"
   },
   "chili": {
    "crop": "chili",
@@ -3026,6 +3115,140 @@
    "kernel": "razibr246/agros-doctor-phone-v9eff",
    "promoted": "2026-12-16T08:40:47.842Z",
    "replaced": "2026-12-23T10:14:24.654Z"
+  },
+  {
+   "crop": "wheat",
+   "version": "2026-12-16T05:53:06Z",
+   "model": "EfficientNet-B2",
+   "image_size": 260,
+   "classes": [
+    "aphid",
+    "black_rust",
+    "blast",
+    "blast_test",
+    "brown_rust",
+    "common_root_rot",
+    "fusarium_head_blight",
+    "healthy",
+    "leaf_blight",
+    "mildew",
+    "mite",
+    "septoria",
+    "smut",
+    "stem_fly",
+    "tan_spot",
+    "yellow_rust"
+   ],
+   "cut": 0.63,
+   "test": {
+    "n": 2112,
+    "accuracy": 0.8536931818181818,
+    "answered": 1625,
+    "right": 1561,
+    "coverage": 0.7694128787878788
+   },
+   "auto": [],
+   "possible": [
+    "aphid",
+    "black_rust",
+    "blast",
+    "blast_test",
+    "brown_rust",
+    "common_root_rot",
+    "fusarium_head_blight",
+    "healthy",
+    "leaf_blight",
+    "mildew",
+    "mite",
+    "septoria",
+    "smut",
+    "stem_fly",
+    "tan_spot",
+    "yellow_rust"
+   ],
+   "per_class_checked": true,
+   "field": [],
+   "sources": [
+    {
+     "source": "kushagra3204/wheat-plant-diseases",
+     "licence": "CC0-1.0"
+    }
+   ],
+   "onnx_sha256": "f7f4f4dcd04c2f5d0d112783a500b8300dc0722a21c0959c68ae61f4e04c9e6d",
+   "onnx_bytes": 30864837,
+   "kernel": "razibr246/agros-doctor-phone-v9eff",
+   "promoted": "2026-12-16T08:40:47.904Z",
+   "replaced": "2026-12-23T10:23:25.731Z"
+  },
+  {
+   "crop": "banana",
+   "version": "2026-12-18T04:48:19Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "bract_mosaic_virus",
+    "cordana",
+    "healthy",
+    "insect_pest",
+    "moko",
+    "panama_wilt",
+    "pestalotiopsis",
+    "sigatoka"
+   ],
+   "cut": 0.46,
+   "test": {
+    "n": 2013,
+    "accuracy": 0.9557873820168902,
+    "answered": 1985,
+    "right": 1914,
+    "coverage": 0.9860904123199206
+   },
+   "auto": [],
+   "possible": [
+    "bract_mosaic_virus",
+    "cordana",
+    "healthy",
+    "insect_pest",
+    "moko",
+    "panama_wilt",
+    "pestalotiopsis",
+    "sigatoka"
+   ],
+   "per_class_checked": true,
+   "field": [
+    {
+     "source": "rayhanarlistya/banana-leaf-disease-dataset-v4",
+     "n": 4101,
+     "accuracy": 0.6905632772494513
+    }
+   ],
+   "sources": [
+    {
+     "source": "shifatearman/bananalsd (BananaLSD, Bangladesh), OriginalSet",
+     "licence": "CC-BY-SA-4.0"
+    },
+    {
+     "source": "sujaykapadnis/banana-disease-recognition-dataset (Bangladesh), original images",
+     "licence": "CC BY 4.0"
+    },
+    {
+     "source": "twakihasan/banana-leaf-disease (BLD)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "twakihasan/banana-leaf-disease-dataset (banana leaves)",
+     "licence": "as published on Kaggle"
+    },
+    {
+     "source": "mirshaon/banana-and-lychee-disease-dataset (banana folders only)",
+     "licence": "as published on Kaggle"
+    }
+   ],
+   "onnx_sha256": "47ed1d7b250d27999e3ddf689db493f7eb5514d95c58cb1da829844aeaad606b",
+   "onnx_bytes": 33822096,
+   "kernel": null,
+   "promoted": "2026-12-21T23:22:40.248Z",
+   "replaced": "2026-12-23T10:23:26.504Z"
   }
  ]
 }

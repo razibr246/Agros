@@ -186,7 +186,7 @@ export const PHOTO_MODEL_CROPS = [
 
 // What each model cannot see, said beside every answer.
 export const CROP_MODEL_LIMITS = {
-  wheat: { bn: 'শুধু গমের রোগ-পোকার ছবি চেনে।', en: 'It knows wheat diseases and pests only.' },
+  wheat: { bn: 'শুধু গমের রোগ-পোকার ছবি চেনে; অন্য উৎসের ছবিতে এর নিশ্চিত উত্তর ৮৭% ঠিক হয়েছে।', en: 'It knows wheat diseases and pests only; on photos from other sources its sure answers were right 87% of the time.' },
   mustard: {
     bn: 'ফ্লি বিটলের ক্ষতি আর জাব পোকা চেনে; জাব পোকার ছবি সরিষার নয়, অন্য গাছের (IP102)। অল্টারনারিয়া বা সাদা মরিচা চেনে না: এদের খোলা ছবির সেট নেই; লক্ষণ লিখে জানালে লক্ষণ মিলিয়ে দেখা হয়।',
     en: 'It knows flea beetle damage and aphids; the aphid photos are from other host plants (IP102), not mustard. It does not know Alternaria or white rust: no open photo set of them on mustard exists; describe the symptom in words and the symptom match checks it.',
@@ -197,7 +197,7 @@ export const CROP_MODEL_LIMITS = {
   potato: { bn: 'বাংলাদেশের মাঠের আলুর পাতার ছবিতে শেখা; অন্য খামারের ছবিতে এখনো মাপা হয়নি।', en: 'Trained on field photos of potato leaves from Bangladesh; not yet measured on photos from other farms.' },
   maize: { bn: 'ভুট্টার পাতার চারটি অবস্থা চেনে; অন্য খামারের ছবিতে এখনো মাপা হয়নি।', en: 'It knows four maize leaf conditions; not yet measured on photos from other farms.' },
   mango: { bn: 'অন্য উৎসের ছবিতে এর নিশ্চিত উত্তর ৭৩% ঠিক হয়েছে; তাই এটি শুধু সম্ভাব্য রোগ দেখায়।', en: 'On photos from another source its sure answers were right 73% of the time, so it shows possibilities only.' },
-  banana: { bn: 'কলার পাতার রোগ চেনে; অন্য উৎসের ছবিতে এর নিশ্চিত উত্তর ৭২% ঠিক হয়েছে।', en: 'It knows banana leaf diseases; on photos from another source its sure answers were right 72% of the time.' },
+  banana: { bn: 'কলার পাতার রোগ চেনে; অন্য উৎসের ছবিতে এর নিশ্চিত উত্তর ৮২% ঠিক হয়েছে।', en: 'It knows banana leaf diseases; on photos from another source its sure answers were right 82% of the time.' },
   eggplant: { bn: 'মাত্র ৩৯২টি ছবিতে শেখা; বাংলাদেশের অন্য একটি ছবির সেটে নিশ্চিত উত্তর ৪৬% ঠিক হয়েছে।', en: 'Trained on only 392 photos; on another Bangladeshi photo set its sure answers were right 46% of the time.' },
   chili: { bn: 'মরিচ পাতার পাঁচটি অবস্থা চেনে; ইন্দোনেশিয়ার আলাদা ছবিতে এর নিশ্চিত উত্তর ৭৯% ঠিক হয়েছে।', en: 'It knows five chili leaf conditions; on separate photos from Indonesia its sure answers were right 79% of the time.' },
   ...Object.fromEntries(NEW_CROP_LIST.map((c) => [c.id, c.id === 'soybean'
@@ -237,7 +237,7 @@ export function heldOutRecord(results) {
   return {
     // one network shared by many crops (train_many): the file's name and where this crop's classes sit in its output
     shared: SHARED_MODELS.includes(results.shared?.file) && results.shared.at?.length === results.classes?.length ? { file: results.shared.file, at: results.shared.at } : null,
-    crop: results.crop, n: t.n, accuracy: t.accuracy, ci95: t.ci95 ?? null, cut, target: results.target ?? 0.95,
+    version: String(results.generated ?? ''), crop: results.crop, n: t.n, accuracy: t.accuracy, ci95: t.ci95 ?? null, cut, target: results.target ?? 0.95,
     answered: at?.answered ?? 0, right: at?.right ?? 0, coverage: at?.coverage ?? 0,
     // photos from another source (other farms and cameras) the model never trained on; only sets with photos it knows
     field: (results.field_check ?? []).filter((f) => Number.isFinite(f.accuracy) && f.own_classes > 0)
@@ -256,6 +256,15 @@ export function phoneModels(files) {
     if (rec) out[m[1]] = rec;
   }
   return out;
+}
+
+/**
+ * The version of a model file, for its address. Phones keep a model once downloaded (public/sw.js), so without it a phone that
+ * had the old file would read its answers with the new model's class names. A shared file has one version for all its crops.
+ */
+export function fileVersion(models, name) {
+  const all = Object.entries(models).filter(([crop, r]) => (r.shared?.file ?? crop) === name).map(([, r]) => r.version).sort();
+  return (all.at(-1) ?? '').replace(/[^0-9A-Za-z]/g, '');
 }
 
 /**

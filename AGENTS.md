@@ -129,7 +129,7 @@ added there.
   (mango 100% held back, 71% on another farm's photos): never relax this to the held-back score. Chakra gets the result as
   `crop_doctor_last.visual` (`engine/visualEvidence.js`); replyCheck `V1_`/`V2_` stop it sounding surer than that record
   or naming a spray without a confirmed diagnosis. Models change only through `node scripts/ml/promote_doctor.mjs <run>
-  --apply` (Kaggle/Colab output; rules in its header), which writes `src/data/models/doctor_registry.json`; a model file
+  --apply` (Kaggle/Colab output; rules in its header: a small loss on photos from the training sources is accepted only when `--web` shows it better in both halves of the web photos), which writes `src/data/models/doctor_registry.json`; a model file
   that changes any other way fails `src/engine/doctorRegistry.test.js`.
   The answer card (`engine/diseaseCard.js`) gives name, cause (organism type only, from the TNAU page's own words), weather
   and DAE BAMIS control; it never shows a TNAU spray, dose or variety, and a class with no sourced cause or DAE text sets

@@ -9,9 +9,9 @@ import { sharedSteps, solutionFor } from './cropSolution.js';
 
 // Measured 23 Dec 2026 with the shipped models. sick and kind: the 'held' half of the web photos whose problem is known
 // (scripts/eval/doctor_web_score.mjs --fast --ladder). healthy: healthy leaves in the models' own field checks (photos from
-// sources they never trained on, 8 sets, 6 crops). All web photos show a problem, so only `healthy` tells of false alarms.
+// sources they never trained on, 10 sets, 7 crops). All web photos show a problem, so only `healthy` tells of false alarms.
 // `kind` is generous: mango was left out (KIND_UNFIT) after its photos had been seen, and mustard's model knows only pests.
-export const RECORD = { sick: { right: 121, n: 123 }, healthy: { right: 3319, n: 3763 }, kind: { right: 91, n: 91, of: 123 } };
+export const RECORD = { sick: { right: 122, n: 123 }, healthy: { right: 3514, n: 4074 }, kind: { right: 93, n: 93, of: 123 } };
 export const SICK_FROM = 0.7, KIND_FROM = 0.6;
 // a crop whose model gets the sort of problem wrong too often to say it (gall midge galls read as anthracnose)
 export const KIND_UNFIT = new Set(['mango']);

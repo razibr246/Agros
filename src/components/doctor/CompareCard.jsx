@@ -60,8 +60,8 @@ export default function CompareCard({ options, img, picked, onPick, note = null,
         </div>
       )}
       <p className="mt-2.5 text-[12px] leading-5 text-muted">
-        {note ?? T(`ইন্টারনেটের ${num(100, 'bn')}টি আলাদা রাখা ছবিতে আসল সমস্যাটি এই তালিকায় ছিল ${num(91, 'bn')}টিতে। লক্ষণ: TNAU, ভারতের পাতা থেকে আমাদের ভাষায়, কৃষিবিদ এখনো দেখেননি। ছবির রোগের নাম ছবির নিজের পাতা থেকে। `,
-          'On 100 web photos kept aside, the real problem was in this list for 91. Signs: our wording of TNAU (India) pages, not yet checked by an agronomist. Each photo’s disease name is from its own page. ')}
+        {note ?? T(`ইন্টারনেটের ${num(100, 'bn')}টি আলাদা রাখা ছবিতে আসল সমস্যাটি এই তালিকায় ছিল ${num(96, 'bn')}টিতে। লক্ষণ: TNAU, ভারতের পাতা থেকে আমাদের ভাষায়, কৃষিবিদ এখনো দেখেননি। ছবির রোগের নাম ছবির নিজের পাতা থেকে। `,
+          'On 100 web photos kept aside, the real problem was in this list for 96. Signs: our wording of TNAU (India) pages, not yet checked by an agronomist. Each photo’s disease name is from its own page. ')}
         <a href="#/credits" className="underline">{T('ছবির কৃতজ্ঞতা', 'Photo credits')}</a>
       </p>
     </section>

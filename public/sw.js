@@ -33,9 +33,15 @@ self.addEventListener('activate', (e) => {
 const ORT_CDN = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@';
 function cacheFirst(req) {
   return caches.match(req, { ignoreVary: true }).then((hit) => hit || fetch(req).then((res) => {
-    if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
+    if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy).then(() => dropOlder(c, req.url))); }
     return res;
   }));
+}
+// A model's address carries its version (?v=...): once the new file is saved, the older ones of the same name go.
+async function dropOlder(c, url) {
+  const now = new URL(url);
+  if (!now.search) return;
+  for (const k of await c.keys()) { const u = new URL(k.url); if (u.origin === now.origin && u.pathname === now.pathname && u.search !== now.search) await c.delete(k); }
 }
 
 self.addEventListener('fetch', (e) => {

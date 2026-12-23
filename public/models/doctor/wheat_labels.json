@@ -4,7 +4,6 @@
   "aphid",
   "black_rust",
   "blast",
-  "blast_test",
   "brown_rust",
   "common_root_rot",
   "fusarium_head_blight",
@@ -18,7 +17,7 @@
   "tan_spot",
   "yellow_rust"
  ],
- "size": 260,
+ "size": 288,
  "mean": [
   0.485,
   0.456,
@@ -29,11 +28,19 @@
   0.224,
   0.225
  ],
- "model": "EfficientNet-B2 \u00b7 wheat",
- "cut": 0.63,
- "test_accuracy": 0.8536931818181818,
+ "model": "ConvNeXt-Tiny \u00b7 wheat",
+ "cut": 0.715,
+ "test_accuracy": 0.8333333333333334,
  "sources": [
-  "kushagra3204/wheat-plant-diseases"
+  "kushagra3204/wheat-plant-diseases",
+  "shadabhussain/cgiar-computer-vision-for-crop-disease (CGIAR / Zindi, Ethiopia)",
+  "salmaneunus/wheat-blast-new-dataset-train-val-test (Bangladesh)",
+  "yasserhessein/wheat-disease-dataset-small",
+  "jocelyndumlao/wheat-nitrogen-deficiency-and-leaf-rust-image (Mendeley)",
+  "freedomfighter1290/wheat-disease (wheat diseases and pests)",
+  "srkuhin/new-wheat-leaf-disease-multiclass-dataset (WLD multiclass)",
+  "iNaturalist open data (web_train_photos.json)",
+  "huggingface.co/datasets/InriaXagriscienceFM/bread_wheat_yellow_rust_19_wheat_classification (MS and S leaves)"
  ],
- "int8": false
+ "int8": true
 }

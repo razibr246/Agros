@@ -198,3 +198,11 @@ test('a model shared by many crops is read at this crop\'s own places only', () 
   assert.equal(heldOutRecord({ ...r, shared: { file: 'many', at: [1] } }).shared, null); // a list that does not fit the classes
   assert.equal(heldOutRecord({ ...r, shared: { ...r.shared, file: '../../x' } }).shared, null); // only a known name becomes a path
 });
+
+test('a model file has one version for its address, shared by every crop on it, and a new run changes it', async () => {
+  const { fileVersion } = await import('./cropModels.js');
+  const m = { wheat: { version: '2026-12-23T10:08:10Z' }, tea: { version: '2026-12-23T06:58:31Z', shared: { file: 'many' } }, jute: { version: '2026-12-23T06:58:31Z', shared: { file: 'many' } } };
+  assert.equal(fileVersion(m, 'wheat'), '20261223T100810Z');
+  assert.equal(fileVersion(m, 'many'), '20261223T065831Z');
+  assert.equal(fileVersion(m, 'nothing'), '');
+});

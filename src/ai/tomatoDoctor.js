@@ -15,14 +15,15 @@ const loadImage = (src) => new Promise((resolve, reject) => {
 
 // one session per model; class names come from src/engine/cropModels.js
 const cropReady = {};
-async function cropSession(crop) {
+async function cropSession(crop, version) {
+  const v = version ? `?v=${version}` : '';
   if (!cropReady[crop]) {
     cropReady[crop] = (async () => {
       const [ort, labels] = await Promise.all([
         loadOrt(),
-        fetch(`${BASE}${crop}_labels.json`).then((r) => { if (!r.ok) throw new Error('labels'); return r.json(); }),
+        fetch(`${BASE}${crop}_labels.json${v}`).then((r) => { if (!r.ok) throw new Error('labels'); return r.json(); }),
       ]);
-      return { ort, labels, s: await ort.InferenceSession.create(`${BASE}${crop}_doctor.onnx`, { executionProviders: ['wasm'] }) };
+      return { ort, labels, s: await ort.InferenceSession.create(`${BASE}${crop}_doctor.onnx${v}`, { executionProviders: ['wasm'] }) };
     })();
     cropReady[crop].catch(() => { delete cropReady[crop]; });
   }
@@ -31,8 +32,8 @@ async function cropSession(crop) {
 
 /** Run one crop's phone model on a photo (data URL); `names` from cropModels.namesFor(). Returns readOut()'s answer.
  *  `only` ({ at, classes }) reads one crop out of the network shared by many crops: its own classes and no others. */
-export async function checkCropPhoto(dataUrl, crop, { cut, names, only } = {}) {
-  const { ort, labels, s } = await cropSession(crop);
+export async function checkCropPhoto(dataUrl, crop, { cut, names, only, version } = {}) {
+  const { ort, labels, s } = await cropSession(crop, version);
   const im = await loadImage(dataUrl);
   const size = labels.size ?? 224;
   const { sx, sy, sw, sh } = centreCrop(im.naturalWidth, im.naturalHeight);

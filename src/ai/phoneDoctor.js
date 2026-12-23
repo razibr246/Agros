@@ -5,7 +5,7 @@
 //   3. the crop's own model at its validation cut-off, then the per-disease 95% gate (cropModels.gatedAnswer).
 // The photo never leaves the phone. Browser only (Image, canvas, onnxruntime-web).
 import { photoQuality, fitSide } from '../engine/photoQuality';
-import { phoneModels, namesFor, gateVerdict, GATE_NAMES, MODEL_FOR, classGate, gatedAnswer } from '../engine/cropModels';
+import { phoneModels, namesFor, gateVerdict, fileVersion, GATE_NAMES, MODEL_FOR, classGate, gatedAnswer } from '../engine/cropModels';
 
 const RESULT_FILES = import.meta.glob('../data/models/colab/doctor_*_results.json', { eager: true });
 export const MODELS = phoneModels(RESULT_FILES);
@@ -39,11 +39,11 @@ export async function runPhoneModel(dataUrl, model, { cropKnown = false } = {}) 
   const quality = await qualityOf(dataUrl).catch(() => null);
   if (quality?.verdict === 'retake') return { quality, gate: null, phone: null };
   const gate = MODELS.gate && !cropKnown
-    ? gateVerdict(model, await checkCropPhoto(dataUrl, 'gate', { cut: MODELS.gate.cut ?? Infinity, names: GATE_NAMES }))
+    ? gateVerdict(model, await checkCropPhoto(dataUrl, 'gate', { cut: MODELS.gate.cut ?? Infinity, names: GATE_NAMES, version: fileVersion(MODELS, 'gate') }))
     : null;
   if (gate && !gate.ok) return { quality, gate, phone: null };
   const phone = gatedAnswer(await checkCropPhoto(dataUrl, rec.shared?.file ?? model,
-    { cut: rec.cut ?? Infinity, names: namesFor(model, rec.classes), only: rec.shared && { at: rec.shared.at, classes: rec.classes } }), CLASS_GATES[model]);
+    { cut: rec.cut ?? Infinity, names: namesFor(model, rec.classes), version: fileVersion(MODELS, rec.shared?.file ?? model), only: rec.shared && { at: rec.shared.at, classes: rec.classes } }), CLASS_GATES[model]);
   return { quality, gate, phone };
 }
 
