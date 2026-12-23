@@ -13,6 +13,8 @@ import { diseaseCard } from '../../engine/diseaseCard';
 import { officerRoute, officerRequest } from '../../engine/doctorRouting';
 import { visualEvidence } from '../../engine/visualEvidence';
 import { compareOptions } from '../../engine/doctorCompare';
+import { ladder } from '../../engine/cropLadder';
+import LadderCard from './LadderCard';
 import CompareCard from './CompareCard';
 
 export { hasPhoneModel };
@@ -165,6 +167,7 @@ function ModelCard({ crop, farmCrop, img }) {
           </>)}
         </div>
       )}
+      {routes && now?.phase === 'done' && now.res && <LadderCard answer={ladder(farmCrop, now.res)} named={Boolean(now.res.sure)} />}
       {routes && now?.phase === 'done' && now.res && (() => {
         const options = compareOptions(farmCrop, now.res), pick = match?.img === img ? match.pick : null;
         const card = pick && pick.id !== 'none' ? diseaseCard(farmCrop, pick.id) : null;
@@ -206,11 +209,25 @@ function CardView({ card, T, observed = false }) {
       <p><b>{T('রোগ/সমস্যা: ', 'Problem: ')}</b>{T(card.name.bn, card.name.en)}</p>
       <p><b>{T('কারণ: ', 'Cause: ')}</b>
         {card.kind
-          ? <>{T(KIND_BN[card.kind], card.kindName.en)}{card.agent ? <i> ({card.agent})</i> : null}{card.sources.some((x) => x.name.startsWith('TNAU')) && <span className="text-muted"> · TNAU</span>}</>
+          ? <>{T(KIND_BN[card.kind], card.kindName.en)}{card.agent ? <i> ({card.agent})</i> : null}{card.agent && <span className="text-muted"> · TNAU</span>}</>
           : T('যাচাই করা কোনো উৎসে এর কারণ পাওয়া যায়নি; কর্মকর্তা বলবেন।', 'No checked source gives its cause in the app; your officer will say.')}
       </p>
       {card.weather && <p><b>{T('কোন আবহাওয়ায় বাড়ে: ', 'Weather it likes: ')}</b>{card.weather} <span className="text-muted">· {card.weatherSource}</span></p>}
-      {card.steps.length > 0 && (
+      {card.guide && (card.guide.now.length + card.guide.next.length > 0) && (
+        <div>
+          {[[card.guide.now, T('এখন যা করবেন (ওষুধ ছাড়া):', 'What to do now (no spray):')], [card.guide.next, T('পরের ফসলের জন্য:', 'For the next crop:')]].map(([list, title]) => list.length > 0 && (
+            <div key={title} className="mt-1"><b>{title}</b>
+              <ul className="mt-0.5 list-disc pl-4">{list.map((x) => <li key={x.id}>{T(x.bn, x.en)}</li>)}</ul></div>
+          ))}
+          {!card.guide.now.length && <p className="mt-1">{T('এই ফসলে এখন ওষুধ ছাড়া করার মতো ধাপ উৎসে নেই; কৃষি কর্মকর্তাকে দেখান।', 'The sources give no spray-free step for this crop now; show your agriculture officer.')}</p>}
+          <p className="text-[11.5px] text-muted">{T(`ধাপগুলো ${card.guide.sources.map((x) => x.name.bn).join(' ও ')} থেকে, আমাদের সহজ ভাষায়।`, `Steps from ${card.guide.sources.map((x) => x.name.en).join(' and ')}, in our own words.`)}</p>
+        </div>
+      )}
+      {!observed && card.guide?.video && (
+        <p><b>{T('ভিডিও দেখুন: ', 'Watch: ')}</b><a className="underline" href={card.guide.video.url} target="_blank" rel="noreferrer">{card.guide.video.title}</a>
+          <span className="text-muted"> · {T(card.guide.video.by.bn, card.guide.video.by.en)}. {T('ভিডিওতে ওষুধের কথা থাকলে আগে কর্মকর্তাকে জিজ্ঞেস করুন।', 'If it names a spray, ask your officer first.')}</span></p>
+      )}
+      {!card.guide && card.steps.length > 0 && (
         <div>
           <b>{T('যা করবেন (চাষের পদ্ধতি, TNAU, ভারত; ইংরেজিতে হুবহু):', 'Good practice (TNAU, India; quoted):')}</b>
           <ul className="mt-0.5 list-disc pl-4">{card.steps.map((x) => <li key={x}>{x}</li>)}</ul>

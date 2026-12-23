@@ -146,6 +146,13 @@ added there.
   never write a sign from memory). The farmer's tap is an observation, never a diagnosis: no spray text, and it goes to the officer.
   Measure with `node scripts/eval/doctor_web_score.mjs --fast --compare` after a model changes and update the sentence on the card.
   The web photos in `scripts/eval/doctor_web_photos.json` are a test: never train on them.
+  What to do (`engine/cropSolution.js` over `data/knowledge/disease_remedies.js`): farming steps in our own words, each checked against
+  the page of that problem in Krishoker Janala or BARI's handbook (`node scripts/fetch/krishoker_janala.mjs --check`,
+  `node scripts/fetch/bari_handbook.mjs`). Never add a step, cause or video from memory, and never a spray, product, dose or variety.
+  The card, Chakra (`crop_solution` for a problem the person names, `crop_doctor_last.solution`/`safe_steps` for a photo, and offline)
+  and the MCP tool `get_crop_solution` all read this one file: change it there, not in a prompt.
+  The ladder (`engine/cropLadder.js`, `LadderCard.jsx`) says sick or not, then the sort of problem, from summed probabilities, each with
+  its measured `RECORD`; re-measure with `doctor_web_score.mjs --fast --ladder` after a model changes. It never names a disease.
 - Government support (`/farmer/support`): the programmes are hand-entered records in
   `src/data/support/` (each with its source URL and the `CHECKED` date; re-check them, never guess a figure), matched
   to the farmer's land, crops, water and place by `src/engine/support.js`. A pilot, announced or ended programme is never

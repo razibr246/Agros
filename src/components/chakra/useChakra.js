@@ -5,6 +5,8 @@ import { historyKey, chatMemory, relatedPast } from '../../engine/chatMemory';
 import { threadsKey, normaliseThreads, upsertThread, deleteThread as dropThread, renameThread as nameThread, allMessages, importThreads, threadsToCSV, threadsToJSON, emptyThreads } from '../../engine/chatThreads';
 import { photoCard, CLOUD_NAME_LIKELIHOOD } from '../../engine/chakraPhoto';
 import { visualEvidence } from '../../engine/visualEvidence';
+import { photoSolution } from '../../engine/cropLadder';
+import { solutionForChat } from '../../engine/cropSolution';
 import { CROP_PROBLEMS } from '../../data/crop_problems';
 import { saveToRememberedFolder } from './historyFiles';
 import { STORAGE_PREFIX } from '../../config/brand.js';
@@ -478,6 +480,8 @@ export function useChakra(role) {
           ? { farmer: sn.farmer, plan: sn.plan, today: sn.today, soil: sn.soil, rotation: sn.rotation, requests: sn.requests, advisories: sn.advisories, compare: sn.compare, crew_findings: crew.top.map((n) => ({ by: n.member, text: n.text })), agent_tasks: tasks.map((t) => ({ id: t.id, kind: t.kind, title: t.title, body: t.body })) }
           : { area: sn.area, upazila: sn.upazila, crew_findings: crew.top.map((n) => ({ by: n.member, text: n.text })), agent_tasks: tasks.map((t) => ({ id: t.id, kind: t.kind, request: t.request, title: t.title, body: t.body })) };
         if (lastDoctorRef.current) data.crop_doctor_last = lastDoctorRef.current;
+        const cure = solutionForChat(text, sn.farmer?.last_crop ?? null); // a problem named in the question: its checked steps
+        if (cure) data.crop_solution = cure;
         const memory = flags.current.memoryOn ? chatMemory(historyRef.current, { recent: 20 }) : null;
         if (memory) {
           const past = relatedPast(historyRef.current, text, { skip: new Set(messages.map((m) => m.id)) });
@@ -637,6 +641,8 @@ export function useChakra(role) {
       named: visual.mayName && visual.named ? { key: visual.named.key, en: visual.named.en, likelihood: visual.named.prob } : null,
       guesses: visual.candidates.map((c) => ({ key: c.key, en: c.en, likelihood: c.prob, source: c.source })),
       notSure: !visual.mayName,
+      // the same steps the Crop Doctor page shows: is it sick, what sort of problem, and what is safe to do (no spray)
+      ...photoSolution(crop, visual, local?.phone),
       ...(card ? { urgency: card.urgency, summary: card.summary, callOfficerIf: card.callOfficerIf } : {}),
     };
     setPhase('idle');

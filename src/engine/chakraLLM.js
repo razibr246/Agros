@@ -17,6 +17,7 @@
 import knowledgeBase from '../data/models/chakra_knowledge_base.json' with { type: 'json' };
 import { bnDigits } from './dates.js';
 import { waterStance } from './replyCheck.js';
+import { solutionInText, solvedCropIn, saySolution } from './cropSolution.js';
 import { normalizeDialect, detectDialect } from '../voice/bn.js';
 import { rewriteQuery, aliasMap, cropsIn, rerank, gradeRetrieval, toVocab } from './ragRetrieve.js';
 
@@ -605,16 +606,16 @@ export function queryChakraLLM(rawText = '', context = {}) {
     case 'pest_disease': {
       tags = ['RULE', 'RECORD'];
       nav = '/farmer/doctor';
-      const problems = knowledgeBase.cropProblems?.[crop] || [];
-      const topProb = problems[0];
-      const probName = lang === 'bn' ? topProb?.name?.bn : topProb?.name?.en;
-      const symp = lang === 'bn' ? topProb?.symptoms?.bn : topProb?.symptoms?.en;
-
+      // the problem the person named, with its checked steps; a problem that was not named is never guessed from a list
+      const named = solvedCropIn(text) ?? crop, found = solutionInText(text, named);
       const cropLabel = CROP_NAMES[crop]?.[lang] || crop;
-      if (lang === 'bn') {
-        reply = `${cropLabel} ক্ষেতে লক্ষণটি ${probName || 'রোগ বা পোকার উপদ্রবের'} সাথে মিলে যাচ্ছে (${symp || 'পাতায় লক্ষণ দৃশ্যমান'})। রাসায়নিক কীটনাশক প্রয়োগের আগে জমিতে ডালপালা পুঁতে দিন (পার্চিং), আলোক ফাঁদ ব্যবহার করুন এবং দাঁড়ানো পানি সরিয়ে দিন। কোনো কীটনাশক স্প্রে করার আগে উপসহকারী কৃষি কর্মকর্তার অনুমোদন নিন।`;
+      if (found) {
+        reply = saySolution(found, lang);
+        tags = ['RECORD'];
+      } else if (lang === 'bn') {
+        reply = `শুধু কথা শুনে ${named === crop ? `${cropLabel} ক্ষেতের ` : ''}রোগ বা পোকার নাম বলা ঠিক হবে না। ফসলের ডাক্তার পাতায় আক্রান্ত পাতার কাছ থেকে একটি পরিষ্কার ছবি দিন, আমি দেখে বলব গাছটি অসুস্থ কি না আর কী ধরনের সমস্যা। ততক্ষণ বেশি আক্রান্ত পাতা তুলে জমির বাইরে নষ্ট করুন, জমি আগাছামুক্ত রাখুন, আর কৃষি কর্মকর্তাকে না দেখিয়ে ওষুধ দেবেন না।`;
       } else {
-        reply = `The observed symptoms on your ${cropLabel} crop match ${probName || 'a local pest or pathogen outbreak'} (${symp || 'visible foliar lesions'}). Implement cultural controls first: bird perches, light traps, and draining stagnant water. Confirm with your extension officer before any chemical spray.`;
+        reply = `I should not name a disease or pest ${named === crop ? `on your ${cropLabel} ` : ''}from words alone. On the crop doctor page add one clear close-up of an affected leaf and I will say whether the plant looks sick and what sort of problem it is. Until then remove the worst leaves from the field, keep it free of weeds, and do not spray before your agriculture officer has seen it.`;
       }
       break;
     }
@@ -647,9 +648,9 @@ export function queryChakraLLM(rawText = '', context = {}) {
       const upazilaBn = context.upazila?.name?.bn || 'উপজেলা';
       const upazilaEn = context.upazila?.name?.en || 'upazila';
       if (lang === 'bn') {
-        reply = `${upazilaBn} কৃষি সম্প্রসারণ অফিসের ড্যাশবোর্ডে দেওপাড়া ও চৌহাট ইউনিয়নে কিছু পোকার সংক্রমণের প্রাথমিক সতর্কতা রয়েছে। উপসহকারী কর্মকর্তাদের (SAAO) মাধ্যমে মাঠ পরিদর্শন ও কৃষক পরামর্শ চলমান।`;
+        reply = `${upazilaBn} এলাকার সতর্কতা ও কৃষকের খোলা অনুরোধ সতর্কতা পাতায় আছে। ইন্টারনেট ছাড়া আমি নতুন রিপোর্ট দেখতে পারি না, তাই পাতাটি খুলে তারিখ মিলিয়ে নিন।`;
       } else {
-        reply = `The ${upazilaEn} DAE advisory dashboard reports early pest warnings in local union clusters. Extension field inspections and advisory broadcasts are active.`;
+        reply = `Alerts and farmers' open requests for ${upazilaEn} are on the alerts page. Without the internet I cannot see new reports, so open the page and check the dates.`;
       }
       break;
     }

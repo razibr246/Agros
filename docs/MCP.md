@@ -13,6 +13,7 @@ server's `tools/list` was checked against this table on 17 Dec 2026:
 |---|---|---|
 | `get_dae_control` | DAE BAMIS pages (`src/data/knowledge/bamis_*.json`) | DAE's own words and page link; `found: false` when DAE has no text page. Never a dose of our own. |
 | `list_dae_problems` | same | Diseases and pests per crop, plus picture-only pages. |
+| `get_crop_solution` | `src/data/knowledge/disease_remedies.js` (Krishoker Janala, BARI handbook) | Spray-free steps for one problem, with the page links; without a match, the problems it covers. |
 | `get_dhaka_market_prices` | DAM weekly Dhaka prices | Always returns the week and its age; `current: false` and a warning when older than 14 days. |
 | `get_harvest_record` | FAOSTAT national yields | National figures, not a field forecast. |
 | `best_crops_by_record` | same | Ranks by the record, says so. |

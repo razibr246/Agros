@@ -4,6 +4,7 @@
 // Usage: node scripts/eval/doctor_web_score.mjs [--json out.json] [--crop rice]      (photos: run doctor_web_photos.mjs first)
 //        --fast: only the centre view, the one the app uses (about a sixth of the time)
 //        --compare: also how often the real problem is among the options of "Which one looks like yours?" (not tomato)
+//        --ladder: also steps 1 and 2 of engine/cropLadder.js (is it sick, what sort of problem)
 //        DOCTOR_MODEL_DIR=<folder> scores other weights (a candidate) on the same photos
 // It prints four ways of looking at one photo, so a change is judged by measurement:
 //   centre (what the app does) | mirror | several (centre and whole photo, each mirrored) | tiles (centre plus four corners)
@@ -14,6 +15,7 @@ import { readOut, softmax } from '../../src/engine/doctorModel.js';
 import { photoQuality, fitSide } from '../../src/engine/photoQuality.js';
 import { gateVerdict } from '../../src/engine/cropModels.js';
 import { compareOptions } from '../../src/engine/doctorCompare.js';
+import { ladder, kindOfClass } from '../../src/engine/cropLadder.js';
 
 const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
 const ROOT = new URL('../../', import.meta.url).pathname;
@@ -44,7 +46,7 @@ const read = (p, L) => readOut(p.map((x) => Math.log(Math.max(x, 1e-12))), L.cla
 const models = {}, rows = [], FAST = process.argv.includes('--fast');
 function addRow(p, m, quality, gate, views) {
   const row = { id: p.id, crop: p.crop, split: p.split, want: p.crop === 'tomato' ? TOMATO[p.label] : p.label, quality: quality.verdict, gate: gate.ok ? 'ok' : gate.seen, views: {} };
-  for (const [v, pr] of Object.entries(views)) { const r = read(pr, m.L); row.views[v] = { said: r.ranked[0].id, prob: +r.ranked[0].prob.toFixed(3), sure: r.sure, second: r.ranked[1]?.id, top: r.ranked.map((x) => x.id) }; }
+  for (const [v, pr] of Object.entries(views)) { const r = read(pr, m.L); row.views[v] = { said: r.ranked[0].id, prob: +r.ranked[0].prob.toFixed(3), sure: r.sure, second: r.ranked[1]?.id, top: r.ranked.map((x) => x.id), probs: Object.fromEntries(Object.entries(r.probs).map(([k, x]) => [k, +x.toFixed(4)])) }; }
   rows.push(row);
 }
 for (const name of ['gate', ...new Set(list.map((p) => p.crop))]) models[name] = await load(name);
@@ -86,3 +88,11 @@ if (process.argv.includes('--compare')) for (const split of ['tune', 'held']) {
   console.log(`${split}: ${g.length} photos; first guess right ${g.filter((r) => r.views.centre.said === r.want).length}, in the three guesses ${g.filter((r) => r.views.centre.top.includes(r.want)).length}, among the options shown ${g.filter(shown).length}`);
 }
 if (arg('--json')) writeFileSync(arg('--json'), JSON.stringify({ summary, rows }, null, 1));
+
+if (process.argv.includes('--ladder')) {
+  for (const split of ['tune', 'held']) {
+    const rs = rows.filter((r) => r.split === split).map((r) => ({ r, l: ladder(r.crop, { probs: r.views.centre.probs }) })).filter((x) => x.l);
+    const k = rs.filter((x) => x.l.kind);
+    console.log(`ladder, ${split}: said sick ${rs.filter((x) => x.l.sick.verdict === 'sick').length} of ${rs.length} (healthy ${rs.filter((x) => x.l.sick.verdict === 'healthy').length}); named the sort ${k.length}, right ${k.filter((x) => x.l.kind.id === kindOfClass(x.r.crop, x.r.want)).length}`);
+  }
+}

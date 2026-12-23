@@ -12,6 +12,8 @@ import { postHarvestLoss, STAGES } from './postHarvest.js';
 import { registrySummary } from './mcpRegistry.js';
 import { q10ShelfLife } from './coldChain.js';
 import { getUpazilaInfo } from './bdGeo.js';
+import { MODEL_FOR } from './cropModels.js';
+import { solutionFor, solutionInText, solvedProblems } from './cropSolution.js';
 
 const DAY = 864e5;
 const CROP = { type: 'string', pattern: '^[a-z_0-9]{2,30}$', description: 'crop key, e.g. rice, wheat, potato, jute, mustard, lentil' };
@@ -31,6 +33,16 @@ export const TOOLS = [
     run: ({ crop, name, season }) => {
       const e = controlFor(crop, name, { season });
       return e ? { found: true, ...daeOut(e) } : { found: false, crop, name, pictureOnly: imageOnly(crop).map((x) => x.name), source: 'DAE BAMIS', fetched: BAMIS_FETCHED };
+    },
+  },
+  {
+    name: 'get_crop_solution',
+    title: 'What to do about a crop problem, without a spray',
+    description: 'The farming steps for one disease or pest on one crop (what to do now and for the next crop), in Bangla and English, checked against the Bangladesh government guide Krishoker Janala and the BARI handbook, with links. Never names a spray or dose: it says when the guide has one, for the agriculture officer. Without a name, lists the problems it covers for the crop.',
+    inputSchema: { type: 'object', additionalProperties: false, required: ['crop'], properties: { crop: CROP, name: { type: 'string', minLength: 2, maxLength: 60, description: 'the problem in English or Bangla, e.g. late_blight, ব্লাস্ট' } } },
+    run: ({ crop, name }) => {
+      const s = name ? solutionFor(crop, String(name).toLowerCase().replace(/[\s-]+/g, '_')) ?? solutionInText(name, crop) : null;
+      return s ? { found: true, ...s } : { found: false, crop, name: name ?? null, covered: solvedProblems().filter((x) => x.crop === (MODEL_FOR[crop] ?? crop)).map((x) => x.id) };
     },
   },
   {

@@ -45,6 +45,7 @@ export function readOut(logits, classes, { cut = CUT, names = CLASSES } = {}) {
     sure: top.prob >= cut,
     top: top.prob >= cut ? top : null,
     ranked: ranked.slice(0, 3),
+    probs: Object.fromEntries(ranked.map((r) => [r.id, r.prob])), // every class, for engine/cropLadder.js
     cut,
     healthy: top.prob >= cut && isHealthyClass(top.id),
     tags: ['MODEL'],

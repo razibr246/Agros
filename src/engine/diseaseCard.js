@@ -8,6 +8,7 @@
 import TNAU from '../data/knowledge/tnau_diseases.json' with { type: 'json' };
 import { controlFor } from './diseaseControl.js';
 import { CROP_CLASS_NAMES, MODEL_FOR } from './cropModels.js';
+import { solutionFor } from './cropSolution.js';
 
 // model class -> the TNAU page for that same disease (by its title). Only classes that mean one disease are listed:
 // a broad class (potato "fungal", chili "leaf_spot", eggplant "wilt", which may be bacterial or fungal) has no single page.
@@ -65,10 +66,12 @@ export function diseaseCard(crop, id, { season } = {}) {
   const re = TNAU_FOR[model]?.[id];
   const t = re ? TNAU.entries.find((e) => e.crop === model && re.test(e.name)) : null;
   const pest = PESTS.has(id);
-  const kind = pest ? 'pest' : t ? kindOf(t) : null;
+  const guide = solutionFor(model, id); // the government guide's steps, in the app's words (engine/cropSolution.js)
+  const kind = (pest ? 'pest' : t ? kindOf(t) : null) ?? guide?.kind ?? null;
   const { steps, sprayLeftOut } = t ? safeSteps(t.management) : { steps: [], sprayLeftOut: false };
   const sources = [
     dae && { name: 'DAE BAMIS (Bangladesh)', url: dae.url, tag: 'RECORD' },
+    ...(guide?.sources ?? []).map((x) => ({ name: `${x.name.bn}: ${x.page}`, url: x.url, tag: x.tag })),
     t && { name: `TNAU Agritech Portal (India): ${t.name}`, url: t.moreUrl ?? t.url, tag: 'RECORD' },
   ].filter(Boolean);
   return {
@@ -78,7 +81,8 @@ export function diseaseCard(crop, id, { season } = {}) {
     weatherSource: dae?.weather ? 'DAE' : t?.favourable ? 'TNAU' : null,
     dae,                                            // the DAE's own control text (doses as quoted), or null
     steps, sprayLeftOut,                            // TNAU farming steps; sprays and doses left for the officer
-    sources, complete: Boolean(kind && (dae || steps.length)),
+    guide,
+    sources, complete: Boolean(kind && (dae || guide || steps.length)),
     // with no DAE text, the spray (if any) is the officer's to name; with no cause at all, the whole case is
     officerNeeded: !dae || !kind,
   };
