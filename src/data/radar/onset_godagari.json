@@ -55,8 +55,8 @@
   "climateFile": "src/data/climate/climate_godagari.json",
   "lat": 24.4667,
   "lon": 88.3306,
-  "rainThrough": "2026-12-18",
-  "generated": "2026-12-22"
+  "rainThrough": "2026-12-19",
+  "generated": "2026-12-23"
  },
  "years": [
   {
