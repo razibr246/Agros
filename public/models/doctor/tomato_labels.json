@@ -1,0 +1,37 @@
+{
+ "crop": "tomato",
+ "classes": [
+  "bacterial_spot",
+  "early_blight",
+  "healthy",
+  "late_blight",
+  "leaf_curl",
+  "leaf_miner",
+  "leaf_mold",
+  "mosaic_virus",
+  "septoria_leaf_spot",
+  "spider_mites",
+  "target_spot"
+ ],
+ "size": 288,
+ "mean": [
+  0.485,
+  0.456,
+  0.406
+ ],
+ "std": [
+  0.229,
+  0.224,
+  0.225
+ ],
+ "model": "ConvNeXt-Tiny \u00b7 tomato",
+ "cut": 0.64,
+ "test_accuracy": 0.924864446165763,
+ "sources": [
+  "tomatica/tomato-leaf-disease (West Java field photos, Garut and Gunungmanik)",
+  "mamtag/tomato-village, Variant-a (India, field photos; CC-BY-4.0 on its Hugging Face copy)",
+  "huggingface.co/datasets/InriaXagriscienceFM/ad_greenhouse_tomato_leaf_diseas_classification (greenhouse photos)",
+  "huggingface.co/datasets/Project-AgML/tomato_leaf_disease (leaves on plain backgrounds; few, so they do not lead)"
+ ],
+ "int8": true
+}

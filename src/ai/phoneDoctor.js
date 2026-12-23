@@ -29,15 +29,16 @@ export async function qualityOf(dataUrl) {
 
 /**
  * Runs the pipeline for one model ('rice', 'wheat', ..., or 'pest'). Returns { quality, gate, phone } where any step
- * that stopped the run leaves the later ones null, or null when this phone has no model for it.
+ * that stopped the run leaves the later ones null, or null when this phone has no model for it. `cropKnown` skips the crop
+ * check: the second look saw this very crop (engine/secondLook.js), which it gets right far more often than the check does.
  */
-export async function runPhoneModel(dataUrl, model) {
+export async function runPhoneModel(dataUrl, model, { cropKnown = false } = {}) {
   const rec = MODELS[model];
   if (!rec || !dataUrl) return null;
   const { checkCropPhoto } = await import('./tomatoDoctor');
   const quality = await qualityOf(dataUrl).catch(() => null);
   if (quality?.verdict === 'retake') return { quality, gate: null, phone: null };
-  const gate = MODELS.gate
+  const gate = MODELS.gate && !cropKnown
     ? gateVerdict(model, await checkCropPhoto(dataUrl, 'gate', { cut: MODELS.gate.cut ?? Infinity, names: GATE_NAMES }))
     : null;
   if (gate && !gate.ok) return { quality, gate, phone: null };

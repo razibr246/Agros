@@ -4,7 +4,8 @@
 // Runs with ONNX Runtime Web: WebGPU when the device has it, WebAssembly otherwise. Nothing leaves the browser.
 // It makes a photo four times larger with crisper edges (bunds, field corners, paths). Fine texture in the output is
 // the model's estimate, not a measurement; analysis in the app never uses it.
-const ORT_VERSION = '1.29.0';
+import { loadOrt, ORT_VERSION } from './ort.js';
+
 const MODEL = `${import.meta.env.BASE_URL}models/realesr-general-x4v3-dn50.onnx`;
 let ready = null;
 
@@ -13,8 +14,8 @@ async function session() {
     ready = (async () => {
       // Fetched only when the AI is first used (about 66 kB of script, then its WebAssembly), so the app itself stays small.
       const cdn = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_VERSION}/dist/`;
-      const ort = await import(/* @vite-ignore */ `${cdn}ort.webgpu.min.mjs`);
-      ort.env.wasm.wasmPaths = cdn;
+      // the live site's security policy blocks the CDN's WebGPU build; there the app's own WebAssembly runtime does the work
+      const ort = await import(/* @vite-ignore */ `${cdn}ort.webgpu.min.mjs`).then((m) => { m.env.wasm.wasmPaths = cdn; return m; }).catch(loadOrt);
       const gpu = typeof navigator !== 'undefined' && 'gpu' in navigator && (await navigator.gpu.requestAdapter().catch(() => null));
       for (const eps of gpu ? [['webgpu'], ['wasm']] : [['wasm']]) {
         try { return { ort, s: await ort.InferenceSession.create(MODEL, { executionProviders: eps }), gpu: eps[0] === 'webgpu' }; } catch { /* try the next one */ }

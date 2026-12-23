@@ -21,13 +21,13 @@ const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.a
 const ROOT = new URL('../../', import.meta.url).pathname;
 const SHIPPED = `${ROOT}public/models/doctor/`, DIR = process.env.DOCTOR_MODEL_DIR?.replace(/\/?$/, '/') ?? SHIPPED;
 const PHOTOS = `${ROOT}.cache/web_photos/photos/`;
-const TOMATO = { early_blight: 'Tomato___Early_blight', late_blight: 'Tomato___Late_blight', leaf_mold: 'Tomato___Leaf_Mold', septoria: 'Tomato___Septoria_leaf_spot', leaf_curl: 'Tomato___Tomato_Yellow_Leaf_Curl_Virus' };
+const TOMATO = { septoria: 'septoria_leaf_spot' }; // the photo list's own word for one class
 const list = JSON.parse(readFileSync(`${ROOT}scripts/eval/doctor_web_photos.json`, 'utf8')).photos
   .filter((p) => (!arg('--crop') || p.crop === arg('--crop')) && existsSync(`${PHOTOS}${p.id}.jpg`));
 
 async function load(name) {
   const d = existsSync(`${DIR}${name}_doctor.onnx`) ? DIR : SHIPPED;
-  const L = JSON.parse(readFileSync(`${d}${name === 'tomato' ? 'labels' : `${name}_labels`}.json`, 'utf8'));
+  const L = JSON.parse(readFileSync(`${d}${name}_labels.json`, 'utf8'));
   return { L, s: await ort.InferenceSession.create(`${d}${name}_doctor.onnx`, { intraOpNumThreads: 4 }) };
 }
 /** Raw outputs for one crop of the photo; box = null for the whole photo on white. */
@@ -41,11 +41,11 @@ async function run(m, img, box, flop) {
   return softmax(Array.from((await s.run({ [s.inputNames[0]]: new ort.Tensor('float32', t, [1, 3, z, z]) }))[s.outputNames[0]].data));
 }
 const mean = (ps) => ps[0].map((_, i) => ps.reduce((a, p) => a + p[i], 0) / ps.length);
-const read = (p, L) => readOut(p.map((x) => Math.log(Math.max(x, 1e-12))), L.classes, { cut: L.cut ?? (L.classes[0].startsWith('Tomato') ? 0.7 : Infinity) });
+const read = (p, L) => readOut(p.map((x) => Math.log(Math.max(x, 1e-12))), L.classes, { cut: L.cut ?? Infinity });
 
 const models = {}, rows = [], FAST = process.argv.includes('--fast');
 function addRow(p, m, quality, gate, views) {
-  const row = { id: p.id, crop: p.crop, split: p.split, want: p.crop === 'tomato' ? TOMATO[p.label] : p.label, quality: quality.verdict, gate: gate.ok ? 'ok' : gate.seen, views: {} };
+  const row = { id: p.id, crop: p.crop, split: p.split, want: (p.crop === 'tomato' && TOMATO[p.label]) || p.label, quality: quality.verdict, gate: gate.ok ? 'ok' : gate.seen, views: {} };
   for (const [v, pr] of Object.entries(views)) { const r = read(pr, m.L); row.views[v] = { said: r.ranked[0].id, prob: +r.ranked[0].prob.toFixed(3), sure: r.sure, second: r.ranked[1]?.id, top: r.ranked.map((x) => x.id), probs: Object.fromEntries(Object.entries(r.probs).map(([k, x]) => [k, +x.toFixed(4)])) }; }
   rows.push(row);
 }

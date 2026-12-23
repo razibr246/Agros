@@ -134,7 +134,7 @@ export default function OfficerAnalytics() {
             </div>
             <div className="flex flex-wrap items-center gap-2 text-[11.5px] font-mono">
               <Badge tone="green">{health.schemaVersion}</Badge>
-              <Badge tone="blue">{num(health.platformDomains ?? 14, lang)} {T('ডোমেইন', 'domains')}</Badge>
+              <Badge tone="blue">{num(health.platformDomains ?? 15, lang)} {T('ডোমেইন', 'domains')}</Badge>
               <Badge tone={health.capabilities?.platformLive ? 'green' : 'amber'}>
                 {health.capabilities?.platformLive ? 'PLATFORM LIVE' : `RATE STORE: ${String(health.rateStore || 'none').toUpperCase()}`}
               </Badge>

@@ -125,6 +125,7 @@ const devAccountsApi = (env) => ({
       ['/api/bazar', './api/_bazar.js'],
       ['/api/agents', './api/_agents.js'],
       ['/api/health', './api/_health.js'],
+      ['/api/secondlook', './api/_secondlook.js'],
       ['/api/users', './api/_users.js'],
       ['/api/market', './api/_market.js'],
       ['/api/community', './api/_community.js'],

@@ -1,0 +1,3920 @@
+{
+ "note": "Test photos: never train on them. Written by scripts/fetch/crop_photos.mjs",
+ "photos": [
+  {
+   "id": "inat-112632629",
+   "crop": "rice",
+   "species": "Oryza sativa",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/69421399",
+   "licence": "cc-by-nc",
+   "credit": "(c) Paul Marcum, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-323278084",
+   "crop": "rice",
+   "species": "Oryza sativa",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/185131522",
+   "licence": "cc-by-nc",
+   "credit": "(c) aswatt 03*, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-53327747",
+   "crop": "rice",
+   "species": "Oryza sativa",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/33920788",
+   "licence": "cc-by-nc",
+   "credit": "(c) Luis da Costa, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-227309570",
+   "crop": "rice",
+   "species": "Oryza sativa",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/133447254",
+   "licence": "cc-by-nc",
+   "credit": "(c) Charcos Companhia, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-57616418",
+   "crop": "rice",
+   "species": "Oryza sativa",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/36443917",
+   "licence": "cc-by-nc",
+   "credit": "(c) kevin mason, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-623527995",
+   "crop": "rice",
+   "species": "Oryza sativa",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/342402434",
+   "licence": "cc-by-nc",
+   "credit": "(c) labuchejr, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-616264505",
+   "crop": "rice",
+   "species": "Oryza sativa",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/338832066",
+   "licence": "cc-by-nc",
+   "credit": "(c) Sri Wulan, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-644741710",
+   "crop": "rice",
+   "species": "Oryza sativa",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/353341385",
+   "licence": "cc-by-nc",
+   "credit": "(c) Yejju bhavani, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-471681117",
+   "crop": "rice",
+   "species": "Oryza sativa",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/262643895",
+   "licence": "cc-by-nc",
+   "credit": "(c) Jeanb17, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-468531556",
+   "crop": "rice",
+   "species": "Oryza sativa",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/260865185",
+   "licence": "cc-by-nc",
+   "credit": "(c) arunpdy, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-273941466",
+   "crop": "rice",
+   "species": "Oryza sativa",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/158512720",
+   "licence": "cc-by-nc",
+   "credit": "(c) Chitra Shanker, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-53288079",
+   "crop": "rice",
+   "species": "Oryza sativa",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/33896734",
+   "licence": "cc-by-nc",
+   "credit": "(c) Franco Colnago, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-662621546",
+   "crop": "wheat",
+   "species": "Triticum aestivum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/363018247",
+   "licence": "cc-by",
+   "credit": "(c) zebedeugalinha, some rights reserved (CC BY)"
+  },
+  {
+   "id": "inat-154302919",
+   "crop": "wheat",
+   "species": "Triticum aestivum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/93126661",
+   "licence": "cc-by-nc",
+   "credit": "(c) Alexey P. Seregin, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-259250419",
+   "crop": "wheat",
+   "species": "Triticum aestivum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/150359489",
+   "licence": "cc-by-nc",
+   "credit": "(c) boov, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-78739735",
+   "crop": "wheat",
+   "species": "Triticum aestivum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/49599697",
+   "licence": "cc-by",
+   "credit": "(c) Юлия Медведько, some rights reserved (CC BY)"
+  },
+  {
+   "id": "inat-86229569",
+   "crop": "wheat",
+   "species": "Triticum aestivum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/54199682",
+   "licence": "cc-by-nc",
+   "credit": "(c) jmorrow123, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-662050149",
+   "crop": "wheat",
+   "species": "Triticum aestivum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/362720798",
+   "licence": "cc-by-nc",
+   "credit": "(c) Sára Kopřivová, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-496246978",
+   "crop": "wheat",
+   "species": "Triticum aestivum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/276366117",
+   "licence": "cc-by-nc",
+   "credit": "(c) julia_dilley, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-424620294",
+   "crop": "wheat",
+   "species": "Triticum aestivum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/238505227",
+   "licence": "cc-by-nc",
+   "credit": "(c) jackheijnemans, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-28879393",
+   "crop": "wheat",
+   "species": "Triticum aestivum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/18850958",
+   "licence": "cc-by-nc",
+   "credit": "(c) Stephen Thorpe, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-49680227",
+   "crop": "wheat",
+   "species": "Triticum aestivum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/31723772",
+   "licence": "cc0",
+   "credit": "no rights reserved"
+  },
+  {
+   "id": "inat-504772934",
+   "crop": "wheat",
+   "species": "Triticum aestivum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/281016269",
+   "licence": "cc-by-nc",
+   "credit": "(c) Harry Hill, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-83919832",
+   "crop": "wheat",
+   "species": "Triticum aestivum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/52778151",
+   "licence": "cc-by-nc",
+   "credit": "(c) Gularjanz Grigoryi Mihajlovich, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-335077118",
+   "crop": "maize",
+   "species": "Zea mays",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/191060161",
+   "licence": "cc-by-nc",
+   "credit": "(c) Morgan Stickrod, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-29767647",
+   "crop": "maize",
+   "species": "Zea mays",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/19359677",
+   "licence": "cc-by-nc",
+   "credit": "(c) Azul, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-106728041",
+   "crop": "maize",
+   "species": "Zea mays",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/66236346",
+   "licence": "cc-by-nc",
+   "credit": "(c) leickfarm, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-460872066",
+   "crop": "maize",
+   "species": "Zea mays",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/256971751",
+   "licence": "cc-by-nc",
+   "credit": "(c) TeamTzibim, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-254504966",
+   "crop": "maize",
+   "species": "Zea mays",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/147859438",
+   "licence": "cc-by-nc",
+   "credit": "(c) mynhgarden, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-231734941",
+   "crop": "maize",
+   "species": "Zea mays",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/135832901",
+   "licence": "cc-by-sa",
+   "credit": "(c) Douglas Goldman, some rights reserved (CC BY-SA)"
+  },
+  {
+   "id": "inat-465434551",
+   "crop": "maize",
+   "species": "Zea mays huehuetenangensis",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/259297999",
+   "licence": "cc-by-nc",
+   "credit": "(c) Charlie Miksicek, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-573112024",
+   "crop": "maize",
+   "species": "Zea mays",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/317176231",
+   "licence": "cc-by-nc",
+   "credit": "(c) Aleksandr Ebel, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-458944004",
+   "crop": "maize",
+   "species": "Zea mays",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/256029677",
+   "licence": "cc-by-sa",
+   "credit": "(c) Oscar Alejandro Morales Juárez, some rights reserved (CC BY-SA)"
+  },
+  {
+   "id": "inat-506732118",
+   "crop": "maize",
+   "species": "Zea mays",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/282061777",
+   "licence": "cc-by",
+   "credit": "(c) Илья Руденко, some rights reserved (CC BY)"
+  },
+  {
+   "id": "inat-608309866",
+   "crop": "maize",
+   "species": "Zea mays",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/334914399",
+   "licence": "cc0",
+   "credit": "no rights reserved"
+  },
+  {
+   "id": "inat-336934919",
+   "crop": "maize",
+   "species": "Zea mays",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/191986364",
+   "licence": "cc-by-nc",
+   "credit": "(c) daliacbta200, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-103246800",
+   "crop": "tomato",
+   "species": "Solanum lycopersicum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/64241091",
+   "licence": "cc-by",
+   "credit": "(c) Георгий Виноградов (Georgy Vinogradov), some rights reserved (CC BY)"
+  },
+  {
+   "id": "inat-10855791",
+   "crop": "tomato",
+   "species": "Solanum lycopersicum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/8193560",
+   "licence": "cc-by-nc",
+   "credit": "(c) Robb Telfer, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-262631349",
+   "crop": "tomato",
+   "species": "Solanum lycopersicum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/152156739",
+   "licence": "cc-by-nc",
+   "credit": "(c) hernansifuentesiqn, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-216560150",
+   "crop": "tomato",
+   "species": "Solanum lycopersicum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/127554190",
+   "licence": "cc-by-nc",
+   "credit": "(c) shady af comebacks, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-321026635",
+   "crop": "tomato",
+   "species": "Solanum lycopersicum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/183956055",
+   "licence": "cc-by-nc",
+   "credit": "(c) lesgeorge, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-630637384",
+   "crop": "tomato",
+   "species": "Solanum lycopersicum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/346001937",
+   "licence": "cc-by-nc",
+   "credit": "(c) Tom Austin, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-630318213",
+   "crop": "tomato",
+   "species": "Solanum lycopersicum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/345836197",
+   "licence": "cc-by-nc",
+   "credit": "(c) maruharuchan, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-616485464",
+   "crop": "tomato",
+   "species": "Solanum lycopersicum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/338947286",
+   "licence": "cc-by",
+   "credit": "(c) zebedeugalinha, some rights reserved (CC BY)"
+  },
+  {
+   "id": "inat-97853011",
+   "crop": "tomato",
+   "species": "Solanum lycopersicum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/61167694",
+   "licence": "cc-by-nc",
+   "credit": "(c) Elton Trinh, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-332263380",
+   "crop": "tomato",
+   "species": "Solanum lycopersicum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/189639536",
+   "licence": "cc-by-nc",
+   "credit": "(c) Chris Nelson, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-528501147",
+   "crop": "tomato",
+   "species": "Solanum lycopersicum cerasiforme",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/293651821",
+   "licence": "cc-by-nc",
+   "credit": "(c) Yu Yangsheng, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-273460587",
+   "crop": "tomato",
+   "species": "Solanum lycopersicum cerasiforme",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/158215558",
+   "licence": "cc-by-nc",
+   "credit": "(c) Cristian De la Torre, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-210400788",
+   "crop": "potato",
+   "species": "Solanum tuberosum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/124150288",
+   "licence": "cc-by-nc",
+   "credit": "(c) Alan Hughes, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-171954151",
+   "crop": "potato",
+   "species": "Solanum tuberosum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/102816210",
+   "licence": "cc-by-nc",
+   "credit": "(c) dmitry tretjakov, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-252486544",
+   "crop": "potato",
+   "species": "Solanum tuberosum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/146806507",
+   "licence": "cc-by-nc",
+   "credit": "(c) Robert Koller, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-677500903",
+   "crop": "potato",
+   "species": "Solanum tuberosum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/370833527",
+   "licence": "cc-by-nc",
+   "credit": "(c) gg_copen, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-339456646",
+   "crop": "potato",
+   "species": "Solanum tuberosum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/193253167",
+   "licence": "cc-by",
+   "credit": "(c) Chris Ecroyd, some rights reserved (CC BY)"
+  },
+  {
+   "id": "inat-564815078",
+   "crop": "potato",
+   "species": "Solanum tuberosum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/312805894",
+   "licence": "cc-by-nc",
+   "credit": "(c) Lisa Robinson, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-65318068",
+   "crop": "potato",
+   "species": "Solanum tuberosum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/41188766",
+   "licence": "cc-by-nc",
+   "credit": "(c) latormentanegra, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-34184807",
+   "crop": "potato",
+   "species": "Solanum tuberosum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/22073246",
+   "licence": "cc-by",
+   "credit": "(c) Alice Shanks, some rights reserved (CC BY)"
+  },
+  {
+   "id": "inat-339790768",
+   "crop": "potato",
+   "species": "Solanum tuberosum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/193436867",
+   "licence": "cc-by-nc",
+   "credit": "(c) txnaturewatch, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-34777612",
+   "crop": "potato",
+   "species": "Solanum tuberosum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/22452271",
+   "licence": "cc0",
+   "credit": "no rights reserved"
+  },
+  {
+   "id": "inat-145892370",
+   "crop": "potato",
+   "species": "Solanum tuberosum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/88425676",
+   "licence": "cc-by-nc",
+   "credit": "(c) haleymrobinson, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-251178245",
+   "crop": "potato",
+   "species": "Solanum tuberosum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/146136619",
+   "licence": "cc-by-nc",
+   "credit": "(c) Christian Gilli, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-34937019",
+   "crop": "eggplant",
+   "species": "Solanum melongena cumingii",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/22550043",
+   "licence": "cc-by-nc",
+   "credit": "(c) linliutse, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-459412657",
+   "crop": "eggplant",
+   "species": "Solanum melongena cumingii",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/256256941",
+   "licence": "cc-by-nc",
+   "credit": "(c) Noopur🍀, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-2901471",
+   "crop": "eggplant",
+   "species": "Solanum melongena",
+   "grade": "research",
+   "page": "http://www.inaturalist.org/observations/2598810",
+   "licence": "cc-by-nc",
+   "credit": "(c) colinmorita, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-22997835",
+   "crop": "eggplant",
+   "species": "Solanum melongena cumingii",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/15351133",
+   "licence": "cc-by",
+   "credit": "(c) Cheng-Tao Lin, some rights reserved (CC BY)"
+  },
+  {
+   "id": "inat-322402892",
+   "crop": "eggplant",
+   "species": "Solanum melongena",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/184673772",
+   "licence": "cc-by-nc",
+   "credit": "(c) pjspjm, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-591542778",
+   "crop": "eggplant",
+   "species": "Solanum melongena cumingii",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/326605160",
+   "licence": "cc-by-nc",
+   "credit": "(c) MP Zhou, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-290209921",
+   "crop": "eggplant",
+   "species": "Solanum melongena cumingii",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/167520921",
+   "licence": "cc-by-nc",
+   "credit": "(c) ssnp021-etcmis, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-362643996",
+   "crop": "eggplant",
+   "species": "Solanum melongena cumingii",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/205124070",
+   "licence": "cc-by-nc",
+   "credit": "(c) 羅元甫, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-229388006",
+   "crop": "eggplant",
+   "species": "Solanum melongena",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/134564701",
+   "licence": "cc-by-nc",
+   "credit": "(c) vivi1874, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-241727017",
+   "crop": "eggplant",
+   "species": "Solanum melongena",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/141142870",
+   "licence": "cc-by-nc",
+   "credit": "(c) mrmuhna, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-250812821",
+   "crop": "eggplant",
+   "species": "Solanum melongena",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/145951009",
+   "licence": "cc-by-nc",
+   "credit": "(c) Aravind_PS, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-293170413",
+   "crop": "eggplant",
+   "species": "Solanum melongena cumingii",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/169117233",
+   "licence": "cc-by-nc",
+   "credit": "(c) lichiehchung, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-154290309",
+   "crop": "chili",
+   "species": "Capsicum annuum glabriusculum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/93119038",
+   "licence": "cc-by-nc",
+   "credit": "(c) Harpo Faust, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-6787674",
+   "crop": "chili",
+   "species": "Capsicum annuum glabriusculum",
+   "grade": "research",
+   "page": "http://conabio.inaturalist.org/observations/5505745",
+   "licence": "cc-by-nc",
+   "credit": "(c) Quiotepec Cuicatlan, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-412366314",
+   "crop": "chili",
+   "species": "Capsicum annuum glabriusculum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/232132003",
+   "licence": "cc-by-nc",
+   "credit": "(c) platoro, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-309905925",
+   "crop": "chili",
+   "species": "Capsicum annuum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/178127232",
+   "licence": "cc-by",
+   "credit": "(c) Thomas Mesaglio, some rights reserved (CC BY)"
+  },
+  {
+   "id": "inat-589300280",
+   "crop": "chili",
+   "species": "Capsicum annuum glabriusculum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/325474352",
+   "licence": "cc-by",
+   "credit": "(c) Joey Santore, some rights reserved (CC BY)"
+  },
+  {
+   "id": "inat-25188168",
+   "crop": "chili",
+   "species": "Capsicum annuum glabriusculum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/16697662",
+   "licence": "cc-by-nc",
+   "credit": "(c) Juan Ramón Manjarrez, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-24193726",
+   "crop": "chili",
+   "species": "Capsicum annuum glabriusculum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/16142793",
+   "licence": "cc-by",
+   "credit": "(c) Carlos Domínguez-Rodríguez, some rights reserved (CC BY)"
+  },
+  {
+   "id": "inat-5229263",
+   "crop": "chili",
+   "species": "Capsicum annuum glabriusculum",
+   "grade": "research",
+   "page": "http://www.inaturalist.org/observations/4364890",
+   "licence": "cc-by-nc",
+   "credit": "(c) snsteffen, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-35622197",
+   "crop": "chili",
+   "species": "Capsicum annuum glabriusculum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/22979225",
+   "licence": "cc-by-nc",
+   "credit": "(c) Alicia Mastretta Yanes, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-321011183",
+   "crop": "chili",
+   "species": "Capsicum annuum glabriusculum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/183929978",
+   "licence": "cc-by-nc",
+   "credit": "(c) Anner Randolfo Almendares Aparicio, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-706329692",
+   "crop": "chili",
+   "species": "Capsicum annuum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/385804735",
+   "licence": "cc-by-nc",
+   "credit": "(c) Dubé, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-495226277",
+   "crop": "chili",
+   "species": "Capsicum annuum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/275632670",
+   "licence": "cc-by-nc",
+   "credit": "(c) Nomvula charity, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-692993477",
+   "crop": "mango",
+   "species": "Mangifera indica",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/378884017",
+   "licence": "cc-by-nc",
+   "credit": "(c) beatriz sabino, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-116163302",
+   "crop": "mango",
+   "species": "Mangifera indica",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/71354304",
+   "licence": "cc-by-nc",
+   "credit": "(c) Ulu, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-433438434",
+   "crop": "mango",
+   "species": "Mangifera indica",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/243104810",
+   "licence": "cc-by-nc",
+   "credit": "(c) juanmed, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-30269758",
+   "crop": "mango",
+   "species": "Mangifera indica",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/19655004",
+   "licence": "cc-by",
+   "credit": "(c) Jagdish Supekar, some rights reserved (CC BY)"
+  },
+  {
+   "id": "inat-167944074",
+   "crop": "mango",
+   "species": "Mangifera indica",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/99041491",
+   "licence": "cc-by-nc",
+   "credit": "(c) yerbasanta, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-112667159",
+   "crop": "mango",
+   "species": "Mangifera indica",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/69439518",
+   "licence": "cc-by-nc",
+   "credit": "(c) Martin Reith, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-510775360",
+   "crop": "mango",
+   "species": "Mangifera indica",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/284221196",
+   "licence": "cc-by-nc",
+   "credit": "(c) Alfred Neubert, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-368629231",
+   "crop": "mango",
+   "species": "Mangifera indica",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/206802317",
+   "licence": "cc-by-nc",
+   "credit": "(c) craigacamara35, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-353930231",
+   "crop": "mango",
+   "species": "Mangifera indica",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/200587090",
+   "licence": "cc-by-nc",
+   "credit": "(c) Kanak Sharma, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-758052301",
+   "crop": "mango",
+   "species": "Mangifera indica",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/412017827",
+   "licence": "cc-by-nc",
+   "credit": "(c) Sheila Santiago, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-114928920",
+   "crop": "mango",
+   "species": "Mangifera indica",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/70669621",
+   "licence": "cc-by-nc",
+   "credit": "(c) phil_bartholomae, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-356470873",
+   "crop": "mango",
+   "species": "Mangifera indica",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/201892252",
+   "licence": "cc-by-nc",
+   "credit": "(c) Daniel Ward, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-341423205",
+   "crop": "banana",
+   "species": "Musa ingens",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/194262859",
+   "licence": "cc-by-nc",
+   "credit": "(c) marcdurano, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-316819055",
+   "crop": "banana",
+   "species": "Musa ingens",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/181781988",
+   "licence": "cc-by-nc",
+   "credit": "(c) bernhardlettneraustria, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-9171603",
+   "crop": "banana",
+   "species": "Musa acuminata truncata",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/7127784",
+   "licence": "cc-by-nc",
+   "credit": "(c) Cheongweei Gan, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-2334073",
+   "crop": "banana",
+   "species": "Musa velutina",
+   "grade": "research",
+   "page": "http://www.inaturalist.org/observations/1911721",
+   "licence": "cc-by",
+   "credit": "(c) Annika Lindqvist, some rights reserved (CC BY)"
+  },
+  {
+   "id": "inat-139530677",
+   "crop": "banana",
+   "species": "Musa acuminata truncata",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/84861937",
+   "licence": "cc-by-nc",
+   "credit": "(c) Just Bugs, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-130451058",
+   "crop": "banana",
+   "species": "Musa ingens",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/79634182",
+   "licence": "cc-by-nc",
+   "credit": "(c) Mehd Halaouate, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-129850134",
+   "crop": "banana",
+   "species": "Musa velutina",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/79284392",
+   "licence": "cc-by-nc",
+   "credit": "(c) Jorge Andrés Cardona Montoya, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-149797930",
+   "crop": "banana",
+   "species": "Musa × paradisiaca",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/90623792",
+   "licence": "cc-by-nc",
+   "credit": "(c) Jeff, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-105954683",
+   "crop": "banana",
+   "species": "Musa acuminata",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/65792400",
+   "licence": "cc-by-sa",
+   "credit": "(c) Ong Jyh Seng, some rights reserved (CC BY-SA)"
+  },
+  {
+   "id": "inat-144917061",
+   "crop": "banana",
+   "species": "Musa basjoo",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/87868500",
+   "licence": "cc-by-nc",
+   "credit": "(c) MP Zhou, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-203421516",
+   "crop": "banana",
+   "species": "Musa ingens",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/120282269",
+   "licence": "cc-by-nc",
+   "credit": "(c) marcel-silvius, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-742185488",
+   "crop": "banana",
+   "species": "Musa chunii",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/404172207",
+   "licence": "cc0",
+   "credit": "no rights reserved"
+  },
+  {
+   "id": "inat-176569927",
+   "crop": "mustard",
+   "species": "Brassica juncea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/105259173",
+   "licence": "cc-by-nc",
+   "credit": "(c) Aleksandr Ebel, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-621392146",
+   "crop": "mustard",
+   "species": "Brassica juncea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/341349646",
+   "licence": "cc-by-nc",
+   "credit": "(c) gg_copen, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-57755173",
+   "crop": "mustard",
+   "species": "Brassica juncea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/36528995",
+   "licence": "cc-by-nc",
+   "credit": "(c) Dewald du Plessis, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-233272299",
+   "crop": "mustard",
+   "species": "Brassica juncea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/136659627",
+   "licence": "cc-by-nc",
+   "credit": "(c) sergeyprokopenko, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-165785657",
+   "crop": "mustard",
+   "species": "Brassica juncea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/99450683",
+   "licence": "cc-by-nc",
+   "credit": "(c) Sean Blaney, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-14667680",
+   "crop": "mustard",
+   "species": "Brassica juncea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/10529832",
+   "licence": "cc-by-nc",
+   "credit": "(c) wonderer4ever, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-416268401",
+   "crop": "mustard",
+   "species": "Brassica juncea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/234190444",
+   "licence": "cc-by-nc",
+   "credit": "(c) MP Zhou, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-43485716",
+   "crop": "mustard",
+   "species": "Brassica juncea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/27918498",
+   "licence": "cc-by-nc",
+   "credit": "(c) V.S. Volkotrub, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-193571164",
+   "crop": "mustard",
+   "species": "Brassica juncea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/114644616",
+   "licence": "cc-by",
+   "credit": "(c) WATANABE Hitoshi 渡辺仁, some rights reserved (CC BY)"
+  },
+  {
+   "id": "inat-16743880",
+   "crop": "mustard",
+   "species": "Brassica juncea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/11711595",
+   "licence": "cc-by-nc",
+   "credit": "(c) Hiromi kobori, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-620196189",
+   "crop": "mustard",
+   "species": "Brassica juncea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/340770429",
+   "licence": "cc-by-nc",
+   "credit": "(c) 伊藤恭兵, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-361740984",
+   "crop": "mustard",
+   "species": "Brassica juncea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/204643371",
+   "licence": "cc-by-nc",
+   "credit": "(c) alrothedog, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-122827951",
+   "crop": "lentil",
+   "species": "Vicia lens lamottei",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/75106735",
+   "licence": "cc-by-nc",
+   "credit": "(c) jmneiva_fredi, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-287484118",
+   "crop": "lentil",
+   "species": "Vicia lens",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/166035526",
+   "licence": "cc-by-nc",
+   "credit": "(c) René Brunner, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-310314766",
+   "crop": "lentil",
+   "species": "Vicia lens",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/178343360",
+   "licence": "cc-by-nc",
+   "credit": "(c) Gerrit Öhm, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-315174868",
+   "crop": "lentil",
+   "species": "Vicia lens",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/180888721",
+   "licence": "cc-by",
+   "credit": "(c) Dmitriy Bochkov, some rights reserved (CC BY)"
+  },
+  {
+   "id": "inat-101884537",
+   "crop": "lentil",
+   "species": "Vicia lens",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/63482536",
+   "licence": "cc-by-nc",
+   "credit": "(c) Konstantin Romanov, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-191128255",
+   "crop": "lentil",
+   "species": "Vicia lens odemensis",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/113123105",
+   "licence": "cc-by-nc",
+   "credit": "(c) Yael Orgad, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-615161918",
+   "crop": "lentil",
+   "species": "Vicia lens",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/338289269",
+   "licence": "cc-by-nc",
+   "credit": "(c) AlainP, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-232763394",
+   "crop": "lentil",
+   "species": "Vicia lens odemensis",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/136387784",
+   "licence": "cc-by-nc",
+   "credit": "(c) Γιώργος Παντάκης, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-362234807",
+   "crop": "lentil",
+   "species": "Vicia lens",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/204903212",
+   "licence": "cc-by",
+   "credit": "(c) srsvivos, some rights reserved (CC BY)"
+  },
+  {
+   "id": "inat-694016583",
+   "crop": "lentil",
+   "species": "Vicia lens",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/379410692",
+   "licence": "cc-by-nc",
+   "credit": "(c) avamcivor, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-564665447",
+   "crop": "lentil",
+   "species": "Vicia lens",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/312727773",
+   "licence": "cc-by-nc",
+   "credit": "(c) slaird, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-738338839",
+   "crop": "lentil",
+   "species": "Vicia lens odemensis",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/402245826",
+   "licence": "cc-by-nc",
+   "credit": "(c) Rafi Amar, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-774101618",
+   "crop": "jute",
+   "species": "Corchorus olitorius",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/419984724",
+   "licence": "cc-by-nc",
+   "credit": "(c) Poplartree, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-96296885",
+   "crop": "jute",
+   "species": "Corchorus olitorius",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/60235007",
+   "licence": "cc-by-nc",
+   "credit": "(c) chloeazzam, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-613239290",
+   "crop": "jute",
+   "species": "Corchorus olitorius",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/337353560",
+   "licence": "cc-by-nc",
+   "credit": "(c) Marco Polo amarillas vargas, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-710871188",
+   "crop": "jute",
+   "species": "Corchorus olitorius",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/388156788",
+   "licence": "cc-by-nc",
+   "credit": "(c) Noopur🍀, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-655234898",
+   "crop": "jute",
+   "species": "Corchorus olitorius",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/359140411",
+   "licence": "cc-by-nc",
+   "credit": "(c) Thành SUS, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-656205913",
+   "crop": "jute",
+   "species": "Corchorus olitorius",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/359648784",
+   "licence": "cc-by-nc",
+   "credit": "(c) marthajudithosunablancas, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-570739823",
+   "crop": "jute",
+   "species": "Corchorus olitorius",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/315915722",
+   "licence": "cc-by-nc",
+   "credit": "(c) Esmeralda Aispuro, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-760576221",
+   "crop": "jute",
+   "species": "Corchorus olitorius",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/413262583",
+   "licence": "cc-by-nc",
+   "credit": "(c) 陳豊鍾, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-28340118",
+   "crop": "jute",
+   "species": "Corchorus olitorius",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/18527191",
+   "licence": "cc-by-nc",
+   "credit": "(c) J. Fernando Pío León, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-76403341",
+   "crop": "jute",
+   "species": "Corchorus olitorius",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/48161836",
+   "licence": "cc-by-nc",
+   "credit": "(c) dkassem, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-244353392",
+   "crop": "jute",
+   "species": "Corchorus olitorius",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/142519703",
+   "licence": "cc-by-nc",
+   "credit": "(c) djwu, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-547765629",
+   "crop": "jute",
+   "species": "Corchorus olitorius",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/303885409",
+   "licence": "cc-by-nc",
+   "credit": "(c) SONU KUMAR, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-501359145",
+   "crop": "onion",
+   "species": "Allium cepa",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/279203620",
+   "licence": "cc-by-nc",
+   "credit": "(c) Abdulnaser Abdulkarim, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-772075465",
+   "crop": "onion",
+   "species": "Allium cepa",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/418998719",
+   "licence": "cc-by-nc",
+   "credit": "(c) reinderw, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-349705823",
+   "crop": "onion",
+   "species": "Allium cepa",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/198413599",
+   "licence": "cc-by",
+   "credit": "(c) petitcrabe, some rights reserved (CC BY)"
+  },
+  {
+   "id": "inat-130018984",
+   "crop": "onion",
+   "species": "Allium cepa",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/79379934",
+   "licence": "cc-by-nc",
+   "credit": "(c) witch_doctor, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-437711509",
+   "crop": "onion",
+   "species": "Allium cepa",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/245306508",
+   "licence": "cc-by-nc",
+   "credit": "(c) Caleb Martinez, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-501437307",
+   "crop": "onion",
+   "species": "Allium cepa",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/279247193",
+   "licence": "cc-by-nc",
+   "credit": "(c) João Víctor, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-347992313",
+   "crop": "onion",
+   "species": "Allium cepa",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/197560838",
+   "licence": "cc-by-nc",
+   "credit": "(c) andrenique1, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-702004288",
+   "crop": "onion",
+   "species": "Allium cepa",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/383546038",
+   "licence": "cc-by-nc",
+   "credit": "(c) Martin Hoffmann, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-667737164",
+   "crop": "onion",
+   "species": "Allium cepa",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/365719579",
+   "licence": "cc-by-nc",
+   "credit": "(c) Hannah Craddock, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-232503597",
+   "crop": "onion",
+   "species": "Allium cepa",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/136246497",
+   "licence": "cc-by-nc",
+   "credit": "(c) Marco Grandis, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-303450115",
+   "crop": "onion",
+   "species": "Allium cepa",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/174655333",
+   "licence": "cc-by-nc",
+   "credit": "(c) Светлана Нестерова, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-754121478",
+   "crop": "onion",
+   "species": "Allium cepa",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/410074691",
+   "licence": "cc-by-nc",
+   "credit": "(c) Raasbihari Kumar, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-56305397",
+   "crop": "sugarcane",
+   "species": "Saccharum officinarum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/35688563",
+   "licence": "cc-by-nc",
+   "credit": "(c) Ron Vanderhoff, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-104934445",
+   "crop": "sugarcane",
+   "species": "Saccharum officinarum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/65218019",
+   "licence": "cc-by-nc",
+   "credit": "(c) Marionne brioche, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-336836144",
+   "crop": "sugarcane",
+   "species": "Saccharum officinarum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/191936707",
+   "licence": "cc-by-nc",
+   "credit": "(c) sepia25, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-502030540",
+   "crop": "sugarcane",
+   "species": "Saccharum officinarum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/279558392",
+   "licence": "cc-by-nc",
+   "credit": "(c) vlrichmond, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-492194060",
+   "crop": "sugarcane",
+   "species": "Saccharum officinarum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/273689584",
+   "licence": "cc-by-nc",
+   "credit": "(c) thivia rhathi, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-717827362",
+   "crop": "sugarcane",
+   "species": "Saccharum officinarum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/391732677",
+   "licence": "cc-by-nc",
+   "credit": "(c) lasquared, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-652693615",
+   "crop": "sugarcane",
+   "species": "Saccharum officinarum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/357827277",
+   "licence": "cc-by-nc",
+   "credit": "(c) Thanid Skuntiew, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-652002694",
+   "crop": "sugarcane",
+   "species": "Saccharum officinarum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/357471325",
+   "licence": "cc-by-nc",
+   "credit": "(c) professor_thahey, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-650993969",
+   "crop": "sugarcane",
+   "species": "Saccharum officinarum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/356955974",
+   "licence": "cc-by-nc",
+   "credit": "(c) MARIANA CHILITO BONILLA, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-626943756",
+   "crop": "sugarcane",
+   "species": "Saccharum officinarum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/344108252",
+   "licence": "cc-by-nc",
+   "credit": "(c) kieran2024, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-606551278",
+   "crop": "sugarcane",
+   "species": "Saccharum officinarum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/334039429",
+   "licence": "cc-by-nc",
+   "credit": "(c) canopycover, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-595526425",
+   "crop": "sugarcane",
+   "species": "Saccharum officinarum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/328621481",
+   "licence": "cc-by-nc",
+   "credit": "(c) Tarak Samanta, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-441267647",
+   "crop": "tea",
+   "species": "Camellia sinensis",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/247109198",
+   "licence": "cc-by-nc",
+   "credit": "(c) Piece of Ice, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-291256169",
+   "crop": "tea",
+   "species": "Camellia sinensis",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/168081427",
+   "licence": "cc-by-nc",
+   "credit": "(c) Stargazer, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-347949671",
+   "crop": "tea",
+   "species": "Camellia sinensis",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/197540117",
+   "licence": "cc-by-nc",
+   "credit": "(c) Gennadiy Okatov, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-6574686",
+   "crop": "tea",
+   "species": "Camellia sinensis",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/5309330",
+   "licence": "cc-by",
+   "credit": "(c) Kristof & Yulia, some rights reserved (CC BY)"
+  },
+  {
+   "id": "inat-345172092",
+   "crop": "tea",
+   "species": "Camellia sinensis",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/196105775",
+   "licence": "cc-by-nc",
+   "credit": "(c) 山羌, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-516907361",
+   "crop": "tea",
+   "species": "Camellia sinensis",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/287490584",
+   "licence": "cc-by-nc",
+   "credit": "(c) leekelai, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-179041501",
+   "crop": "tea",
+   "species": "Camellia sinensis",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/106566226",
+   "licence": "cc-by-nc",
+   "credit": "(c) Dieter Albrecht, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-770425398",
+   "crop": "tea",
+   "species": "Camellia sinensis",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/418182280",
+   "licence": "cc-by-nc",
+   "credit": "(c) 方偉宇, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-217898035",
+   "crop": "tea",
+   "species": "Camellia sinensis",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/128289118",
+   "licence": "cc-by-nc",
+   "credit": "(c) huanghuai, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-249491818",
+   "crop": "tea",
+   "species": "Camellia sinensis",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/145258395",
+   "licence": "cc-by",
+   "credit": "(c) 胡正恆(Jackson Hu), some rights reserved (CC BY)"
+  },
+  {
+   "id": "inat-252096440",
+   "crop": "tea",
+   "species": "Camellia sinensis",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/146609609",
+   "licence": "cc-by",
+   "credit": "(c) りなべる, some rights reserved (CC BY)"
+  },
+  {
+   "id": "inat-432056679",
+   "crop": "tea",
+   "species": "Camellia sinensis",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/242353488",
+   "licence": "cc-by-nc",
+   "credit": "(c) Bart Wursten, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-46590881",
+   "crop": "betel",
+   "species": "Piper betle",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/29838691",
+   "licence": "cc-by-nc",
+   "credit": "(c) Liselle Santos, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-56210121",
+   "crop": "betel",
+   "species": "Piper betle",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/35634757",
+   "licence": "cc-by-nc",
+   "credit": "(c) cseag_ninik_karmariyanti, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-43809184",
+   "crop": "betel",
+   "species": "Piper betle",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/28118364",
+   "licence": "cc-by-nc",
+   "credit": "(c) Penny Wang, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-688679019",
+   "crop": "betel",
+   "species": "Piper betle",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/376646745",
+   "licence": "cc-by-nc",
+   "credit": "(c) Sam R, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-615627444",
+   "crop": "betel",
+   "species": "Piper betle",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/338510890",
+   "licence": "cc-by-nc",
+   "credit": "(c) erma herawati, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-616863594",
+   "crop": "betel",
+   "species": "Piper betle",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/339133542",
+   "licence": "cc-by-nc",
+   "credit": "(c) 陳豊鍾, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-693262682",
+   "crop": "betel",
+   "species": "Piper betle",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/379018495",
+   "licence": "cc-by-nc",
+   "credit": "(c) 陳品君, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-503166403",
+   "crop": "betel",
+   "species": "Piper betle",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/280166289",
+   "licence": "cc-by-nc",
+   "credit": "(c) 侯水河, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-509292929",
+   "crop": "betel",
+   "species": "Piper betle",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/283440251",
+   "licence": "cc-by-nc",
+   "credit": "(c) radinis, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-364374126",
+   "crop": "betel",
+   "species": "Piper betle",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/206032988",
+   "licence": "cc-by-nc",
+   "credit": "(c) 歐陽秀華, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-474308823",
+   "crop": "betel",
+   "species": "Piper betle",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/263969029",
+   "licence": "cc-by-nc",
+   "credit": "(c) Rapol Nikitha, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-648395958",
+   "crop": "betel",
+   "species": "Piper betle",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/355541888",
+   "licence": "cc-by-nc",
+   "credit": "(c) Alekya Ch, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-328021727",
+   "crop": "papaya",
+   "species": "Carica papaya",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/187555639",
+   "licence": "cc-by-nc",
+   "credit": "(c) paulinagalayda, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-241609267",
+   "crop": "papaya",
+   "species": "Carica papaya",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/141082825",
+   "licence": "cc-by-nc",
+   "credit": "(c) llawyer, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-185217432",
+   "crop": "papaya",
+   "species": "Carica papaya",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/109849892",
+   "licence": "cc-by-nc",
+   "credit": "(c) Aidan Campos, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-211276942",
+   "crop": "papaya",
+   "species": "Carica papaya",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/124640878",
+   "licence": "cc-by-nc",
+   "credit": "(c) plectrudis, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-581434022",
+   "crop": "papaya",
+   "species": "Carica papaya",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/321493534",
+   "licence": "cc-by-nc",
+   "credit": "(c) cwlonie6626, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-378420236",
+   "crop": "papaya",
+   "species": "Carica papaya",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/214111872",
+   "licence": "cc-by",
+   "credit": "(c) Brandon Corder, some rights reserved (CC BY)"
+  },
+  {
+   "id": "inat-612263793",
+   "crop": "papaya",
+   "species": "Carica papaya",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/336873688",
+   "licence": "cc-by-nc",
+   "credit": "(c) James K. Wetterer, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-111463307",
+   "crop": "papaya",
+   "species": "Carica papaya",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/68784224",
+   "licence": "cc-by-nc",
+   "credit": "(c) Bill Lucas, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-28411296",
+   "crop": "papaya",
+   "species": "Carica papaya",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/18569100",
+   "licence": "cc-by-nc",
+   "credit": "(c) Asa Spade, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-342845919",
+   "crop": "papaya",
+   "species": "Carica papaya",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/194957352",
+   "licence": "cc-by-nc",
+   "credit": "(c) Antonio Vega Páez, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-772010038",
+   "crop": "papaya",
+   "species": "Carica papaya",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/418966467",
+   "licence": "cc-by-nc",
+   "credit": "(c) Dariana Ambrosio Ek, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-50977856",
+   "crop": "papaya",
+   "species": "Carica papaya",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/32498992",
+   "licence": "cc-by-nc",
+   "credit": "(c) sandrauctuz, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-259834166",
+   "crop": "guava",
+   "species": "Psidium guajava",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/150662253",
+   "licence": "cc-by-sa",
+   "credit": "(c) Daniel Dias, some rights reserved (CC BY-SA)"
+  },
+  {
+   "id": "inat-122561414",
+   "crop": "guava",
+   "species": "Psidium guajava",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/74950104",
+   "licence": "cc0",
+   "credit": "no rights reserved"
+  },
+  {
+   "id": "inat-30381090",
+   "crop": "guava",
+   "species": "Psidium guajava",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/19719793",
+   "licence": "cc-by-nc",
+   "credit": "(c) Nelson Wisnik, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-215472028",
+   "crop": "guava",
+   "species": "Psidium guajava",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/126954783",
+   "licence": "cc-by",
+   "credit": "(c) Juan Antonino Sandoval, some rights reserved (CC BY)"
+  },
+  {
+   "id": "inat-361773935",
+   "crop": "guava",
+   "species": "Psidium guajava",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/204659827",
+   "licence": "cc-by-nc",
+   "credit": "(c) Pete Corradino, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-454978217",
+   "crop": "guava",
+   "species": "Psidium guajava",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/254053560",
+   "licence": "cc-by-nc",
+   "credit": "(c) Guillermo Menéndez, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-475413450",
+   "crop": "guava",
+   "species": "Psidium guajava",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/264739719",
+   "licence": "cc-by-nc",
+   "credit": "(c) j_tari, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-326786188",
+   "crop": "guava",
+   "species": "Psidium guajava",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/186930776",
+   "licence": "cc-by-nc",
+   "credit": "(c) roxana_diaz, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-352985914",
+   "crop": "guava",
+   "species": "Psidium guajava",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/200105640",
+   "licence": "cc-by",
+   "credit": "(c) Aitor, some rights reserved (CC BY)"
+  },
+  {
+   "id": "inat-347826425",
+   "crop": "guava",
+   "species": "Psidium guajava",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/197479784",
+   "licence": "cc-by-nc",
+   "credit": "(c) stishovite, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-192013984",
+   "crop": "guava",
+   "species": "Psidium guajava",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/113660220",
+   "licence": "cc-by-nc",
+   "credit": "(c) Larry Chen, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-535936560",
+   "crop": "guava",
+   "species": "Psidium guajava",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/297580309",
+   "licence": "cc-by",
+   "credit": "(c) 胡正恆(Jackson Hu), some rights reserved (CC BY)"
+  },
+  {
+   "id": "inat-29179733",
+   "crop": "lemon",
+   "species": "Citrus glauca",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/19025934",
+   "licence": "cc-by",
+   "credit": "(c) coenobita, some rights reserved (CC BY)"
+  },
+  {
+   "id": "inat-113533033",
+   "crop": "lemon",
+   "species": "Citrus × taitensis",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/69900601",
+   "licence": "cc-by-nc",
+   "credit": "(c) Matt Reala, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-460777736",
+   "crop": "lemon",
+   "species": "Citrus × limon",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/256929691",
+   "licence": "cc0",
+   "credit": "no rights reserved"
+  },
+  {
+   "id": "inat-175782480",
+   "crop": "lemon",
+   "species": "Citrus × limon",
+   "grade": "casual",
+   "page": "https://www.inaturalist.org/observations/104850305",
+   "licence": "cc-by-nc",
+   "credit": "(c) piggywig, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-170826683",
+   "crop": "lemon",
+   "species": "Citrus × aurantium",
+   "grade": "casual",
+   "page": "https://www.inaturalist.org/observations/102220969",
+   "licence": "cc-by-nc",
+   "credit": "(c) Sequoia Janirella Wrens, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-776536945",
+   "crop": "lemon",
+   "species": "Citrus",
+   "grade": "casual",
+   "page": "https://www.inaturalist.org/observations/421182810",
+   "licence": "cc-by-nc",
+   "credit": "(c) Scott K. Johnsgard, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-270158588",
+   "crop": "lemon",
+   "species": "Citrus × limon",
+   "grade": "casual",
+   "page": "https://www.inaturalist.org/observations/156246662",
+   "licence": "cc-by-nc",
+   "credit": "(c) Bernard Noguès, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-185632375",
+   "crop": "lemon",
+   "species": "Citrus × limon",
+   "grade": "casual",
+   "page": "https://www.inaturalist.org/observations/110075432",
+   "licence": "cc-by-nc",
+   "credit": "(c) marianacoelhoooooo, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-756822557",
+   "crop": "lemon",
+   "species": "Citrus × limon",
+   "grade": "casual",
+   "page": "https://www.inaturalist.org/observations/411403204",
+   "licence": "cc-by",
+   "credit": "(c) zebedeugalinha, some rights reserved (CC BY)"
+  },
+  {
+   "id": "inat-34135876",
+   "crop": "lemon",
+   "species": "Citrus hystrix",
+   "grade": "casual",
+   "page": "https://www.inaturalist.org/observations/22032370",
+   "licence": "cc-by-nc",
+   "credit": "(c) far, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-460047715",
+   "crop": "lemon",
+   "species": "Citrus medica sarcodactylis",
+   "grade": "casual",
+   "page": "https://www.inaturalist.org/observations/256568707",
+   "licence": "cc-by",
+   "credit": "(c) Alan Rockefeller, some rights reserved (CC BY)"
+  },
+  {
+   "id": "inat-178608388",
+   "crop": "lemon",
+   "species": "Citrus deliciosa",
+   "grade": "casual",
+   "page": "https://www.inaturalist.org/observations/106334196",
+   "licence": "cc-by-nc",
+   "credit": "(c) wilmer2107, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-353871754",
+   "crop": "cauliflower",
+   "species": "Brassica oleracea oleracea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/200558556",
+   "licence": "cc-by-nc",
+   "credit": "(c) Morgan Stickrod, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-113428695",
+   "crop": "cauliflower",
+   "species": "Brassica oleracea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/69844482",
+   "licence": "cc-by-nc",
+   "credit": "(c) Peter Zika, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-164560821",
+   "crop": "cauliflower",
+   "species": "Brassica oleracea oleracea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/98791041",
+   "licence": "cc-by",
+   "credit": "(c) rainerburkard, some rights reserved (CC BY)"
+  },
+  {
+   "id": "inat-17602966",
+   "crop": "cauliflower",
+   "species": "Brassica oleracea oleracea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/12245614",
+   "licence": "cc-by",
+   "credit": "(c) Daniel Cahen, some rights reserved (CC BY)"
+  },
+  {
+   "id": "inat-2057374",
+   "crop": "cauliflower",
+   "species": "Brassica oleracea",
+   "grade": "research",
+   "page": "http://www.inaturalist.org/observations/1699776",
+   "licence": "cc-by-nc",
+   "credit": "(c) JJ Johnson, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-116846116",
+   "crop": "cauliflower",
+   "species": "Brassica oleracea oleracea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/71740647",
+   "licence": "cc-by-nc",
+   "credit": "(c) findix, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-159421325",
+   "crop": "cauliflower",
+   "species": "Brassica oleracea oleracea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/95992357",
+   "licence": "cc-by-nc",
+   "credit": "(c) Miguel A. Casado, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-96541016",
+   "crop": "cauliflower",
+   "species": "Brassica oleracea oleracea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/60379478",
+   "licence": "cc-by-nc",
+   "credit": "(c) sandor_in, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-360884147",
+   "crop": "cauliflower",
+   "species": "Brassica hilarionis",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/204193679",
+   "licence": "cc-by-nc",
+   "credit": "(c) Michael 2020, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-156126599",
+   "crop": "cauliflower",
+   "species": "Brassica hilarionis",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/94140131",
+   "licence": "cc-by-nc",
+   "credit": "(c) Alenka Mihoric, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-156784070",
+   "crop": "cauliflower",
+   "species": "Brassica oleracea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/94510352",
+   "licence": "cc-by-nc",
+   "credit": "(c) springchicken, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-58686898",
+   "crop": "cauliflower",
+   "species": "Brassica oleracea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/37059467",
+   "licence": "cc-by",
+   "credit": "(c) rmjb, some rights reserved (CC BY)"
+  },
+  {
+   "id": "inat-357514676",
+   "crop": "bean",
+   "species": "Lablab purpureus uncinatus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/202431036",
+   "licence": "cc-by-nc",
+   "credit": "(c) Troos van der Merwe, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-690904500",
+   "crop": "bean",
+   "species": "Lablab purpureus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/377801527",
+   "licence": "cc-by-nc",
+   "credit": "(c) jameslin, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-449429184",
+   "crop": "bean",
+   "species": "Lablab purpureus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/251201189",
+   "licence": "cc-by-nc",
+   "credit": "(c) William Gustave, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-278585183",
+   "crop": "bean",
+   "species": "Lablab purpureus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/161181292",
+   "licence": "cc-by-nc",
+   "credit": "(c) Meg, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-462654281",
+   "crop": "bean",
+   "species": "Lablab purpureus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/257899744",
+   "licence": "cc-by-nc",
+   "credit": "(c) จิรัฏฐ์ พงษ์บุญชู, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-464344917",
+   "crop": "bean",
+   "species": "Lablab purpureus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/258762444",
+   "licence": "cc-by-nc",
+   "credit": "(c) Songkran Thongon, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-510802076",
+   "crop": "bean",
+   "species": "Lablab purpureus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/284235878",
+   "licence": "cc-by-nc",
+   "credit": "(c) sallywattle, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-643303233",
+   "crop": "bean",
+   "species": "Lablab purpureus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/352458766",
+   "licence": "cc-by-nc",
+   "credit": "(c) naturalchao, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-342379292",
+   "crop": "bean",
+   "species": "Lablab purpureus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/194733191",
+   "licence": "cc-by-sa",
+   "credit": "(c) Meehir Pawar, some rights reserved (CC BY-SA)"
+  },
+  {
+   "id": "inat-575889448",
+   "crop": "bean",
+   "species": "Lablab purpureus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/318629360",
+   "licence": "cc-by-nc",
+   "credit": "(c) SR Min, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-137338054",
+   "crop": "bean",
+   "species": "Lablab purpureus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/83609107",
+   "licence": "cc-by-nc",
+   "credit": "(c) 黃俊儒, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-147175399",
+   "crop": "bean",
+   "species": "Lablab purpureus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/89144260",
+   "licence": "cc0",
+   "credit": "no rights reserved"
+  },
+  {
+   "id": "inat-42716074",
+   "crop": "okra",
+   "species": "Abelmoschus esculentus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/27452897",
+   "licence": "cc-by-nc",
+   "credit": "(c) Alex Espinosa, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-176929713",
+   "crop": "okra",
+   "species": "Abelmoschus esculentus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/105448648",
+   "licence": "cc-by-nc",
+   "credit": "(c) Laryssa Stefany, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-447268758",
+   "crop": "okra",
+   "species": "Abelmoschus esculentus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/250128467",
+   "licence": "cc-by-nc",
+   "credit": "(c) momo shou, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-175503062",
+   "crop": "okra",
+   "species": "Abelmoschus esculentus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/104704093",
+   "licence": "cc-by-nc",
+   "credit": "(c) dnfrank, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-163586663",
+   "crop": "okra",
+   "species": "Abelmoschus esculentus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/98276263",
+   "licence": "cc-by-nc",
+   "credit": "(c) josefwirth, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-264156412",
+   "crop": "okra",
+   "species": "Abelmoschus esculentus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/152979562",
+   "licence": "cc-by-nc",
+   "credit": "(c) rociodelmar_21, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-580616612",
+   "crop": "okra",
+   "species": "Abelmoschus esculentus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/321078320",
+   "licence": "cc-by-nc",
+   "credit": "(c) Aleksandr_Levon, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-49745651",
+   "crop": "okra",
+   "species": "Abelmoschus esculentus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/31761455",
+   "licence": "cc-by-nc",
+   "credit": "(c) moohook, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-50821173",
+   "crop": "okra",
+   "species": "Abelmoschus esculentus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/32404589",
+   "licence": "cc-by-nc",
+   "credit": "(c) mvilneus, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-613131134",
+   "crop": "okra",
+   "species": "Abelmoschus esculentus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/337299135",
+   "licence": "cc-by-nc",
+   "credit": "(c) 成双, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-520252597",
+   "crop": "okra",
+   "species": "Abelmoschus esculentus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/289256927",
+   "licence": "cc-by-nc",
+   "credit": "(c) Christian Kombai, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-302949129",
+   "crop": "okra",
+   "species": "Abelmoschus esculentus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/174385567",
+   "licence": "cc-by-nc",
+   "credit": "(c) Stargazer, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-47625549",
+   "crop": "radish",
+   "species": "Raphanus raphanistrum sativus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/30482454",
+   "licence": "cc-by-nc",
+   "credit": "(c) Kinmatsu Lin, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-62230932",
+   "crop": "radish",
+   "species": "Raphanus raphanistrum sativus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/39240861",
+   "licence": "cc0",
+   "credit": "no rights reserved"
+  },
+  {
+   "id": "inat-35053859",
+   "crop": "radish",
+   "species": "Raphanus raphanistrum sativus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/22624820",
+   "licence": "cc-by-nc",
+   "credit": "(c) ashleyvizcarra, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-14375416",
+   "crop": "radish",
+   "species": "Raphanus raphanistrum sativus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/10362386",
+   "licence": "cc-by-nc",
+   "credit": "(c) Sarah Wilson, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-66515947",
+   "crop": "radish",
+   "species": "Raphanus raphanistrum sativus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/41915269",
+   "licence": "cc-by",
+   "credit": "(c) Chris Sulots, some rights reserved (CC BY)"
+  },
+  {
+   "id": "inat-791173",
+   "crop": "radish",
+   "species": "Raphanus raphanistrum sativus",
+   "grade": "research",
+   "page": "http://www.inaturalist.org/observations/628681",
+   "licence": "cc0",
+   "credit": "no rights reserved"
+  },
+  {
+   "id": "inat-185299128",
+   "crop": "radish",
+   "species": "Raphanus raphanistrum sativus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/109893177",
+   "licence": "cc0",
+   "credit": "no rights reserved"
+  },
+  {
+   "id": "inat-34672272",
+   "crop": "radish",
+   "species": "Raphanus raphanistrum sativus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/22386347",
+   "licence": "cc-by-nc",
+   "credit": "(c) Chickadee, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-189416855",
+   "crop": "radish",
+   "species": "Raphanus raphanistrum sativus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/112157176",
+   "licence": "cc-by-nc",
+   "credit": "(c) 王錦堯（Ong Jin Yao）, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-78098309",
+   "crop": "radish",
+   "species": "Raphanus raphanistrum sativus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/49199952",
+   "licence": "cc-by-nc",
+   "credit": "(c) muskoxie, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-127229779",
+   "crop": "radish",
+   "species": "Raphanus raphanistrum sativus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/77779453",
+   "licence": "cc-by-nc",
+   "credit": "(c) Wayne Longbottom, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-184291481",
+   "crop": "radish",
+   "species": "Raphanus raphanistrum sativus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/109352977",
+   "licence": "cc-by-nc",
+   "credit": "(c) gkatragadda106, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-541773852",
+   "crop": "spinach",
+   "species": "Spinacia oleracea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/300677096",
+   "licence": "cc-by-nc",
+   "credit": "(c) Mukhammadtuychi Rakhimov, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-502672547",
+   "crop": "spinach",
+   "species": "Spinacia oleracea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/279902711",
+   "licence": "cc-by-nc",
+   "credit": "(c) JeanDe34, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-406456416",
+   "crop": "spinach",
+   "species": "Spinacia oleracea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/229005543",
+   "licence": "cc-by-nc",
+   "credit": "(c) lenotl, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-200100750",
+   "crop": "spinach",
+   "species": "Spinacia oleracea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/118435104",
+   "licence": "cc-by-nc",
+   "credit": "(c) Жанна, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-545746280",
+   "crop": "spinach",
+   "species": "Spinacia oleracea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/302812611",
+   "licence": "cc0",
+   "credit": "no rights reserved"
+  },
+  {
+   "id": "inat-259226375",
+   "crop": "spinach",
+   "species": "Spinacia oleracea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/150346909",
+   "licence": "cc-by-nc",
+   "credit": "(c) momjean, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-23247061",
+   "crop": "spinach",
+   "species": "Spinacia oleracea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/15505911",
+   "licence": "cc-by",
+   "credit": "(c) Ane Hos, some rights reserved (CC BY)"
+  },
+  {
+   "id": "inat-481129282",
+   "crop": "spinach",
+   "species": "Spinacia oleracea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/267708494",
+   "licence": "cc-by-nc",
+   "credit": "(c) Aziza Norxodjayeva Muzafarovna, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-96985661",
+   "crop": "spinach",
+   "species": "Spinacia oleracea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/60645183",
+   "licence": "cc-by-nc",
+   "credit": "(c) Igor Kuzmin, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-375010206",
+   "crop": "spinach",
+   "species": "Spinacia oleracea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/212200414",
+   "licence": "cc-by-nc",
+   "credit": "(c) sophia_carr, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-515218239",
+   "crop": "spinach",
+   "species": "Spinacia oleracea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/286584348",
+   "licence": "cc-by-nc",
+   "credit": "(c) G'ofurova Gulxayo, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-435723118",
+   "crop": "spinach",
+   "species": "Spinacia oleracea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/244275088",
+   "licence": "cc-by-nc",
+   "credit": "(c) billygonzalolongueira, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-36408477",
+   "crop": "malabar",
+   "species": "Basella alba",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/23512741",
+   "licence": "cc-by-nc",
+   "credit": "(c) GAVIOTADLV, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-387712485",
+   "crop": "malabar",
+   "species": "Basella alba",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/219064699",
+   "licence": "cc-by-nc",
+   "credit": "(c) afidnotorchids, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-206245483",
+   "crop": "malabar",
+   "species": "Basella alba",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/121850445",
+   "licence": "cc-by-nc",
+   "credit": "(c) Ingududu, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-371436011",
+   "crop": "malabar",
+   "species": "Basella alba",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/209945002",
+   "licence": "cc-by-nc",
+   "credit": "(c) 歐陽秀華, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-152648813",
+   "crop": "malabar",
+   "species": "Basella alba",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/92212958",
+   "licence": "cc-by-nc",
+   "credit": "(c) François Rousseu, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-235728776",
+   "crop": "malabar",
+   "species": "Basella alba",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/137793151",
+   "licence": "cc-by",
+   "credit": "(c) Jacek Pietruszewski, some rights reserved (CC BY)"
+  },
+  {
+   "id": "inat-110096739",
+   "crop": "malabar",
+   "species": "Basella alba",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/68049770",
+   "licence": "cc-by-nc",
+   "credit": "(c) 小铖/Smalltown, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-210338882",
+   "crop": "malabar",
+   "species": "Basella alba",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/124115438",
+   "licence": "cc-by-nc",
+   "credit": "(c) Lane E., some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-166140548",
+   "crop": "malabar",
+   "species": "Basella alba",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/99638167",
+   "licence": "cc-by-nc",
+   "credit": "(c) pampattersonjax, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-604769888",
+   "crop": "malabar",
+   "species": "Basella alba",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/333149048",
+   "licence": "cc0",
+   "credit": "no rights reserved"
+  },
+  {
+   "id": "inat-120610939",
+   "crop": "malabar",
+   "species": "Basella alba",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/73841119",
+   "licence": "cc-by-nc",
+   "credit": "(c) carlaalejandra, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-67231394",
+   "crop": "malabar",
+   "species": "Basella alba",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/42345337",
+   "licence": "cc-by-nc",
+   "credit": "(c) yaritzabeldejesusacevedo, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-438895859",
+   "crop": "ashgourd",
+   "species": "Benincasa hispida",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/245907451",
+   "licence": "cc0",
+   "credit": "no rights reserved"
+  },
+  {
+   "id": "inat-239295254",
+   "crop": "ashgourd",
+   "species": "Benincasa hispida",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/139857378",
+   "licence": "cc-by-nc",
+   "credit": "(c) Paul Antony Mangaly, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-91711697",
+   "crop": "ashgourd",
+   "species": "Benincasa hispida",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/57494423",
+   "licence": "cc-by-nc",
+   "credit": "(c) desole, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-88703868",
+   "crop": "ashgourd",
+   "species": "Benincasa hispida",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/55695758",
+   "licence": "cc-by-nc",
+   "credit": "(c) Sonii, Ashish-K., some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-689903195",
+   "crop": "ashgourd",
+   "species": "Benincasa hispida",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/377281314",
+   "licence": "cc-by-nc",
+   "credit": "(c) campbellfmh, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-314973111",
+   "crop": "ashgourd",
+   "species": "Benincasa hispida",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/180784645",
+   "licence": "cc-by-nc",
+   "credit": "(c) leg9, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-92468807",
+   "crop": "ashgourd",
+   "species": "Benincasa hispida",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/57946547",
+   "licence": "cc-by-nc",
+   "credit": "(c) anilamanalil, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-503117989",
+   "crop": "ashgourd",
+   "species": "Benincasa hispida",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/280141166",
+   "licence": "cc-by-nc",
+   "credit": "(c) kiyamasahiko, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-373741665",
+   "crop": "ashgourd",
+   "species": "Benincasa hispida",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/211389519",
+   "licence": "cc-by-nc",
+   "credit": "(c) SONU KUMAR, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-659950603",
+   "crop": "ashgourd",
+   "species": "Benincasa hispida",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/361606403",
+   "licence": "cc-by",
+   "credit": "(c) Satyaji Wibowo, some rights reserved (CC BY)"
+  },
+  {
+   "id": "inat-223672785",
+   "crop": "ashgourd",
+   "species": "Benincasa hispida",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/131433684",
+   "licence": "cc-by-nc",
+   "credit": "(c) teeradactyl, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-425844987",
+   "crop": "ashgourd",
+   "species": "Benincasa hispida",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/239132466",
+   "licence": "cc-by-nc",
+   "credit": "(c) Aditya Pradhan, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-541144654",
+   "crop": "luffa",
+   "species": "Luffa aegyptiaca",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/300338795",
+   "licence": "cc-by-nc",
+   "credit": "(c) Rene, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-195074261",
+   "crop": "luffa",
+   "species": "Luffa aegyptiaca",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/115593630",
+   "licence": "cc-by-nc",
+   "credit": "(c) Eduardo Quintero 🌵, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-104765745",
+   "crop": "luffa",
+   "species": "Luffa aegyptiaca",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/65114371",
+   "licence": "cc-by-nc",
+   "credit": "(c) Nestor Herrera, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-232435736",
+   "crop": "luffa",
+   "species": "Luffa aegyptiaca",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/136213025",
+   "licence": "cc-by-nc",
+   "credit": "(c) Guillermo SG, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-575887357",
+   "crop": "luffa",
+   "species": "Luffa aegyptiaca",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/318628300",
+   "licence": "cc-by-nc",
+   "credit": "(c) SR Min, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-73000225",
+   "crop": "luffa",
+   "species": "Luffa aegyptiaca",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/46030514",
+   "licence": "cc-by-nc",
+   "credit": "(c) joshicas90, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-277758556",
+   "crop": "luffa",
+   "species": "Luffa aegyptiaca",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/160725785",
+   "licence": "cc-by-nc",
+   "credit": "(c) iles-ecologiques, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-343714890",
+   "crop": "luffa",
+   "species": "Luffa aegyptiaca",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/195384554",
+   "licence": "cc-by-nc",
+   "credit": "(c) Babajide Agboola, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-242778217",
+   "crop": "luffa",
+   "species": "Luffa aegyptiaca",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/141681314",
+   "licence": "cc-by-nc",
+   "credit": "(c) 鐦鍆錒/锎钔锕（Man Hoimoon）, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-569269266",
+   "crop": "luffa",
+   "species": "Luffa aegyptiaca",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/315139294",
+   "licence": "cc-by-nc",
+   "credit": "(c) mimibarkey, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-64184279",
+   "crop": "luffa",
+   "species": "Luffa aegyptiaca",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/40454556",
+   "licence": "cc-by-nc",
+   "credit": "(c) Kritsada Moomuang, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-594349865",
+   "crop": "luffa",
+   "species": "Luffa aegyptiaca",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/328037189",
+   "licence": "cc-by-nc",
+   "credit": "(c) lucapassalacqua, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-34162494",
+   "crop": "taro",
+   "species": "Colocasia esculenta",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/22060174",
+   "licence": "cc-by-nc",
+   "credit": "(c) Kristen A., some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-220692583",
+   "crop": "taro",
+   "species": "Colocasia esculenta",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/129831106",
+   "licence": "cc-by-nc",
+   "credit": "(c) Michael Kwong, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-37576651",
+   "crop": "taro",
+   "species": "Colocasia esculenta",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/24301407",
+   "licence": "cc-by",
+   "credit": "(c) Adriana Nelly Correa Sandoval, some rights reserved (CC BY)"
+  },
+  {
+   "id": "inat-7931686",
+   "crop": "taro",
+   "species": "Colocasia esculenta",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/6300635",
+   "licence": "cc-by-nc",
+   "credit": "(c) Nicholas Cowey, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-126085667",
+   "crop": "taro",
+   "species": "Colocasia esculenta",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/77101925",
+   "licence": "cc-by-nc",
+   "credit": "(c) chicatarde, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-51471613",
+   "crop": "taro",
+   "species": "Colocasia esculenta",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/32800905",
+   "licence": "cc-by-nc",
+   "credit": "(c) Max Navarro, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-83961184",
+   "crop": "taro",
+   "species": "Colocasia esculenta",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/52804166",
+   "licence": "cc-by",
+   "credit": "(c) Dave Richardson, some rights reserved (CC BY)"
+  },
+  {
+   "id": "inat-121533055",
+   "crop": "taro",
+   "species": "Colocasia esculenta",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/74365936",
+   "licence": "cc-by-nc",
+   "credit": "(c) Houston Chandler, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-5966782",
+   "crop": "taro",
+   "species": "Colocasia esculenta",
+   "grade": "research",
+   "page": "http://conabio.inaturalist.org/observations/4903345",
+   "licence": "cc-by-nc",
+   "credit": "(c) J Alejandro Rios Solis, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-242287763",
+   "crop": "taro",
+   "species": "Colocasia esculenta",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/141427108",
+   "licence": "cc-by-nc",
+   "credit": "(c) j_restall, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-323661208",
+   "crop": "taro",
+   "species": "Colocasia esculenta",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/185332687",
+   "licence": "cc-by-nc",
+   "credit": "(c) WorldTarget.com, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-487445053",
+   "crop": "taro",
+   "species": "Colocasia esculenta",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/271007650",
+   "licence": "cc-by-nc",
+   "credit": "(c) jeandeutschland, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-156132462",
+   "crop": "watermelon",
+   "species": "Citrullus lanatus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/94142722",
+   "licence": "cc-by-nc",
+   "credit": "(c) Ирина Бортникова, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-743392580",
+   "crop": "watermelon",
+   "species": "Citrullus lanatus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/401584548",
+   "licence": "cc-by-nc",
+   "credit": "(c) pseudomyrmex, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-51704351",
+   "crop": "watermelon",
+   "species": "Citrullus amarus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/32941951",
+   "licence": "cc0",
+   "credit": "no rights reserved"
+  },
+  {
+   "id": "inat-729653546",
+   "crop": "watermelon",
+   "species": "Citrullus lanatus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/397803464",
+   "licence": "cc-by-nc",
+   "credit": "(c) Ondřej Obrtlík, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-121032177",
+   "crop": "watermelon",
+   "species": "Citrullus amarus × lanatus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/74080131",
+   "licence": "cc-by-nc",
+   "credit": "(c) Dewald du Plessis, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-30356337",
+   "crop": "watermelon",
+   "species": "Citrullus lanatus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/19705460",
+   "licence": "cc-by-nc",
+   "credit": "(c) Sergey Mayorov, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-461593788",
+   "crop": "watermelon",
+   "species": "Citrullus amarus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/257326039",
+   "licence": "cc-by-nc",
+   "credit": "(c) Natalie T, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-306372029",
+   "crop": "watermelon",
+   "species": "Citrullus lanatus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/176235720",
+   "licence": "cc-by-nc",
+   "credit": "(c) Radim Paulič, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-449129061",
+   "crop": "watermelon",
+   "species": "Citrullus amarus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/251058836",
+   "licence": "cc-by-nc",
+   "credit": "(c) Matt Campbell, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-51046425",
+   "crop": "watermelon",
+   "species": "Citrullus lanatus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/32540000",
+   "licence": "cc-by-nc",
+   "credit": "(c) Jurga Motiejūnaitė, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-545656753",
+   "crop": "watermelon",
+   "species": "Citrullus lanatus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/302766164",
+   "licence": "cc-by-nc",
+   "credit": "(c) Brian Leupold, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-99345793",
+   "crop": "watermelon",
+   "species": "Citrullus lanatus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/62036563",
+   "licence": "cc-by-nc",
+   "credit": "(c) Tatyana Zarubo, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-593367431",
+   "crop": "turmeric",
+   "species": "Curcuma longa",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/327515941",
+   "licence": "cc-by-nc",
+   "credit": "(c) Léo, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-215414225",
+   "crop": "turmeric",
+   "species": "Curcuma longa",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/126922765",
+   "licence": "cc0",
+   "credit": "no rights reserved"
+  },
+  {
+   "id": "inat-460878965",
+   "crop": "turmeric",
+   "species": "Curcuma longa",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/256975417",
+   "licence": "cc-by-nc",
+   "credit": "(c) Mitiku Muanenda, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-54778010",
+   "crop": "turmeric",
+   "species": "Curcuma longa",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/34779110",
+   "licence": "cc-by-nc",
+   "credit": "(c) Dr M Chin Sue Min, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-429511085",
+   "crop": "turmeric",
+   "species": "Curcuma longa",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/241030277",
+   "licence": "cc-by-nc",
+   "credit": "(c) galanhsnu, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-445600030",
+   "crop": "turmeric",
+   "species": "Curcuma longa",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/249289261",
+   "licence": "cc-by-nc",
+   "credit": "(c) Paul Dickson, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-62493707",
+   "crop": "turmeric",
+   "species": "Curcuma longa",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/39394407",
+   "licence": "cc-by-nc",
+   "credit": "(c) Agung Gumilar, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-581174105",
+   "crop": "turmeric",
+   "species": "Curcuma longa",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/321360259",
+   "licence": "cc-by-nc",
+   "credit": "(c) sharmamanju, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-594893758",
+   "crop": "turmeric",
+   "species": "Curcuma longa",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/328309533",
+   "licence": "cc-by-nc",
+   "credit": "(c) olivialutrick, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-227720826",
+   "crop": "turmeric",
+   "species": "Curcuma longa",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/133671282",
+   "licence": "cc-by-nc",
+   "credit": "(c) yenboga, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-590764334",
+   "crop": "turmeric",
+   "species": "Curcuma longa",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/326209042",
+   "licence": "cc-by-nc",
+   "credit": "(c) Roberto Ghiglia, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-585499517",
+   "crop": "turmeric",
+   "species": "Curcuma longa",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/323569738",
+   "licence": "cc-by-nc",
+   "credit": "(c) José Reis, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-279432083",
+   "crop": "groundnut",
+   "species": "Arachis hypogaea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/161622441",
+   "licence": "cc-by-nc",
+   "credit": "(c) pallantebp, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-30424747",
+   "crop": "groundnut",
+   "species": "Arachis hypogaea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/19747038",
+   "licence": "cc-by-nc",
+   "credit": "(c) Sarah Richer, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-686493745",
+   "crop": "groundnut",
+   "species": "Arachis hypogaea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/375514848",
+   "licence": "cc-by-nc",
+   "credit": "(c) txnaturewatch, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-219313204",
+   "crop": "groundnut",
+   "species": "Arachis hypogaea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/129077842",
+   "licence": "cc-by-nc",
+   "credit": "(c) Eric Hough, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-139995417",
+   "crop": "groundnut",
+   "species": "Arachis hypogaea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/85118716",
+   "licence": "cc-by-nc",
+   "credit": "(c) Mark Emory, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-553608012",
+   "crop": "groundnut",
+   "species": "Arachis hypogaea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/306956390",
+   "licence": "cc-by-nc",
+   "credit": "(c) Евгений Скляр, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-19930893",
+   "crop": "groundnut",
+   "species": "Arachis hypogaea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/13563200",
+   "licence": "cc-by-nc",
+   "credit": "(c) observer26, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-25669442",
+   "crop": "groundnut",
+   "species": "Arachis hypogaea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/16979728",
+   "licence": "cc-by-nc",
+   "credit": "(c) Hong, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-150271724",
+   "crop": "groundnut",
+   "species": "Arachis hypogaea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/90895968",
+   "licence": "cc-by-nc",
+   "credit": "(c) ecrespi2, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-279610133",
+   "crop": "groundnut",
+   "species": "Arachis hypogaea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/161750532",
+   "licence": "cc-by-nc",
+   "credit": "(c) magdastlucia, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-329208682",
+   "crop": "groundnut",
+   "species": "Arachis hypogaea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/188146166",
+   "licence": "cc-by-nc",
+   "credit": "(c) gusbarrientos, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-252521061",
+   "crop": "groundnut",
+   "species": "Arachis hypogaea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/146824795",
+   "licence": "cc-by-nc",
+   "credit": "(c) fengmingmin, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-443412797",
+   "crop": "blackgram",
+   "species": "Vigna mungo",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/248191001",
+   "licence": "cc-by-nc",
+   "credit": "(c) along2022, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-97482460",
+   "crop": "blackgram",
+   "species": "Vigna mungo",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/60946013",
+   "licence": "cc0",
+   "credit": "no rights reserved"
+  },
+  {
+   "id": "inat-96583643",
+   "crop": "blackgram",
+   "species": "Vigna mungo",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/60402455",
+   "licence": "cc-by-nc",
+   "credit": "(c) diptihumraskar, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-319760995",
+   "crop": "soybean",
+   "species": "Glycine max soja",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/183297447",
+   "licence": "cc-by-nc",
+   "credit": "(c) Christopher David Benda, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-28348393",
+   "crop": "soybean",
+   "species": "Glycine max formosana",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/18531320",
+   "licence": "cc0",
+   "credit": "no rights reserved"
+  },
+  {
+   "id": "inat-319333186",
+   "crop": "soybean",
+   "species": "Glycine max soja",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/183170454",
+   "licence": "cc-by-nc",
+   "credit": "(c) MP Zhou, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-233328443",
+   "crop": "soybean",
+   "species": "Glycine max formosana",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/136689032",
+   "licence": "cc-by-nc",
+   "credit": "(c) Shin-Ming Ku, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-103825777",
+   "crop": "soybean",
+   "species": "Glycine max soja",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/64568577",
+   "licence": "cc-by-nc",
+   "credit": "(c) jherman_sinche, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-137730415",
+   "crop": "soybean",
+   "species": "Glycine max",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/83840367",
+   "licence": "cc-by-nc",
+   "credit": "(c) gdtx, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-113143251",
+   "crop": "soybean",
+   "species": "Glycine max",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/69695120",
+   "licence": "cc-by-nc",
+   "credit": "(c) Santiago Mailhos, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-563184936",
+   "crop": "soybean",
+   "species": "Glycine max formosana",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/311957636",
+   "licence": "cc-by-nc",
+   "credit": "(c) symlpocos, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-555199382",
+   "crop": "soybean",
+   "species": "Glycine max soja",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/307782617",
+   "licence": "cc-by-nc",
+   "credit": "(c) 维生素, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-335181267",
+   "crop": "soybean",
+   "species": "Glycine max soja",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/191111043",
+   "licence": "cc-by-nc",
+   "credit": "(c) Charles, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-437681224",
+   "crop": "soybean",
+   "species": "Glycine max soja",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/245273604",
+   "licence": "cc-by-nc",
+   "credit": "(c) 李博恒, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-559334127",
+   "crop": "soybean",
+   "species": "Glycine max soja",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/309944158",
+   "licence": "cc-by-nc",
+   "credit": "(c) Guanning Liu, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-98056702",
+   "crop": "sunflower",
+   "species": "Helianthus annuus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/61287321",
+   "licence": "cc-by",
+   "credit": "(c) Michelle W. （鍾偉瑋）, some rights reserved (CC BY)"
+  },
+  {
+   "id": "inat-420534267",
+   "crop": "sunflower",
+   "species": "Helianthus annuus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/236384786",
+   "licence": "cc-by-nc",
+   "credit": "(c) backyard_bug, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-88052561",
+   "crop": "sunflower",
+   "species": "Helianthus annuus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/55304121",
+   "licence": "cc-by",
+   "credit": "(c) Дарья Орлова, some rights reserved (CC BY)"
+  },
+  {
+   "id": "inat-463470456",
+   "crop": "sunflower",
+   "species": "Helianthus petiolaris",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/258338867",
+   "licence": "cc-by",
+   "credit": "(c) Will Pearce, some rights reserved (CC BY)"
+  },
+  {
+   "id": "inat-94650447",
+   "crop": "sunflower",
+   "species": "Helianthus annuus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/59245028",
+   "licence": "cc-by-nc",
+   "credit": "(c) ALYSSA RUSSELL, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-360170981",
+   "crop": "sunflower",
+   "species": "Helianthus annuus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/203822554",
+   "licence": "cc-by-nc",
+   "credit": "(c) granatstein, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-242526319",
+   "crop": "sunflower",
+   "species": "Helianthus annuus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/141551029",
+   "licence": "cc-by-nc",
+   "credit": "(c) dalemeister, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-743309741",
+   "crop": "sunflower",
+   "species": "Helianthus annuus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/404739259",
+   "licence": "cc-by-nc",
+   "credit": "(c) karito_burciaga, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-141814454",
+   "crop": "sunflower",
+   "species": "Helianthus annuus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/86117245",
+   "licence": "cc-by-nc",
+   "credit": "(c) Rick Travis, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-17595588",
+   "crop": "sunflower",
+   "species": "Helianthus annuus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/12241642",
+   "licence": "cc-by-nc",
+   "credit": "(c) Estudiantes de biología #DGDAI, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-182825604",
+   "crop": "sunflower",
+   "species": "Helianthus annuus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/108571758",
+   "licence": "cc-by-nc",
+   "credit": "(c) svergara15, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-56592546",
+   "crop": "sunflower",
+   "species": "Helianthus annuus",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/35855235",
+   "licence": "cc-by-nc",
+   "credit": "(c) BPR Volunteer Services, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-162545170",
+   "crop": "cotton",
+   "species": "Gossypium thurberi",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/97692104",
+   "licence": "cc-by-nc",
+   "credit": "(c) Danielle Carlock (Cowan), some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-319304048",
+   "crop": "cotton",
+   "species": "Gossypium herbaceum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/183059532",
+   "licence": "cc-by-nc",
+   "credit": "(c) James Kuria NDUNG’U, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-343578310",
+   "crop": "cotton",
+   "species": "Gossypium mustelinum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/195318796",
+   "licence": "cc-by-nc",
+   "credit": "(c) cascadecat, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-261441300",
+   "crop": "cotton",
+   "species": "Gossypium tomentosum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/151517198",
+   "licence": "cc-by-nc",
+   "credit": "(c) Kenneth R. Wood (NTBG), some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-200122963",
+   "crop": "cotton",
+   "species": "Gossypium darwinii",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/118447207",
+   "licence": "cc-by-nc",
+   "credit": "(c) funnyfishes, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-305023565",
+   "crop": "cotton",
+   "species": "Gossypium tomentosum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/175510031",
+   "licence": "cc-by-nc",
+   "credit": "(c) Caleb Villar, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-5472336",
+   "crop": "cotton",
+   "species": "Gossypium hirsutum",
+   "grade": "research",
+   "page": "http://www.inaturalist.org/observations/4520554",
+   "licence": "cc-by-nc",
+   "credit": "(c) Pat Deacon, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-468843575",
+   "crop": "cotton",
+   "species": "Gossypium aridum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/261013525",
+   "licence": "cc-by-nc",
+   "credit": "(c) Luis Ricardo Beltrán Vizcarra, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-43898933",
+   "crop": "cotton",
+   "species": "Gossypium herbaceum africanum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/28172166",
+   "licence": "cc-by-nc",
+   "credit": "(c) rissons, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-729955432",
+   "crop": "cotton",
+   "species": "Gossypium tomentosum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/397953625",
+   "licence": "cc-by-nc",
+   "credit": "(c) mekushka, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-268336401",
+   "crop": "cotton",
+   "species": "Gossypium tomentosum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/155250885",
+   "licence": "cc-by-nc",
+   "credit": "(c) Adam, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-369261478",
+   "crop": "cotton",
+   "species": "Gossypium hirsutum",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/208688022",
+   "licence": "cc-by-nc",
+   "credit": "(c) Jadiel J. García Peña, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-170845364",
+   "crop": "carambola",
+   "species": "Averrhoa carambola",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/102234203",
+   "licence": "cc-by-nc",
+   "credit": "(c) emanon, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-127782376",
+   "crop": "carambola",
+   "species": "Averrhoa carambola",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/78105910",
+   "licence": "cc-by-nc",
+   "credit": "(c) Juan E. Santiago, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-669760799",
+   "crop": "carambola",
+   "species": "Averrhoa carambola",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/366785820",
+   "licence": "cc-by-nc",
+   "credit": "(c) Amilcar A Irizarry, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-667637070",
+   "crop": "carambola",
+   "species": "Averrhoa carambola",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/365663448",
+   "licence": "cc-by-nc",
+   "credit": "(c) vincekcloh, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-569374807",
+   "crop": "carambola",
+   "species": "Averrhoa carambola",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/315193052",
+   "licence": "cc-by-nc",
+   "credit": "(c) apple2chen, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-589012566",
+   "crop": "carambola",
+   "species": "Averrhoa carambola",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/325331107",
+   "licence": "cc-by-nc",
+   "credit": "(c) Miguel Nascimento, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-99204713",
+   "crop": "carambola",
+   "species": "Averrhoa carambola",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/61956100",
+   "licence": "cc0",
+   "credit": "no rights reserved"
+  },
+  {
+   "id": "inat-175596271",
+   "crop": "carambola",
+   "species": "Averrhoa carambola",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/104752082",
+   "licence": "cc-by-nc",
+   "credit": "(c) beesng, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-97686347",
+   "crop": "carambola",
+   "species": "Averrhoa carambola",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/61067659",
+   "licence": "cc-by-nc",
+   "credit": "(c) Eli, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-245441729",
+   "crop": "carambola",
+   "species": "Averrhoa carambola",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/143129152",
+   "licence": "cc-by",
+   "credit": "(c) Caleb Catto, some rights reserved (CC BY)"
+  },
+  {
+   "id": "inat-417006923",
+   "crop": "carambola",
+   "species": "Averrhoa carambola",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/234562436",
+   "licence": "cc-by-nc",
+   "credit": "(c) Cheng-wei, Liu (Jack), some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-464372740",
+   "crop": "carambola",
+   "species": "Averrhoa carambola",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/258776115",
+   "licence": "cc0",
+   "credit": "no rights reserved"
+  },
+  {
+   "id": "inat-84098555",
+   "crop": "hogplum",
+   "species": "Spondias mombin",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/52889584",
+   "licence": "cc-by-nc",
+   "credit": "(c) Martin Reith, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-37565980",
+   "crop": "hogplum",
+   "species": "Spondias purpurea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/24296981",
+   "licence": "cc-by-nc",
+   "credit": "(c) LauraReginaAC, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-325093019",
+   "crop": "hogplum",
+   "species": "Spondias purpurea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/186072274",
+   "licence": "cc-by-nc",
+   "credit": "(c) kristhelquito, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-469359245",
+   "crop": "hogplum",
+   "species": "Spondias purpurea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/261273131",
+   "licence": "cc-by-nc",
+   "credit": "(c) Unidad Educativa Fiscal Portoviejo, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-231258174",
+   "crop": "hogplum",
+   "species": "Spondias dulcis",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/135577267",
+   "licence": "cc-by-nc",
+   "credit": "(c) rdemeo, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-34441390",
+   "crop": "hogplum",
+   "species": "Spondias purpurea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/22241526",
+   "licence": "cc-by-nc",
+   "credit": "(c) danybvirgen1, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-32458001",
+   "crop": "hogplum",
+   "species": "Spondias purpurea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/21014099",
+   "licence": "cc-by-nc",
+   "credit": "(c) emmanuelocejo, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-97388267",
+   "crop": "hogplum",
+   "species": "Spondias purpurea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/60890457",
+   "licence": "cc-by-nc",
+   "credit": "(c) Reserva Biológica Cerro Seco, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-321998657",
+   "crop": "hogplum",
+   "species": "Spondias purpurea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/184469207",
+   "licence": "cc-by-nc",
+   "credit": "(c) Erik Sánchez Velázquez, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-248547852",
+   "crop": "hogplum",
+   "species": "Spondias pinnata",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/144771636",
+   "licence": "cc-by-nc",
+   "credit": "(c) Radha Veach, some rights reserved (CC BY-NC)"
+  },
+  {
+   "id": "inat-42520618",
+   "crop": "hogplum",
+   "species": "Spondias mombin",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/27336081",
+   "licence": "cc0",
+   "credit": "no rights reserved"
+  },
+  {
+   "id": "inat-11480470",
+   "crop": "hogplum",
+   "species": "Spondias purpurea",
+   "grade": "research",
+   "page": "https://www.inaturalist.org/observations/8589889",
+   "licence": "cc-by-nc",
+   "credit": "(c) Lisa Johnson, some rights reserved (CC BY-NC)"
+  }
+ ]
+}

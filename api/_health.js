@@ -29,7 +29,7 @@ export function buildHealthReport(env = process.env) {
     service: 'agros-api',
     runtime: hosted ? 'production' : 'local',
     schemaVersion: '2026-12-enterprise',
-    platformDomains: 14,
+    platformDomains: 15,
     aiReady,
     rateLimitReady,
     rateStore: rateStore ?? 'none',

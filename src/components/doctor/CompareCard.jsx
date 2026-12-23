@@ -6,7 +6,7 @@ import { Tags } from '../ui';
 import { num } from '../../engine/dates';
 import { farmerMatch } from '../../engine/doctorCompare';
 
-export default function CompareCard({ options, img, picked, onPick, children }) {
+export default function CompareCard({ options, img, picked, onPick, note = null, children }) {
   const { T, L } = useStore();
   if (!options.length) return null;
   const base = import.meta.env.BASE_URL || '/';
@@ -60,7 +60,7 @@ export default function CompareCard({ options, img, picked, onPick, children }) 
         </div>
       )}
       <p className="mt-2.5 text-[12px] leading-5 text-muted">
-        {T(`ইন্টারনেটের ${num(100, 'bn')}টি আলাদা রাখা ছবিতে আসল সমস্যাটি এই তালিকায় ছিল ${num(91, 'bn')}টিতে। লক্ষণ: TNAU, ভারতের পাতা থেকে আমাদের ভাষায়, কৃষিবিদ এখনো দেখেননি। ছবির রোগের নাম ছবির নিজের পাতা থেকে। `,
+        {note ?? T(`ইন্টারনেটের ${num(100, 'bn')}টি আলাদা রাখা ছবিতে আসল সমস্যাটি এই তালিকায় ছিল ${num(91, 'bn')}টিতে। লক্ষণ: TNAU, ভারতের পাতা থেকে আমাদের ভাষায়, কৃষিবিদ এখনো দেখেননি। ছবির রোগের নাম ছবির নিজের পাতা থেকে। `,
           'On 100 web photos kept aside, the real problem was in this list for 91. Signs: our wording of TNAU (India) pages, not yet checked by an agronomist. Each photo’s disease name is from its own page. ')}
         <a href="#/credits" className="underline">{T('ছবির কৃতজ্ঞতা', 'Photo credits')}</a>
       </p>

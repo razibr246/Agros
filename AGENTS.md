@@ -73,7 +73,7 @@ added there.
   Moving a script changes its depth, so check its `ROOT` path and relative imports. The crop-stress model is generated
   too: `npm run train:stress` (`scripts/build/train_stress_model.mjs`) writes `src/data/models/stress_model.json`,
   which `src/engine/stressModel.js` reads (no page shows it since the Science page was removed). Its skill is reported per place, as measured.
-- `api/`: Vercel functions. Keep total non-underscore `api/*.js` handlers <= 12 to stay within Vercel Hobby's deployment limit; the 13 platform domains in `ROUTES` (`_users.js`, `_market.js`, `_community.js`, `_escrow.js`, `_analytics.js`, `_accounts.js`, `_trade.js`, `_bazar.js`, `_health.js`, `_n8n.js`, `_zapier.js`, `_sensors.js`, `_srdi.js`) route through `api/platform.js` via `vercel.json` rewrites, sharing `api/_platform.js` (Auth0 RS256, Neon `/sql`, O(1) versioned Redis cache, SHA-256 `agros_audit_log`). Schema: `db/postgres/agros_platform.sql` (`node scripts/db/verify_schema.mjs` validates, `node scripts/db/migrate_neon.mjs` applies over Neon HTTP). `plans` and `messages` are demo boards: hosted/production builds return 503 for
+- `api/`: Vercel functions. Keep total non-underscore `api/*.js` handlers <= 12 to stay within Vercel Hobby's deployment limit; the 15 platform domains in `ROUTES` (`_users.js`, `_market.js`, `_community.js`, `_escrow.js`, `_analytics.js`, `_accounts.js`, `_trade.js`, `_bazar.js`, `_health.js`, `_n8n.js`, `_zapier.js`, `_sensors.js`, `_srdi.js`) route through `api/platform.js` via `vercel.json` rewrites, sharing `api/_platform.js` (Auth0 RS256, Neon `/sql`, O(1) versioned Redis cache, SHA-256 `agros_audit_log`). Schema: `db/postgres/agros_platform.sql` (`node scripts/db/verify_schema.mjs` validates, `node scripts/db/migrate_neon.mjs` applies over Neon HTTP). `plans` and `messages` are demo boards: hosted/production builds return 503 for
   them (`api/_runtime.js`) until real server-side auth exists; do not remove that guard without it. `vite.config.js`
   serves in-memory copies in dev only.
   The AI endpoints (`doctor`, `agent`, `tts`, `transcribe`) share `api/_body.js`, `api/_rateLimit.js` (Upstash,
@@ -151,6 +151,13 @@ added there.
   `node scripts/fetch/bari_handbook.mjs`). Never add a step, cause or video from memory, and never a spray, product, dose or variety.
   The card, Chakra (`crop_solution` for a problem the person names, `crop_doctor_last.solution`/`safe_steps` for a photo, and offline)
   and the MCP tool `get_crop_solution` all read this one file: change it there, not in a prompt.
+  The second look (`api/_secondlook.js` at `/api/secondlook`, rules in `engine/secondLook.js`, `components/doctor/SecondLook.jsx`): one
+  tap sends the photo to a cloud AI that is not told what the phone model said; it names the crop (one of 37) and picks one listed
+  problem. It is a vote: `combine()` says what may be shown with its measured `RECORD`, it never confirms, never shows a spray, and
+  the case still goes to the officer. Re-measure with `scripts/eval/second_look_eval.mjs` after changing the prompt or model, and
+  update `RECORD`. `scripts/eval/crop_photos.json` (iNaturalist) is a test of crop recognition: never train on it.
+  The phone models' runtime is served from `public/vendor/ort/` through `src/ai/ort.js`: the live site's security policy blocks
+  scripts from a CDN, which the dev server does not show, so check a model change on the built app (`npm run build`, then serve `dist/` with the headers of `vercel.json`).
   The ladder (`engine/cropLadder.js`, `LadderCard.jsx`) says sick or not, then the sort of problem, from summed probabilities, each with
   its measured `RECORD`; re-measure with `doctor_web_score.mjs --fast --ladder` after a model changes. It never names a disease.
 - Government support (`/farmer/support`): the programmes are hand-entered records in
@@ -394,7 +401,7 @@ added there.
   `supply/trackBus.js` (BroadcastChannel + localStorage), so they reach other tabs of the same browser only; between phones
   needs a server route, which is not built. Thresholds in `docs/THRESHOLDS.md`.
 - **Added Tooling & Endpoints (Dec 2026):**
-  - `api/_health.js` at `/api/health` via `api/platform.js` (`api/health.test.js`): read-only capability/readiness check (`GET`/`HEAD`, `Cache-Control: no-store`, never leaks secrets), reports `schemaVersion: '2026-12-enterprise'`, `platformDomains: 14`, and boolean `security` hardening flags.
+  - `api/_health.js` at `/api/health` via `api/platform.js` (`api/health.test.js`): read-only capability/readiness check (`GET`/`HEAD`, `Cache-Control: no-store`, never leaks secrets), reports `schemaVersion: '2026-12-enterprise'`, `platformDomains: 15`, and boolean `security` hardening flags.
   - Enterprise DB hardening (`db/postgres/enterprise_hardening.sql`, verified by `node scripts/db/verify_schema.mjs`, applied via checksum-tracked `node scripts/db/migrate_neon.mjs [--dry-run]` which now includes `accounts.sql` + `enterprise_hardening.sql`): immutable `BEFORE UPDATE OR DELETE` triggers on `agros_audit_log` & `agros_ledger_entries`, advisory-locked `agros_append_audit()`, double-entry BDT escrow ledger, transactional `agros_outbox_events` queue with `dead_letter`, `agros_orders` OTP lockout (`otp_attempts`, `otp_locked_until`), `agros_schema_migrations`, retention cleanup function, and aligned `db/warehouse/agros_analytics.sql` views.
   - `api/_platform.js` adds transient Neon SQL retry/backoff, per-domain JWKS caching, `safeEqualHex`, `newEntityId`, `attachRequestId` (`X-Request-Id`), `HSTS`/`Permissions-Policy`, `recordLedgerEntry`, and `enqueueOutboxEvent`. `api/_market.js` uses `crypto.randomInt` OTP, timing-safe comparison, 5-miss OTP lockout, compensating stock rollback on order insert failure, self-order block, and single-review enforcement. `api/_users.js` & `api/_community.js` use composite keyset pagination. `api/_escrow.js` adds optional `X-Agros-Timestamp` replay protection and finalized-escrow guard. `api/_analytics.js` parallelizes its 7 SQL queries with `Promise.all`.
   - `api/_zapier.js` at `/api/zapier` via `api/platform.js` (`api/zapier.test.js`): Zapier Catch Hook bridge (`ZAPIER_WEBHOOK_URL`), strictly gated on `approvedByHuman === true` and `detectRedLines()`.

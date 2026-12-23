@@ -1,0 +1,578 @@
+{
+ "status": "MODEL",
+ "generated": "2026-12-23T08:42:31Z",
+ "ran_on": "260118187dcc x86_64, cuda (Tesla T4)",
+ "seconds": 2697,
+ "crop": "tomato",
+ "name": {
+  "bn": "\u099f\u09ae\u09c7\u099f\u09cb",
+  "en": "Tomato"
+ },
+ "data": {
+  "sources": [
+   {
+    "source": "tomatica/tomato-leaf-disease (West Java field photos, Garut and Gunungmanik)",
+    "licence": "CC-BY-4.0"
+   },
+   {
+    "source": "mamtag/tomato-village, Variant-a (India, field photos; CC-BY-4.0 on its Hugging Face copy)",
+    "licence": "CC-BY-4.0"
+   },
+   {
+    "source": "huggingface.co/datasets/InriaXagriscienceFM/ad_greenhouse_tomato_leaf_diseas_classification (greenhouse photos)",
+    "licence": "CC-BY-4.0"
+   },
+   {
+    "source": "huggingface.co/datasets/Project-AgML/tomato_leaf_disease (leaves on plain backgrounds; few, so they do not lead)",
+    "licence": "CC0-1.0"
+   }
+  ],
+  "photos_in_source": {
+   "bacterial_spot": 726,
+   "early_blight": 1268,
+   "late_blight": 1486,
+   "mosaic_virus": 796,
+   "septoria_leaf_spot": 1037,
+   "healthy": 807,
+   "leaf_miner": 900,
+   "leaf_mold": 400,
+   "spider_mites": 400,
+   "target_spot": 400,
+   "leaf_curl": 400
+  },
+  "used": 8620,
+  "unreadable": 0,
+  "copies_grouped": 88,
+  "max_per_class": 2500,
+  "split": {
+   "train": 6040,
+   "val": 1289,
+   "test": 1291
+  },
+  "split_rule": "70/15/15 by difference-hash group, seed 7; test from the same dataset as training (not other farms)"
+ },
+ "classes": [
+  "bacterial_spot",
+  "early_blight",
+  "healthy",
+  "late_blight",
+  "leaf_curl",
+  "leaf_miner",
+  "leaf_mold",
+  "mosaic_virus",
+  "septoria_leaf_spot",
+  "spider_mites",
+  "target_spot"
+ ],
+ "model": "ConvNeXt-Tiny",
+ "image_size": 288,
+ "epochs": {
+  "head": 2,
+  "fine": 15
+ },
+ "history": [
+  {
+   "stage": "head",
+   "epoch": 1,
+   "val": 0.5795190069821567
+  },
+  {
+   "stage": "head",
+   "epoch": 2,
+   "val": 0.6400310318076028
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 1,
+   "val": 0.7137315748642359
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 2,
+   "val": 0.7951900698215671
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 3,
+   "val": 0.8471683475562451
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 4,
+   "val": 0.8673390224980605
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 5,
+   "val": 0.8820791311093871
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 6,
+   "val": 0.8898370830100854
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 7,
+   "val": 0.8828549262994569
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 8,
+   "val": 0.9022498060512025
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 9,
+   "val": 0.9069045771916214
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 10,
+   "val": 0.9061287820015516
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 11,
+   "val": 0.9169899146625291
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 12,
+   "val": 0.9138867339022498
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 13,
+   "val": 0.9107835531419706
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 14,
+   "val": 0.91311093871218
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 15,
+   "val": 0.91311093871218
+  }
+ ],
+ "target": 0.95,
+ "cut_from_validation": 0.64,
+ "validation": {
+  "accuracy": 0.9169899146625291,
+  "n": 1289,
+  "at_cut": {
+   "cut": 0.64,
+   "coverage": 0.9006982156710628,
+   "answered": 1161,
+   "right": 1103,
+   "accuracy": 0.9500430663221361
+  }
+ },
+ "results": {
+  "ConvNeXt-Tiny": {
+   "test": {
+    "accuracy": 0.9279628195197521,
+    "ci95": [
+     0.9125531193620791,
+     0.9408331172246973
+    ],
+    "n": 1291,
+    "selective": [
+     {
+      "cut": 0.5,
+      "coverage": 0.9519752130131681,
+      "answered": 1229,
+      "right": 1162,
+      "accuracy": 0.9454841334418226
+     },
+     {
+      "cut": 0.6,
+      "coverage": 0.9124709527498064,
+      "answered": 1178,
+      "right": 1132,
+      "accuracy": 0.9609507640067911
+     },
+     {
+      "cut": 0.7,
+      "coverage": 0.8582494190549961,
+      "answered": 1108,
+      "right": 1085,
+      "accuracy": 0.9792418772563177
+     },
+     {
+      "cut": 0.8,
+      "coverage": 0.7900852052672347,
+      "answered": 1020,
+      "right": 1010,
+      "accuracy": 0.9901960784313726
+     },
+     {
+      "cut": 0.85,
+      "coverage": 0.7010069713400465,
+      "answered": 905,
+      "right": 896,
+      "accuracy": 0.9900552486187846
+     },
+     {
+      "cut": 0.9,
+      "coverage": 0.43299767621998453,
+      "answered": 559,
+      "right": 556,
+      "accuracy": 0.9946332737030411
+     },
+     {
+      "cut": 0.95,
+      "coverage": 0.054996127033307515,
+      "answered": 71,
+      "right": 71,
+      "accuracy": 1.0
+     }
+    ],
+    "at_cut": {
+     "cut": 0.64,
+     "coverage": 0.8900077459333849,
+     "answered": 1149,
+     "right": 1111,
+     "accuracy": 0.9669277632724108
+    },
+    "at_cut_ci95": [
+     0.9549323626088133,
+     0.9758112885571404
+    ],
+    "confusion": [
+     [
+      77,
+      1,
+      0,
+      2,
+      0,
+      0,
+      0,
+      1,
+      15,
+      0,
+      1
+     ],
+     [
+      5,
+      188,
+      0,
+      6,
+      0,
+      1,
+      0,
+      3,
+      18,
+      0,
+      0
+     ],
+     [
+      0,
+      1,
+      96,
+      0,
+      0,
+      2,
+      0,
+      4,
+      0,
+      0,
+      0
+     ],
+     [
+      1,
+      4,
+      1,
+      200,
+      0,
+      1,
+      0,
+      0,
+      2,
+      0,
+      0
+     ],
+     [
+      2,
+      0,
+      0,
+      0,
+      44,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      8,
+      0,
+      0,
+      120,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      61,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      3,
+      1,
+      2,
+      0,
+      0,
+      0,
+      0,
+      122,
+      2,
+      0,
+      0
+     ],
+     [
+      4,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      166,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      65,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      59
+     ]
+    ],
+    "at_cut_per_class": {
+     "bacterial_spot": {
+      "named": 75,
+      "right": 69,
+      "n": 97
+     },
+     "early_blight": {
+      "named": 159,
+      "right": 156,
+      "n": 221
+     },
+     "healthy": {
+      "named": 93,
+      "right": 88,
+      "n": 103
+     },
+     "late_blight": {
+      "named": 197,
+      "right": 194,
+      "n": 209
+     },
+     "leaf_curl": {
+      "named": 43,
+      "right": 43,
+      "n": 46
+     },
+     "leaf_miner": {
+      "named": 116,
+      "right": 114,
+      "n": 128
+     },
+     "leaf_mold": {
+      "named": 61,
+      "right": 61,
+      "n": 61
+     },
+     "mosaic_virus": {
+      "named": 116,
+      "right": 114,
+      "n": 130
+     },
+     "septoria_leaf_spot": {
+      "named": 166,
+      "right": 150,
+      "n": 172
+     },
+     "spider_mites": {
+      "named": 65,
+      "right": 65,
+      "n": 65
+     },
+     "target_spot": {
+      "named": 58,
+      "right": 57,
+      "n": 59
+     }
+    },
+    "per_class": {
+     "bacterial_spot": {
+      "n": 97,
+      "right": 77
+     },
+     "early_blight": {
+      "n": 221,
+      "right": 188
+     },
+     "healthy": {
+      "n": 103,
+      "right": 96
+     },
+     "late_blight": {
+      "n": 209,
+      "right": 200
+     },
+     "leaf_curl": {
+      "n": 46,
+      "right": 44
+     },
+     "leaf_miner": {
+      "n": 128,
+      "right": 120
+     },
+     "leaf_mold": {
+      "n": 61,
+      "right": 61
+     },
+     "mosaic_virus": {
+      "n": 130,
+      "right": 122
+     },
+     "septoria_leaf_spot": {
+      "n": 172,
+      "right": 166
+     },
+     "spider_mites": {
+      "n": 65,
+      "right": 65
+     },
+     "target_spot": {
+      "n": 59,
+      "right": 59
+     }
+    }
+   }
+  }
+ },
+ "best": "ConvNeXt-Tiny",
+ "augmentation": "field",
+ "field_check": [
+  {
+   "source": "tomatica/tomato-leaf-disease, Sanghiang region only (never trained on)",
+   "photos": 221,
+   "near_copies_of_training_left_out": 22,
+   "own_classes": 221,
+   "accuracy": 0.49321266968325794,
+   "sure": 85,
+   "sure_right": 45,
+   "unknown_problem": 0,
+   "false_alarms": 0,
+   "per_class": {
+    "bacterial_spot": {
+     "n": 23,
+     "right": 0
+    },
+    "early_blight": {
+     "n": 84,
+     "right": 52
+    },
+    "late_blight": {
+     "n": 40,
+     "right": 30
+    },
+    "mosaic_virus": {
+     "n": 14,
+     "right": 8
+    },
+    "septoria_leaf_spot": {
+     "n": 60,
+     "right": 19
+    }
+   }
+  },
+  {
+   "source": "PlantDoc (Singh et al. 2020), tomato photos",
+   "photos": 680,
+   "near_copies_of_training_left_out": 1,
+   "own_classes": 680,
+   "accuracy": 0.4235294117647059,
+   "sure": 279,
+   "sure_right": 171,
+   "unknown_problem": 0,
+   "false_alarms": 0,
+   "per_class": {
+    "bacterial_spot": {
+     "n": 110,
+     "right": 11
+    },
+    "early_blight": {
+     "n": 88,
+     "right": 51
+    },
+    "late_blight": {
+     "n": 111,
+     "right": 89
+    },
+    "leaf_curl": {
+     "n": 75,
+     "right": 0
+    },
+    "leaf_mold": {
+     "n": 91,
+     "right": 5
+    },
+    "mosaic_virus": {
+     "n": 54,
+     "right": 29
+    },
+    "septoria_leaf_spot": {
+     "n": 149,
+     "right": 103
+    },
+    "spider_mites": {
+     "n": 2,
+     "right": 0
+    }
+   }
+  }
+ ],
+ "note": "Epoch and cut-off chosen on validation photos only; test photos scored once after training."
+}

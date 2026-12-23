@@ -23,8 +23,6 @@ import { clockText } from '../../engine/forecast';
 import SprayCheck from '../../components/fields/SprayCheck';
 import harvestModel from '../../data/models/harvest_model.json';
 import { harvestBrief } from '../../engine/harvestRecords';
-import { fieldRecord, fieldGate } from '../../engine/doctorModel';
-import doctorResults from '../../data/models/colab/doctor_colab_results.json';
 import PhoneCropModel, { hasPhoneModel } from '../../components/doctor/PhoneCropModel';
 import { PHOTO_MODEL_CROPS } from '../../engine/cropModels';
 import { photoCoverage } from '../../engine/photoCoverage';
@@ -66,10 +64,6 @@ async function buildCroppedLesion(dataUrl, bbox = null) {
 }
 
 const AMAN = { id: 'aman', name: { bn: 'আমন ধান', en: 'Aman rice' } };
-// The tomato leaf model's measured record on field photos (PlantDoc test), stated beside every answer it gives.
-const TOMATO_FIELD = fieldRecord(doctorResults, doctorResults.best);
-// It may name a disease only at a cut-off measured to be right 95% of the time on field photos; none reached it yet.
-const TOMATO_GATE = fieldGate(doctorResults, doctorResults.best);
 const COVERAGE = photoCoverage({ 95: cropSets95 }); // measured, not shipped: see engine/photoCoverage.js
 
 export default function CropDoctor() {
@@ -95,7 +89,6 @@ export default function CropDoctor() {
   const requestRef = useRef(null);
   const langRef = useRef(lang);
   const [sentId, setSentId] = useState(null);
-  const [tm, setTm] = useState(null); // on-phone tomato model: { img, phase: 'running'|'done'|'error', res }
   const [zapierSt, setZapierSt] = useState('idle'); // idle | sending | sent | unconfigured | error
   const [n8nSt, setN8nSt] = useState('idle');
   const sent = sentId ? s.requests.find((r) => r.id === sentId) : null;
@@ -338,20 +331,6 @@ export default function CropDoctor() {
       });
     }, 400);
   };
-
-  const runTomatoModel = async () => {
-    if (!img || tm?.phase === 'running') return;
-    const forImg = img;
-    setTm({ img: forImg, phase: 'running' });
-    try {
-      const { checkTomatoLeaf } = await import('../../ai/tomatoDoctor');
-      const res = await checkTomatoLeaf(forImg, { cut: TOMATO_GATE.pass?.cut ?? Infinity });
-      setTm((cur) => (cur?.img === forImg ? { img: forImg, phase: 'done', res } : cur));
-    } catch {
-      setTm((cur) => (cur?.img === forImg ? { img: forImg, phase: 'error' } : cur));
-    }
-  };
-  const tmNow = crop === 'tomato' && img && !selectedSample && tm?.img === img ? tm : null; // a result belongs to the photo it was run on
 
   const check = async () => {
     // the samples are drawn illustrations: the cloud doctor can only answer "not a crop photo" for them
@@ -773,56 +752,9 @@ export default function CropDoctor() {
             </div>
           </div>
 
-          {/* a real photo only: the samples are drawn illustrations, which a leaf model cannot judge */}
-          {crop === 'tomato' && img && !selectedSample && TOMATO_FIELD && (
-            <div className="mt-4 rounded-xl border border-primary-200 bg-primary-50/70 p-3 text-[12.5px] leading-5 text-primary-950 shadow-2xs">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="flex items-center gap-1.5 font-bold text-primary-900">
-                  <Smartphone size={15} className="text-primary-700" />
-                  {T('এই ফোনেই টমেটো পাতার মডেল · ইন্টারনেট লাগে না', 'Tomato leaf model on this phone · no internet needed')}
-                </span>
-                <Tags list={['MODEL']} />
-              </div>
-              <p className="mt-1 text-primary-900/90">
-                {T(
-                  `মাঠের ${bnDigits(TOMATO_FIELD.n)}টি ছবিতে পরীক্ষা: নিশ্চিত হয়ে উত্তর দিয়েছে ${bnDigits(TOMATO_FIELD.answered)}টিতে, তার ${bnDigits(TOMATO_FIELD.right)}টি ঠিক; সব ছবি ধরলে ${num(Math.round(TOMATO_FIELD.accuracy * 100), 'bn')}% ঠিক। শুধু টমেটো পাতার ১০টি অবস্থা চেনে। ছবি ফোনের বাইরে যায় না।`,
-                  `Tested on ${TOMATO_FIELD.n} field photos: it was sure on ${TOMATO_FIELD.answered} and right on ${TOMATO_FIELD.right} of those; ${Math.round(TOMATO_FIELD.accuracy * 100)}% right over all of them. It knows 10 tomato leaf conditions only. The photo stays on the phone.`,
-                )}
-              </p>
-              {!tmNow || tmNow.phase === 'error' ? (
-                <>
-                  {tmNow?.phase === 'error' && <Note tone="warn" className="mt-2">{T('এই যন্ত্রে মডেলটি চালু হলো না। অনলাইন ডাক্তার বা কর্মকর্তাকে দেখান।', 'The model could not start on this device. Use the online doctor or show your officer.')}</Note>}
-                  <Button variant="secondary" className="mt-2.5" onClick={runTomatoModel}>
-                    <Smartphone size={16} />{T('ফোনের মডেলে দেখুন (প্রথমবার ~১৭ এমবি নামবে)', 'Check on this phone (first time downloads ~17 MB)')}
-                  </Button>
-                </>
-              ) : tmNow.phase === 'running' ? (
-                <p className="mt-2.5 flex items-center gap-1.5 font-semibold"><Loader2 size={15} className="animate-spin" />{T('মডেল ছবিটা দেখছে…', 'The model is looking at the photo…')}</p>
-              ) : (
-                <div className="mt-2.5 rounded-lg border border-primary-200/80 bg-white/80 p-2.5">
-                  <p className="text-[14px] font-bold text-ink">
-                    {tmNow.res.sure
-                      ? T(`সম্ভবত: ${tmNow.res.top.bn} (${num(Math.round(tmNow.res.top.prob * 100), 'bn')}%)`, `Likely: ${tmNow.res.top.en} (${Math.round(tmNow.res.top.prob * 100)}%)`)
-                      : TOMATO_GATE.pass ? T('মডেল নিশ্চিত নয়', 'The model is not sure') : T('মডেল নাম বলবে না, শুধু অনুমান', 'No name from this model, only guesses')}
-                  </p>
-                  <p className="mt-0.5 text-muted">
-                    {T('কাছাকাছি: ', 'Closest: ')}{tmNow.res.ranked.map((x) => `${L(x)} ${lang === 'bn' ? num(Math.round(x.prob * 100), 'bn') : Math.round(x.prob * 100)}%`).join(' · ')}
-                  </p>
-                  <p className="mt-1 text-[12px] text-primary-900/80">
-                    {tmNow.res.sure
-                      ? T('এটি মডেলের অনুমান, রোগ নির্ণয় নয়। ওষুধ দেওয়ার আগে কৃষি কর্মকর্তাকে দেখান।', 'This is the model’s estimate, not a diagnosis. Show your agriculture officer before any spray.')
-                      : TOMATO_GATE.pass
-                        ? T(`${num(Math.round(tmNow.res.cut * 100), lang)}% নিশ্চিত না হলে মডেল কোনো নাম বলে না। ছবিটি কর্মকর্তাকে দেখান।`, `Below ${Math.round(tmNow.res.cut * 100)}% sure the model names nothing. Show the photo to your officer.`)
-                        : T(`মাঠের ছবিতে কোনো স্তরেই এই মডেল ৯৫% ঠিক হয়নি (সবচেয়ে কড়া স্তরে ${bnDigits(TOMATO_GATE.best?.answered ?? 0)}টির ${bnDigits(TOMATO_GATE.best?.right ?? 0)}টি), তাই এটি কোনো রোগের নাম বলে না, শুধু কাছাকাছি অনুমান দেখায়। অনলাইন ডাক্তার বা কর্মকর্তাকে দেখান।`, `On field photos this model was never right 95% of the time at any confidence (strictest: ${TOMATO_GATE.best?.right ?? 0} of ${TOMATO_GATE.best?.answered ?? 0}), so it names no disease and only shows its closest guesses. Use the online doctor or show your officer.`)}
-                  </p>
-                </div>
-              )}
-            </div>
-          )}
-
           {/* the crop's own phone model (rice, wheat, mustard, lentil) and the insect model, each shown once a Kaggle or
               Colab run has written its results (a real photo only) */}
-          {!selectedSample && <PhoneCropModel crop={crop} img={img} />}
+          {!selectedSample && <PhoneCropModel crop={crop} img={img} onCrop={(id) => chooseCrop(id === 'rice' ? (amanNow ? 'aman' : 'boro') : id)} />}
 
           <label className="mt-4 block" htmlFor="cd-note">
             <span className="text-[14px] font-semibold text-ink">

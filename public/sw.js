@@ -29,7 +29,7 @@ self.addEventListener('activate', (e) => {
 });
 
 // The crop doctor's on-phone photo model and its runtime: saved the first time they are used, so the photo check
-// works later in airplane mode. Only the model folder and the pinned onnxruntime-web build on jsDelivr.
+// works later in airplane mode. Only the model folder, the runtime in vendor/ort/ and its pinned build on jsDelivr.
 const ORT_CDN = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@';
 function cacheFirst(req) {
   return caches.match(req, { ignoreVary: true }).then((hit) => hit || fetch(req).then((res) => {
@@ -42,7 +42,7 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   const url = new URL(req.url);
   if (req.method !== 'GET') return;
-  if (req.url.startsWith(ORT_CDN) || (url.origin === self.location.origin && url.pathname.startsWith(`${SCOPE}models/doctor/`))) {
+  if (req.url.startsWith(ORT_CDN) || (url.origin === self.location.origin && (url.pathname.startsWith(`${SCOPE}models/doctor/`) || url.pathname.startsWith(`${SCOPE}vendor/ort/`)))) {
     e.respondWith(cacheFirst(req));
     return;
   }

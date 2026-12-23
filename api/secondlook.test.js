@@ -1,0 +1,38 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import handler from './platform.js';
+import { secondLook } from './_secondlook.js';
+import { resetPool } from './_keypool.js';
+
+const res = () => { const out = { code: 200, headers: {}, body: null }; return { out, setHeader(k, v) { out.headers[k] = v; }, status(c) { out.code = c; return this; }, json(b) { out.body = b; return this; } }; };
+const post = async (body, method = 'POST') => { const r = res(); await handler({ method, query: { domain: 'secondlook' }, headers: {}, body }, r); return r.out; };
+const image = 'A'.repeat(2000), known = [{ key: 'brown_rust', en: 'Brown rust' }];
+const withKey = async (fn) => {
+  const keep = { k: process.env.GEMINI_API_KEY, ks: process.env.GEMINI_API_KEYS, f: globalThis.fetch };
+  process.env.GEMINI_API_KEY = 'key-aaaaaaaaaaaaaaaaaaaa1'; delete process.env.GEMINI_API_KEYS; resetPool();
+  try { await fn(); } finally {
+    if (keep.k === undefined) delete process.env.GEMINI_API_KEY; else process.env.GEMINI_API_KEY = keep.k;
+    if (keep.ks !== undefined) process.env.GEMINI_API_KEYS = keep.ks;
+    globalThis.fetch = keep.f; resetPool();
+  }
+};
+const answers = (v, asked = []) => { globalThis.fetch = async (url, o) => { asked.push(JSON.parse(o.body)); return { ok: true, status: 200, json: async () => ({ candidates: [{ content: { parts: [{ text: JSON.stringify(v) }] } }] }) }; }; return asked; };
+
+test('the route refuses a bad photo, an unknown crop and an empty list before any model is called', () => withKey(async () => {
+  globalThis.fetch = async () => { throw new Error('a model was called'); };
+  assert.equal((await post({}, 'GET')).code, 405);
+  for (const b of [{ crop: 'wheat', known }, { image: 'https://example.com/a.jpg'.repeat(60), crop: 'wheat', known }, { image, crop: 'moonflower', known }, { image, crop: 'wheat', known: [] }]) assert.equal((await post(b)).code, 400);
+}));
+
+test('the vote keeps only a listed crop and a listed problem, and none of the model’s own words', () => withKey(async () => {
+  const asked = answers({ crop_signs: 'x', crop_seen: 'wheat', signs: 'spray 2 ml per litre', lookalikes: 'x', pick: 'brown_rust', clear: true });
+  assert.deepEqual(await secondLook({ image, crop: 'wheat', known }), { crop_seen: 'wheat', crop_ok: true, pick: 'brown_rust', clear: true });
+  assert.doesNotMatch(JSON.stringify(asked[0].contents), /phone model/i);
+  answers({ crop_seen: 'moonflower', pick: 'spray_now', clear: 'yes' });
+  assert.deepEqual(await secondLook({ image, crop: 'wheat', known }), { crop_seen: null, crop_ok: null, pick: null, clear: false });
+}));
+
+test('every rice season counts as rice', () => withKey(async () => {
+  answers({ crop_seen: 'rice', pick: 'healthy', clear: true });
+  for (const crop of ['aman', 'boro', 'aus']) assert.equal((await secondLook({ image, crop, known })).crop_ok, true);
+}));

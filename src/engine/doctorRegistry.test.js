@@ -7,12 +7,10 @@ import { createHash } from 'node:crypto';
 
 const root = new URL('../../', import.meta.url);
 const reg = JSON.parse(readFileSync(new URL('src/data/models/doctor_registry.json', root), 'utf8'));
-// the tomato model has its own pipeline (src/ai/tomatoDoctor.js, notebooks/local/run_doctor.py) and record
-const OWN_PIPELINE = new Set(['tomato']);
 
 test('every shipped crop model is in the registry with the file it recorded', () => {
   const shipped = readdirSync(new URL('public/models/doctor/', root)).filter((f) => f.endsWith('_doctor.onnx')).map((f) => f.slice(0, -12));
-  for (const crop of shipped.filter((c) => !OWN_PIPELINE.has(c))) {
+  for (const crop of shipped) {
     // one file may serve many crops (train_many): every crop on it must have recorded this very file
     const on = Object.values(reg.models).filter((e) => (e.shared ?? e.crop) === crop);
     const m = on[0];
@@ -30,4 +28,15 @@ test('the registry entry matches the results file the app reads', () => {
     assert.equal(r.generated, m.version, `${crop}: results file is not the promoted run`);
     assert.deepEqual(r.classes, m.classes);
   }
+});
+
+test('the phone models start under the live security policy: their runtime is served from the app itself', () => {
+  const at = (p) => new URL(`../../${p}`, import.meta.url);
+  const csp = JSON.parse(readFileSync(at('vercel.json'), 'utf8')).headers.flatMap((h) => h.headers).find((h) => h.key === 'Content-Security-Policy').value;
+  assert.match(csp, /script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval';/);
+  const loader = readFileSync(at('src/ai/ort.js'), 'utf8');
+  assert.doesNotMatch(loader + readFileSync(at('src/ai/tomatoDoctor.js'), 'utf8'), /https?:\/\//);
+  const version = loader.match(/ORT_VERSION = '([\d.]+)'/)[1];
+  assert.ok(readFileSync(at('public/vendor/ort/ort.wasm.min.mjs'), 'utf8').includes(`v${version}`));
+  for (const f of ['ort-wasm-simd-threaded.mjs', 'ort-wasm-simd-threaded.wasm']) assert.ok(readFileSync(at(`public/vendor/ort/${f}`)).length > 10_000, f);
 });

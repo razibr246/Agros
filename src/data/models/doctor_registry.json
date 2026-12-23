@@ -1971,6 +1971,82 @@
    "kernel": null,
    "shared": "many",
    "promoted": "2026-12-23T07:27:39.938Z"
+  },
+  "tomato": {
+   "crop": "tomato",
+   "version": "2026-12-23T08:42:31Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "bacterial_spot",
+    "early_blight",
+    "healthy",
+    "late_blight",
+    "leaf_curl",
+    "leaf_miner",
+    "leaf_mold",
+    "mosaic_virus",
+    "septoria_leaf_spot",
+    "spider_mites",
+    "target_spot"
+   ],
+   "cut": 0.64,
+   "test": {
+    "n": 1291,
+    "accuracy": 0.9279628195197521,
+    "answered": 1149,
+    "right": 1111,
+    "coverage": 0.8900077459333849
+   },
+   "auto": [],
+   "possible": [
+    "bacterial_spot",
+    "early_blight",
+    "healthy",
+    "late_blight",
+    "leaf_curl",
+    "leaf_miner",
+    "leaf_mold",
+    "mosaic_virus",
+    "septoria_leaf_spot",
+    "spider_mites",
+    "target_spot"
+   ],
+   "per_class_checked": true,
+   "field": [
+    {
+     "source": "tomatica/tomato-leaf-disease, Sanghiang region only (never trained on)",
+     "n": 221,
+     "accuracy": 0.49321266968325794
+    },
+    {
+     "source": "PlantDoc (Singh et al. 2020), tomato photos",
+     "n": 680,
+     "accuracy": 0.4235294117647059
+    }
+   ],
+   "sources": [
+    {
+     "source": "tomatica/tomato-leaf-disease (West Java field photos, Garut and Gunungmanik)",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "mamtag/tomato-village, Variant-a (India, field photos; CC-BY-4.0 on its Hugging Face copy)",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "huggingface.co/datasets/InriaXagriscienceFM/ad_greenhouse_tomato_leaf_diseas_classification (greenhouse photos)",
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "source": "huggingface.co/datasets/Project-AgML/tomato_leaf_disease (leaves on plain backgrounds; few, so they do not lead)",
+     "licence": "CC0-1.0"
+    }
+   ],
+   "onnx_sha256": "032e3779a7a0acab6718913fd7d7c8ea60bbc50dab92d9e808192756dcea6b47",
+   "onnx_bytes": 33824412,
+   "kernel": "razibr246/agros-doctor-phone-r4b",
+   "promoted": "2026-12-23T09:44:04.836Z"
   }
  },
  "history": [

@@ -1,4 +1,4 @@
-// Phone-sized crop doctor models beyond tomato (wheat, mustard), trained by notebooks/local/run_doctor_crops.py on
+// Phone-sized crop doctor models (tomato since 23 Dec 2026), trained by notebooks/local/run_doctor_crops.py on
 // Kaggle and exported to public/models/doctor/<crop>_doctor.onnx + <crop>_labels.json. Pure (no ONNX, no DOM), so Node
 // tests run it; src/ai/tomatoDoctor.js runs the network. [MODEL]
 // Each model's record comes from src/data/models/colab/doctor_<crop>_results.json: its confidence cut-off was chosen
@@ -31,6 +31,19 @@ export const CROP_CLASS_NAMES = {
     aphid: { bn: 'জাব পোকা', en: 'Aphids' },
     mite: { bn: 'মাকড়', en: 'Mites' },
     stem_fly: { bn: 'কাণ্ডের মাছি', en: 'Stem fly' },
+  },
+  tomato: {
+    healthy: { bn: 'সুস্থ টমেটো', en: 'Healthy tomato' },
+    early_blight: { bn: 'আগাম ধসা', en: 'Early blight', key: 'early_blight' },
+    late_blight: { bn: 'নাবি ধসা (মড়ক)', en: 'Late blight', key: 'late_blight' },
+    leaf_mold: { bn: 'পাতার ছাতা', en: 'Leaf mould' },
+    septoria_leaf_spot: { bn: 'সেপ্টোরিয়া পাতার দাগ', en: 'Septoria leaf spot' },
+    bacterial_spot: { bn: 'ব্যাকটেরিয়াজনিত দাগ', en: 'Bacterial spot' },
+    target_spot: { bn: 'টার্গেট দাগ', en: 'Target spot' },
+    leaf_curl: { bn: 'পাতা কোঁকড়ানো ভাইরাস', en: 'Yellow leaf curl virus', key: 'leaf_curl' },
+    mosaic_virus: { bn: 'মোজাইক ভাইরাস', en: 'Mosaic virus' },
+    spider_mites: { bn: 'মাকড় (লাল মাকড়)', en: 'Spider mites' },
+    leaf_miner: { bn: 'পাতা সুড়ঙ্গকারী পোকা', en: 'Leaf miner' },
   },
   mustard: {
     healthy: { bn: 'সুস্থ সরিষা', en: 'Healthy mustard' },
@@ -157,7 +170,7 @@ export const CROP_CLASS_NAMES = {
 
 // The app's crops -> the phone model that covers them (rice covers all three rice seasons).
 export const MODEL_FOR = {
-  boro: 'rice', aman: 'rice', aus: 'rice', rice: 'rice', wheat: 'wheat', mustard: 'mustard', lentil: 'lentil',
+  boro: 'rice', aman: 'rice', aus: 'rice', rice: 'rice', wheat: 'wheat', mustard: 'mustard', lentil: 'lentil', tomato: 'tomato',
   potato: 'potato', maize: 'maize', mango: 'mango', banana: 'banana', eggplant: 'eggplant', chili: 'chili',
   ...Object.fromEntries(NEW_CROP_LIST.map((c) => [c.id, c.id])),
 };
@@ -178,6 +191,7 @@ export const CROP_MODEL_LIMITS = {
     bn: 'ফ্লি বিটলের ক্ষতি আর জাব পোকা চেনে; জাব পোকার ছবি সরিষার নয়, অন্য গাছের (IP102)। অল্টারনারিয়া বা সাদা মরিচা চেনে না: এদের খোলা ছবির সেট নেই; লক্ষণ লিখে জানালে লক্ষণ মিলিয়ে দেখা হয়।',
     en: 'It knows flea beetle damage and aphids; the aphid photos are from other host plants (IP102), not mustard. It does not know Alternaria or white rust: no open photo set of them on mustard exists; describe the symptom in words and the symptom match checks it.',
   },
+  tomato: { bn: 'টমেটো পাতার ১১টি অবস্থা চেনে; অন্য এলাকার মাঠের ছবিতে এর নিশ্চিত উত্তর ৫৯% ঠিক হয়েছে, তাই এটি শুধু সম্ভাব্য রোগ দেখায়।', en: 'It knows eleven tomato leaf conditions; on field photos from other places its sure answers were right 59% of the time, so it shows possibilities only.' },
   lentil: { bn: 'মসুরের চারটি অবস্থা চেনে।', en: 'It knows four lentil leaf conditions.' },
   rice: { bn: 'বাংলাদেশের ধানক্ষেতের ছবিতে শেখা; ধানের পাতার রোগ চেনে, পোকা নয়।', en: 'Trained on Bangladeshi rice field photos; it knows rice leaf diseases, not insects.' },
   potato: { bn: 'বাংলাদেশের মাঠের আলুর পাতার ছবিতে শেখা; অন্য খামারের ছবিতে এখনো মাপা হয়নি।', en: 'Trained on field photos of potato leaves from Bangladesh; not yet measured on photos from other farms.' },

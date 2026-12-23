@@ -18,7 +18,8 @@
     { "source": "/api/zapier", "destination": "/api/platform?domain=zapier" },
     { "source": "/api/sensors", "destination": "/api/platform?domain=sensors" },
     { "source": "/api/srdi", "destination": "/api/platform?domain=srdi" },
-    { "source": "/api/agents", "destination": "/api/platform?domain=agents" }
+    { "source": "/api/agents", "destination": "/api/platform?domain=agents" },
+    { "source": "/api/secondlook", "destination": "/api/platform?domain=secondlook" }
   ],
   "headers": [
     {

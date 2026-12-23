@@ -16,40 +16,46 @@ import { compareOptions } from '../../engine/doctorCompare';
 import { ladder } from '../../engine/cropLadder';
 import LadderCard from './LadderCard';
 import CompareCard from './CompareCard';
+import SecondLook from './SecondLook';
+import { combine, optionsWith, asCloud, RECORD } from '../../engine/secondLook';
 
 export { hasPhoneModel };
 
 /** The crop's own model (rice for every rice season) and the pest model, which serves every crop. */
-export default function PhoneCropModel({ crop, img }) {
+export default function PhoneCropModel({ crop, img, onCrop = null }) {
   const model = MODEL_FOR[crop];
   return (
     <>
-      {model && <ModelCard crop={model} farmCrop={crop} img={img} />}
+      {model && <ModelCard crop={model} farmCrop={crop} img={img} onCrop={onCrop} />}
       <ModelCard crop="pest" farmCrop={crop} img={img} />
     </>
   );
 }
 
-function ModelCard({ crop, farmCrop, img }) {
+function ModelCard({ crop, farmCrop, img, onCrop }) {
   const { s, T, L, dispatch, farmer, toast, today } = useStore();
   const lang = s.lang;
   const rec = MODELS[crop];
   const [st, setSt] = useState(null); // { img, crop, phase: running | done | error, res }
   const [sentFor, setSentFor] = useState(null); // the photo whose officer request was made (one per photo)
   const [match, setMatch] = useState(null); // { img, crop, pick }: the example the farmer said looks like this photo
+  const [look, setLook] = useState(null); // { img, crop, vote }: the second look's answer (engine/secondLook.js), only after a tap
   // the crop's own model routes the case; the insect model, shown beside it, does not send a second request
   const routes = crop !== 'pest';
+  const vote = look?.img === img && look.crop === farmCrop ? look.vote : null;
   const caseOf = (out) => {
-    const visual = visualEvidence({ crop: farmCrop, quality: out?.quality ?? null, gate: out?.gate ?? null, phone: out?.res ?? null });
+    const second = combine(farmCrop, out?.res ?? null, vote);
+    // the crop check misses many real photos of the right crop (crop_photo_score.mjs), so a second look that sees this crop overrules it
+    const visual = visualEvidence({ crop: farmCrop, quality: out?.quality ?? null, gate: vote?.crop_ok ? null : out?.gate ?? null, phone: out?.res ?? null, cloud: asCloud(second) });
     const card = out?.res?.sure && !out.res.healthy && out.res.top ? diseaseCard(farmCrop, out.res.top.id) : null;
-    return { visual, card, route: officerRoute(visual, card, { autoConsent: Boolean(s.doctorAutoOfficer) }) };
+    return { visual, card, second, route: officerRoute(visual, card, { autoConsent: Boolean(s.doctorAutoOfficer) }) };
   };
   const sendToOfficer = (out, auto) => {
     if (!farmer || sentFor === img) return;
-    const { visual, card, route } = caseOf(out);
+    const { visual, card, route, second } = caseOf(out);
     const id = `CD-${farmer.id}-${Date.now().toString(36)}`;
     dispatch({ type: 'addRequest', req: officerRequest({ farmer, crop: farmCrop, visual, card, route: { ...route, auto }, image: img, match: match?.img === img && match.crop === crop ? match.pick : null,
-      phone: out?.res ?? null, today, id }) });
+      phone: out?.res ?? null, second, today, id }) });
     setSentFor(img);
     toast(auto ? 'নিশ্চিত না হওয়া ছবিটি কর্মকর্তার তালিকায় গেছে (ডেমো: এই ব্রাউজারে রাখা)' : 'ছবিটি কর্মকর্তার তালিকায় গেছে (ডেমো: এই ব্রাউজারে রাখা)',
       auto ? 'The unsure photo went to your officer’s list (demo: kept in this browser)' : 'The photo went to your officer’s list (demo: kept in this browser)');
@@ -170,11 +176,21 @@ function ModelCard({ crop, farmCrop, img }) {
         </div>
       )}
       {routes && now?.phase === 'done' && now.res && <LadderCard answer={ladder(farmCrop, now.res)} named={Boolean(now.res.sure)} />}
-      {routes && now?.phase === 'done' && now.res && (() => {
-        const options = compareOptions(farmCrop, now.res), pick = match?.img === img && match.crop === crop ? match.pick : null;
+      {routes && now && (now.phase === 'error' || (now.phase === 'done' && !now.quality)) && (
+        <SecondLook key={`${farmCrop}:${img.length}`} farmCrop={farmCrop} img={img} vote={vote} result={combine(farmCrop, now.res ?? null, vote)}
+          onVote={(v) => {
+            setLook(v && { img, crop: farmCrop, vote: v });
+            // the crop check had refused a photo the second look recognises: let the crop's own model read it after all
+            if (v?.crop_ok && now.gate && !now.gate.ok) runPhoneModel(img, crop, { cropKnown: true }).then((o) => { if (o?.phone) finish({ phase: 'done', res: o.phone, gate: null }); }).catch(() => {});
+          }} onCrop={onCrop}
+          renderCard={(id) => { const c = diseaseCard(farmCrop, id); return c && <CardView card={c} T={T} observed />; }} />
+      )}
+      {routes && now?.phase === 'done' && (now.res || vote) && (() => {
+        const options = vote ? optionsWith(farmCrop, now.res ?? null, vote) : compareOptions(farmCrop, now.res), pick = match?.img === img && match.crop === crop ? match.pick : null;
         const card = pick && pick.id !== 'none' ? diseaseCard(farmCrop, pick.id) : null;
         return (
-          <CompareCard options={options} img={img} picked={pick} onPick={(p) => setMatch(p && { img, crop, pick: p })}>
+          <CompareCard options={options.length > 1 ? options : []} img={img} picked={pick}
+            note={vote ? T(`আলাদা রাখা ${num(RECORD.shown.n, 'bn')}টি ইন্টারনেটের ছবিতে (৯টি ফসল) আসল সমস্যাটি এই তালিকায় ছিল ${num(RECORD.shown.right, 'bn')}টিতে। `, `On ${RECORD.shown.n} web photos kept aside (9 crops), the real problem was in this list for ${RECORD.shown.right}. `) : null} onPick={(p) => setMatch(p && { img, crop, pick: p })}>
             {card && <CardView card={card} T={T} observed />}
           </CompareCard>
         );
