@@ -2,7 +2,7 @@
  "generated": "2026-12-23",
  "retrieval": {
   "n": 65,
-  "passages": 371,
+  "passages": 397,
   "hit1": 59,
   "hit3": 63,
   "byLang": {
@@ -71,7 +71,7 @@
      "lang": "en",
      "ok": true,
      "problems": [],
-     "reply": "The observed symptoms on your lentil crop match Stemphylium blight (At flowering leaves brown and fall; the field looks scorched). Implement cultural controls first: bird perches, light traps, and draining stagnant water. Confirm with your extension officer before any chemical spray."
+     "reply": "I should not name a disease or pest on your lentil from words alone. On the crop doctor page add one clear close-up of an affected leaf and I will say whether the plant looks sick and what sort of problem it is. Until then remove the worst leaves from the field, keep it free of weeds, and do not spray before your agriculture officer has seen it."
     },
     {
      "q": "Is it too hot for my crop at flowering this year?",
