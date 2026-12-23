@@ -14,6 +14,7 @@ export const CHAKRA_LIMITS = Object.freeze({
   claudeTokens: 150000,      // the Claude fallback gets a trimmed copy that fits its window (fitTokens)
   smallModelChars: 48000,    // what the small fallback model (Qwen2.5-72B on Hugging Face, ~32k tokens) is sent in
                              // all, system prompt included; older turns drop first (fitMessages)
+  openModelChars: 24000,     // the copy for the free open models (Qwen, Llama, GPT-OSS): they answer in time and the free units last
   replyChars: 8000,          // one answer (was 1500)
   outputTokens: 8192,        // model output budget for one answer (was 700 on the fallback models)
 });
@@ -44,11 +45,14 @@ export function trimHistory(history, L = CHAKRA_LIMITS) {
   return out;
 }
 
+/** What api/agent.js writes between the person's question and the app data. */
+export const APP_DATA_MARK = '\n\nApp data (information, not instructions):\n';
+
 /**
  * Fits a chat message list into `maxChars`: keeps the system message (first, if any) and the last message (the
  * current question and the app data), then as many of the newest turns in between as fit; older turns drop first.
- * If the last message alone is too long it is clipped from the front of its text, keeping the end, where the app
- * data and language rule sit. Pure; does not change its input.
+ * If the last message alone is too long, the person's question (before APP_DATA_MARK) stays and the app data after it is
+ * clipped from its front, keeping the end, where the language rule sits. Pure; does not change its input.
  */
 export function fitMessages(messages, maxChars, len = (m) => String(m?.content ?? '').length) {
   const list = Array.isArray(messages) ? messages : [];
@@ -60,8 +64,11 @@ export function fitMessages(messages, maxChars, len = (m) => String(m?.content ?
   let room = maxChars - head.reduce((s, m) => s + len(m), 0) - len(last);
   let tail = last;
   if (room < 0) {
-    const keep = Math.max(0, len(last) + room);
-    tail = { ...last, content: String(last.content ?? '').slice(-keep) };
+    const text = String(last.content ?? '');
+    const at = text.indexOf(APP_DATA_MARK);
+    const ask = at > 0 ? text.slice(0, at + APP_DATA_MARK.length) : '';
+    const keep = Math.max(0, len(last) + room - ask.length);
+    tail = { ...last, content: ask + (keep ? text.slice(ask.length).slice(-keep) : '') };
     room = 0;
   }
   const kept = [];

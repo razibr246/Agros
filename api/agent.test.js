@@ -395,6 +395,7 @@ test('Qwen, Llama and GPT-OSS help once their free host is set up, and are never
 test('the free Cloudflare host comes first, and nothing that needs a card starts by itself', () => {
   const cf = { CLOUDFLARE_ACCOUNT_ID: 'a'.repeat(32), CLOUDFLARE_AI_TOKEN: 't' };
   assert.equal(openHost({ ...cf, AI_GATEWAY_API_KEY: 'k' }).id, 'cloudflare');
+  assert.doesNotMatch(Object.values(openHost(cf).models).join(' '), /qwen3-30b-a3b/, 'Cloudflare retired it (410)');
   assert.equal(openHost({ VERCEL: '1', VERCEL_OIDC_TOKEN: 'tok' }), null);
   assert.equal(openHost({ CLOUDFLARE_ACCOUNT_ID: '../x', CLOUDFLARE_AI_TOKEN: 't' }), null);
 });

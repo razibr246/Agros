@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CHAKRA_LIMITS, trimHistory, fitMessages } from './chakraLimits.js';
+import { APP_DATA_MARK, CHAKRA_LIMITS, trimHistory, fitMessages } from './chakraLimits.js';
 
 test('Chakra takes long messages and long answers', () => {
   assert.ok(CHAKRA_LIMITS.messageChars >= 12000 && CHAKRA_LIMITS.replyChars >= 8000 && CHAKRA_LIMITS.historyTurns >= 80);
@@ -36,6 +36,10 @@ test('fitMessages keeps the system prompt and the current question, and drops th
   // the question alone too long: clipped from the front, keeping its end
   const q = fitMessages([{ role: 'system', content: 'SS' }, { role: 'user', content: 'xxxxEND' }], 5);
   assert.deepEqual(q.map((x) => x.content), ['SS', 'END']);
+  // with app data after it, the question itself is never what gets clipped
+  const ask = `Do I water today?${APP_DATA_MARK}`;
+  const d = fitMessages([{ role: 'system', content: 'SS' }, { role: 'user', content: `${ask}${'x'.repeat(500)}END` }], 100)[1].content;
+  assert.ok(d.startsWith(ask) && d.endsWith('END')); assert.equal(d.length, 98);
   assert.equal(m[5].content.length, 15, 'input unchanged');
   assert.deepEqual(fitMessages(null, 10), []);
 });

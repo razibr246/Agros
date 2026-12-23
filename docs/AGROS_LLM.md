@@ -11,7 +11,7 @@ the water balance and the forecast, a dose of its own, invented sources, wrong l
 | `gemini` | `GEMINI_API_KEYS` | Gemini 4 (`GEMINI_AGENT_MODEL`, deep: `GEMINI_DEEP_MODEL`) |
 | `claude` | `ANTHROPIC_API_KEY` | Claude (`claude-opus-5-5`, deep: `ANTHROPIC_DEEP_MODEL`) |
 | `gemma` | the Gemini keys, always on | Gemma 4 26B and 31B, Google's open models, served by Google (`GEMMA_MODELS`, `off` to stop) |
-| `qwen`, `llama`, `gptoss` | `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_AI_TOKEN` | open models on Cloudflare Workers AI: 10,000 units a day free, no card (`QWEN_MODEL`, `LLAMA_MODEL`) |
+| `qwen`, `llama`, `gptoss` | `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_AI_TOKEN` | open models on Cloudflare Workers AI: 10,000 units a day free for all three together, no card (`QWEN_MODEL`, `LLAMA_MODEL`) |
 | `hf` | `HF_TOKEN` | open models in turn: Qwen, Llama, DeepSeek, Kimi, OpenAI gpt-oss, Mistral (`HF_AGENT_MODELS`) |
 | `meta` | `META_API_KEYS` | Meta AI (`META_AGENT_MODEL`) |
 | `agros` | `AGROS_LLM_URL` | Agros's own fine-tuned Gemma, on Ollama, vLLM or a Hugging Face endpoint |
