@@ -81,12 +81,18 @@ export default function CropDoctor() {
   const photoRef = useRef(null);
   const [said, setSaid] = useState(null); // { img, phase, text }: the phone model's short answer, written on the photo
   const answer = said?.img === img ? said : null;
+  const asked = Boolean(img) && ask?.img === img;
   useEffect(() => { if (img && s.doctorAutoAsk && hasPhoneModel(crop)) setAsk((a) => ({ img, n: (a?.n ?? 0) + 1 })); }, [img, crop, s.doctorAutoAsk]);
-  const autoTick = hasPhoneModel(crop) && ( // seen before a photo is chosen and right under it, above the buttons
-    <label className="mx-auto mt-3 flex min-h-12 max-w-xl cursor-pointer items-center gap-3 rounded-xl border-2 border-primary-600 bg-white p-3 text-left text-[14px] font-semibold leading-5 text-ink">
-      <input type="checkbox" checked={Boolean(s.doctorAutoAsk)} onChange={(e) => dispatch({ type: 'set', patch: { doctorAutoAsk: e.target.checked } })} className="h-6 w-6 shrink-0 accent-primary-700" />
-      <span>{T('টিক দিলে ছবি দিলেই Agros AI নিজে দেখে উত্তর দেবে', 'Tick to have Agros AI check every photo by itself')}</span>
-    </label>
+  // on a wide screen the answer fills the right-hand card, on a phone it sits right under the photo; fixed per photo, so turning the screen never runs it twice
+  const wide = useMemo(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches, [img]);
+  const askRow = hasPhoneModel(crop) && ( // the tick on the left, "Ask Agros AI" beside it; before a photo is chosen only the tick
+    <div className="mx-auto mt-3 flex min-h-14 w-full max-w-md items-center gap-2 rounded-2xl border-2 border-primary-600 bg-white p-1.5 pl-3 text-left">
+      <label className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2.5">
+      <input type="checkbox" checked={Boolean(s.doctorAutoAsk)} onChange={(e) => dispatch({ type: 'set', patch: { doctorAutoAsk: e.target.checked } })} aria-label={T('টিক দিলে ছবি দিলেই Agros AI নিজে দেখে উত্তর দেবে', 'Tick to have Agros AI check every photo by itself')} className="h-6 w-6 shrink-0 accent-primary-700" />
+      <span className="min-w-0 flex-1 text-[12.5px] font-semibold leading-[1.3] text-ink">{img ? T('সব ছবিতে নিজে', 'Every photo') : T('টিক দিলে ছবি দিলেই Agros AI নিজে দেখে উত্তর দেবে', 'Tick to have Agros AI check every photo by itself')}</span>
+      </label>
+      {img && <Button onClick={() => setAsk({ img, n: (ask?.n ?? 0) + 1 })} className="btn-gloss min-h-[48px] shrink-0 shadow-sm"><ScanLine size={17} />Ask Agros AI</Button>}
+    </div>
   );
   const [cloudConsent, setCloudConsent] = useState(false);
   const [note, setNote] = useState('');
@@ -238,7 +244,7 @@ export default function CropDoctor() {
       if (id === workRef.current) {
         setImg(image);
         setTimeout(() => photoRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); // the photo and its answer are above the samples
-        runOfflineAssessment(id, false, image, sampleCrop(smp));
+        if (!hasPhoneModel(sampleCrop(smp))) runOfflineAssessment(id, false, image, sampleCrop(smp)); // the colour check names nothing: only where Agros AI has no model
       }
     } catch {
       if (id === workRef.current) setErr({ bn: 'নমুনা ছবিটি খোলা যায়নি। আবার চেষ্টা করুন।', en: 'Could not prepare the sample image. Please try again.' });
@@ -263,7 +269,7 @@ export default function CropDoctor() {
         const image = await shrink(reader.result);
         if (id === workRef.current) {
           setImg(image);
-          runOfflineAssessment(id, false, image);
+          if (!hasPhoneModel(crop)) runOfflineAssessment(id, false, image);
         }
       } catch {
         if (id === workRef.current) setErr({ bn: 'ছবিটি খোলা যাচ্ছে না। JPG বা PNG ছবি দিয়ে আবার চেষ্টা করুন।', en: 'Could not read that image. Please try a JPG or PNG photo.' });
@@ -500,6 +506,8 @@ export default function CropDoctor() {
     }
   };
 
+  const agrosAnswer = img && <PhoneCropModel crop={crop} img={img} sample={sample} ask={ask?.img === img ? ask.n : 0} onAnswer={setSaid} onCrop={(id) => chooseCrop(id === 'rice' ? (amanNow ? 'aman' : 'boro') : id)} />;
+
   return (
     <div>
       <PageHeader
@@ -682,11 +690,10 @@ export default function CropDoctor() {
                   </div>
                 )}
 
-                {autoTick}
+                {askRow}
                 <div className="mt-2.5 flex flex-wrap justify-center gap-2.5">
                   {st.phase !== 'checking' && (st.phase !== 'done' || st.offlineFallback) && (
                     <>
-                      {hasPhoneModel(crop) && <Button onClick={() => setAsk({ img, n: (ask?.n ?? 0) + 1 })} className="btn-gloss min-h-[48px] shadow-sm"><ScanLine size={17} />{T('Ask Agros AI · জিজ্ঞাসা করুন', 'Ask Agros AI')}</Button>}
                       <Button variant="secondary" onClick={() => runOfflineAssessment()} className="min-h-[48px]"><Sparkles size={16} />{T('অফলাইনে দেখুন', 'Check offline')}</Button>
                     </>
                   )}
@@ -697,11 +704,11 @@ export default function CropDoctor() {
                 </div>
                 {sample && (
                   <p className="mx-auto mt-3 max-w-xl rounded-xl border border-border bg-white/80 p-3 text-left text-[12.5px] leading-5 text-ink/80">
-                    {T(`নমুনা ছবি, আপনার খেতের নয়। ছবির উৎসে লেখা: `, 'A sample photo, not your field. Its source says: ')}<b>{L(sample.name)}</b>{sample.place ? ` (${L(sample.place)})` : ''}{T('। মডেলকে এই নাম জানানো হয় না; নিচের উত্তরের সঙ্গে মিলিয়ে দেখুন।', '. The models are not told this; compare it with their answer below.')}
+                    {T(`নমুনা ছবি, আপনার খেতের নয়। ছবির উৎসে লেখা: `, 'A sample photo, not your field. Its source says: ')}<b>{L(sample.name)}</b>{sample.place ? ` (${L(sample.place)})` : ''}{T('। মডেলকে এই নাম জানানো হয় না; উত্তরের সঙ্গে মিলিয়ে দেখুন।', '. The models are not told this; compare it with their answer.')}
                   </p>
                 )}
                 <div className="mx-auto max-w-xl text-left">
-                  <PhoneCropModel crop={crop} img={img} sample={sample} ask={ask?.img === img ? ask.n : 0} onAnswer={setSaid} onCrop={(id) => chooseCrop(id === 'rice' ? (amanNow ? 'aman' : 'boro') : id)} />
+                  {!wide && agrosAnswer}
                 </div>
                 {st.phase !== 'checking' && (
                   <p className="mx-auto mt-2 max-w-xl text-[12px] text-muted">{T('Agros-এর নিজের মডেল এই ফোনেই ছবিটি দেখে; সমাধান আসে সরকারি বই ও পাতা থেকে। ছবি কোথাও যায় না। প্রথমবার মডেলটি নামে (~৩০ এমবি)।', 'Agros’s own model reads the photo on this phone; the steps come from government books and pages. The photo goes nowhere. The first time it downloads the model (~30 MB).')}</p>
@@ -737,7 +744,7 @@ export default function CropDoctor() {
                   <Button onClick={() => camRef.current?.click()} className="btn-gloss"><Camera size={17} />{T('ছবি তুলুন', 'Take a photo')}</Button>
                   <Button variant="secondary" onClick={() => fileRef.current?.click()}><ImagePlus size={17} />{T('গ্যালারি থেকে দিন', 'Choose from gallery')}</Button>
                 </div>
-                {autoTick}
+                {askRow}
               </div>
             )}
           </div>
@@ -832,9 +839,10 @@ export default function CropDoctor() {
           </div>
         </Card>
 
-        <Card data-tour="doc-result" className="spotlight-card lift p-5 sm:p-6">
+        <Card data-tour="doc-result" className={`spotlight-card p-5 sm:p-6 lg:sticky! lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto ${asked && !wide && st.phase === 'idle' ? 'hidden' : ''}`}>
+          {wide && agrosAnswer}
           <div key={st.phase} className="swap-in">
-            {st.phase === 'idle' && (
+            {st.phase === 'idle' && !asked && (
               <div className="grid h-full min-h-76 place-items-center text-center">
                 <div>
                   <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-violet-50 text-violet-700 shadow-sm transition-transform duration-300 hover:scale-105">

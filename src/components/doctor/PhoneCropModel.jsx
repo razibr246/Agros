@@ -90,7 +90,7 @@ function ModelCard({ crop, farmCrop, img, onCrop, sample, ask = 0, onAnswer = nu
       : shown.gate && !shown.gate.ok ? T('এই ফসলের ছবি মনে হচ্ছে না', 'Does not look like this crop')
       : !r ? '' : r.withheld ? T('নাম বলা যাচ্ছে না', 'No name from this model')
       : r.sure ? T(`সম্ভবত: ${r.top.bn} ${p}`, `Likely: ${r.top.en} ${p}`)
-      : r.gated ? T(`হতে পারে: ${r.top.bn} ${p}`, `Possibly: ${r.top.en} ${p}`) : T('নিশ্চিত নয়, নিচে দেখুন', 'Not sure, see below');
+      : r.gated ? T(`হতে পারে: ${r.top.bn} ${p}`, `Possibly: ${r.top.en} ${p}`) : T('নিশ্চিত নয়, বিস্তারিত দেখুন', 'Not sure, see the details');
     onAnswer({ img, phase: shown.phase, text, sure: Boolean(r?.sure) });
   }, [st, img, lang]);
   if (!rec || !img) return null;
