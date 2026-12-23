@@ -1,0 +1,17 @@
+{
+ "id": "razibr246/agros-doctor-phone-produce",
+ "title": "agros-doctor-phone-produce",
+ "code_file": "agros_doctor_batch.py",
+ "language": "python",
+ "kernel_type": "script",
+ "is_private": true,
+ "enable_gpu": true,
+ "enable_tpu": false,
+ "enable_internet": true,
+ "dataset_sources": [
+  "jessicali9530/caltech256"
+ ],
+ "competition_sources": [],
+ "kernel_sources": [],
+ "model_sources": []
+}

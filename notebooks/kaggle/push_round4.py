@@ -10,9 +10,11 @@ name, stop, crops = a[0], float(a[1]), a[2:] or ['wheat', 'mango', 'banana', 'mu
 SET = dict(AGROS_ARCH='convnext_t', AGROS_IMG='288', AGROS_EPOCHS_HEAD='2', AGROS_EPOCHS_FINE='15', AGROS_AUG='field', AGROS_SETS_ONLY='1')
 GATE = dict(SET, AGROS_GATE_WILD='1', AGROS_EPOCHS_FINE='12')
 OWN = {'gate37': ('gate', GATE), 'gate37s': ('gate', {**GATE, 'AGROS_ARCH': 'mnv3', 'AGROS_IMG': '224', 'AGROS_EPOCHS_FINE': '20'})}
+PRODUCE = {'tomatofruit', 'potatotuber'}   # the harvested part: only caltech256 comes from Kaggle, the photos from Hugging Face
 # the Kaggle sets each crop needs, worked out by the one-crop builder
-subprocess.run([sys.executable, HERE / 'make_kernel.py', USER, 'phone', *dict.fromkeys(OWN.get(c, (c,))[0] for c in crops)], env=dict(os.environ, JOB_SUFFIX='r4sets'), check=True, capture_output=True)
+subprocess.run([sys.executable, HERE / 'make_kernel.py', USER, 'phone', *(dict.fromkeys(OWN.get(c, (c,))[0] for c in crops if c not in PRODUCE) or ['mustard'])], env=dict(os.environ, JOB_SUFFIX='r4sets'), check=True, capture_output=True)
 tmp = HERE / 'job_phone_r4sets'; sets = json.loads((tmp / 'kernel-metadata.json').read_text())['dataset_sources']
+if set(crops) <= PRODUCE: sets = ['jessicali9530/caltech256']
 for f in tmp.iterdir(): f.unlink()
 tmp.rmdir()
 batch = dict(stop_after_h=stop, items=[dict(name=f'r4{c}', crop=OWN.get(c, (c,))[0], env=OWN.get(c, (c, SET))[1]) for c in crops])

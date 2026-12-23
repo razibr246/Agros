@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readOut, isHealthyClass } from './doctorModel.js';
 import { NEW_CROP_LIST, NEW_CROP_CLASS_NAMES } from './newCropNames.js';
-import { gateVerdict, treatmentFor, namesFor, prettyClass, heldOutRecord, phoneModels, CROP_MODEL_LIMITS, MODEL_FOR } from './cropModels.js';
+import { gateVerdict, treatmentFor, namesFor, prettyClass, heldOutRecord, phoneModels, CROP_MODEL_LIMITS, MODEL_FOR, HARVEST, baseCrop, isHarvest, harvestAnswer, CROP_CLASS_NAMES } from './cropModels.js';
+import { problemsFor } from './secondLook.js';
+import { solutionFor } from './cropSolution.js';
 
 const results = (over = {}) => ({
   crop: 'wheat', best: 'MobileNetV3-Large', target: 0.95, cut_from_validation: 0.8, classes: ['blast', 'healthy', 'odd_thing'],
@@ -205,4 +207,20 @@ test('a model file has one version for its address, shared by every crop on it, 
   assert.equal(fileVersion(m, 'wheat'), '20261223T100810Z');
   assert.equal(fileVersion(m, 'many'), '20261223T065831Z');
   assert.equal(fileVersion(m, 'nothing'), '');
+});
+
+test('a fruit or tuber has classes of its own, belongs to its crop, and a photo of something else gets no name', () => {
+  for (const [crop, h] of Object.entries(HARVEST)) {
+    assert.equal(baseCrop(h.model), crop);
+    assert.ok(isHarvest(h.model) && !isHarvest(crop) && CROP_MODEL_LIMITS[h.model]);
+    assert.ok(problemsFor(h.model).length && !problemsFor(h.model).some((p) => ['healthy', 'other'].includes(p.key)));
+  }
+  assert.equal(baseCrop('rice'), 'rice');
+  const classes = ['catface', 'healthy', 'other'], read = (x) => readOut(x, classes, { cut: 0.5, names: namesFor('tomatofruit', classes) });
+  assert.deepEqual(harvestAnswer(read([0, 0, 6])), { notThis: true, res: null });
+  const { notThis, res } = harvestAnswer(read([6, 0, 1]));
+  assert.ok(!notThis && res.top.id === 'catface' && !res.ranked.some((r) => r.id === 'other') && !('other' in res.probs));
+  assert.equal(harvestAnswer(null).res, null);
+  assert.ok(Object.keys(CROP_CLASS_NAMES.tomatofruit).includes('blossom_end_rot') && solutionFor('tomatofruit', 'blossom_end_rot').now.length);
+  assert.ok(solutionFor('potatotuber', 'dry_rot').now.length);
 });

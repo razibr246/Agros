@@ -77,6 +77,7 @@ export default function CropDoctor() {
   const [spectralStats, setSpectralStats] = useState(null);
   const spectralCanvasRef = useRef(null);
   const [selectedSample, setSelectedSample] = useState(null);
+  const [ask, setAsk] = useState(null); // { img, n }: the farmer tapped "Ask Agros AI" for this photo
   const [cloudConsent, setCloudConsent] = useState(false);
   const [note, setNote] = useState('');
   const [st, setSt] = useState({ phase: 'idle' }); // idle | checking | done | off | error
@@ -672,7 +673,24 @@ export default function CropDoctor() {
                     {T(`নমুনা ছবি, আপনার খেতের নয়। ছবির উৎসে লেখা: `, 'A sample photo, not your field. Its source says: ')}<b>{L(sample.name)}</b>{sample.place ? ` (${L(sample.place)})` : ''}{T('। মডেলকে এই নাম জানানো হয় না; নিচের উত্তরের সঙ্গে মিলিয়ে দেখুন।', '. The models are not told this; compare it with their answer below.')}
                   </p>
                 )}
-                {(st.phase !== 'done' || st.offlineFallback) && (
+                <div className="mt-4 flex flex-wrap justify-center gap-2.5">
+                  {st.phase !== 'checking' && (st.phase !== 'done' || st.offlineFallback) && (
+                    <>
+                      {hasPhoneModel(crop) && <Button onClick={() => setAsk({ img, n: (ask?.n ?? 0) + 1 })} className="btn-gloss min-h-[48px] shadow-sm"><ScanLine size={17} />{T('Ask Agros AI · জিজ্ঞাসা করুন', 'Ask Agros AI')}</Button>}
+                      <Button variant="secondary" onClick={() => runOfflineAssessment()} className="min-h-[48px]"><Sparkles size={16} />{T('অফলাইনে দেখুন', 'Check offline')}</Button>
+                    </>
+                  )}
+                  {st.phase === 'checking' && (
+                    <Button disabled loading={true}>{T('খুঁটিয়ে দেখছে…', 'Looking closely…')}</Button>
+                  )}
+                  <Button variant="secondary" onClick={reset}><X size={16} />{T('অন্য ছবি', 'Another photo')}</Button>
+                </div>
+                {st.phase !== 'checking' && (
+                  <p className="mx-auto mt-2 max-w-xl text-[12px] text-muted">{T('Agros-এর নিজের মডেল এই ফোনেই ছবিটি দেখে; সমাধান আসে সরকারি বই ও পাতা থেকে। ছবি কোথাও যায় না।', 'Agros’s own model reads the photo on this phone; the steps come from government books and pages. The photo goes nowhere.')}</p>
+                )}
+                {st.phase !== 'checking' && (st.phase !== 'done' || st.offlineFallback) && (
+                  <details className="mx-auto mt-2 max-w-xl text-left text-[12.5px]">
+                    <summary className="flex min-h-[44px] cursor-pointer items-center justify-center text-muted underline">{T('গুগলের AI-র মতামতও চান? (ঐচ্ছিক)', 'Want Google’s AI to look too? (optional)')}</summary>
                   <label className="mx-auto mt-3 flex min-h-11 max-w-xl cursor-pointer items-start gap-2 rounded-xl border border-border bg-white/80 p-3 text-left text-[12.5px] leading-5 text-ink/80">
                     <input
                       type="checkbox"
@@ -682,19 +700,9 @@ export default function CropDoctor() {
                     />
                     <span>{T('অনলাইন AI যাচাই বেছে নিলে ছবি, গ্রাম/ইউনিয়ন/উপজেলা, ফসলের স্তর, আবহাওয়া, উপগ্রহ ও মাটির তথ্য এবং আমার লেখা কনফিগার করা ক্লাউড AI সেবায় পাঠাতে সম্মতি দিচ্ছি। ছবির GPS মুছে যায়; আমার নাম পাঠানো হয় না।', 'I agree that online AI review may send the photo, village/union/upazila, crop stage, weather, satellite and soil details, and my note to the configured cloud AI service. Photo GPS is removed; my name is not included.')}</span>
                   </label>
+                    <Button variant="secondary" disabled={!cloudConsent} onClick={check} className="mt-2 min-h-[44px]">{T('গুগলের AI-তে পাঠান', 'Send to Google’s AI')}</Button>
+                  </details>
                 )}
-                <div className="mt-4 flex flex-wrap justify-center gap-2.5">
-                  {st.phase !== 'checking' && (st.phase !== 'done' || st.offlineFallback) && (
-                    <>
-                      <Button disabled={!cloudConsent} onClick={check} className="btn-gloss min-h-[48px] shadow-sm"><ScanLine size={17} />{T('ক্লাউড AI-তে দেখান', 'Ask cloud AI')}</Button>
-                      <Button variant="secondary" onClick={() => runOfflineAssessment()} className="min-h-[48px]"><Sparkles size={16} />{T('অফলাইনে দেখুন', 'Check offline')}</Button>
-                    </>
-                  )}
-                  {st.phase === 'checking' && (
-                    <Button disabled loading={true}>{T('খুঁটিয়ে দেখছে…', 'Looking closely…')}</Button>
-                  )}
-                  <Button variant="secondary" onClick={reset}><X size={16} />{T('অন্য ছবি', 'Another photo')}</Button>
-                </div>
               </div>
             ) : (
               <div className="py-3">
@@ -755,7 +763,7 @@ export default function CropDoctor() {
 
           {/* the crop's own phone model (rice, wheat, mustard, lentil) and the insect model, each shown once a Kaggle or
               Colab run has written its results (a real photo only) */}
-          <PhoneCropModel crop={crop} img={img} sample={Boolean(sample)} onCrop={(id) => chooseCrop(id === 'rice' ? (amanNow ? 'aman' : 'boro') : id)} />
+          <PhoneCropModel crop={crop} img={img} sample={sample} ask={ask?.img === img ? ask.n : 0} onCrop={(id) => chooseCrop(id === 'rice' ? (amanNow ? 'aman' : 'boro') : id)} />
 
           <label className="mt-4 block" htmlFor="cd-note">
             <span className="text-[14px] font-semibold text-ink">

@@ -28,7 +28,7 @@ export const STEPS = {
   morning_water: { bn: 'সেচ দিন সকালে, শেষ বিকেলে নয়, যাতে পাতা রাতে ভেজা না থাকে।', en: 'Irrigate in the morning, not late afternoon, so leaves are not wet at night.', on: /সকালে সেচ/ },
   root_water: { bn: 'গাছের ওপর দিয়ে নয়, গোড়ায় সেচ দিন।', en: 'Water at the base, not over the plants.', on: /গোড়ায় সেচ/ },
   no_flood: { bn: 'জমি ভাসিয়ে সেচ দেবেন না।', en: 'Do not flood-irrigate.', on: /প্লাবন সেচের পরিবর্তে/ },
-  steady_water: { bn: 'নিয়মিত পরিমিত সেচ দিন।', en: 'Water regularly and in moderation.', on: /পরিমিত সেচ|নিয়মিত সেচ/ },
+  steady_water: { bn: 'নিয়মিত পরিমিত সেচ দিন।', en: 'Water regularly and in moderation.', on: /পরিমিত সেচ|নিয়মিত সেচ|পরিমিত ও সময়মত/ },
   dry_work: { bn: 'পাতা শুকনো থাকলে তবেই বাগানে কাজ করুন; ভেজা পাতায় রোগ ছড়ায়।', en: 'Work among the plants only when leaves are dry; wet leaves spread the disease.', on: /পাতা শুকনো/ },
   hand_kill: { bn: 'শুরুতে অল্প পোকা থাকলে হাতে পিষে মেরে ফেলুন।', en: 'Early on, when there are few, crush the insects by hand.', on: /হাত দিয়ে (পিশে|ডিম)/ },
   hand_net: { bn: 'হাতজাল দিয়ে পোকা ধরে মেরে ফেলুন।', en: 'Catch the insects with a hand net and kill them.', on: /হাত ?জাল/ },
@@ -46,7 +46,14 @@ export const STEPS = {
   replant_clean: { bn: 'ফাঁকা জায়গায় রোগমুক্ত চারা লাগান।', en: 'Fill the gaps with healthy plants.', on: /রোগমুক্ত চারা রোপন|কুশি এনে/ },
   stop_water: { bn: 'আক্রান্ত জমিতে সেচ বন্ধ রাখুন।', en: 'Stop irrigating the affected field.', on: /সেচ বন্ধ/ },
   loosen: { bn: 'সেচ বা বৃষ্টির পর গাছের গোড়ার মাটি আলগা করে দিন।', en: 'After irrigation or rain loosen the soil at the base of the plants.', on: /গোড়ার মাটি আলগা/ },
+  mulch: { bn: 'খড় বা শুকনা কচুরিপানা দিয়ে গাছের গোড়ার মাটি ঢেকে দিন, যাতে রস থাকে।', en: 'Cover the soil with straw or dry water hyacinth so it stays moist.', on: /মালচিং|ঢেকে দেয়া/ },
+  pick_bored: { bn: 'প্রতিদিন পোকাধরা ফুল ও ফল তুলে নষ্ট করুন।', en: 'Pick off and destroy bored flowers and fruit every day.', on: /প্রতিদিন পোকাসহ/ },
+  less_water: { bn: 'অতিরিক্ত সেচ দেবেন না।', en: 'Do not over-irrigate.', on: /অতিরিক্ত সেচ/ },
+  sort_store: { bn: 'আলু ভালো করে বেছে তবেই গুদামে রাখুন।', en: 'Sort the potatoes well before storing them.', on: /বাছাই/ },
+  cure: { bn: 'গুদামে তোলার আগে আলু ঠিকমতো কিউরিং করুন।', en: 'Cure the potatoes properly before storage.', on: /কিউরিং/ },
+  no_injured: { bn: 'কাটা বা থেঁতলানো আলু ব্যবহার করবেন না।', en: 'Do not use cut or crushed potatoes.', on: /ক্ষতিগ্রস্ত টিউবার/ },
   // for the next crop
+  shallow: { bn: 'বীজ আলু বেশি গভীরে লাগাবেন না।', en: 'Do not plant the seed potatoes too deep.', on: /বেশি গভীরে/ },
   clean_seed: { bn: 'পরের বার রোগমুক্ত বীজ বা চারা নিন।', en: 'Next time use disease-free seed or seedlings.', on: /(রোগমুক্ত|ভাইরাসমুক্ত|সুস্থ|সুস্থ্য|স্বাস্থ্যবান).{0,40}(বীজ|চারা|গাছ|জমি|রাইজোম|কন্দ)|রোগমুক্ত আনূমোদিত বীজ/ },
   no_own_seed: { bn: 'এই জমি বা বাগান থেকে বীজ, চারা বা কন্দ রাখবেন না।', en: 'Do not keep seed, seedlings or corms from this field.', on: /(থেকে|খেকে) (বীজ|চারা).{0,60}না/ },
   tolerant: { bn: 'রোগ-সহনশীল জাত চাষ করুন; আপনার এলাকার জাত অফিসারের কাছে জানুন।', en: 'Grow a tolerant variety; ask your officer which suits your area.', on: /সহনশীল|প্রতিরোধ/ },
@@ -122,6 +129,14 @@ export const REMEDIES = {
     mosaic_virus: p('সিমের ভাইরাসজনিত রোগ', ['pull_plants'], [], { kind: 'virus' }),
   } },
   potato: { cropId: 69, of: { late_blight: p('আলুর নাবী ধ্বসা রোগ', ['drainage', 'no_urea'] /* the guide's morning irrigation is left out: BARI says stop */, ['tolerant', 'balanced', 'rotate', 'no_own_seed']) } },
+  potatotuber: { cropId: 69, of: {
+    soft_rot: p('আলুর নরম পচা রোগ', ['pull_plants', 'drainage'], [], { spray: false }),
+    common_scab: p('আলুর স্ক্যাব রোগ', [], ['clean_seed', 'no_urea']),
+  } },
+  tomatofruit: { cropId: 80, of: {
+    blossom_end_rot: p('টমেটোর ব্লোজম ইন্ড রট রোগ', ['mulch', 'steady_water', 'balanced'], [], { spray: false }),
+    pest_damage: p('টমেটোর ফল ছিদ্রকারী পোকা', ['pick_bored', 'fallen'], ['early', 'balanced'], { kind: 'pest' }),
+  } },
   eggplant: { cropId: 70, of: {
     little_leaf: p('বেগুনের ক্ষুদে পাতা রোগ', ['pull_plants']),
     mosaic_virus: p('বেগুনের ভাইরাসজনিত মোজাইক রোগ', ['pull_plants'], [], { kind: 'virus' }),
@@ -190,6 +205,14 @@ export const BOOK_REMEDIES = {
     rust: b('চীনাবাদামের মরিচা রোগ', '২৪২', 'fungus', ['residue']),
   },
   potato: { late_blight: b('আলুর মড়ক বা নাবী ধ্বসা রোগ', '৩৩৩', 'fungus', ['clean_seed'], ['stop_water']) },
+  potatotuber: {
+    common_scab: b('আলুর দাদ রোগ', '৩৩৫–৩৩৬', null, ['clean_seed']),
+    black_scurf: b('আলুর স্টেম ক্যাঙ্কার বা স্কার্ফ রোগ', '৩৩৭', null, ['clean_seed', 'shallow']),
+    soft_rot: b('আলুর নরম পচা রোগ', '৩৩৯', null, ['clean_seed', 'early'], ['less_water', 'sort_store']),
+    blackleg: b('আলুর কালো পা ও নরম পচা রোগ', '৩৩৯', null, ['clean_seed', 'early'], ['less_water', 'sort_store']),
+    brown_rot: b('আলুর ব্যাকটেরিয়াজনিত ঢলে পড়া রোগ', '৩৪০', 'bacterium', ['clean_seed'], ['pull_plants', 'stop_water']),
+    dry_rot: b('আলুর শুকনো পচা রোগ', '৩৪১', 'fungus', ['early'], ['sort_store', 'cure', 'no_injured']),
+  },
   eggplant: {
     phomopsis_blight: b('বেগুনের কাণ্ড পচা ও ফল পচা (ফমপসি)', '৪৬০–৪৬১', null, ['clean_seed', 'rotate', 'residue'], ['loosen']),
     wilt: b('বেগুনের ঢলেপড়া রোগ', '৪৬১', null, ['tolerant'], ['pull_plants']),

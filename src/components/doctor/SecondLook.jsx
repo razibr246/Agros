@@ -7,6 +7,7 @@ import { useStore } from '../../store';
 import { Button, Note, Tags } from '../ui';
 import { num } from '../../engine/dates';
 import { RECORD, cropSeen, problemsFor } from '../../engine/secondLook';
+import { baseCrop } from '../../engine/cropModels';
 
 const FAIL = {
   429: ['এই ঘণ্টায় অনেক ছবি দেখা হয়েছে। একটু পরে আবার চেষ্টা করুন।', 'Too many photos this hour. Try again later.'],
@@ -24,7 +25,7 @@ export default function SecondLook({ farmCrop, img, vote, result, onVote, onCrop
     try {
       const r = await fetch(`${import.meta.env.BASE_URL || './'}api/secondlook`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(90_000),
-        body: JSON.stringify({ image: img.split(',').pop(), crop: farmCrop, known }),
+        body: JSON.stringify({ image: img.split(',').pop(), crop: baseCrop(farmCrop), known }),
       });
       const j = (r.headers.get('content-type') || '').includes('json') ? await r.json() : null;
       if (r.ok && j && 'pick' in j) { setPhase('idle'); onVote(j); } else setPhase(r.ok || r.status === 404 ? 503 : r.status);

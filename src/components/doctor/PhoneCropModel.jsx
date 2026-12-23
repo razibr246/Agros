@@ -2,13 +2,13 @@
 // (src/data/models/colab/doctor_<crop>_results.json, written by notebooks/local/run_doctor_crops.py), and only for a real
 // photo. It states the model's held-back test record beside every answer and names a class only at the cut-off chosen
 // on validation photos; without one it shows its closest guesses and no name. The photo never leaves the phone.
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Loader2, Smartphone } from 'lucide-react';
 import { useStore } from '../../store';
 import { Button, Note, Tags } from '../ui';
 import { num, bnDigits } from '../../engine/dates';
 import { MODELS, hasPhoneModel, runPhoneModel } from '../../ai/phoneDoctor';
-import { treatmentFor, CROP_MODEL_LIMITS, MODEL_FOR, GATE_NAMES } from '../../engine/cropModels';
+import { treatmentFor, CROP_MODEL_LIMITS, MODEL_FOR, GATE_NAMES, HARVEST, baseCrop, isHarvest } from '../../engine/cropModels';
 import { diseaseCard } from '../../engine/diseaseCard';
 import { officerRoute, officerRequest } from '../../engine/doctorRouting';
 import { visualEvidence } from '../../engine/visualEvidence';
@@ -22,20 +22,38 @@ import { combine, optionsWith, asCloud, RECORD } from '../../engine/secondLook';
 export { hasPhoneModel };
 
 /** The crop's own model (rice for every rice season) and the pest model, which serves every crop. */
-export default function PhoneCropModel({ crop, img, onCrop = null, sample = false }) {
-  const model = MODEL_FOR[crop];
+export default function PhoneCropModel({ crop, img, onCrop = null, sample = null, ask = 0 }) {
+  const { T, L } = useStore();
+  const harvest = MODELS[HARVEST[crop]?.model] ? HARVEST[crop] : null;
+  const [pick, setPick] = useState(null); // { img, part }: which part this photo shows, as the farmer said
+  const part = harvest ? (pick?.img === img ? pick.part : sample?.part) ?? 'leaf' : 'leaf';
+  const model = part === 'harvest' ? harvest.model : MODEL_FOR[crop];
   return (
     <>
-      {model && <ModelCard crop={model} farmCrop={crop} img={img} onCrop={onCrop} sample={sample} />}
+      {harvest && img && (
+        <fieldset className="mt-4">
+          <legend className="text-[14px] font-semibold text-ink">{T('ছবিটি কিসের?', 'What does the photo show?')}</legend>
+          <div className="mt-1.5 grid grid-cols-2 gap-2">
+            {[['leaf', { bn: 'পাতা বা গাছ', en: 'Leaf or plant' }], ['harvest', harvest.part]].map(([id, name]) => (
+              <button key={id} type="button" aria-pressed={part === id} onClick={() => setPick({ img, part: id })}
+                className={`min-h-[44px] rounded-xl border px-3 text-[14px] font-semibold ${part === id ? 'border-primary-700 bg-primary-700 text-white' : 'border-border bg-white text-ink'}`}>{L(name)}</button>
+            ))}
+          </div>
+        </fieldset>
+      )}
+      {model && <ModelCard key={model} crop={model} farmCrop={part === 'harvest' ? model : crop} img={img} onCrop={onCrop} sample={Boolean(sample)} ask={ask} />}
       <ModelCard crop="pest" farmCrop={crop} img={img} />
     </>
   );
 }
 
-function ModelCard({ crop, farmCrop, img, onCrop, sample }) {
+function ModelCard({ crop, farmCrop, img, onCrop, sample, ask = 0 }) {
   const { s, T, L, dispatch, farmer, toast, today } = useStore();
   const lang = s.lang;
   const rec = MODELS[crop];
+  const box = useRef(null), runRef = useRef(null);
+  // "Ask Agros AI" on the page starts the crop's own model and brings its answer into view
+  useEffect(() => { if (ask && crop !== 'pest') { runRef.current?.(); box.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, [ask]);
   const [st, setSt] = useState(null); // { img, crop, phase: running | done | error, res }
   const [sentFor, setSentFor] = useState(null); // the photo whose officer request was made (one per photo)
   const [match, setMatch] = useState(null); // { img, crop, pick }: the example the farmer said looks like this photo
@@ -54,8 +72,8 @@ function ModelCard({ crop, farmCrop, img, onCrop, sample }) {
     if (!farmer || sentFor === img) return;
     const { visual, card, route, second } = caseOf(out);
     const id = `CD-${farmer.id}-${Date.now().toString(36)}`;
-    dispatch({ type: 'addRequest', req: officerRequest({ farmer, crop: farmCrop, visual, card, route: { ...route, auto }, image: img, match: match?.img === img && match.crop === crop ? match.pick : null,
-      phone: out?.res ?? null, second, today, id }) });
+    dispatch({ type: 'addRequest', req: { ...officerRequest({ farmer, crop: farmCrop, visual, card, route: { ...route, auto }, image: img, match: match?.img === img && match.crop === crop ? match.pick : null,
+      phone: out?.res ?? null, second, today, id }), crop: baseCrop(farmCrop) } });
     setSentFor(img);
     toast(auto ? 'নিশ্চিত না হওয়া ছবিটি কর্মকর্তার তালিকায় গেছে (ডেমো: এই ব্রাউজারে রাখা)' : 'ছবিটি কর্মকর্তার তালিকায় গেছে (ডেমো: এই ব্রাউজারে রাখা)',
       auto ? 'The unsure photo went to your officer’s list (demo: kept in this browser)' : 'The photo went to your officer’s list (demo: kept in this browser)');
@@ -82,14 +100,15 @@ function ModelCard({ crop, farmCrop, img, onCrop, sample }) {
     }
   };
 
+  runRef.current = run;
   return (
-    <div className="mt-4 rounded-xl border border-primary-200 bg-primary-50/70 p-3 text-[12.5px] leading-5 text-primary-950 shadow-2xs">
+    <div ref={box} className="mt-4 scroll-mt-24 rounded-xl border border-primary-200 bg-primary-50/70 p-3 text-[12.5px] leading-5 text-primary-950 shadow-2xs">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="flex items-center gap-1.5 font-bold text-primary-900">
           <Smartphone size={15} className="text-primary-700" />
           {crop === 'pest'
             ? T('কোন পোকা? ফোনের মডেলে চিনুন · ইন্টারনেট লাগে না', 'Which insect? Phone model · no internet needed')
-            : T('এই ফোনেই ছবির মডেল · ইন্টারনেট লাগে না', 'Photo model on this phone · no internet needed')}
+            : T('Agros AI · এই ফোনেই চলে, ইন্টারনেট লাগে না', 'Agros AI · runs on this phone, no internet needed')}
         </span>
         <Tags list={['MODEL']} />
       </div>
@@ -114,7 +133,7 @@ function ModelCard({ crop, farmCrop, img, onCrop, sample }) {
         <>
           {now?.phase === 'error' && <Note tone="warn" className="mt-2">{T('এই যন্ত্রে মডেলটি চালু হলো না। অনলাইন ডাক্তার বা কর্মকর্তাকে দেখান।', 'The model could not start on this device. Use the online doctor or show your officer.')}</Note>}
           <Button variant="secondary" className="mt-2.5" onClick={run}>
-            <Smartphone size={16} />{T('ফোনের মডেলে দেখুন (প্রথমবার মডেলটি নামবে, ~৩০ এমবি)', 'Check on this phone (first time downloads the model, ~30 MB)')}
+            <Smartphone size={16} />{T('Ask Agros AI · জিজ্ঞাসা করুন (প্রথমবার মডেলটি নামবে, ~৩০ এমবি)', 'Ask Agros AI (first time downloads the model, ~30 MB)')}
           </Button>
         </>
       ) : now.phase === 'running' ? (
@@ -126,7 +145,9 @@ function ModelCard({ crop, farmCrop, img, onCrop, sample }) {
         </Note>
       ) : now.gate && !now.gate.ok ? (
         <Note tone="warn" className="mt-2.5">
-          {crop === 'pest'
+          {now.gate.harvest
+            ? T(`এটি ${L(HARVEST[baseCrop(crop)].part)}-এর ছবি মনে হচ্ছে না। পাতা হলে ওপরে "পাতা বা গাছ" বেছে নিন, নইলে কাছ থেকে আবার তুলুন।`, `This does not look like a photo of a ${HARVEST[baseCrop(crop)].part.en.toLowerCase()}. For a leaf choose "Leaf or plant" above, or take a closer photo.`)
+            : crop === 'pest'
             ? T('ছবিতে কোনো গাছ বা পোকা দেখা যাচ্ছে না। ফসলের পাতা বা পোকার কাছ থেকে পরিষ্কার ছবি তুলুন।', 'This photo does not show a plant or an insect. Take a clear close-up of the crop leaf or the insect.')
             : T(`এটি ${GATE_NAMES[crop]?.bn ?? crop}-এর ছবি মনে হচ্ছে না (দেখে মনে হচ্ছে: ${GATE_NAMES[now.gate.seen]?.bn ?? now.gate.seen}), তাই কোনো রোগের নাম বলা হলো না। ${now.gate.insect ? 'পোকা হলে নিচের পোকার মডেলে দেখুন। ' : ''}ঠিক ফসল বেছে নিন বা আক্রান্ত পাতার কাছ থেকে ছবি তুলুন।`,
               `This does not look like a ${GATE_NAMES[crop]?.en ?? crop} photo (it looks like ${GATE_NAMES[now.gate.seen]?.en ?? now.gate.seen}), so no disease is named. ${now.gate.insect ? 'For an insect, use the insect model below. ' : ''}Choose the right crop or take a close-up of the affected leaf.`)}
@@ -175,7 +196,8 @@ function ModelCard({ crop, farmCrop, img, onCrop, sample }) {
           </>)}
         </div>
       )}
-      {routes && now?.phase === 'done' && now.res && <LadderCard answer={ladder(farmCrop, now.res)} named={Boolean(now.res.sure)} />}
+      {/* the ladder's record was measured on leaves only */}
+      {routes && !isHarvest(crop) && now?.phase === 'done' && now.res && <LadderCard answer={ladder(farmCrop, now.res)} named={Boolean(now.res.sure)} />}
       {routes && now && (now.phase === 'error' || (now.phase === 'done' && !now.quality)) && (
         <SecondLook key={`${farmCrop}:${img.length}`} farmCrop={farmCrop} img={img} vote={vote} result={combine(farmCrop, now.res ?? null, vote)}
           onVote={(v) => {
@@ -190,7 +212,7 @@ function ModelCard({ crop, farmCrop, img, onCrop, sample }) {
         const card = pick && pick.id !== 'none' ? diseaseCard(farmCrop, pick.id) : null;
         return (
           <CompareCard options={options.length > 1 ? options : []} img={img} picked={pick}
-            note={vote ? T(`আলাদা রাখা ${num(RECORD.shown.n, 'bn')}টি ইন্টারনেটের ছবিতে (৯টি ফসল) আসল সমস্যাটি এই তালিকায় ছিল ${num(RECORD.shown.right, 'bn')}টিতে। `, `On ${RECORD.shown.n} web photos kept aside (9 crops), the real problem was in this list for ${RECORD.shown.right}. `) : null} onPick={(p) => setMatch(p && { img, crop, pick: p })}>
+            note={vote && !isHarvest(crop) ? T(`আলাদা রাখা ${num(RECORD.shown.n, 'bn')}টি ইন্টারনেটের ছবিতে (৯টি ফসল) আসল সমস্যাটি এই তালিকায় ছিল ${num(RECORD.shown.right, 'bn')}টিতে। `, `On ${RECORD.shown.n} web photos kept aside (9 crops), the real problem was in this list for ${RECORD.shown.right}. `) : null} onPick={(p) => setMatch(p && { img, crop, pick: p })}>
             {card && <CardView card={card} T={T} observed />}
           </CompareCard>
         );

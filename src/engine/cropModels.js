@@ -137,6 +137,25 @@ export const CROP_CLASS_NAMES = {
     yellowish: { bn: 'পাতা হলুদ হওয়া', en: 'Yellowing leaves' },
     healthy: { bn: 'সুস্থ', en: 'Healthy' },
   },
+  // the harvested part, not the leaf (HARVEST below)
+  tomatofruit: {
+    healthy: { bn: 'সুস্থ টমেটো', en: 'Healthy fruit' },
+    blossom_end_rot: { bn: 'ফলের নিচের দিক পচা (ব্লোজম ইন্ড রট)', en: 'Blossom end rot' },
+    pest_damage: { bn: 'পোকায় ছিদ্র করা বা খাওয়া ফল', en: 'Fruit eaten or bored by insects' },
+    bacterial_spot: { bn: 'ব্যাকটেরিয়াজনিত দাগ', en: 'Bacterial spot' },
+    catface: { bn: 'বিকৃত ফল (ক্যাটফেস)', en: 'Misshapen fruit (catface)' },
+  },
+  potatotuber: {
+    healthy: { bn: 'সুস্থ আলু', en: 'Healthy tuber' },
+    common_scab: { bn: 'দাদ রোগ (স্ক্যাব)', en: 'Common scab' },
+    black_scurf: { bn: 'কালো দাগ (স্কার্ফ)', en: 'Black scurf' },
+    dry_rot: { bn: 'শুকনো পচা', en: 'Dry rot' },
+    soft_rot: { bn: 'নরম পচা', en: 'Soft rot' },
+    brown_rot: { bn: 'বাদামি পচা (ব্যাকটেরিয়া)', en: 'Brown rot' },
+    blackleg: { bn: 'কালো পা রোগ', en: 'Blackleg' },
+    pink_rot: { bn: 'গোলাপি পচা', en: 'Pink rot' },
+    bruising: { bn: 'আঘাতে ভেতরে কালো দাগ', en: 'Blackspot bruising' },
+  },
   pest: {
     rice_leaf_roller: { bn: 'পাতা মোড়ানো পোকা', en: 'Rice leaf roller' },
     rice_leaf_caterpillar: { bn: 'ধানের পাতা খাওয়া লেদা', en: 'Rice leaf caterpillar' },
@@ -175,6 +194,27 @@ export const MODEL_FOR = {
   ...Object.fromEntries(NEW_CROP_LIST.map((c) => [c.id, c.id])),
 };
 
+// The part a farmer harvests has a model of its own: a leaf model shown a fruit or a tuber names a leaf disease. The farmer
+// says which part the photo shows (components/doctor/PhoneCropModel.jsx). Its id stands in for the crop wherever classes are read.
+export const HARVEST = {
+  tomato: { model: 'tomatofruit', part: { bn: 'টমেটো ফল', en: 'Tomato fruit' } },
+  potato: { model: 'potatotuber', part: { bn: 'আলু (কন্দ)', en: 'Potato tuber' } },
+};
+/** The crop a model id belongs to: tomatofruit -> tomato; any other id is returned as it is. */
+export const baseCrop = (id) => Object.keys(HARVEST).find((c) => HARVEST[c].model === id) ?? id;
+export const isHarvest = (id) => baseCrop(id) !== id;
+
+/**
+ * A harvest model's answer. It was also taught 'other' (leaves, other produce, everyday things): when that is its first
+ * guess the photo is not of this part, and no problem may be named; otherwise 'other' is left out of what is shown.
+ */
+export function harvestAnswer(res) {
+  if (!res) return { notThis: false, res };
+  if (res.ranked?.[0]?.id === 'other') return { notThis: true, res: null };
+  const { other, ...probs } = res.probs ?? {};
+  return { notThis: false, res: { ...res, ranked: (res.ranked ?? []).filter((r) => r.id !== 'other'), probs } };
+}
+
 // Crops with a phone photo model but no place in the rotation engine (engine/crops.js): offered on the Crop Doctor page
 // for photos only.
 export const PHOTO_MODEL_CROPS = [
@@ -192,6 +232,8 @@ export const CROP_MODEL_LIMITS = {
     en: 'It knows flea beetle damage and aphids; the aphid photos are from other host plants (IP102), not mustard. It does not know Alternaria or white rust: no open photo set of them on mustard exists; describe the symptom in words and the symptom match checks it.',
   },
   tomato: { bn: 'টমেটো পাতার ১১টি অবস্থা চেনে; অন্য এলাকার মাঠের ছবিতে এর নিশ্চিত উত্তর ৫৯% ঠিক হয়েছে, তাই এটি শুধু সম্ভাব্য রোগ দেখায়।', en: 'It knows eleven tomato leaf conditions; on field photos from other places its sure answers were right 59% of the time, so it shows possibilities only.' },
+  tomatofruit: { bn: 'শুধু টমেটো ফলের ছবি, পাতা নয়।', en: 'Photos of the tomato fruit only, not leaves.' },
+  potatotuber: { bn: 'শুধু আলুর (কন্দের) ছবি, গাছ বা পাতা নয়; প্রশিক্ষণের ছবিগুলো প্লেট বা টেবিলে তোলা।', en: 'Photos of the potato itself only, not the plant; the training photos were taken on plates and tables.' },
   lentil: { bn: 'মসুরের চারটি অবস্থা চেনে।', en: 'It knows four lentil leaf conditions.' },
   rice: { bn: 'বাংলাদেশের ধানক্ষেতের ছবিতে শেখা; ধানের পাতার রোগ চেনে, পোকা নয়।', en: 'Trained on Bangladeshi rice field photos; it knows rice leaf diseases, not insects.' },
   potato: { bn: 'বাংলাদেশের মাঠের আলুর পাতার ছবিতে শেখা; অন্য খামারের ছবিতে এখনো মাপা হয়নি।', en: 'Trained on field photos of potato leaves from Bangladesh; not yet measured on photos from other farms.' },

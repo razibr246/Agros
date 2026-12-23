@@ -373,6 +373,10 @@ if os.environ.get('AGROS_ROUND4', '1') != '0':
     for _f in FIELD['eggplant']:   # a problem the model now knows is scored, no longer a false alarm
         if 'powdery_mildew' in _f['map']: _f['map'] = {**_f['map'], 'powdery_mildew': 'powdery_mildew'}
     for _c, _parts in ROUND4.items(): CROPS[_c]['parts'] = [*CROPS[_c]['parts'], *_parts]
+    # photos the learning loop found (scripts/learn/) reach every crop that has rows in the list, not only the four above
+    _wl = pathlib.Path(__file__).with_name('web_train_photos.json')
+    for _c in sorted({r[3] for r in json.loads(_wl.read_text())['rows']} if _wl.exists() else ()):
+        if _c != 'gate' and _c in CROPS and not any(p.get('kind') == 'web' for p in CROPS[_c]['parts']): CROPS[_c]['parts'] = [*CROPS[_c]['parts'], web(_c, 3)]
     # the Kaggle copy of the Ethiopian set matched no folder, so wheat had no field check; this copy carries its class names
     FIELD['wheat'] = [dict(hf='InriaXagriscienceFM/bread_wheat_wheat_leaf_ethiopia_stripe_rust_classification',
                            source='olyadgetch/wheat-leaf-dataset (Ethiopia), Hugging Face copy',
@@ -450,6 +454,21 @@ if os.environ.get('AGROS_GATE_WILD') == '1':
     CROPS['gate']['parts'] = [*[{**p, 'files': 2, 'cap': 900 if p.get('slug') in ('caltech256', 'plantdisease', 'ip02-dataset') else _per} for p in CROPS['gate']['parts']],
                               *[{**as_(CROPS[c]['parts'][0], c), 'cap': 500, 'files': 2} for c in NEW_CROPS], web('gate', 3)]
 # end of crop tables
+
+
+# 23 Dec 2026: the harvested part, not the leaf. tomatofruit learns from one district and is field-checked in another;
+# potatotuber's set holds many turned copies of the same potatoes, so both are split by look-alike groups (LOOKALIKE), never
+# photo by photo. The class 'other' (leaves, the other crop's harvest, everyday things) lets a model say "not my photo".
+_other = lambda f: 'other'
+_FRUIT = dict(kind='hf_files', repo='tomatica/tomato-fruit-disease', licence='CC-BY-4.0', source='tomatica/tomato-fruit-disease, Sanghiang (Majalengka, West Java) only', keep=_sanghiang)
+_TUBER = dict(kind='hf', repo='potato_disease_classification', licence='CC-BY-4.0', source='Project-AgML/potato_disease_classification (PotatoCare, Islam & Afrin 2025)',
+              alias={'miscellaneous': None, 'healthy_potatoes': 'healthy', 'blackspot_bruising': 'bruising'})
+_LEAVES = dict(kind='hf', repo='tomato_leaf_disease', licence='CC0-1.0', source='Project-AgML/tomato_leaf_disease, as "other"', alias={}, cls=_other, cap=250)
+_THINGS = dict(kind='folder', slug='caltech256', source='jessicali9530/caltech256, as "other"', licence='as published on Kaggle', cls=_other, cap=250)
+CROPS['tomatofruit'] = dict(bn='টমেটোর ফল', en='Tomato fruit', parts=[_FRUIT, {**_TUBER, 'source': _TUBER['source'] + ', as "other"', 'cls': _other, 'cap': 250}, _LEAVES, _THINGS])
+CROPS['potatotuber'] = dict(bn='আলুর কন্দ', en='Potato tuber', parts=[_TUBER, {**_FRUIT, 'source': _FRUIT['source'] + ', as "other"', 'cls': _other, 'cap': 250}, _LEAVES, _THINGS])
+FIELD['tomatofruit'] = [dict(hf_files='tomatica/tomato-fruit-disease', source='tomatica/tomato-fruit-disease, Samarang (Garut) only, another district', map='auto', keep=lambda p: not _sanghiang(p))]
+LOOKALIKE = {'tomatofruit', 'potatotuber'}
 
 
 def find_root(slug):
@@ -589,6 +608,31 @@ def split_groups(rows):
     return out, len(rows) - n
 
 
+def split_lookalikes(rows, per=12):
+    """70/15/15 by groups of photos that look alike, within each class: a photo and its turned, cropped or relit copy share a
+    group (k-means on ImageNet features averaged over four turns), so the test holds potatoes the model has not seen."""
+    from sklearn.cluster import KMeans
+    net = models.mobilenet_v3_large(weights=models.MobileNet_V3_Large_Weights.IMAGENET1K_V2); net.classifier = nn.Identity(); net = net.to(DEV).eval()
+    tf = T.Compose([T.Resize((224, 224)), T.ToTensor(), T.Normalize(MEAN, STD)]); X = []
+    with torch.no_grad():
+        for i in range(0, len(rows), 64):
+            x = torch.stack([tf(Image.open(f).convert('RGB')) for f, _, _ in rows[i:i + 64]]).to(DEV)
+            z = sum(net(torch.rot90(x, k, (2, 3))) for k in range(4)); X.append(nn.functional.normalize(z, dim=1).cpu().numpy())
+    X = np.concatenate(X); rng = np.random.default_rng(SEED); out = {'train': [], 'val': [], 'test': []}
+    for c in sorted({c for _, c, _ in rows}):
+        at = [i for i, x in enumerate(rows) if x[1] == c]
+        g = KMeans(min(per, max(3, len(at) // 4)), n_init=4, random_state=SEED).fit_predict(X[at])
+        ks = sorted(set(g)); rng.shuffle(ks); size = {k: int((g == k).sum()) for k in ks}; want = 0.15 * len(at); side = {}
+        for name in ('test', 'val'):   # whole groups until the side has its share
+            n = 0
+            for k in ks:
+                if n >= want or len(ks) - len(side) <= 1: break
+                if k in side or (n and n + size[k] > 1.6 * want): continue
+                side[k] = name; n += size[k]
+        for i, k in zip(at, g): out[side.get(k, 'train')].append(rows[i][:2])
+    return out
+
+
 train_tf = (T.Compose([T.RandomResizedCrop(IMG, scale=(0.25, 1.0), ratio=(0.5, 2.0)), T.RandomHorizontalFlip(), T.RandomVerticalFlip(),
                        T.RandomRotation(30), T.TrivialAugmentWide(), T.RandomApply([T.GaussianBlur(5, (0.1, 2.0))], p=0.25),
                        T.RandomGrayscale(0.03), T.ToTensor(), T.Normalize(MEAN, STD), T.RandomErasing(p=0.25, scale=(0.02, 0.15))])
@@ -718,6 +762,7 @@ def train_crop(crop):
     totals, items = photos_of(crop)
     rows, bad = cached(crop, items)
     sp, dup = split_groups(rows)
+    if crop in LOOKALIKE: sp = split_lookalikes(rows)
     classes = sorted({c for _, c, _ in rows}); idx = {c: i for i, c in enumerate(classes)}
     boost = max([p.get('boost', 1) for p in parts_of(crop)])
     n_web = sum(str(f) in WEB for f, _ in sp['train'])
@@ -788,7 +833,7 @@ def train_crop(crop):
                data=dict(sources=[dict(source=x['source'], licence=x['licence']) for x in parts_of(crop)], photos_in_source=totals,
                          used=len(rows), unreadable=bad, copies_grouped=dup, max_per_class=MAX_PER_CLASS,
                          split={k: len(v) for k, v in sp.items()},
-                         split_rule='70/15/15 by difference-hash group, seed 7; test from the same dataset as training (not other farms)'),
+                         split_rule='70/15/15 by groups of look-alike photos (k-means on ImageNet features, 12 a class): copies of one potato or fruit stay on one side' if crop in LOOKALIKE else '70/15/15 by difference-hash group, seed 7; test from the same dataset as training (not other farms)'),
                classes=classes, model=name, image_size=IMG, epochs=dict(head=EPOCHS_HEAD, fine=EPOCHS_FINE), history=history,
                target=TARGET, cut_from_validation=cut, validation=validation, results={name: dict(test=test)}, best=name, augmentation=AUG, field_check=field,
                note='Epoch and cut-off chosen on validation photos only; test photos scored once after training.')

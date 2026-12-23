@@ -48,6 +48,7 @@ import { BANNED_INGREDIENTS, COMMON_SAFE_REFERENCE } from '../../src/engine/pest
 import { PATHOGEN_LINKS } from '../../src/engine/diseaseAlerts.js';
 import { BD_CROP_DICTIONARY } from '../../src/engine/symptomTriage.js';
 import { FAIR_PRICE_CROPS } from '../../src/engine/fairPriceGuard.js';
+import { NEW_CROP_LIST } from '../../src/engine/newCropNames.js';
 import { DELIVERY_ZONES, PAYMENT_METHODS } from '../../src/engine/tradeTraceability.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -617,18 +618,21 @@ for (const z of DELIVERY_ZONES) {
   );
 }
 
-// Chunks: 13 shipped on-device ONNX Crop Doctor models (exact registry record)
+// Chunk: the shipped on-device Crop Doctor models (from the registry)
+const DOCTOR_CROP_NAMES = { rice: { bn: 'ধান', en: 'Rice' }, lentil: { bn: 'মসুর', en: 'Lentil' }, banana: { bn: 'কলা', en: 'Banana' }, chili: { bn: 'মরিচ', en: 'Chili' }, eggplant: { bn: 'বেগুন', en: 'Eggplant' },
+  maize: { bn: 'ভুট্টা', en: 'Maize' }, mango: { bn: 'আম', en: 'Mango' }, potato: { bn: 'আলু', en: 'Potato' }, tomato: { bn: 'টমেটো', en: 'Tomato' } };
 try {
   const reg = read('src/data/models/doctor_registry.json');
   const entries = reg?.models && typeof reg.models === 'object' ? Object.entries(reg.models) : [];
-  for (const [modelName, info] of entries) {
-    addChunk(
-      'doctor_models',
-      `On-device ONNX Model: ${modelName}`,
-      `ক্রপ ডক্টর অন-ডিভাইস মডেল (${modelName}): ${info?.file || modelName}। স্বাধীন মাঠ-যাচাইয়ে ৯৫% না পৌঁছানো পর্যন্ত নিশ্চিত রোগের নাম বলা হয় না।`,
-      `Crop Doctor on-device ONNX model (${modelName}): ${info?.file || modelName}. Only names a disease autonomously when independent field checks reach 95%.`,
-      ['doctor', 'onnx', 'model', modelName],
-    );
+  // one passage for all the models: 38 that differ only in the crop's name crowded real answers out of the search (held-out
+  // questions 31 of 35 in the top three, under the floor), so every rebuild was thrown away and Chakra stopped learning
+  const crops = entries.map(([crop]) => crop).filter((c) => c !== 'gate' && c !== 'pest');
+  if (crops.length) {
+    const name = (c, l) => NEW_CROP_LIST.find((x) => x.id === c)?.name[l] ?? DOCTOR_CROP_NAMES[c]?.[l] ?? RABI_CROPS[c]?.name?.[l] ?? c;
+    addChunk('doctor_models', 'On-device ONNX Models: Crop Doctor',
+      `ক্রপ ডক্টরের নিজস্ব মডেল ফোনেই ছবি দেখে, ${bnDigits(crops.length)}টি ফসল: ${crops.map((c) => name(c, 'bn')).join(', ')}। স্বাধীন মাঠ-যাচাইয়ে ৯৫% না পৌঁছানো পর্যন্ত নিশ্চিত রোগের নাম বলা হয় না।`,
+      `Crop Doctor's own models read photos on the phone, ${crops.length} crops: ${crops.map((c) => name(c, 'en')).join(', ')}. A disease is named on its own only when independent field checks reach 95%.`,
+      ['doctor', 'onnx', 'model']);
   }
 } catch { /* registry optional */ }
 

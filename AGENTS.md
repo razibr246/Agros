@@ -162,6 +162,12 @@ added there.
   scripts from a CDN, which the dev server does not show, so check a model change on the built app (`npm run build`, then serve `dist/` with the headers of `vercel.json`).
   The ladder (`engine/cropLadder.js`, `LadderCard.jsx`) says sick or not, then the sort of problem, from summed probabilities, each with
   its measured `RECORD`; re-measure with `doctor_web_score.mjs --fast --ladder` after a model changes. It never names a disease.
+- The learning loop (`scripts/learn/`, `npm run learn:status`; launchd `com.agros.learn` on the owner's Mac, every 30 min, installed by `scripts/learn/install.sh`): one job
+  a turn (new openly licensed disease photos, a phone model measured on the web photos, Chakra's knowledge base rebuilt and its search tested, Chakra's daily exam, the live site), follows
+  Kaggle runs and starts one for the weakest crop once it has 60 new photos and GPU hours. Rules in `plan.js` (tested): never a test photographer's photo, never a sample photo. It works in its own
+  worktree `.cache/learn/live`, and commits a photo model by itself only through `mayApply()` (promotion gate, better on both halves of the web photos, all tests, build). Do not loosen that.
+- Harvested parts (`tomatofruit`, `potatotuber` in `engine/cropModels.js` `HARVEST`): models of the fruit or tuber, not the leaf; offered only once their results file exists. "Ask Agros AI" on the
+  Crop Doctor runs Agros's own phone model; Google's AI is the optional one below it and must stay named as Google's.
 - Government support (`/farmer/support`): the programmes are hand-entered records in
   `src/data/support/` (each with its source URL and the `CHECKED` date; re-check them, never guess a figure), matched
   to the farmer's land, crops, water and place by `src/engine/support.js`. A pilot, announced or ended programme is never

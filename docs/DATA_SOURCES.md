@@ -180,3 +180,10 @@ in `src/data/support/sample_supply.js` are invented samples (DEMO).
 `npm run photos:paddy` (`scripts/photos/golden_paddy.mjs`) fetches *Ripened paddy.jpg* by G.Kiruthikan (CC BY-SA 4.0,
 https://commons.wikimedia.org/wiki/File:Ripened_paddy.jpg; taken in Sri Lanka) and writes `src/assets/images/golden-paddy-*.webp`.
 It replaced the harvest scene with farmers on the home gallery and /join (14 Dec 2026). Credited on `/credits` and in the image tooltip.
+
+## Harvested parts and the learning loop (23 Dec 2026)
+
+- `tomatica/tomato-fruit-disease` (Hugging Face, CC BY 4.0, West Java field photos): tomato fruit; Sanghiang district trains, Samarang district is only ever scored.
+- `Project-AgML/potato_disease_classification` (CC BY 4.0): potato tubers; it holds many turned copies of the same potatoes, so its held-back score alone is not trusted.
+- iNaturalist (CC0, CC BY, CC BY-SA, CC BY-NC, CC BY-NC-SA only): `scripts/learn/` lists new disease photos every half hour in `.cache/learn/new_photos.json`; rows used by a model that goes live are added to
+  `notebooks/local/web_train_photos.json`. Photographers of the test photos are never used.
