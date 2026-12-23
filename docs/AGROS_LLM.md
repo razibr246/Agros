@@ -10,18 +10,24 @@ the water balance and the forecast, a dose of its own, invented sources, wrong l
 |---|---|---|
 | `gemini` | `GEMINI_API_KEYS` | Gemini 4 (`GEMINI_AGENT_MODEL`, deep: `GEMINI_DEEP_MODEL`) |
 | `claude` | `ANTHROPIC_API_KEY` | Claude (`claude-opus-5-5`, deep: `ANTHROPIC_DEEP_MODEL`) |
+| `gemma` | the Gemini keys, always on | Gemma 4 26B and 31B, Google's open models, served by Google (`GEMMA_MODELS`, `off` to stop) |
+| `qwen`, `llama`, `gptoss` | `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_AI_TOKEN` | open models on Cloudflare Workers AI: 10,000 units a day free, no card (`QWEN_MODEL`, `LLAMA_MODEL`) |
 | `hf` | `HF_TOKEN` | open models in turn: Qwen, Llama, DeepSeek, Kimi, OpenAI gpt-oss, Mistral (`HF_AGENT_MODELS`) |
 | `meta` | `META_API_KEYS` | Meta AI (`META_AGENT_MODEL`) |
 | `agros` | `AGROS_LLM_URL` | Agros's own fine-tuned Gemma, on Ollama, vLLM or a Hugging Face endpoint |
 
-- `CHAKRA_COUNCIL=deep` (default): the council meets for deep thinking only; `all`: every turn; `off`: never.
+- `CHAKRA_COUNCIL=help` (default): the open models are on call for every question. Gemini (and Agros's own model once served)
+  answers first; the helpers start after 3 s (`CHAKRA_HELP_AFTER_MS`), or at once when that answer fails or does not pass the
+  check. The first answer with nothing against it is sent. Nothing is downloaded to a phone. Gemma alone solved 5 of 14 bench
+  questions on 23 Dec 2026 (7 had no answer within 20 s), so it is a backup, not the first voice.
+- `deep`: the council meets for deep thinking only; `all`: every turn; `off`: never.
   It needs at least two members; with one, Chakra answers as before.
 - Every member answers at once. Each answer is scored: passing the checks counts most, then fewer problems, the
   check's confidence ceiling, cited passages and speed. A red line or an empty reply never wins.
 - The council waits for everyone, but at most 20 s (55 s deep), and stops 3 s (6 s deep) after the first answer
   with nothing against it. The winner alone gets the one retry with the problems listed (`api/_answerGraph.js`).
 - The response carries `council`: who answered, their score, time and rule ids. No reply texts.
-- Cost: one call per member per question. That is why `deep` is the default.
+- Cost: one call per member per question. That is why helpers wait their turn by default.
 
 ## Agros's own model
 

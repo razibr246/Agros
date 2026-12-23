@@ -21,8 +21,11 @@ import { combine, optionsWith, asCloud, RECORD } from '../../engine/secondLook';
 
 export { hasPhoneModel };
 
-/** The crop's own model (rice for every rice season) and the pest model, which serves every crop. */
-export default function PhoneCropModel({ crop, img, onCrop = null, sample = null, ask = 0 }) {
+/** The insect model, which serves every crop: its own card further down the page. */
+export const PestModel = ({ crop, img }) => <ModelCard crop="pest" farmCrop={crop} img={img} />;
+
+/** The crop's own model (rice for every rice season), shown right under the photo once "Ask Agros AI" starts it (`ask`). */
+export default function PhoneCropModel({ crop, img, onCrop = null, sample = null, ask = 0, onAnswer = null }) {
   const { T, L } = useStore();
   const harvest = MODELS[HARVEST[crop]?.model] ? HARVEST[crop] : null;
   const [pick, setPick] = useState(null); // { img, part }: which part this photo shows, as the farmer said
@@ -41,19 +44,18 @@ export default function PhoneCropModel({ crop, img, onCrop = null, sample = null
           </div>
         </fieldset>
       )}
-      {model && <ModelCard key={model} crop={model} farmCrop={part === 'harvest' ? model : crop} img={img} onCrop={onCrop} sample={Boolean(sample)} ask={ask} />}
-      <ModelCard crop="pest" farmCrop={crop} img={img} />
+      {model && <ModelCard key={model} crop={model} farmCrop={part === 'harvest' ? model : crop} img={img} onCrop={onCrop} sample={Boolean(sample)} ask={ask} onAnswer={onAnswer} />}
     </>
   );
 }
 
-function ModelCard({ crop, farmCrop, img, onCrop, sample, ask = 0 }) {
+function ModelCard({ crop, farmCrop, img, onCrop, sample, ask = 0, onAnswer = null }) {
   const { s, T, L, dispatch, farmer, toast, today } = useStore();
   const lang = s.lang;
   const rec = MODELS[crop];
-  const box = useRef(null), runRef = useRef(null);
-  // "Ask Agros AI" on the page starts the crop's own model and brings its answer into view
-  useEffect(() => { if (ask && crop !== 'pest') { runRef.current?.(); box.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, [ask]);
+  const runRef = useRef(null);
+  // "Ask Agros AI" on the page starts the crop's own model
+  useEffect(() => { if (ask && crop !== 'pest') runRef.current?.(); }, [ask]);
   const [st, setSt] = useState(null); // { img, crop, phase: running | done | error, res }
   const [sentFor, setSentFor] = useState(null); // the photo whose officer request was made (one per photo)
   const [match, setMatch] = useState(null); // { img, crop, pick }: the example the farmer said looks like this photo
@@ -78,11 +80,26 @@ function ModelCard({ crop, farmCrop, img, onCrop, sample, ask = 0 }) {
     toast(auto ? 'নিশ্চিত না হওয়া ছবিটি কর্মকর্তার তালিকায় গেছে (ডেমো: এই ব্রাউজারে রাখা)' : 'ছবিটি কর্মকর্তার তালিকায় গেছে (ডেমো: এই ব্রাউজারে রাখা)',
       auto ? 'The unsure photo went to your officer’s list (demo: kept in this browser)' : 'The photo went to your officer’s list (demo: kept in this browser)');
   };
+  // the short answer the page writes on the photo itself: { img, phase, text, sure }
+  const shown = st?.img === img && st.crop === crop ? st : null;
+  useEffect(() => {
+    if (!onAnswer || !img || !shown) return;
+    const r = shown.res, p = r?.top ? `${bnDigitsIf(lang, Math.round(r.top.prob * 100))}%` : '';
+    const text = shown.phase === 'error' ? T('মডেলটি চালু হলো না', 'The model could not start')
+      : shown.quality ? T('ছবিটি আবার তুলুন', 'Take the photo again')
+      : shown.gate && !shown.gate.ok ? T('এই ফসলের ছবি মনে হচ্ছে না', 'Does not look like this crop')
+      : !r ? '' : r.withheld ? T('নাম বলা যাচ্ছে না', 'No name from this model')
+      : r.sure ? T(`সম্ভবত: ${r.top.bn} ${p}`, `Likely: ${r.top.en} ${p}`)
+      : r.gated ? T(`হতে পারে: ${r.top.bn} ${p}`, `Possibly: ${r.top.en} ${p}`) : T('নিশ্চিত নয়, নিচে দেখুন', 'Not sure, see below');
+    onAnswer({ img, phase: shown.phase, text, sure: Boolean(r?.sure) });
+  }, [st, img, lang]);
   if (!rec || !img) return null;
   // a result belongs to the photo and the crop it was run on: after a change of crop the photo is checked again
   const now = st?.img === img && st.crop === crop ? st : null;
   const finish = (more) => setSt((cur) => (cur?.img === img && cur.crop === crop ? { img, crop, ...more } : cur));
   const pct = (x) => (lang === 'bn' ? num(Math.round(x * 100), 'bn') : Math.round(x * 100));
+
+  const fieldRange = (l) => { const v = rec.field.map((f) => Math.round(f.accuracy * 100)), r = [...new Set([Math.min(...v), Math.max(...v)])].join('–'); return l === 'bn' ? bnDigits(r) : r; };
 
   const run = async () => {
     if (now?.phase === 'running') return;
@@ -101,8 +118,9 @@ function ModelCard({ crop, farmCrop, img, onCrop, sample, ask = 0 }) {
   };
 
   runRef.current = run;
+  if (routes && !now) return null; // the page's own button and tick start it
   return (
-    <div ref={box} className="mt-4 scroll-mt-24 rounded-xl border border-primary-200 bg-primary-50/70 p-3 text-[12.5px] leading-5 text-primary-950 shadow-2xs">
+    <div className="mt-4 rounded-xl border border-primary-200 bg-primary-50/70 p-3 text-[12.5px] leading-5 text-primary-950 shadow-2xs">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="flex items-center gap-1.5 font-bold text-primary-900">
           <Smartphone size={15} className="text-primary-700" />
@@ -112,28 +130,11 @@ function ModelCard({ crop, farmCrop, img, onCrop, sample, ask = 0 }) {
         </span>
         <Tags list={['MODEL']} />
       </div>
-      <p className="mt-1 text-primary-900/90">
-        {rec.cut != null
-          ? T(
-            `আলাদা রাখা ${bnDigits(rec.n)}টি পরীক্ষার ছবিতে (একই ডেটাসেট, অন্য খামার নয়): সব ধরলে ${pct(rec.accuracy)}% ঠিক; নিশ্চিত হয়ে উত্তর দিয়েছে ${bnDigits(rec.answered)}টিতে, তার ${bnDigits(rec.right)}টি ঠিক। ${CROP_MODEL_LIMITS[crop]?.bn ?? ''} ছবি ফোনের বাইরে যায় না।`,
-            `On ${rec.n} held-back test photos (same dataset, not other farms): ${pct(rec.accuracy)}% right over all; it was sure on ${rec.answered} and right on ${rec.right} of those. ${CROP_MODEL_LIMITS[crop]?.en ?? ''} The photo stays on the phone.`,
-          )
-          : T(
-            `আলাদা রাখা ${bnDigits(rec.n)}টি পরীক্ষার ছবিতে ${pct(rec.accuracy)}% ঠিক, কিন্তু যাচাইয়ের ছবিতে কোনো স্তরেই ${pct(rec.target)}% নিশ্চিত-ঠিক হয়নি, তাই এটি নাম বলে না, শুধু কাছাকাছি অনুমান দেখায়। ${CROP_MODEL_LIMITS[crop]?.bn ?? ''}`,
-            `${pct(rec.accuracy)}% right on ${rec.n} held-back test photos, but on validation photos it never reached ${pct(rec.target)}% when sure, so it names nothing and shows only its closest guesses. ${CROP_MODEL_LIMITS[crop]?.en ?? ''}`,
-          )}
-      </p>
-      {rec.field?.map((f) => (
-        <p key={f.source} className="mt-1 text-[12px] text-primary-900/80">
-          {T(`মাঠ যাচাই: অন্য উৎসের ${bnDigits(f.n)}টি ছবিতে (${f.source}, এই মডেল এগুলো থেকে শেখেনি) ${pct(f.accuracy)}% ঠিক।`,
-            `Field check: ${pct(f.accuracy)}% right on ${f.n} photos from another source (${f.source}) it never trained on.`)}
-        </p>
-      ))}
       {!now || now.phase === 'error' ? (
         <>
           {now?.phase === 'error' && <Note tone="warn" className="mt-2">{T('এই যন্ত্রে মডেলটি চালু হলো না। অনলাইন ডাক্তার বা কর্মকর্তাকে দেখান।', 'The model could not start on this device. Use the online doctor or show your officer.')}</Note>}
           <Button variant="secondary" className="mt-2.5" onClick={run}>
-            <Smartphone size={16} />{T('Ask Agros AI · জিজ্ঞাসা করুন (প্রথমবার মডেলটি নামবে, ~৩০ এমবি)', 'Ask Agros AI (first time downloads the model, ~30 MB)')}
+            <Smartphone size={16} />{crop === 'pest' ? T('পোকা চিনুন', 'Name the insect') : T('আবার চেষ্টা করুন', 'Try again')}
           </Button>
         </>
       ) : now.phase === 'running' ? (
@@ -196,6 +197,30 @@ function ModelCard({ crop, farmCrop, img, onCrop, sample, ask = 0 }) {
           </>)}
         </div>
       )}
+      <details className="mt-2 text-[12px]">
+        <summary className="flex min-h-[44px] cursor-pointer items-center text-primary-900/80 underline">
+          {rec.field?.length
+            ? T(`এই মডেল কতটা ঠিক? অন্য উৎসের ছবিতে ${fieldRange('bn')}% ঠিক`, `How often is it right? ${fieldRange('en')}% on photos from other sources`)
+            : T(`এই মডেল কতটা ঠিক? আলাদা রাখা ছবিতে ${pct(rec.accuracy)}% ঠিক`, `How often is it right? ${pct(rec.accuracy)}% on held-back photos`)}
+        </summary>
+      <p className="mt-1 text-primary-900/90">
+        {rec.cut != null
+          ? T(
+            `আলাদা রাখা ${bnDigits(rec.n)}টি পরীক্ষার ছবিতে (একই ডেটাসেট, অন্য খামার নয়): সব ধরলে ${pct(rec.accuracy)}% ঠিক; নিশ্চিত হয়ে উত্তর দিয়েছে ${bnDigits(rec.answered)}টিতে, তার ${bnDigits(rec.right)}টি ঠিক। ${CROP_MODEL_LIMITS[crop]?.bn ?? ''} ছবি ফোনের বাইরে যায় না।`,
+            `On ${rec.n} held-back test photos (same dataset, not other farms): ${pct(rec.accuracy)}% right over all; it was sure on ${rec.answered} and right on ${rec.right} of those. ${CROP_MODEL_LIMITS[crop]?.en ?? ''} The photo stays on the phone.`,
+          )
+          : T(
+            `আলাদা রাখা ${bnDigits(rec.n)}টি পরীক্ষার ছবিতে ${pct(rec.accuracy)}% ঠিক, কিন্তু যাচাইয়ের ছবিতে কোনো স্তরেই ${pct(rec.target)}% নিশ্চিত-ঠিক হয়নি, তাই এটি নাম বলে না, শুধু কাছাকাছি অনুমান দেখায়। ${CROP_MODEL_LIMITS[crop]?.bn ?? ''}`,
+            `${pct(rec.accuracy)}% right on ${rec.n} held-back test photos, but on validation photos it never reached ${pct(rec.target)}% when sure, so it names nothing and shows only its closest guesses. ${CROP_MODEL_LIMITS[crop]?.en ?? ''}`,
+          )}
+      </p>
+      {rec.field?.map((f) => (
+        <p key={f.source} className="mt-1 text-[12px] text-primary-900/80">
+          {T(`মাঠ যাচাই: অন্য উৎসের ${bnDigits(f.n)}টি ছবিতে (${f.source}, এই মডেল এগুলো থেকে শেখেনি) ${pct(f.accuracy)}% ঠিক।`,
+            `Field check: ${pct(f.accuracy)}% right on ${f.n} photos from another source (${f.source}) it never trained on.`)}
+        </p>
+      ))}
+      </details>
       {/* the ladder's record was measured on leaves only */}
       {routes && !isHarvest(crop) && now?.phase === 'done' && now.res && <LadderCard answer={ladder(farmCrop, now.res)} named={Boolean(now.res.sure)} />}
       {routes && now && (now.phase === 'error' || (now.phase === 'done' && !now.quality)) && (
@@ -239,6 +264,7 @@ function ModelCard({ crop, farmCrop, img, onCrop, sample, ask = 0 }) {
   );
 }
 
+const bnDigitsIf = (lang, n) => (lang === 'bn' ? num(n, 'bn') : n);
 const KIND_BN = { fungus: 'ছত্রাক', bacterium: 'ব্যাকটেরিয়া', virus: 'ভাইরাস', phytoplasma: 'ফাইটোপ্লাজমা', alga: 'শৈবাল', pest: 'পোকা বা মাকড়' };
 
 /** The answer card: what the disease is, its cause, the weather it likes, and what to do, each line with its source. */

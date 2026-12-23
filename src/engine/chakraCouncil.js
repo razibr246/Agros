@@ -39,7 +39,8 @@ export const councilSummary = (ranked) => ranked.map((c) => ({
 
 // Run every provider at once. Resolves when all have answered, when budgetMs runs out, or graceMs after the first
 // clean answer (a slower model gets that long to beat it). A provider that throws or returns an error just drops out.
-//   entries: [{ name, run: () => Promise<answer | { error }> }]
+//   entries: [{ name, run: () => Promise<answer | { error }>, after: ms }]   `after`: a helper that starts then, or at once when an
+//            earlier model fails or its answer does not pass clean; a clean answer before that means it is never asked
 //   check:   (answer) => checkReply result
 // → { ranked: [best first], tried: [names], late: [names still running] }
 export function runCouncil(entries, { check, cites = () => [], budgetMs = 20_000, graceMs = 3_000, now = () => Date.now() } = {}) {
@@ -47,16 +48,19 @@ export function runCouncil(entries, { check, cites = () => [], budgetMs = 20_000
   return new Promise((resolve) => {
     const got = [];
     const running = new Set(entries.map((e) => e.name));
+    const waiting = new Map(); // helpers not started yet: entry -> timer
     let done = false, grace = null, budget = null;
     const end = () => {
       if (done) return;
       done = true;
       clearTimeout(grace); clearTimeout(budget);
+      waiting.forEach((t, e) => { clearTimeout(t); running.delete(e.name); }); waiting.clear();
       resolve({ ranked: rankCandidates(got), tried: entries.map((e) => e.name), late: [...running] });
     };
     if (!entries.length) { end(); return; }
     budget = setTimeout(end, budgetMs);
-    for (const e of entries) {
+    const helpNow = () => { if (!done) [...waiting.keys()].forEach((e) => { clearTimeout(waiting.get(e)); waiting.delete(e); start(e); }); };
+    const start = (e) => {
       Promise.resolve().then(e.run).then((out) => {
         running.delete(e.name);
         if (done) return;
@@ -65,11 +69,13 @@ export function runCouncil(entries, { check, cites = () => [], budgetMs = 20_000
           c.check = check(c);
           c.cites = cites(c);
           got.push(c);
-          if (!grace && isClean(c)) grace = setTimeout(end, graceMs);
+          if (!grace && isClean(c)) { if (graceMs <= 0) { end(); return; } grace = setTimeout(end, graceMs); }
         }
+        if (!grace) helpNow();
         if (!running.size) end();
-      }, () => { running.delete(e.name); if (!done && !running.size) end(); });
-    }
+      }, () => { running.delete(e.name); if (!done && !running.size) end(); else helpNow(); });
+    };
+    for (const e of entries) if (e.after > 0) waiting.set(e, setTimeout(() => { waiting.delete(e); start(e); }, e.after)); else start(e);
   });
 }
 

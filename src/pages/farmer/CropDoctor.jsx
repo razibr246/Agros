@@ -23,7 +23,7 @@ import { clockText } from '../../engine/forecast';
 import SprayCheck from '../../components/fields/SprayCheck';
 import harvestModel from '../../data/models/harvest_model.json';
 import { harvestBrief } from '../../engine/harvestRecords';
-import PhoneCropModel, { hasPhoneModel } from '../../components/doctor/PhoneCropModel';
+import PhoneCropModel, { hasPhoneModel, PestModel } from '../../components/doctor/PhoneCropModel';
 import { PHOTO_MODEL_CROPS } from '../../engine/cropModels';
 import { photoCoverage } from '../../engine/photoCoverage';
 import cropSets95 from '../../data/models/colab/crop_disease_results.json';
@@ -77,7 +77,11 @@ export default function CropDoctor() {
   const [spectralStats, setSpectralStats] = useState(null);
   const spectralCanvasRef = useRef(null);
   const [selectedSample, setSelectedSample] = useState(null);
-  const [ask, setAsk] = useState(null); // { img, n }: the farmer tapped "Ask Agros AI" for this photo
+  const [ask, setAsk] = useState(null); // { img, n }: the farmer tapped "Ask Agros AI" for this photo, or ticked the box that asks for every photo
+  const photoRef = useRef(null);
+  const [said, setSaid] = useState(null); // { img, phase, text }: the phone model's short answer, written on the photo
+  const answer = said?.img === img ? said : null;
+  useEffect(() => { if (img && s.doctorAutoAsk && hasPhoneModel(crop)) setAsk((a) => ({ img, n: (a?.n ?? 0) + 1 })); }, [img, crop, s.doctorAutoAsk]);
   const [cloudConsent, setCloudConsent] = useState(false);
   const [note, setNote] = useState('');
   const [st, setSt] = useState({ phase: 'idle' }); // idle | checking | done | off | error
@@ -227,6 +231,7 @@ export default function CropDoctor() {
       const image = await shrink(`${import.meta.env.BASE_URL || '/'}${smp.file}`);
       if (id === workRef.current) {
         setImg(image);
+        setTimeout(() => photoRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); // the photo and its answer are above the samples
         runOfflineAssessment(id, false, image, sampleCrop(smp));
       }
     } catch {
@@ -585,7 +590,7 @@ export default function CropDoctor() {
             <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={onFile} />
 
             {img ? (
-              <div className="w-full">
+              <div ref={photoRef} className="w-full scroll-mt-24">
                 {/* View Mode Toggle Pill */}
                 <div className="mb-2.5 flex items-center justify-center gap-2">
                   <div className="inline-flex rounded-full border border-border bg-white/90 p-1 shadow-2xs">
@@ -638,7 +643,10 @@ export default function CropDoctor() {
                       </div>
                     );
                   })()}
-                  {st.phase === 'checking' && (
+                  {answer?.phase !== 'running' && answer?.text && !spectralMode && (
+                    <div role="status" className={`absolute inset-x-0 bottom-0 px-3 py-2 text-center text-[15px] font-bold leading-snug text-white ${answer.sure ? 'bg-primary-800/90' : 'bg-black/75'}`}>{answer.text}</div>
+                  )}
+                  {(st.phase === 'checking' || answer?.phase === 'running') && (
                     <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-xl">
                       <div className="scan-laser-beam" />
                       <div className="absolute inset-0 bg-violet-600/15 backdrop-contrast-[1.1] animate-pulse" />
@@ -685,8 +693,17 @@ export default function CropDoctor() {
                   )}
                   <Button variant="secondary" onClick={reset}><X size={16} />{T('অন্য ছবি', 'Another photo')}</Button>
                 </div>
+                {hasPhoneModel(crop) && (
+                  <label className="mx-auto mt-3 flex min-h-11 max-w-xl cursor-pointer items-center gap-2.5 rounded-xl border border-primary-200 bg-white/80 p-3 text-left text-[13.5px] font-semibold leading-5 text-ink">
+                    <input type="checkbox" checked={Boolean(s.doctorAutoAsk)} onChange={(e) => dispatch({ type: 'set', patch: { doctorAutoAsk: e.target.checked } })} className="h-5 w-5 shrink-0 accent-primary-700" />
+                    <span>{T('টিক দিলে ছবি দিলেই Agros AI নিজে দেখে উত্তর দেবে', 'Tick to have Agros AI check every photo by itself')}</span>
+                  </label>
+                )}
+                <div className="mx-auto max-w-xl text-left">
+                  <PhoneCropModel crop={crop} img={img} sample={sample} ask={ask?.img === img ? ask.n : 0} onAnswer={setSaid} onCrop={(id) => chooseCrop(id === 'rice' ? (amanNow ? 'aman' : 'boro') : id)} />
+                </div>
                 {st.phase !== 'checking' && (
-                  <p className="mx-auto mt-2 max-w-xl text-[12px] text-muted">{T('Agros-এর নিজের মডেল এই ফোনেই ছবিটি দেখে; সমাধান আসে সরকারি বই ও পাতা থেকে। ছবি কোথাও যায় না।', 'Agros’s own model reads the photo on this phone; the steps come from government books and pages. The photo goes nowhere.')}</p>
+                  <p className="mx-auto mt-2 max-w-xl text-[12px] text-muted">{T('Agros-এর নিজের মডেল এই ফোনেই ছবিটি দেখে; সমাধান আসে সরকারি বই ও পাতা থেকে। ছবি কোথাও যায় না। প্রথমবার মডেলটি নামে (~৩০ এমবি)।', 'Agros’s own model reads the photo on this phone; the steps come from government books and pages. The photo goes nowhere. The first time it downloads the model (~30 MB).')}</p>
                 )}
                 {st.phase !== 'checking' && (st.phase !== 'done' || st.offlineFallback) && (
                   <details className="mx-auto mt-2 max-w-xl text-left text-[12.5px]">
@@ -761,9 +778,8 @@ export default function CropDoctor() {
             </div>
           </div>
 
-          {/* the crop's own phone model (rice, wheat, mustard, lentil) and the insect model, each shown once a Kaggle or
-              Colab run has written its results (a real photo only) */}
-          <PhoneCropModel crop={crop} img={img} sample={sample} ask={ask?.img === img ? ask.n : 0} onCrop={(id) => chooseCrop(id === 'rice' ? (amanNow ? 'aman' : 'boro') : id)} />
+          {/* the insect model; the crop's own model answers right under the photo */}
+          <PestModel crop={crop} img={img} />
 
           <label className="mt-4 block" htmlFor="cd-note">
             <span className="text-[14px] font-semibold text-ink">

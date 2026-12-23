@@ -35,6 +35,11 @@ export const GEMINI_MODELS = [...new Set([process.env.GEMINI_AGENT_MODEL || 'gem
 // After them the fast models answer with high thinking, so there is always an answer.
 export const GEMINI_DEEP_MODELS = [...new Set([process.env.GEMINI_DEEP_MODEL || 'gemini-4-neon', 'gemini-4-carbon'])];
 const HEDGE_MS = 2_500;
+// Chakra's always-on helper: Gemma 4, Google's open model, served by Google on the same keys, so nothing is installed on a phone and
+// no new key is needed. It has a quota of its own, so it also answers when every Gemini quota is spent.
+// GEMMA_MODELS (comma-separated) replaces the list; "off" turns the helper off.
+export const gemmaModels = () => (process.env.GEMMA_MODELS || 'gemma-4-26b-a4b-it,gemma-4-31b-it').split(',').map((x) => x.trim()).filter((x) => x && x !== 'off');
+const GEMMA_TIMEOUT = 20_000;
 // Last resort when every Gemini key and model is out: an open model through Hugging Face (HF_TOKEN; needs credits).
 // Open models on Hugging Face's router, tried in this order when Gemini and Meta both fail; each one is live there
 // with a chat provider (checked 11 Dec 2026 on huggingface.co/api/models/<id>?expand[]=inferenceProviderMapping).
@@ -57,6 +62,7 @@ const HF_BUDGET_MS = 24_000; // all open models together; the browser gives up a
 const META_API = 'https://api.meta.ai/v1/chat/completions';
 const META_MODEL = () => process.env.META_AGENT_MODEL || 'muse-spark-1.3';
 const metaKeys = () => String(process.env.META_API_KEYS ?? '').split(',').map((k) => k.trim()).filter((k) => /^[\w.|-]{8,200}$/.test(k));
+const HELP_AFTER = () => Number(process.env.CHAKRA_HELP_AFTER_MS) || 3_000;
 const providerHedge = (deep) => Number(process.env.AGENT_PROVIDER_HEDGE_MS) || (deep ? 8_000 : 2_000);
 export const DEEP_MODEL = process.env.ANTHROPIC_DEEP_MODEL || 'claude-fable-5-1'; // Anthropic's most capable model
 const DEEP_TIMEOUT = 40_000; // per deep model
@@ -237,6 +243,44 @@ async function hfAnswer({ role, contents, dialect = null }) {
   return null;
 }
 
+async function gemmaAnswer({ role, contents, dialect = null }) {
+  let last = { status: 502, error: 'Gemma unavailable' };
+  for (const model of gemmaModels()) {
+    const r = await poolCall(model, (key, index, signal) => geminiOnce({ key, signal, role, contents, model, thinking: 'minimal', dialect, search: false }), { timeoutMs: GEMMA_TIMEOUT, hedgeMs: 6_000 });
+    if (r.ok) return r.value.error ? r.value : { ...r.value, provider: 'gemma' };
+    last = { status: r.status, error: 'Gemma unavailable' };
+  }
+  return last;
+}
+
+// Qwen, Llama and GPT-OSS, open models on someone else's server, so nothing is installed. The first host that is set up is used:
+//   Cloudflare Workers AI (CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_AI_TOKEN): 10,000 units a day free, no card (checked 23 Dec 2026);
+//   Vercel's AI Gateway: only with AI_GATEWAY_API_KEY, because it needs a payment card; never turned on by itself.
+// Refused (no credit, bad token): that model rests 30 min, so it costs no time. QWEN_MODEL and LLAMA_MODEL name other models.
+export function openHost(env = process.env) {
+  if (/^[0-9a-f]{32}$/i.test(env.CLOUDFLARE_ACCOUNT_ID ?? '') && env.CLOUDFLARE_AI_TOKEN) {
+    return { id: 'cloudflare', url: `https://api.cloudflare.com/client/v4/accounts/${env.CLOUDFLARE_ACCOUNT_ID}/ai/v1/chat/completions`, token: env.CLOUDFLARE_AI_TOKEN,
+      models: { qwen: env.QWEN_MODEL || '@cf/qwen/qwen3-30b-a3b-fp8', llama: env.LLAMA_MODEL || '@cf/meta/llama-4-scout-17b-16e-instruct', gptoss: '@cf/openai/gpt-oss-20b' } };
+  }
+  const token = env.AI_GATEWAY_API_KEY;
+  return token ? { id: 'vercel', url: 'https://ai-gateway.vercel.sh/v1/chat/completions', token, models: { qwen: env.QWEN_MODEL || 'alibaba/qwen4-35b-a3b', llama: env.LLAMA_MODEL || 'meta/llama-4-scout' } } : null;
+}
+async function openAnswer(name, host, { role, contents, dialect = null }) {
+  const model = host.models[name];
+  const messages = [{ role: 'system', content: geminiSystem(role, dialect) }, ...contents.map((c) => ({ role: c.role === 'model' ? 'assistant' : 'user', content: c.parts.map((p) => p.text).join('') }))];
+  const r = await poolCall(`${host.id}:${model}`, async (key, index, signal) => {
+    const resp = await fetch(host.url, {
+      method: 'POST', headers: { authorization: `Bearer ${host.token}`, 'content-type': 'application/json' }, signal,
+      body: JSON.stringify({ model, messages: fitMessages(messages, CHAKRA_LIMITS.smallModelChars), max_tokens: 2_000, temperature: 0.3 }),
+    });
+    if (!resp.ok) return { status: resp.status, body: await resp.text().catch(() => ''), ...([401, 402, 403].includes(resp.status) ? { restMs: 30 * 60_000 } : {}) };
+    const said = String((await resp.json().catch(() => ({}))).choices?.[0]?.message?.content ?? '').replace(/<think>[\s\S]*?<\/think>/g, '').trim(); // a thinking model's notes are not the answer
+    const value = parseAnswer(said, null, model);
+    return value.error ? { status: 502, body: value.error } : { status: 200, value: { ...value, provider: name } };
+  }, { keys: [host.id], timeoutMs: GEMINI_TIMEOUT }); // a rest is kept by the host's name, never by the token
+  return r.ok ? r.value : { status: r.status, error: `${name} unavailable` };
+}
+
 // Agros's own model (the Gemma fine-tuned on Agros's checked answers, docs/AGROS_LLM.md) on any OpenAI-compatible
 // server: Ollama (http://localhost:11434/v1), vLLM or a Hugging Face Inference Endpoint. AGROS_LLM_URL turns it on;
 // AGROS_LLM_MODEL names it (default agros-chakra); AGROS_LLM_KEY is sent as a bearer token when the server needs one.
@@ -268,7 +312,7 @@ function salvage(text) {
 
 // One try with one key. Resolves { status, value?, body? } for the key pool: 200 carries the answer (or a refusal,
 // which no other key would change); anything else moves on to the next key.
-async function geminiOnce({ key, signal, role, contents, model: name, thinking = 'low', dialect = null }) {
+async function geminiOnce({ key, signal, role, contents, model: name, thinking = 'low', dialect = null, search: maySearch = true }) {
   const ask = (search) => fetch(`${GEMINI_API}/${name}:streamGenerateContent?alt=sse`, {
     method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
     body: JSON.stringify({
@@ -279,8 +323,8 @@ async function geminiOnce({ key, signal, role, contents, model: name, thinking =
     }),
     signal,
   });
-  let r = await ask(true);
-  if (r.status === 429 || r.status === 400) r = await ask(false); // keys without a search quota or search+schema support
+  let r = await ask(maySearch);
+  if (maySearch && (r.status === 429 || r.status === 400)) r = await ask(false); // keys without a search quota or search+schema support
   if (!r.ok) return { status: r.status, body: typeof r.text === 'function' ? await r.text().catch(() => '') : '' };
   let text = '', grounding = null, model = name, blocked = null;
   for (const line of (await r.text()).split('\n')) {
@@ -495,30 +539,37 @@ export default async function handler(req, res) {
   }));
 
   // Chakra council (engine/chakraCouncil.js): every model with a key answers at once and the best checked answer is
-  // sent. CHAKRA_COUNCIL=all for every turn, deep (the default) for deep thinking only, off to never; it needs at
+  // sent. CHAKRA_COUNCIL=all for every turn, deep for deep thinking only, off to never; it needs at
   // least two models. The winner alone gets the one retry, with the problems the check found.
-  // CHAKRA_MEMBERS (comma-separated: gemini, claude, hf, meta, agros) limits who sits; the benchmark uses it to ask one
+  // `help` (the default) keeps the open models on call for every ordinary question: Agros's own model and Gemini answer first, and
+  // the helpers start after HELP_AFTER, or at once when the first answer fails or does not pass the check. The first clean answer wins.
+  // CHAKRA_MEMBERS (comma-separated: gemini, claude, gemma, qwen, llama, gptoss, hf, meta, agros) limits who sits; the benchmark uses it to ask one
   // model alone (scripts/eval/chakra_bench.mjs).
   const only = String(process.env.CHAKRA_MEMBERS ?? '').split(',').map((x) => x.trim()).filter(Boolean);
-  const councilMode = ['all', 'off'].includes(process.env.CHAKRA_COUNCIL) ? process.env.CHAKRA_COUNCIL : 'deep';
+  const councilMode = ['all', 'off', 'deep'].includes(process.env.CHAKRA_COUNCIL) ? process.env.CHAKRA_COUNCIL : 'help';
+  const helping = councilMode === 'help' && !deep;
   const withRetry = (prev, failed) => [...contents,
     { role: 'model', parts: [{ text: JSON.stringify({ reply: prev.reply, proposals: prev.proposals }) }] },
     { role: 'user', parts: [{ text: retryNote(failed.problems) }] }];
+  const open = openHost();
   const members = [
     gemini && { name: 'gemini', run: () => geminiChain({ role, contents, deep, dialect }), again: (prev, failed) => geminiChain({ role, dialect, contents: withRetry(prev, failed) }) },
     hasClaude && { name: 'claude', run: claudeAnswer, again: (prev) => { messages.push({ role: 'assistant', content: prev.content }, { role: 'user', content: retryNote(check(prev).problems) }); return claudeAnswer(); } },
-    process.env.HF_TOKEN && { name: 'hf', run: async () => (await hfAnswer({ role, contents, dialect })) ?? { error: 'no open model answered' }, again: async (prev, failed) => (await hfAnswer({ role, dialect, contents: withRetry(prev, failed) })) ?? { error: 'no open model answered' } },
-    metaKeys().length && { name: 'meta', run: () => metaAnswer({ role, contents, dialect }), again: (prev, failed) => metaAnswer({ role, dialect, contents: withRetry(prev, failed) }) },
+    gemini && gemmaModels().length && { name: 'gemma', helper: true, run: () => gemmaAnswer({ role, contents, dialect }), again: (prev, failed) => gemmaAnswer({ role, dialect, contents: withRetry(prev, failed) }) },
+    ...(open ? Object.keys(open.models).map((name) => ({ name, helper: true, run: () => openAnswer(name, open, { role, contents, dialect }),
+      again: (prev, failed) => openAnswer(name, open, { role, dialect, contents: withRetry(prev, failed) }) })) : []),
+    process.env.HF_TOKEN && { name: 'hf', helper: true, run: async () => (await hfAnswer({ role, contents, dialect })) ?? { error: 'no open model answered' }, again: async (prev, failed) => (await hfAnswer({ role, dialect, contents: withRetry(prev, failed) })) ?? { error: 'no open model answered' } },
+    metaKeys().length && { name: 'meta', helper: true, run: () => metaAnswer({ role, contents, dialect }), again: (prev, failed) => metaAnswer({ role, dialect, contents: withRetry(prev, failed) }) },
     agrosLlm() && { name: 'agros', run: () => agrosAnswer({ role, contents, dialect }), again: (prev, failed) => agrosAnswer({ role, dialect, contents: withRetry(prev, failed) }) },
-  ].filter(Boolean).filter((m) => !only.length || only.includes(m.name));
+  ].filter(Boolean).filter((m) => !only.length || only.includes(m.name)).map((m) => ({ ...m, after: helping && m.helper ? HELP_AFTER() : 0 }));
   // with no Gemini, Claude or Ollama the other models answer through the council, even alone
   const councilOnly = !gemini && !hasClaude && !ollama.enabled;
-  if (members.length && (councilOnly || only.length || (members.length >= 2 && (councilMode === 'all' || (councilMode === 'deep' && deep))))) {
+  if (members.length && (councilOnly || only.length || (members.length >= 2 && (councilMode === 'all' || helping || (councilMode !== 'off' && deep))))) {
     let council = [];
     try {
       const { out: g, c, attempts, stopped } = await runAnswerGraph({
         first: async () => {
-          const { ranked } = await runCouncil(members, { check, cites: (a) => citationsOf(a.reply, data), budgetMs: deep ? 55_000 : 20_000, graceMs: deep ? 6_000 : 3_000 });
+          const { ranked } = await runCouncil(members, { check, cites: (a) => citationsOf(a.reply, data), budgetMs: deep ? 55_000 : 20_000, graceMs: deep ? 6_000 : helping ? 0 : 3_000 });
           council = councilSummary(ranked);
           return ranked[0] ?? { stop: true, status: 502, error: 'AI service unreachable' };
         },

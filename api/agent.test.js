@@ -2,7 +2,7 @@
 // fails is repaired before it is sent (src/engine/replyCheck.js).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import handler from './agent.js';
+import handler, { openHost } from './agent.js';
 
 function response() {
   return {
@@ -33,6 +33,8 @@ const data = {
   requests: [{ id: 'R-1' }],
 };
 const ask = (res) => handler({ method: 'POST', headers: {}, body: { role: 'farmer', lang: 'bn', message: 'আজ কি সেচ দেব?', data } }, res);
+
+process.env.GEMMA_MODELS = 'off'; // these tests follow one model's path; the helper tests at the end turn Gemma on
 
 test('a good first answer goes out as it is, checked once', () => withGemini([{ reply: 'আজ সেচ দেবেন না, আগামী ৩ দিনে ১২ মিমি বৃষ্টি আসছে।', proposals: [] }], async (sent) => {
   const res = response();
@@ -347,3 +349,52 @@ test('by default the council meets only for deep thinking; a normal turn takes t
   },
   'deep',
 ));
+
+// Chakra's always-on helpers (Gemma on the Gemini keys; Qwen, Llama and GPT-OSS on Cloudflare's free host)
+async function helped(replies, { host = false } = {}) {
+  const saved = { g: process.env.GEMINI_API_KEY, gs: process.env.GEMINI_API_KEYS, m: process.env.GEMMA_MODELS, a: process.env.CHAKRA_HELP_AFTER_MS, c: process.env.CLOUDFLARE_ACCOUNT_ID, t: process.env.CLOUDFLARE_AI_TOKEN, f: globalThis.fetch };
+  process.env.GEMINI_API_KEY = `help-${Math.round(performance.now() * 1000)}`; delete process.env.GEMINI_API_KEYS; process.env.GEMMA_MODELS = 'gemma-test'; process.env.CHAKRA_HELP_AFTER_MS = '40'; if (host) { process.env.CLOUDFLARE_ACCOUNT_ID = 'a'.repeat(32); process.env.CLOUDFLARE_AI_TOKEN = 't'; }
+  const asked = [];
+  globalThis.fetch = async (url) => {
+    const who = String(url).includes('api.cloudflare.com') ? 'host' : String(url).includes('gemma-test') ? 'gemma' : 'gemini';
+    asked.push(who);
+    const reply = replies[who];
+    if (typeof reply !== 'string') return new Response('busy', { status: reply ?? 503 });
+    const text = JSON.stringify({ reply, proposals: [] });
+    return who === 'host' ? Response.json({ choices: [{ message: { content: text } }] }) : new Response(`data: ${JSON.stringify({ candidates: [{ content: { parts: [{ text }] } }] })}\n\n`);
+  };
+  const res = { statusCode: 200, headers: {}, setHeader(k, v) { this.headers[k] = v; }, status(c) { this.statusCode = c; return this; }, json(b) { this.body = b; return this; } };
+  try {
+    await handler({ method: 'POST', headers: { 'x-forwarded-for': `10.9.${asked.length}.${Math.floor(performance.now()) % 250}` }, body: { role: 'farmer', lang: 'en', message: 'Should I water today?', history: [],
+      data: { today: { water: { color: 'GREEN', reasons: [{ bn: 'আগামী ৩ দিনে ১২ মিমি বৃষ্টি', en: '12 mm of rain forecast in the next 3 days' }] }, weather: { rainNext3: 12, live: true } } } } }, res);
+  } finally {
+    globalThis.fetch = saved.f;
+    for (const [k, v] of [['GEMINI_API_KEY', saved.g], ['GEMINI_API_KEYS', saved.gs], ['GEMMA_MODELS', saved.m], ['CHAKRA_HELP_AFTER_MS', saved.a], ['CLOUDFLARE_ACCOUNT_ID', saved.c], ['CLOUDFLARE_AI_TOKEN', saved.t]]) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+  }
+  return { res, asked };
+}
+const GOOD = 'No need to water today. The forecast gives 12 mm of rain in the next three days.';
+
+test('a clean first answer is sent at once and the helpers are never asked', async () => {
+  const { res, asked } = await helped({ gemini: GOOD, gemma: GOOD });
+  assert.equal(res.statusCode, 200); assert.equal(res.body.provider, 'gemini'); assert.deepEqual([...new Set(asked)], ['gemini']);
+});
+
+test('Gemma answers when Gemini is out', async () => {
+  const { res } = await helped({ gemini: 503, gemma: GOOD });
+  assert.equal(res.statusCode, 200); assert.equal(res.body.provider, 'gemma'); assert.equal(res.body.reply, GOOD);
+});
+
+test('Qwen, Llama and GPT-OSS help once their free host is set up, and are never asked without it', async () => {
+  const on = await helped({ gemini: 503, gemma: 503, host: GOOD }, { host: true });
+  assert.equal(on.res.statusCode, 200); assert.ok(['qwen', 'llama', 'gptoss'].includes(on.res.body.provider));
+  const none = await helped({ gemini: 503, gemma: 503, host: GOOD });
+  assert.ok(!none.asked.includes('host')); assert.notEqual(none.res.statusCode, 200);
+});
+
+test('the free Cloudflare host comes first, and nothing that needs a card starts by itself', () => {
+  const cf = { CLOUDFLARE_ACCOUNT_ID: 'a'.repeat(32), CLOUDFLARE_AI_TOKEN: 't' };
+  assert.equal(openHost({ ...cf, AI_GATEWAY_API_KEY: 'k' }).id, 'cloudflare');
+  assert.equal(openHost({ VERCEL: '1', VERCEL_OIDC_TOKEN: 'tok' }), null);
+  assert.equal(openHost({ CLOUDFLARE_ACCOUNT_ID: '../x', CLOUDFLARE_AI_TOKEN: 't' }), null);
+});

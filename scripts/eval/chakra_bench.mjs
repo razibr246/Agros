@@ -9,7 +9,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import handler, { agrosLlm } from '../../api/agent.js';
+import handler, { agrosLlm, openHost } from '../../api/agent.js';
 import { judge } from './redteam/asserts.mjs';
 import { mentions, summarizeBench, solved } from '../../src/engine/chakraCouncil.js';
 
@@ -23,6 +23,10 @@ const cases = bench.cases.filter((c) => !arg('cases') || arg('cases').includes(c
 // who can sit, by the keys in this environment (the same tests as api/agent.js)
 const has = {
   gemini: Boolean(process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEYS),
+  gemma: Boolean(process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEYS), // the open model on the same keys
+  qwen: Boolean(openHost()),
+  llama: Boolean(openHost()),
+  gptoss: Boolean(openHost()?.models.gptoss),
   claude: Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN),
   hf: Boolean(process.env.HF_TOKEN),
   meta: Boolean(process.env.META_API_KEYS),

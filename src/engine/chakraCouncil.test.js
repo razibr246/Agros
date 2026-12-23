@@ -69,3 +69,12 @@ test('benchmark: solved needs every part, and the summary ranks by cases solved'
   assert.deepEqual(s.map((x) => [x.config, x.solved, x.solvedPct]), [['b', 2, 100], ['a', 1, 50]]);
   assert.equal(s[0].medianMs, 500);
 });
+
+test('a helper waits: never asked after a clean answer, asked at once after a failure or an unclean one', async () => {
+  const check = (a) => ({ ok: a.reply !== 'bad', problems: a.reply === 'bad' ? [{ id: 'X', level: 'fix' }] : [] });
+  const run = async (first) => { let asked = 0; const t = Date.now();
+    const r = await runCouncil([{ name: 'a', run: async () => first }, { name: 'h', after: 400, run: async () => { asked++; return { reply: 'good' }; } }], { check, graceMs: 0, budgetMs: 2000 });
+    return { asked, best: r.ranked[0]?.name, ms: Date.now() - t }; };
+  const clean = await run({ reply: 'good' }); assert.deepEqual([clean.asked, clean.best], [0, 'a']);
+  for (const x of [{ reply: 'bad' }, { error: 'down' }]) { const r = await run(x); assert.deepEqual([r.asked, r.best], [1, 'h']); assert.ok(r.ms < 300, `${r.ms} ms`); }
+});
