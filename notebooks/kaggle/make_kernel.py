@@ -56,6 +56,7 @@ if MODE == 'batch':   # many crops in one session (batch_runner.py); BATCH = its
 import os, pathlib, subprocess, sys
 CODE = pathlib.Path('/kaggle/tmp/code'); CODE.mkdir(parents=True, exist_ok=True)
 (CODE / 'run_doctor_crops.py').write_text({json.dumps((LOCAL / 'run_doctor_crops.py').read_text())})
+(CODE / 'web_train_photos.json').write_text({json.dumps((LOCAL / 'web_train_photos.json').read_text())})
 (CODE / 'batch_runner.py').write_text({json.dumps((HERE / 'batch_runner.py').read_text())})
 subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'onnx', 'onnxruntime', 'huggingface_hub', 'pyarrow'])
 subprocess.run([sys.executable, 'batch_runner.py'], cwd=CODE, env=dict(os.environ, BATCH_CODE=str(CODE), BATCH={os.environ['BATCH']!r}))
@@ -63,7 +64,7 @@ subprocess.run([sys.executable, 'batch_runner.py'], cwd=CODE, env=dict(os.enviro
     (JOB / 'kernel-metadata.json').write_text(json.dumps({
         'id': f'{user}/agros-doctor-phone-{sfx}', 'title': f'agros-doctor-phone-{sfx}', 'code_file': 'agros_doctor_batch.py', 'language': 'python',
         'kernel_type': 'script', 'is_private': True, 'enable_gpu': True, 'enable_tpu': False, 'enable_internet': True,
-        'dataset_sources': [], 'competition_sources': [], 'kernel_sources': [], 'model_sources': []}, indent=1))
+        'dataset_sources': json.loads(os.environ.get('BATCH_SETS', '[]')), 'competition_sources': [], 'kernel_sources': [], 'model_sources': []}, indent=1))
     print('built', JOB, 'for', user); sys.exit(0)
 if MODE == 'phone':   # phone-sized ONNX models for crops with no on-phone model (notebooks/local/run_doctor_crops.py)
     sfx = os.environ.get('JOB_SUFFIX'); JOB = HERE / ('job_phone' + ('_' + sfx if sfx else '')); JOB.mkdir(exist_ok=True)
@@ -100,6 +101,7 @@ import os, subprocess, sys, pathlib
 ROOT = pathlib.Path('/kaggle/tmp/agros'); ROOT.mkdir(parents=True, exist_ok=True)
 CODE = pathlib.Path('/kaggle/tmp/code'); CODE.mkdir(parents=True, exist_ok=True)
 (CODE / 'run_doctor_crops.py').write_text({json.dumps(src)})
+(CODE / 'web_train_photos.json').write_text({json.dumps((LOCAL / 'web_train_photos.json').read_text())})
 env = dict(os.environ, AGROS_ROOT=str(ROOT), AGROS_COPY_TO='/kaggle/working', PYTHONUNBUFFERED='1', **{tune!r})
 subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'onnx', 'onnxruntime', 'huggingface_hub', 'pyarrow'])
 r = subprocess.run([sys.executable, 'run_doctor_crops.py', *{crops!r}], cwd=CODE, env=env)

@@ -1,0 +1,375 @@
+{
+ "status": "MODEL",
+ "generated": "2026-12-23T06:58:31Z",
+ "ran_on": "0a57c03f43c8 x86_64, cuda",
+ "seconds": 14426,
+ "crop": "tea",
+ "name": {
+  "bn": "\u099a\u09be",
+  "en": "Tea"
+ },
+ "data": {
+  "sources": [
+   {
+    "source": "huggingface.co/datasets/Project-AgML/teaLeafBD_disease_classification",
+    "licence": "CC-BY-4.0"
+   }
+  ],
+  "photos_in_source": {
+   "brown_blight": 508,
+   "gray_blight": 1013,
+   "green_mirid_bug": 1282,
+   "healthy": 935,
+   "helopeltis": 607,
+   "red_spider": 515,
+   "tea_algal_leaf_spot": 418
+  },
+  "used": 5278,
+  "unreadable": 0,
+  "copies_grouped": 32,
+  "max_per_class": 2500,
+  "split": {
+   "train": 3693,
+   "val": 793,
+   "test": 792
+  },
+  "split_rule": "70/15/15 by difference-hash group, seed 7; test from the same dataset as training (not other farms)"
+ },
+ "classes": [
+  "brown_blight",
+  "gray_blight",
+  "green_mirid_bug",
+  "healthy",
+  "helopeltis",
+  "red_spider",
+  "tea_algal_leaf_spot"
+ ],
+ "model": "ConvNeXt-Tiny",
+ "image_size": 288,
+ "epochs": {
+  "head": 2,
+  "fine": 15
+ },
+ "history": [
+  {
+   "stage": "head",
+   "epoch": 1,
+   "val": 0.8420253990329094
+  },
+  {
+   "stage": "head",
+   "epoch": 2,
+   "val": 0.8575116602677644
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 1,
+   "val": 0.8842402979548883
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 2,
+   "val": 0.9050602823482999
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 3,
+   "val": 0.910362069865627
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 4,
+   "val": 0.911691783239903
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 5,
+   "val": 0.9207552744806764
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 6,
+   "val": 0.9262496046055321
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 7,
+   "val": 0.9260343028936158
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 8,
+   "val": 0.9300877630097341
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 9,
+   "val": 0.9413695579097158
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 10,
+   "val": 0.9389629843857114
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 11,
+   "val": 0.9422738686940252
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 12,
+   "val": 0.9432325434589173
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 13,
+   "val": 0.944542516899187
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 14,
+   "val": 0.9440012690383512
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 15,
+   "val": 0.9441774155592859
+  }
+ ],
+ "target": 0.95,
+ "cut_from_validation": 0.415,
+ "validation": {
+  "accuracy": 0.9482976040353089,
+  "n": 793,
+  "at_cut": {
+   "cut": 0.415,
+   "coverage": 0.9962168978562421,
+   "answered": 790,
+   "right": 751,
+   "accuracy": 0.950632911392405
+  }
+ },
+ "results": {
+  "ConvNeXt-Tiny": {
+   "test": {
+    "accuracy": 0.9343434343434344,
+    "ci95": [
+     0.9149113790481322,
+     0.9495822588818277
+    ],
+    "n": 792,
+    "selective": [
+     {
+      "cut": 0.5,
+      "coverage": 0.9924242424242424,
+      "answered": 786,
+      "right": 738,
+      "accuracy": 0.9389312977099237
+     },
+     {
+      "cut": 0.6,
+      "coverage": 0.9608585858585859,
+      "answered": 761,
+      "right": 729,
+      "accuracy": 0.9579500657030223
+     },
+     {
+      "cut": 0.7,
+      "coverage": 0.9204545454545454,
+      "answered": 729,
+      "right": 709,
+      "accuracy": 0.9725651577503429
+     },
+     {
+      "cut": 0.8,
+      "coverage": 0.8901515151515151,
+      "answered": 705,
+      "right": 692,
+      "accuracy": 0.9815602836879432
+     },
+     {
+      "cut": 0.85,
+      "coverage": 0.8623737373737373,
+      "answered": 683,
+      "right": 673,
+      "accuracy": 0.9853587115666179
+     },
+     {
+      "cut": 0.9,
+      "coverage": 0.8169191919191919,
+      "answered": 647,
+      "right": 640,
+      "accuracy": 0.9891808346213292
+     },
+     {
+      "cut": 0.95,
+      "coverage": 0.7247474747474747,
+      "answered": 574,
+      "right": 570,
+      "accuracy": 0.9930313588850174
+     }
+    ],
+    "at_cut": {
+     "cut": 0.415,
+     "coverage": 0.9974747474747475,
+     "answered": 790,
+     "right": 738,
+     "accuracy": 0.9341772151898734
+    },
+    "at_cut_ci95": [
+     0.9146985232301165,
+     0.9494537207439963
+    ],
+    "confusion": [
+     [
+      59,
+      2,
+      1,
+      0,
+      0,
+      0,
+      7
+     ],
+     [
+      5,
+      143,
+      4,
+      0,
+      1,
+      1,
+      1
+     ],
+     [
+      0,
+      1,
+      193,
+      1,
+      5,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      143,
+      0,
+      1,
+      0
+     ],
+     [
+      0,
+      0,
+      8,
+      0,
+      76,
+      0,
+      0
+     ],
+     [
+      3,
+      5,
+      0,
+      0,
+      0,
+      63,
+      1
+     ],
+     [
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      63
+     ]
+    ],
+    "at_cut_per_class": {
+     "brown_blight": {
+      "named": 72,
+      "right": 59,
+      "n": 69
+     },
+     "gray_blight": {
+      "named": 150,
+      "right": 142,
+      "n": 155
+     },
+     "green_mirid_bug": {
+      "named": 206,
+      "right": 193,
+      "n": 200
+     },
+     "healthy": {
+      "named": 143,
+      "right": 142,
+      "n": 144
+     },
+     "helopeltis": {
+      "named": 82,
+      "right": 76,
+      "n": 84
+     },
+     "red_spider": {
+      "named": 65,
+      "right": 63,
+      "n": 72
+     },
+     "tea_algal_leaf_spot": {
+      "named": 72,
+      "right": 63,
+      "n": 68
+     }
+    },
+    "per_class": {
+     "brown_blight": {
+      "n": 69,
+      "right": 59
+     },
+     "gray_blight": {
+      "n": 155,
+      "right": 143
+     },
+     "green_mirid_bug": {
+      "n": 200,
+      "right": 193
+     },
+     "healthy": {
+      "n": 144,
+      "right": 143
+     },
+     "helopeltis": {
+      "n": 84,
+      "right": 76
+     },
+     "red_spider": {
+      "n": 72,
+      "right": 63
+     },
+     "tea_algal_leaf_spot": {
+      "n": 68,
+      "right": 63
+     }
+    }
+   }
+  }
+ },
+ "best": "ConvNeXt-Tiny",
+ "augmentation": "field",
+ "field_check": [],
+ "shared": {
+  "file": "many",
+  "at": [
+   46,
+   47,
+   48,
+   49,
+   50,
+   51,
+   52
+  ]
+ },
+ "note": "One network shared by all these crops; read among this crop's classes only. Epoch and cut-off chosen on validation photos only; test photos scored once after training."
+}

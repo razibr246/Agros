@@ -1,0 +1,323 @@
+{
+ "status": "MODEL",
+ "generated": "2026-12-23T06:58:31Z",
+ "ran_on": "0a57c03f43c8 x86_64, cuda",
+ "seconds": 14426,
+ "crop": "blackgram",
+ "name": {
+  "bn": "\u09ae\u09be\u09b7\u0995\u09b2\u09be\u0987",
+  "en": "Black gram"
+ },
+ "data": {
+  "sources": [
+   {
+    "source": "huggingface.co/datasets/Project-AgML/black_gram_disease_classification",
+    "licence": "CC-BY-4.0"
+   }
+  ],
+  "photos_in_source": {
+   "cercospora_leaf_spot": 598,
+   "healthy": 545,
+   "insect": 408,
+   "leaf_crinkle": 806,
+   "yellow_mosaic": 1681
+  },
+  "used": 4038,
+  "unreadable": 0,
+  "copies_grouped": 250,
+  "max_per_class": 2500,
+  "split": {
+   "train": 2839,
+   "val": 593,
+   "test": 606
+  },
+  "split_rule": "70/15/15 by difference-hash group, seed 7; test from the same dataset as training (not other farms)"
+ },
+ "classes": [
+  "cercospora_leaf_spot",
+  "healthy",
+  "insect",
+  "leaf_crinkle",
+  "yellow_mosaic"
+ ],
+ "model": "ConvNeXt-Tiny",
+ "image_size": 288,
+ "epochs": {
+  "head": 2,
+  "fine": 15
+ },
+ "history": [
+  {
+   "stage": "head",
+   "epoch": 1,
+   "val": 0.8420253990329094
+  },
+  {
+   "stage": "head",
+   "epoch": 2,
+   "val": 0.8575116602677644
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 1,
+   "val": 0.8842402979548883
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 2,
+   "val": 0.9050602823482999
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 3,
+   "val": 0.910362069865627
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 4,
+   "val": 0.911691783239903
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 5,
+   "val": 0.9207552744806764
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 6,
+   "val": 0.9262496046055321
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 7,
+   "val": 0.9260343028936158
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 8,
+   "val": 0.9300877630097341
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 9,
+   "val": 0.9413695579097158
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 10,
+   "val": 0.9389629843857114
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 11,
+   "val": 0.9422738686940252
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 12,
+   "val": 0.9432325434589173
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 13,
+   "val": 0.944542516899187
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 14,
+   "val": 0.9440012690383512
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 15,
+   "val": 0.9441774155592859
+  }
+ ],
+ "target": 0.95,
+ "cut_from_validation": 0.3,
+ "validation": {
+  "accuracy": 0.9932546374367622,
+  "n": 593,
+  "at_cut": {
+   "cut": 0.3,
+   "coverage": 1.0,
+   "answered": 593,
+   "right": 589,
+   "accuracy": 0.9932546374367622
+  }
+ },
+ "results": {
+  "ConvNeXt-Tiny": {
+   "test": {
+    "accuracy": 0.9983498349834984,
+    "ci95": [
+     0.9907124657535692,
+     0.9997086534354137
+    ],
+    "n": 606,
+    "selective": [
+     {
+      "cut": 0.5,
+      "coverage": 1.0,
+      "answered": 606,
+      "right": 605,
+      "accuracy": 0.9983498349834984
+     },
+     {
+      "cut": 0.6,
+      "coverage": 0.9983498349834984,
+      "answered": 605,
+      "right": 604,
+      "accuracy": 0.9983471074380166
+     },
+     {
+      "cut": 0.7,
+      "coverage": 0.9966996699669967,
+      "answered": 604,
+      "right": 604,
+      "accuracy": 1.0
+     },
+     {
+      "cut": 0.8,
+      "coverage": 0.9966996699669967,
+      "answered": 604,
+      "right": 604,
+      "accuracy": 1.0
+     },
+     {
+      "cut": 0.85,
+      "coverage": 0.995049504950495,
+      "answered": 603,
+      "right": 603,
+      "accuracy": 1.0
+     },
+     {
+      "cut": 0.9,
+      "coverage": 0.995049504950495,
+      "answered": 603,
+      "right": 603,
+      "accuracy": 1.0
+     },
+     {
+      "cut": 0.95,
+      "coverage": 0.9900990099009901,
+      "answered": 600,
+      "right": 600,
+      "accuracy": 1.0
+     }
+    ],
+    "at_cut": {
+     "cut": 0.3,
+     "coverage": 1.0,
+     "answered": 606,
+     "right": 605,
+     "accuracy": 0.9983498349834984
+    },
+    "at_cut_ci95": [
+     0.9907124657535692,
+     0.9997086534354137
+    ],
+    "confusion": [
+     [
+      84,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      74,
+      0,
+      0,
+      0
+     ],
+     [
+      1,
+      0,
+      63,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      124,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      260
+     ]
+    ],
+    "at_cut_per_class": {
+     "cercospora_leaf_spot": {
+      "named": 85,
+      "right": 84,
+      "n": 84
+     },
+     "healthy": {
+      "named": 74,
+      "right": 74,
+      "n": 74
+     },
+     "insect": {
+      "named": 63,
+      "right": 63,
+      "n": 64
+     },
+     "leaf_crinkle": {
+      "named": 124,
+      "right": 124,
+      "n": 124
+     },
+     "yellow_mosaic": {
+      "named": 260,
+      "right": 260,
+      "n": 260
+     }
+    },
+    "per_class": {
+     "cercospora_leaf_spot": {
+      "n": 84,
+      "right": 84
+     },
+     "healthy": {
+      "n": 74,
+      "right": 74
+     },
+     "insect": {
+      "n": 64,
+      "right": 63
+     },
+     "leaf_crinkle": {
+      "n": 124,
+      "right": 124
+     },
+     "yellow_mosaic": {
+      "n": 260,
+      "right": 260
+     }
+    }
+   }
+  }
+ },
+ "best": "ConvNeXt-Tiny",
+ "augmentation": "field",
+ "field_check": [],
+ "shared": {
+  "file": "many",
+  "at": [
+   57,
+   58,
+   59,
+   60,
+   61
+  ]
+ },
+ "note": "One network shared by all these crops; read among this crop's classes only. Epoch and cut-off chosen on validation photos only; test photos scored once after training."
+}

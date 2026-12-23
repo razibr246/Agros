@@ -1,0 +1,619 @@
+{
+ "crop": "many",
+ "classes": [
+  "papaya:antracnose",
+  "papaya:bacterial_spot",
+  "papaya:healthy",
+  "papaya:leaf_curl",
+  "papaya:mealybug",
+  "papaya:mite_disease",
+  "papaya:mosaic",
+  "papaya:ring_spot",
+  "betel:bacterial_leaf_disease",
+  "betel:dried_leaf",
+  "betel:fungal_brown_spot_disease",
+  "betel:healthy",
+  "cauliflower:black_rot",
+  "cauliflower:healthy",
+  "cauliflower:insect_hole",
+  "turmeric:dry_leaf",
+  "turmeric:healthy",
+  "turmeric:leaf_blotch",
+  "turmeric:rhizome_disease_root",
+  "turmeric:rhizome_healthy_root",
+  "guava:anthracnose",
+  "guava:canker",
+  "guava:dot",
+  "guava:healthy",
+  "guava:rust",
+  "guava:scab",
+  "guava:styler_end_root",
+  "ashgourd:aphid",
+  "ashgourd:downy_mildew",
+  "ashgourd:healthy",
+  "ashgourd:leaf_curl",
+  "ashgourd:leaf_miner",
+  "bean:bacterial_wilt",
+  "bean:blight",
+  "bean:healthy",
+  "bean:mosaic_virus",
+  "bean:rust",
+  "bean:septoria_leaf_spot",
+  "malabar:anthracnose_leaf_spot",
+  "malabar:healthy",
+  "malabar:straw_mite",
+  "jute:dieback",
+  "jute:healthy",
+  "jute:holed",
+  "jute:mosaic",
+  "jute:stem_soft_rot",
+  "tea:brown_blight",
+  "tea:gray_blight",
+  "tea:green_mirid_bug",
+  "tea:healthy",
+  "tea:helopeltis",
+  "tea:red_spider",
+  "tea:tea_algal_leaf_spot",
+  "onion:healthy",
+  "onion:iris_yellow_virus",
+  "onion:purple_blotch",
+  "onion:stemphylium_leaf_blight_and_collectrichum_leaf_blight",
+  "blackgram:cercospora_leaf_spot",
+  "blackgram:healthy",
+  "blackgram:insect",
+  "blackgram:leaf_crinkle",
+  "blackgram:yellow_mosaic",
+  "cotton:bacterial_blight",
+  "cotton:curl_virus",
+  "cotton:healthy",
+  "cotton:herbicide_growth_damage",
+  "cotton:leaf_hopper_jassids",
+  "cotton:leaf_redding",
+  "cotton:leaf_variegation",
+  "groundnut:early_leaf_spot",
+  "groundnut:healthy",
+  "groundnut:late_leaf_spot",
+  "groundnut:nutrition_deficiency",
+  "groundnut:rust",
+  "lemon:anthracnose",
+  "lemon:bacterial_blight",
+  "lemon:citrus_canker",
+  "lemon:curl_virus",
+  "lemon:deficiency_leaf",
+  "lemon:dry_leaf",
+  "lemon:healthy",
+  "lemon:sooty_mould",
+  "lemon:spider_mites",
+  "okra:alternaria_leaf_spot",
+  "okra:cercospora_leaf_spot",
+  "okra:downy_mildew",
+  "okra:healthy",
+  "okra:leaf_curly_virus",
+  "okra:phyllosticta_leaf_spot",
+  "sunflower:downy_mildew",
+  "sunflower:gray_mold",
+  "sunflower:healthy",
+  "sunflower:leaf_scars",
+  "radish:black_leaf_spot",
+  "radish:downey_mildew",
+  "radish:flea_beetle",
+  "radish:healthy",
+  "radish:mosaic_virus",
+  "watermelon:anthracnose",
+  "watermelon:downy_mildew",
+  "watermelon:healthy",
+  "watermelon:mosaic_virus",
+  "sugarcane:banded_chlorosis",
+  "sugarcane:brown_spot",
+  "sugarcane:brownrust",
+  "sugarcane:dried",
+  "sugarcane:grassy_shoot",
+  "sugarcane:healthy",
+  "sugarcane:pokkah_boeng",
+  "sugarcane:sett_rot",
+  "sugarcane:smut",
+  "sugarcane:viral_disease",
+  "sugarcane:yellow_leaf",
+  "spinach:anthracnose",
+  "spinach:bacterial-spot",
+  "spinach:downy-mildew",
+  "spinach:healthy",
+  "spinach:pest-damage",
+  "taro:healthy",
+  "taro:leaf_blight",
+  "taro:mosaic",
+  "taro:root_rot",
+  "carambola:healthy_fruits",
+  "carambola:healthy_leaves",
+  "carambola:insect_hole_leaves",
+  "carambola:unhealthy_fruits",
+  "carambola:yellow_leaves",
+  "hogplum:healthy",
+  "hogplum:not_healthy",
+  "luffa:alternaria",
+  "luffa:angular_spot",
+  "luffa:healthy",
+  "luffa:holed",
+  "luffa:mosaic_virus",
+  "soybean:caterpillar",
+  "soybean:diabrotica_speciosa",
+  "soybean:healthy"
+ ],
+ "crops": {
+  "papaya": {
+   "classes": [
+    "antracnose",
+    "bacterial_spot",
+    "healthy",
+    "leaf_curl",
+    "mealybug",
+    "mite_disease",
+    "mosaic",
+    "ring_spot"
+   ],
+   "at": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "cut": 0.3
+  },
+  "betel": {
+   "classes": [
+    "bacterial_leaf_disease",
+    "dried_leaf",
+    "fungal_brown_spot_disease",
+    "healthy"
+   ],
+   "at": [
+    8,
+    9,
+    10,
+    11
+   ],
+   "cut": 0.3
+  },
+  "cauliflower": {
+   "classes": [
+    "black_rot",
+    "healthy",
+    "insect_hole"
+   ],
+   "at": [
+    12,
+    13,
+    14
+   ],
+   "cut": 0.69
+  },
+  "turmeric": {
+   "classes": [
+    "dry_leaf",
+    "healthy",
+    "leaf_blotch",
+    "rhizome_disease_root",
+    "rhizome_healthy_root"
+   ],
+   "at": [
+    15,
+    16,
+    17,
+    18,
+    19
+   ],
+   "cut": 0.3
+  },
+  "guava": {
+   "classes": [
+    "anthracnose",
+    "canker",
+    "dot",
+    "healthy",
+    "rust",
+    "scab",
+    "styler_end_root"
+   ],
+   "at": [
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26
+   ],
+   "cut": 0.8
+  },
+  "ashgourd": {
+   "classes": [
+    "aphid",
+    "downy_mildew",
+    "healthy",
+    "leaf_curl",
+    "leaf_miner"
+   ],
+   "at": [
+    27,
+    28,
+    29,
+    30,
+    31
+   ],
+   "cut": 0.625
+  },
+  "bean": {
+   "classes": [
+    "bacterial_wilt",
+    "blight",
+    "healthy",
+    "mosaic_virus",
+    "rust",
+    "septoria_leaf_spot"
+   ],
+   "at": [
+    32,
+    33,
+    34,
+    35,
+    36,
+    37
+   ],
+   "cut": 0.3
+  },
+  "malabar": {
+   "classes": [
+    "anthracnose_leaf_spot",
+    "healthy",
+    "straw_mite"
+   ],
+   "at": [
+    38,
+    39,
+    40
+   ],
+   "cut": 0.825
+  },
+  "jute": {
+   "classes": [
+    "dieback",
+    "healthy",
+    "holed",
+    "mosaic",
+    "stem_soft_rot"
+   ],
+   "at": [
+    41,
+    42,
+    43,
+    44,
+    45
+   ],
+   "cut": 0.3
+  },
+  "tea": {
+   "classes": [
+    "brown_blight",
+    "gray_blight",
+    "green_mirid_bug",
+    "healthy",
+    "helopeltis",
+    "red_spider",
+    "tea_algal_leaf_spot"
+   ],
+   "at": [
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52
+   ],
+   "cut": 0.415
+  },
+  "onion": {
+   "classes": [
+    "healthy",
+    "iris_yellow_virus",
+    "purple_blotch",
+    "stemphylium_leaf_blight_and_collectrichum_leaf_blight"
+   ],
+   "at": [
+    53,
+    54,
+    55,
+    56
+   ],
+   "cut": 0.865
+  },
+  "blackgram": {
+   "classes": [
+    "cercospora_leaf_spot",
+    "healthy",
+    "insect",
+    "leaf_crinkle",
+    "yellow_mosaic"
+   ],
+   "at": [
+    57,
+    58,
+    59,
+    60,
+    61
+   ],
+   "cut": 0.3
+  },
+  "cotton": {
+   "classes": [
+    "bacterial_blight",
+    "curl_virus",
+    "healthy",
+    "herbicide_growth_damage",
+    "leaf_hopper_jassids",
+    "leaf_redding",
+    "leaf_variegation"
+   ],
+   "at": [
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68
+   ],
+   "cut": 0.3
+  },
+  "groundnut": {
+   "classes": [
+    "early_leaf_spot",
+    "healthy",
+    "late_leaf_spot",
+    "nutrition_deficiency",
+    "rust"
+   ],
+   "at": [
+    69,
+    70,
+    71,
+    72,
+    73
+   ],
+   "cut": 0.765
+  },
+  "lemon": {
+   "classes": [
+    "anthracnose",
+    "bacterial_blight",
+    "citrus_canker",
+    "curl_virus",
+    "deficiency_leaf",
+    "dry_leaf",
+    "healthy",
+    "sooty_mould",
+    "spider_mites"
+   ],
+   "at": [
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82
+   ],
+   "cut": 0.3
+  },
+  "okra": {
+   "classes": [
+    "alternaria_leaf_spot",
+    "cercospora_leaf_spot",
+    "downy_mildew",
+    "healthy",
+    "leaf_curly_virus",
+    "phyllosticta_leaf_spot"
+   ],
+   "at": [
+    83,
+    84,
+    85,
+    86,
+    87,
+    88
+   ],
+   "cut": 0.8
+  },
+  "sunflower": {
+   "classes": [
+    "downy_mildew",
+    "gray_mold",
+    "healthy",
+    "leaf_scars"
+   ],
+   "at": [
+    89,
+    90,
+    91,
+    92
+   ],
+   "cut": 0.3
+  },
+  "radish": {
+   "classes": [
+    "black_leaf_spot",
+    "downey_mildew",
+    "flea_beetle",
+    "healthy",
+    "mosaic_virus"
+   ],
+   "at": [
+    93,
+    94,
+    95,
+    96,
+    97
+   ],
+   "cut": 0.3
+  },
+  "watermelon": {
+   "classes": [
+    "anthracnose",
+    "downy_mildew",
+    "healthy",
+    "mosaic_virus"
+   ],
+   "at": [
+    98,
+    99,
+    100,
+    101
+   ],
+   "cut": 0.3
+  },
+  "sugarcane": {
+   "classes": [
+    "banded_chlorosis",
+    "brown_spot",
+    "brownrust",
+    "dried",
+    "grassy_shoot",
+    "healthy",
+    "pokkah_boeng",
+    "sett_rot",
+    "smut",
+    "viral_disease",
+    "yellow_leaf"
+   ],
+   "at": [
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112
+   ],
+   "cut": 0.3
+  },
+  "spinach": {
+   "classes": [
+    "anthracnose",
+    "bacterial-spot",
+    "downy-mildew",
+    "healthy",
+    "pest-damage"
+   ],
+   "at": [
+    113,
+    114,
+    115,
+    116,
+    117
+   ],
+   "cut": 0.96
+  },
+  "taro": {
+   "classes": [
+    "healthy",
+    "leaf_blight",
+    "mosaic",
+    "root_rot"
+   ],
+   "at": [
+    118,
+    119,
+    120,
+    121
+   ],
+   "cut": 0.3
+  },
+  "carambola": {
+   "classes": [
+    "healthy_fruits",
+    "healthy_leaves",
+    "insect_hole_leaves",
+    "unhealthy_fruits",
+    "yellow_leaves"
+   ],
+   "at": [
+    122,
+    123,
+    124,
+    125,
+    126
+   ],
+   "cut": 0.3
+  },
+  "hogplum": {
+   "classes": [
+    "healthy",
+    "not_healthy"
+   ],
+   "at": [
+    127,
+    128
+   ],
+   "cut": 0.3
+  },
+  "luffa": {
+   "classes": [
+    "alternaria",
+    "angular_spot",
+    "healthy",
+    "holed",
+    "mosaic_virus"
+   ],
+   "at": [
+    129,
+    130,
+    131,
+    132,
+    133
+   ],
+   "cut": 0.735
+  },
+  "soybean": {
+   "classes": [
+    "caterpillar",
+    "diabrotica_speciosa",
+    "healthy"
+   ],
+   "at": [
+    134,
+    135,
+    136
+   ],
+   "cut": 0.3
+  }
+ },
+ "size": 288,
+ "mean": [
+  0.485,
+  0.456,
+  0.406
+ ],
+ "std": [
+  0.229,
+  0.224,
+  0.225
+ ],
+ "model": "ConvNeXt-Tiny \u00b7 many",
+ "cut": null,
+ "int8": true,
+ "int8_check": {
+  "photos": 3072,
+  "right": 2949,
+  "full_size_right": 2946
+ }
+}

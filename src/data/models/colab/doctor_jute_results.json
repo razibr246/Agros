@@ -1,0 +1,323 @@
+{
+ "status": "MODEL",
+ "generated": "2026-12-23T06:58:31Z",
+ "ran_on": "0a57c03f43c8 x86_64, cuda",
+ "seconds": 14426,
+ "crop": "jute",
+ "name": {
+  "bn": "\u09aa\u09be\u099f",
+  "en": "Jute"
+ },
+ "data": {
+  "sources": [
+   {
+    "source": "huggingface.co/datasets/Project-AgML/jute_disease_classification",
+    "licence": "CC-BY-4.0"
+   }
+  ],
+  "photos_in_source": {
+   "dieback": 300,
+   "healthy": 280,
+   "holed": 300,
+   "mosaic": 240,
+   "stem_soft_rot": 270
+  },
+  "used": 1390,
+  "unreadable": 0,
+  "copies_grouped": 0,
+  "max_per_class": 2500,
+  "split": {
+   "train": 973,
+   "val": 209,
+   "test": 208
+  },
+  "split_rule": "70/15/15 by difference-hash group, seed 7; test from the same dataset as training (not other farms)"
+ },
+ "classes": [
+  "dieback",
+  "healthy",
+  "holed",
+  "mosaic",
+  "stem_soft_rot"
+ ],
+ "model": "ConvNeXt-Tiny",
+ "image_size": 288,
+ "epochs": {
+  "head": 2,
+  "fine": 15
+ },
+ "history": [
+  {
+   "stage": "head",
+   "epoch": 1,
+   "val": 0.8420253990329094
+  },
+  {
+   "stage": "head",
+   "epoch": 2,
+   "val": 0.8575116602677644
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 1,
+   "val": 0.8842402979548883
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 2,
+   "val": 0.9050602823482999
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 3,
+   "val": 0.910362069865627
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 4,
+   "val": 0.911691783239903
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 5,
+   "val": 0.9207552744806764
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 6,
+   "val": 0.9262496046055321
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 7,
+   "val": 0.9260343028936158
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 8,
+   "val": 0.9300877630097341
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 9,
+   "val": 0.9413695579097158
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 10,
+   "val": 0.9389629843857114
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 11,
+   "val": 0.9422738686940252
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 12,
+   "val": 0.9432325434589173
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 13,
+   "val": 0.944542516899187
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 14,
+   "val": 0.9440012690383512
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 15,
+   "val": 0.9441774155592859
+  }
+ ],
+ "target": 0.95,
+ "cut_from_validation": 0.3,
+ "validation": {
+  "accuracy": 0.9952153110047847,
+  "n": 209,
+  "at_cut": {
+   "cut": 0.3,
+   "coverage": 1.0,
+   "answered": 209,
+   "right": 208,
+   "accuracy": 0.9952153110047847
+  }
+ },
+ "results": {
+  "ConvNeXt-Tiny": {
+   "test": {
+    "accuracy": 0.9903846153846154,
+    "ci95": [
+     0.9656244659608073,
+     0.9973591973045761
+    ],
+    "n": 208,
+    "selective": [
+     {
+      "cut": 0.5,
+      "coverage": 1.0,
+      "answered": 208,
+      "right": 206,
+      "accuracy": 0.9903846153846154
+     },
+     {
+      "cut": 0.6,
+      "coverage": 1.0,
+      "answered": 208,
+      "right": 206,
+      "accuracy": 0.9903846153846154
+     },
+     {
+      "cut": 0.7,
+      "coverage": 1.0,
+      "answered": 208,
+      "right": 206,
+      "accuracy": 0.9903846153846154
+     },
+     {
+      "cut": 0.8,
+      "coverage": 0.9903846153846154,
+      "answered": 206,
+      "right": 205,
+      "accuracy": 0.9951456310679612
+     },
+     {
+      "cut": 0.85,
+      "coverage": 0.9855769230769231,
+      "answered": 205,
+      "right": 204,
+      "accuracy": 0.9951219512195122
+     },
+     {
+      "cut": 0.9,
+      "coverage": 0.9807692307692307,
+      "answered": 204,
+      "right": 203,
+      "accuracy": 0.9950980392156863
+     },
+     {
+      "cut": 0.95,
+      "coverage": 0.9519230769230769,
+      "answered": 198,
+      "right": 197,
+      "accuracy": 0.9949494949494949
+     }
+    ],
+    "at_cut": {
+     "cut": 0.3,
+     "coverage": 1.0,
+     "answered": 208,
+     "right": 206,
+     "accuracy": 0.9903846153846154
+    },
+    "at_cut_ci95": [
+     0.9656244659608073,
+     0.9973591973045761
+    ],
+    "confusion": [
+     [
+      45,
+      0,
+      0,
+      0,
+      1
+     ],
+     [
+      0,
+      43,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      48,
+      0,
+      0
+     ],
+     [
+      1,
+      0,
+      0,
+      31,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      39
+     ]
+    ],
+    "at_cut_per_class": {
+     "dieback": {
+      "named": 46,
+      "right": 45,
+      "n": 46
+     },
+     "healthy": {
+      "named": 43,
+      "right": 43,
+      "n": 43
+     },
+     "holed": {
+      "named": 48,
+      "right": 48,
+      "n": 48
+     },
+     "mosaic": {
+      "named": 31,
+      "right": 31,
+      "n": 32
+     },
+     "stem_soft_rot": {
+      "named": 40,
+      "right": 39,
+      "n": 39
+     }
+    },
+    "per_class": {
+     "dieback": {
+      "n": 46,
+      "right": 45
+     },
+     "healthy": {
+      "n": 43,
+      "right": 43
+     },
+     "holed": {
+      "n": 48,
+      "right": 48
+     },
+     "mosaic": {
+      "n": 32,
+      "right": 31
+     },
+     "stem_soft_rot": {
+      "n": 39,
+      "right": 39
+     }
+    }
+   }
+  }
+ },
+ "best": "ConvNeXt-Tiny",
+ "augmentation": "field",
+ "field_check": [],
+ "shared": {
+  "file": "many",
+  "at": [
+   41,
+   42,
+   43,
+   44,
+   45
+  ]
+ },
+ "note": "One network shared by all these crops; read among this crop's classes only. Epoch and cut-off chosen on validation photos only; test photos scored once after training."
+}

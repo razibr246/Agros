@@ -248,6 +248,9 @@ CANON = {
               (('aphid',), 'aphid'), (('mildew',), 'mildew'), (('smut',), 'smut'), (('mite',), 'mite'), (('stemfly',), 'stem_fly'),
               (('fusarium', 'headblight', 'scab'), 'fusarium_head_blight'), (('tanspot',), 'tan_spot'),
               (('rootrot',), 'common_root_rot'), (('leafblight',), 'leaf_blight')],
+    'tomato': [(('healthy',), 'healthy'), (('bacterialspot',), 'bacterial_spot'), (('earlyblight',), 'early_blight'), (('lateblight',), 'late_blight'),
+               (('leafmold', 'leafmould', 'moldleaf'), 'leaf_mold'), (('septoria',), 'septoria_leaf_spot'), (('spidermite',), 'spider_mites'),
+               (('targetspot',), 'target_spot'), (('curl', 'yellowvirus'), 'leaf_curl'), (('mosaic',), 'mosaic_virus'), (('leafminer',), 'leaf_miner')],
     'lentil': [(('ascochyta',), 'ascochyta_blight'), (('rust',), 'rust'), (('mildew',), 'powdery_mildew'), (('normal', 'healthy'), 'healthy')],
     'potato': [(('healthy',), 'healthy'), (('lateblight', 'phytop'), 'late_blight'), (('earlyblight', 'alternaria', 'fungi', 'fungal'), 'fungal'),
                (('virus', 'viral', 'mosaic', 'leafroll'), 'viral'), (('bacteri', 'blackleg'), 'bacterial'), (('nematode',), 'nematode'),
@@ -331,8 +334,52 @@ if os.environ.get('AGROS_ROUND3', '1') != '0':
     FIELD['potato'] = [dict(hf='InriaXagriscienceFM/potato_field_leaves_with_disease_symptom_classification',
                             source='InriaXagriscienceFM potato field leaves (Alt = early blight, Mil = late blight, Vir = virus)',
                             map={'alt': 'fungal', 'mil': 'late_blight', 'vir': 'viral', 'oth': None, 'syl': None})]
+# ---- Round 4 (23 Dec 2026): on 265 web photos the phone models were right on 121 (mango 3 of 39, wheat yellow rust 1 of
+# 16): they had learned leaves laid on paper, not plants in a field. So these crops also learn field photos:
+#   web_train_photos.json: iNaturalist, openly licensed, without any photographer of the web test (doctor_web_photos.json);
+#   Tanzania banana (CC0, field); Yellow-Rust-19 (CC0, leaf strips): only its clearly rusted leaves, few, so they do not lead.
+# 'cap' = photos per class taken from a part; 'boost' = how often its training photos are shown per epoch (training only).
+# Looked at and left out: PFSD banana (rotated copies with black corners), PlantWild and PlantSeg (licence forbids derivatives).
+web = lambda crop, boost: dict(kind='web', crop=crop, source='iNaturalist open data (web_train_photos.json)', licence='CC0, CC BY, CC BY-SA, CC BY-NC, CC BY-NC-SA', boost=boost)
+ROUND4 = {
+    'mango': [web('mango', 6)],
+    'mustard': [web('mustard', 2)],
+    'wheat': [web('wheat', 4), dict(kind='hf', repo='InriaXagriscienceFM/bread_wheat_yellow_rust_19_wheat_classification', licence='CC0-1.0', cap=500,
+                                    source='huggingface.co/datasets/InriaXagriscienceFM/bread_wheat_yellow_rust_19_wheat_classification (MS and S leaves)',
+                                    alias={'ms': 'yellow_rust', 's': 'yellow_rust', '0': None, 'r': None, 'mr': None, 'mrms': None})],
+    'banana': [web('banana', 4), {**hfr('Project-AgML/banana_disease_classification_tanzania', 'banana', 'Tanzania, field photos', 'CC0-1.0'), 'cap': 1200}],
+}
+# Eggplant: SLIF-Brinjal, 13,689 phone photos in Sri Lankan fields (its 8,987 originals and their copies are not marked apart, so
+# read the held-back score as an upper bound and the field checks as the measure). 'bacterial_blight', 'bacterial_leaf_spot' and
+# 'powdery_mildew' are new classes. Tomato: a first ConvNeXt model, taught mostly by field photos; the photos of one of West
+# Java's three regions (Sanghiang) and all of PlantDoc are only ever scored.
+ROUND4['eggplant'] = [dict(kind='hf', repo='InriaXagriscienceFM/eggplant_aubergine_slif_brinjal_in_field_leaf_for_d_classifi', licence='CC-BY-4.0', cap=1500,
+                           source='SLIF-Brinjal (George et al. 2026, Mendeley 6yg6vktrc2, Sri Lanka field photos)',
+                           alias={'bacterial_wilt': 'wilt', 'cercospora_leaf_spot': 'leaf_spot'})]
+_sanghiang = lambda p: 'sanghiang' in p.as_posix().lower()
+TOMATO = [
+    dict(kind='hf_files', repo='tomatica/tomato-leaf-disease', licence='CC-BY-4.0', source='tomatica/tomato-leaf-disease (West Java field photos, Garut and Gunungmanik)',
+         keep=lambda p: not _sanghiang(p), cls=canon('tomato')),
+    dict(kind='folder', slug='tomato-village', source='mamtag/tomato-village, Variant-a (India, field photos; CC-BY-4.0 on its Hugging Face copy)', licence='CC-BY-4.0',
+         keep=lambda p: 'variant-a' in p.as_posix().lower(), cls=canon('tomato'), cap=900),
+    {**hfr('InriaXagriscienceFM/ad_greenhouse_tomato_leaf_diseas_classification', 'tomato', 'greenhouse photos', 'CC-BY-4.0')},
+    {**hfr('Project-AgML/tomato_leaf_disease', 'tomato', 'leaves on plain backgrounds; few, so they do not lead', 'CC0-1.0'), 'cap': 400},
+]
+if os.environ.get('AGROS_ROUND4', '1') != '0':
+    CROPS['tomato'] = dict(bn='টমেটো', en='Tomato', parts=TOMATO)
+    FIELD['tomato'] = [dict(hf_files='tomatica/tomato-leaf-disease', source='tomatica/tomato-leaf-disease, Sanghiang region only (never trained on)', map='canon', keep=_sanghiang),
+                       dict(hf='Project-AgML/plant_doc_classification', source='PlantDoc (Singh et al. 2020), tomato photos', map='canon',
+                            keep=lambda p: 'tomato' in p.parent.name.lower())]
+    for _f in FIELD['eggplant']:   # a problem the model now knows is scored, no longer a false alarm
+        if 'powdery_mildew' in _f['map']: _f['map'] = {**_f['map'], 'powdery_mildew': 'powdery_mildew'}
+    for _c, _parts in ROUND4.items(): CROPS[_c]['parts'] = [*CROPS[_c]['parts'], *_parts]
+    # the Kaggle copy of the Ethiopian set matched no folder, so wheat had no field check; this copy carries its class names
+    FIELD['wheat'] = [dict(hf='InriaXagriscienceFM/bread_wheat_wheat_leaf_ethiopia_stripe_rust_classification',
+                           source='olyadgetch/wheat-leaf-dataset (Ethiopia), Hugging Face copy',
+                           map={'healthy': 'healthy', 'septoria': 'septoria', 'stripe_rust': 'yellow_rust'}), *FIELD['wheat'][1:]]
 # every Kaggle set each crop needs (training and field check), so a crop's job attaches only its own data
 SETS_FOR = {
+    'tomato': ['mamtag/tomato-village'],
     'rice': ['rtlmhjbn/ip02-dataset', 'imbikramsaha/paddy-doctor', 'raihan150146/rice-leaf-diseases-dataset', 'shayanriyaz/riceleafs',
              'vbookshelf/rice-leaf-diseases', 'jonathanrjpereira/rice-disease'],
     'wheat': ['kushagra3204/wheat-plant-diseases', 'shadabhussain/cgiar-computer-vision-for-crop-disease', 'salmaneunus/wheat-blast-new-dataset-train-val-test',
@@ -423,6 +470,32 @@ def hf_folder(repo, alias):
     return out
 
 
+def hf_files(repo):
+    """A Hugging Face set kept as plain photo folders (<region>/<class>/x.jpg)."""
+    from huggingface_hub import snapshot_download
+    return pathlib.Path(snapshot_download(repo_id=repo, repo_type='dataset', local_dir=str(CACHE.parent / 'hf' / repo)))
+
+
+def web_folder(crop):
+    """The photos of web_train_photos.json for one crop as class folders; a photo that does not load is left out."""
+    from concurrent.futures import ThreadPoolExecutor
+    import urllib.request
+    out = CACHE.parent / 'web' / crop
+    rows = [r for r in json.load(open(pathlib.Path(__file__).with_name('web_train_photos.json')))['rows'] if r[3] == crop]
+    def one(r):
+        d = out / r[4]; d.mkdir(parents=True, exist_ok=True); f = d / f'obs{r[1]}_{r[0]}.jpg'
+        if f.exists(): return 1
+        for k in range(3):
+            try:
+                b = urllib.request.urlopen(f'https://inaturalist-open-data.s3.amazonaws.com/photos/{r[0]}/large.{r[6]}', timeout=30).read()
+                f.write_bytes(b); return 1
+            except Exception: time.sleep(1 + k)
+        return 0
+    with ThreadPoolExecutor(8) as ex: got = sum(ex.map(one, rows))
+    log(crop, f'web photos {got}/{len(rows)}')
+    return out
+
+
 def extra_part(crop):
     """Photos a person adds for a crop, when no open set has them (mustard white rust and Alternaria blight: the only mustard
     sets with them, HDMLS and the 4,191-photo Springer set, are not downloadable). AGROS_EXTRA_<CROP>=folder of class
@@ -443,16 +516,21 @@ def photos_of(crop):
     rng = np.random.default_rng(SEED); by = {}
     for part in parts_of(crop):
         try:
-            root = (hf_folder(part['repo'], part['alias']) if part['kind'] == 'hf' else
+            root = (hf_folder(part['repo'], part['alias']) if part['kind'] == 'hf' else web_folder(crop) if part['kind'] == 'web' else
+                    hf_files(part['repo']) if part['kind'] == 'hf_files' else
                     pathlib.Path(part['path']) if part['kind'] == 'local' else find_root(part['slug']))
         except (Exception, SystemExit) as e:   # one missing or unreadable set must not cost the crop its run: logged, skipped
             log(crop, 'SKIPPED source', part['source'], repr(e)[:200]); continue
         n0 = sum(map(len, by.values()))
         keep, cls = part.get('keep', lambda p: True), part.get('cls', lambda f: norm(f.parent.name))
+        new = {}
         for f in sorted(root.rglob('*')):
             if f.suffix.lower() in EXT and keep(f):
                 c = cls(f)
-                if c: by.setdefault(c, []).append(f)
+                if c: new.setdefault(c, []).append(f)
+        for c, fs in new.items():
+            if part.get('cap') and len(fs) > part['cap']: fs = sorted(rng.choice(fs, part['cap'], replace=False).tolist())
+            by.setdefault(c, []).extend(fs)
         log(crop, 'source', part['source'], 'photos kept', sum(map(len, by.values())) - n0)
     kept = {c: sorted(rng.choice(fs, MAX_PER_CLASS, replace=False).tolist()) if len(fs) > MAX_PER_CLASS else fs for c, fs in by.items()}
     log(crop, {c: f'{len(kept[c])}/{len(by[c])}' for c in sorted(by)})
@@ -462,6 +540,9 @@ def photos_of(crop):
 def dhash(im):
     g = np.asarray(im.convert('L').resize((9, 8), Image.BILINEAR), dtype=np.int16)
     return int(''.join('1' if b else '0' for b in (g[:, 1:] > g[:, :-1]).ravel()), 2)
+
+
+WEB = set()   # prepared web photos, for 'boost'
 
 
 def cached(crop, items):
@@ -476,7 +557,10 @@ def cached(crop, items):
                 dst.parent.mkdir(parents=True, exist_ok=True); im.save(dst, quality=92)
             else:
                 im = Image.open(dst)
-            out.append((dst, c, dhash(im)))
+            # photos of one iNaturalist observation (one plant) stay on one side of the split
+            ob = re.match(r'obs(\d+)_', pathlib.Path(f).name)
+            out.append((dst, c, int(ob.group(1)) if ob else dhash(im)))
+            if ob: WEB.add(str(dst))
         except Exception:
             bad += 1
         if i and i % 2000 == 0: log(f'  {crop}: {i}/{len(items)} photos prepared')
@@ -545,7 +629,7 @@ def field_check(crop, m, classes, idx, cut, train_hashes=None):
     out = []
     for fs in FIELD.get(crop, []):
         try:
-            root = hf_folder(fs['hf'], {}) if fs.get('hf') else find_root(fs['slug'])
+            root = hf_folder(fs['hf'], {}) if fs.get('hf') else hf_files(fs['hf_files']) if fs.get('hf_files') else find_root(fs['slug'])
         except (Exception, SystemExit) as e:
             out.append(dict(source=fs['source'], error=f'not found: {e!r}'[:200])); continue
         items = []
@@ -622,7 +706,10 @@ def train_crop(crop):
     rows, bad = cached(crop, items)
     sp, dup = split_groups(rows)
     classes = sorted({c for _, c, _ in rows}); idx = {c: i for i, c in enumerate(classes)}
-    log(crop, 'classes', classes, '| unreadable', bad, '| copies grouped', dup, '|', {k: len(v) for k, v in sp.items()})
+    boost = max([p.get('boost', 1) for p in parts_of(crop)])
+    n_web = sum(str(f) in WEB for f, _ in sp['train'])
+    sp['train'] = [x for x in sp['train'] for _ in range(boost if str(x[0]) in WEB else 1)]
+    log(crop, 'classes', classes, '| unreadable', bad, '| copies grouped', dup, '|', {k: len(v) for k, v in sp.items()}, f'| web photos in training {n_web}, shown {boost}x')
     load = lambda it, tr: DataLoader(Photos(it, idx, train_tf if tr else test_tf), batch_size=BATCH, shuffle=tr,
                                      num_workers=WORKERS, generator=torch.Generator().manual_seed(SEED))
     m, name = build(len(classes)); m = m.to(DEV)

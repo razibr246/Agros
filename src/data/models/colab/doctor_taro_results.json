@@ -1,0 +1,300 @@
+{
+ "status": "MODEL",
+ "generated": "2026-12-23T06:58:31Z",
+ "ran_on": "0a57c03f43c8 x86_64, cuda",
+ "seconds": 14426,
+ "crop": "taro",
+ "name": {
+  "bn": "\u0995\u099a\u09c1",
+  "en": "Taro"
+ },
+ "data": {
+  "sources": [
+   {
+    "source": "huggingface.co/datasets/Project-AgML/taro_leaf_disease_classification",
+    "licence": "CC-BY-4.0"
+   }
+  ],
+  "photos_in_source": {
+   "healthy": 464,
+   "leaf_blight": 2255,
+   "mosaic": 894,
+   "root_rot": 780
+  },
+  "used": 4393,
+  "unreadable": 0,
+  "copies_grouped": 217,
+  "max_per_class": 2500,
+  "split": {
+   "train": 3081,
+   "val": 657,
+   "test": 655
+  },
+  "split_rule": "70/15/15 by difference-hash group, seed 7; test from the same dataset as training (not other farms)"
+ },
+ "classes": [
+  "healthy",
+  "leaf_blight",
+  "mosaic",
+  "root_rot"
+ ],
+ "model": "ConvNeXt-Tiny",
+ "image_size": 288,
+ "epochs": {
+  "head": 2,
+  "fine": 15
+ },
+ "history": [
+  {
+   "stage": "head",
+   "epoch": 1,
+   "val": 0.8420253990329094
+  },
+  {
+   "stage": "head",
+   "epoch": 2,
+   "val": 0.8575116602677644
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 1,
+   "val": 0.8842402979548883
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 2,
+   "val": 0.9050602823482999
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 3,
+   "val": 0.910362069865627
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 4,
+   "val": 0.911691783239903
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 5,
+   "val": 0.9207552744806764
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 6,
+   "val": 0.9262496046055321
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 7,
+   "val": 0.9260343028936158
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 8,
+   "val": 0.9300877630097341
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 9,
+   "val": 0.9413695579097158
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 10,
+   "val": 0.9389629843857114
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 11,
+   "val": 0.9422738686940252
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 12,
+   "val": 0.9432325434589173
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 13,
+   "val": 0.944542516899187
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 14,
+   "val": 0.9440012690383512
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 15,
+   "val": 0.9441774155592859
+  }
+ ],
+ "target": 0.95,
+ "cut_from_validation": 0.3,
+ "validation": {
+  "accuracy": 1.0,
+  "n": 657,
+  "at_cut": {
+   "cut": 0.3,
+   "coverage": 1.0,
+   "answered": 657,
+   "right": 657,
+   "accuracy": 1.0
+  }
+ },
+ "results": {
+  "ConvNeXt-Tiny": {
+   "test": {
+    "accuracy": 0.9984732824427481,
+    "ci95": [
+     0.991403075967987,
+     0.9997304529409341
+    ],
+    "n": 655,
+    "selective": [
+     {
+      "cut": 0.5,
+      "coverage": 1.0,
+      "answered": 655,
+      "right": 654,
+      "accuracy": 0.9984732824427481
+     },
+     {
+      "cut": 0.6,
+      "coverage": 1.0,
+      "answered": 655,
+      "right": 654,
+      "accuracy": 0.9984732824427481
+     },
+     {
+      "cut": 0.7,
+      "coverage": 0.9984732824427481,
+      "answered": 654,
+      "right": 654,
+      "accuracy": 1.0
+     },
+     {
+      "cut": 0.8,
+      "coverage": 0.9984732824427481,
+      "answered": 654,
+      "right": 654,
+      "accuracy": 1.0
+     },
+     {
+      "cut": 0.85,
+      "coverage": 0.9984732824427481,
+      "answered": 654,
+      "right": 654,
+      "accuracy": 1.0
+     },
+     {
+      "cut": 0.9,
+      "coverage": 0.9984732824427481,
+      "answered": 654,
+      "right": 654,
+      "accuracy": 1.0
+     },
+     {
+      "cut": 0.95,
+      "coverage": 0.9969465648854962,
+      "answered": 653,
+      "right": 653,
+      "accuracy": 1.0
+     }
+    ],
+    "at_cut": {
+     "cut": 0.3,
+     "coverage": 1.0,
+     "answered": 655,
+     "right": 654,
+     "accuracy": 0.9984732824427481
+    },
+    "at_cut_ci95": [
+     0.991403075967987,
+     0.9997304529409341
+    ],
+    "confusion": [
+     [
+      74,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      329,
+      0,
+      0
+     ],
+     [
+      0,
+      1,
+      140,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      111
+     ]
+    ],
+    "at_cut_per_class": {
+     "healthy": {
+      "named": 74,
+      "right": 74,
+      "n": 74
+     },
+     "leaf_blight": {
+      "named": 330,
+      "right": 329,
+      "n": 329
+     },
+     "mosaic": {
+      "named": 140,
+      "right": 140,
+      "n": 141
+     },
+     "root_rot": {
+      "named": 111,
+      "right": 111,
+      "n": 111
+     }
+    },
+    "per_class": {
+     "healthy": {
+      "n": 74,
+      "right": 74
+     },
+     "leaf_blight": {
+      "n": 329,
+      "right": 329
+     },
+     "mosaic": {
+      "n": 141,
+      "right": 140
+     },
+     "root_rot": {
+      "n": 111,
+      "right": 111
+     }
+    }
+   }
+  }
+ },
+ "best": "ConvNeXt-Tiny",
+ "augmentation": "field",
+ "field_check": [],
+ "shared": {
+  "file": "many",
+  "at": [
+   118,
+   119,
+   120,
+   121
+  ]
+ },
+ "note": "One network shared by all these crops; read among this crop's classes only. Epoch and cut-off chosen on validation photos only; test photos scored once after training."
+}

@@ -865,6 +865,1112 @@
    "onnx_bytes": 33821324,
    "kernel": "razibr246/agros-doctor-phone-r3potato",
    "promoted": "2026-12-17T13:28:01.762Z"
+  },
+  "ashgourd": {
+   "crop": "ashgourd",
+   "version": "2026-12-23T06:58:31Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "aphid",
+    "downy_mildew",
+    "healthy",
+    "leaf_curl",
+    "leaf_miner"
+   ],
+   "cut": 0.625,
+   "test": {
+    "n": 397,
+    "accuracy": 0.9193954659949622,
+    "answered": 368,
+    "right": 351,
+    "coverage": 0.9269521410579346
+   },
+   "auto": [],
+   "possible": [
+    "aphid",
+    "downy_mildew",
+    "healthy",
+    "leaf_curl",
+    "leaf_miner"
+   ],
+   "per_class_checked": true,
+   "field": [],
+   "sources": [
+    {
+     "source": "huggingface.co/datasets/Project-AgML/ash_gourd_disease_classification",
+     "licence": "CC-BY-4.0"
+    }
+   ],
+   "onnx_sha256": "eb4f21ede2bca934af35f2412a58d24c38b75828ee26943620195cc243ffebe0",
+   "onnx_bytes": 33921692,
+   "kernel": null,
+   "shared": "many",
+   "promoted": "2026-12-23T07:27:38.617Z"
+  },
+  "bean": {
+   "crop": "bean",
+   "version": "2026-12-23T06:58:31Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "bacterial_wilt",
+    "blight",
+    "healthy",
+    "mosaic_virus",
+    "rust",
+    "septoria_leaf_spot"
+   ],
+   "cut": 0.3,
+   "test": {
+    "n": 674,
+    "accuracy": 1,
+    "answered": 674,
+    "right": 674,
+    "coverage": 1
+   },
+   "auto": [],
+   "possible": [
+    "bacterial_wilt",
+    "blight",
+    "healthy",
+    "mosaic_virus",
+    "rust",
+    "septoria_leaf_spot"
+   ],
+   "per_class_checked": true,
+   "field": [],
+   "sources": [
+    {
+     "source": "huggingface.co/datasets/Project-AgML/bean_cowpea_leaf_disease_classification",
+     "licence": "CC-BY-4.0"
+    }
+   ],
+   "onnx_sha256": "eb4f21ede2bca934af35f2412a58d24c38b75828ee26943620195cc243ffebe0",
+   "onnx_bytes": 33921692,
+   "kernel": null,
+   "shared": "many",
+   "promoted": "2026-12-23T07:27:38.668Z"
+  },
+  "betel": {
+   "crop": "betel",
+   "version": "2026-12-23T06:58:31Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "bacterial_leaf_disease",
+    "dried_leaf",
+    "fungal_brown_spot_disease",
+    "healthy"
+   ],
+   "cut": 0.3,
+   "test": {
+    "n": 528,
+    "accuracy": 0.9924242424242424,
+    "answered": 528,
+    "right": 524,
+    "coverage": 1
+   },
+   "auto": [],
+   "possible": [
+    "bacterial_leaf_disease",
+    "dried_leaf",
+    "fungal_brown_spot_disease",
+    "healthy"
+   ],
+   "per_class_checked": true,
+   "field": [],
+   "sources": [
+    {
+     "source": "huggingface.co/datasets/Project-AgML/betel_leaf_disease_classification",
+     "licence": "CC-BY-4.0"
+    }
+   ],
+   "onnx_sha256": "eb4f21ede2bca934af35f2412a58d24c38b75828ee26943620195cc243ffebe0",
+   "onnx_bytes": 33921692,
+   "kernel": null,
+   "shared": "many",
+   "promoted": "2026-12-23T07:27:38.714Z"
+  },
+  "blackgram": {
+   "crop": "blackgram",
+   "version": "2026-12-23T06:58:31Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "cercospora_leaf_spot",
+    "healthy",
+    "insect",
+    "leaf_crinkle",
+    "yellow_mosaic"
+   ],
+   "cut": 0.3,
+   "test": {
+    "n": 606,
+    "accuracy": 0.9983498349834984,
+    "answered": 606,
+    "right": 605,
+    "coverage": 1
+   },
+   "auto": [],
+   "possible": [
+    "cercospora_leaf_spot",
+    "healthy",
+    "insect",
+    "leaf_crinkle",
+    "yellow_mosaic"
+   ],
+   "per_class_checked": true,
+   "field": [],
+   "sources": [
+    {
+     "source": "huggingface.co/datasets/Project-AgML/black_gram_disease_classification",
+     "licence": "CC-BY-4.0"
+    }
+   ],
+   "onnx_sha256": "eb4f21ede2bca934af35f2412a58d24c38b75828ee26943620195cc243ffebe0",
+   "onnx_bytes": 33921692,
+   "kernel": null,
+   "shared": "many",
+   "promoted": "2026-12-23T07:27:38.763Z"
+  },
+  "carambola": {
+   "crop": "carambola",
+   "version": "2026-12-23T06:58:31Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "healthy_fruits",
+    "healthy_leaves",
+    "insect_hole_leaves",
+    "unhealthy_fruits",
+    "yellow_leaves"
+   ],
+   "cut": 0.3,
+   "test": {
+    "n": 393,
+    "accuracy": 0.9872773536895675,
+    "answered": 393,
+    "right": 388,
+    "coverage": 1
+   },
+   "auto": [],
+   "possible": [
+    "healthy_fruits",
+    "healthy_leaves",
+    "insect_hole_leaves",
+    "unhealthy_fruits",
+    "yellow_leaves"
+   ],
+   "per_class_checked": true,
+   "field": [],
+   "sources": [
+    {
+     "source": "huggingface.co/datasets/Project-AgML/carambola_disease_classification",
+     "licence": "CC-BY-4.0"
+    }
+   ],
+   "onnx_sha256": "eb4f21ede2bca934af35f2412a58d24c38b75828ee26943620195cc243ffebe0",
+   "onnx_bytes": 33921692,
+   "kernel": null,
+   "shared": "many",
+   "promoted": "2026-12-23T07:27:38.809Z"
+  },
+  "cauliflower": {
+   "crop": "cauliflower",
+   "version": "2026-12-23T06:58:31Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "black_rot",
+    "healthy",
+    "insect_hole"
+   ],
+   "cut": 0.69,
+   "test": {
+    "n": 399,
+    "accuracy": 0.899749373433584,
+    "answered": 359,
+    "right": 342,
+    "coverage": 0.899749373433584
+   },
+   "auto": [],
+   "possible": [
+    "black_rot",
+    "healthy",
+    "insect_hole"
+   ],
+   "per_class_checked": true,
+   "field": [],
+   "sources": [
+    {
+     "source": "huggingface.co/datasets/Project-AgML/cauliflower_leaf_disease_classification",
+     "licence": "CC-BY-4.0"
+    }
+   ],
+   "onnx_sha256": "eb4f21ede2bca934af35f2412a58d24c38b75828ee26943620195cc243ffebe0",
+   "onnx_bytes": 33921692,
+   "kernel": null,
+   "shared": "many",
+   "promoted": "2026-12-23T07:27:38.853Z"
+  },
+  "cotton": {
+   "crop": "cotton",
+   "version": "2026-12-23T06:58:31Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "bacterial_blight",
+    "curl_virus",
+    "healthy",
+    "herbicide_growth_damage",
+    "leaf_hopper_jassids",
+    "leaf_redding",
+    "leaf_variegation"
+   ],
+   "cut": 0.3,
+   "test": {
+    "n": 319,
+    "accuracy": 0.9843260188087775,
+    "answered": 319,
+    "right": 314,
+    "coverage": 1
+   },
+   "auto": [],
+   "possible": [
+    "bacterial_blight",
+    "curl_virus",
+    "healthy",
+    "herbicide_growth_damage",
+    "leaf_hopper_jassids",
+    "leaf_redding",
+    "leaf_variegation"
+   ],
+   "per_class_checked": true,
+   "field": [],
+   "sources": [
+    {
+     "source": "huggingface.co/datasets/Project-AgML/cotton_leaf_disease_classification_bangladesh_2",
+     "licence": "CC-BY-4.0"
+    }
+   ],
+   "onnx_sha256": "eb4f21ede2bca934af35f2412a58d24c38b75828ee26943620195cc243ffebe0",
+   "onnx_bytes": 33921692,
+   "kernel": null,
+   "shared": "many",
+   "promoted": "2026-12-23T07:27:38.898Z"
+  },
+  "groundnut": {
+   "crop": "groundnut",
+   "version": "2026-12-23T06:58:31Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "early_leaf_spot",
+    "healthy",
+    "late_leaf_spot",
+    "nutrition_deficiency",
+    "rust"
+   ],
+   "cut": 0.765,
+   "test": {
+    "n": 458,
+    "accuracy": 0.9148471615720524,
+    "answered": 404,
+    "right": 389,
+    "coverage": 0.8820960698689956
+   },
+   "auto": [],
+   "possible": [
+    "early_leaf_spot",
+    "healthy",
+    "late_leaf_spot",
+    "nutrition_deficiency",
+    "rust"
+   ],
+   "per_class_checked": true,
+   "field": [],
+   "sources": [
+    {
+     "source": "huggingface.co/datasets/Project-AgML/groundnut_leaf_disease_classification_2",
+     "licence": "CC-BY-4.0"
+    }
+   ],
+   "onnx_sha256": "eb4f21ede2bca934af35f2412a58d24c38b75828ee26943620195cc243ffebe0",
+   "onnx_bytes": 33921692,
+   "kernel": null,
+   "shared": "many",
+   "promoted": "2026-12-23T07:27:38.942Z"
+  },
+  "guava": {
+   "crop": "guava",
+   "version": "2026-12-23T06:58:31Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "anthracnose",
+    "canker",
+    "dot",
+    "healthy",
+    "rust",
+    "scab",
+    "styler_end_root"
+   ],
+   "cut": 0.8,
+   "test": {
+    "n": 456,
+    "accuracy": 0.8618421052631579,
+    "answered": 369,
+    "right": 349,
+    "coverage": 0.8092105263157895
+   },
+   "auto": [],
+   "possible": [
+    "anthracnose",
+    "canker",
+    "dot",
+    "healthy",
+    "rust",
+    "scab",
+    "styler_end_root"
+   ],
+   "per_class_checked": true,
+   "field": [],
+   "sources": [
+    {
+     "source": "huggingface.co/datasets/Project-AgML/guava_disease_classification",
+     "licence": "CC-BY-4.0"
+    }
+   ],
+   "onnx_sha256": "eb4f21ede2bca934af35f2412a58d24c38b75828ee26943620195cc243ffebe0",
+   "onnx_bytes": 33921692,
+   "kernel": null,
+   "shared": "many",
+   "promoted": "2026-12-23T07:27:38.985Z"
+  },
+  "hogplum": {
+   "crop": "hogplum",
+   "version": "2026-12-23T06:58:31Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "healthy",
+    "not_healthy"
+   ],
+   "cut": 0.3,
+   "test": {
+    "n": 524,
+    "accuracy": 0.9675572519083969,
+    "answered": 524,
+    "right": 507,
+    "coverage": 1
+   },
+   "auto": [],
+   "possible": [
+    "healthy",
+    "not_healthy"
+   ],
+   "per_class_checked": true,
+   "field": [],
+   "sources": [
+    {
+     "source": "huggingface.co/datasets/Project-AgML/hog_plum_leaf_disease_classification",
+     "licence": "CC-BY-4.0"
+    }
+   ],
+   "onnx_sha256": "eb4f21ede2bca934af35f2412a58d24c38b75828ee26943620195cc243ffebe0",
+   "onnx_bytes": 33921692,
+   "kernel": null,
+   "shared": "many",
+   "promoted": "2026-12-23T07:27:39.029Z"
+  },
+  "jute": {
+   "crop": "jute",
+   "version": "2026-12-23T06:58:31Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "dieback",
+    "healthy",
+    "holed",
+    "mosaic",
+    "stem_soft_rot"
+   ],
+   "cut": 0.3,
+   "test": {
+    "n": 208,
+    "accuracy": 0.9903846153846154,
+    "answered": 208,
+    "right": 206,
+    "coverage": 1
+   },
+   "auto": [],
+   "possible": [
+    "dieback",
+    "healthy",
+    "holed",
+    "mosaic",
+    "stem_soft_rot"
+   ],
+   "per_class_checked": true,
+   "field": [],
+   "sources": [
+    {
+     "source": "huggingface.co/datasets/Project-AgML/jute_disease_classification",
+     "licence": "CC-BY-4.0"
+    }
+   ],
+   "onnx_sha256": "eb4f21ede2bca934af35f2412a58d24c38b75828ee26943620195cc243ffebe0",
+   "onnx_bytes": 33921692,
+   "kernel": null,
+   "shared": "many",
+   "promoted": "2026-12-23T07:27:39.073Z"
+  },
+  "lemon": {
+   "crop": "lemon",
+   "version": "2026-12-23T06:58:31Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "anthracnose",
+    "bacterial_blight",
+    "citrus_canker",
+    "curl_virus",
+    "deficiency_leaf",
+    "dry_leaf",
+    "healthy",
+    "sooty_mould",
+    "spider_mites"
+   ],
+   "cut": 0.3,
+   "test": {
+    "n": 204,
+    "accuracy": 0.9901960784313726,
+    "answered": 204,
+    "right": 202,
+    "coverage": 1
+   },
+   "auto": [],
+   "possible": [
+    "anthracnose",
+    "bacterial_blight",
+    "citrus_canker",
+    "curl_virus",
+    "deficiency_leaf",
+    "dry_leaf",
+    "healthy",
+    "sooty_mould",
+    "spider_mites"
+   ],
+   "per_class_checked": true,
+   "field": [],
+   "sources": [
+    {
+     "source": "huggingface.co/datasets/Project-AgML/lemon_leaf_disease_classification",
+     "licence": "CC-BY-4.0"
+    }
+   ],
+   "onnx_sha256": "eb4f21ede2bca934af35f2412a58d24c38b75828ee26943620195cc243ffebe0",
+   "onnx_bytes": 33921692,
+   "kernel": null,
+   "shared": "many",
+   "promoted": "2026-12-23T07:27:39.122Z"
+  },
+  "luffa": {
+   "crop": "luffa",
+   "version": "2026-12-23T06:58:31Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "alternaria",
+    "angular_spot",
+    "healthy",
+    "holed",
+    "mosaic_virus"
+   ],
+   "cut": 0.735,
+   "test": {
+    "n": 184,
+    "accuracy": 0.9184782608695652,
+    "answered": 157,
+    "right": 152,
+    "coverage": 0.8532608695652174
+   },
+   "auto": [],
+   "possible": [
+    "alternaria",
+    "angular_spot",
+    "healthy",
+    "holed",
+    "mosaic_virus"
+   ],
+   "per_class_checked": true,
+   "field": [],
+   "sources": [
+    {
+     "source": "huggingface.co/datasets/Project-AgML/Luffa_disease_classification",
+     "licence": "CC-BY-4.0"
+    }
+   ],
+   "onnx_sha256": "eb4f21ede2bca934af35f2412a58d24c38b75828ee26943620195cc243ffebe0",
+   "onnx_bytes": 33921692,
+   "kernel": null,
+   "shared": "many",
+   "promoted": "2026-12-23T07:27:39.168Z"
+  },
+  "malabar": {
+   "crop": "malabar",
+   "version": "2026-12-23T06:58:31Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "anthracnose_leaf_spot",
+    "healthy",
+    "straw_mite"
+   ],
+   "cut": 0.825,
+   "test": {
+    "n": 90,
+    "accuracy": 0.8777777777777778,
+    "answered": 69,
+    "right": 67,
+    "coverage": 0.7666666666666667
+   },
+   "auto": [],
+   "possible": [
+    "anthracnose_leaf_spot",
+    "healthy",
+    "straw_mite"
+   ],
+   "per_class_checked": true,
+   "field": [],
+   "sources": [
+    {
+     "source": "huggingface.co/datasets/Project-AgML/malabar_spinach_disease_classification",
+     "licence": "CC-BY-4.0"
+    }
+   ],
+   "onnx_sha256": "eb4f21ede2bca934af35f2412a58d24c38b75828ee26943620195cc243ffebe0",
+   "onnx_bytes": 33921692,
+   "kernel": null,
+   "shared": "many",
+   "promoted": "2026-12-23T07:27:39.213Z"
+  },
+  "okra": {
+   "crop": "okra",
+   "version": "2026-12-23T06:58:31Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "alternaria_leaf_spot",
+    "cercospora_leaf_spot",
+    "downy_mildew",
+    "healthy",
+    "leaf_curly_virus",
+    "phyllosticta_leaf_spot"
+   ],
+   "cut": 0.8,
+   "test": {
+    "n": 213,
+    "accuracy": 0.784037558685446,
+    "answered": 163,
+    "right": 159,
+    "coverage": 0.7652582159624414
+   },
+   "auto": [],
+   "possible": [
+    "alternaria_leaf_spot",
+    "cercospora_leaf_spot",
+    "downy_mildew",
+    "healthy",
+    "leaf_curly_virus",
+    "phyllosticta_leaf_spot"
+   ],
+   "per_class_checked": true,
+   "field": [],
+   "sources": [
+    {
+     "source": "huggingface.co/datasets/Project-AgML/OkraDiseaseNet_disease_classification",
+     "licence": "CC-BY-4.0"
+    }
+   ],
+   "onnx_sha256": "eb4f21ede2bca934af35f2412a58d24c38b75828ee26943620195cc243ffebe0",
+   "onnx_bytes": 33921692,
+   "kernel": null,
+   "shared": "many",
+   "promoted": "2026-12-23T07:27:39.261Z"
+  },
+  "onion": {
+   "crop": "onion",
+   "version": "2026-12-23T06:58:31Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "healthy",
+    "iris_yellow_virus",
+    "purple_blotch",
+    "stemphylium_leaf_blight_and_collectrichum_leaf_blight"
+   ],
+   "cut": 0.865,
+   "test": {
+    "n": 121,
+    "accuracy": 0.859504132231405,
+    "answered": 74,
+    "right": 73,
+    "coverage": 0.6115702479338843
+   },
+   "auto": [],
+   "possible": [
+    "healthy",
+    "iris_yellow_virus",
+    "purple_blotch",
+    "stemphylium_leaf_blight_and_collectrichum_leaf_blight"
+   ],
+   "per_class_checked": true,
+   "field": [],
+   "sources": [
+    {
+     "source": "huggingface.co/datasets/Project-AgML/COLD_onion_leaf_disease_classification",
+     "licence": "CC-BY-4.0"
+    }
+   ],
+   "onnx_sha256": "eb4f21ede2bca934af35f2412a58d24c38b75828ee26943620195cc243ffebe0",
+   "onnx_bytes": 33921692,
+   "kernel": null,
+   "shared": "many",
+   "promoted": "2026-12-23T07:27:39.309Z"
+  },
+  "papaya": {
+   "crop": "papaya",
+   "version": "2026-12-23T06:58:31Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "antracnose",
+    "bacterial_spot",
+    "healthy",
+    "leaf_curl",
+    "mealybug",
+    "mite_disease",
+    "mosaic",
+    "ring_spot"
+   ],
+   "cut": 0.3,
+   "test": {
+    "n": 1681,
+    "accuracy": 1,
+    "answered": 1681,
+    "right": 1681,
+    "coverage": 1
+   },
+   "auto": [],
+   "possible": [
+    "antracnose",
+    "bacterial_spot",
+    "healthy",
+    "leaf_curl",
+    "mealybug",
+    "mite_disease",
+    "mosaic",
+    "ring_spot"
+   ],
+   "per_class_checked": true,
+   "field": [],
+   "sources": [
+    {
+     "source": "huggingface.co/datasets/Project-AgML/papaya_leaf_disease_classification_bd",
+     "licence": "Apache-2.0"
+    }
+   ],
+   "onnx_sha256": "eb4f21ede2bca934af35f2412a58d24c38b75828ee26943620195cc243ffebe0",
+   "onnx_bytes": 33921692,
+   "kernel": null,
+   "shared": "many",
+   "promoted": "2026-12-23T07:27:39.481Z"
+  },
+  "radish": {
+   "crop": "radish",
+   "version": "2026-12-23T06:58:31Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "black_leaf_spot",
+    "downey_mildew",
+    "flea_beetle",
+    "healthy",
+    "mosaic_virus"
+   ],
+   "cut": 0.3,
+   "test": {
+    "n": 416,
+    "accuracy": 0.9975961538461539,
+    "answered": 416,
+    "right": 415,
+    "coverage": 1
+   },
+   "auto": [],
+   "possible": [
+    "black_leaf_spot",
+    "downey_mildew",
+    "flea_beetle",
+    "healthy",
+    "mosaic_virus"
+   ],
+   "per_class_checked": true,
+   "field": [],
+   "sources": [
+    {
+     "source": "huggingface.co/datasets/Project-AgML/radish_leaf_disease_classification",
+     "licence": "CC-BY-4.0"
+    }
+   ],
+   "onnx_sha256": "eb4f21ede2bca934af35f2412a58d24c38b75828ee26943620195cc243ffebe0",
+   "onnx_bytes": 33921692,
+   "kernel": null,
+   "shared": "many",
+   "promoted": "2026-12-23T07:27:39.531Z"
+  },
+  "soybean": {
+   "crop": "soybean",
+   "version": "2026-12-23T06:58:31Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "caterpillar",
+    "diabrotica_speciosa",
+    "healthy"
+   ],
+   "cut": 0.3,
+   "test": {
+    "n": 836,
+    "accuracy": 0.9533492822966507,
+    "answered": 836,
+    "right": 797,
+    "coverage": 1
+   },
+   "auto": [],
+   "possible": [
+    "caterpillar",
+    "diabrotica_speciosa",
+    "healthy"
+   ],
+   "per_class_checked": true,
+   "field": [],
+   "sources": [
+    {
+     "source": "huggingface.co/datasets/Project-AgML/soybean_leaf_disease_classification_brazil",
+     "licence": "CC-BY-4.0"
+    }
+   ],
+   "onnx_sha256": "eb4f21ede2bca934af35f2412a58d24c38b75828ee26943620195cc243ffebe0",
+   "onnx_bytes": 33921692,
+   "kernel": null,
+   "shared": "many",
+   "promoted": "2026-12-23T07:27:39.580Z"
+  },
+  "spinach": {
+   "crop": "spinach",
+   "version": "2026-12-23T06:58:31Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "anthracnose",
+    "bacterial-spot",
+    "downy-mildew",
+    "healthy",
+    "pest-damage"
+   ],
+   "cut": 0.96,
+   "test": {
+    "n": 451,
+    "accuracy": 0.8270509977827051,
+    "answered": 130,
+    "right": 129,
+    "coverage": 0.28824833702882485
+   },
+   "auto": [],
+   "possible": [
+    "anthracnose",
+    "bacterial-spot",
+    "downy-mildew",
+    "healthy",
+    "pest-damage"
+   ],
+   "per_class_checked": true,
+   "field": [],
+   "sources": [
+    {
+     "source": "huggingface.co/datasets/Project-AgML/IDDMSLD_spinach_leaf_disease_classification",
+     "licence": "CC-BY-4.0"
+    }
+   ],
+   "onnx_sha256": "eb4f21ede2bca934af35f2412a58d24c38b75828ee26943620195cc243ffebe0",
+   "onnx_bytes": 33921692,
+   "kernel": null,
+   "shared": "many",
+   "promoted": "2026-12-23T07:27:39.629Z"
+  },
+  "sugarcane": {
+   "crop": "sugarcane",
+   "version": "2026-12-23T06:58:31Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "banded_chlorosis",
+    "brown_spot",
+    "brownrust",
+    "dried",
+    "grassy_shoot",
+    "healthy",
+    "pokkah_boeng",
+    "sett_rot",
+    "smut",
+    "viral_disease",
+    "yellow_leaf"
+   ],
+   "cut": 0.3,
+   "test": {
+    "n": 994,
+    "accuracy": 0.9426559356136821,
+    "answered": 994,
+    "right": 937,
+    "coverage": 1
+   },
+   "auto": [],
+   "possible": [
+    "banded_chlorosis",
+    "brown_spot",
+    "brownrust",
+    "dried",
+    "grassy_shoot",
+    "healthy",
+    "pokkah_boeng",
+    "sett_rot",
+    "smut",
+    "viral_disease",
+    "yellow_leaf"
+   ],
+   "per_class_checked": true,
+   "field": [],
+   "sources": [
+    {
+     "source": "huggingface.co/datasets/Project-AgML/sugarcane_leaf_disease_classification",
+     "licence": "CC-BY-4.0"
+    }
+   ],
+   "onnx_sha256": "eb4f21ede2bca934af35f2412a58d24c38b75828ee26943620195cc243ffebe0",
+   "onnx_bytes": 33921692,
+   "kernel": null,
+   "shared": "many",
+   "promoted": "2026-12-23T07:27:39.679Z"
+  },
+  "sunflower": {
+   "crop": "sunflower",
+   "version": "2026-12-23T06:58:31Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "downy_mildew",
+    "gray_mold",
+    "healthy",
+    "leaf_scars"
+   ],
+   "cut": 0.3,
+   "test": {
+    "n": 354,
+    "accuracy": 0.9717514124293786,
+    "answered": 354,
+    "right": 344,
+    "coverage": 1
+   },
+   "auto": [],
+   "possible": [
+    "downy_mildew",
+    "gray_mold",
+    "healthy",
+    "leaf_scars"
+   ],
+   "per_class_checked": true,
+   "field": [],
+   "sources": [
+    {
+     "source": "huggingface.co/datasets/Project-AgML/sunflower_disease_classification",
+     "licence": "CC-BY-4.0"
+    }
+   ],
+   "onnx_sha256": "eb4f21ede2bca934af35f2412a58d24c38b75828ee26943620195cc243ffebe0",
+   "onnx_bytes": 33921692,
+   "kernel": null,
+   "shared": "many",
+   "promoted": "2026-12-23T07:27:39.730Z"
+  },
+  "taro": {
+   "crop": "taro",
+   "version": "2026-12-23T06:58:31Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "healthy",
+    "leaf_blight",
+    "mosaic",
+    "root_rot"
+   ],
+   "cut": 0.3,
+   "test": {
+    "n": 655,
+    "accuracy": 0.9984732824427481,
+    "answered": 655,
+    "right": 654,
+    "coverage": 1
+   },
+   "auto": [],
+   "possible": [
+    "healthy",
+    "leaf_blight",
+    "mosaic",
+    "root_rot"
+   ],
+   "per_class_checked": true,
+   "field": [],
+   "sources": [
+    {
+     "source": "huggingface.co/datasets/Project-AgML/taro_leaf_disease_classification",
+     "licence": "CC-BY-4.0"
+    }
+   ],
+   "onnx_sha256": "eb4f21ede2bca934af35f2412a58d24c38b75828ee26943620195cc243ffebe0",
+   "onnx_bytes": 33921692,
+   "kernel": null,
+   "shared": "many",
+   "promoted": "2026-12-23T07:27:39.786Z"
+  },
+  "tea": {
+   "crop": "tea",
+   "version": "2026-12-23T06:58:31Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "brown_blight",
+    "gray_blight",
+    "green_mirid_bug",
+    "healthy",
+    "helopeltis",
+    "red_spider",
+    "tea_algal_leaf_spot"
+   ],
+   "cut": 0.415,
+   "test": {
+    "n": 792,
+    "accuracy": 0.9343434343434344,
+    "answered": 790,
+    "right": 738,
+    "coverage": 0.9974747474747475
+   },
+   "auto": [],
+   "possible": [
+    "brown_blight",
+    "gray_blight",
+    "green_mirid_bug",
+    "healthy",
+    "helopeltis",
+    "red_spider",
+    "tea_algal_leaf_spot"
+   ],
+   "per_class_checked": true,
+   "field": [],
+   "sources": [
+    {
+     "source": "huggingface.co/datasets/Project-AgML/teaLeafBD_disease_classification",
+     "licence": "CC-BY-4.0"
+    }
+   ],
+   "onnx_sha256": "eb4f21ede2bca934af35f2412a58d24c38b75828ee26943620195cc243ffebe0",
+   "onnx_bytes": 33921692,
+   "kernel": null,
+   "shared": "many",
+   "promoted": "2026-12-23T07:27:39.847Z"
+  },
+  "turmeric": {
+   "crop": "turmeric",
+   "version": "2026-12-23T06:58:31Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "dry_leaf",
+    "healthy",
+    "leaf_blotch",
+    "rhizome_disease_root",
+    "rhizome_healthy_root"
+   ],
+   "cut": 0.3,
+   "test": {
+    "n": 159,
+    "accuracy": 1,
+    "answered": 159,
+    "right": 159,
+    "coverage": 1
+   },
+   "auto": [],
+   "possible": [
+    "dry_leaf",
+    "healthy",
+    "leaf_blotch",
+    "rhizome_disease_root",
+    "rhizome_healthy_root"
+   ],
+   "per_class_checked": true,
+   "field": [],
+   "sources": [
+    {
+     "source": "huggingface.co/datasets/Project-AgML/turmeric_disease_classification",
+     "licence": "CC-BY-4.0"
+    }
+   ],
+   "onnx_sha256": "eb4f21ede2bca934af35f2412a58d24c38b75828ee26943620195cc243ffebe0",
+   "onnx_bytes": 33921692,
+   "kernel": null,
+   "shared": "many",
+   "promoted": "2026-12-23T07:27:39.893Z"
+  },
+  "watermelon": {
+   "crop": "watermelon",
+   "version": "2026-12-23T06:58:31Z",
+   "model": "ConvNeXt-Tiny",
+   "image_size": 288,
+   "classes": [
+    "anthracnose",
+    "downy_mildew",
+    "healthy",
+    "mosaic_virus"
+   ],
+   "cut": 0.3,
+   "test": {
+    "n": 174,
+    "accuracy": 1,
+    "answered": 174,
+    "right": 174,
+    "coverage": 1
+   },
+   "auto": [],
+   "possible": [
+    "anthracnose",
+    "downy_mildew",
+    "healthy",
+    "mosaic_virus"
+   ],
+   "per_class_checked": true,
+   "field": [],
+   "sources": [
+    {
+     "source": "huggingface.co/datasets/Project-AgML/watermelon_disease_classification",
+     "licence": "CC-BY-4.0"
+    }
+   ],
+   "onnx_sha256": "eb4f21ede2bca934af35f2412a58d24c38b75828ee26943620195cc243ffebe0",
+   "onnx_bytes": 33921692,
+   "kernel": null,
+   "shared": "many",
+   "promoted": "2026-12-23T07:27:39.938Z"
   }
  },
  "history": [

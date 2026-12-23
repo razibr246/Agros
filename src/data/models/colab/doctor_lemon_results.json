@@ -1,0 +1,435 @@
+{
+ "status": "MODEL",
+ "generated": "2026-12-23T06:58:31Z",
+ "ran_on": "0a57c03f43c8 x86_64, cuda",
+ "seconds": 14426,
+ "crop": "lemon",
+ "name": {
+  "bn": "\u09b2\u09c7\u09ac\u09c1",
+  "en": "Lemon"
+ },
+ "data": {
+  "sources": [
+   {
+    "source": "huggingface.co/datasets/Project-AgML/lemon_leaf_disease_classification",
+    "licence": "CC-BY-4.0"
+   }
+  ],
+  "photos_in_source": {
+   "anthracnose": 100,
+   "bacterial_blight": 105,
+   "citrus_canker": 178,
+   "curl_virus": 115,
+   "deficiency_leaf": 193,
+   "dry_leaf": 186,
+   "healthy": 210,
+   "sooty_mould": 153,
+   "spider_mites": 114
+  },
+  "used": 1354,
+  "unreadable": 0,
+  "copies_grouped": 4,
+  "max_per_class": 2500,
+  "split": {
+   "train": 947,
+   "val": 203,
+   "test": 204
+  },
+  "split_rule": "70/15/15 by difference-hash group, seed 7; test from the same dataset as training (not other farms)"
+ },
+ "classes": [
+  "anthracnose",
+  "bacterial_blight",
+  "citrus_canker",
+  "curl_virus",
+  "deficiency_leaf",
+  "dry_leaf",
+  "healthy",
+  "sooty_mould",
+  "spider_mites"
+ ],
+ "model": "ConvNeXt-Tiny",
+ "image_size": 288,
+ "epochs": {
+  "head": 2,
+  "fine": 15
+ },
+ "history": [
+  {
+   "stage": "head",
+   "epoch": 1,
+   "val": 0.8420253990329094
+  },
+  {
+   "stage": "head",
+   "epoch": 2,
+   "val": 0.8575116602677644
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 1,
+   "val": 0.8842402979548883
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 2,
+   "val": 0.9050602823482999
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 3,
+   "val": 0.910362069865627
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 4,
+   "val": 0.911691783239903
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 5,
+   "val": 0.9207552744806764
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 6,
+   "val": 0.9262496046055321
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 7,
+   "val": 0.9260343028936158
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 8,
+   "val": 0.9300877630097341
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 9,
+   "val": 0.9413695579097158
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 10,
+   "val": 0.9389629843857114
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 11,
+   "val": 0.9422738686940252
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 12,
+   "val": 0.9432325434589173
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 13,
+   "val": 0.944542516899187
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 14,
+   "val": 0.9440012690383512
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 15,
+   "val": 0.9441774155592859
+  }
+ ],
+ "target": 0.95,
+ "cut_from_validation": 0.3,
+ "validation": {
+  "accuracy": 0.9950738916256158,
+  "n": 203,
+  "at_cut": {
+   "cut": 0.3,
+   "coverage": 1.0,
+   "answered": 203,
+   "right": 202,
+   "accuracy": 0.9950738916256158
+  }
+ },
+ "results": {
+  "ConvNeXt-Tiny": {
+   "test": {
+    "accuracy": 0.9901960784313726,
+    "ci95": [
+     0.9649639309360403,
+     0.9973073371835277
+    ],
+    "n": 204,
+    "selective": [
+     {
+      "cut": 0.5,
+      "coverage": 1.0,
+      "answered": 204,
+      "right": 202,
+      "accuracy": 0.9901960784313726
+     },
+     {
+      "cut": 0.6,
+      "coverage": 0.9950980392156863,
+      "answered": 203,
+      "right": 201,
+      "accuracy": 0.9901477832512315
+     },
+     {
+      "cut": 0.7,
+      "coverage": 0.9901960784313726,
+      "answered": 202,
+      "right": 200,
+      "accuracy": 0.9900990099009901
+     },
+     {
+      "cut": 0.8,
+      "coverage": 0.9901960784313726,
+      "answered": 202,
+      "right": 200,
+      "accuracy": 0.9900990099009901
+     },
+     {
+      "cut": 0.85,
+      "coverage": 0.9901960784313726,
+      "answered": 202,
+      "right": 200,
+      "accuracy": 0.9900990099009901
+     },
+     {
+      "cut": 0.9,
+      "coverage": 0.9803921568627451,
+      "answered": 200,
+      "right": 198,
+      "accuracy": 0.99
+     },
+     {
+      "cut": 0.95,
+      "coverage": 0.9313725490196079,
+      "answered": 190,
+      "right": 188,
+      "accuracy": 0.9894736842105263
+     }
+    ],
+    "at_cut": {
+     "cut": 0.3,
+     "coverage": 1.0,
+     "answered": 204,
+     "right": 202,
+     "accuracy": 0.9901960784313726
+    },
+    "at_cut_ci95": [
+     0.9649639309360403,
+     0.9973073371835277
+    ],
+    "confusion": [
+     [
+      19,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      14,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      27,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      1,
+      0,
+      0,
+      18,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      32,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      27,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      29,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      23,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      13
+     ]
+    ],
+    "at_cut_per_class": {
+     "anthracnose": {
+      "named": 20,
+      "right": 19,
+      "n": 19
+     },
+     "bacterial_blight": {
+      "named": 14,
+      "right": 14,
+      "n": 14
+     },
+     "citrus_canker": {
+      "named": 27,
+      "right": 27,
+      "n": 27
+     },
+     "curl_virus": {
+      "named": 18,
+      "right": 18,
+      "n": 19
+     },
+     "deficiency_leaf": {
+      "named": 32,
+      "right": 32,
+      "n": 32
+     },
+     "dry_leaf": {
+      "named": 27,
+      "right": 27,
+      "n": 27
+     },
+     "healthy": {
+      "named": 30,
+      "right": 29,
+      "n": 29
+     },
+     "sooty_mould": {
+      "named": 23,
+      "right": 23,
+      "n": 24
+     },
+     "spider_mites": {
+      "named": 13,
+      "right": 13,
+      "n": 13
+     }
+    },
+    "per_class": {
+     "anthracnose": {
+      "n": 19,
+      "right": 19
+     },
+     "bacterial_blight": {
+      "n": 14,
+      "right": 14
+     },
+     "citrus_canker": {
+      "n": 27,
+      "right": 27
+     },
+     "curl_virus": {
+      "n": 19,
+      "right": 18
+     },
+     "deficiency_leaf": {
+      "n": 32,
+      "right": 32
+     },
+     "dry_leaf": {
+      "n": 27,
+      "right": 27
+     },
+     "healthy": {
+      "n": 29,
+      "right": 29
+     },
+     "sooty_mould": {
+      "n": 24,
+      "right": 23
+     },
+     "spider_mites": {
+      "n": 13,
+      "right": 13
+     }
+    }
+   }
+  }
+ },
+ "best": "ConvNeXt-Tiny",
+ "augmentation": "field",
+ "field_check": [],
+ "shared": {
+  "file": "many",
+  "at": [
+   74,
+   75,
+   76,
+   77,
+   78,
+   79,
+   80,
+   81,
+   82
+  ]
+ },
+ "note": "One network shared by all these crops; read among this crop's classes only. Epoch and cut-off chosen on validation photos only; test photos scored once after training."
+}

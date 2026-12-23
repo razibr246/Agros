@@ -34,15 +34,16 @@ export function officerRoute(visual, card = null, { autoConsent = false } = {}) 
 }
 
 /** The request the officer receives: what the model saw, why it came, and the photo (only with the farmer's consent). */
-export function officerRequest({ farmer, crop, visual, card, route, image, today, id }) {
+export function officerRequest({ farmer, crop, visual, card, route, image, today, id, match = null }) {
   const top = visual?.candidates?.[0] ?? null;
   return {
     id, farmerId: farmer.id, union: farmer.union, village: farmer.village, villageBn: farmer.villageBn, lat: farmer.lat, lon: farmer.lon,
     crop, symptom: card?.id ?? top?.key ?? 'question', type: 'crop_doctor', auto: Boolean(route.auto),
     text: {
-      bn: `${route.why?.bn ?? ''}${top ? ` মডেলের কাছাকাছি অনুমান: ${top.bn}${top.prob != null ? ` (${Math.round(top.prob * 100)}%)` : ''}।` : ''}`.trim(),
-      en: `${route.why?.en ?? ''}${top ? ` Model's closest guess: ${top.en}${top.prob != null ? ` (${Math.round(top.prob * 100)}%)` : ''}.` : ''}`.trim(),
+      bn: `${route.why?.bn ?? ''}${top ? ` মডেলের কাছাকাছি অনুমান: ${top.bn}${top.prob != null ? ` (${Math.round(top.prob * 100)}%)` : ''}।` : ''}${match ? ` কৃষক ছবি দেখে মিলিয়েছেন: ${match.bn}।` : ''}`.trim(),
+      en: `${route.why?.en ?? ''}${top ? ` Model's closest guess: ${top.en}${top.prob != null ? ` (${Math.round(top.prob * 100)}%)` : ''}.` : ''}${match ? ` The farmer compared example photos and picked: ${match.en}.` : ''}`.trim(),
     },
+    match, // the farmer's own pick from doctorCompare.js (never a diagnosis), or null
     visual: visual ? { level: visual.level, candidates: (visual.candidates ?? []).slice(0, 3) } : null,
     image: image ?? null, created: today, status: 'open', priority: route.priority, mine: true,
   };

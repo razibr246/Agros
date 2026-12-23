@@ -1,0 +1,348 @@
+{
+ "status": "MODEL",
+ "generated": "2026-12-23T06:58:31Z",
+ "ran_on": "0a57c03f43c8 x86_64, cuda",
+ "seconds": 14426,
+ "crop": "okra",
+ "name": {
+  "bn": "\u09a2\u09c7\u0981\u09a1\u09bc\u09b8",
+  "en": "Okra"
+ },
+ "data": {
+  "sources": [
+   {
+    "source": "huggingface.co/datasets/Project-AgML/OkraDiseaseNet_disease_classification",
+    "licence": "CC-BY-4.0"
+   }
+  ],
+  "photos_in_source": {
+   "alternaria_leaf_spot": 321,
+   "cercospora_leaf_spot": 212,
+   "downy_mildew": 214,
+   "healthy": 313,
+   "leaf_curly_virus": 213,
+   "phyllosticta_leaf_spot": 222
+  },
+  "used": 1495,
+  "unreadable": 0,
+  "copies_grouped": 1202,
+  "max_per_class": 2500,
+  "split": {
+   "train": 1076,
+   "val": 206,
+   "test": 213
+  },
+  "split_rule": "70/15/15 by difference-hash group, seed 7; test from the same dataset as training (not other farms)"
+ },
+ "classes": [
+  "alternaria_leaf_spot",
+  "cercospora_leaf_spot",
+  "downy_mildew",
+  "healthy",
+  "leaf_curly_virus",
+  "phyllosticta_leaf_spot"
+ ],
+ "model": "ConvNeXt-Tiny",
+ "image_size": 288,
+ "epochs": {
+  "head": 2,
+  "fine": 15
+ },
+ "history": [
+  {
+   "stage": "head",
+   "epoch": 1,
+   "val": 0.8420253990329094
+  },
+  {
+   "stage": "head",
+   "epoch": 2,
+   "val": 0.8575116602677644
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 1,
+   "val": 0.8842402979548883
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 2,
+   "val": 0.9050602823482999
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 3,
+   "val": 0.910362069865627
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 4,
+   "val": 0.911691783239903
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 5,
+   "val": 0.9207552744806764
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 6,
+   "val": 0.9262496046055321
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 7,
+   "val": 0.9260343028936158
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 8,
+   "val": 0.9300877630097341
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 9,
+   "val": 0.9413695579097158
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 10,
+   "val": 0.9389629843857114
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 11,
+   "val": 0.9422738686940252
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 12,
+   "val": 0.9432325434589173
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 13,
+   "val": 0.944542516899187
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 14,
+   "val": 0.9440012690383512
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 15,
+   "val": 0.9441774155592859
+  }
+ ],
+ "target": 0.95,
+ "cut_from_validation": 0.8,
+ "validation": {
+  "accuracy": 0.7961165048543689,
+  "n": 206,
+  "at_cut": {
+   "cut": 0.8,
+   "coverage": 0.6990291262135923,
+   "answered": 144,
+   "right": 138,
+   "accuracy": 0.9583333333333334
+  }
+ },
+ "results": {
+  "ConvNeXt-Tiny": {
+   "test": {
+    "accuracy": 0.784037558685446,
+    "ci95": [
+     0.7240048806294016,
+     0.8340061283282892
+    ],
+    "n": 213,
+    "selective": [
+     {
+      "cut": 0.5,
+      "coverage": 0.9342723004694836,
+      "answered": 199,
+      "right": 167,
+      "accuracy": 0.8391959798994975
+     },
+     {
+      "cut": 0.6,
+      "coverage": 0.9154929577464789,
+      "answered": 195,
+      "right": 167,
+      "accuracy": 0.8564102564102564
+     },
+     {
+      "cut": 0.7,
+      "coverage": 0.8732394366197183,
+      "answered": 186,
+      "right": 167,
+      "accuracy": 0.8978494623655914
+     },
+     {
+      "cut": 0.8,
+      "coverage": 0.7652582159624414,
+      "answered": 163,
+      "right": 159,
+      "accuracy": 0.9754601226993865
+     },
+     {
+      "cut": 0.85,
+      "coverage": 0.7276995305164319,
+      "answered": 155,
+      "right": 155,
+      "accuracy": 1.0
+     },
+     {
+      "cut": 0.9,
+      "coverage": 0.7276995305164319,
+      "answered": 155,
+      "right": 155,
+      "accuracy": 1.0
+     },
+     {
+      "cut": 0.95,
+      "coverage": 0.6995305164319249,
+      "answered": 149,
+      "right": 149,
+      "accuracy": 1.0
+     }
+    ],
+    "at_cut": {
+     "cut": 0.8,
+     "coverage": 0.7652582159624414,
+     "answered": 163,
+     "right": 159,
+     "accuracy": 0.9754601226993865
+    },
+    "at_cut_ci95": [
+     0.9386082621323063,
+     0.9904166333374088
+    ],
+    "confusion": [
+     [
+      31,
+      0,
+      0,
+      0,
+      2,
+      0
+     ],
+     [
+      4,
+      33,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      8,
+      0,
+      5,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      35,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      52,
+      0
+     ],
+     [
+      8,
+      0,
+      0,
+      13,
+      8,
+      8
+     ]
+    ],
+    "at_cut_per_class": {
+     "alternaria_leaf_spot": {
+      "named": 35,
+      "right": 31,
+      "n": 33
+     },
+     "cercospora_leaf_spot": {
+      "named": 33,
+      "right": 33,
+      "n": 37
+     },
+     "downy_mildew": {
+      "named": 8,
+      "right": 8,
+      "n": 19
+     },
+     "healthy": {
+      "named": 35,
+      "right": 35,
+      "n": 35
+     },
+     "leaf_curly_virus": {
+      "named": 44,
+      "right": 44,
+      "n": 52
+     },
+     "phyllosticta_leaf_spot": {
+      "named": 8,
+      "right": 8,
+      "n": 37
+     }
+    },
+    "per_class": {
+     "alternaria_leaf_spot": {
+      "n": 33,
+      "right": 31
+     },
+     "cercospora_leaf_spot": {
+      "n": 37,
+      "right": 33
+     },
+     "downy_mildew": {
+      "n": 19,
+      "right": 8
+     },
+     "healthy": {
+      "n": 35,
+      "right": 35
+     },
+     "leaf_curly_virus": {
+      "n": 52,
+      "right": 52
+     },
+     "phyllosticta_leaf_spot": {
+      "n": 37,
+      "right": 8
+     }
+    }
+   }
+  }
+ },
+ "best": "ConvNeXt-Tiny",
+ "augmentation": "field",
+ "field_check": [],
+ "shared": {
+  "file": "many",
+  "at": [
+   83,
+   84,
+   85,
+   86,
+   87,
+   88
+  ]
+ },
+ "note": "One network shared by all these crops; read among this crop's classes only. Epoch and cut-off chosen on validation photos only; test photos scored once after training."
+}

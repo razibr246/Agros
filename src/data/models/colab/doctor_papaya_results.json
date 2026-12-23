@@ -1,0 +1,404 @@
+{
+ "status": "MODEL",
+ "generated": "2026-12-23T06:58:31Z",
+ "ran_on": "0a57c03f43c8 x86_64, cuda",
+ "seconds": 14426,
+ "crop": "papaya",
+ "name": {
+  "bn": "\u09aa\u09c7\u0981\u09aa\u09c7",
+  "en": "Papaya"
+ },
+ "data": {
+  "sources": [
+   {
+    "source": "huggingface.co/datasets/Project-AgML/papaya_leaf_disease_classification_bd",
+    "licence": "Apache-2.0"
+   }
+  ],
+  "photos_in_source": {
+   "antracnose": 1261,
+   "bacterial_spot": 1235,
+   "healthy": 1210,
+   "leaf_curl": 1982,
+   "mealybug": 1390,
+   "mite_disease": 1588,
+   "mosaic": 1118,
+   "ring_spot": 1290
+  },
+  "used": 11074,
+  "unreadable": 0,
+  "copies_grouped": 528,
+  "max_per_class": 2500,
+  "split": {
+   "train": 7742,
+   "val": 1651,
+   "test": 1681
+  },
+  "split_rule": "70/15/15 by difference-hash group, seed 7; test from the same dataset as training (not other farms)"
+ },
+ "classes": [
+  "antracnose",
+  "bacterial_spot",
+  "healthy",
+  "leaf_curl",
+  "mealybug",
+  "mite_disease",
+  "mosaic",
+  "ring_spot"
+ ],
+ "model": "ConvNeXt-Tiny",
+ "image_size": 288,
+ "epochs": {
+  "head": 2,
+  "fine": 15
+ },
+ "history": [
+  {
+   "stage": "head",
+   "epoch": 1,
+   "val": 0.8420253990329094
+  },
+  {
+   "stage": "head",
+   "epoch": 2,
+   "val": 0.8575116602677644
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 1,
+   "val": 0.8842402979548883
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 2,
+   "val": 0.9050602823482999
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 3,
+   "val": 0.910362069865627
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 4,
+   "val": 0.911691783239903
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 5,
+   "val": 0.9207552744806764
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 6,
+   "val": 0.9262496046055321
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 7,
+   "val": 0.9260343028936158
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 8,
+   "val": 0.9300877630097341
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 9,
+   "val": 0.9413695579097158
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 10,
+   "val": 0.9389629843857114
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 11,
+   "val": 0.9422738686940252
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 12,
+   "val": 0.9432325434589173
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 13,
+   "val": 0.944542516899187
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 14,
+   "val": 0.9440012690383512
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 15,
+   "val": 0.9441774155592859
+  }
+ ],
+ "target": 0.95,
+ "cut_from_validation": 0.3,
+ "validation": {
+  "accuracy": 0.9993943064809206,
+  "n": 1651,
+  "at_cut": {
+   "cut": 0.3,
+   "coverage": 1.0,
+   "answered": 1651,
+   "right": 1650,
+   "accuracy": 0.9993943064809206
+  }
+ },
+ "results": {
+  "ConvNeXt-Tiny": {
+   "test": {
+    "accuracy": 1.0,
+    "ci95": [
+     0.9977199043518393,
+     0.9999999999999999
+    ],
+    "n": 1681,
+    "selective": [
+     {
+      "cut": 0.5,
+      "coverage": 1.0,
+      "answered": 1681,
+      "right": 1681,
+      "accuracy": 1.0
+     },
+     {
+      "cut": 0.6,
+      "coverage": 1.0,
+      "answered": 1681,
+      "right": 1681,
+      "accuracy": 1.0
+     },
+     {
+      "cut": 0.7,
+      "coverage": 1.0,
+      "answered": 1681,
+      "right": 1681,
+      "accuracy": 1.0
+     },
+     {
+      "cut": 0.8,
+      "coverage": 1.0,
+      "answered": 1681,
+      "right": 1681,
+      "accuracy": 1.0
+     },
+     {
+      "cut": 0.85,
+      "coverage": 0.9994051160023796,
+      "answered": 1680,
+      "right": 1680,
+      "accuracy": 1.0
+     },
+     {
+      "cut": 0.9,
+      "coverage": 0.998810232004759,
+      "answered": 1679,
+      "right": 1679,
+      "accuracy": 1.0
+     },
+     {
+      "cut": 0.95,
+      "coverage": 0.9958358120166567,
+      "answered": 1674,
+      "right": 1674,
+      "accuracy": 1.0
+     }
+    ],
+    "at_cut": {
+     "cut": 0.3,
+     "coverage": 1.0,
+     "answered": 1681,
+     "right": 1681,
+     "accuracy": 1.0
+    },
+    "at_cut_ci95": [
+     0.9977199043518393,
+     0.9999999999999999
+    ],
+    "confusion": [
+     [
+      166,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      204,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      190,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      281,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      220,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      229,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      168,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      223
+     ]
+    ],
+    "at_cut_per_class": {
+     "antracnose": {
+      "named": 166,
+      "right": 166,
+      "n": 166
+     },
+     "bacterial_spot": {
+      "named": 204,
+      "right": 204,
+      "n": 204
+     },
+     "healthy": {
+      "named": 190,
+      "right": 190,
+      "n": 190
+     },
+     "leaf_curl": {
+      "named": 281,
+      "right": 281,
+      "n": 281
+     },
+     "mealybug": {
+      "named": 220,
+      "right": 220,
+      "n": 220
+     },
+     "mite_disease": {
+      "named": 229,
+      "right": 229,
+      "n": 229
+     },
+     "mosaic": {
+      "named": 168,
+      "right": 168,
+      "n": 168
+     },
+     "ring_spot": {
+      "named": 223,
+      "right": 223,
+      "n": 223
+     }
+    },
+    "per_class": {
+     "antracnose": {
+      "n": 166,
+      "right": 166
+     },
+     "bacterial_spot": {
+      "n": 204,
+      "right": 204
+     },
+     "healthy": {
+      "n": 190,
+      "right": 190
+     },
+     "leaf_curl": {
+      "n": 281,
+      "right": 281
+     },
+     "mealybug": {
+      "n": 220,
+      "right": 220
+     },
+     "mite_disease": {
+      "n": 229,
+      "right": 229
+     },
+     "mosaic": {
+      "n": 168,
+      "right": 168
+     },
+     "ring_spot": {
+      "n": 223,
+      "right": 223
+     }
+    }
+   }
+  }
+ },
+ "best": "ConvNeXt-Tiny",
+ "augmentation": "field",
+ "field_check": [],
+ "shared": {
+  "file": "many",
+  "at": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ]
+ },
+ "note": "One network shared by all these crops; read among this crop's classes only. Epoch and cut-off chosen on validation photos only; test photos scored once after training."
+}

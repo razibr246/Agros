@@ -1,0 +1,323 @@
+{
+ "status": "MODEL",
+ "generated": "2026-12-23T06:58:31Z",
+ "ran_on": "0a57c03f43c8 x86_64, cuda",
+ "seconds": 14426,
+ "crop": "luffa",
+ "name": {
+  "bn": "\u09a7\u09c1\u09a8\u09cd\u09a6\u09c1\u09b2",
+  "en": "Sponge gourd"
+ },
+ "data": {
+  "sources": [
+   {
+    "source": "huggingface.co/datasets/Project-AgML/Luffa_disease_classification",
+    "licence": "CC-BY-4.0"
+   }
+  ],
+  "photos_in_source": {
+   "alternaria": 270,
+   "angular_spot": 238,
+   "healthy": 256,
+   "holed": 222,
+   "mosaic_virus": 241
+  },
+  "used": 1227,
+  "unreadable": 0,
+  "copies_grouped": 0,
+  "max_per_class": 2500,
+  "split": {
+   "train": 859,
+   "val": 184,
+   "test": 184
+  },
+  "split_rule": "70/15/15 by difference-hash group, seed 7; test from the same dataset as training (not other farms)"
+ },
+ "classes": [
+  "alternaria",
+  "angular_spot",
+  "healthy",
+  "holed",
+  "mosaic_virus"
+ ],
+ "model": "ConvNeXt-Tiny",
+ "image_size": 288,
+ "epochs": {
+  "head": 2,
+  "fine": 15
+ },
+ "history": [
+  {
+   "stage": "head",
+   "epoch": 1,
+   "val": 0.8420253990329094
+  },
+  {
+   "stage": "head",
+   "epoch": 2,
+   "val": 0.8575116602677644
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 1,
+   "val": 0.8842402979548883
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 2,
+   "val": 0.9050602823482999
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 3,
+   "val": 0.910362069865627
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 4,
+   "val": 0.911691783239903
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 5,
+   "val": 0.9207552744806764
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 6,
+   "val": 0.9262496046055321
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 7,
+   "val": 0.9260343028936158
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 8,
+   "val": 0.9300877630097341
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 9,
+   "val": 0.9413695579097158
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 10,
+   "val": 0.9389629843857114
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 11,
+   "val": 0.9422738686940252
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 12,
+   "val": 0.9432325434589173
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 13,
+   "val": 0.944542516899187
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 14,
+   "val": 0.9440012690383512
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 15,
+   "val": 0.9441774155592859
+  }
+ ],
+ "target": 0.95,
+ "cut_from_validation": 0.735,
+ "validation": {
+  "accuracy": 0.9184782608695652,
+  "n": 184,
+  "at_cut": {
+   "cut": 0.735,
+   "coverage": 0.8532608695652174,
+   "answered": 157,
+   "right": 150,
+   "accuracy": 0.9554140127388535
+  }
+ },
+ "results": {
+  "ConvNeXt-Tiny": {
+   "test": {
+    "accuracy": 0.9184782608695652,
+    "ci95": [
+     0.8698629515670593,
+     0.9499767431544506
+    ],
+    "n": 184,
+    "selective": [
+     {
+      "cut": 0.5,
+      "coverage": 0.9836956521739131,
+      "answered": 181,
+      "right": 167,
+      "accuracy": 0.9226519337016574
+     },
+     {
+      "cut": 0.6,
+      "coverage": 0.9456521739130435,
+      "answered": 174,
+      "right": 164,
+      "accuracy": 0.9425287356321839
+     },
+     {
+      "cut": 0.7,
+      "coverage": 0.8804347826086957,
+      "answered": 162,
+      "right": 156,
+      "accuracy": 0.9629629629629629
+     },
+     {
+      "cut": 0.8,
+      "coverage": 0.8206521739130435,
+      "answered": 151,
+      "right": 147,
+      "accuracy": 0.9735099337748344
+     },
+     {
+      "cut": 0.85,
+      "coverage": 0.7554347826086957,
+      "answered": 139,
+      "right": 138,
+      "accuracy": 0.9928057553956835
+     },
+     {
+      "cut": 0.9,
+      "coverage": 0.6630434782608695,
+      "answered": 122,
+      "right": 121,
+      "accuracy": 0.9918032786885246
+     },
+     {
+      "cut": 0.95,
+      "coverage": 0.5380434782608695,
+      "answered": 99,
+      "right": 99,
+      "accuracy": 1.0
+     }
+    ],
+    "at_cut": {
+     "cut": 0.735,
+     "coverage": 0.8532608695652174,
+     "answered": 157,
+     "right": 152,
+     "accuracy": 0.9681528662420382
+    },
+    "at_cut_ci95": [
+     0.9276208465714918,
+     0.9863218150284924
+    ],
+    "confusion": [
+     [
+      30,
+      4,
+      0,
+      0,
+      0
+     ],
+     [
+      3,
+      38,
+      0,
+      1,
+      2
+     ],
+     [
+      0,
+      0,
+      38,
+      2,
+      0
+     ],
+     [
+      0,
+      0,
+      2,
+      29,
+      0
+     ],
+     [
+      1,
+      0,
+      0,
+      0,
+      34
+     ]
+    ],
+    "at_cut_per_class": {
+     "alternaria": {
+      "named": 30,
+      "right": 30,
+      "n": 34
+     },
+     "angular_spot": {
+      "named": 35,
+      "right": 33,
+      "n": 44
+     },
+     "healthy": {
+      "named": 33,
+      "right": 32,
+      "n": 40
+     },
+     "holed": {
+      "named": 24,
+      "right": 24,
+      "n": 31
+     },
+     "mosaic_virus": {
+      "named": 35,
+      "right": 33,
+      "n": 35
+     }
+    },
+    "per_class": {
+     "alternaria": {
+      "n": 34,
+      "right": 30
+     },
+     "angular_spot": {
+      "n": 44,
+      "right": 38
+     },
+     "healthy": {
+      "n": 40,
+      "right": 38
+     },
+     "holed": {
+      "n": 31,
+      "right": 29
+     },
+     "mosaic_virus": {
+      "n": 35,
+      "right": 34
+     }
+    }
+   }
+  }
+ },
+ "best": "ConvNeXt-Tiny",
+ "augmentation": "field",
+ "field_check": [],
+ "shared": {
+  "file": "many",
+  "at": [
+   129,
+   130,
+   131,
+   132,
+   133
+  ]
+ },
+ "note": "One network shared by all these crops; read among this crop's classes only. Epoch and cut-off chosen on validation photos only; test photos scored once after training."
+}

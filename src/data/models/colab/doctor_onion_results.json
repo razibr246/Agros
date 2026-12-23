@@ -1,0 +1,300 @@
+{
+ "status": "MODEL",
+ "generated": "2026-12-23T06:58:31Z",
+ "ran_on": "0a57c03f43c8 x86_64, cuda",
+ "seconds": 14426,
+ "crop": "onion",
+ "name": {
+  "bn": "\u09aa\u09c7\u0981\u09af\u09bc\u09be\u099c",
+  "en": "Onion"
+ },
+ "data": {
+  "sources": [
+   {
+    "source": "huggingface.co/datasets/Project-AgML/COLD_onion_leaf_disease_classification",
+    "licence": "CC-BY-4.0"
+   }
+  ],
+  "photos_in_source": {
+   "healthy": 426,
+   "iris_yellow_virus": 281,
+   "purple_blotch": 18,
+   "stemphylium_leaf_blight_and_collectrichum_leaf_blight": 90
+  },
+  "used": 815,
+  "unreadable": 0,
+  "copies_grouped": 2,
+  "max_per_class": 2500,
+  "split": {
+   "train": 571,
+   "val": 123,
+   "test": 121
+  },
+  "split_rule": "70/15/15 by difference-hash group, seed 7; test from the same dataset as training (not other farms)"
+ },
+ "classes": [
+  "healthy",
+  "iris_yellow_virus",
+  "purple_blotch",
+  "stemphylium_leaf_blight_and_collectrichum_leaf_blight"
+ ],
+ "model": "ConvNeXt-Tiny",
+ "image_size": 288,
+ "epochs": {
+  "head": 2,
+  "fine": 15
+ },
+ "history": [
+  {
+   "stage": "head",
+   "epoch": 1,
+   "val": 0.8420253990329094
+  },
+  {
+   "stage": "head",
+   "epoch": 2,
+   "val": 0.8575116602677644
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 1,
+   "val": 0.8842402979548883
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 2,
+   "val": 0.9050602823482999
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 3,
+   "val": 0.910362069865627
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 4,
+   "val": 0.911691783239903
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 5,
+   "val": 0.9207552744806764
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 6,
+   "val": 0.9262496046055321
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 7,
+   "val": 0.9260343028936158
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 8,
+   "val": 0.9300877630097341
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 9,
+   "val": 0.9413695579097158
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 10,
+   "val": 0.9389629843857114
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 11,
+   "val": 0.9422738686940252
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 12,
+   "val": 0.9432325434589173
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 13,
+   "val": 0.944542516899187
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 14,
+   "val": 0.9440012690383512
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 15,
+   "val": 0.9441774155592859
+  }
+ ],
+ "target": 0.95,
+ "cut_from_validation": 0.865,
+ "validation": {
+  "accuracy": 0.8455284552845529,
+  "n": 123,
+  "at_cut": {
+   "cut": 0.865,
+   "coverage": 0.6829268292682927,
+   "answered": 84,
+   "right": 80,
+   "accuracy": 0.9523809523809523
+  }
+ },
+ "results": {
+  "ConvNeXt-Tiny": {
+   "test": {
+    "accuracy": 0.859504132231405,
+    "ci95": [
+     0.7864876625984059,
+     0.9103954276535615
+    ],
+    "n": 121,
+    "selective": [
+     {
+      "cut": 0.5,
+      "coverage": 0.9834710743801653,
+      "answered": 119,
+      "right": 103,
+      "accuracy": 0.865546218487395
+     },
+     {
+      "cut": 0.6,
+      "coverage": 0.8925619834710744,
+      "answered": 108,
+      "right": 98,
+      "accuracy": 0.9074074074074074
+     },
+     {
+      "cut": 0.7,
+      "coverage": 0.8099173553719008,
+      "answered": 98,
+      "right": 92,
+      "accuracy": 0.9387755102040817
+     },
+     {
+      "cut": 0.8,
+      "coverage": 0.6859504132231405,
+      "answered": 83,
+      "right": 80,
+      "accuracy": 0.963855421686747
+     },
+     {
+      "cut": 0.85,
+      "coverage": 0.6528925619834711,
+      "answered": 79,
+      "right": 78,
+      "accuracy": 0.9873417721518988
+     },
+     {
+      "cut": 0.9,
+      "coverage": 0.5537190082644629,
+      "answered": 67,
+      "right": 66,
+      "accuracy": 0.9850746268656716
+     },
+     {
+      "cut": 0.95,
+      "coverage": 0.34710743801652894,
+      "answered": 42,
+      "right": 42,
+      "accuracy": 1.0
+     }
+    ],
+    "at_cut": {
+     "cut": 0.865,
+     "coverage": 0.6115702479338843,
+     "answered": 74,
+     "right": 73,
+     "accuracy": 0.9864864864864865
+    },
+    "at_cut_ci95": [
+     0.9273446957024043,
+     0.9976105981250607
+    ],
+    "confusion": [
+     [
+      66,
+      5,
+      0,
+      1
+     ],
+     [
+      4,
+      29,
+      0,
+      3
+     ],
+     [
+      0,
+      2,
+      3,
+      0
+     ],
+     [
+      0,
+      2,
+      0,
+      6
+     ]
+    ],
+    "at_cut_per_class": {
+     "healthy": {
+      "named": 47,
+      "right": 47,
+      "n": 72
+     },
+     "iris_yellow_virus": {
+      "named": 22,
+      "right": 22,
+      "n": 36
+     },
+     "purple_blotch": {
+      "named": 3,
+      "right": 3,
+      "n": 5
+     },
+     "stemphylium_leaf_blight_and_collectrichum_leaf_blight": {
+      "named": 2,
+      "right": 1,
+      "n": 8
+     }
+    },
+    "per_class": {
+     "healthy": {
+      "n": 72,
+      "right": 66
+     },
+     "iris_yellow_virus": {
+      "n": 36,
+      "right": 29
+     },
+     "purple_blotch": {
+      "n": 5,
+      "right": 3
+     },
+     "stemphylium_leaf_blight_and_collectrichum_leaf_blight": {
+      "n": 8,
+      "right": 6
+     }
+    }
+   }
+  }
+ },
+ "best": "ConvNeXt-Tiny",
+ "augmentation": "field",
+ "field_check": [],
+ "shared": {
+  "file": "many",
+  "at": [
+   53,
+   54,
+   55,
+   56
+  ]
+ },
+ "note": "One network shared by all these crops; read among this crop's classes only. Epoch and cut-off chosen on validation photos only; test photos scored once after training."
+}

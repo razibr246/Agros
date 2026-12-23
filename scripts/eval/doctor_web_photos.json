@@ -1,0 +1,2500 @@
+{
+ "checked": "2026-12-23",
+ "note": "Web photos a disease can be read from, chosen by eye from the contact sheets on 23 Dec 2026 by the coding agent (Claude), not by a plant pathologist. The disease name is the source's own identification (iNaturalist community, or the Commons title). Left out: petri dishes, microscope slides, fruit, whole fields, scans, adult moths, and photos of another plant. host 'not sure': the same fungus or insect also lives on related plants, and the photo does not show which plant it is. split: 'tune' may be used to choose between ways of reading a photo; 'held' only to report. Never train on either.",
+ "photos": [
+  {
+   "id": "inat-379854071",
+   "crop": "tomato",
+   "label": "late_blight",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/214879884",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-738879039",
+   "crop": "tomato",
+   "label": "late_blight",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/402486267",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-586150975",
+   "crop": "tomato",
+   "label": "late_blight",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/323901838",
+   "licence": "cc-by-nc",
+   "grade": "research"
+  },
+  {
+   "id": "inat-431413930",
+   "crop": "tomato",
+   "label": "late_blight",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/242017592",
+   "licence": "cc0",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-102159790",
+   "crop": "tomato",
+   "label": "late_blight",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/63633375",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-46468766",
+   "crop": "tomato",
+   "label": "late_blight",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/29766424",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-522044566",
+   "crop": "potato",
+   "label": "late_blight",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/290209873",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-36345965",
+   "crop": "potato",
+   "label": "late_blight",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/23473822",
+   "licence": "cc-by-nc-sa",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-537433745",
+   "crop": "potato",
+   "label": "late_blight",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/298368037",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-16496994",
+   "crop": "potato",
+   "label": "late_blight",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/11559513",
+   "licence": "cc-by-nc-sa",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-245737275",
+   "crop": "potato",
+   "label": "late_blight",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/143296625",
+   "licence": "cc-by-nc",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-316320777",
+   "crop": "potato",
+   "label": "late_blight",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/181517151",
+   "licence": "cc-by-nc",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-68122947",
+   "crop": "potato",
+   "label": "fungal",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/42901403",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-757101333",
+   "crop": "potato",
+   "label": "fungal",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/411539147",
+   "licence": "cc-by-nc",
+   "grade": "casual"
+  },
+  {
+   "id": "inat-99326959",
+   "crop": "potato",
+   "label": "fungal",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/62025920",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-534155675",
+   "crop": "potato",
+   "label": "fungal",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/296639588",
+   "licence": "cc0",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-711477078",
+   "crop": "potato",
+   "label": "fungal",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/388469987",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-660136555",
+   "crop": "tomato",
+   "label": "early_blight",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/361705991",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-29165682",
+   "crop": "tomato",
+   "label": "early_blight",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/19018162",
+   "licence": "cc-by-nc",
+   "grade": "research"
+  },
+  {
+   "id": "inat-695126273",
+   "crop": "tomato",
+   "label": "early_blight",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/379983529",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-83645468",
+   "crop": "tomato",
+   "label": "early_blight",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/52612208",
+   "licence": "cc-by",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-121827016",
+   "crop": "tomato",
+   "label": "early_blight",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/74535003",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-293275733",
+   "crop": "tomato",
+   "label": "early_blight",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/169176042",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-736404660",
+   "crop": "tomato",
+   "label": "early_blight",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/401228814",
+   "licence": "cc-by",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-450075634",
+   "crop": "tomato",
+   "label": "early_blight",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/251546946",
+   "licence": "cc-by-nc-sa",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-450075681",
+   "crop": "tomato",
+   "label": "early_blight",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/251546948",
+   "licence": "cc-by-nc-sa",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-229218644",
+   "crop": "tomato",
+   "label": "septoria",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/134474715",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-714408017",
+   "crop": "tomato",
+   "label": "septoria",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/389981240",
+   "licence": "cc-by",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-587627193",
+   "crop": "tomato",
+   "label": "septoria",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/324640282",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-743953391",
+   "crop": "tomato",
+   "label": "septoria",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/405062483",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-339419896",
+   "crop": "tomato",
+   "label": "septoria",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/193233880",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-432534827",
+   "crop": "tomato",
+   "label": "septoria",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/242616725",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-303805998",
+   "crop": "tomato",
+   "label": "septoria",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/174771165",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-536693389",
+   "crop": "tomato",
+   "label": "septoria",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/297980352",
+   "licence": "cc-by-nc",
+   "grade": "research"
+  },
+  {
+   "id": "inat-523427990",
+   "crop": "tomato",
+   "label": "septoria",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/290941733",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-569204244",
+   "crop": "tomato",
+   "label": "septoria",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/315106809",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-296572290",
+   "crop": "tomato",
+   "label": "septoria",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/170945803",
+   "licence": "cc0",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-486841750",
+   "crop": "tomato",
+   "label": "septoria",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/270692060",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-343803521",
+   "crop": "tomato",
+   "label": "septoria",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/195427704",
+   "licence": "cc-by",
+   "grade": "research"
+  },
+  {
+   "id": "inat-737318826",
+   "crop": "tomato",
+   "label": "septoria",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/401700635",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-42837044",
+   "crop": "tomato",
+   "label": "septoria",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/27526394",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-562483289",
+   "crop": "tomato",
+   "label": "septoria",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/311584415",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-46469232",
+   "crop": "tomato",
+   "label": "leaf_mold",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/29766437",
+   "licence": "cc-by-nc",
+   "grade": "research"
+  },
+  {
+   "id": "inat-133465544",
+   "crop": "tomato",
+   "label": "leaf_mold",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/81374147",
+   "licence": "cc-by",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-63848992",
+   "crop": "tomato",
+   "label": "leaf_mold",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/40195092",
+   "licence": "cc-by-nc",
+   "grade": "research"
+  },
+  {
+   "id": "inat-46468722",
+   "crop": "tomato",
+   "label": "leaf_mold",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/29766422",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-46468993",
+   "crop": "tomato",
+   "label": "leaf_mold",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/29766430",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-32036917",
+   "crop": "tomato",
+   "label": "leaf_mold",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/20774335",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-94715139",
+   "crop": "tomato",
+   "label": "leaf_mold",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/59283806",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-729812094",
+   "crop": "tomato",
+   "label": "leaf_mold",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/397884019",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-216896518",
+   "crop": "tomato",
+   "label": "leaf_mold",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/127743983",
+   "licence": "cc-by",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-331642874",
+   "crop": "tomato",
+   "label": "leaf_mold",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/189332672",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-302065217",
+   "crop": "tomato",
+   "label": "leaf_mold",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/173906040",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-757685293",
+   "crop": "tomato",
+   "label": "leaf_mold",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/411833935",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-292685926",
+   "crop": "tomato",
+   "label": "leaf_mold",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/168855981",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-46469155",
+   "crop": "tomato",
+   "label": "leaf_mold",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/29766433",
+   "licence": "cc-by-nc",
+   "grade": "research"
+  },
+  {
+   "id": "inat-696583903",
+   "crop": "tomato",
+   "label": "leaf_mold",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/380739365",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-546419563",
+   "crop": "tomato",
+   "label": "leaf_mold",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/303173872",
+   "licence": "cc-by",
+   "grade": "research"
+  },
+  {
+   "id": "inat-588015044",
+   "crop": "rice",
+   "label": "blast",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/324830448",
+   "licence": "cc-by",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-588017298",
+   "crop": "rice",
+   "label": "blast",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/324830483",
+   "licence": "cc-by",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-326042742",
+   "crop": "rice",
+   "label": "blast",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/186554338",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-738668048",
+   "crop": "rice",
+   "label": "blast",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/402380192",
+   "licence": "cc-by",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-489992754",
+   "crop": "rice",
+   "label": "blast",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/272359868",
+   "licence": "cc-by",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-701550909",
+   "crop": "rice",
+   "label": "brown_spot",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/383309773",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-745303411",
+   "crop": "rice",
+   "label": "brown_spot",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/405732114",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-577180036",
+   "crop": "rice",
+   "label": "brown_spot",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/319322489",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-388205676",
+   "crop": "rice",
+   "label": "brown_spot",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/219330788",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-513456223",
+   "crop": "rice",
+   "label": "hispa",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/285655248",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-670832588",
+   "crop": "rice",
+   "label": "hispa",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/367339339",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-417189840",
+   "crop": "maize",
+   "label": "common_rust",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/234709844",
+   "licence": "cc-by-nc",
+   "grade": "research"
+  },
+  {
+   "id": "inat-308204109",
+   "crop": "maize",
+   "label": "common_rust",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/177224287",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-432821125",
+   "crop": "maize",
+   "label": "common_rust",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/242769466",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-212434635",
+   "crop": "maize",
+   "label": "common_rust",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/125274546",
+   "licence": "cc-by-nc",
+   "grade": "research"
+  },
+  {
+   "id": "inat-299293836",
+   "crop": "maize",
+   "label": "common_rust",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/172408454",
+   "licence": "cc-by-nc",
+   "grade": "research"
+  },
+  {
+   "id": "inat-556246366",
+   "crop": "maize",
+   "label": "common_rust",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/308322258",
+   "licence": "cc-by",
+   "grade": "research"
+  },
+  {
+   "id": "inat-323244923",
+   "crop": "maize",
+   "label": "common_rust",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/185114514",
+   "licence": "cc-by-nc",
+   "grade": "research"
+  },
+  {
+   "id": "inat-49108371",
+   "crop": "maize",
+   "label": "common_rust",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/31380099",
+   "licence": "cc-by-nc",
+   "grade": "research"
+  },
+  {
+   "id": "inat-706428243",
+   "crop": "maize",
+   "label": "common_rust",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/385853886",
+   "licence": "cc-by-nc",
+   "grade": "casual"
+  },
+  {
+   "id": "inat-353271487",
+   "crop": "maize",
+   "label": "common_rust",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/200251236",
+   "licence": "cc-by-nc",
+   "grade": "research"
+  },
+  {
+   "id": "inat-314494292",
+   "crop": "maize",
+   "label": "common_rust",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/180535915",
+   "licence": "cc-by",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-443852701",
+   "crop": "maize",
+   "label": "leaf_blight",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/248411733",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-233237417",
+   "crop": "maize",
+   "label": "leaf_blight",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/136641467",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-560564068",
+   "crop": "maize",
+   "label": "leaf_blight",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/310586771",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-101673467",
+   "crop": "maize",
+   "label": "leaf_blight",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/63361310",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-457992014",
+   "crop": "maize",
+   "label": "leaf_blight",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/255555378",
+   "licence": "cc0",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-391876708",
+   "crop": "maize",
+   "label": "leaf_blight",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/221292742",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-157951651",
+   "crop": "maize",
+   "label": "leaf_blight",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/95162906",
+   "licence": "cc-by-nc",
+   "grade": "research"
+  },
+  {
+   "id": "inat-463250139",
+   "crop": "maize",
+   "label": "leaf_blight",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/258214436",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-730245217",
+   "crop": "maize",
+   "label": "leaf_blight",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/398104215",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-599230700",
+   "crop": "maize",
+   "label": "leaf_blight",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/330456214",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-442809548",
+   "crop": "maize",
+   "label": "leaf_blight",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/247882079",
+   "licence": "cc-by-nc",
+   "grade": "casual"
+  },
+  {
+   "id": "inat-88393012",
+   "crop": "maize",
+   "label": "leaf_blight",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/55508761",
+   "licence": "cc-by-nc",
+   "grade": "research"
+  },
+  {
+   "id": "inat-446097584",
+   "crop": "maize",
+   "label": "leaf_blight",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/249541944",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-96642712",
+   "crop": "maize",
+   "label": "leaf_blight",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/60438466",
+   "licence": "cc-by-nc",
+   "grade": "research"
+  },
+  {
+   "id": "commons-34767051",
+   "crop": "maize",
+   "label": "leaf_blight",
+   "split": "tune",
+   "page": "https://commons.wikimedia.org/wiki/File:Exserohilum_turcicum_on_Zea_mays.jpg",
+   "licence": "CC BY 3.0 au",
+   "grade": null
+  },
+  {
+   "id": "commons-44298756",
+   "crop": "maize",
+   "label": "leaf_blight",
+   "split": "held",
+   "page": "https://commons.wikimedia.org/wiki/File:Northern_corn_leaf_blight.JPG",
+   "licence": "CC BY-SA 4.0",
+   "grade": null
+  },
+  {
+   "id": "inat-148739816",
+   "crop": "maize",
+   "label": "gray_leaf_spot",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/90030471",
+   "licence": "cc-by-nc",
+   "grade": "research"
+  },
+  {
+   "id": "inat-533723972",
+   "crop": "maize",
+   "label": "gray_leaf_spot",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/296411715",
+   "licence": "cc0",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-166562130",
+   "crop": "maize",
+   "label": "gray_leaf_spot",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/99859787",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-330804781",
+   "crop": "maize",
+   "label": "gray_leaf_spot",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/188926442",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-88462941",
+   "crop": "maize",
+   "label": "gray_leaf_spot",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/55550926",
+   "licence": "cc-by-nc",
+   "grade": "research"
+  },
+  {
+   "id": "inat-228255576",
+   "crop": "maize",
+   "label": "gray_leaf_spot",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/133958045",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-271234972",
+   "crop": "wheat",
+   "label": "yellow_rust",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/156836633",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-278455224",
+   "crop": "wheat",
+   "label": "yellow_rust",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/161111587",
+   "licence": "cc-by",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-285091424",
+   "crop": "wheat",
+   "label": "yellow_rust",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/164747323",
+   "licence": "cc-by-nc",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-318069646",
+   "crop": "wheat",
+   "label": "yellow_rust",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/182426248",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-36358386",
+   "crop": "wheat",
+   "label": "yellow_rust",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/23502486",
+   "licence": "cc-by-sa",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-655749022",
+   "crop": "wheat",
+   "label": "yellow_rust",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/359407863",
+   "licence": "cc-by-nc",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-269036317",
+   "crop": "wheat",
+   "label": "yellow_rust",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/155626617",
+   "licence": "cc-by",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-718454711",
+   "crop": "wheat",
+   "label": "yellow_rust",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/392061244",
+   "licence": "cc-by-sa",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-742147443",
+   "crop": "wheat",
+   "label": "yellow_rust",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/404156191",
+   "licence": "cc-by-sa",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-395169203",
+   "crop": "wheat",
+   "label": "yellow_rust",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/223044992",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-747153797",
+   "crop": "wheat",
+   "label": "yellow_rust",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/406648421",
+   "licence": "cc-by-nc",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-685148070",
+   "crop": "wheat",
+   "label": "yellow_rust",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/374821145",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-123541622",
+   "crop": "wheat",
+   "label": "yellow_rust",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/75508521",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-292008423",
+   "crop": "wheat",
+   "label": "yellow_rust",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/168490492",
+   "licence": "cc-by-nc",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-403586760",
+   "crop": "wheat",
+   "label": "yellow_rust",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/227494709",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-323093419",
+   "crop": "wheat",
+   "label": "yellow_rust",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/185039421",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-401193659",
+   "crop": "wheat",
+   "label": "brown_rust",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/226232430",
+   "licence": "cc-by-nc",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-558054212",
+   "crop": "wheat",
+   "label": "brown_rust",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/309265590",
+   "licence": "cc-by-nc",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-294434313",
+   "crop": "wheat",
+   "label": "brown_rust",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/169810329",
+   "licence": "cc-by",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-706830387",
+   "crop": "wheat",
+   "label": "brown_rust",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/386063423",
+   "licence": "cc-by-nc",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-536470166",
+   "crop": "wheat",
+   "label": "brown_rust",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/297861536",
+   "licence": "cc-by-sa",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-496111691",
+   "crop": "wheat",
+   "label": "brown_rust",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/276233174",
+   "licence": "cc-by",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-321828069",
+   "crop": "wheat",
+   "label": "brown_rust",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/184275420",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-702425343",
+   "crop": "wheat",
+   "label": "brown_rust",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/383767421",
+   "licence": "cc-by-nc",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-692602209",
+   "crop": "wheat",
+   "label": "brown_rust",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/378678461",
+   "licence": "cc-by-sa",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-303016064",
+   "crop": "wheat",
+   "label": "brown_rust",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/174420204",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "commons-1214935",
+   "crop": "wheat",
+   "label": "black_rust",
+   "split": "held",
+   "page": "https://commons.wikimedia.org/wiki/File:Stem_rust_close_up.jpg",
+   "licence": "Public domain",
+   "grade": null
+  },
+  {
+   "id": "commons-56627958",
+   "crop": "wheat",
+   "label": "black_rust",
+   "split": "held",
+   "page": "https://commons.wikimedia.org/wiki/File:Wheat_Stem_Rust_Disease_(05410063)_(9685492848).jpg",
+   "licence": "CC BY-SA 2.0",
+   "grade": null
+  },
+  {
+   "id": "inat-659555493",
+   "crop": "wheat",
+   "label": "septoria",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/361401204",
+   "licence": "cc-by",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-676053347",
+   "crop": "wheat",
+   "label": "septoria",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/370087050",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-648531125",
+   "crop": "wheat",
+   "label": "septoria",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/355621129",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-291439348",
+   "crop": "wheat",
+   "label": "septoria",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/168186446",
+   "licence": "cc-by-nc",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-97221579",
+   "crop": "wheat",
+   "label": "septoria",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/60781368",
+   "licence": "cc0",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-304144344",
+   "crop": "wheat",
+   "label": "septoria",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/175028797",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-136548826",
+   "crop": "wheat",
+   "label": "septoria",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/83157290",
+   "licence": "cc-by-nc",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-262632616",
+   "crop": "wheat",
+   "label": "septoria",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/152157445",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-206831042",
+   "crop": "wheat",
+   "label": "septoria",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/122176871",
+   "licence": "cc-by",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-507266854",
+   "crop": "wheat",
+   "label": "septoria",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/282343103",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-706830040",
+   "crop": "wheat",
+   "label": "septoria",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/386063180",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-485621529",
+   "crop": "wheat",
+   "label": "smut",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/270054067",
+   "licence": "cc-by",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-257568478",
+   "crop": "wheat",
+   "label": "smut",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/149470589",
+   "licence": "cc-by-nc",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-353104886",
+   "crop": "wheat",
+   "label": "smut",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/200165976",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-3532349",
+   "crop": "wheat",
+   "label": "smut",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/3066065",
+   "licence": "cc-by-nc",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-486412717",
+   "crop": "wheat",
+   "label": "smut",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/270466689",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-479739605",
+   "crop": "wheat",
+   "label": "smut",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/266985618",
+   "licence": "cc0",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-530925441",
+   "crop": "wheat",
+   "label": "fusarium_head_blight",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/294945631",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-511969711",
+   "crop": "wheat",
+   "label": "fusarium_head_blight",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/284853372",
+   "licence": "cc0",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-78029925",
+   "crop": "wheat",
+   "label": "fusarium_head_blight",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/49157484",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-255151654",
+   "crop": "wheat",
+   "label": "mildew",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/148194784",
+   "licence": "cc-by-nc-sa",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-415534163",
+   "crop": "wheat",
+   "label": "mildew",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/233793930",
+   "licence": "cc-by-nc-sa",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-177098092",
+   "crop": "wheat",
+   "label": "mildew",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/105536561",
+   "licence": "cc-by",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-285325162",
+   "crop": "wheat",
+   "label": "mildew",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/164873870",
+   "licence": "cc-by-nc",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-527068240",
+   "crop": "wheat",
+   "label": "mildew",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/292861521",
+   "licence": "cc-by-nc",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-216831056",
+   "crop": "banana",
+   "label": "sigatoka",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/127703731",
+   "licence": "cc-by-nc",
+   "grade": "research"
+  },
+  {
+   "id": "inat-703423679",
+   "crop": "banana",
+   "label": "sigatoka",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/384283684",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-697930535",
+   "crop": "banana",
+   "label": "sigatoka",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/381432503",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-697382937",
+   "crop": "banana",
+   "label": "sigatoka",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/381151875",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-347039403",
+   "crop": "banana",
+   "label": "sigatoka",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/197090849",
+   "licence": "cc-by-nc",
+   "grade": "research"
+  },
+  {
+   "id": "inat-581158832",
+   "crop": "banana",
+   "label": "sigatoka",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/321352532",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-709294959",
+   "crop": "banana",
+   "label": "sigatoka",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/387350651",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-765374420",
+   "crop": "banana",
+   "label": "sigatoka",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/415639846",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-702865703",
+   "crop": "banana",
+   "label": "sigatoka",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/383993912",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-110132394",
+   "crop": "banana",
+   "label": "sigatoka",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/68069313",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-180835155",
+   "crop": "banana",
+   "label": "sigatoka",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/107510995",
+   "licence": "cc-by-nc",
+   "grade": "research"
+  },
+  {
+   "id": "inat-215014366",
+   "crop": "banana",
+   "label": "sigatoka",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/126705788",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-542158355",
+   "crop": "banana",
+   "label": "sigatoka",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/300882178",
+   "licence": "cc-by",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-183904795",
+   "crop": "banana",
+   "label": "sigatoka",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/109146749",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-216793137",
+   "crop": "banana",
+   "label": "sigatoka",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/127682258",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-167805313",
+   "crop": "banana",
+   "label": "sigatoka",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/100532587",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-701837087",
+   "crop": "banana",
+   "label": "sigatoka",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/383459027",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-596006830",
+   "crop": "banana",
+   "label": "sigatoka",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/328859905",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-601160335",
+   "crop": "banana",
+   "label": "sigatoka",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/331389688",
+   "licence": "cc-by-nc",
+   "grade": "research"
+  },
+  {
+   "id": "inat-683747094",
+   "crop": "banana",
+   "label": "sigatoka",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/374103168",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-246370282",
+   "crop": "banana",
+   "label": "sigatoka",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/143639678",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-580993684",
+   "crop": "banana",
+   "label": "sigatoka",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/321269920",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-471626717",
+   "crop": "banana",
+   "label": "cordana",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/262596267",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-765405582",
+   "crop": "banana",
+   "label": "cordana",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/415654659",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-246389652",
+   "crop": "banana",
+   "label": "cordana",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/143646904",
+   "licence": "cc-by",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-333101426",
+   "crop": "mango",
+   "label": "gall_midge",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/190062547",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-33180338",
+   "crop": "mango",
+   "label": "gall_midge",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/21445543",
+   "licence": "cc-by-nc",
+   "grade": "research"
+  },
+  {
+   "id": "inat-728437533",
+   "crop": "mango",
+   "label": "gall_midge",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/397183976",
+   "licence": "cc-by-nc",
+   "grade": "research"
+  },
+  {
+   "id": "inat-591572291",
+   "crop": "mango",
+   "label": "gall_midge",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/326615026",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-564790407",
+   "crop": "mango",
+   "label": "gall_midge",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/312806945",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-621051113",
+   "crop": "mango",
+   "label": "gall_midge",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/341186763",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-460909487",
+   "crop": "mango",
+   "label": "gall_midge",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/256989931",
+   "licence": "cc-by",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-600455735",
+   "crop": "mango",
+   "label": "gall_midge",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/331047992",
+   "licence": "cc-by",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-260473977",
+   "crop": "mango",
+   "label": "gall_midge",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/151000989",
+   "licence": "cc-by-nc",
+   "grade": "research"
+  },
+  {
+   "id": "inat-198554971",
+   "crop": "mango",
+   "label": "gall_midge",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/117557992",
+   "licence": "cc-by-nc",
+   "grade": "research"
+  },
+  {
+   "id": "inat-591502124",
+   "crop": "mango",
+   "label": "gall_midge",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/326579768",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-382378323",
+   "crop": "mango",
+   "label": "gall_midge",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/216222949",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-224707689",
+   "crop": "mango",
+   "label": "gall_midge",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/131991467",
+   "licence": "cc-by",
+   "grade": "research"
+  },
+  {
+   "id": "inat-594895856",
+   "crop": "mango",
+   "label": "gall_midge",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/328310760",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-695806343",
+   "crop": "mango",
+   "label": "gall_midge",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/380335954",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-234437860",
+   "crop": "mango",
+   "label": "gall_midge",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/137284745",
+   "licence": "cc-by",
+   "grade": "research"
+  },
+  {
+   "id": "inat-122501079",
+   "crop": "mango",
+   "label": "gall_midge",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/74915600",
+   "licence": "cc-by",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-138137957",
+   "crop": "mango",
+   "label": "gall_midge",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/84071033",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-646514490",
+   "crop": "mango",
+   "label": "gall_midge",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/354402786",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-45801482",
+   "crop": "mango",
+   "label": "gall_midge",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/29350531",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-239628003",
+   "crop": "mango",
+   "label": "gall_midge",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/140029955",
+   "licence": "cc-by-nc",
+   "grade": "research"
+  },
+  {
+   "id": "inat-84660812",
+   "crop": "mango",
+   "label": "gall_midge",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/53234969",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-87636426",
+   "crop": "mango",
+   "label": "gall_midge",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/55053116",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-582391920",
+   "crop": "mango",
+   "label": "gall_midge",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/321984894",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-703825162",
+   "crop": "mango",
+   "label": "gall_midge",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/384490074",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-747346917",
+   "crop": "mango",
+   "label": "gall_midge",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/406742462",
+   "licence": "cc0",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-675928421",
+   "crop": "mango",
+   "label": "gall_midge",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/370013875",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-673346046",
+   "crop": "mango",
+   "label": "gall_midge",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/368658318",
+   "licence": "cc-by",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-429033545",
+   "crop": "mango",
+   "label": "gall_midge",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/240784445",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-664352806",
+   "crop": "mango",
+   "label": "gall_midge",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/363930775",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-550812717",
+   "crop": "mango",
+   "label": "gall_midge",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/304520863",
+   "licence": "cc-by-nc",
+   "grade": "research"
+  },
+  {
+   "id": "inat-609347951",
+   "crop": "mango",
+   "label": "gall_midge",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/335427548",
+   "licence": "cc0",
+   "grade": "research"
+  },
+  {
+   "id": "inat-148812330",
+   "crop": "mango",
+   "label": "anthracnose",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/90072370",
+   "licence": "cc-by-nc",
+   "grade": "needs_id"
+  },
+  {
+   "id": "inat-192403906",
+   "crop": "mango",
+   "label": "anthracnose",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/113912828",
+   "licence": "cc-by-nc",
+   "grade": "casual"
+  },
+  {
+   "id": "inat-234435267",
+   "crop": "mango",
+   "label": "anthracnose",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/137283408",
+   "licence": "cc-by",
+   "grade": "needs_id"
+  },
+  {
+   "id": "commons-12059962",
+   "crop": "mango",
+   "label": "powdery_mildew",
+   "split": "tune",
+   "page": "https://commons.wikimedia.org/wiki/File:Mango_powdery_mildew_severe_leaf_blight_with_mycelium_1.jpg",
+   "licence": "Public domain",
+   "grade": null
+  },
+  {
+   "id": "commons-12060013",
+   "crop": "mango",
+   "label": "powdery_mildew",
+   "split": "held",
+   "page": "https://commons.wikimedia.org/wiki/File:Mango_powdery_mildew_leaf_blight_curling_1.jpg",
+   "licence": "Public domain",
+   "grade": null
+  },
+  {
+   "id": "commons-12060032",
+   "crop": "mango",
+   "label": "powdery_mildew",
+   "split": "held",
+   "page": "https://commons.wikimedia.org/wiki/File:Mango_powdery_mildew_mycelium_leaf_surface_1.jpg",
+   "licence": "Public domain",
+   "grade": null
+  },
+  {
+   "id": "commons-12060061",
+   "crop": "mango",
+   "label": "powdery_mildew",
+   "split": "held",
+   "page": "https://commons.wikimedia.org/wiki/File:Mango_powdery_mildew_flowers_2.jpg",
+   "licence": "Public domain",
+   "grade": null
+  },
+  {
+   "id": "inat-197232398",
+   "crop": "mustard",
+   "label": "aphid",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/116824314",
+   "licence": "cc-by-nc-sa",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-703942232",
+   "crop": "mustard",
+   "label": "aphid",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/384549844",
+   "licence": "cc-by-nc",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-616460884",
+   "crop": "mustard",
+   "label": "aphid",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/338933914",
+   "licence": "cc-by-nc",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-272320281",
+   "crop": "mustard",
+   "label": "aphid",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/157500830",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-458183758",
+   "crop": "mustard",
+   "label": "aphid",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/255647368",
+   "licence": "cc-by-nc",
+   "grade": "casual",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-307062263",
+   "crop": "mustard",
+   "label": "aphid",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/176607327",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-117447677",
+   "crop": "mustard",
+   "label": "aphid",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/72072591",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-317392242",
+   "crop": "mustard",
+   "label": "aphid",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/182075683",
+   "licence": "cc-by-nc",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-749397281",
+   "crop": "mustard",
+   "label": "aphid",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/407760592",
+   "licence": "cc-by",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-504593932",
+   "crop": "mustard",
+   "label": "aphid",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/280921006",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-281291346",
+   "crop": "mustard",
+   "label": "aphid",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/162673155",
+   "licence": "cc-by-nc",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-344616353",
+   "crop": "mustard",
+   "label": "aphid",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/195829217",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-189639522",
+   "crop": "mustard",
+   "label": "aphid",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/112280530",
+   "licence": "cc-by-nc-sa",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-337085040",
+   "crop": "mustard",
+   "label": "aphid",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/192063483",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-737601238",
+   "crop": "mustard",
+   "label": "aphid",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/401841536",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-417020198",
+   "crop": "mustard",
+   "label": "aphid",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/234567108",
+   "licence": "cc-by-sa",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-350156859",
+   "crop": "mustard",
+   "label": "aphid",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/198641351",
+   "licence": "cc-by-nc-sa",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-383963881",
+   "crop": "mustard",
+   "label": "aphid",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/217069715",
+   "licence": "cc-by-nc",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-201077747",
+   "crop": "mustard",
+   "label": "flea_beetle",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/118975879",
+   "licence": "cc-by-nc",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-662784016",
+   "crop": "mustard",
+   "label": "flea_beetle",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/363113940",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-149692682",
+   "crop": "mustard",
+   "label": "flea_beetle",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/90566026",
+   "licence": "cc-by-nc",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-310542660",
+   "crop": "mustard",
+   "label": "flea_beetle",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/178459918",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-269382092",
+   "crop": "mustard",
+   "label": "flea_beetle",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/155818817",
+   "licence": "cc-by-nc",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-375932974",
+   "crop": "mustard",
+   "label": "flea_beetle",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/212723160",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-366119358",
+   "crop": "mustard",
+   "label": "flea_beetle",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/207012158",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-278242514",
+   "crop": "mustard",
+   "label": "flea_beetle",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/160993108",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-122743698",
+   "crop": "mustard",
+   "label": "flea_beetle",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/75054764",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-278809282",
+   "crop": "mustard",
+   "label": "flea_beetle",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/161307869",
+   "licence": "cc-by-nc",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-197975753",
+   "crop": "mustard",
+   "label": "flea_beetle",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/117240126",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-7681702",
+   "crop": "mustard",
+   "label": "flea_beetle",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/6132823",
+   "licence": "cc0",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-269621143",
+   "crop": "mustard",
+   "label": "flea_beetle",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/155952203",
+   "licence": "cc-by-nc",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-253285068",
+   "crop": "mustard",
+   "label": "flea_beetle",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/147219618",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-379461326",
+   "crop": "mustard",
+   "label": "flea_beetle",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/214669714",
+   "licence": "cc-by",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-660433647",
+   "crop": "mustard",
+   "label": "flea_beetle",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/361864487",
+   "licence": "cc-by-nc-sa",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-605648235",
+   "crop": "eggplant",
+   "label": "insect_pest",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/333582717",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-591709293",
+   "crop": "eggplant",
+   "label": "insect_pest",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/326685316",
+   "licence": "cc-by-nc",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-93563658",
+   "crop": "eggplant",
+   "label": "insect_pest",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/58595960",
+   "licence": "cc-by",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-399860900",
+   "crop": "eggplant",
+   "label": "insect_pest",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/225526364",
+   "licence": "cc-by-nc",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-662678355",
+   "crop": "eggplant",
+   "label": "insect_pest",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/363050093",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-624833895",
+   "crop": "eggplant",
+   "label": "insect_pest",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/343058662",
+   "licence": "cc-by",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-77403669",
+   "crop": "eggplant",
+   "label": "insect_pest",
+   "split": "held",
+   "page": "https://www.inaturalist.org/observations/48772204",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-718886620",
+   "crop": "eggplant",
+   "label": "insect_pest",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/392281188",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-348737887",
+   "crop": "eggplant",
+   "label": "insect_pest",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/197931181",
+   "licence": "cc-by-nc",
+   "grade": "research",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-141126082",
+   "crop": "eggplant",
+   "label": "insect_pest",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/85741375",
+   "licence": "cc-by-sa",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-77403645",
+   "crop": "eggplant",
+   "label": "insect_pest",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/48772154",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  },
+  {
+   "id": "inat-77403579",
+   "crop": "eggplant",
+   "label": "insect_pest",
+   "split": "tune",
+   "page": "https://www.inaturalist.org/observations/48772134",
+   "licence": "cc-by-nc",
+   "grade": "needs_id",
+   "host": "not sure"
+  }
+ ]
+}

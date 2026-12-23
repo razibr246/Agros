@@ -141,6 +141,11 @@ added there.
   with the laptop off and no key on GitHub. The app carries them as ONE network (`train_many`, job `r3many`, `many_doctor.onnx`):
   each crop has its own results file with `shared: { file, at }` and is read at its own places only. Do not ship the 26
   single models (34 MB each). Names are in `engine/newCropNames.js`; test for a healthy class with `isHealthyClass`.
+  "Which one looks like yours?" (`engine/doctorCompare.js`, `components/doctor/CompareCard.jsx`): an unsure answer shows up to four
+  problems with a credited example photo and signs (`data/knowledge/disease_signs.js`: each sign quotes its TNAU page, a test checks it;
+  never write a sign from memory). The farmer's tap is an observation, never a diagnosis: no spray text, and it goes to the officer.
+  Measure with `node scripts/eval/doctor_web_score.mjs --fast --compare` after a model changes and update the sentence on the card.
+  The web photos in `scripts/eval/doctor_web_photos.json` are a test: never train on them.
 - Government support (`/farmer/support`): the programmes are hand-entered records in
   `src/data/support/` (each with its source URL and the `CHECKED` date; re-check them, never guess a figure), matched
   to the farmer's land, crops, water and place by `src/engine/support.js`. A pilot, announced or ended programme is never

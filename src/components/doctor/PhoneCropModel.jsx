@@ -12,6 +12,8 @@ import { treatmentFor, CROP_MODEL_LIMITS, MODEL_FOR, GATE_NAMES } from '../../en
 import { diseaseCard } from '../../engine/diseaseCard';
 import { officerRoute, officerRequest } from '../../engine/doctorRouting';
 import { visualEvidence } from '../../engine/visualEvidence';
+import { compareOptions } from '../../engine/doctorCompare';
+import CompareCard from './CompareCard';
 
 export { hasPhoneModel };
 
@@ -32,6 +34,7 @@ function ModelCard({ crop, farmCrop, img }) {
   const rec = MODELS[crop];
   const [st, setSt] = useState(null); // { img, phase: running | done | error, res }
   const [sentFor, setSentFor] = useState(null); // the photo whose officer request was made (one per photo)
+  const [match, setMatch] = useState(null); // { img, pick }: the example the farmer said looks like this photo
   // the crop's own model routes the case; the insect model, shown beside it, does not send a second request
   const routes = crop !== 'pest';
   const caseOf = (out) => {
@@ -43,7 +46,7 @@ function ModelCard({ crop, farmCrop, img }) {
     if (!farmer || sentFor === img) return;
     const { visual, card, route } = caseOf(out);
     const id = `CD-${farmer.id}-${Date.now().toString(36)}`;
-    dispatch({ type: 'addRequest', req: officerRequest({ farmer, crop: farmCrop, visual, card, route: { ...route, auto }, image: img,
+    dispatch({ type: 'addRequest', req: officerRequest({ farmer, crop: farmCrop, visual, card, route: { ...route, auto }, image: img, match: match?.img === img ? match.pick : null,
       today, id }) });
     setSentFor(img);
     toast(auto ? 'নিশ্চিত না হওয়া ছবিটি কর্মকর্তার তালিকায় গেছে (ডেমো: এই ব্রাউজারে রাখা)' : 'ছবিটি কর্মকর্তার তালিকায় গেছে (ডেমো: এই ব্রাউজারে রাখা)',
@@ -162,6 +165,15 @@ function ModelCard({ crop, farmCrop, img }) {
           </>)}
         </div>
       )}
+      {routes && now?.phase === 'done' && now.res && (() => {
+        const options = compareOptions(farmCrop, now.res), pick = match?.img === img ? match.pick : null;
+        const card = pick && pick.id !== 'none' ? diseaseCard(farmCrop, pick.id) : null;
+        return (
+          <CompareCard options={options} img={img} picked={pick} onPick={(p) => setMatch(p && { img, pick: p })}>
+            {card && <CardView card={card} T={T} observed />}
+          </CompareCard>
+        );
+      })()}
       {routes && now?.phase === 'done' && (() => {
         const { route } = caseOf(now);
         if (!route.send) return null;
@@ -187,13 +199,14 @@ function ModelCard({ crop, farmCrop, img }) {
 const KIND_BN = { fungus: 'ছত্রাক', bacterium: 'ব্যাকটেরিয়া', virus: 'ভাইরাস', phytoplasma: 'ফাইটোপ্লাজমা', alga: 'শৈবাল', pest: 'পোকা বা মাকড়' };
 
 /** The answer card: what the disease is, its cause, the weather it likes, and what to do, each line with its source. */
-function CardView({ card, T }) {
+// `observed`: the farmer matched it by eye, so no control text that names a spray is shown (only a confirmed name may).
+function CardView({ card, T, observed = false }) {
   return (
     <div className="mt-2 space-y-1.5 text-[12.5px] leading-5">
       <p><b>{T('রোগ/সমস্যা: ', 'Problem: ')}</b>{T(card.name.bn, card.name.en)}</p>
       <p><b>{T('কারণ: ', 'Cause: ')}</b>
         {card.kind
-          ? <>{T(KIND_BN[card.kind], card.kindName.en)}{card.agent ? <i> ({card.agent})</i> : null} <span className="text-muted">· TNAU</span></>
+          ? <>{T(KIND_BN[card.kind], card.kindName.en)}{card.agent ? <i> ({card.agent})</i> : null}{card.sources.some((x) => x.name.startsWith('TNAU')) && <span className="text-muted"> · TNAU</span>}</>
           : T('যাচাই করা কোনো উৎসে এর কারণ পাওয়া যায়নি; কর্মকর্তা বলবেন।', 'No checked source gives its cause in the app; your officer will say.')}
       </p>
       {card.weather && <p><b>{T('কোন আবহাওয়ায় বাড়ে: ', 'Weather it likes: ')}</b>{card.weather} <span className="text-muted">· {card.weatherSource}</span></p>}
@@ -203,12 +216,12 @@ function CardView({ card, T }) {
           <ul className="mt-0.5 list-disc pl-4">{card.steps.map((x) => <li key={x}>{x}</li>)}</ul>
         </div>
       )}
-      <Treatment cure={card.dae} T={T} />
+      {!observed && <Treatment cure={card.dae} T={T} />}
       {card.sprayLeftOut && !card.dae && (
         <p className="text-[12px] text-amber-900">{T('ভারতীয় উৎসের ওষুধ ও মাত্রা এখানে দেখানো হয় না: কোন ওষুধ, কতটুকু, তা কৃষি কর্মকর্তা বলবেন।', 'Sprays and doses from the Indian source are not shown here: your agriculture officer will name any spray and dose.')}</p>
       )}
-      <p className="text-[11.5px] text-muted">{T('উৎস: ', 'Sources: ')}{card.sources.map((x, i) => (
-        <span key={x.url}>{i ? ' · ' : ''}<a className="underline" href={x.url} target="_blank" rel="noreferrer">{x.name}</a></span>))}</p>
+      {card.sources.length > 0 && <p className="text-[11.5px] text-muted">{T('উৎস: ', 'Sources: ')}{card.sources.map((x, i) => (
+        <span key={x.url}>{i ? ' · ' : ''}<a className="underline" href={x.url} target="_blank" rel="noreferrer">{x.name}</a></span>))}</p>}
     </div>
   );
 }

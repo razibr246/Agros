@@ -1,0 +1,279 @@
+{
+ "status": "MODEL",
+ "generated": "2026-12-23T06:58:31Z",
+ "ran_on": "0a57c03f43c8 x86_64, cuda",
+ "seconds": 14426,
+ "crop": "soybean",
+ "name": {
+  "bn": "\u09b8\u09af\u09bc\u09be\u09ac\u09bf\u09a8",
+  "en": "Soybean"
+ },
+ "data": {
+  "sources": [
+   {
+    "source": "huggingface.co/datasets/Project-AgML/soybean_leaf_disease_classification_brazil",
+    "licence": "CC-BY-4.0"
+   }
+  ],
+  "photos_in_source": {
+   "caterpillar": 3309,
+   "diabrotica_speciosa": 2205,
+   "healthy": 896
+  },
+  "used": 5601,
+  "unreadable": 0,
+  "copies_grouped": 97,
+  "max_per_class": 2500,
+  "split": {
+   "train": 3923,
+   "val": 842,
+   "test": 836
+  },
+  "split_rule": "70/15/15 by difference-hash group, seed 7; test from the same dataset as training (not other farms)"
+ },
+ "classes": [
+  "caterpillar",
+  "diabrotica_speciosa",
+  "healthy"
+ ],
+ "model": "ConvNeXt-Tiny",
+ "image_size": 288,
+ "epochs": {
+  "head": 2,
+  "fine": 15
+ },
+ "history": [
+  {
+   "stage": "head",
+   "epoch": 1,
+   "val": 0.8420253990329094
+  },
+  {
+   "stage": "head",
+   "epoch": 2,
+   "val": 0.8575116602677644
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 1,
+   "val": 0.8842402979548883
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 2,
+   "val": 0.9050602823482999
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 3,
+   "val": 0.910362069865627
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 4,
+   "val": 0.911691783239903
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 5,
+   "val": 0.9207552744806764
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 6,
+   "val": 0.9262496046055321
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 7,
+   "val": 0.9260343028936158
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 8,
+   "val": 0.9300877630097341
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 9,
+   "val": 0.9413695579097158
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 10,
+   "val": 0.9389629843857114
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 11,
+   "val": 0.9422738686940252
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 12,
+   "val": 0.9432325434589173
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 13,
+   "val": 0.944542516899187
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 14,
+   "val": 0.9440012690383512
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 15,
+   "val": 0.9441774155592859
+  }
+ ],
+ "target": 0.95,
+ "cut_from_validation": 0.3,
+ "validation": {
+  "accuracy": 0.9667458432304038,
+  "n": 842,
+  "at_cut": {
+   "cut": 0.3,
+   "coverage": 1.0,
+   "answered": 842,
+   "right": 814,
+   "accuracy": 0.9667458432304038
+  }
+ },
+ "results": {
+  "ConvNeXt-Tiny": {
+   "test": {
+    "accuracy": 0.9533492822966507,
+    "ci95": [
+     0.9368625584404758,
+     0.9656885892997648
+    ],
+    "n": 836,
+    "selective": [
+     {
+      "cut": 0.5,
+      "coverage": 0.9964114832535885,
+      "answered": 833,
+      "right": 796,
+      "accuracy": 0.9555822328931572
+     },
+     {
+      "cut": 0.6,
+      "coverage": 0.9748803827751196,
+      "answered": 815,
+      "right": 783,
+      "accuracy": 0.9607361963190184
+     },
+     {
+      "cut": 0.7,
+      "coverage": 0.9545454545454546,
+      "answered": 798,
+      "right": 774,
+      "accuracy": 0.9699248120300752
+     },
+     {
+      "cut": 0.8,
+      "coverage": 0.930622009569378,
+      "answered": 778,
+      "right": 756,
+      "accuracy": 0.9717223650385605
+     },
+     {
+      "cut": 0.85,
+      "coverage": 0.895933014354067,
+      "answered": 749,
+      "right": 731,
+      "accuracy": 0.9759679572763685
+     },
+     {
+      "cut": 0.9,
+      "coverage": 0.8732057416267942,
+      "answered": 730,
+      "right": 714,
+      "accuracy": 0.9780821917808219
+     },
+     {
+      "cut": 0.95,
+      "coverage": 0.819377990430622,
+      "answered": 685,
+      "right": 674,
+      "accuracy": 0.983941605839416
+     }
+    ],
+    "at_cut": {
+     "cut": 0.3,
+     "coverage": 1.0,
+     "answered": 836,
+     "right": 797,
+     "accuracy": 0.9533492822966507
+    },
+    "at_cut_ci95": [
+     0.9368625584404758,
+     0.9656885892997648
+    ],
+    "confusion": [
+     [
+      337,
+      7,
+      5
+     ],
+     [
+      15,
+      323,
+      8
+     ],
+     [
+      4,
+      0,
+      137
+     ]
+    ],
+    "at_cut_per_class": {
+     "caterpillar": {
+      "named": 356,
+      "right": 337,
+      "n": 349
+     },
+     "diabrotica_speciosa": {
+      "named": 330,
+      "right": 323,
+      "n": 346
+     },
+     "healthy": {
+      "named": 150,
+      "right": 137,
+      "n": 141
+     }
+    },
+    "per_class": {
+     "caterpillar": {
+      "n": 349,
+      "right": 337
+     },
+     "diabrotica_speciosa": {
+      "n": 346,
+      "right": 323
+     },
+     "healthy": {
+      "n": 141,
+      "right": 137
+     }
+    }
+   }
+  }
+ },
+ "best": "ConvNeXt-Tiny",
+ "augmentation": "field",
+ "field_check": [],
+ "shared": {
+  "file": "many",
+  "at": [
+   134,
+   135,
+   136
+  ]
+ },
+ "note": "One network shared by all these crops; read among this crop's classes only. Epoch and cut-off chosen on validation photos only; test photos scored once after training."
+}

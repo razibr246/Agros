@@ -1,0 +1,503 @@
+{
+ "status": "MODEL",
+ "generated": "2026-12-23T06:58:31Z",
+ "ran_on": "0a57c03f43c8 x86_64, cuda",
+ "seconds": 14426,
+ "crop": "sugarcane",
+ "name": {
+  "bn": "\u0986\u0996",
+  "en": "Sugarcane"
+ },
+ "data": {
+  "sources": [
+   {
+    "source": "huggingface.co/datasets/Project-AgML/sugarcane_leaf_disease_classification",
+    "licence": "CC-BY-4.0"
+   }
+  ],
+  "photos_in_source": {
+   "banded_chlorosis": 471,
+   "brown_spot": 1722,
+   "brownrust": 314,
+   "dried": 343,
+   "grassy_shoot": 346,
+   "healthy": 430,
+   "pokkah_boeng": 297,
+   "sett_rot": 652,
+   "smut": 316,
+   "viral_disease": 663,
+   "yellow_leaf": 1194
+  },
+  "used": 6748,
+  "unreadable": 0,
+  "copies_grouped": 1394,
+  "max_per_class": 2500,
+  "split": {
+   "train": 4774,
+   "val": 980,
+   "test": 994
+  },
+  "split_rule": "70/15/15 by difference-hash group, seed 7; test from the same dataset as training (not other farms)"
+ },
+ "classes": [
+  "banded_chlorosis",
+  "brown_spot",
+  "brownrust",
+  "dried",
+  "grassy_shoot",
+  "healthy",
+  "pokkah_boeng",
+  "sett_rot",
+  "smut",
+  "viral_disease",
+  "yellow_leaf"
+ ],
+ "model": "ConvNeXt-Tiny",
+ "image_size": 288,
+ "epochs": {
+  "head": 2,
+  "fine": 15
+ },
+ "history": [
+  {
+   "stage": "head",
+   "epoch": 1,
+   "val": 0.8420253990329094
+  },
+  {
+   "stage": "head",
+   "epoch": 2,
+   "val": 0.8575116602677644
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 1,
+   "val": 0.8842402979548883
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 2,
+   "val": 0.9050602823482999
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 3,
+   "val": 0.910362069865627
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 4,
+   "val": 0.911691783239903
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 5,
+   "val": 0.9207552744806764
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 6,
+   "val": 0.9262496046055321
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 7,
+   "val": 0.9260343028936158
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 8,
+   "val": 0.9300877630097341
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 9,
+   "val": 0.9413695579097158
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 10,
+   "val": 0.9389629843857114
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 11,
+   "val": 0.9422738686940252
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 12,
+   "val": 0.9432325434589173
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 13,
+   "val": 0.944542516899187
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 14,
+   "val": 0.9440012690383512
+  },
+  {
+   "stage": "fine-tune",
+   "epoch": 15,
+   "val": 0.9441774155592859
+  }
+ ],
+ "target": 0.95,
+ "cut_from_validation": 0.3,
+ "validation": {
+  "accuracy": 0.9520408163265306,
+  "n": 980,
+  "at_cut": {
+   "cut": 0.3,
+   "coverage": 1.0,
+   "answered": 980,
+   "right": 933,
+   "accuracy": 0.9520408163265306
+  }
+ },
+ "results": {
+  "ConvNeXt-Tiny": {
+   "test": {
+    "accuracy": 0.9426559356136821,
+    "ci95": [
+     0.9264254329066404,
+     0.9554780676088723
+    ],
+    "n": 994,
+    "selective": [
+     {
+      "cut": 0.5,
+      "coverage": 0.9879275653923542,
+      "answered": 982,
+      "right": 930,
+      "accuracy": 0.9470468431771895
+     },
+     {
+      "cut": 0.6,
+      "coverage": 0.9396378269617707,
+      "answered": 934,
+      "right": 906,
+      "accuracy": 0.9700214132762313
+     },
+     {
+      "cut": 0.7,
+      "coverage": 0.9255533199195171,
+      "answered": 920,
+      "right": 899,
+      "accuracy": 0.9771739130434782
+     },
+     {
+      "cut": 0.8,
+      "coverage": 0.8993963782696177,
+      "answered": 894,
+      "right": 885,
+      "accuracy": 0.9899328859060402
+     },
+     {
+      "cut": 0.85,
+      "coverage": 0.8903420523138833,
+      "answered": 885,
+      "right": 877,
+      "accuracy": 0.9909604519774011
+     },
+     {
+      "cut": 0.9,
+      "coverage": 0.8682092555331992,
+      "answered": 863,
+      "right": 859,
+      "accuracy": 0.9953650057937428
+     },
+     {
+      "cut": 0.95,
+      "coverage": 0.817907444668008,
+      "answered": 813,
+      "right": 812,
+      "accuracy": 0.998769987699877
+     }
+    ],
+    "at_cut": {
+     "cut": 0.3,
+     "coverage": 1.0,
+     "answered": 994,
+     "right": 937,
+     "accuracy": 0.9426559356136821
+    },
+    "at_cut_ci95": [
+     0.9264254329066404,
+     0.9554780676088723
+    ],
+    "confusion": [
+     [
+      60,
+      0,
+      7,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      2,
+      238,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      3,
+      0,
+      47,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      46,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      53,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      63,
+      0,
+      0,
+      0,
+      1,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      38,
+      0,
+      9,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      96,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      7,
+      0,
+      27,
+      4,
+      0
+     ],
+     [
+      4,
+      3,
+      3,
+      0,
+      0,
+      1,
+      0,
+      0,
+      2,
+      106,
+      0
+     ],
+     [
+      3,
+      0,
+      1,
+      2,
+      0,
+      0,
+      1,
+      0,
+      0,
+      1,
+      163
+     ]
+    ],
+    "at_cut_per_class": {
+     "banded_chlorosis": {
+      "named": 72,
+      "right": 60,
+      "n": 67
+     },
+     "brown_spot": {
+      "named": 241,
+      "right": 238,
+      "n": 243
+     },
+     "brownrust": {
+      "named": 60,
+      "right": 47,
+      "n": 50
+     },
+     "dried": {
+      "named": 49,
+      "right": 46,
+      "n": 46
+     },
+     "grassy_shoot": {
+      "named": 53,
+      "right": 53,
+      "n": 53
+     },
+     "healthy": {
+      "named": 64,
+      "right": 63,
+      "n": 64
+     },
+     "pokkah_boeng": {
+      "named": 46,
+      "right": 38,
+      "n": 47
+     },
+     "sett_rot": {
+      "named": 96,
+      "right": 96,
+      "n": 96
+     },
+     "smut": {
+      "named": 38,
+      "right": 27,
+      "n": 38
+     },
+     "viral_disease": {
+      "named": 112,
+      "right": 106,
+      "n": 119
+     },
+     "yellow_leaf": {
+      "named": 163,
+      "right": 163,
+      "n": 171
+     }
+    },
+    "per_class": {
+     "banded_chlorosis": {
+      "n": 67,
+      "right": 60
+     },
+     "brown_spot": {
+      "n": 243,
+      "right": 238
+     },
+     "brownrust": {
+      "n": 50,
+      "right": 47
+     },
+     "dried": {
+      "n": 46,
+      "right": 46
+     },
+     "grassy_shoot": {
+      "n": 53,
+      "right": 53
+     },
+     "healthy": {
+      "n": 64,
+      "right": 63
+     },
+     "pokkah_boeng": {
+      "n": 47,
+      "right": 38
+     },
+     "sett_rot": {
+      "n": 96,
+      "right": 96
+     },
+     "smut": {
+      "n": 38,
+      "right": 27
+     },
+     "viral_disease": {
+      "n": 119,
+      "right": 106
+     },
+     "yellow_leaf": {
+      "n": 171,
+      "right": 163
+     }
+    }
+   }
+  }
+ },
+ "best": "ConvNeXt-Tiny",
+ "augmentation": "field",
+ "field_check": [],
+ "shared": {
+  "file": "many",
+  "at": [
+   102,
+   103,
+   104,
+   105,
+   106,
+   107,
+   108,
+   109,
+   110,
+   111,
+   112
+  ]
+ },
+ "note": "One network shared by all these crops; read among this crop's classes only. Epoch and cut-off chosen on validation photos only; test photos scored once after training."
+}

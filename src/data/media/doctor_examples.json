@@ -1,0 +1,102 @@
+{
+ "source": "iNaturalist and Wikimedia Commons",
+ "fetched": "2026-12-23",
+ "note": "The disease is the name given on each photo page, not a lab result.",
+ "photos": {
+  "rice-blast": {
+   "author": "Scott W. Gavins",
+   "licence": "CC BY 4.0",
+   "page": "https://www.inaturalist.org/observations/272359868"
+  },
+  "wheat-yellow_rust": {
+   "author": "Dávid Horváth",
+   "licence": "CC BY 4.0",
+   "page": "https://www.inaturalist.org/observations/161111587"
+  },
+  "wheat-brown_rust": {
+   "author": "Dávid Horváth",
+   "licence": "CC BY 4.0",
+   "page": "https://www.inaturalist.org/observations/169810329"
+  },
+  "wheat-black_rust": {
+   "author": "",
+   "licence": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Stem_rust_close_up.jpg"
+  },
+  "wheat-septoria": {
+   "author": "georgiasteel",
+   "licence": "CC0",
+   "page": "https://www.inaturalist.org/observations/60781368"
+  },
+  "wheat-smut": {
+   "author": "Mitch Van Dyke",
+   "licence": "CC BY 4.0",
+   "page": "https://www.inaturalist.org/observations/270054067"
+  },
+  "wheat-fusarium_head_blight": {
+   "author": "Alex",
+   "licence": "CC0",
+   "page": "https://www.inaturalist.org/observations/284853372"
+  },
+  "wheat-mildew": {
+   "author": "Jie-Hao Ou",
+   "licence": "CC BY 4.0",
+   "page": "https://www.inaturalist.org/observations/105536561"
+  },
+  "maize-common_rust": {
+   "author": "Senna Bryce Robeson",
+   "licence": "CC BY 4.0",
+   "page": "https://www.inaturalist.org/observations/308322258"
+  },
+  "maize-leaf_blight": {
+   "author": "Alex",
+   "licence": "CC0",
+   "page": "https://www.inaturalist.org/observations/255555378"
+  },
+  "banana-sigatoka": {
+   "author": "🪶🐾☘️Nandan Sreejith🦌🍄🌍",
+   "licence": "CC BY 4.0",
+   "page": "https://www.inaturalist.org/observations/300882178"
+  },
+  "banana-cordana": {
+   "author": "Swarochi Tathagath",
+   "licence": "CC BY 4.0",
+   "page": "https://www.inaturalist.org/observations/143646904"
+  },
+  "mango-gall_midge": {
+   "author": "Pranav Chandra Bose",
+   "licence": "CC BY 4.0",
+   "page": "https://www.inaturalist.org/observations/131991467"
+  },
+  "mango-anthracnose": {
+   "author": "Swarochi Tathagath",
+   "licence": "CC BY 4.0",
+   "page": "https://www.inaturalist.org/observations/137283408"
+  },
+  "mango-powdery_mildew": {
+   "author": "Scot Nelson, Wayne Nishijima",
+   "licence": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Mango_powdery_mildew_mycelium_leaf_surface_1.jpg"
+  },
+  "mustard-aphid": {
+   "author": "Alex Press",
+   "licence": "CC BY 4.0",
+   "page": "https://www.inaturalist.org/observations/407760592"
+  },
+  "mustard-flea_beetle": {
+   "author": "cwarneke",
+   "licence": "CC0",
+   "page": "https://www.inaturalist.org/observations/6132823"
+  },
+  "eggplant-insect_pest": {
+   "author": "Aravinth",
+   "licence": "CC BY 4.0",
+   "page": "https://www.inaturalist.org/observations/58595960"
+  },
+  "potato-fungal": {
+   "author": "Collier Sparks",
+   "licence": "CC0",
+   "page": "https://www.inaturalist.org/observations/296639588"
+  }
+ }
+}
