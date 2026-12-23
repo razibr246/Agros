@@ -683,12 +683,7 @@ export default function CropDoctor() {
                 )}
 
                 {autoTick}
-                {sample && (
-                  <p className="mx-auto mt-3 max-w-xl rounded-xl border border-border bg-white/80 p-3 text-left text-[12.5px] leading-5 text-ink/80">
-                    {T(`নমুনা ছবি, আপনার খেতের নয়। ছবির উৎসে লেখা: `, 'A sample photo, not your field. Its source says: ')}<b>{L(sample.name)}</b>{sample.place ? ` (${L(sample.place)})` : ''}{T('। মডেলকে এই নাম জানানো হয় না; নিচের উত্তরের সঙ্গে মিলিয়ে দেখুন।', '. The models are not told this; compare it with their answer below.')}
-                  </p>
-                )}
-                <div className="mt-4 flex flex-wrap justify-center gap-2.5">
+                <div className="mt-2.5 flex flex-wrap justify-center gap-2.5">
                   {st.phase !== 'checking' && (st.phase !== 'done' || st.offlineFallback) && (
                     <>
                       {hasPhoneModel(crop) && <Button onClick={() => setAsk({ img, n: (ask?.n ?? 0) + 1 })} className="btn-gloss min-h-[48px] shadow-sm"><ScanLine size={17} />{T('Ask Agros AI · জিজ্ঞাসা করুন', 'Ask Agros AI')}</Button>}
@@ -700,6 +695,11 @@ export default function CropDoctor() {
                   )}
                   <Button variant="secondary" onClick={reset}><X size={16} />{T('অন্য ছবি', 'Another photo')}</Button>
                 </div>
+                {sample && (
+                  <p className="mx-auto mt-3 max-w-xl rounded-xl border border-border bg-white/80 p-3 text-left text-[12.5px] leading-5 text-ink/80">
+                    {T(`নমুনা ছবি, আপনার খেতের নয়। ছবির উৎসে লেখা: `, 'A sample photo, not your field. Its source says: ')}<b>{L(sample.name)}</b>{sample.place ? ` (${L(sample.place)})` : ''}{T('। মডেলকে এই নাম জানানো হয় না; নিচের উত্তরের সঙ্গে মিলিয়ে দেখুন।', '. The models are not told this; compare it with their answer below.')}
+                  </p>
+                )}
                 <div className="mx-auto max-w-xl text-left">
                   <PhoneCropModel crop={crop} img={img} sample={sample} ask={ask?.img === img ? ask.n : 0} onAnswer={setSaid} onCrop={(id) => chooseCrop(id === 'rice' ? (amanNow ? 'aman' : 'boro') : id)} />
                 </div>
