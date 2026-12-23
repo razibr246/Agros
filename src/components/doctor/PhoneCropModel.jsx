@@ -49,7 +49,7 @@ function ModelCard({ crop, farmCrop, img }) {
     const { visual, card, route } = caseOf(out);
     const id = `CD-${farmer.id}-${Date.now().toString(36)}`;
     dispatch({ type: 'addRequest', req: officerRequest({ farmer, crop: farmCrop, visual, card, route: { ...route, auto }, image: img, match: match?.img === img && match.crop === crop ? match.pick : null,
-      today, id }) });
+      phone: out?.res ?? null, today, id }) });
     setSentFor(img);
     toast(auto ? 'নিশ্চিত না হওয়া ছবিটি কর্মকর্তার তালিকায় গেছে (ডেমো: এই ব্রাউজারে রাখা)' : 'ছবিটি কর্মকর্তার তালিকায় গেছে (ডেমো: এই ব্রাউজারে রাখা)',
       auto ? 'The unsure photo went to your officer’s list (demo: kept in this browser)' : 'The photo went to your officer’s list (demo: kept in this browser)');

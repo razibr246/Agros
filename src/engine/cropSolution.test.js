@@ -4,10 +4,12 @@ import { REMEDIES, BOOK_REMEDIES, STEPS, VIDEOS } from '../data/knowledge/diseas
 import { solutionFor, solutionInText, sharedSteps, saySolution, solutionForChat, solvedCropIn, solvedProblems } from './cropSolution.js';
 import { ladder, photoSolution, kindOfClass, KINDS } from './cropLadder.js';
 import { TOOLS } from './agrosTools.js';
+import { officerRequest, toldFarmer } from './doctorRouting.js';
 import { queryChakraLLM } from './chakraLLM.js';
 import { CROP_CLASS_NAMES } from './cropModels.js';
 
 const SPRAY = /স্প্রে|গ্রাম|মি\.? ?লি|নাশক|spray|fungicide|insecticide|\bml\b|\d\s*g\b/i;
+const SPRAY_DOSE = /গ্রাম|লিটার|ছত্রাকনাশক|কীটনাশক|fungicide|insecticide|\bml\b/i;
 test('no step names a spray, product or dose, and every step used exists in both languages', () => {
   for (const [id, s] of Object.entries(STEPS)) { assert.ok(s.bn && s.en && s.on, id); assert.doesNotMatch(`${s.bn} ${s.en}`, SPRAY, id); }
   for (const [crop, g] of Object.entries(REMEDIES)) for (const [id, r] of Object.entries(g.of)) {
@@ -89,4 +91,13 @@ test('the handbook joins the guide: new problems, both sources named, and no adv
   assert.equal(solutionFor('lentil', 'rust').kind, 'fungus');
   assert.match(saySolution(solutionFor('wheat', 'spot_blotch')), /পরের ফসলের জন্য/);
   assert.equal(solutionForChat('সরিষার পাতা ঝলসানো রোগ', 'boro').crop, 'mustard');
+});
+
+test('the officer reads what the farmer was already told, with no spray in it', () => {
+  const phone = { probs: { fungal: 0.6, late_blight: 0.3, healthy: 0.1 } };
+  const visual = { level: 'possible', candidates: [{ key: 'fungal', bn: 'ছত্রাকজনিত রোগ', en: 'Fungal disease', prob: 0.6 }] };
+  const r = officerRequest({ farmer: { id: 'f1' }, crop: 'potato', visual, route: { why: null, priority: 'High' }, phone, match: { id: 'late_blight', bn: 'নাবি ধসা', en: 'Late blight' }, today: '2026-12-23', id: 'x' });
+  assert.match(r.text.en, /looked sick, probably a fungus/); assert.match(r.text.en, /Stop irrigating/); assert.match(r.text.bn, /সেচ বন্ধ রাখুন/);
+  assert.doesNotMatch(`${r.text.en} ${r.text.bn}`, SPRAY_DOSE);
+  assert.equal(toldFarmer({ crop: 'boro', visual: { level: 'unknown', candidates: [] } }), null);
 });
