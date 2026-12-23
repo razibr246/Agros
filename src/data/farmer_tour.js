@@ -203,17 +203,17 @@ export const FARMER_TOUR = [
 
   // ── crop doctor ──
   { chapter: 'doctor', path: '/farmer/doctor', at: 'doc-photo',
-    title: { bn: 'ফসলের ডাক্তার: পাতার ছবি তুলুন', en: 'Crop doctor: photograph the leaf' },
-    say: { bn: 'কোন ফসল বেছে, দিনের আলোয় কাছ থেকে দাগ বা পোকার স্পষ্ট ছবি তুলুন বা গ্যালারি থেকে দিন; চাইলে লক্ষণ লিখুন ("তিন দিন ধরে নিচের পাতা হলুদ")। ছবি ছোট করে পাঠানো হয়, ছবির জায়গার তথ্য মুছে যায়, আপনার নাম যায় না।', en: 'Pick the crop and take a clear close-up of the spots or pests in daylight, or choose one from the gallery; add the symptoms if you like. The photo is shrunk, its location data removed, and your name is not sent.' },
+    title: { bn: 'ফসলের ডাক্তার: ছবি দিন', en: 'Crop doctor: add a photo' },
+    say: { bn: 'ফসল বেছে, দিনের আলোয় কাছ থেকে দাগ বা পোকার স্পষ্ট ছবি দিন। Ask Agros AI-তে টিক দিলে আগে এই ফোনে Agros-এর নিজের মডেল দেখে, তারপর দ্বিতীয় মতের জন্য ছবিটি অনলাইন AI-তে যায়। চাইলে শুধু ফোনেই দেখা যায়।', en: 'Pick the crop and add a clear close-up in daylight. Tick Ask Agros AI: Agros’s own model reads it on this phone first, then the photo goes to an online AI for a second opinion. You can keep it on the phone only.' },
     why: { bn: 'দোকান থেকে আন্দাজে ভুল ওষুধ কিনে টাকা নষ্ট না করে আগে জেনে নিন সমস্যাটা কী।', en: 'Find out what the problem is before spending money on a wrong spray from the shop.' } },
-  { chapter: 'doctor', path: '/farmer/doctor', at: 'doc-context',
-    title: { bn: 'ছবির সঙ্গে আপনার জমির তথ্যও মেলায়', en: 'It checks your field’s facts with the photo' },
-    say: { bn: 'ফসলের বয়স, গত সাত দিনের বৃষ্টি, উপগ্রহে সবুজ আর মাটির আর্দ্রতা: যেমন কুয়াশা আর ভেজা আবহাওয়ায় ছত্রাকের রোগ বাড়ে।', en: 'The crop’s age, rain in the last seven days, satellite greenness and soil moisture: fungal disease, for instance, thrives in fog and wet weather.' },
-    why: { bn: 'শুধু ছবির চেয়ে আবহাওয়া মিলিয়ে দেখলে ধারণা বেশি ঠিক হয়।', en: 'Weather alongside the photo gives a better first idea than the photo alone.' } },
   { chapter: 'doctor', path: '/farmer/doctor', at: 'doc-result',
-    title: { bn: 'ফলাফল: কী হতে পারে, কতটা নিশ্চিত', en: 'The result: what it could be, how sure' },
-    say: { bn: 'সম্ভাব্য রোগ বা পোকা, লক্ষণ কত শতাংশ মেলে, কতটা জরুরি, আর এখনই ওষুধ ছাড়া কী করবেন। সম্ভাবনা ৭০ শতাংশের কম হলে নিশ্চিত ধরতে মানা করে। এক চাপে ছবি আর ফলাফল কৃষি কর্মকর্তার কাছে যায়।', en: 'The likely disease or pest, how well the symptoms match, how urgent it is, and what to do now without chemicals. Under 70 per cent it says not to treat it as certain. One tap sends the photo and result to your officer.' },
+    title: { bn: 'এক কার্ডে ফসল, রোগ, কারণ, সমাধান', en: 'Crop, problem, cause and what to do in one card' },
+    say: { bn: 'কোন ফসল, কী রোগ বা পোকা আর কতটা নিশ্চিত, কেন হয়, আর ওষুধ ছাড়া এখন কী করবেন। নিশ্চিত না হলে পাশাপাশি ছবি মিলিয়ে দেখুন, আর এক চাপে ছবিটি কৃষি কর্মকর্তার তালিকায় দিন।', en: 'Which crop, which disease or pest and how sure, why it happens, and what to do now without a spray. When it is not sure, compare the photos side by side, and put the photo on your officer’s list with one tap.' },
     why: { bn: 'রাতেও প্রথম ধারণা পান, আর চূড়ান্ত কথা বলেন আসল কৃষি কর্মকর্তা।', en: 'A first idea even at night, and the final word from a real agriculture officer.' } },
+  { chapter: 'doctor', path: '/farmer/doctor', at: 'doc-context',
+    title: { bn: 'পাশে আপনার জমির তথ্য', en: 'Your field’s facts beside it' },
+    say: { bn: 'ফসলের বয়স, গত সাত দিনের বৃষ্টি, উপগ্রহে সবুজ আর মাটির pH: ভেজা আবহাওয়ায় যেমন ছত্রাকের রোগ বাড়ে। যা দেখছেন লিখলে তা কর্মকর্তার কাছে ছবির সঙ্গে যায়।', en: 'The crop’s age, rain in the last seven days, satellite greenness and soil pH: fungal disease, for instance, thrives in wet weather. What you write goes to the officer with the photo.' },
+    why: { bn: 'আবহাওয়া মিলিয়ে দেখলে কর্মকর্তা দ্রুত বুঝতে পারেন।', en: 'With the weather beside it, the officer understands faster.' } },
 
   // ── help ──
   { chapter: 'help', path: '/farmer/help', at: 'help-form',

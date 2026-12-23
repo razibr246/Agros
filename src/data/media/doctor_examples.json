@@ -97,6 +97,101 @@
    "author": "Collier Sparks",
    "licence": "CC0",
    "page": "https://www.inaturalist.org/observations/296639588"
+  },
+  "tomato-late_blight": {
+   "author": "kitbeard",
+   "licence": "CC BY 4.0",
+   "page": "https://www.inaturalist.org/observations/59113893"
+  },
+  "chili-whitefly": {
+   "author": "Mihajlo Tomić",
+   "licence": "CC BY 4.0",
+   "page": "https://www.inaturalist.org/observations/60075120"
+  },
+  "papaya-mealybug": {
+   "author": "bob080247",
+   "licence": "CC0",
+   "page": "https://www.inaturalist.org/observations/97871869"
+  },
+  "papaya-ring_spot": {
+   "author": "B. Phalan",
+   "licence": "CC BY 4.0",
+   "page": "https://www.inaturalist.org/observations/265150306"
+  },
+  "tea-helopeltis": {
+   "author": "Rajesh Balakrishnan",
+   "licence": "CC BY 4.0",
+   "page": "https://www.inaturalist.org/observations/105034411"
+  },
+  "sunflower-downy_mildew": {
+   "author": "Tom Gulya",
+   "licence": "CC0",
+   "page": "https://www.inaturalist.org/observations/25655003"
+  },
+  "cotton-leaf_hopper_jassids": {
+   "author": "余世文",
+   "licence": "CC0",
+   "page": "https://www.inaturalist.org/observations/194233949"
+  },
+  "rice-hispa": {
+   "author": "Project AgML",
+   "licence": "CC BY 4.0",
+   "page": "https://huggingface.co/datasets/Project-AgML/rice_leaf_bacterial_fungal",
+   "src": "samples/rice-hispa.webp"
+  },
+  "rice-sheath_blight": {
+   "author": "Project AgML",
+   "licence": "CC BY 4.0",
+   "page": "https://huggingface.co/datasets/Project-AgML/rice_leaf_bacterial_fungal",
+   "src": "samples/rice-sheath-blight.webp"
+  },
+  "rice-brown_spot": {
+   "author": "Project AgML",
+   "licence": "CC BY 4.0",
+   "page": "https://huggingface.co/datasets/Project-AgML/rice_leaf_bacterial_fungal",
+   "src": "samples/rice-brown-spot.webp"
+  },
+  "rice-bacterial_leaf_blight": {
+   "author": "Project AgML",
+   "licence": "CC BY 4.0",
+   "page": "https://huggingface.co/datasets/Project-AgML/rice_leaf_bacterial_fungal",
+   "src": "samples/rice-leaf-blight.webp"
+  },
+  "potato-late_blight": {
+   "author": "Eugene Popov",
+   "licence": "CC BY 4.0",
+   "page": "https://www.inaturalist.org/observations/300611510",
+   "src": "samples/potato-late-blight.webp"
+  },
+  "tomato-early_blight": {
+   "author": "Bryan Rennick",
+   "licence": "CC BY 4.0",
+   "page": "https://www.inaturalist.org/observations/52612208",
+   "src": "samples/tomato-early-blight.webp"
+  },
+  "tomato-septoria_leaf_spot": {
+   "author": "B. Phalan",
+   "licence": "CC BY 4.0",
+   "page": "https://www.inaturalist.org/observations/195427704",
+   "src": "samples/tomato-septoria.webp"
+  },
+  "tomato-leaf_mold": {
+   "author": "Eugene Popov",
+   "licence": "CC BY 4.0",
+   "page": "https://www.inaturalist.org/observations/303173872",
+   "src": "samples/tomato-leaf-mold.webp"
+  },
+  "taro-leaf_blight": {
+   "author": "mfeaver",
+   "licence": "CC BY 4.0",
+   "page": "https://www.inaturalist.org/observations/161526205",
+   "src": "samples/taro-leaf-blight.webp"
+  },
+  "bean-rust": {
+   "author": "Jan Sheppard",
+   "licence": "CC BY 4.0",
+   "page": "https://www.inaturalist.org/observations/181404426",
+   "src": "samples/bean-rust.webp"
   }
  }
 }

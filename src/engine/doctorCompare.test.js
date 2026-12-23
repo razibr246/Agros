@@ -42,7 +42,7 @@ test('every sign is backed by words that are on the cited page, and no sign name
 
 test('every example photo exists, may be used, and links to its page', () => {
   for (const [k, p] of Object.entries(PHOTOS)) {
-    assert.ok(existsSync(new URL(`../../public/doctor/${k}.webp`, import.meta.url)), k);
+    assert.ok(existsSync(new URL(`../../public/${p.src ?? `doctor/${k}.webp`}`, import.meta.url)), k);
     assert.match(p.licence, /^(CC0|CC BY(-SA)? \d|Public domain)/); assert.match(p.page, /^https:\/\//);
     if (/^CC BY/.test(p.licence)) assert.ok(p.author, `${k}: author`);
     const i = k.indexOf('-'); assert.ok(CROP_CLASS_NAMES[k.slice(0, i)][k.slice(i + 1)], k);

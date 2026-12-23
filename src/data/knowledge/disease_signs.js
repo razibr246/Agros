@@ -47,5 +47,5 @@ export const SIGNS = {
 /** { signs: { bn, en, tnau } | null, photo: { src, author, licence, page } | null } for one class of one phone model, or null. */
 export function signsOf(model, id) {
   const g = SIGNS[model]?.[id] ?? null, p = PHOTOS.photos[`${model}-${id}`] ?? null;
-  return g || p ? { signs: g, photo: p ? { ...p, src: `doctor/${model}-${id}.webp` } : null } : null;
+  return g || p ? { signs: g, photo: p ? { ...p, src: p.src ?? `doctor/${model}-${id}.webp` } : null } : null;
 }

@@ -49,7 +49,7 @@ export default function Credits() {
       <h2 className="mt-8 text-[16px] font-bold text-ink">{T('রোগ মেলানোর উদাহরণ ছবি (ফসলের ডাক্তার)', 'Example photos of diseases (Crop Doctor)')}</h2>
       <p className="text-[13px] text-muted">{T('ছবিগুলো চারকোনা করে কাটা হয়েছে; আর কিছু বদলানো হয়নি।', 'The photos were cropped to a square; nothing else was changed.')}</p>
       <ul className="divide-y divide-line">
-        {Object.entries(DOCTOR.photos).map(([k, c]) => { const [crop, id] = [k.slice(0, k.indexOf('-')), k.slice(k.indexOf('-') + 1)];
+        {Object.entries(DOCTOR.photos).filter(([, c]) => !c.src).map(([k, c]) => { const [crop, id] = [k.slice(0, k.indexOf('-')), k.slice(k.indexOf('-') + 1)];
           return <Row key={k} img={`${base}doctor/${k}.webp`} title={L(CROP_CLASS_NAMES[crop]?.[id] ?? { bn: id, en: id })} who={c.author || null} licence={c.licence} page={c.page} />; })}
       </ul>
 

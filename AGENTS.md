@@ -153,21 +153,23 @@ added there.
   `node scripts/fetch/bari_handbook.mjs`). Never add a step, cause or video from memory, and never a spray, product, dose or variety.
   The card, Chakra (`crop_solution` for a problem the person names, `crop_doctor_last.solution`/`safe_steps` for a photo, and offline)
   and the MCP tool `get_crop_solution` all read this one file: change it there, not in a prompt.
-  The second look (`api/_secondlook.js` at `/api/secondlook`, rules in `engine/secondLook.js`, `components/doctor/SecondLook.jsx`): one
-  tap sends the photo to a cloud AI that is not told what the phone model said; it names the crop (one of 37) and picks one listed
+  The second look (`api/_secondlook.js` at `/api/secondlook`, rules in `engine/secondLook.js`, run by `components/doctor/PhoneCropModel.jsx`): with the
+  farmer's tick the photo also goes to a cloud AI that is not told what the phone model said; it names the crop (one of 37) and picks one listed
   problem. It is a vote: `combine()` says what may be shown with its measured `RECORD`, it never confirms, never shows a spray, and
   the case still goes to the officer. Re-measure with `scripts/eval/second_look_eval.mjs` after changing the prompt or model, and
   update `RECORD`. `scripts/eval/crop_photos.json` (iNaturalist) is a test of crop recognition: never train on it.
   The phone models' runtime is served from `public/vendor/ort/` through `src/ai/ort.js`: the live site's security policy blocks
   scripts from a CDN, which the dev server does not show, so check a model change on the built app (`npm run build`, then serve `dist/` with the headers of `vercel.json`).
-  The ladder (`engine/cropLadder.js`, `LadderCard.jsx`) says sick or not, then the sort of problem, from summed probabilities, each with
+  The ladder (`engine/cropLadder.js`, its record in `LadderCard.jsx`) says sick or not, then the sort of problem, from summed probabilities, each with
   its measured `RECORD`; re-measure with `doctor_web_score.mjs --fast --ladder` after a model changes. It never names a disease.
 - The learning loop (`scripts/learn/`, `npm run learn:status`; launchd `com.agros.learn` on the owner's Mac, every 30 min, installed by `scripts/learn/install.sh`): one job
   a turn (new openly licensed disease photos, a phone model measured on the web photos, Chakra's knowledge base rebuilt and its search tested, Chakra's daily exam, the live site), follows
   Kaggle runs and starts one for the weakest crop once it has 60 new photos and GPU hours. Rules in `plan.js` (tested): research-grade records only, at most 5 photos a person per crop, never a test photographer's photo, never a sample photo. It works in its own
   worktree `.cache/learn/live`, and commits a photo model by itself only through `mayApply()` (promotion gate, better on both halves of the web photos, all tests, build). Do not loosen that.
 - Harvested parts (`tomatofruit`, `potatotuber` in `engine/cropModels.js` `HARVEST`): models of the fruit or tuber, not the leaf; offered only once their results file exists. "Ask Agros AI" on the
-  Crop Doctor (or its tick, `doctorAutoAsk`, for every photo) runs Agros's own phone model and writes the answer on the photo, the full answer in the right-hand card (under the photo on a phone); the colour check runs by itself under it (asked for by the owner: do not remove it) and takes its crop and disease lines from Agros AI's answer; Google's AI is the optional one below it and must stay named as Google's.
+  Crop Doctor is ONE control (the owner merged it with the cloud one): its tick `doctorAsk` runs Agros's own phone model, then the online second look, for every photo; `doctorPhoneOnly` keeps the photo on the
+  phone. The line under it must say the photo goes to Google's AI. `engine/doctorAnswer.js` (tested) joins both into one answer and `AnswerCard.jsx` draws it: crop, problem and how sure, why, what to do (never empty; steps
+  from `cropSolution.js`, then `knowledge/tnau_steps.js`), officer and 16123. The colour check (`ColourCheck.jsx`) stands under it (asked for by the owner: do not remove it). A compare option with no example photo is a line, never an empty box; example photos come from `scripts/photos/doctor_examples.mjs`, picked by eye.
 - Government support (`/farmer/support`): the programmes are hand-entered records in
   `src/data/support/` (each with its source URL and the `CHECKED` date; re-check them, never guess a figure), matched
   to the farmer's land, crops, water and place by `src/engine/support.js`. A pilot, announced or ended programme is never
