@@ -86,3 +86,12 @@ test('a model that fails is named with its status, never silently dropped', asyn
   assert.equal(ranked.length, 1);
   assert.deepEqual(missed.sort((a, b) => a.name.localeCompare(b.name)), [{ name: 'broken', status: null }, { name: 'refused', status: 403 }]);
 });
+
+test('all start together, and a helper wins only when the main models have no equally good answer', async () => {
+  const started = [], t0 = Date.now(), after = (ms, reply) => new Promise((r) => setTimeout(() => r({ reply }), ms));
+  const check = (a) => ({ ok: a.reply !== 'bad', problems: a.reply === 'bad' ? [{ id: 'X', level: 'fix' }] : [] });
+  const run = (main) => runCouncil([{ name: 'main', run: () => { started.push(Date.now() - t0); return after(60, main); } }, { name: 'h', helper: true, run: () => { started.push(Date.now() - t0); return after(5, 'good'); } }], { check, graceMs: 300 });
+  assert.equal((await run('good')).ranked[0].name, 'main');   // the faster helper gives way
+  assert.ok(Math.abs(started[0] - started[1]) < 50);
+  assert.equal((await run('bad')).ranked[0].name, 'h');
+});

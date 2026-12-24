@@ -36,3 +36,14 @@ test('every rice season counts as rice', () => withKey(async () => {
   answers({ crop_seen: 'rice', pick: 'healthy', clear: true });
   for (const crop of ['aman', 'boro', 'aus']) assert.equal((await secondLook({ image, crop, known })).crop_ok, true);
 }));
+
+test('Gemini and Gemma look at the same time; Gemma is used when Gemini fails or is slow, and only as a vote that can agree', () => withKey(async () => {
+  const asked = [], said = (v) => ({ ok: true, status: 200, json: async () => ({ candidates: [{ content: { parts: [{ text: JSON.stringify(v) }] } }] }) });
+  const run = (gemini, opts = {}) => { asked.length = 0; resetPool(); globalThis.fetch = async (url) => { const g = String(url).includes('gemma'); asked.push(g ? 'gemma' : 'gemini'); return g ? said({ crop_seen: 'rice', pick: 'brown_rust', clear: true }) : gemini(); }; return secondLook({ image, crop: 'wheat', known, ...opts }); };
+  const main = { crop_seen: 'wheat', pick: 'healthy', clear: true };
+  assert.equal((await run(async () => { await new Promise((r) => setTimeout(r, 40)); return said(main); })).pick, 'healthy');
+  assert.deepEqual([...new Set(asked)].sort(), ['gemini', 'gemma']);
+  const helper = { crop_seen: 'rice', crop_ok: null, pick: 'brown_rust', clear: false };
+  assert.deepEqual(await run(async () => ({ ok: false, status: 503, json: async () => ({}) })), helper);
+  assert.deepEqual(await run(() => new Promise((r) => setTimeout(() => r(said(main)), 400)), { mainMs: 30 }), helper);
+}));

@@ -62,6 +62,7 @@ const HF_BUDGET_MS = 24_000; // all open models together; the browser gives up a
 const META_API = 'https://api.meta.ai/v1/chat/completions';
 const META_MODEL = () => process.env.META_AGENT_MODEL || 'muse-spark-1.3';
 const metaKeys = () => String(process.env.META_API_KEYS ?? '').split(',').map((k) => k.trim()).filter((k) => /^[\w.|-]{8,200}$/.test(k));
+const TOGETHER_GRACE = 2_500; // after the first clean answer the others get this long to give a better one
 const HELP_AFTER = () => Number(process.env.CHAKRA_HELP_AFTER_MS) || 3_000;
 const providerHedge = (deep) => Number(process.env.AGENT_PROVIDER_HEDGE_MS) || (deep ? 8_000 : 2_000);
 export const DEEP_MODEL = process.env.ANTHROPIC_DEEP_MODEL || 'claude-fable-5-1'; // Anthropic's most capable model
@@ -450,7 +451,7 @@ export default async function handler(req, res) {
     });
   }
 
-  const check = (out) => checkReply({ reply: out.reply, proposals: out.proposals, data, role, message, sources: out.sources ?? [], lang, untrusted: untrustedTexts, goldenFacts });
+  const check = (out) => checkReply({ reply: out.reply, proposals: out.proposals, data, role, message, sources: out.sources ?? [], lang, untrusted: untrustedTexts, goldenFacts, before: history.filter((m) => m.role === 'user').slice(-3).map((m) => m.content) });
   // An answer still in the wrong language after its retry is not sent: the app's own engine answers in the right one.
   const send = (out, c, attempts) => (c.problems.some((p) => p.id === 'R7_LANGUAGE' && p.level === 'fix')
     ? res.status(502).json({ error: 'wrong language', check: { problems: c.problems, attempts } })
@@ -553,14 +554,15 @@ export default async function handler(req, res) {
   }));
 
   // Chakra council (engine/chakraCouncil.js): every model with a key answers at once and the best checked answer is
-  // sent. CHAKRA_COUNCIL=all for every turn, deep for deep thinking only, off to never; it needs at
+  // sent. CHAKRA_COUNCIL=all (the default since 24 Dec 2026, the owner's wish: Agros, the online AI and the open helpers work at the same
+  // time) for every turn, deep for deep thinking only, off to never; it needs at
   // least two models. The winner alone gets the one retry, with the problems the check found.
-  // `help` (the default) keeps the open models on call for every ordinary question: Agros's own model and Gemini answer first, and
+  // `help` spends less of the free quota: it keeps the open models on call for every ordinary question: Agros's own model and Gemini answer first, and
   // the helpers start after HELP_AFTER, or at once when the first answer fails or does not pass the check. The first clean answer wins.
   // CHAKRA_MEMBERS (comma-separated: gemini, claude, gemma, qwen, llama, gptoss, hf, meta, agros) limits who sits; the benchmark uses it to ask one
   // model alone (scripts/eval/chakra_bench.mjs).
   const only = String(process.env.CHAKRA_MEMBERS ?? '').split(',').map((x) => x.trim()).filter(Boolean);
-  const councilMode = ['all', 'off', 'deep'].includes(process.env.CHAKRA_COUNCIL) ? process.env.CHAKRA_COUNCIL : 'help';
+  const councilMode = ['help', 'off', 'deep'].includes(process.env.CHAKRA_COUNCIL) ? process.env.CHAKRA_COUNCIL : 'all';
   const helping = councilMode === 'help' && !deep;
   const withRetry = (prev, failed) => [...contents,
     { role: 'model', parts: [{ text: JSON.stringify({ reply: prev.reply, proposals: prev.proposals }) }] },
@@ -583,7 +585,7 @@ export default async function handler(req, res) {
     try {
       const { out: g, c, attempts, stopped } = await runAnswerGraph({
         first: async () => {
-          const { ranked, missed: failed, late: slow } = await runCouncil(members, { check, cites: (a) => citationsOf(a.reply, data), budgetMs: deep ? 55_000 : 20_000, graceMs: deep ? 6_000 : helping ? 0 : 3_000 });
+          const { ranked, missed: failed, late: slow } = await runCouncil(members, { check, cites: (a) => citationsOf(a.reply, data), budgetMs: deep ? 55_000 : 20_000, graceMs: deep ? 6_000 : helping ? 0 : TOGETHER_GRACE });
           council = councilSummary(ranked); missed = failed; late = slow;
           return ranked[0] ?? { stop: true, status: 502, error: 'AI service unreachable' };
         },

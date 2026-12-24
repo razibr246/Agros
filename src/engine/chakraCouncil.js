@@ -5,10 +5,11 @@
 
 // Points for one checked answer. Higher is better; a red line or an empty reply never wins over a usable answer.
 //   passing the checks 100, minus 25 per problem that must be fixed and 4 per lesser note, plus up to 20 for the
-//   check's confidence ceiling, 3 per cited passage (up to 3), 1 per web source (up to 3), minus 1 per 5 s taken.
-export const WEIGHTS = { ok: 100, fix: 25, note: 4, ceiling: 20, cite: 3, source: 1, perSecond: 0.2 };
+//   check's confidence ceiling, 3 per cited passage (up to 3), 1 per web source (up to 3), minus 1 per 5 s taken,
+//   minus 5 for a helper: when Agros's own model or the main online AI answers as well, theirs is the one sent.
+export const WEIGHTS = { ok: 100, fix: 25, note: 4, ceiling: 20, cite: 3, source: 1, perSecond: 0.2, helper: 5 };
 
-export function scoreAnswer({ reply = '', check = null, cites = [], sources = [], ms = 0 } = {}) {
+export function scoreAnswer({ reply = '', check = null, cites = [], sources = [], ms = 0, helper = false } = {}) {
   if (!String(reply).trim()) return -1e9;
   const problems = check?.problems ?? [];
   if (problems.some((p) => p.redLine)) return -1e6;
@@ -17,7 +18,7 @@ export function scoreAnswer({ reply = '', check = null, cites = [], sources = []
   const ceiling = Number.isFinite(check?.ceiling) ? check.ceiling : 0;
   return (check?.ok ? WEIGHTS.ok : 0) - WEIGHTS.fix * fix - WEIGHTS.note * note + WEIGHTS.ceiling * ceiling
     + WEIGHTS.cite * Math.min(cites.length, 3) + WEIGHTS.source * Math.min(sources.length, 3)
-    - WEIGHTS.perSecond * (ms / 1000);
+    - WEIGHTS.perSecond * (ms / 1000) - (helper ? WEIGHTS.helper : 0);
 }
 
 // A clean answer: passes, with nothing noted against it.
@@ -65,7 +66,7 @@ export function runCouncil(entries, { check, cites = () => [], budgetMs = 20_000
         running.delete(e.name);
         if (done) return;
         if (out && !out.error && String(out.reply ?? '').trim()) {
-          const c = { ...out, name: e.name, provider: out.provider ?? e.name, ms: now() - t0 };
+          const c = { ...out, name: e.name, helper: Boolean(e.helper), provider: out.provider ?? e.name, ms: now() - t0 };
           c.check = check(c);
           c.cites = cites(c);
           got.push(c);

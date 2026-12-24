@@ -21,7 +21,7 @@ const queue = jobs.filter((j) => !got[j.id]); let failed = 0;
 await Promise.all(Array.from({ length: 8 }, async () => {
   while (queue.length && failed < 10) {
     const j = queue.shift(), image = (await sharp(j.file).rotate().resize(1024, 1024, { fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 85 }).toBuffer()).toString('base64');
-    const a = await secondLook({ image, crop: j.chosen, known: j.known ?? listOf(j.chosen) });
+    const a = await secondLook({ image, crop: j.chosen, known: j.known ?? listOf(j.chosen), ...(process.env.LOOK_MODELS ? { models: process.env.LOOK_MODELS.split(',') } : {}) });
     if (a) { got[j.id] = a; writeFileSync(outFile, JSON.stringify(got)); } else failed++;
   }
 }));

@@ -351,9 +351,9 @@ test('by default the council meets only for deep thinking; a normal turn takes t
 ));
 
 // Chakra's always-on helpers (Gemma on the Gemini keys; Qwen, Llama and GPT-OSS on Cloudflare's free host)
-async function helped(replies, { host = false } = {}) {
-  const saved = { g: process.env.GEMINI_API_KEY, gs: process.env.GEMINI_API_KEYS, m: process.env.GEMMA_MODELS, a: process.env.CHAKRA_HELP_AFTER_MS, c: process.env.CLOUDFLARE_ACCOUNT_ID, t: process.env.CLOUDFLARE_AI_TOKEN, f: globalThis.fetch };
-  process.env.GEMINI_API_KEY = `help-${Math.round(performance.now() * 1000)}`; delete process.env.GEMINI_API_KEYS; process.env.GEMMA_MODELS = 'gemma-test'; process.env.CHAKRA_HELP_AFTER_MS = '40'; if (host) { process.env.CLOUDFLARE_ACCOUNT_ID = 'a'.repeat(32); process.env.CLOUDFLARE_AI_TOKEN = 't'; }
+async function helped(replies, { host = false, mode = 'help' } = {}) {
+  const saved = { council: process.env.CHAKRA_COUNCIL, g: process.env.GEMINI_API_KEY, gs: process.env.GEMINI_API_KEYS, m: process.env.GEMMA_MODELS, a: process.env.CHAKRA_HELP_AFTER_MS, c: process.env.CLOUDFLARE_ACCOUNT_ID, t: process.env.CLOUDFLARE_AI_TOKEN, f: globalThis.fetch };
+  process.env.GEMINI_API_KEY = `help-${Math.round(performance.now() * 1000)}`; delete process.env.GEMINI_API_KEYS; process.env.GEMMA_MODELS = 'gemma-test'; process.env.CHAKRA_HELP_AFTER_MS = '40'; if (mode) process.env.CHAKRA_COUNCIL = mode; else delete process.env.CHAKRA_COUNCIL; if (host) { process.env.CLOUDFLARE_ACCOUNT_ID = 'a'.repeat(32); process.env.CLOUDFLARE_AI_TOKEN = 't'; }
   const asked = [];
   globalThis.fetch = async (url, init) => {
     const who = String(url).includes('api.cloudflare.com') ? 'host' : String(url).includes('gemma-test') ? 'gemma' : 'gemini';
@@ -370,7 +370,7 @@ async function helped(replies, { host = false } = {}) {
       data: { today: { water: { color: 'GREEN', reasons: [{ bn: 'আগামী ৩ দিনে ১২ মিমি বৃষ্টি', en: '12 mm of rain forecast in the next 3 days' }] }, weather: { rainNext3: 12, live: true } } } } }, res);
   } finally {
     globalThis.fetch = saved.f;
-    for (const [k, v] of [['GEMINI_API_KEY', saved.g], ['GEMINI_API_KEYS', saved.gs], ['GEMMA_MODELS', saved.m], ['CHAKRA_HELP_AFTER_MS', saved.a], ['CLOUDFLARE_ACCOUNT_ID', saved.c], ['CLOUDFLARE_AI_TOKEN', saved.t]]) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+    for (const [k, v] of [['GEMINI_API_KEY', saved.g], ['GEMINI_API_KEYS', saved.gs], ['GEMMA_MODELS', saved.m], ['CHAKRA_HELP_AFTER_MS', saved.a], ['CHAKRA_COUNCIL', saved.council], ['CLOUDFLARE_ACCOUNT_ID', saved.c], ['CLOUDFLARE_AI_TOKEN', saved.t]]) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
   }
   return { res, asked };
 }
@@ -379,6 +379,12 @@ const GOOD = 'No need to water today. The forecast gives 12 mm of rain in the ne
 test('a clean first answer is sent at once and the helpers are never asked', async () => {
   const { res, asked } = await helped({ gemini: GOOD, gemma: GOOD });
   assert.equal(res.statusCode, 200); assert.equal(res.body.provider, 'gemini'); assert.deepEqual([...new Set(asked)], ['gemini']);
+});
+
+test('by default every model is asked at the same time, and the main one is sent when it is as good', async () => {
+  const { res, asked } = await helped({ gemini: GOOD, gemma: GOOD, host: GOOD }, { host: true, mode: null });
+  assert.equal(res.statusCode, 200); assert.equal(res.body.provider, 'gemini');
+  assert.deepEqual([...new Set(asked)].sort(), ['gemini', 'gemma', 'host']); assert.equal(Object.keys(asked.host).length, 3);
 });
 
 test('Gemma answers when Gemini is out', async () => {

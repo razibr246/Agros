@@ -16,18 +16,21 @@ the water balance and the forecast, a dose of its own, invented sources, wrong l
 | `meta` | `META_API_KEYS` | Meta AI (`META_AGENT_MODEL`) |
 | `agros` | `AGROS_LLM_URL` | Agros's own fine-tuned Gemma, on Ollama, vLLM or a Hugging Face endpoint |
 
-- `CHAKRA_COUNCIL=help` (default): the open models are on call for every question. Gemini (and Agros's own model once served)
+- `CHAKRA_COUNCIL=all` (default since 24 Dec 2026, the owner's wish): every model starts at the same moment. An open helper loses
+  5 points, so an equally good answer from Agros's own model or the main online AI is the one sent.
+- `help`: the open models are on call for every question. Gemini (and Agros's own model once served)
   answers first; the helpers start after 3 s (`CHAKRA_HELP_AFTER_MS`), or at once when that answer fails or does not pass the
   check. The first answer with nothing against it is sent. Nothing is downloaded to a phone. Gemma alone solved 5 of 14 bench
   questions on 23 Dec 2026 (7 had no answer within 20 s), so it is a backup, not the first voice.
-- `deep`: the council meets for deep thinking only; `all`: every turn; `off`: never.
+- `deep`: the council meets for deep thinking only; `off`: never.
   It needs at least two members; with one, Chakra answers as before.
 - Every member answers at once. Each answer is scored: passing the checks counts most, then fewer problems, the
   check's confidence ceiling, cited passages and speed. A red line or an empty reply never wins.
-- The council waits for everyone, but at most 20 s (55 s deep), and stops 3 s (6 s deep) after the first answer
+- The council waits for everyone, but at most 20 s (55 s deep), and stops 2.5 s (6 s deep) after the first answer
   with nothing against it. The winner alone gets the one retry with the problems listed (`api/_answerGraph.js`).
 - The response carries `council`: who answered, their score, time and rule ids. No reply texts.
-- Cost: one call per member per question. That is why helpers wait their turn by default.
+- Cost: one call per member per question. Cloudflare's free units run out after a number of questions a day; those
+  models then rest and the others go on. Set `help` to make the units last longer.
 
 ## Agros's own model
 

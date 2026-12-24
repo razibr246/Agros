@@ -8,6 +8,11 @@ import { rateLimitResponse } from './_rateLimit.js';
 import { poolCall, geminiKeys } from './_keypool.js';
 
 const MODELS = [process.env.GEMINI_MODEL || 'gemini-4-hydrogen', 'gemini-3.5-flash-lite']; // the second only when the first is busy
+// Gemma (Google's open model, same keys, a quota of its own) looks at the same time and is used when Gemini fails or is slow. Measured
+// 24 Dec 2026 on 63 held web photos: right on 28 of the 31 where the phone model said the same, but on about half of the others
+// even when it called the sign clear. So its vote can only agree: it never names a problem alone and never says "another crop".
+const HELPERS = ['gemma-4-26b-a4b-it', 'gemma-4-31b-it'], MAIN_MS = 18_000; // how long Gemini is waited for once Gemma has answered
+const asHelper = (v) => v && { ...v, clear: false, crop_ok: v.crop_ok === false ? null : v.crop_ok };
 const MAX_IMAGE_B64 = 3_000_000;
 export const CROPS = ['rice', 'wheat', 'maize', 'tomato', 'potato', 'eggplant', 'chili', 'mango', 'banana', 'mustard', 'lentil', 'jute', 'onion', 'sugarcane', 'tea', 'betel', 'papaya', 'guava', 'lemon', 'cauliflower',
   'bean', 'okra', 'radish', 'spinach', 'malabar', 'ashgourd', 'luffa', 'taro', 'watermelon', 'turmeric', 'groundnut', 'blackgram', 'soybean', 'sunflower', 'cotton', 'carambola', 'hogplum'];
@@ -24,14 +29,21 @@ Crop keys: ${CROPS.map((c) => (SAME[c] ? `${c} = ${SAME[c]}` : c)).join('; ')}.`
 
 const rice = (c) => (['boro', 'aman', 'aus'].includes(c) ? 'rice' : c);
 /** The vote, or null when no model answered. */
-export async function secondLook({ image, crop, known }) {
-  for (const model of MODELS) {
+export async function secondLook({ image, crop, known, models = null, mainMs = MAIN_MS }) {
+  const ask = (list) => lookWith(list, { image, crop, known }).catch(() => null);
+  if (models) return ask(models); // the evaluation asks one model alone
+  const t0 = Date.now(), main = ask(MODELS), helper = ask(HELPERS).then(asHelper);
+  const first = await Promise.race([main.then((v) => v ?? helper), helper.then((v) => (v ? new Promise((r) => { setTimeout(() => r(v), Math.max(0, mainMs - (Date.now() - t0))).unref?.(); }) : main))]);
+  return first ?? null;
+}
+async function lookWith(models, { image, crop, known }) {
+  for (const model of models) {
     const r = await poolCall(`second:${model}`, async (key, index, signal) => {
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: 'POST', signal, headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
         body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM }] },
           contents: [{ role: 'user', parts: [{ inlineData: { mimeType: 'image/jpeg', data: image } }, { text: `The farmer chose: ${rice(crop)}. Problems (key = name): ${known.map((k) => `${k.key} = ${k.en}`).join('; ')}.` }] }],
-          generationConfig: { responseMimeType: 'application/json', responseJsonSchema: SCHEMA, temperature: 0, thinkingConfig: { thinkingLevel: 'medium' } } }) });
+          generationConfig: { responseMimeType: 'application/json', responseJsonSchema: SCHEMA, temperature: 0, thinkingConfig: { thinkingLevel: model.startsWith('gemma') ? 'high' : 'medium' } } }) });
       const js = await res.json().catch(() => ({}));
       if (!res.ok) return { status: res.status, body: JSON.stringify(js) };
       try { return { status: 200, value: JSON.parse((js.candidates?.[0]?.content?.parts ?? []).filter((p) => p.text && !p.thought).map((p) => p.text).join('')) }; } catch { return { status: 502, body: 'no answer' }; }

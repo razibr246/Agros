@@ -60,7 +60,7 @@ export default function AgrosAnswer({ farmCrop, img, sample = null, online, note
   const [match, setMatch] = useState(null); // the example the farmer said looks like this photo
   const [sent, setSent] = useState(false);
   const sentRef = useRef(false), alive = useRef(true), aborts = useRef([]);
-  useEffect(() => { alive.current = true; return () => { alive.current = false; aborts.current.forEach((c) => c.abort()); }; }, []);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; aborts.current.forEach((c) => { c.stopped = true; c.abort(); }); }; }, []);
 
   const read = (cropKnown = false) => {
     setPhone((p) => ({ ...p, phase: 'running' }));
@@ -74,18 +74,24 @@ export default function AgrosAnswer({ farmCrop, img, sample = null, online, note
     if (!allowed.current || !problemsFor(farmCrop).length) return;
     const c = new AbortController(), timer = setTimeout(() => c.abort(), 90_000);
     aborts.current.push(c); setLook({ phase: 'asking', vote: null });
-    lookOnline(img, farmCrop, c.signal).then((vote) => { if (alive.current && allowed.current) setLook({ phase: 'done', vote }); })
-      .catch(() => { if (alive.current && allowed.current) setLook({ phase: 'failed', vote: null }); }).finally(() => clearTimeout(timer));
+    lookOnline(img, farmCrop, c.signal)
+      .then((vote) => { if (alive.current && allowed.current && !c.stopped) setLook({ phase: 'done', vote }); })
+      .catch(() => { if (alive.current && allowed.current && !c.stopped) setLook({ phase: 'failed', vote: null }); }).finally(() => clearTimeout(timer));
   };
+  const stopOnline = () => { aborts.current.forEach((c) => { c.stopped = true; c.abort(); }); aborts.current = []; setLook({ phase: 'idle', vote: null }); };
   // "phone only" ticked: a request on its way is stopped, and what the online look said is dropped
-  useEffect(() => { if (!online) { aborts.current.forEach((c) => c.abort()); aborts.current = []; setLook({ phase: 'idle', vote: null }); } }, [online]);
-  // the online look starts once the phone has seen that the photo can be read at all, and only while the farmer allows it
+  useEffect(() => { if (!online) stopOnline(); }, [online]);
+  // the online look starts at the same moment as the phone's model, only while the farmer allows it; when the phone finds the photo
+  // too poor to read, the request on its way is stopped and the farmer is asked for another photo
   const settled = phone.phase !== 'running', unreadable = phone.out?.quality?.verdict === 'retake';
-  useEffect(() => { if (online && settled && !unreadable && look.phase === 'idle') askOnline(); }, [online, settled, unreadable]);
+  useEffect(() => {
+    if (unreadable) { stopOnline(); return; }
+    if (online && look.phase === 'idle') askOnline();
+  }, [online, unreadable]);
 
   const { out } = phone, { vote } = look;
   // the crop check misses many real photos of the right crop (crop_photo_score.mjs): when the online look sees this very crop, the crop's own model reads it after all
-  useEffect(() => { if (vote?.crop_ok && out?.gate && !out.gate.ok) read(true); }, [vote]);
+  useEffect(() => { if (vote?.crop_ok && out?.gate && !out.gate.ok) read(true); }, [vote, out]); // whichever of the two comes last
 
   const a = useMemo(() => (settled ? doctorAnswer(farmCrop, out, vote) : null), [settled, farmCrop, out, vote]);
   const label = a && !(phone.phase === 'error' && !vote) ? shortAnswer(a, T) : '';
@@ -128,7 +134,7 @@ export default function AgrosAnswer({ farmCrop, img, sample = null, online, note
     <div className="rounded-2xl border border-border bg-white p-5" role="status">
       <p className="text-[17px] font-bold">{T('ছবিটা দেখা গেল না', 'The photo could not be checked')}</p>
       <p className="mt-1 text-[15px] leading-6">{T('মডেলটি এই ফোনে নামেনি বা চালু হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।', 'The model did not download or start on this phone. Check the internet and try again.')}</p>
-      <Button className="mt-3 min-h-[48px]" onClick={() => { setLook({ phase: 'idle', vote: null }); read(); }}>{T('আবার চেষ্টা করুন', 'Try again')}</Button>
+      <Button className="mt-3 min-h-[48px]" onClick={() => { read(); askOnline(); }}>{T('আবার চেষ্টা করুন', 'Try again')}</Button>
     </div>
   );
 
