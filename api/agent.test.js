@@ -2,7 +2,7 @@
 // fails is repaired before it is sent (src/engine/replyCheck.js).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import handler, { openHost } from './agent.js';
+import handler, { openHost, salvage } from './agent.js';
 
 function response() {
   return {
@@ -413,4 +413,12 @@ test('the free Cloudflare host comes first, and nothing that needs a card starts
   assert.doesNotMatch(Object.values(openHost(cf).models).join(' '), /qwen3-30b-a3b/, 'Cloudflare retired it (410)');
   assert.equal(openHost({ VERCEL: '1', VERCEL_OIDC_TOKEN: 'tok' }), null);
   assert.equal(openHost({ CLOUDFLARE_ACCOUNT_ID: '../x', CLOUDFLARE_AI_TOKEN: 't' }), null);
+});
+
+test('an answer cut off in the middle keeps only whole sentences, and a fragment is no answer', () => {
+  assert.equal(salvage('{"reply": "টমেট'), null);
+  assert.equal(salvage('{"reply": "Rain is 2.'), null);
+  assert.equal(salvage('{"reply": "আজ সেচ দেবেন না। আগামী ৩ দি'), 'আজ সেচ দেবেন না।');
+  assert.equal(salvage('{"reply": "Do not water today. Rain is com'), 'Do not water today.');
+  assert.equal(salvage('{"reply": "হ্যাঁ", "propos'), 'হ্যাঁ');
 });

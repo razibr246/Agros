@@ -318,11 +318,15 @@ async function agrosAnswer({ role, contents, dialect = null }) {
   return out.error ? out : { ...out, provider: 'agros' };
 }
 
-// A reply cut off mid-JSON still carries the words to say.
-function salvage(text) {
-  const m = /"reply"\s*:\s*"((?:[^"\\]|\\.)*)/.exec(text);
+// An answer cut off mid-JSON: the words are kept when the reply itself was finished, else only up to its last whole sentence;
+// with not one whole sentence there is no answer, and another model is asked ("টমেট" alone went out on 24 Dec 2026).
+export function salvage(text) {
+  const m = /"reply"\s*:\s*"((?:[^"\\]|\\.)*)("?)/.exec(text);
   if (!m) return null;
-  try { return JSON.parse(`"${m[1].replace(/\\$/, '')}"`); } catch { return m[1]; }
+  let said = m[1];
+  try { said = JSON.parse(`"${m[1].replace(/\\(?:u[0-9a-f]{0,3})?$/i, '')}"`); } catch { /* keep the raw words */ }
+  if (m[2]) return said;
+  return /^[\s\S]*(?:[।!?]|(?<!\d)\.(?=\s|$))/.exec(said)?.[0] ?? null;
 }
 
 // One try with one key. Resolves { status, value?, body? } for the key pool: 200 carries the answer (or a refusal,
