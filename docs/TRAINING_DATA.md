@@ -13,7 +13,7 @@ measures them again.
 What this data is, and is not:
 
 - These are the sets the training jobs download (`notebooks/kaggle/`, `notebooks/local/run_doctor_crops.py`,
-  `notebooks/kaggle/job_voice`, `notebooks/local/run_voice.py`). Most crop sets were used to train and score a
+  `notebooks/kaggle/jobs/job_voice`, `notebooks/local/run_voice.py`). Most crop sets were used to train and score a
   model whose weights were not kept; their measured scores are in `src/data/models/colab/crop_disease_results*.json`.
 - The crop doctor models that run in the app are only those in `src/data/models/doctor_registry.json`, promoted by
   `scripts/ml/promote_doctor.mjs`. Their field records (photos from other farms) are reported as measured in

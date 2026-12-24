@@ -38,7 +38,7 @@ the water balance and the forecast, a dose of its own, invented sources, wrong l
 1. `npm run data:chakra-sft` writes `notebooks/data/chakra_sft_train.jsonl` / `_test.jsonl`. These are the knowledge
    base's own passages and crop-problem symptoms as Chakra JSON answers. Sample parcels and farmers, the dated plan
    and passages with a spray dose are left out. Train and test never share a passage.
-2. `python3 notebooks/make_chakra_llm.py` builds `notebooks/agros_chakra_llm.ipynb`. Open it in Colab on a T4,
+2. `python3 notebooks/chakra_llm/make_chakra_llm.py` builds `notebooks/chakra_llm/agros_chakra_llm.ipynb`. Open it in Colab on a T4,
    upload the two files, and run it. It fine-tunes Gemma 4 E4B (instruct) with LoRA, prints held-out loss before and
    after, and downloads a q4_k_m GGUF and a `Modelfile`.
 3. `ollama create agros-chakra -f Modelfile`, then set `AGROS_LLM_URL=http://localhost:11434/v1` and
@@ -53,7 +53,7 @@ runs on a server at all times, with nothing to install and no server of our own.
 1. `npm run data:chakra-sft`: questions with the passages given as app data, the form Chakra uses. One in eight has no passage and
    teaches "it is not there". The first version of this data held 28 answers with a pesticide amount ("১.৫ মিলি./লিটার", missed
    because of the full stop); they are out, and the live check now also stops a seed-treatment amount.
-2. `node scripts/ml/make_llama_job.mjs`, then push `notebooks/kaggle/job_llama_agros` (Kaggle T4). It answers the benchmark before and
+2. `node scripts/ml/make_llama_job.mjs`, then push `notebooks/kaggle/jobs/job_llama_agros` (Kaggle T4). It answers the benchmark before and
    after training.
 3. `node scripts/eval/llama_score.mjs results.json` scores both. Put it live only when "after" is better than "before".
 4. Upload: `npx wrangler ai finetune create @cf/meta/llama-3.2-11b-vision-instruct llama-agros-chakra <adapter folder>`, then set

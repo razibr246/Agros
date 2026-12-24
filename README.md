@@ -286,7 +286,7 @@ Agros extends its browser-first agronomy core with a complete **Seed-to-Sale Nat
   - **LangGraph (`api/_answerGraph.js`):** Stateful answer → deterministic `replyCheck` (`R1`–`R3`, `C1`–`C2`) → 1× targeted retry → repair loop.
   - **LangChain Deep Agents (`api/_briefAgent.js`):** Officer Weekly Brief with isolated `StateBackend`, `[f:<id>]` fact citations (`WB1_`–`WB5_`), and mandatory `needsApproval: true` gate.
   - **Google ADK (`api/_adkAgent.js`) & Mastra (`api/_mastraAgent.js`):** `SequentialAgent` and `Mastra` tool-calling pipelines backed by Zod schemas and Q10 cold-chain, spot-vs-storage circuit breaker (`coldChain.js`), and upazila geo engines.
-  - **Multi-Model Council & Local ML (`src/engine/chakraCouncil.js`):** Evaluates Gemini, Claude, Hugging Face, Meta, and 4-bit QLoRA fine-tuned Gemma 4 E4B (`notebooks/make_chakra_llm.py`, served via Ollama as `agros-chakra`), alongside 7 on-device ONNX Crop Doctor models and WebLLM (`src/engine/chakraNeural.js`).
+  - **Multi-Model Council & Local ML (`src/engine/chakraCouncil.js`):** Evaluates Gemini, Claude, Hugging Face, Meta, and 4-bit QLoRA fine-tuned Gemma 4 E4B (`notebooks/chakra_llm/make_chakra_llm.py`, served via Ollama as `agros-chakra`), alongside 7 on-device ONNX Crop Doctor models and WebLLM (`src/engine/chakraNeural.js`).
 - **5 Custom MCP Servers (`MCP 2025-06-18`):**
   1. `agros-mcp` (`api/mcp.js` Streamable HTTP & `scripts/mcp/agros-stdio.mjs` stdio — 10 read-only agronomy, DAE BAMIS, DAM price & Q10 tools).
   2. `agros-field-ops-mcp` (`scripts/mcp/agros-ops-mcp.mjs` — 6 post-harvest/credit tools, 3 resources, 2 prompts).
@@ -305,7 +305,7 @@ Agros's own models were trained and evaluated on Kaggle and Colab GPUs from **78
 | Data | Sets | Size | Used by |
 | --- | ---: | ---: | --- |
 | Crop and plant-disease photos ([Project-AgML](https://huggingface.co/Project-AgML) on Hugging Face) | 75 | 206.7 GB | crop doctor training and scoring (`notebooks/kaggle/`, `notebooks/local/run_doctor_crops.py`) |
-| Bangla and English speech (OpenSLR 37 and 53, English dialects) | 3 | 9.2 GB | speech recognition (`notebooks/kaggle/job_voice`, `notebooks/local/run_voice.py`) |
+| Bangla and English speech (OpenSLR 37 and 53, English dialects) | 3 | 9.2 GB | speech recognition (`notebooks/kaggle/jobs/job_voice`, `notebooks/local/run_voice.py`) |
 | **Total** | **78** | **215.8 GB** | |
 
 The size is the sum of the files each training job downloads (`snapshot_download` of the dataset's `main` branch).
@@ -420,7 +420,7 @@ Refreshing data: `npm run` lists the `fetch:*`, `data:*`, `photos:*` and `train:
 | [docs/](docs/) | [EVIDENCE](docs/EVIDENCE.md) · [DATA_SOURCES](docs/DATA_SOURCES.md) · [THRESHOLDS](docs/THRESHOLDS.md) · [RADAR](docs/RADAR.md) · [VOICE](docs/VOICE.md) · [SECURITY](docs/SECURITY.md) · [MEMORY_BANK](docs/MEMORY_BANK.md) · [REVIEW_LOG](docs/REVIEW_LOG.md) · [USER_TESTING](docs/USER_TESTING.md) · [SUBMISSION](docs/SUBMISSION.md) · [DEMO_SCRIPT](docs/DEMO_SCRIPT.md) · [CHANGELOG](docs/CHANGELOG.md) |
 | [public/radar/](public/radar/) | the original Ropon Radar prototype (Apache-2.0) |
 | [public/](public/) | static files: phone models (`models/doctor/`), `llms.txt`, `llms-full.txt`, `judges.html`, `.well-known/agent-card.json` |
-| [notebooks/](notebooks/) | Colab and Kaggle training: crop doctor, harvest models, Chakra LLM fine-tune, speech ([docs/TRAINING_DATA.md](docs/TRAINING_DATA.md)) |
+| [notebooks/](notebooks/) | Colab and Kaggle training: crop doctor, harvest models, Chakra LLM fine-tune, speech; map in [notebooks/README.md](notebooks/README.md) ([docs/TRAINING_DATA.md](docs/TRAINING_DATA.md)) |
 | [services/voice-agent/](services/voice-agent/) | the separate voice agent project, with its own [AGENTS.md](services/voice-agent/AGENTS.md) |
 | [tests/e2e/](tests/e2e/) | end-to-end tiers (features, boundaries, combinations, scenarios) |
 | [firmware/](firmware/) | `agros-field-node`: an ESP32 field sensor node that signs readings for `/api/sensors` (written, not yet built or tested on hardware) |

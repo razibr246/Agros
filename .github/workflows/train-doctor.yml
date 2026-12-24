@@ -54,7 +54,7 @@ jobs:
           AGROS_AUG: field
         run: python notebooks/kaggle/make_kernel.py "$KAGGLE_USERNAME" phone ${{ inputs.crops }}
       - name: Push to Kaggle (T4 GPU)
-        run: kaggle kernels push -p notebooks/kaggle/job_phone_ci${{ github.run_number }} --accelerator NvidiaTeslaT4
+        run: kaggle kernels push -p notebooks/kaggle/jobs/job_phone_ci${{ github.run_number }} --accelerator NvidiaTeslaT4
       - name: Wait for the run
         run: |
           id="$KAGGLE_USERNAME/agros-doctor-phone-ci${{ github.run_number }}"

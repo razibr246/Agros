@@ -4,7 +4,7 @@ code), so the notebook needs no repository access and holds no key; only the fol
   /kaggle/tmp -> /content/tmp (scratch), /kaggle/working -> /content/out (results).
 The run is labelled with AGROS_RAN_ON ('colab <GPU name>'), so results never claim to come from Kaggle or the laptop.
 Usage:
-  .cache/venv-train/bin/python notebooks/colab/make_colab.py notebooks/kaggle/job_ft_colab [name]
+  .cache/venv-train/bin/python notebooks/colab/make_colab.py notebooks/kaggle/jobs/job_ft_colab [name]
 then open https://colab.research.google.com, File > Upload notebook, pick notebooks/colab/<name>.ipynb,
 Runtime > Change runtime type > T4 GPU, and Runtime > Run all. Keep the tab open; the last cell downloads a zip."""
 import json, pathlib, sys

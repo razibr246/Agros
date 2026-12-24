@@ -5,7 +5,7 @@ file, and no key goes into it; Modal's own token lives in ~/.modal.toml (from `m
 Only the folders change: /kaggle/tmp -> /tmp (scratch), /kaggle/working -> /out (a Modal volume), and the run is
 labelled AGROS_RAN_ON='modal <gpu>' so a result never claims to come from Kaggle, Colab or the laptop.
 Usage:
-  .cache/venv-train/bin/modal run --detach notebooks/modal/run_job.py --job notebooks/kaggle/job_voice --gpu L4
+  .cache/venv-train/bin/modal run --detach notebooks/modal/run_job.py --job notebooks/kaggle/jobs/job_voice --gpu L4
   .cache/venv-train/bin/modal volume get agros-out <job>/ .cache/modal_out/      # results, once it has finished"""
 import pathlib
 import modal

@@ -1,6 +1,6 @@
-"""Builds notebooks/agros_chakra_llm.ipynb: fine-tunes Google's open Gemma 4 (E4B, instruct) on Agros's checked
+"""Builds notebooks/chakra_llm/agros_chakra_llm.ipynb: fine-tunes Google's open Gemma 4 (E4B, instruct) on Agros's checked
 training data (npm run data:chakra-sft) on a free Colab T4, then exports a GGUF that Ollama serves as `agros-chakra`.
-Edit this file, not the notebook:   python3 notebooks/make_chakra_llm.py
+Edit this file, not the notebook:   python3 notebooks/chakra_llm/make_chakra_llm.py
 The notebook measures only its own held-out loss. Whether the model is better than Gemini, Claude or GPT on Agros
 questions is decided by npm run eval:chakra, never by this notebook.
 """
@@ -122,4 +122,4 @@ nb = {"cells": cells, "metadata": {"accelerator": "GPU", "colab": {"gpuType": "T
       "kernelspec": {"display_name": "Python 3", "name": "python3"}, "language_info": {"name": "python"}},
       "nbformat": 4, "nbformat_minor": 0}
 (HERE / "agros_chakra_llm.ipynb").write_text(json.dumps(nb, ensure_ascii=False, indent=1) + "\n")
-print("wrote notebooks/agros_chakra_llm.ipynb")
+print("wrote notebooks/chakra_llm/agros_chakra_llm.ipynb")

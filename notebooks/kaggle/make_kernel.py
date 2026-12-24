@@ -7,20 +7,21 @@ needed, so unpushed work runs too), which on Kaggle:
   3. leaves crop_disease_results.json, rice_results.json and rice_ft_results.json in /kaggle/working (the job's output).
 Usage (after `kaggle auth login`, or a token in ~/.kaggle/access_token):
   .cache/venv-train/bin/python notebooks/kaggle/make_kernel.py <kaggle-username>
-  .cache/venv-train/bin/kaggle kernels push -p notebooks/kaggle/job --accelerator NvidiaTeslaT4
+  .cache/venv-train/bin/kaggle kernels push -p notebooks/kaggle/jobs/job --accelerator NvidiaTeslaT4
   .cache/venv-train/bin/kaggle kernels status <kaggle-username>/agros-crop-doctor
   .cache/venv-train/bin/kaggle kernels output <kaggle-username>/agros-crop-doctor -p .cache/kaggle_out
 then copy the three JSON files into src/data/models/colab/. Nothing here holds a key."""
 import json, os, pathlib, sys
 
 HERE = pathlib.Path(__file__).resolve().parent
+JOBS = HERE / 'jobs'   # every job folder that is built and pushed
 LOCAL = HERE.parent / 'local'
 user = sys.argv[1] if len(sys.argv) > 1 else 'YOUR-KAGGLE-USERNAME'
 # optional: a second job that scores only the named crops (no rice), e.g. the small datasets
 # third job ('ft'): fine-tune the crops that stayed below 95% when sure (run_crops_ft.py), on the GPU
 MODE = sys.argv[2] if len(sys.argv) > 2 else 'big'
 if MODE == 'voice':   # fourth job: speech recognition (notebooks/local/run_voice.py) on the GPU
-    JOB = HERE / 'job_voice'; JOB.mkdir(exist_ok=True)
+    JOB = JOBS / 'job_voice'; JOB.mkdir(parents=True, exist_ok=True)
     src = (LOCAL / 'run_voice.py').read_text()
     CANDIDATES = ['openai/whisper-small', 'openai/whisper-large-v3-turbo', 'OmiKhan/bangla-asr-whisper-medium',
                   'bengaliAI/tugstugi_bengaliai-asr_whisper-medium', 'bengaliAI/tugstugi_bengaliai-regional-asr_whisper-medium',
@@ -51,7 +52,7 @@ print('outputs:', os.listdir('/kaggle/working'))
         'dataset_sources': [], 'competition_sources': [], 'kernel_sources': [], 'model_sources': []}, indent=1))
     print('built', JOB, 'for', user); sys.exit(0)
 if MODE == 'batch':   # many crops in one session (batch_runner.py); BATCH = its JSON, JOB_SUFFIX = the batch's name
-    sfx = os.environ['JOB_SUFFIX']; JOB = HERE / f'job_phone_{sfx}'; JOB.mkdir(exist_ok=True)
+    sfx = os.environ['JOB_SUFFIX']; JOB = JOBS / f'job_phone_{sfx}'; JOB.mkdir(parents=True, exist_ok=True)
     (JOB / 'agros_doctor_batch.py').write_text(f'''# Agros crop doctor models, many crops in one Kaggle session (built by notebooks/kaggle/make_kernel.py batch; edit batch_runner.py, not this).
 import os, pathlib, subprocess, sys
 CODE = pathlib.Path('/kaggle/tmp/code'); CODE.mkdir(parents=True, exist_ok=True)
@@ -67,7 +68,7 @@ subprocess.run([sys.executable, 'batch_runner.py'], cwd=CODE, env=dict(os.enviro
         'dataset_sources': json.loads(os.environ.get('BATCH_SETS', '[]')), 'competition_sources': [], 'kernel_sources': [], 'model_sources': []}, indent=1))
     print('built', JOB, 'for', user); sys.exit(0)
 if MODE == 'phone':   # phone-sized ONNX models for crops with no on-phone model (notebooks/local/run_doctor_crops.py)
-    sfx = os.environ.get('JOB_SUFFIX'); JOB = HERE / ('job_phone' + ('_' + sfx if sfx else '')); JOB.mkdir(exist_ok=True)
+    sfx = os.environ.get('JOB_SUFFIX'); JOB = JOBS / ('job_phone' + ('_' + sfx if sfx else '')); JOB.mkdir(parents=True, exist_ok=True)
     src = (LOCAL / 'run_doctor_crops.py').read_text()
     crops = sys.argv[3:] or ['wheat', 'mustard']
     import ast, re as _re
@@ -131,7 +132,7 @@ if (FT or SMALL) and os.environ.get('JOB_SUFFIX'): SLUG += '-' + os.environ['JOB
 # AGROS_TARGET=0.97: the stricter check, as its own job and results file (crop_disease_results_97.json), on the GPU
 TGT = os.environ.get('AGROS_TARGET')
 if TGT: SLUG += f'-t{round(float(TGT) * 100)}'
-JOB = HERE / ({'small': 'job_small', 'ft': 'job_ft', 'big': 'job'}[MODE] + (('_' + os.environ['JOB_SUFFIX']) if (FT or SMALL) and os.environ.get('JOB_SUFFIX') else '') + (f'_t{round(float(TGT) * 100)}' if TGT else '')); JOB.mkdir(exist_ok=True)
+JOB = JOBS / ({'small': 'job_small', 'ft': 'job_ft', 'big': 'job'}[MODE] + (('_' + os.environ['JOB_SUFFIX']) if (FT or SMALL) and os.environ.get('JOB_SUFFIX') else '') + (f'_t{round(float(TGT) * 100)}' if TGT else '')); JOB.mkdir(parents=True, exist_ok=True)
 
 mods = {n: (LOCAL / n).read_text() for n in ('run_rice.py', 'run_rice_ft.py', 'run_crops.py', 'run_crops_ft.py')}
 script = f'''# Agros crop doctor training on Kaggle (built by notebooks/kaggle/make_kernel.py; edit the local scripts, not this).

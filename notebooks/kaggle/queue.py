@@ -16,6 +16,7 @@ Usage: python notebooks/kaggle/queue.py [--dry]    (needs the Kaggle CLI signed 
 import json, os, pathlib, re, shutil, subprocess, sys, time
 
 HERE = pathlib.Path(__file__).resolve().parent
+JOBS = HERE / 'jobs'   # every job folder that is built and pushed
 ROOT = HERE.parents[1]
 USER = os.environ.get('KAGGLE_USERNAME', 'razibr246')
 DRY = '--dry' in sys.argv
@@ -71,7 +72,7 @@ def push(crop):
     rc, out = subprocess.run([sys.executable, str(HERE / 'make_kernel.py'), USER, 'phone', crop.split('+')[0]], env=env, cwd=ROOT,
                              capture_output=True, text=True).returncode, ''
     if rc: print(crop, 'build failed'); return False
-    rc, out = sh('kaggle', 'kernels', 'push', '-p', str(HERE / f'job_phone_{job(crop)}'), '--accelerator', 'NvidiaTeslaT4')
+    rc, out = sh('kaggle', 'kernels', 'push', '-p', str(JOBS / f'job_phone_{job(crop)}'), '--accelerator', 'NvidiaTeslaT4')
     print(crop, 'push:', out.splitlines()[-1] if out else rc)
     global QUOTA_HIT
     if 'quota' in out.lower(): QUOTA_HIT = True
@@ -121,7 +122,7 @@ def push_batch(name, crops, stop):
     env = dict(os.environ, JOB_SUFFIX=name, BATCH=json.dumps(spec))
     if subprocess.run([sys.executable, str(HERE / 'make_kernel.py'), USER, 'batch'], env=env, cwd=ROOT, capture_output=True).returncode:
         print(name, 'build failed'); return False
-    rc, out = sh('kaggle', 'kernels', 'push', '-p', str(HERE / f'job_phone_{name}'), '--accelerator', 'NvidiaTeslaT4')
+    rc, out = sh('kaggle', 'kernels', 'push', '-p', str(JOBS / f'job_phone_{name}'), '--accelerator', 'NvidiaTeslaT4')
     print(name, 'push:', out.splitlines()[-1] if out else rc)
     return rc == 0 and 'error' not in out.lower()
 

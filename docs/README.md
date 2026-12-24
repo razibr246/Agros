@@ -1,36 +1,74 @@
 # Documentation
 
-Start with the project [`README`](../README.md): what AgroVision is, the challenge line by line, how to run it.
-Then, by what you need:
+Start with the project [`README`](../README.md): what Agros is, the challenge line by line, how to run it. Then, by what you need:
 
-## For judges and the submission
+## For judges
 
 | Document | What it covers |
 | --- | --- |
-| [`SUBMISSION.md`](SUBMISSION.md) | The Space Apps submission kit: project description, impact, validity, datasets, demo video script, slide notes |
-| [`DEMO_SCRIPT.md`](DEMO_SCRIPT.md) | The three-minute demo, shot by shot, with Bangla narration, subtitles and the fallback recording plan |
-| [`EVIDENCE.md`](EVIDENCE.md) | One-page evidence sheet: every dataset's kind, years and scale, the model assumptions, and the validation done so far |
+| [`CLOUDCAMP_CONGRESS.md`](CLOUDCAMP_CONGRESS.md) | The CloudCamp Congress entry sheet |
+| [`JUDGE_QA.md`](JUDGE_QA.md) | Questions judges ask, with answers |
+| [`DEMO_SCRIPT.md`](DEMO_SCRIPT.md) | The three-minute demo |
+| [`EVIDENCE.md`](EVIDENCE.md) | The evidence sheet: datasets, assumptions, and what was measured |
+| [`BUSINESS_MODEL.md`](BUSINESS_MODEL.md) | Business model and global readiness |
+| [`PROJECT_MENTOR_GUIDE.md`](PROJECT_MENTOR_GUIDE.md) | A guide for mentors and judges |
+
+## AI
+
+| Document | What it covers |
+| --- | --- |
+| [`AGROS_LLM.md`](AGROS_LLM.md) | Agros's own language model, the Chakra council, and what each training round scored |
+| [`TRAINING_DATA.md`](TRAINING_DATA.md) | The public datasets the training jobs download, and their size |
+| [`ALGORITHMS.md`](ALGORITHMS.md) | Algorithms added in December 2026 |
+| [`VOICE.md`](VOICE.md) | The Bangla voice assistant for farmers and officers |
+| [`MCP.md`](MCP.md) | Agros tools for other AI agents (Model Context Protocol) |
+| [`MCP_OPS_SERVER.md`](MCP_OPS_SERVER.md) | The field operations MCP server |
+| [`ETHICAL_AI.md`](ETHICAL_AI.md) | Ethical AI in Agros |
+| [`AGENTIC_THREAT_MODEL.md`](AGENTIC_THREAT_MODEL.md) | Threats to an AI agent (OWASP Top 10 for Agentic Applications) and what stops each |
 
 ## Science and data
 
 | Document | What it covers |
 | --- | --- |
-| [`DATA_SOURCES.md`](DATA_SOURCES.md) | Every data file in the app: source, dates, whether it is real, rule or sample, and the script that makes it |
-| [`DATA.md`](DATA.md) | A short overview of the data: what is real, how the soil is built, how to refresh it |
-| [`THRESHOLDS.md`](THRESHOLDS.md) | Every crop limit and assumption the advice rests on, with its source, and the known problems |
-| [`REVIEW_LOG.md`](REVIEW_LOG.md) | Who has reviewed the crop rules and soil assumptions, and what a reviewer should check first |
-| [`USER_TESTING.md`](USER_TESTING.md) | The protocol for testing with farmers and agriculture officers, and where results are recorded |
-| [`SECURITY.md`](SECURITY.md) | Current API boundaries, production fail-closed behavior, AI rate limits, deployment checks and remaining security work |
-| [`CHANGELOG.md`](CHANGELOG.md) | Dated, evidence-backed user-visible and operational changes |
-| [`RADAR.md`](RADAR.md) | The Aman rain-onset rule and Ropon Radar, and their check against BMD stations |
+| [`DATA_SOURCES.md`](DATA_SOURCES.md) | Every data file: source, dates, whether it is real, rule or sample, and the script that makes it |
+| [`DATA.md`](DATA.md) | A short overview of the data |
+| [`THRESHOLDS.md`](THRESHOLDS.md) | Every crop limit and assumption behind the advice, with its source |
+| [`RADAR.md`](RADAR.md) | The Aman rain-onset rule and Ropon Radar |
+| [`REVIEW_LOG.md`](REVIEW_LOG.md) | Who has reviewed the crop rules and soil assumptions |
+| [`USER_TESTING.md`](USER_TESTING.md) | Testing with farmers and officers |
 
-## The product
+## Running and building
 
 | Document | What it covers |
 | --- | --- |
-| [`VOICE.md`](VOICE.md) | The Bangla voice and SMS assistant for farmers and officers |
-| [`STORY_VOICE.md`](STORY_VOICE.md) | The field story's narration: script, voice direction, scene timings and a ready voice prompt |
-| [`MERGE.md`](MERGE.md) | How AgroVision, Ropon Radar and the voice agent were brought into one repository |
+| [`PRODUCTION.md`](PRODUCTION.md) | Going live for a large public audience |
+| [`SECURITY.md`](SECURITY.md) | Security and deployment status |
+| [`CHANGELOG.md`](CHANGELOG.md) | Dated changes |
+| [`REDESIGN_PLAN.md`](REDESIGN_PLAN.md) | The redesign of the public, farmer and officer pages |
+| [`FARMER_UPDATE.md`](FARMER_UPDATE.md) | The Farmer's Update page: plan and unbuilt ideas |
+| [`MOBILE_APP_DESIGN.md`](MOBILE_APP_DESIGN.md) | Mobile app design specification |
+| [`MOZARK_QA_PLAN.md`](MOZARK_QA_PLAN.md) | QA plan |
+| [`MEMORY_BANK.md`](MEMORY_BANK.md) | The AI development memory bank |
+| [`MERGE.md`](MERGE.md) | How the three projects became one repository |
+
+## Field pilots and partners
+
+| Document | What it covers |
+| --- | --- |
+| [`PILOT_LOI_TEMPLATE.md`](PILOT_LOI_TEMPLATE.md) | Pilot letter of intent and field outcome sheet, blank |
+| [`PILOT_LOI_DHAMRAI_DRAFT.md`](PILOT_LOI_DHAMRAI_DRAFT.md) | A draft letter for a one-union pilot in Dhamrai |
+| [`NRB_CONTRIBUTION_FORM.md`](NRB_CONTRIBUTION_FORM.md) | The NRB collaboration form, to be filled by the team member |
+
+## Earlier events
+
+| Document | What it covers |
+| --- | --- |
+| [`SUBMISSION.md`](SUBMISSION.md) | NASA Space Apps 2026 submission kit |
+| [`NASA_4MIN_JUDGING_VIDEO.md`](NASA_4MIN_JUDGING_VIDEO.md) | Judging videos |
+| [`STORY_VOICE.md`](STORY_VOICE.md) | Narration and video kit for the field story |
+| [`AI_FEST_DIU.md`](AI_FEST_DIU.md) | DIU AI Fest, 12 December 2026 |
+| [`PARITY.md`](PARITY.md) | Feature parity for the foreign section, since removed from the app |
 
 For code: [`AGENTS.md`](../AGENTS.md) (the guide for every developer and coding agent), [`scripts/README.md`](../scripts/README.md)
-(every data and photo script) and [`src/data/README.md`](../src/data/README.md) (every data folder).
+(every data and photo script), [`notebooks/README.md`](../notebooks/README.md) (model training) and
+[`src/data/README.md`](../src/data/README.md) (every data folder).

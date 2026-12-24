@@ -44,6 +44,6 @@ native/*/target/
 scripts/eval/redteam/results.json
 
 # Kaggle job folders the queue writes again at every push (built by notebooks/kaggle/make_kernel.py)
-notebooks/kaggle/job_phone_r3*/
-notebooks/kaggle/job_llama_agros/
-notebooks/kaggle/job_phone_b[0-9]*/
+notebooks/kaggle/jobs/job_phone_r3*/
+notebooks/kaggle/jobs/job_llama_agros/
+notebooks/kaggle/jobs/job_phone_b[0-9]*/

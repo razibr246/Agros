@@ -1,5 +1,5 @@
 // How much public data the Kaggle/Colab training and evaluation jobs downloaded: the 75 Project-AgML crop image sets
-// (notebooks/kaggle/*, notebooks/local/run_doctor_crops.py) and 3 speech sets (notebooks/kaggle/job_voice,
+// (notebooks/kaggle/*, notebooks/local/run_doctor_crops.py) and 3 speech sets (notebooks/kaggle/jobs/job_voice,
 // notebooks/local/run_voice.py). A set's size is the sum of the LFS files on its Hugging Face `main` branch, the files
 // `snapshot_download` fetches. The list and the sizes saved on 15 Dec 2026 are in docs/evidence/training-data-sizes.tsv
 // (columns: repo id, bytes). `--live` measures every set again on the Hub and adds a second, dated column; the saved
@@ -71,7 +71,7 @@ measures them again.
 What this data is, and is not:
 
 - These are the sets the training jobs download (\`notebooks/kaggle/\`, \`notebooks/local/run_doctor_crops.py\`,
-  \`notebooks/kaggle/job_voice\`, \`notebooks/local/run_voice.py\`). Most crop sets were used to train and score a
+  \`notebooks/kaggle/jobs/job_voice\`, \`notebooks/local/run_voice.py\`). Most crop sets were used to train and score a
   model whose weights were not kept; their measured scores are in \`src/data/models/colab/crop_disease_results*.json\`.
 - The crop doctor models that run in the app are only those in \`src/data/models/doctor_registry.json\`, promoted by
   \`scripts/ml/promote_doctor.mjs\`. Their field records (photos from other farms) are reported as measured in
