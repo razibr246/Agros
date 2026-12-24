@@ -98,3 +98,15 @@ test('a key refused for the minute comes back when Google says, not a minute lat
   assert.equal(soonest(['a', 'b'], ['m', 'n'], now), 0, 'another model still has room');
   resetPool();
 });
+
+test('a model that hangs does not hold the answer: the next one starts beside it', async () => {
+  const { firstModel } = await import('./agent.js');
+  const after = (ms, v) => new Promise((r) => setTimeout(r, ms, v)), asked = [];
+  const t = Date.now(), got = await firstModel(['slow', 'quick'], (m) => { asked.push(m); return m === 'slow' ? after(600, { ok: true, value: m }) : after(10, { ok: true, value: m }); }, 40);
+  assert.equal(got.value, 'quick'); assert.ok(Date.now() - t < 400);
+  asked.length = 0;
+  assert.equal((await firstModel(['a', 'b'], (m) => { asked.push(m); return after(5, { ok: true, value: m }); }, 200)).value, 'a');
+  assert.deepEqual(asked, ['a'], 'a quick model is asked alone');
+  assert.equal((await firstModel(['a', 'b'], async (m) => (m === 'a' ? { ok: false, status: 429 } : { ok: true, value: m }))).value, 'b', 'a refusal moves on at once');
+  assert.equal((await firstModel(['a', 'b'], async () => ({ ok: false, status: 429 }))).status, 429);
+});

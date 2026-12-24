@@ -25,7 +25,7 @@ import { replyTemplate, advisoryText } from '../../engine/advice';
 import { unionsOf } from '../../data/demo';
 import { createSession, greeting, respond } from '../../voice/brain';
 import { farmerSnapshot, officerSnapshot } from '../../voice/snapshot';
-import { createRecognizer, sttSupported, recorderSupported, createAudioRecorder, transcribeVoiceTurn, speakNatural, prefetchNatural, playKept, stopSpeaking } from '../../voice/speech';
+import { createRecognizer, sttSupported, recorderSupported, createAudioRecorder, transcribeVoiceTurn, speakNatural, prefetchNatural, playKept, stopSpeaking, warmAudio } from '../../voice/speech';
 import { searchRAG, correctiveSearch } from '../../engine/chakraLLM';
 import knowledgeBase from '../../data/models/chakra_knowledge_base.json';
 import { hybridHits } from '../../engine/semanticSearch';
@@ -667,6 +667,7 @@ export function useChakra(role) {
   snapRef.current = snap;
   useEffect(() => {
     if (!voiceOn) return undefined;
+    warmAudio();
     // a throwaway session: the real greeting, when the panel opens, starts the conversation
     const timer = setTimeout(() => prefetchNatural(brief ?? greeting(snapRef.current(), createSession({ role: brainRole, lang: s.lang })).say, s.lang, 'agent', { fast: true, wholeVoice: true })
       .then((ok) => ok && prefetchNatural(LOOKING[s.lang] ?? LOOKING.bn, s.lang, 'agent', { fast: true, wholeVoice: true })), 2500);

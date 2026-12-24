@@ -30,10 +30,11 @@ import { CHAKRA_LIMITS } from '../../engine/chakraLimits';
 import { MacTrafficLights, MinimizedWindowPill, publishChakraDockState } from '../MacOSPortalChrome';
 import './chakra.css';
 
-export function ChakraOrb({ phase = 'idle', size = 64, onClick, label }) {
+// `mark`: the floating button wears Chakra's wheel; without it people took the dark glass ball for something broken.
+export function ChakraOrb({ phase = 'idle', size = 64, onClick, label, mark = false }) {
   return (
-    <button type="button" onClick={onClick} aria-label={label} className="chakra-orb shrink-0 outline-none focus-visible:ring-4 focus-visible:ring-primary-300/60 active:scale-95" data-phase={phase} style={{ width: size, height: size }}>
-      <span className="chakra-orb-band" /><span className="chakra-orb-gloss" />
+    <button type="button" onClick={onClick} aria-label={label} title={mark ? label : undefined} data-mark={mark || undefined} className="chakra-orb shrink-0 outline-none focus-visible:ring-4 focus-visible:ring-primary-300/60 active:scale-95" data-phase={phase} style={{ width: size, height: size }}>
+      {mark ? <span className="chakra-orb-mark"><ChakraLogo size={Math.round(size * 0.86)} spin={phase === 'thinking'} /></span> : <span className="chakra-orb-band" />}<span className="chakra-orb-gloss" />
     </button>
   );
 }
@@ -1090,7 +1091,7 @@ function BangladeshChakraAgent({ role }) {
       {createPortal(<>
       {!open && (
         <div className={`fixed right-4 sm:right-6 z-40 ${role === 'farmer' ? 'bottom-[6.6rem] lg:bottom-6' : 'bottom-6'}`}>
-          <ChakraOrb phase={c.phase} size={58} onClick={openPanel} label={`${L(AGENT_NAME)}: ${T('কথা বলুন', 'talk')}`} />
+          <ChakraOrb mark phase={c.phase} size={58} onClick={openPanel} label={`${L(AGENT_NAME)}: ${T('কথা বলুন', 'talk')}`} />
         </div>
       )}
       {open && <Panel c={c} onClose={closePanel} onMinimize={minimizePanel} />}

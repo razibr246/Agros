@@ -332,11 +332,14 @@ const audioCtx = () => {
   if (!ctx) {
     const C = w.AudioContext || w.webkitAudioContext;
     if (!C) return null;
-    try { if (w.navigator?.audioSession) w.navigator.audioSession.type = 'playback'; } catch { /* older iPhone */ }
     ctx = new C();
   }
   return ctx;
 };
+/** Opening the sound system can hold the page for about a second, so it is done while the page is idle; the tap then only has to wake it. */
+export function warmAudio() {
+  (w.requestIdleCallback ?? ((f) => setTimeout(f, 1)))(() => { try { audioCtx(); } catch { /* tried again when it speaks */ } });
+}
 const RATE = 24000, LEAD = 0.12; // seconds kept in hand before the first sound, against a slow packet
 let asking = []; // requests still open, dropped at once on a stop
 let playing = []; // sound pieces waiting or playing, so a stop is immediate
@@ -403,6 +406,7 @@ function openVoice(text, lang) {
 // is a natural one of the right country, and then for the whole reply; otherwise the words stay on the screen, unread.
 async function speakAgent(t, uiLang, opts, me) {
   const lang = mainLanguage(t, uiLang), ac = audioCtx();
+  try { if (w.navigator?.audioSession) w.navigator.audioSession.type = 'playback'; } catch { /* older iPhone */ }
   const texts = speechPieces(t), parts = [openVoice(texts[0], lang)];
   await Promise.race([ac.resume().catch(() => {}), new Promise((r) => setTimeout(r, 400))]);
   while (!parts[0].chunks.length && !parts[0].end) await parts[0].next();

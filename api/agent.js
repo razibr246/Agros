@@ -41,6 +41,7 @@ const BUSY_WAIT = 6_000; // every key refused for this minute: wait this long at
 // After them the fast models answer with high thinking, so there is always an answer.
 export const GEMINI_DEEP_MODELS = [...new Set([process.env.GEMINI_DEEP_MODEL || 'gemini-4-neon', 'gemini-4-carbon'])];
 const HEDGE_MS = 2_500;
+const MODEL_HEDGE = 5_000; // no answer from a model by then: the next model is asked as well
 // Chakra's always-on helper: Gemma 4, Google's open model, served by Google on the same keys, so nothing is installed on a phone and
 // no new key is needed. It has a quota of its own, so it also answers when every Gemini quota is spent.
 // GEMMA_MODELS (comma-separated) replaces the list; "off" turns the helper off.
@@ -199,24 +200,43 @@ async function metaAnswer({ role, contents, dialect = null }) {
   return r.ok ? r.value : { status: r.status, error: 'Meta AI unavailable' };
 }
 
+/** The first good answer of ask(model): the next model starts when one fails, or beside it after hedgeMs. */
+export async function firstModel(models, ask, hedgeMs = Infinity) {
+  const running = new Set(); let next = 0, last = null;
+  const start = () => { const e = {}; e.p = Promise.resolve(ask(models[next++])).catch(() => null).then((r) => ({ e, r })); running.add(e); };
+  if (models.length) start();
+  while (running.size) {
+    let timer = null;
+    const slow = next < models.length && Number.isFinite(hedgeMs) ? [new Promise((res) => { timer = setTimeout(res, hedgeMs, null); })] : [];
+    const got = await Promise.race([...[...running].map((e) => e.p), ...slow]);
+    clearTimeout(timer);
+    if (!got) { start(); continue; }
+    running.delete(got.e);
+    if (got.r?.ok) return got.r;
+    last = got.r ?? last;
+    if (next < models.length) start();
+  }
+  return last;
+}
+
 // Gemini's models in turn, each with its keys in turn. Streamed (Server-Sent Events): the stream starts answering
 // where a plain request can sit silent for a long time.
 async function geminiChain({ role, contents, deep = false, dialect = null, waited = false }) {
   let last = { status: 502, error: 'AI service unreachable' };
   const start = Date.now();
   const models = deep ? [...new Set([...GEMINI_DEEP_MODELS, ...GEMINI_MODELS])] : GEMINI_MODELS;
-  for (const model of models) {
+  // One model after another; an ordinary question does not wait out a model that hangs: after MODEL_HEDGE the next one starts beside it and
+  // the first good answer wins (24 Dec 2026: Gemini 4 hung for 14 s, and the browser gave up at 20 s with nothing).
+  const r = await firstModel(models, async (model) => {
     const big = deep && GEMINI_DEEP_MODELS.includes(model);
-    if (deep && Date.now() - start > DEEP_TOTAL - (big ? DEEP_TIMEOUT : GEMINI_TIMEOUT)) continue; // no time left for this one
-    const r = await poolCall(model, (key, index, signal) => geminiOnce({ key, signal, role, contents, model, thinking: deep ? 'high' : 'low', dialect }),
+    if (deep && Date.now() - start > DEEP_TOTAL - (big ? DEEP_TIMEOUT : GEMINI_TIMEOUT)) return null; // no time left for this one
+    const x = await poolCall(model, (key, index, signal) => geminiOnce({ key, signal, role, contents, model, thinking: deep ? 'high' : 'low', dialect }),
       { timeoutMs: big ? DEEP_TIMEOUT : GEMINI_TIMEOUT, hedgeMs: big ? 0 : HEDGE_MS });
-    if (r.ok) {
-      const g = r.value;
-      if (!g.error) { g.deep = big; g.key = r.index + 1; g.provider = 'gemini'; }
-      return g;
-    }
-    last = r.status === 504 ? { status: 504, error: 'AI service too slow' } : r.status === 429 ? { status: 429, error: 'busy, try again in a minute' } : { status: 502, error: 'AI service unreachable' };
-  }
+    if (x.ok && !x.value.error) { x.value.deep = big; x.value.key = x.index + 1; x.value.provider = 'gemini'; }
+    return x;
+  }, deep ? Infinity : MODEL_HEDGE);
+  if (r?.ok) return r.value;
+  if (r) last = r.status === 504 ? { status: 504, error: 'AI service too slow' } : r.status === 429 ? { status: 429, error: 'busy, try again in a minute' } : { status: 502, error: 'AI service unreachable' };
   const back = waited || deep ? Infinity : soonest(geminiKeys(), GEMINI_MODELS);
   if (last.status === 429 && back <= BUSY_WAIT && Date.now() - start < 6_000) { // a crowded minute: a short wait beats "no answer"
     await new Promise((r) => setTimeout(r, back + Math.random() * 400)); // not everyone at the same instant

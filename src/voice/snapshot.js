@@ -118,7 +118,8 @@ export function officerSnapshot(ctx, role, { clim, soilData, templateFn, advisor
     return { bins, normal, risk, peak, peakK };
   };
 
-  const open = s.requests.filter((r) => r.union === union.id && r.status === 'open').sort((a, b) => PR[a.priority] - PR[b.priority] || b.created - a.created);
+  // urgent first, then whoever has waited longest: the same order as the agent's tasks (engine/chakra.js officerTasks), so Chakra names one farmer, not two
+  const open = s.requests.filter((r) => r.union === union.id && r.status === 'open').sort((a, b) => PR[a.priority] - PR[b.priority] || a.created - b.created);
   const mapReq = (r) => {
     const fm = farmerOf(r.farmerId);
     const sy = SYMPTOMS[r.symptom];
