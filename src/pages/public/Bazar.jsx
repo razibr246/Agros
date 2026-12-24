@@ -99,7 +99,7 @@ function Board({ bz }) {
                 <p>{T(`${n(p.leftKg)} কেজি বাকি (মোট ${n(p.qtyKg)})`, `${n(p.leftKg)} kg left of ${n(p.qtyKg)}`)}{p.readyOn && ` · ${T('প্রস্তুত', 'ready')} ${new Date(p.readyOn).toLocaleDateString()}`}</p>
                 <p className="text-muted">{p.ownerName} · {T(ROLES[p.ownerRole]?.bn ?? p.ownerRole, ROLES[p.ownerRole]?.en ?? p.ownerRole)} · {upazilaName(p.upazila, s.lang)}</p>
                 {p.note && <p className="text-[13.5px] text-ink/80">“{p.note}”</p>}
-                {me && OFFER_ROLES.includes(me.role) && me.id !== p.ownerId && (
+                {me && OFFER_ROLES.includes(me.role) && !p.mine && (
                   offerFor === p.id ? <OfferForm post={p} onDone={() => { setOfferFor(null); load(); bz.reload(); }} /> : <Button className="mt-2 w-full" onClick={() => setOfferFor(p.id)}><Send size={16} />{T('দর দিন', 'Make an offer')}</Button>
                 )}
               </div>

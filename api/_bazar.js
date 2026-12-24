@@ -21,6 +21,10 @@ const OFFER_ID = /^bo-[a-z0-9]{8,9}-[a-z0-9]{6}$/;
 
 const toPost = (r) => r && ({ id: r.id, ownerId: r.owner_id, ownerName: r.owner_name, ownerRole: r.owner_role, upazila: r.upazila, crop: r.crop, qtyKg: Number(r.qty_kg), leftKg: Number(r.left_kg), priceBdtPerKg: Number(r.price_bdt_per_kg), readyOn: r.ready_on ? String(r.ready_on).slice(0, 10) : null, photo: r.photo ?? null, note: r.note ?? '', status: r.status, createdAt: r.created_at, updatedAt: r.updated_at });
 const toOffer = (r) => r && ({ id: r.id, postId: r.post_id, buyerId: r.buyer_id, buyerName: r.buyer_name, qtyKg: Number(r.qty_kg), priceBdtPerKg: Number(r.price_bdt_per_kg), message: r.message ?? '', status: r.status, note: r.note ?? null, createdAt: r.created_at, answeredAt: r.answered_at ?? null });
+// What leaves the server: `mine` instead of anyone's account id. An AC- id is a plain hash of role + phone, and the board is open to
+// everyone, so an id there would give the phone number away.
+const showPost = (p, me = null) => { if (!p) return p; const { ownerId, ...rest } = p; return { ...rest, mine: Boolean(me) && ownerId === me }; };
+const showOffer = (o, me = null) => { if (!o) return o; const { buyerId, ...rest } = o; return { ...rest, mine: Boolean(me) && buyerId === me }; };
 const fromPost = (p) => ({ id: p.id, owner_id: p.ownerId, owner_name: p.ownerName, owner_role: p.ownerRole, upazila: p.upazila, crop: p.crop, qty_kg: p.qtyKg, left_kg: p.leftKg, price_bdt_per_kg: p.priceBdtPerKg, ready_on: p.readyOn, photo: p.photo, note: p.note, status: p.status, created_at: p.createdAt, updated_at: p.updatedAt });
 
 export function memoryBazarStore(accountOf = async () => null) {
@@ -99,7 +103,8 @@ export function makeBazarHandler({ env = process.env, store: storeIn, rateLimit 
 
     if (req.method === 'GET' && !q.op) {
       const rows = await store.board({ crop: q.crop ? String(q.crop).slice(0, 40) : null, upazila: q.upazila ? String(q.upazila).slice(0, 60) : null });
-      return res.status(200).json({ posts: rows.map(toPost) });
+      const viewer = (await readSession(req, secret))?.id ?? null;
+      return res.status(200).json({ posts: rows.map((r) => showPost(toPost(r), viewer)) });
     }
 
     const me = await readSession(req, secret);
@@ -118,13 +123,13 @@ export function makeBazarHandler({ env = process.env, store: storeIn, rateLimit 
         const p = toPost(await store.post(o.postId));
         myOffers.push({ ...o, post: p ? { id: p.id, crop: p.crop, ownerName: p.ownerName, upazila: p.upazila, priceBdtPerKg: p.priceBdtPerKg, status: p.status, photo: p.photo } : null, sellerPhone: o.status === 'accepted' && p ? await phoneOf(p.ownerId) : null });
       }
-      return res.status(200).json({ myPosts, offersOnMine: onMine, myOffers, unseen: unseen({ myPosts, offersOnMine: onMine, myOffers }, q.since ? String(q.since) : null), at: now().toISOString() });
+      return res.status(200).json({ myPosts: myPosts.map((p) => showPost(p, acct.id)), offersOnMine: onMine.map((o) => showOffer(o, acct.id)), myOffers: myOffers.map((o) => showOffer(o, acct.id)), unseen: unseen({ myPosts, offersOnMine: onMine, myOffers }, q.since ? String(q.since) : null), at: now().toISOString() });
     }
 
     if (req.method === 'GET' && q.op === 'office') {
       if (!['officer', 'admin'].includes(acct.role)) return sendErr(res, 403, 'Only the upazila office sees this.', 'শুধু উপজেলা অফিস দেখতে পারে।');
       const upz = acct.role === 'admin' ? null : acct.upazila;
-      return res.status(200).json({ posts: (await store.officePosts(upz)).map(toPost), offers: (await store.officeOffers(upz)).map(toOffer) });
+      return res.status(200).json({ posts: (await store.officePosts(upz)).map((p) => showPost(toPost(p))), offers: (await store.officeOffers(upz)).map((o) => showOffer(toOffer(o))) });
     }
     if (req.method !== 'POST') { res.setHeader('Allow', 'GET, POST'); return sendErr(res, 405, 'Method not allowed.'); }
 
@@ -142,7 +147,7 @@ export function makeBazarHandler({ env = process.env, store: storeIn, rateLimit 
       const v = validatePost(body, { now: now() });
       if (!v.ok) return res.status(422).json({ error: { en: 'Some details need fixing.', bn: 'কিছু তথ্য ঠিক করতে হবে।' }, fields: v.errors });
       const row = await store.insertPost(fromPost({ id: rid('bp'), ownerId: acct.id, ownerName: acct.name, ownerRole: acct.role, upazila: acct.upazila, ...v.value, leftKg: v.value.qtyKg, status: 'open', createdAt: at, updatedAt: at }));
-      return res.status(201).json({ post: toPost(row) });
+      return res.status(201).json({ post: showPost(toPost(row), acct.id) });
     }
 
     if (body.op === 'close') {
@@ -165,7 +170,7 @@ export function makeBazarHandler({ env = process.env, store: storeIn, rateLimit 
       const v = validateOffer(p, body);
       if (!v.ok) return res.status(422).json({ error: { en: 'Some details need fixing.', bn: 'কিছু তথ্য ঠিক করতে হবে।' }, fields: v.errors });
       const row = await store.insertOffer({ id: rid('bo'), post_id: p.id, buyer_id: acct.id, buyer_name: acct.name, qty_kg: v.value.qtyKg, price_bdt_per_kg: v.value.priceBdtPerKg, message: v.value.message, status: 'pending', created_at: at });
-      return res.status(201).json({ offer: toOffer(row) });
+      return res.status(201).json({ offer: showOffer(toOffer(row), acct.id) });
     }
 
     if (body.op === 'answer') {
@@ -186,7 +191,7 @@ export function makeBazarHandler({ env = process.env, store: storeIn, rateLimit 
         const before = offers.find((y) => y.id === x.id);
         if (before.status !== x.status) await store.updateOffer(x.id, { status: x.status, note: x.note ?? null, answered_at: at });
       }
-      return res.status(200).json({ post: out.post, offer: out.offers.find((x) => x.id === oid) });
+      return res.status(200).json({ post: showPost(out.post, acct.id), offer: showOffer(out.offers.find((x) => x.id === oid), acct.id) });
     }
 
     return sendErr(res, 400, 'Unknown operation.');

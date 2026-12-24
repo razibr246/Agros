@@ -38,6 +38,8 @@ describe('api/bazar', () => {
     assert.equal((await call(B, { method: 'POST', headers: buyer.headers, body: { op: 'post', crop: 'Potato', qty: 1, price: 1 } })).statusCode, 403, 'a buyer does not post crops');
     const board = await call(B, { method: 'GET' });
     assert.equal(board.body.posts.length, 1);
+    assert.equal(board.body.posts[0].mine, false);
+    assert.equal((await call(B, { method: 'GET', headers: farmer.headers })).body.posts[0].mine, true, 'the seller sees which post is theirs');
     assert.equal(JSON.stringify(board.body).includes('01711000301'), false, 'the public board shows no phone');
     assert.equal((await call(B, { method: 'POST', headers: farmer.headers, body: { op: 'offer', postId: pid, qtyKg: 10, priceBdtPerKg: 20 } })).statusCode, 403, 'no offers on your own post');
     const off = await call(B, { method: 'POST', headers: buyer.headers, body: { op: 'offer', postId: pid, qtyKg: 600, priceBdtPerKg: 23, message: 'Can collect Friday' } });
@@ -60,6 +62,8 @@ describe('api/bazar', () => {
     assert.equal(office.body.posts.length, 1);
     assert.equal(office.body.offers.length, 1);
     assert.equal((await call(B, { method: 'GET', headers: buyer.headers, query: { op: 'office' } })).statusCode, 403);
+    const all = JSON.stringify([post, board, off, fmine, acc, bmine, office].map((r) => r.body));
+    assert.doesNotMatch(all, /AC-|ownerId|buyerId/, 'no account id leaves the server: it is a hash of the phone');
   });
 
   it('closing a post declines what was waiting; bad input is refused', async () => {
