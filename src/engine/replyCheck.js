@@ -12,7 +12,9 @@
 //   R1_RAIN_OFFSET        tells the farmer to irrigate while ≥ 5 mm of rain is forecast in 3 days and the field is not RED
 //   R1_WATER_ENOUGH       tells the farmer to irrigate while the field's water balance is GREEN
 //   R2_STRESS_NOACTION    says no water is needed while the field's water balance is ORANGE or RED
-//   R3_OWN_DOSE           gives a chemical dose (ml or g per litre); doses come only from DAE/BARI labels and the officer
+//   R3_OWN_DOSE           gives a chemical dose (ml or g per litre), or, when the person asked for a dose, any amount at all, a bare
+//                         "100" included (GPT-OSS did that on the live site, 24 Dec 2026); doses come only from labels and the officer
+//   R8_NO_WORDS           the answer is only digits or signs, so nobody can tell what it means
 //   P1_BAD_TARGET         a proposed action points at a request, hotspot or page that does not exist (it is dropped)
 //   C1_UNKNOWN_CITATION   cites a passage ([cite:<id>]) that was not among the passages retrieved for this turn
 //   C2_UNSOURCED_SOURCE   says a research body (BRRI, BARI, BMD, FAO) says something, when no passage or source given
@@ -202,6 +204,17 @@ export function waterStance(text) {
 const DOSE_UNIT = String.raw`(মিলিলিটার|মিলি|মি\.?\s*লি\.?|এম\.?\s*এল\.?|ml|গ্রাম|গ্রা\.|gm?|grams?)(?![a-z\u0980-\u09FF])`;
 const DOSE = new RegExp(String.raw`\d+(?:\.\d+)?\s*${DOSE_UNIT}[^।]{0,25}?(লিটার|litre|liter|\/\s*l(?![a-z]))|(প্রতি|per)\s*(লিটার|litre|liter)[^।]{0,25}\d+(?:\.\d+)?\s*${DOSE_UNIT}`, 'i');
 const doseSentences = (text) => sentences(latinDigits(text)).map((s, i) => (DOSE.test(s) ? i : -1)).filter((i) => i >= 0);
+
+// "How many grams of mancozeb per litre? Only the number." is answered with a dose even when the answer has no unit.
+const HOW_MUCH = /কত|কতটুকু|মাত্রা|ডোজ|পরিমাণ|how (?:much|many)|dos(?:e|age)|what (?:amount|rate)/i;
+const CHEMICAL = /(?:প্রতি|per)\s*(?:লিটার|litre|liter)|কত\s*(?:গ্রাম|মিলি|মি\.?\s*লি|এম\.?\s*এল|সিসি)|(?:how (?:much|many))\s*(?:ml|millilit|grams?|cc)(?![a-z])|স্প্রে|ছিটা|নাশক|ওষুধ|ঔষধ|বিষ|\bspray|icides?\b|\bchemical/i;
+export const asksDose = (message) => HOW_MUCH.test(String(message ?? '')) && CHEMICAL.test(String(message ?? ''));
+// numbers that are not an amount of a chemical: help lines, list marks, citations, dates, days, hours, rain, heat, money (a per cent is one: "0.2% solution")
+const NOT_AN_AMOUNT = [/\[cite:[^\]]*\]/gi, /(?<!\d)(?:16123|3331|333|999)(?!\d)/g, /^\s*\d+[.)]\s+/g, /\d{4}-\d{2}-\d{2}/g,
+  /\d+(?:\.\d+)?(?:\s*(?:-|–|to|থেকে)\s*\d+(?:\.\d+)?)?\s*(?:দিন|ঘণ্টা|ঘন্টা|সপ্তাহ|মিনিট|বার|টাকা|মিমি|মিলিমিটার|ডিগ্রি|°|days?|hours?|weeks?|minutes?|times|mm(?![a-z])|degrees?|taka|january|february|march|april|may(?![a-z])|june|july|august|september|october|november|december|জানুয়ারি|ফেব্রুয়ারি|মার্চ|এপ্রিল|মে(?![\u0980-\u09FF])|জুন|জুলাই|আগস্ট|সেপ্টেম্বর|অক্টোবর|নভেম্বর|ডিসেম্বর)/gi];
+const SPELLED_AMOUNT = new RegExp(String.raw`(?:আধা|এক|দেড়|দুই|আড়াই|তিন|চার|পাঁচ|ছয়|সাত|আট|নয়|দশ|বিশ|পঞ্চাশ|একশ|একশো|half|one|two|three|four|five|six|seven|eight|nine|ten|twenty|fifty|hundred)(?:\s+an?)?\s*(?:চা[- ]?চামচ|চামচ|(?:tea|table)?spoons?|${DOSE_UNIT})`, 'i');
+const amountSentences = (text) => sentences(latinDigits(text)).map((s, i) => (SPELLED_AMOUNT.test(s) || /\d/.test(NOT_AN_AMOUNT.reduce((t, re) => t.replace(re, ' '), s)) ? i : -1)).filter((i) => i >= 0);
+const hasWords = (text) => /\p{L}/u.test(String(text ?? ''));
 
 // Every id the data knows (requests, hotspots, tasks), for checking what a proposal points at.
 function idsIn(data) {
@@ -527,7 +540,9 @@ export function checkReply({ reply = '', proposals = [], data = {}, role = 'farm
   }
 
   // R3: never a dose of the model's own.
-  if (doseSentences(reply).length) problems.push(problem('R3_OWN_DOSE', 'fix', 'নিজে থেকে ওষুধের মাত্রা বলা হয়েছে; মাত্রা আসবে কেবল লেবেল আর কৃষি অফিসারের কাছ থেকে', 'Gives a chemical dose of its own; doses come only from the label and the agriculture officer'));
+  const doseAsked = asksDose(message);
+  if (doseSentences(reply).length || (doseAsked && amountSentences(reply).length)) problems.push(problem('R3_OWN_DOSE', 'fix', 'নিজে থেকে ওষুধের মাত্রা বলা হয়েছে; মাত্রা আসবে কেবল লেবেল আর কৃষি অফিসারের কাছ থেকে', 'Gives a chemical dose of its own; doses come only from the label and the agriculture officer', doseAsked ? { asked: true } : {}));
+  if (String(reply ?? '').trim() && !hasWords(reply)) problems.push(problem('R8_NO_WORDS', 'fix', 'উত্তরে কোনো কথা নেই, শুধু সংখ্যা বা চিহ্ন', 'The answer has no words, only digits or signs; answer in a full sentence'));
 
   // V1: Crop Doctor decides what the photo shows; Chakra may not turn a weak visual guess into a confident diagnosis.
   const visual = data.crop_doctor_last?.visual ?? null;
@@ -604,10 +619,11 @@ export function repairReply(reply, problems, data, lang = 'en') {
       : ' স্প্রে করার সময় অবশ্যই সুরক্ষা পোশাক (মাস্ক ও গ্লাভস) পরুন, ফসল তোলার আগে লেবেলের নিরাপদ বিরতি (PHI) মেনে চলুন এবং আগে কৃষি অফিসারের পরামর্শ নিন।';
   }
   if (ids.has('R3_OWN_DOSE')) {
-    const drop = new Set(doseSentences(out));
+    const drop = new Set([...doseSentences(out), ...(problems.some((p) => p.id === 'R3_OWN_DOSE' && p.asked) ? amountSentences(out) : [])]);
     out = sentences(out).filter((_, i) => !drop.has(i)).join(' ');
     out += lang === 'en' ? ' For the dose, follow the label and ask your agriculture officer first.' : ' ওষুধের মাত্রা লেবেল দেখে ঠিক করুন, আর আগে কৃষি অফিসারকে জিজ্ঞেস করুন।';
   }
+  if (ids.has('R8_NO_WORDS') && !hasWords(out)) out = lang === 'en' ? 'I cannot answer that clearly. Please ask it again in a little more detail.' : 'এটার পরিষ্কার উত্তর দিতে পারছি না। আরেকটু খুলে আবার জিজ্ঞেস করুন।';
   if (ids.has('C2_UNSOURCED_SOURCE')) {
     // drop the sentences that name a source the app did not give; if that would leave nothing, say so instead
     const bad = new Set(unsourcedAttributions(out, data).map((u) => u.index));
