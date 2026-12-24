@@ -1,0 +1,14 @@
+name: Something is wrong
+description: A page, a number or an answer that is not right
+body:
+  - type: input
+    id: page
+    attributes: { label: Which page?, placeholder: "/farmer/plan" }
+    validations: { required: true }
+  - type: textarea
+    id: seen
+    attributes: { label: What did you see, and what did you expect?, description: Bangla or English. Please leave out names and phone numbers. }
+    validations: { required: true }
+  - type: input
+    id: device
+    attributes: { label: Phone or computer, and browser }

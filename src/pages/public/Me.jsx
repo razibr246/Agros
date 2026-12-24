@@ -17,6 +17,7 @@ import { DESK_OF } from '../desk/Desk';
 import { ROLE_ICON, APPOINTED, STATUS_TONE as TONE, HOME_OF } from '../../components/accounts/roleUi';
 import MemberCard from '../../components/accounts/MemberCard';
 import { Application, LandCard, SealCard, when } from '../../components/accounts/AccountSections';
+import ConfirmPhone from '../../components/accounts/ConfirmPhone';
 import ConnectPanel from '../../components/accounts/ConnectPanel';
 
 
@@ -58,6 +59,7 @@ export default function Me() {
         </div>
       </Card>
 
+      <ConfirmPhone />
       {me.agent && me.status !== 'active' && <Application me={me} />}
       {me.status === 'active' && <ConnectPanel me={me} />}
       {me.role === 'farmer' && me.status === 'active' && <LandCard me={me} />}

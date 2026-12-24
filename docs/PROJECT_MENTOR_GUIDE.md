@@ -50,7 +50,7 @@ more reliable than its size. Reading the gridded products from Earthdata instead
 
 ## 4. The AI, and what checks it
 
-Full list in the README's [Use of AI](../README.md#use-of-ai). In short: the Chakra Agent talks through Gemini 3.8
+Full list in the README's [How it works](../README.md#how-it-works). In short: the Chakra Agent talks through Gemini 3.8
 Flash (fallbacks 3.5 and 3.1 Flash-Lite, Gemini 4 Argon for deep questions) or Claude Opus 5.5 / Fable 5.1
 (`api/agent.js`); the crop doctor uses Claude Opus 5.5 or Gemini 3.8 Flash (`api/doctor.js`); call notes use Groq
 Whisper large-v3-turbo and Gemini (`api/transcribe.js`); the natural voice is Gemini TTS (`api/tts.js`).
@@ -92,7 +92,7 @@ so requests and replies stay in the visitor's own browser.
 ## 8. Before and during the event
 
 The repository existed before the event: the first commit (21 October 2026) already holds most of the app, and the
-README's [What was built before and during the event](../README.md#what-was-built-before-and-during-the-event)
+README's [changelog](CHANGELOG.md)
 lists what came after the challenge statement. This is a disclosure, not a claim of eligibility; the team is putting
 the timeline to the Barishal Local Lead in writing and will follow their ruling.
 

@@ -427,6 +427,19 @@ export function makeAccountsHandler({ env = process.env, store: storeIn, rateLim
       return res.status(200).json({ account: publicAccount(toAccount(row)) });
     }
 
+    // Someone who signed up without a code (none could be sent, or the bot was away) proves the number later from their profile.
+    if (op === 'verify_phone') {
+      const me = await session(req, store);
+      if (!me) return sendErr(res, 401, 'Not signed in.', 'সাইন ইন করা নেই।');
+      if (await limited(req, res, 'acct-verify', 20, 3600, me.id)) return;
+      const proof = await otp.readProof(body.phoneProof, { purpose: 'signup', value: me.row.phone });
+      if (!proof?.confirmed) return res.status(422).json({ error: { en: 'The code was for another number. Use the number of this account.', bn: 'কোডটি অন্য নম্বরের। এই অ্যাকাউন্টের নম্বরটিই দিন।' } });
+      if (!(await otp.spend(proof.id))) return res.status(401).json({ error: { en: 'That code was used already. Ask for a new one.', bn: 'কোডটি আগেই ব্যবহার হয়েছে। নতুন কোড নিন।' } });
+      const row = await store.update(me.id, safePatch({ details: { ...me.row.details, verified: { ...me.row.details?.verified, phone: true } } }));
+      await store.audit({ entityType: 'account', entityId: me.id, actorSub: me.id, actorRole: me.role, action: 'phone_confirmed', payload: { at } });
+      return res.status(200).json({ account: publicAccount(toAccount(row)) });
+    }
+
     if (op === 'login') {
       if (await limited(req, res, 'acct-login', 60, 900)) return;
       const phone = normalisePhone(body.phone);

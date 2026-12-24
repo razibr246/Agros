@@ -99,3 +99,15 @@ test('a rejected key reads as not configured, not as a crash', () => withEnv({ .
   await handler(call({ audio: AUDIO, mime: 'audio/webm' }), res);
   assert.equal(res.statusCode, 503);
 }));
+
+test('a recording that cannot be read is the recording’s fault (422), and the letters decide the language', () => withEnv({ ...NO_STORE, GEMINI_API_KEY: 'k-audio', GROQ_API_KEY: undefined, GEMINI_API_KEYS: undefined }, async () => {
+  globalThis.fetch = async () => ({ ok: false, status: 400, text: async () => 'Invalid audio' });
+  const bad = response(); await handler(call({ audio: AUDIO, mime: 'audio/wav' }), bad);
+  assert.equal(bad.statusCode, 422);
+  globalThis.fetch = async () => geminiAnswer({ language: 'bn', text: 'What should I plant?', segments: [] });
+  const en = response(); await handler(call({ audio: AUDIO, mime: 'audio/wav' }), en);
+  assert.equal(en.body.transcript.lang, 'en');
+  globalThis.fetch = async () => ({ ok: false, status: 400, text: async () => 'API key not valid. Please pass a valid API key.' });
+  const key = response(); await handler(call({ audio: AUDIO, mime: 'audio/wav' }), key);
+  assert.equal(key.statusCode, 503); // a bad key is ours to fix, never blamed on the recording
+}));

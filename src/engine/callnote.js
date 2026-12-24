@@ -79,7 +79,8 @@ export function normalizeTranscript(raw) {
     return { who, text: str(s.text ?? s.content, 2000), start, end: Math.max(start, end) };
   }).filter((s) => s.text);
   const text = (str(r.text ?? r.full_text ?? r.transcript, 40_000) || segs.map((s) => s.text).join(' ')).trim();
-  const lang = /^(bn|en)$/.test(str(r.language ?? r.lang, 10)) ? str(r.language ?? r.lang, 10) : /[ঀ-৿]/.test(text) ? 'bn' : 'en';
+  // the letters decide, not the model's label: it once called an English sentence Bangla
+  const lang = /[ঀ-৿]/.test(text) ? 'bn' : /[a-z]/i.test(text) ? 'en' : (r.language ?? r.lang) === 'bn' ? 'bn' : 'en';
   return { text, lang, segments: segs.length ? segs : text ? [{ who: 'other', text, start: 0, end: 0 }] : [] };
 }
 

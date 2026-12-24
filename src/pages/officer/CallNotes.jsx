@@ -29,6 +29,7 @@ const RULE_TEXT = {
 const FAIL = {
   'transcription not configured': ['লেখায় রূপান্তর চালু নেই (GEMINI_API_KEY বা GROQ_API_KEY দরকার)।', 'Transcription is not switched on (needs GEMINI_API_KEY or GROQ_API_KEY).'],
   'transcription busy, try again in a minute': ['এআই এখন ব্যস্ত, এক মিনিট পরে আবার চেষ্টা করুন।', 'The AI is busy; try again in a minute.'],
+  'audio could not be read': ['রেকর্ডে কোনো কথা পাওয়া যায়নি বা ফাইলটি নষ্ট। আবার রেকর্ড করুন।', 'The recording is empty or damaged. Record it again.'],
   'audio too long': ['রেকর্ডটা বেশি লম্বা। ৫ মিনিটের মধ্যে রাখুন।', 'The recording is too long. Keep it under 5 minutes.'],
 };
 const recorderType = () => (typeof MediaRecorder === 'undefined' ? null : ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/mp4', 'audio/webm'].find((t) => MediaRecorder.isTypeSupported?.(t)) ?? '');

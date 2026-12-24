@@ -219,6 +219,7 @@ export function AccountsProvider({ children }) {
     demoCodes.current[id] = r.sent;
     return r.ok ? { ok: true, proof: id, confirmed: false } : { ok: false, message: { en: 'That code is not right, or its time is over.', bn: 'কোড মেলেনি, বা সময় শেষ।' } };
   }, [mode]);
+  const verifyPhone = useCallback(async (phoneProof) => { const r = await call({ op: 'verify_phone', phoneProof }); if (r.ok) setMe(r.account); return r; }, []);
   const resetPassword = useCallback((input) => call({ op: 'reset', ...input }), []);
   // The person's own row read again: the office may have decided since.
   const refresh = useCallback(async () => {
@@ -233,11 +234,11 @@ export function AccountsProvider({ children }) {
   const clearThisBrowser = useCallback(() => { save(emptyAccounts()); localStorage.removeItem(ME_KEY); setMe(null); }, []);
 
   const value = useMemo(() => ({
-    mode, ready, me, channels, localServer, signup, login, logout, queueFor, review, sendLand, sendField, otpStart, otpVerify, resetPassword, refresh, openSampleOfficer, national, appoint, clearThisBrowser,
+    mode, ready, me, channels, localServer, signup, login, logout, queueFor, review, sendLand, sendField, otpStart, otpVerify, verifyPhone, resetPassword, refresh, openSampleOfficer, national, appoint, clearThisBrowser,
     all: mode === 'demo' ? Object.values(state.accounts).map(publicAccount) : [],
     log: mode === 'demo' ? state.log : [],
     intact: mode === 'demo' ? accountsIntact(state.log) : null,
-  }), [mode, ready, me, channels, localServer, signup, login, logout, queueFor, review, sendLand, sendField, otpStart, otpVerify, resetPassword, refresh, openSampleOfficer, national, appoint, clearThisBrowser, state]);
+  }), [mode, ready, me, channels, localServer, signup, login, logout, queueFor, review, sendLand, sendField, otpStart, otpVerify, verifyPhone, resetPassword, refresh, openSampleOfficer, national, appoint, clearThisBrowser, state]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

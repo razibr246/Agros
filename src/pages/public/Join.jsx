@@ -59,6 +59,7 @@ export default function Join() {
   const [busy, setBusy] = useState(false);
   const [fail, setFail] = useState(null);
   const [done, setDone] = useState(null);
+  const [later, setLater] = useState(false);
   const top = useRef(null);
 
   // Open a role: pick up this tab's half-filled form if there is one.
@@ -85,7 +86,8 @@ export default function Join() {
   };
   const checked = useMemo(() => (role ? validateSignup(input) : { errors: {} }), [role, JSON.stringify(input)]); // eslint-disable-line react-hooks/exhaustive-deps
   const errs = { ...checked.errors, ...server };
-  if (role && !errs.phone && !proven && (channels.required || channels.screen || channels.telegram || channels.sms)) errs.otp = 'otp';
+  const mayWait = !channels.required && channels.telegram && !channels.screen; // the code is not the only way in: the office calls, or it is done later
+  if (role && !errs.phone && !proven && !(mayWait && later) && (channels.required || channels.screen || channels.telegram || channels.sms)) errs.otp = 'otp';
 
   const papers = role && role !== 'farmer' ? fieldsFor(role, f) : [];
   const steps = !role ? [] : [
@@ -184,6 +186,10 @@ export default function Join() {
                     <div data-err={tried && errs.otp ? '1' : undefined}>
                       <OtpBox value={phone ?? ''} valid={!!phone} proof={proofs.phone} onProof={(p) => { setProofs((x) => ({ ...x, phone: p })); setTried(false); }} />
                       {tried && !errs.phone && <FieldErr>{errs.otp && L(ERR.otp)}</FieldErr>}
+                      {mayWait && phone && !proven && <label className="mt-4 flex min-h-11 cursor-pointer items-start gap-3 text-[15px] leading-6 text-ink/85">
+                        <input type="checkbox" checked={later} onChange={(e) => { setLater(e.target.checked); setTried(false); }} className="mt-0.5 h-5 w-5 shrink-0 accent-primary-700" />
+                        <span>{T('টেলিগ্রাম নেই বা কোড আসছে না? পরে নিশ্চিত করব। তত দিন নম্বরটি "নিশ্চিত নয়" লেখা থাকবে।', 'No Telegram, or the code does not come? I will confirm it later. Until then the number is marked "not confirmed".')}</span>
+                      </label>}
                     </div>
                   </>
                 )}

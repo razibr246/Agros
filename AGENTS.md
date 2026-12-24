@@ -493,7 +493,7 @@ production dependencies, a container that does not start, or invalid `deploy/k8s
     `engine/signupAgent.js` checks each sign-up on the server (NID, licence, vehicle or plot used twice, dates); it advises, the officer decides. Land details
     are optional, reviewed on their own (`op: 'land'`), and "seen" never means ownership.
   - One-time codes: `api/_otp.js` (SMS, Telegram bot, email; on a local server only, a code on the screen marked DEMO, which can never reset a password).
-    `verified.phone` is true only for a code that went to that phone. SMS sending is shared through `api/_smsSend.js`.
+    `verified.phone` is true only for a code that went to that phone. Where codes are optional (Telegram only) `/join` lets a person confirm later, on `/me` (`op: 'verify_phone'`, `ConfirmPhone.jsx`). The owner puts the live settings on Vercel with `scripts/setup_live.sh`. SMS sending is shared through `api/_smsSend.js`.
   - Who is signed in: only `readLiveSession(req, secret, accountOf)` (with `accountReader(env)` where there is no store). It reads the row again, so a changed
     password or a suspension ends the session. Never trust the cookie's own role.
   - Requests between accounts: `api/_connect.js`, `engine/connect.js`; people are named by a random `public_id`, and phone numbers open only after both agree. An officer may write first (`notice`), only inside

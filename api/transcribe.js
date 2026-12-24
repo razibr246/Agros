@@ -55,7 +55,10 @@ async function geminiHear({ audio, mime, lang, crop, dialect }) {
         body: JSON.stringify({ contents: [{ parts: [{ inline_data: { mime_type: mime, data: audio } }, { text: prompt(lang, crop, dialect) }] }], generationConfig: { temperature: 0.1, responseMimeType: 'application/json' } }),
         signal,
       });
-      if (!resp.ok) return { status: resp.status, body: typeof resp.text === 'function' ? await resp.text().catch(() => '') : '' };
+      if (!resp.ok) {
+        const body = typeof resp.text === 'function' ? await resp.text().catch(() => '') : '';
+        return { status: resp.status === 400 && /api[ _]key/i.test(body) ? 401 : resp.status, body }; // Google says 400 for a bad key too: that is ours, not the recording's
+      }
       const data = await resp.json();
       const text = data?.candidates?.[0]?.content?.parts?.map((p) => p?.text).filter((p) => typeof p === 'string').join('\n');
       const j = extractJson(text);
@@ -127,6 +130,7 @@ export default async function handler(req, res) {
     }
     if (out?.auth) return res.status(503).json({ error: 'transcription not configured' });
     if (out?.busy) return res.status(503).json({ error: 'transcription busy, try again in a minute' });
+    if (out?.error === 'gemini 400') return res.status(422).json({ error: 'audio could not be read' }); // an empty or broken recording, not a fault here
     return res.status(502).json({ error: 'transcription failed' });
   } catch {
     return res.status(502).json({ error: 'transcription failed' });

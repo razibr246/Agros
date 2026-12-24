@@ -89,6 +89,25 @@ describe('one-time codes', () => {
     assert.equal((await x.post({ ...farmer, phoneProof: ok.body.proof })).body.account.verified.phone, true);
   });
 
+  it('a number can be confirmed later, only by its own account and only once', async () => {
+    const x = setup(TG), bot = { 'x-agros-n8n-secret': BOT };
+    const signed = await x.post(farmer); assert.equal(signed.status, 201, 'Telegram is optional, so sign-up is not held up');
+    assert.equal(signed.body.account.verified.phone, false);
+    const cookie = { cookie: x.cookie(signed) };
+    const proofFor = async (n) => {
+      const s = await x.post({ op: 'otp_start', value: n, channel: 'telegram' }), id = /otp_[ls]([\w-]{22})$/.exec(s.body.link)[1];
+      const { body } = await x.post({ op: 'otp_telegram', id, phone: n }, bot);
+      return (await x.post({ op: 'otp_check', id, value: n, code: body.code })).body.proof;
+    };
+    const proof = await proofFor(PHONE);
+    assert.equal((await x.post({ op: 'verify_phone', phoneProof: proof })).status, 401, 'signed in only');
+    assert.equal((await x.post({ op: 'verify_phone', phoneProof: await proofFor('01999999999') }, cookie)).status, 422, 'another number proves nothing');
+    assert.equal((await x.post({ op: 'verify_phone' }, cookie)).status, 422);
+    const ok = await x.post({ op: 'verify_phone', phoneProof: proof }, cookie);
+    assert.equal(ok.status, 200); assert.equal(ok.body.account.verified.phone, true);
+    assert.equal((await x.post({ op: 'verify_phone', phoneProof: proof }, cookie)).status, 401, 'one use');
+  });
+
   it('a code on the screen exists only on a local server, confirms nothing and opens nothing', async () => {
     const x = setup({ AGROS_SESSION_SECRET: SECRET });
     const s = await x.post({ op: 'otp_start', value: PHONE, channel: 'screen', purpose: 'signup' });

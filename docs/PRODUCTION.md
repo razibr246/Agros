@@ -58,7 +58,9 @@ In live mode:
 
 1. Apply the schema to the live database first: `node scripts/db/migrate_neon.mjs --dry-run`, then without it.
 2. Set `AGROS_SESSION_SECRET` (32+ characters) and at least one way to send a code: `SMS_GATE_*` or `BULKSMSBD_*`, `TELEGRAM_BOT_USERNAME` with `AGROS_N8N_BOT_SECRET`, or `RESEND_API_KEY` with `OTP_EMAIL_FROM`.
-   Without SMS or Telegram an appointed officer cannot set a password.
+   Without SMS or Telegram an appointed officer cannot set a password. `bash scripts/setup_live.sh` puts these on Vercel from
+   `.env.local`; with `--sms` it also asks for the SMSGate phone's user and password.
+   Telegram codes come from the bot on the owner's Mac, so they need that Mac on; sign-up offers "confirm later" for when it is not.
 3. Make the first admin: `node --env-file=<live env> scripts/db/appoint_officer.mjs --phone 01… --role admin --name "…"`. That admin appoints officers at `/admin/appoint`.
 4. Run `npm run check:deploy`.
 
