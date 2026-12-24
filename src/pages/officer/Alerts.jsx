@@ -4,9 +4,10 @@
 // Nothing reaches farmers until the officer reads, edits and sends it.
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BellRing, TrendingDown, Droplets, ChevronRight, CloudRain, ThermometerSun, Snowflake, Bug, Satellite, Send, CheckCircle2, Loader2, RefreshCw, Users, ShieldCheck, Waves, Download, Lock, AlertTriangle } from 'lucide-react';
+import { BellRing, TrendingDown, Droplets, ChevronRight, CloudRain, ThermometerSun, Snowflake, Bug, Satellite, Send, CheckCircle2, Loader2, RefreshCw, Users, ShieldCheck, Download, Lock } from 'lucide-react';
+import HaorFloodCard from '../../components/fields/HaorFloodCard';
 import { useStore } from '../../store';
-import { PageHeader, Card, Button, Tags, EmptyState, Note, RISK_STYLE, SmsMeter, Badge } from '../../components/ui';
+import { PageHeader, Card, Button, Tags, EmptyState, Note, RISK_STYLE, SmsMeter } from '../../components/ui';
 import { ProvenanceBadges } from '../../components/compliance/AiDisclosure';
 import { RABI_CROPS, cropName } from '../../engine/crops';
 import { num, fmtDate, parseISO, todayDhaka, bnDigits, monthOf } from '../../engine/dates';
@@ -16,8 +17,6 @@ import { weatherWarnings } from '../../engine/weatherRisk';
 import { seriesNow } from '../../components/fields/useFieldWatch';
 import { readField } from '../../engine/fieldwatch';
 import { weekStart } from '../../engine/glut';
-import { haorFlashFloodAlert } from '../../engine/riverFlood';
-import { FTW_SAFEGUARD, agroPolygonScaleMismatch } from '../../engine/harmonize';
 import { DEFAULT_SURAKKHA_HUBS, hubMonitoringSummary, summarizeLoraDelta, validateVoiceConsent, revokeVoiceConsent } from '../../engine/surakkhaFL';
 import { daeDpiCapacity } from '../../engine/institutional';
 import { evaluateArt14OversightGate } from '../../engine/compliance';
@@ -90,7 +89,7 @@ function WeatherCard({ w, union, sign }) {
 }
 
 export default function Alerts() {
-  const { s, dispatch, T, L, toast, hotspots, farmerOf, parcels, officerUpazila, ffwcOfflineSim, art14Approvals } = useStore();
+  const { s, dispatch, T, L, toast, hotspots, farmerOf, parcels, officerUpazila, art14Approvals } = useStore();
   const lang = s.lang;
   const union = useOfficerUnion();
   const hs = hotspots.filter((h) => h.members.some((m) => m.union === union.id));
@@ -123,17 +122,6 @@ export default function Alerts() {
     }));
   };
 
-  // 72-hr Haor Flash-Flood & FFWC->SAR fallback status
-  const isHaorUpazila = officerUpazila.id === 'gowainghat';
-  const [haorMaturity, setHaorMaturity] = useState(84);
-  const haorAlert = useMemo(() => haorFlashFloodAlert({
-    sarSaturation: isHaorUpazila || ffwcOfflineSim ? 0.68 : 0.25,
-    barakRainMm36h: isHaorUpazila || ffwcOfflineSim ? 132 : 24,
-    ffwcGauge: ffwcOfflineSim ? null : { levelM: 10.2, dangerM: 10.75 },
-    ffwcOnline: !ffwcOfflineSim,
-    maturityPct: haorMaturity,
-  }), [isHaorUpazila, ffwcOfflineSim, haorMaturity]);
-
   // DAE SAAO DPI capacity & Art. 14 Human-Oversight gate
   const dpi = useMemo(() => daeDpiCapacity({ saaoCount: 28 }), []);
   const art14Approved = Boolean(art14Approvals?.alerts_broadcast?.humanApproved);
@@ -144,7 +132,6 @@ export default function Alerts() {
     reviewerId: art14Approvals?.alerts_broadcast?.reviewerId ?? null,
     reviewedAt: art14Approvals?.alerts_broadcast?.reviewedAt ?? null,
   }), [art14Approved, art14Approvals?.alerts_broadcast]);
-  const scaleWarning = useMemo(() => agroPolygonScaleMismatch({ polygonHa: 120, fieldHa: 0.4 }), []);
 
   const exportUnionFiboa = () => {
     const unionParcels = parcels.filter((p) => p.union === union.id);
@@ -281,7 +268,7 @@ export default function Alerts() {
       </div>
       <Note className="mt-6">{T('এখানে সতর্কবার্তা শুধু এই ব্রাউজারের ডেমোতে সংরক্ষিত হয়; কৃষকের ফোনে বা অন্য ডিভাইসে পৌঁছায় না। লাইভ বার্তা পাঠাতে অনুমোদিত কর্মকর্তা-লগইন ও সার্ভার সংযোগ দরকার।', 'Warnings here are saved only in this browser’s demo; they do not reach farmers’ phones or other devices. Live delivery requires authenticated officer access and a configured server.')} <Tags list={['AI']} /></Note>
 
-      {/* Surakkha-FL Privacy-Preserving Federated Pest Radar + 72h Haor SAR Fallback + DAE Art. 14 Oversight & Open Exports */}
+      {/* Surakkha-FL Privacy-Preserving Federated Pest Radar + haor flash-flood watch + DAE Art. 14 Oversight & Open Exports */}
       <div className="mt-6 grid gap-5 lg:grid-cols-2">
         <Card className="p-5 space-y-3">
           <div className="flex flex-wrap items-start justify-between gap-2">
@@ -326,39 +313,7 @@ export default function Alerts() {
           </div>
         </Card>
 
-        <Card className="p-5 space-y-3">
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <div>
-              <h2 className="flex items-center gap-2 text-[17px] font-bold">
-                <Waves size={17} className="text-sky-700" />
-                {T('৭২-ঘণ্টা হাওর আগাম বন্যা ও FFWC→SAR ফলব্যাক', '72-hr Haor Flash-Flood & FFWC→SAR Fallback')}
-              </h2>
-              <p className="text-[12.5px] text-muted">{L(haorAlert.headline)}</p>
-            </div>
-            <ProvenanceBadges list={haorAlert.fallbackUsed ? ['SAT', 'MODEL', 'SIMULATED'] : ['STATION', 'RULE']} />
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => dispatch({ type: 'toggleFfwcOffline' })}
-              className={`min-h-[36px] rounded-full px-3 py-1 text-[12px] font-bold ring-1 cursor-pointer ${ffwcOfflineSim ? 'bg-red-600 text-white ring-red-700' : 'bg-white text-ink ring-border'}`}
-            >
-              {ffwcOfflineSim ? T('FFWC অফলাইন → S1 SAR + বরাক ৩৬ঘণ্টা সক্রিয়', 'FFWC Offline → S1 SAR + Barak 36h Active') : T('FFWC গেজ অনলাইন (ফলব্যাক টেস্ট করুন)', 'FFWC Online (simulate offline fallback)')}
-            </button>
-            <label className="text-[12px] font-semibold">
-              {T('পাকা (%)', 'Maturity (%)')}: {num(haorMaturity, lang)}%
-              <input type="range" min={50} max={95} step={5} value={haorMaturity} onChange={(e) => setHaorMaturity(Number(e.target.value))} className="ml-2 align-middle accent-primary-700" />
-            </label>
-          </div>
-          {haorAlert.advice.map((a, idx) => (
-            <Note key={idx} tone={haorAlert.earlyHarvestAlert ? 'warn' : 'info'}>{L(a)}</Note>
-          ))}
-          <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-[12px] text-amber-950 space-y-1">
-            <div className="flex items-center gap-1.5 font-bold"><AlertTriangle size={14} />{T('নন-ক্যাডাস্ট্রাল FTW ১০মি সতর্কতা ও স্কেল অমিল', 'Non-Cadastral FTW 10m & Scale Safeguard')}</div>
-            <p>{L(FTW_SAFEGUARD.caveat)}</p>
-            {scaleWarning?.warning && <p className="text-muted">{L(scaleWarning.warning)}</p>}
-          </div>
-        </Card>
+        <HaorFloodCard upazilaId={officerUpazila.id} />
       </div>
 
       <Card className="mt-5 p-5 space-y-3">

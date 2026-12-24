@@ -5,6 +5,9 @@ import assert from 'node:assert/strict';
 import {
   BOA_ADD_OFFSET,
   harmonizeS2Band,
+  bandShares,
+  bandPictures,
+  LAND_BANDS,
   ndsi,
   vssi,
   estimateSalinityEcDsm,
@@ -113,4 +116,26 @@ test('classifySarIrrigation distinguishes AWD cyclic wet-dry oscillations from C
   const both = classifySarBackscatter({ establishmentSeries: awdSeries, irrigationSeries: awdSeries });
   assert.equal(both.cloudProof, true);
   assert.equal(both.irrigation.regime, 'AWD');
+});
+
+test('band shares are this field\'s own means with the offset removed, and missing bands give nothing', () => {
+  const st = Object.fromEntries(LAND_BANDS.map(([b], i) => [`${b}_b1`, { mean: 1500 + i * 300 }]));
+  const rows = bandShares(st, '2026-12-21');
+  assert.equal(rows.length, 10);
+  assert.deepEqual(rows[0], { band: 'B02', nm: 490, pct: 5 });
+  assert.equal(rows[9].pct, 32);
+  assert.notDeepEqual(bandShares({ ...st, B08_b1: { mean: 4861 } }, '2026-12-21'), rows);
+  const { B11_b1: _gone, ...less } = st;
+  assert.equal(bandShares(less, '2026-12-21'), null);
+  assert.equal(bandShares(null, '2026-12-21'), null);
+});
+
+test('band pictures ask for the pass by name and different bands for each view', () => {
+  const p = bandPictures({ scene: 'S2C_X', date: '2026-12-21' }, { id: 'x', lat: 24, lon: 90, area_dec: 50 });
+  const q = (u) => new URL(u).searchParams;
+  assert.deepEqual(q(p.infrared).getAll('assets'), ['B08', 'B04', 'B03']);
+  assert.deepEqual(q(p.infrared).getAll('rescale'), ['1000,6000', '1000,3500', '1000,3500']);
+  assert.deepEqual(q(p.moisture).getAll('assets'), ['B11', 'B08', 'B02']);
+  assert.equal(q(p.water).get('expression'), '(B03-B08)/(B03+B08-2000)');
+  for (const u of Object.values(p)) assert.equal(q(u).get('item'), 'S2C_X');
 });

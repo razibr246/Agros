@@ -3,7 +3,8 @@
 Source: Copernicus Sentinel-2 Level-2A (ESA, 10 m, a pass every 5 days), read through Microsoft Planetary Computer's
 public STAC and data APIs (no key). For each field in src/data/fields/parcels.json:
   1. every Sentinel-2 pass over the field since June 2025 (scene cloud under 80%), one per day;
-  2. per pass, statistics over the field's own square (its registered size): the share of clear pixels from the
+  2. per pass, statistics over the field's own outline (sample_shapes.json; a square of its registered size when it has
+     none or the pin is outside it): the share of clear pixels from the
      scene-classification layer (SCL 4 vegetation, 5 bare soil, 6 water), the share of open water, and the mean of
      NDVI (green cover), NDMI (crop and soil moisture) and NDWI (standing water). Passes where under 90% of the field
      is clear are dropped, and so are hazy ones (blue reflectance at least 0.10 and 10% above red: thin cloud the
@@ -12,7 +13,9 @@ public STAC and data APIs (no key). For each field in src/data/fields/parcels.js
 Raw API answers are cached in .cache/data/fieldwatch/, so a second run only fetches new passes.
     python3 scripts/build/build_field_watch.py                 # up to today
     python3 scripts/build/build_field_watch.py --end 2026-10-18
+    python3 scripts/build/build_field_watch.py --only GDG-CA-0062   # one or more moved fields; the rest stay as saved
 """
+import hashlib
 import json
 import math
 import sys
@@ -68,6 +71,27 @@ def square(lat, lon, area_dec):
     return [[lon - dlon, lat - dlat], [lon + dlon, lat - dlat], [lon + dlon, lat + dlat], [lon - dlon, lat + dlat], [lon - dlon, lat - dlat]]
 
 
+SHAPES = SRC_DATA / 'fields' / 'sample_shapes.json'
+OUTLINES = json.loads(SHAPES.read_text(encoding='utf-8'))['fields'] if SHAPES.exists() else {}
+
+
+def holds(ring, lat, lon):
+    c = False
+    for i in range(len(ring)):
+        (x1, y1), (x2, y2) = ring[i], ring[i - 1]
+        if (y1 > lat) != (y2 > lat) and lon < (x2 - x1) * (lat - y1) / (y2 - y1) + x1:
+            c = not c
+    return c
+
+
+def area_of(p):
+    """The ring read from each pass; the same rule as satelliteAreaOf() in src/engine/landgeom.js."""
+    s = OUTLINES.get(p['id'])
+    if s and s.get('ok') and holds(s['geometry']['coordinates'][0], p['lat'], p['lon']):
+        return s['geometry']['coordinates'][0]
+    return square(p['lat'], p['lon'], p['area_dec'])
+
+
 def passes(p, end):
     """Sentinel-2 L2A items over the field, newest first, one per day (the two UTM tiles of a pass are the same photo)."""
     body = {'collections': ['sentinel-2-l2a'], 'intersects': {'type': 'Point', 'coordinates': [p['lon'], p['lat']]},
@@ -88,12 +112,14 @@ def passes(p, end):
 
 
 def field_stats(p, item):
-    path = FW_CACHE / 'v3' / f"{p['id']}_{p['lat']}_{p['lon']}_{p['area_dec']}" / f"{item['id']}.json"  # a moved or resized field is fetched again
+    ring = area_of(p)
+    key = hashlib.sha256(json.dumps(ring).encode()).hexdigest()[:10]
+    path = FW_CACHE / 'v4' / f"{p['id']}_{key}" / f"{item['id']}.json"  # a moved or resized field is fetched again
     if path.exists():
         return json.loads(path.read_text())
     expr = EXPR if float(item['baseline']) >= 4 else EXPR_OLD
     q = urllib.parse.urlencode({'collection': 'sentinel-2-l2a', 'item': item['id'], 'expression': expr, 'asset_as_band': 'true'})
-    feat = {'type': 'Feature', 'properties': {}, 'geometry': {'type': 'Polygon', 'coordinates': [square(p['lat'], p['lon'], p['area_dec'])]}}
+    feat = {'type': 'Feature', 'properties': {}, 'geometry': {'type': 'Polygon', 'coordinates': [ring]}}
     try:
         st = json.loads(http(f'{DATA}/statistics?{q}', feat))['properties']['statistics']
         vals = list(st.values())
@@ -136,10 +162,11 @@ def pictures(p, item):
 def main():
     end = sys.argv[sys.argv.index('--end') + 1] if '--end' in sys.argv else date.today().isoformat()
     parcels = json.loads((SRC_DATA / 'fields' / 'parcels.json').read_text(encoding='utf-8'))['parcels']
-    out = {}
-    for p in parcels:
+    only = sys.argv[sys.argv.index('--only') + 1].split(',') if '--only' in sys.argv else None
+    saved = json.loads((SRC_DATA / 'fields' / 'field_watch.json').read_text(encoding='utf-8'))['parcels'] if only else {}
+
+    def read(p):
         items = passes(p, end)
-        print(f"  {p['id']}: {len(items)} passes", flush=True)
         with ThreadPoolExecutor(6) as ex:
             stats = list(ex.map(lambda it: field_stats(p, it), items))
         series, hazy_n = [], 0
@@ -158,8 +185,12 @@ def main():
         bounds = pictures(p, {'id': scene, 'baseline': next(i['baseline'] for i in items if i['id'] == scene)})
         for r in series:
             del r['item']
-        out[p['id']] = {'latest': latest['d'], 'scene': scene, 'passes': len(items), 'clear': len(series), 'hazy': hazy_n, 'picture': bounds, 'series': series}
-        print(f"    {len(series)} clear ({hazy_n} hazy dropped), latest {latest['d']} NDVI {latest['ndvi']}", flush=True)
+        rec = {'latest': latest['d'], 'scene': scene, 'passes': len(items), 'clear': len(series), 'hazy': hazy_n, 'picture': bounds, 'series': series}
+        print(f"  {p['id']}: {len(items)} passes, {len(series)} clear ({hazy_n} hazy dropped), latest {latest['d']} NDVI {latest['ndvi']}", flush=True)
+        return p['id'], rec
+
+    with ThreadPoolExecutor(4) as ex:  # four fields at a time, six passes each
+        out = {**saved, **dict(ex.map(read, [p for p in parcels if not only or p['id'] in only]))}
     write_json(SRC_DATA / 'fields' / 'field_watch.json', {
         'provenance': {'status': 'REAL', 'dataset': 'Copernicus Sentinel-2 Level-2A (ESA), 10 m', 'via': 'Microsoft Planetary Computer STAC and data API',
                        'license': 'Copernicus Sentinel data, free and open', 'window': [START, end], 'clear_min': 0.9,

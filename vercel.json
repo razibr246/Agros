@@ -19,7 +19,14 @@
     { "source": "/api/sensors", "destination": "/api/platform?domain=sensors" },
     { "source": "/api/srdi", "destination": "/api/platform?domain=srdi" },
     { "source": "/api/agents", "destination": "/api/platform?domain=agents" },
-    { "source": "/api/secondlook", "destination": "/api/platform?domain=secondlook" }
+    { "source": "/api/secondlook", "destination": "/api/platform?domain=secondlook" },
+    { "source": "/api/sms", "destination": "/api/platform?domain=sms" },
+    { "source": "/api/anchor", "destination": "/api/platform?domain=anchor" },
+    { "source": "/api/connect", "destination": "/api/platform?domain=connect" },
+    { "source": "/api/track", "destination": "/api/platform?domain=track" }
+  ],
+  "crons": [
+    { "path": "/api/platform?domain=anchor&op=tick", "schedule": "10 20 * * *" }
   ],
   "headers": [
     {

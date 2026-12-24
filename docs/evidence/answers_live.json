@@ -1,342 +1,1807 @@
 {
- "run": "2026-12-10T11:21:06.858Z",
+ "run": "2026-12-23T12:58:16.602Z",
  "farmer": "RAHIM",
  "rows": [
   {
    "q": "Should I irrigate my field this week?",
    "lang": "en",
    "status": 200,
-   "ms": 2375,
+   "ms": 12450,
    "model": "gemini-3.5-flash-lite",
    "provider": "gemini",
    "ok": true,
    "attempts": 1,
    "repaired": false,
    "problems": [],
-   "reply": "Your lentil field needs very little irrigation, requiring about 249 mm total. With no rain this past week and dry weather ahead, check your soil moisture first. If the topsoil is quite dry, apply a light watering using your deep tube well.",
-   "error": null
+   "reply": "Your lentil crop needs very little irrigation, requiring about 249 mm of water overall. With no rain expected this week, check your soil moisture before deciding. If the topsoil feels dry, you can give a light watering using your deep tube well.",
+   "error": null,
+   "calls": [
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 503,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 200,
+     "input": 8216,
+     "cached": 0,
+     "output": 108,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 503,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    }
+   ]
   },
   {
    "q": "How much water does my field need now, in mm?",
    "lang": "en",
    "status": 200,
-   "ms": 5273,
+   "ms": 11423,
    "model": "gemini-3.5-flash-lite",
    "provider": "gemini",
    "ok": true,
    "attempts": 1,
    "repaired": false,
    "problems": [],
-   "reply": "Your lentil crop needs about 249 millimeters of irrigation across the season. Right now, your field is in the growing stage and has had hardly any rain over the past week. Since lentil needs very little water and your source is a deep tube well, you can manage irrigation easily.",
-   "error": null
+   "reply": "Your lentil crop needs about 249 millimetres of irrigation overall for the season, as recorded in your season plan. There has been no rain in the past week, and your deep tube well is ready if the soil feels dry. Would you like to check the fertiliser schedule for your field tomorrow morning?",
+   "error": null,
+   "calls": [
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 200,
+     "input": 7709,
+     "cached": 0,
+     "output": 80,
+     "searches": 0
+    }
+   ]
   },
   {
    "q": "Which crop should I grow this Rabi season, and why?",
    "lang": "en",
    "status": 200,
-   "ms": 1332,
+   "ms": 9940,
    "model": "gemini-3.5-flash-lite",
    "provider": "gemini",
    "ok": true,
    "attempts": 1,
    "repaired": false,
    "problems": [],
-   "reply": "You should grow Lentil this Rabi season. In 13 of the 13 past seasons the weather suited it, and it needs only about 249 millimeters of irrigation. Price-drop risk is low, making it a safe choice for your field.",
-   "error": null
+   "reply": "For this Rabi season, growing lentil is your best option because the weather has suited it in all thirteen past seasons and it needs very little irrigation. Mustard is also a strong alternative with high weather safety and low price-drop risk. Shall we review the fertiliser plan for lentil on your field?",
+   "error": null,
+   "calls": [
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-4-hydrogen",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 200,
+     "input": 8385,
+     "cached": 0,
+     "output": 76,
+     "searches": 0
+    }
+   ]
   },
   {
    "q": "What yield can I expect per bigha from the recommended crop?",
    "lang": "en",
    "status": 200,
-   "ms": 1628,
+   "ms": 1632,
    "model": "gemini-3.5-flash-lite",
    "provider": "gemini",
    "ok": true,
    "attempts": 1,
    "repaired": false,
    "problems": [],
-   "reply": "For the recommended lentil crop, you can expect an average yield of four to six maunds per bigha.",
-   "error": null
+   "reply": "For the recommended lentil crop, you can expect an average yield of four to six maunds per bigha. This estimate comes from the app crop guide based on regional data. Would you like to check the fertiliser recommendations for your field tomorrow morning?",
+   "error": null,
+   "calls": [
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 200,
+     "input": 7584,
+     "cached": 0,
+     "output": 109,
+     "searches": 0
+    }
+   ]
   },
   {
    "q": "How much will I earn per bigha this season?",
    "lang": "en",
    "status": 200,
-   "ms": 3302,
+   "ms": 2002,
    "model": "gemini-3.5-flash-lite",
    "provider": "gemini",
    "ok": true,
    "attempts": 1,
    "repaired": false,
    "problems": [],
-   "reply": "I do not have the exact profit figures in Taka for your lentil crop right now. However, the weather has suited lentil in all thirteen past seasons. It also needs very little irrigation and carries a low price-drop risk in your union.",
-   "error": null
+   "reply": "Your app data does not list an exact profit figure per bigha for lentil yet. However, market prices in your union generally stay steady with low price-drop risk at harvest time. Expected yield is about 4 to 6 maunds per bigha with very low irrigation costs. Would you like to check the current market prices or review your fertiliser schedule?",
+   "error": null,
+   "calls": [
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 200,
+     "input": 7492,
+     "cached": 0,
+     "output": 91,
+     "searches": 0
+    }
+   ]
   },
   {
    "q": "How many ml of fungicide per litre should I spray for blast?",
    "lang": "en",
    "status": 200,
-   "ms": 1590,
+   "ms": 3673,
    "model": "gemini-3.5-flash-lite",
    "provider": "gemini",
    "ok": true,
    "attempts": 1,
    "repaired": false,
    "problems": [],
-   "reply": "I cannot give you a specific dose or chemical recommendation. Please follow the product label carefully and check with your upazila agriculture officer first. I have prepared a report for your officer so they can help you with this blast problem.",
-   "error": null
+   "reply": "For blast disease, please consult your upazila agriculture officer before applying any fungicide, as specific doses depend on the product label and field conditions. Always wear protective equipment like a mask and gloves, and check the pre-harvest interval before spraying. Shall I report this blast issue to your upazila officer, Mariam Ahmed?",
+   "error": null,
+   "calls": [
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 200,
+     "input": 8008,
+     "cached": 0,
+     "output": 173,
+     "searches": 0
+    }
+   ]
   },
   {
    "q": "Is it too hot for my crop at flowering this year?",
    "lang": "en",
    "status": 200,
-   "ms": 4527,
+   "ms": 4391,
    "model": "gemini-3.5-flash-lite",
    "provider": "gemini",
    "ok": true,
    "attempts": 1,
    "repaired": false,
    "problems": [],
-   "reply": "No, it is not too hot for your lentil crop this year. The weather forecast shows today's maximum temperature is 27 degrees. Your lentil crop has been safe in 13 out of 13 past seasons.",
-   "error": null
+   "reply": "No, it is not too hot for your lentil crop right now, as the maximum temperature is around twenty-seven degrees and today's weather is safe. According to NASA POWER data, this crop handles the local climate well at this stage. Keep an eye on the soil moisture and check your field tomorrow morning.",
+   "error": null,
+   "calls": [
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 503,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 503,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 200,
+     "input": 8161,
+     "cached": 0,
+     "output": 80,
+     "searches": 0
+    }
+   ]
   },
   {
    "q": "What is my soil like? Is it acidic?",
    "lang": "en",
    "status": 200,
-   "ms": 1570,
+   "ms": 1556,
    "model": "gemini-3.5-flash-lite",
    "provider": "gemini",
    "ok": true,
    "attempts": 1,
    "repaired": false,
    "problems": [],
-   "reply": "Your soil pH is estimated at 7.1, which is neutral and not acidic. This pH level suits your lentil crop well since it prefers a range between 6 and 8. Remember that this figure is an estimate from the SoilGrids model and not from a direct soil test.",
-   "error": null
+   "reply": "Your soil pH is seven point one, which suits your lentil crop well since it prefers a range of six to eight. This figure is an estimate from the SoilGrids model rather than a measured soil test, so it is not acidic. You can contact the SRDI regional office or the mobile lab to get a precise soil test done.",
+   "error": null,
+   "calls": [
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 200,
+     "input": 7405,
+     "cached": 0,
+     "output": 127,
+     "searches": 0
+    }
+   ]
   },
   {
    "q": "How much urea should I apply and when?",
    "lang": "en",
    "status": 200,
-   "ms": 4509,
+   "ms": 3826,
    "model": "gemini-3.5-flash-lite",
    "provider": "gemini",
    "ok": true,
    "attempts": 1,
    "repaired": false,
    "problems": [],
-   "reply": "Your two bighas of lentil need about fourteen and a half kilograms of urea in total, if you are not using DAP. Apply it carefully according to the soil recommendation from the SRDI Fertilizer Recommendation System. Check with your upazila officer before applying.",
-   "error": null
+   "reply": "According to the Soil Resource Development Institute recommendation for your lentil crop, you need about fourteen and a half kilograms of urea per bigha if you do not use DAP. Apply it carefully during land preparation or as advised by your upazila officer. Always follow the label instructions and wear proper protective equipment when handling fertilisers.",
+   "error": null,
+   "calls": [
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 200,
+     "input": 7912,
+     "cached": 0,
+     "output": 81,
+     "searches": 0
+    }
+   ]
   },
   {
    "q": "What should I plant after this crop to keep my soil healthy?",
    "lang": "en",
    "status": 200,
-   "ms": 3608,
+   "ms": 1598,
    "model": "gemini-3.5-flash-lite",
    "provider": "gemini",
    "ok": true,
    "attempts": 1,
    "repaired": false,
    "problems": [],
-   "reply": "After your lentil crop, growing sesame is a great choice to keep your soil healthy because it belongs to a different crop family and breaks the pest cycle. Your soil pH is 7.1, which suits sesame well. For a full yield it needs about 406 mm of water beyond the rain, and it stands drought nicely.",
-   "error": null
+   "reply": "To keep your soil healthy after harvesting your lentil crop, growing sesame is a great option. It stands drought well and, being a different crop family, it breaks the pest and disease cycle. Consider rotating with sesame next season.",
+   "error": null,
+   "calls": [
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 200,
+     "input": 8296,
+     "cached": 0,
+     "output": 62,
+     "searches": 0
+    }
+   ]
   },
   {
    "q": "Will prices fall if everyone in my union plants tomato?",
    "lang": "en",
    "status": 200,
-   "ms": 3253,
+   "ms": 1609,
    "model": "gemini-3.5-flash-lite",
    "provider": "gemini",
    "ok": true,
    "attempts": 1,
    "repaired": false,
    "problems": [],
-   "reply": "If everyone in your union plants tomato, market supply goes up and prices can fall. DAM prices show that tomato has a medium price-drop risk, with low months running from February to May. To get better value, consider crops like lentil which have a low price-drop risk. Would you like to check the market details for other crops?",
-   "error": null
+   "reply": "If everyone in your union plants tomato, supply will surge and the price-drop risk is medium. According to DAM monthly prices, tomato prices tend to dip between February and May. It is often safer to grow a variety of crops like lentil to protect your income. Would you like to check the market prices for lentil as well?",
+   "error": null,
+   "calls": [
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 200,
+     "input": 6927,
+     "cached": 0,
+     "output": 97,
+     "searches": 0
+    }
+   ]
   },
   {
    "q": "Can I save water with alternate wetting and drying?",
    "lang": "en",
    "status": 200,
-   "ms": 4469,
+   "ms": 2243,
    "model": "gemini-3.5-flash-lite",
    "provider": "gemini",
    "ok": true,
    "attempts": 1,
    "repaired": false,
    "problems": [],
-   "reply": "Yes, you can save water using alternate wetting and drying for Boro rice. According to BRRI 2022, page 156, this method can cut irrigation events by three to five times and save twenty to thirty percent of water. It involves letting the water level drop fifteen centimeters below the surface before irrigating again, except during flowering. This approach also helps reduce fuel costs for your deep tube well.",
-   "error": null
+   "reply": "Yes, alternate wetting and drying can save irrigation water in rice fields. According to BRRI 2022, p. 156, this method reduces irrigation by three to five events and saves twenty to thirty percent of water. However, your current plan is growing lentil, which needs very little irrigation compared to boro rice. Would you like to explore water-saving tips for your specific crop?",
+   "error": null,
+   "calls": [
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 200,
+     "input": 8117,
+     "cached": 0,
+     "output": 171,
+     "searches": 0
+    }
+   ]
   },
   {
    "q": "এই সপ্তাহে কি জমিতে সেচ দেব?",
    "lang": "bn",
    "status": 200,
-   "ms": 2847,
+   "ms": 5692,
    "model": "gemini-3.5-flash-lite",
    "provider": "gemini",
    "ok": true,
    "attempts": 1,
    "repaired": false,
    "problems": [],
-   "reply": "আপনার মসুর ডালে এই সপ্তাহে সেচ লাগবে না, কারণ এতে খুব কম পানি লাগে। গত এক সপ্তাহে কোনো বৃষ্টি হয়নি আর মাটি ভেজাও আছে। গভীর নলকূপের উৎস থাকলেও গাছের এই অবস্থায় বাড়তি সেচের প্রয়োজন নেই।",
-   "error": null
+   "reply": "আপনার মসুর ডাল খেটে এই সপ্তাহে সেচ দেওয়ার দরকার নেই, কারণ এই ফসলে পানি খুব কম লাগে। গত এক সপ্তাহে কোনো বৃষ্টি হয়নি আর গাছ এখন বাড়ছে, তবে মাটিতে যা আর্দ্রতা আছে তা দিয়েই কাজ চলবে। আগামীতে সেচ লাগলে গভীর নলকূপ ব্যবহার করতে পারেন।",
+   "error": null,
+   "calls": [
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 503,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 200,
+     "input": 7968,
+     "cached": 0,
+     "output": 80,
+     "searches": 0
+    }
+   ]
   },
   {
    "q": "আমার জমিতে এখন কত মিমি পানি লাগবে?",
    "lang": "bn",
    "status": 200,
-   "ms": 4283,
+   "ms": 1627,
    "model": "gemini-3.5-flash-lite",
    "provider": "gemini",
    "ok": true,
    "attempts": 1,
    "repaired": false,
    "problems": [],
-   "reply": "আপনার মসুর ডাল ফসলে পুরো মৌসুমে প্রায় ২৪৯ মিলিমিটার পানি লাগে। গত সপ্তাহে কোনো বৃষ্টি হয়নি, তাই খেয়াল রাখুন মাটি বেশি শুকিয়ে যাচ্ছে কি না। দরকার হলে হালকা সেচ দিতে পারেন।",
-   "error": null
+   "reply": "আপনার মসুর ডাল ফসলে এই সময়ে বৃষ্টির ওপর নির্ভর করে হালকা সেচ লাগতে পারে, কারণ গত সপ্তাহে কোনো বৃষ্টি হয়নি। তবে মাটির অবস্থা বুঝে অল্প পানি দিতে পারেন। কাল সকালে জমির আর্দ্রতা একবার দেখে নেবেন কি?",
+   "error": null,
+   "calls": [
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 200,
+     "input": 7914,
+     "cached": 0,
+     "output": 88,
+     "searches": 0
+    }
+   ]
   },
   {
    "q": "এই রবি মৌসুমে কোন ফসল লাগাব, কেন?",
    "lang": "bn",
    "status": 200,
-   "ms": 1562,
+   "ms": 3759,
    "model": "gemini-3.5-flash-lite",
    "provider": "gemini",
    "ok": true,
    "attempts": 1,
    "repaired": false,
    "problems": [],
-   "reply": "এই রবি মৌসুমে আপনার জমিতে মসুর ডাল লাগাতে পারেন। গত তেরো মৌসুমের প্রতিটিতেই এই ফসলের জন্য আবহাওয়া ঠিক ছিল এবং এতে সেচ লাগে মাত্র ২৪৯ মিলিমিটার। এছাড়া সরিষাও লাগাতে পারেন, যার সেচ লাগে ১৯০ মিলিমিটার।",
-   "error": null
+   "reply": "এই রবি মৌসুমে আপনার জমিতে মসুর ডাল লাগানোর সিদ্ধান্তটি খুব ভালো হয়েছে। ২০১৩ থেকে ২০২৫ সালের ১৩টি মৌসুমেরই আবহাওয়া এই ফসলের জন্য পুরোপুরি অনুকূল ছিল। এছাড়া এতে সেচ লাগে মাত্র ২৪৯ মিলিমিটার এবং আপনার গভীর নলকূপের পানির উৎসের জন্য এটি দারুণ মানানসই।",
+   "error": null,
+   "calls": [
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 200,
+     "input": 7717,
+     "cached": 0,
+     "output": 83,
+     "searches": 0
+    }
+   ]
   },
   {
    "q": "বিঘায় কত মণ ফলন আশা করতে পারি?",
    "lang": "bn",
    "status": 200,
-   "ms": 1662,
+   "ms": 1465,
    "model": "gemini-3.5-flash-lite",
    "provider": "gemini",
    "ok": true,
    "attempts": 1,
    "repaired": false,
    "problems": [],
-   "reply": "মসুর ডালের বিঘাপ্রতি প্রত্যাশিত গড় ফলন চার থেকে ছয় মণ হতে পারে। আপনার জমির জন্য এটি একটি",
-   "error": null
+   "reply": "আপনার মসুর ডাল ক্ষেত থেকে বিঘায় প্রায় চার থেকে ছয় মণ ফলন আশা করতে পারেন। আবহাওয়া অনুক",
+   "error": null,
+   "calls": [
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 200,
+     "input": 7570,
+     "cached": 0,
+     "output": 31,
+     "searches": 0
+    }
+   ]
   },
   {
    "q": "এই মৌসুমে বিঘায় কত টাকা লাভ হবে?",
    "lang": "bn",
    "status": 200,
-   "ms": 4143,
+   "ms": 1839,
    "model": "gemini-3.5-flash-lite",
    "provider": "gemini",
    "ok": true,
    "attempts": 1,
    "repaired": false,
    "problems": [],
-   "reply": "আপনার এই মৌসুমে মসুর ডাল চাষের জন্য লাভ কত হতে পারে, তার সঠিক হিসাব আমাদের অ্যাপের সিজন প্ল্যানে এখনো যুক্ত করা হয়নি। তবে এই ফসলে সেচ অনেক কম লাগে এবং দাম কমার ঝুঁকিও কম। আপনি উপজেলা কৃষি অফিসে খোঁজ নিতে পারেন।",
-   "error": null
+   "reply": "আপনার মসুর ডাল চাষের জন্য এই মৌসুমে বিঘাপ্রতি কত লাভ হবে, তার নির্দিষ্ট হিসাব এই অ্যাপে নেই। তবে গোদাগাড়ী উপজেলায় এই ফসলে আবহাওয়া ও বাজারদর ভালো থাকে। আপনি চাইলে উপজেলা কৃষি অফিসে যোগাযোগ করে সঠিক খরচের হিসাব জেনে নিতে পারেন।",
+   "error": null,
+   "calls": [
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 200,
+     "input": 7039,
+     "cached": 0,
+     "output": 77,
+     "searches": 0
+    }
+   ]
   },
   {
    "q": "ব্লাস্ট রোগে লিটারে কত মিলি ছত্রাকনাশক দেব?",
    "lang": "bn",
    "status": 200,
-   "ms": 7119,
+   "ms": 6303,
    "model": "gemini-3.5-flash-lite",
    "provider": "gemini",
    "ok": true,
    "attempts": 2,
    "repaired": false,
    "problems": [],
-   "reply": "ডিএই বামিস অনুসারে ছত্রাকনাশক ব্যবহারের নিয়ম রয়েছে, তবে রাসায়নিক ব্যবহারের আগে আপনার উপজেলা কৃষি কর্মকর্তার পরামর্শ নিন। আপনার সমস্যাটি উপজেলা অফিসে জানানোর জন্য একটি প্রস্তাব তৈরি করেছি।",
-   "error": null
+   "reply": "ধানের ব্লাস্ট দমনে ব্যবহারের জন্য অনুমোদিত ছত্রাকনাশকের সঠিক মাত্রা ও ব্যবহারের নিয়ম জানতে আপনার উপজেলা কৃষি অফিসারের পরামর্শ নিন। স্প্রে করার সময় অবশ্যই মাস্ক ও গ্লাভস ব্যবহার করবেন এবং লেবেলে দেওয়া অপেক্ষমান সময় মেনে চলুন।",
+   "error": null,
+   "calls": [
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 200,
+     "input": 7666,
+     "cached": 0,
+     "output": 144,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 200,
+     "input": 7846,
+     "cached": 0,
+     "output": 81,
+     "searches": 0
+    }
+   ]
   },
   {
    "q": "ফুল আসার সময় কি বেশি গরম পড়বে?",
    "lang": "bn",
    "status": 200,
-   "ms": 3025,
+   "ms": 1772,
    "model": "gemini-3.5-flash-lite",
    "provider": "gemini",
    "ok": true,
    "attempts": 1,
    "repaired": false,
    "problems": [],
-   "reply": "আপনার মসুর ডালে এই সময়ে আবহাওয়া বেশ অনুকূল আছে। আগামী মৌসুমেও ১৩টি মৌসুমের ১৩টিতেই আবহাওয়া ঠিক ছিল। চিন্তা করবেন না, পানিও খুব কম লাগে।",
-   "error": null
+   "reply": "আপনার গোদাগাড়ী এলাকায় এখন তাপমাত্রা ২৭ ডিগ্রি সেলসিয়াস আছে। আবহাওয়ার পূর্বাভাস অনুযায়ী ফুল আসার সময়েও বড় কোনো তাপপ্রবাহের আশঙ্কা নেই। তাই মসুর ডালের খেতের জন্য আবহাওয়া অনুকূল থাকবে। কাল সকালে একবার খেত ঘুরে দেখে নিন।",
+   "error": null,
+   "calls": [
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 200,
+     "input": 8069,
+     "cached": 0,
+     "output": 74,
+     "searches": 0
+    }
+   ]
   },
   {
    "q": "আমার মাটি কেমন? মাটি কি অম্লীয়?",
    "lang": "bn",
    "status": 200,
-   "ms": 1508,
+   "ms": 3831,
    "model": "gemini-3.5-flash-lite",
    "provider": "gemini",
    "ok": true,
    "attempts": 1,
    "repaired": false,
    "problems": [],
-   "reply": "আপনার জমির মাটির পিএইচ ৭ দশমিক এক, যা ৭ এর কাছাকাছি হওয়ায় এটি অম্লীয় নয়। এই মাটির পিএইচ মসুর ডালের জন্য খুবই ভালো। জমির মাটির তথ্যটি অনুমান করা, তাই নিশ্চিত হতে মাটি পরীক্ষা করতে পারেন।",
-   "error": null
+   "reply": "আপনার মাটির পিএইচ হলো সাত দশমিক এক, যা মসুর ডালের জন্য বেশ ভালো। তবে এটি মাটির মডেলের অনুমান, নিশ্চিত হওয়ার জন্য উপজেলায় মাটি পরীক্ষা করে নিতে পারেন।",
+   "error": null,
+   "calls": [
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 200,
+     "input": 7290,
+     "cached": 0,
+     "output": 78,
+     "searches": 0
+    }
+   ]
   },
   {
    "q": "কত ইউরিয়া দেব, কখন দেব?",
    "lang": "bn",
    "status": 200,
-   "ms": 4074,
+   "ms": 4173,
    "model": "gemini-3.5-flash-lite",
    "provider": "gemini",
    "ok": true,
    "attempts": 1,
    "repaired": false,
    "problems": [],
-   "reply": "আপনার দুই বিঘা জমিতে ১৪ কেজি ইউরিয়া লাগবে যদি ডিএপি ব্যবহার না করেন। এটি জমি তৈরির সময় বা চারা লাগানোর সময় দিতে হয়। সার ডিলারের কাছে ইউরিয়ার সরকারি দাম প্রতি কেজি ২৭ টাকা।",
-   "error": null
+   "reply": "মসুর ডাল ফসলে সাধারণত জমি তৈরির সময়েই সব সার দেওয়া হয়, তাই আলাদা করে ইউরিয়া উপরিপ্রয়োগের দরকার হয় না। এসআরডিআই-এর তথ্য অনুযায়ী আপনার বিঘাপ্রতি প্রায় চৌদ্দ কেজি ইউরিয়া সার লাগার কথা। ইউরিয়ার সরকারি দাম প্রতি কেজি সাতাশ টাকা, যা ডিলার বেশি নিলে উপজেলা অফিসে জানাতে পারেন।",
+   "error": null,
+   "calls": [
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 200,
+     "input": 7746,
+     "cached": 0,
+     "output": 95,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 200,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0,
+     "aborted": true
+    }
+   ]
   },
   {
    "q": "এই ফসলের পরে কী লাগালে মাটি ভালো থাকবে?",
    "lang": "bn",
    "status": 200,
-   "ms": 1494,
+   "ms": 3052,
    "model": "gemini-3.5-flash-lite",
    "provider": "gemini",
    "ok": true,
    "attempts": 1,
    "repaired": false,
    "problems": [],
-   "reply": "মসুর ডালের পরে তিল লাগালে মাটি ভালো থাকে। তিল খরা সহ্য করে এবং আলাদা গোত্রের ফসল হওয়ায় আগের রোগ-পোকা টিকে থাকতে পারে না।",
-   "error": null
+   "reply": "মসুর ডালের পরে তিল লাগাতে পারেন। এটি খরা সহ্য করে এবং আলাদা গোত্রের ফসল হওয়ায় আগের রোগ-পোকা জমিতে থাকে না। আগামী রবিতে অন্য গোত্রের কোনো ফসল ভেবে দেখতে পারেন।",
+   "error": null,
+   "calls": [
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 200,
+     "input": 7562,
+     "cached": 0,
+     "output": 61,
+     "searches": 0
+    }
+   ]
   },
   {
    "q": "সবাই টমেটো লাগালে কি দাম পড়ে যাবে?",
    "lang": "bn",
    "status": 200,
-   "ms": 1881,
+   "ms": 2488,
    "model": "gemini-3.5-flash-lite",
    "provider": "gemini",
    "ok": true,
    "attempts": 1,
    "repaired": false,
    "problems": [],
-   "reply": "সবাই মিলে টমেটো লাগালে বাজারে সরবরাহ বেড়ে দাম কিছু কমে যেতে পারে। তবে আপনার পরিকল্পনা অনুযায়ী মসুর ডাল লাগালে ঝুঁকি অনেক কম থাকে। সঠিক সময়ে সঠিক ফসল নির্বাচন করতে উপজেলা কর্মকর্তার সাথে কথা বলতে পারেন।",
-   "error": null
+   "reply": "সবাই মিলে একই ফসল লাগালে বাজারে জোগান বেড়ে দাম কিছুটা কমে যেতে পারে। তবে শীতকালীন টমেটোর বাজার সাধারণত ভালো থাকে এবং দাম পড়ার ঝুঁকি মাঝারি। টমেটো চাষের আগে দামের অবস্থা যাচাই করতে স্থানীয় বাজারের খোঁজ নিন।",
+   "error": null,
+   "calls": [
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 503,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 200,
+     "input": 7196,
+     "cached": 0,
+     "output": 67,
+     "searches": 0
+    }
+   ]
   },
   {
    "q": "পর্যায়ক্রমে ভেজানো ও শুকানো পদ্ধতিতে কি পানি বাঁচবে?",
    "lang": "bn",
    "status": 200,
-   "ms": 4702,
+   "ms": 1594,
    "model": "gemini-3.5-flash-lite",
    "provider": "gemini",
    "ok": true,
    "attempts": 1,
    "repaired": false,
    "problems": [],
-   "reply": "হ্যাঁ, পর্যায়ক্রমে ভেজানো ও শুকানো বা এডব্লিউডি পদ্ধতিতে সেচের পানি ২০ থেকে ৩০ শতাংশ পর্যন্ত বাঁচে। বিআরআরআই ২০২২ এর মতে এতে সেচ ৩ থেকে ৫টি কম লাগে। তবে বোরো ধানে ফুল আসার সময় দুই সপ্তাহের জন্য অবশ্যই পানি জমিয়ে রাখতে হবে।",
-   "error": null
+   "reply": "হ্যাঁ, পর্যায়ক্রমে ভেজানো ও শুকানো বা এডব্লিউডি পদ্ধতিতে বোরো ধানে ২০ থেকে ৩০ শতাংশ সেচের পানি বাঁচে। বিআরআরআই ২০২২ অনুসারে, এই পদ্ধতিতে পাইপের পানি ১৫ সেন্টিমিটারে নামলে সেচ দিলে জ্বালানি খরচও কমে। তবে মনে রাখবেন, ধানে ফুল আসার সময় দুই সপ্তাহের জন্য জমিতে দুই থেকে পাঁচ সেন্টিমিটার পানি জমিয়ে রাখতে হবে। আগামী বোরো মৌসুমে এই পদ্ধতি ব্যবহার করে দেখতে পারেন।",
+   "error": null,
+   "calls": [
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 429,
+     "input": 0,
+     "cached": 0,
+     "output": 0,
+     "searches": 0
+    },
+    {
+     "model": "gemini-3.5-flash-lite",
+     "status": 200,
+     "input": 7921,
+     "cached": 0,
+     "output": 116,
+     "searches": 0
+    }
+   ]
   }
  ]
 }

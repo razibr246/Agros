@@ -86,20 +86,6 @@ export function ShapeOverPhoto({ parcel, box }) {
 
 const SOURCE_ICON = { survey: ShieldCheck, gps: Footprints, file: FileUp, drawn: PenLine, sample: Shapes, 'ftw-10m': Layers };
 
-// Exploratory FTW 10m non-cadastral badge: always separates visible crop-field masks from legal title/mouza records.
-export function FtwExploratoryBadge({ className = '' }) {
-  const { T, L } = useStore();
-  return (
-    <span
-      className={`chip bg-sky-50 text-sky-900 ring-1 ring-sky-200 ${className}`}
-      title={L(FTW_SAFEGUARD.caveat)}
-    >
-      <Layers size={13} />
-      {T('FTW ১০মি অনুসন্ধানমূলক মাস্ক · ক্যাডাস্ট্রাল নয়', 'FTW 10m Exploratory Mask · Non-cadastral')}
-    </span>
-  );
-}
-
 // Where the boundary came from and whether anyone has checked it, in one chip.
 export function BoundaryBadge({ parcel, className = '' }) {
   const { L: tr, T } = useStore();

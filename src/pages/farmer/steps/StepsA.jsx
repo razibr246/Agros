@@ -19,8 +19,8 @@ export function StepField() {
     <div>
       <StepHeader kicker={T('ধাপ ১, জমি', 'Step 1, your field')} title={myParcels.length > 1 ? T('কোন জমির পরিকল্পনা করবেন?', 'Which field are you planning?') : T('আপনার জমিটা কোথায়?', 'Where is your field?')}
         sub={myParcels.length > 1
-          ? T('আপনার সব জমি উপজেলা কৃষি অফিসে নিবন্ধিত আছে। একটি বেছে নিন; ইউনিয়ন, মাটি আর পাশের কৃষকদের হিসাব সেই জমি ধরে হবে।', 'All your fields are registered with the upazila agriculture office. Pick one; the union, soil and neighbours are worked out for it.')
-          : T('মানচিত্রে জমির ওপর পিন বসিয়ে নিশ্চিত করুন। এখান থেকেই ইউনিয়ন, মাটি আর পাশের কৃষকদের হিসাব ঠিক হয়।', 'Put the pin on your field and confirm it. Your union, soil and neighbours are worked out from here.')} tags={['DEMO']} />
+          ? farmer.own ? T('যে জমির পরিকল্পনা চান, সেটি বেছে নিন।', 'Pick the field you want to plan.') : T('আপনার সব জমি উপজেলা কৃষি অফিসে নিবন্ধিত আছে। একটি বেছে নিন; ইউনিয়ন, মাটি আর পাশের কৃষকদের হিসাব সেই জমি ধরে হবে।', 'All your fields are registered with the upazila agriculture office. Pick one; the union, soil and neighbours are worked out for it.')
+          : T('মানচিত্রে জমির ওপর পিন বসিয়ে নিশ্চিত করুন। এখান থেকেই ইউনিয়ন, মাটি আর পাশের কৃষকদের হিসাব ঠিক হয়।', 'Put the pin on your field and confirm it. Your union, soil and neighbours are worked out from here.')} tags={[farmer.own ? 'OWN' : 'DEMO']} />
       {myParcels.length > 1 && (
         <div className="mb-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap" role="radiogroup" aria-label={T('জমি বাছুন', 'Choose a field')}>
           {myParcels.map((p, i) => {

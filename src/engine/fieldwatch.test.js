@@ -70,14 +70,15 @@ test('every registered field is read as a field, rice fields as Aman rice in Oct
     assert.ok(['ok', 'watch', 'warn'].includes(r.level));
     assert.ok(r.findings.length > 0);
   }
-  const rice = ['DHM-CH-0142', 'DHM-CH-0377', 'DHM-BL-0218', 'GDG-DP-0587', 'GDG-GG-0144'];
+  const upTo = (id) => ({ series: watch.parcels[id].series.filter((o) => o.d <= '2026-10-18') });
+  const rice = ['DHM-CH-0142', 'DHM-JD-0093', 'GDG-DP-0587', 'SIT-SA-0101', 'GOW-RU-0501'];
   for (const id of rice) {
-    const r = readField(watch.parcels[id], { today });
-    assert.equal(r.top.id, 'aman', id);
+    const r = readField(upTo(id), { today });
+    assert.ok(r.top.pattern.crops.includes('aman'), id); // on time or late
     assert.ok(r.top.p > 0.6, `${id} ${r.top.p}`);
   }
   // Razib's main field: mustard then Boro last Rabi, as the office record says.
-  assert.equal(readField(watch.parcels['DHM-CH-0142'], { today }).lastRabi[0].id, 'mustard_boro');
+  assert.equal(readField(upTo('DHM-CH-0142'), { today }).lastRabi[0].id, 'mustard_boro');
 });
 
 test('engine rules: despike, trees are not a field, sudden drop is flagged', () => {

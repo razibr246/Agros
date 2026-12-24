@@ -8,7 +8,7 @@ import { addDays, iso, parseISO, todayDhaka } from '../../engine/dates';
 import { STORAGE_PREFIX } from '../../config/brand';
 import { shapeKey } from '../../engine/landgeom';
 
-const RECHECK_MS = 6 * 3600e3; // look for new passes at most every six hours
+const RECHECK_MS = 3600e3; // look for new passes at most once an hour (Sentinel-2 comes about every five days)
 const keyOf = (p) => `${STORAGE_PREFIX}.fw.${p.id}|${p.lat.toFixed(5)}|${p.lon.toFixed(5)}|${p.area_dec}${p.boundary && p.boundary.source !== 'sample' ? `|${shapeKey(p.boundary)}` : ''}`;
 const readCache = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
 const writeCache = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage full or blocked */ } };
@@ -62,14 +62,23 @@ export function useFieldWatch(parcel) {
   }, [key, field, saved, off]);
 
   // Look for newer passes when the field is opened (and read a new field in full).
-  useEffect(() => { refresh(); return () => ctl.current?.abort(); }, [refresh]);
+  // The page keeps it current by itself: again every hour it stays open, on coming back to it, and once back online.
+  useEffect(() => {
+    refresh();
+    const again = () => { if (document.visibilityState === 'visible') refresh(); };
+    const timer = setInterval(again, RECHECK_MS);
+    window.addEventListener('online', again);
+    document.addEventListener('visibilitychange', again);
+    return () => { clearInterval(timer); window.removeEventListener('online', again); document.removeEventListener('visibilitychange', again); ctl.current?.abort(); };
+  }, [refresh]);
 
   // One object per change of the series, so readings built from it are not redone on every render.
   const watch = useMemo(() => {
     const latest = series[series.length - 1];
     if (off || !latest) return null;
     const pictures = latest.item ? { ...pictureUrls(latest, field), date: latest.d, live: true, fallback: saved?.pictures } : saved?.pictures ?? null;
-    return { series, latest: latest.d, pictures, fromSaved: !!saved };
+    const scene = latest.item ?? (saved?.latest === latest.d ? saved.scene : null) ?? null; // which pass, for its other bands
+    return { series, latest: latest.d, scene, pictures, fromSaved: !!saved };
   }, [series, field, saved, off]);
   return {
     watch,

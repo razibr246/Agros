@@ -96,10 +96,11 @@ test('an answer that fails twice is repaired, and a proposal pointing nowhere is
 test('a slow Gemini gets Meta alongside: the first good answer wins, and a failed one hands over at once', async () => {
   const { firstGood } = await import('./agent.js');
   const wait = (ms, v) => new Promise((r) => setTimeout(() => r(v), ms));
-  const t0 = Date.now();
-  const r1 = await firstGood(() => wait(400, { reply: 'gemini' }), () => wait(10, { reply: 'meta' }), 30);
+  // Not a clock reading: a busy computer makes every timer late, but the slow one must still be running.
+  let geminiDone = false;
+  const r1 = await firstGood(() => new Promise((r) => setTimeout(() => { geminiDone = true; r({ reply: 'gemini' }); }, 5000).unref()), () => wait(10, { reply: 'meta' }), 30);
   assert.equal(r1.reply, 'meta');
-  assert.ok(Date.now() - t0 < 300);
+  assert.equal(geminiDone, false, 'the answer did not wait for the slow Gemini');
   const r2 = await firstGood(() => wait(5, { error: 'down', status: 502 }), () => wait(5, { reply: 'meta' }), 10_000);
   assert.equal(r2.reply, 'meta'); // Gemini failed: Meta did not wait for the 10 s mark
   const r3 = await firstGood(() => wait(5, { error: 'a', status: 429 }), () => wait(5, { error: 'b', status: 402 }), 10);

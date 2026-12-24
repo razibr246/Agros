@@ -14,6 +14,7 @@ export function cropInGround(patternId, t) {
   const p = PATTERNS[patternId];
   if (!p || !p.crops.length) return null;
   if (patternId === 'mustard_boro') { const m = new Date(t).getUTCMonth() + 1; return m >= 2 && m <= 6 ? 'boro' : 'mustard'; }
+  if (patternId === 'late_rabi') { const d = new Date(t), md = (d.getUTCMonth() + 1) * 100 + d.getUTCDate(); return md >= 1101 && md < 1210 ? 'aman' : md >= 220 && md < 601 ? 'late_rabi' : null; }
   return p.crops[0];
 }
 

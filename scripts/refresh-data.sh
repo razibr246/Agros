@@ -33,6 +33,7 @@ step prices    "$PY" scripts/build/build_market_prices.py
 step seasons   "$PY" scripts/build/build_price_seasons.py
 step dam-prices node scripts/fetch/dam-district-prices.mjs
 step fields    "$PY" scripts/build/build_field_watch.py
+step around    "$PY" scripts/build/build_field_around.py
 step aman      bash -c 'node scripts/build/build_aman_radar.mjs && node scripts/build/build_aman_hazards.mjs'
 step onset     node scripts/onset/onset.mjs godagari dhamrai sitakunda dacope bakerganj gangachara gowainghat
 step onset-bmd node scripts/onset/compare_bmd.mjs

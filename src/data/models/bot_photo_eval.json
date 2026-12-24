@@ -1,0 +1,1681 @@
+{
+ "generated": "2026-12-23",
+ "script": "scripts/eval/bot_photo_eval.mjs",
+ "source": "PlantDoc test photos, tomato (CC BY 4.0)",
+ "score": {
+  "photos": 37,
+  "answered": 37,
+  "named": 7,
+  "namedRight": 7,
+  "sick": 33,
+  "trueDiseaseShown": 29,
+  "sickCalledHealthy": 0,
+  "healthy": 4,
+  "healthyRight": 4,
+  "ownSure": 16,
+  "ownSureRight": 13
+ },
+ "rows": [
+  {
+   "class": "Tomato Early blight leaf",
+   "file": "262.jpg",
+   "label": "early_blight",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "s": 24,
+   "abstained": true,
+   "crop": true,
+   "stage1": true,
+   "findings": [
+    {
+     "key": "early_blight",
+     "likelihood": 0.55,
+     "en": "Early blight"
+    },
+    {
+     "key": "septoria_leaf_spot",
+     "likelihood": 0.28,
+     "en": "Septoria leaf spot"
+    },
+    {
+     "key": "target_spot",
+     "likelihood": 0.17,
+     "en": "Target spot"
+    }
+   ],
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "late_blight",
+    "prob": 0.5034635082844411
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "early_blight"
+    ],
+    "healthy": false
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "early_blight",
+    "clear": true
+   },
+   "round": 2
+  },
+  {
+   "class": "Tomato Early blight leaf",
+   "file": "272.jpg",
+   "label": "early_blight",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "s": 12,
+   "abstained": true,
+   "crop": true,
+   "stage1": true,
+   "findings": [
+    {
+     "key": "early_blight",
+     "likelihood": 0.55,
+     "en": "Early blight"
+    },
+    {
+     "key": "bacterial_spot",
+     "likelihood": 0.35,
+     "en": "Bacterial spot"
+    },
+    {
+     "key": "septoria_leaf_spot",
+     "likelihood": 0.25,
+     "en": "Septoria leaf spot"
+    }
+   ],
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "early_blight",
+    "prob": 0.5385110462038549
+   },
+   "answer": {
+    "named": "early_blight",
+    "suspects": [],
+    "healthy": false
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "early_blight",
+    "clear": true
+   },
+   "round": 2
+  },
+  {
+   "class": "Tomato Early blight leaf",
+   "file": "306.jpg",
+   "label": "early_blight",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "s": 15,
+   "abstained": true,
+   "crop": true,
+   "stage1": true,
+   "findings": [
+    {
+     "key": "early_blight",
+     "likelihood": 0.6,
+     "en": "Early blight"
+    },
+    {
+     "key": "septoria_leaf_spot",
+     "likelihood": 0.25,
+     "en": "Septoria leaf spot"
+    },
+    {
+     "key": "bacterial_spot",
+     "likelihood": 0.15,
+     "en": "Bacterial spot"
+    }
+   ],
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "early_blight",
+    "prob": 0.32878453630553794
+   },
+   "answer": {
+    "named": "early_blight",
+    "suspects": [],
+    "healthy": false
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "early_blight",
+    "clear": true
+   },
+   "round": 2
+  },
+  {
+   "class": "Tomato Early blight leaf",
+   "file": "370.jpg",
+   "label": "early_blight",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "s": 16,
+   "abstained": true,
+   "crop": true,
+   "stage1": true,
+   "findings": [
+    {
+     "key": "early_blight",
+     "likelihood": 0.55,
+     "en": "Early blight"
+    },
+    {
+     "key": "late_blight",
+     "likelihood": 0.25,
+     "en": "Late blight"
+    },
+    {
+     "key": "other",
+     "likelihood": 0.2,
+     "en": "Nutrient deficiency or sunscald"
+    }
+   ],
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "early_blight",
+    "prob": 0.42373029246239025
+   },
+   "answer": {
+    "named": "early_blight",
+    "suspects": [],
+    "healthy": false
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "early_blight",
+    "clear": true
+   },
+   "round": 2
+  },
+  {
+   "class": "Tomato Early blight leaf",
+   "file": "392.jpg",
+   "label": "early_blight",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "s": 32,
+   "abstained": true,
+   "crop": true,
+   "stage1": true,
+   "findings": [
+    {
+     "key": "bacterial_spot",
+     "likelihood": 0.58,
+     "en": "Bacterial spot"
+    },
+    {
+     "key": "early_blight",
+     "likelihood": 0.32,
+     "en": "Early blight"
+    },
+    {
+     "key": "septoria_leaf_spot",
+     "likelihood": 0.18,
+     "en": "Septoria leaf spot"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "early_blight",
+    "prob": 0.6625902596191854
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "early_blight",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "early_blight",
+     "bacterial_spot"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "class": "Tomato leaf",
+   "file": "320.jpg",
+   "label": "healthy",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "s": 9,
+   "abstained": false,
+   "crop": true,
+   "stage1": true,
+   "findings": [
+    {
+     "key": "healthy",
+     "likelihood": 0.85,
+     "en": "Healthy"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": true,
+    "key": "healthy",
+    "prob": 0.9240810174657895
+   },
+   "answer": {
+    "named": null,
+    "suspects": [],
+    "healthy": true
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "healthy",
+    "clear": true
+   },
+   "round": 2
+  },
+  {
+   "class": "Tomato leaf",
+   "file": "4.jpg",
+   "label": "healthy",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "s": 9,
+   "abstained": false,
+   "crop": true,
+   "stage1": true,
+   "findings": [
+    {
+     "key": "healthy",
+     "likelihood": 0.9,
+     "en": "Healthy"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": true,
+    "key": "healthy",
+    "prob": 0.7939652622622141
+   },
+   "answer": {
+    "named": null,
+    "suspects": [],
+    "healthy": true
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "leaf_mold",
+    "clear": false
+   },
+   "round": 2
+  },
+  {
+   "class": "Tomato leaf",
+   "file": "408.jpg",
+   "label": "healthy",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "s": 8,
+   "abstained": false,
+   "crop": true,
+   "stage1": true,
+   "findings": [
+    {
+     "key": "healthy",
+     "likelihood": 0.88,
+     "en": "Healthy"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": true,
+    "key": "healthy",
+    "prob": 0.9297202189302606
+   },
+   "answer": {
+    "named": null,
+    "suspects": [],
+    "healthy": true
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "healthy",
+    "clear": true
+   },
+   "round": 2
+  },
+  {
+   "class": "Tomato leaf",
+   "file": "87.jpg",
+   "label": "healthy",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "s": 28,
+   "abstained": false,
+   "crop": true,
+   "stage1": true,
+   "findings": [
+    {
+     "key": "healthy",
+     "likelihood": 0.9,
+     "en": "Healthy plant"
+    }
+   ],
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "septoria_leaf_spot",
+    "prob": 0.24845117233259992
+   },
+   "answer": {
+    "named": null,
+    "suspects": [],
+    "healthy": true
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "healthy",
+    "clear": true
+   },
+   "round": 2
+  },
+  {
+   "class": "Tomato leaf bacterial spot",
+   "file": "274.jpg",
+   "label": "bacterial_spot",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "s": 9,
+   "abstained": true,
+   "crop": true,
+   "stage1": true,
+   "findings": [
+    {
+     "key": "bacterial_spot",
+     "likelihood": 0.58,
+     "en": "Bacterial spot"
+    },
+    {
+     "key": "septoria_leaf_spot",
+     "likelihood": 0.25,
+     "en": "Septoria leaf spot"
+    },
+    {
+     "key": "early_blight",
+     "likelihood": 0.15,
+     "en": "Early blight"
+    }
+   ],
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "early_blight",
+    "prob": 0.2679292041891641
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "early_blight",
+     "bacterial_spot"
+    ],
+    "healthy": false
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "early_blight",
+    "clear": true
+   },
+   "round": 2
+  },
+  {
+   "class": "Tomato leaf bacterial spot",
+   "file": "391.jpg",
+   "label": "bacterial_spot",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "s": 8,
+   "abstained": true,
+   "crop": false,
+   "stage1": false,
+   "findings": [],
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "early_blight",
+    "prob": 0.2972977978793707
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "bacterial_spot"
+    ],
+    "healthy": false
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "bacterial_spot",
+    "clear": true
+   },
+   "round": 2
+  },
+  {
+   "class": "Tomato leaf bacterial spot",
+   "file": "417.jpg",
+   "label": "bacterial_spot",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "s": 10,
+   "abstained": true,
+   "crop": true,
+   "stage1": true,
+   "findings": [
+    {
+     "key": "septoria_leaf_spot",
+     "likelihood": 0.55,
+     "en": "Septoria leaf spot"
+    },
+    {
+     "key": "bacterial_spot",
+     "likelihood": 0.45,
+     "en": "Bacterial spot"
+    },
+    {
+     "key": "early_blight",
+     "likelihood": 0.35,
+     "en": "Early blight"
+    }
+   ],
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "septoria_leaf_spot",
+    "prob": 0.513183436333093
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "early_blight",
+     "septoria_leaf_spot"
+    ],
+    "healthy": false
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "early_blight",
+    "clear": true
+   },
+   "round": 2
+  },
+  {
+   "class": "Tomato leaf bacterial spot",
+   "file": "450.jpg",
+   "label": "bacterial_spot",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "s": 10,
+   "abstained": true,
+   "crop": true,
+   "stage1": true,
+   "findings": [
+    {
+     "key": "septoria_leaf_spot",
+     "likelihood": 0.55,
+     "en": "Septoria leaf spot"
+    },
+    {
+     "key": "bacterial_spot",
+     "likelihood": 0.4,
+     "en": "Bacterial spot"
+    },
+    {
+     "key": "early_blight",
+     "likelihood": 0.25,
+     "en": "Early blight"
+    }
+   ],
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "septoria_leaf_spot",
+    "prob": 0.39566209526636437
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "early_blight",
+     "septoria_leaf_spot"
+    ],
+    "healthy": false
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "early_blight",
+    "clear": true
+   },
+   "round": 2
+  },
+  {
+   "class": "Tomato leaf bacterial spot",
+   "file": "69.jpg",
+   "label": "bacterial_spot",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "s": 22,
+   "abstained": true,
+   "crop": true,
+   "stage1": true,
+   "findings": [
+    {
+     "key": "other",
+     "likelihood": 0.45,
+     "en": "Potassium deficiency or marginal leaf scorch"
+    },
+    {
+     "key": "other",
+     "likelihood": 0.3,
+     "en": "Bacterial canker or marginal blight"
+    },
+    {
+     "key": "late_blight",
+     "likelihood": 0.2,
+     "en": "Late blight"
+    }
+   ],
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "early_blight",
+    "prob": 0.5582833704465245
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "wilt",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "wilt"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "class": "Tomato leaf late blight",
+   "file": "243.jpg",
+   "label": "late_blight",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "s": 14,
+   "abstained": true,
+   "crop": true,
+   "stage1": true,
+   "findings": [
+    {
+     "key": "late_blight",
+     "likelihood": 0.65,
+     "en": "Late blight"
+    },
+    {
+     "key": "leaf_mold",
+     "likelihood": 0.2,
+     "en": "Leaf mould"
+    },
+    {
+     "key": "early_blight",
+     "likelihood": 0.1,
+     "en": "Early blight"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "late_blight",
+    "prob": 0.8252457253584679
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "late_blight",
+     "leaf_mold"
+    ],
+    "healthy": false
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "leaf_mold",
+    "clear": true
+   },
+   "round": 2
+  },
+  {
+   "class": "Tomato leaf late blight",
+   "file": "253.jpg",
+   "label": "late_blight",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "s": 19,
+   "abstained": true,
+   "crop": true,
+   "stage1": true,
+   "findings": [
+    {
+     "key": "early_blight",
+     "likelihood": 0.5,
+     "en": "Early blight"
+    },
+    {
+     "key": "leaf_mold",
+     "likelihood": 0.35,
+     "en": "Leaf mould"
+    },
+    {
+     "key": "late_blight",
+     "likelihood": 0.3,
+     "en": "Late blight"
+    }
+   ],
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "early_blight",
+    "prob": 0.6191270187492289
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "target_spot",
+     "early_blight"
+    ],
+    "healthy": false
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "target_spot",
+    "clear": true
+   },
+   "round": 2
+  },
+  {
+   "class": "Tomato leaf late blight",
+   "file": "375.jpg",
+   "label": "late_blight",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "s": 10,
+   "abstained": true,
+   "crop": true,
+   "stage1": true,
+   "findings": [
+    {
+     "key": "late_blight",
+     "likelihood": 0.55,
+     "en": "Late blight"
+    },
+    {
+     "key": "leaf_mold",
+     "likelihood": 0.35,
+     "en": "Leaf mould"
+    }
+   ],
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "mosaic_virus",
+    "prob": 0.3568552513839407
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "leaf_mold",
+     "late_blight"
+    ],
+    "healthy": false
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "leaf_mold",
+    "clear": true
+   },
+   "round": 2
+  },
+  {
+   "class": "Tomato leaf late blight",
+   "file": "389.jpg",
+   "label": "late_blight",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "s": 12,
+   "abstained": true,
+   "crop": true,
+   "stage1": true,
+   "findings": [
+    {
+     "key": "late_blight",
+     "likelihood": 0.58,
+     "en": "Late blight"
+    },
+    {
+     "key": "early_blight",
+     "likelihood": 0.28,
+     "en": "Early blight"
+    },
+    {
+     "key": "other",
+     "likelihood": 0.14,
+     "en": "Sunscald or chemical burn"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "late_blight",
+    "prob": 0.8943953925895431
+   },
+   "answer": {
+    "named": "late_blight",
+    "suspects": [],
+    "healthy": false
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "late_blight",
+    "clear": true
+   },
+   "round": 2
+  },
+  {
+   "class": "Tomato leaf late blight",
+   "file": "403.jpg",
+   "label": "late_blight",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "s": 42,
+   "abstained": false,
+   "crop": true,
+   "stage1": true,
+   "findings": [
+    {
+     "key": "late_blight",
+     "likelihood": 0.85,
+     "en": "Late blight"
+    },
+    {
+     "key": "leaf_mold",
+     "likelihood": 0.15,
+     "en": "Leaf mould"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "late_blight",
+    "prob": 0.7041873289797459
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "leaf_mold",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "late_blight",
+     "leaf_mold"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "class": "Tomato leaf late blight",
+   "file": "65.jpg",
+   "label": "late_blight",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "s": 31,
+   "abstained": true,
+   "crop": true,
+   "stage1": true,
+   "findings": [
+    {
+     "key": "late_blight",
+     "likelihood": 0.68,
+     "en": "Late blight"
+    },
+    {
+     "key": "leaf_mold",
+     "likelihood": 0.18,
+     "en": "Leaf mould"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "late_blight",
+    "prob": 0.8553797953120209
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "leaf_mold",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "late_blight",
+     "leaf_mold"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "class": "Tomato leaf mosaic virus",
+   "file": "325.jpg",
+   "label": "mosaic_virus",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "s": 13,
+   "abstained": true,
+   "crop": true,
+   "stage1": true,
+   "findings": [
+    {
+     "key": "mosaic_virus",
+     "likelihood": 0.65,
+     "en": "Mosaic virus"
+    },
+    {
+     "key": "leaf_curl",
+     "likelihood": 0.25,
+     "en": "Leaf curl virus"
+    },
+    {
+     "key": "other",
+     "likelihood": 0.15,
+     "en": "Herbicide drift injury"
+    }
+   ],
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "mosaic_virus",
+    "prob": 0.42125704814832854
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "leaf_curl",
+     "mosaic_virus"
+    ],
+    "healthy": false
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "leaf_curl",
+    "clear": true
+   },
+   "round": 2
+  },
+  {
+   "class": "Tomato leaf mosaic virus",
+   "file": "351.jpg",
+   "label": "mosaic_virus",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "s": 10,
+   "abstained": true,
+   "crop": true,
+   "stage1": true,
+   "findings": [
+    {
+     "key": "mosaic_virus",
+     "likelihood": 0.68,
+     "en": "Mosaic virus"
+    },
+    {
+     "key": "other",
+     "likelihood": 0.25,
+     "en": "Nutrient deficiency"
+    }
+   ],
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "mosaic_virus",
+    "prob": 0.3587324521029129
+   },
+   "answer": {
+    "named": "mosaic_virus",
+    "suspects": [],
+    "healthy": false
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "mosaic_virus",
+    "clear": true
+   },
+   "round": 2
+  },
+  {
+   "class": "Tomato leaf mosaic virus",
+   "file": "376.jpg",
+   "label": "mosaic_virus",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "s": 12,
+   "abstained": true,
+   "crop": true,
+   "stage1": true,
+   "findings": [
+    {
+     "key": "mosaic_virus",
+     "likelihood": 0.45,
+     "en": "Mosaic virus"
+    },
+    {
+     "key": "other",
+     "likelihood": 0.3,
+     "en": "Nutrient deficiency"
+    },
+    {
+     "key": "healthy",
+     "likelihood": 0.25,
+     "en": "Healthy or mild stress"
+    }
+   ],
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "healthy",
+    "prob": 0.4828743522475337
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "mosaic_virus"
+    ],
+    "healthy": false
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "healthy",
+    "clear": true
+   },
+   "round": 2
+  },
+  {
+   "class": "Tomato leaf mosaic virus",
+   "file": "399.jpg",
+   "label": "mosaic_virus",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "s": 16,
+   "abstained": true,
+   "crop": true,
+   "stage1": true,
+   "findings": [
+    {
+     "key": "leaf_mold",
+     "likelihood": 0.5,
+     "en": "Leaf mould"
+    },
+    {
+     "key": "mosaic_virus",
+     "likelihood": 0.45,
+     "en": "Mosaic virus"
+    },
+    {
+     "key": "spider_mites",
+     "likelihood": 0.3,
+     "en": "Spider mites"
+    }
+   ],
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "late_blight",
+    "prob": 0.4134972671966806
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "mosaic_virus",
+     "leaf_mold"
+    ],
+    "healthy": false
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "mosaic_virus",
+    "clear": true
+   },
+   "round": 2
+  },
+  {
+   "class": "Tomato leaf mosaic virus",
+   "file": "424.jpg",
+   "label": "mosaic_virus",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "s": 12,
+   "abstained": true,
+   "crop": false,
+   "stage1": false,
+   "findings": [],
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "mosaic_virus",
+    "prob": 0.3294146274421881
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "mosaic_virus",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "mosaic_virus"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "class": "Tomato leaf mosaic virus",
+   "file": "73.jpg",
+   "label": "mosaic_virus",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "s": 19,
+   "abstained": true,
+   "crop": true,
+   "stage1": true,
+   "findings": [
+    {
+     "key": "mosaic_virus",
+     "likelihood": 0.55,
+     "en": "Mosaic virus"
+    },
+    {
+     "key": "spider_mites",
+     "likelihood": 0.35,
+     "en": "Spider mites"
+    },
+    {
+     "key": "leaf_curl",
+     "likelihood": 0.25,
+     "en": "Leaf curl virus"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "mosaic_virus",
+    "prob": 0.7431104035527293
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "leaf_curl",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "mosaic_virus",
+     "leaf_curl"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "class": "Tomato leaf yellow virus",
+   "file": "359.jpg",
+   "label": "leaf_curl",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "s": 52,
+   "abstained": true,
+   "crop": true,
+   "stage1": true,
+   "findings": [
+    {
+     "key": "leaf_curl",
+     "likelihood": 0.65,
+     "en": "Leaf curl virus"
+    },
+    {
+     "key": "other",
+     "likelihood": 0.3,
+     "en": "Nutrient deficiency"
+    },
+    {
+     "key": "mosaic_virus",
+     "likelihood": 0.2,
+     "en": "Mosaic virus"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "mosaic_virus",
+    "prob": 0.790371442087871
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "leaf_curl",
+     "mosaic_virus"
+    ],
+    "healthy": false
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "leaf_curl",
+    "clear": true
+   },
+   "round": 2
+  },
+  {
+   "class": "Tomato leaf yellow virus",
+   "file": "442.jpg",
+   "label": "leaf_curl",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "s": 11,
+   "abstained": true,
+   "crop": true,
+   "stage1": true,
+   "findings": [
+    {
+     "key": "leaf_curl",
+     "likelihood": 0.45,
+     "en": "Leaf curl virus"
+    },
+    {
+     "key": "other",
+     "likelihood": 0.4,
+     "en": "Nutrient deficiency"
+    },
+    {
+     "key": "mosaic_virus",
+     "likelihood": 0.25,
+     "en": "Mosaic virus"
+    }
+   ],
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "healthy",
+    "prob": 0.42582606020076835
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "leaf_curl"
+    ],
+    "healthy": false
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "leaf_curl",
+    "clear": true
+   },
+   "round": 2
+  },
+  {
+   "class": "Tomato mold leaf",
+   "file": "357.jpg",
+   "label": "leaf_mold",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "s": 10,
+   "abstained": true,
+   "crop": true,
+   "stage1": true,
+   "findings": [
+    {
+     "key": "leaf_mold",
+     "likelihood": 0.65,
+     "en": "Leaf mould"
+    },
+    {
+     "key": "late_blight",
+     "likelihood": 0.25,
+     "en": "Late blight"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "early_blight",
+    "prob": 0.6774854863841995
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "leaf_mold",
+     "early_blight"
+    ],
+    "healthy": false
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "leaf_mold",
+    "clear": true
+   },
+   "round": 2
+  },
+  {
+   "class": "Tomato mold leaf",
+   "file": "38.jpg",
+   "label": "leaf_mold",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "s": 14,
+   "abstained": false,
+   "crop": true,
+   "stage1": true,
+   "findings": [
+    {
+     "key": "leaf_mold",
+     "likelihood": 0.75,
+     "en": "Leaf mould"
+    },
+    {
+     "key": "late_blight",
+     "likelihood": 0.15,
+     "en": "Late blight"
+    }
+   ],
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "early_blight",
+    "prob": 0.5016117212807355
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "leaf_mold"
+    ],
+    "healthy": false
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "leaf_mold",
+    "clear": true
+   },
+   "round": 2
+  },
+  {
+   "class": "Tomato Septoria leaf spot",
+   "file": "250.jpg",
+   "label": "septoria_leaf_spot",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "s": 13,
+   "abstained": true,
+   "crop": true,
+   "stage1": true,
+   "findings": [
+    {
+     "key": "septoria_leaf_spot",
+     "likelihood": 0.55,
+     "en": "Septoria leaf spot"
+    },
+    {
+     "key": "bacterial_spot",
+     "likelihood": 0.35,
+     "en": "Bacterial spot"
+    },
+    {
+     "key": "early_blight",
+     "likelihood": 0.25,
+     "en": "Early blight"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "septoria_leaf_spot",
+    "prob": 0.8109894476749897
+   },
+   "answer": {
+    "named": "septoria_leaf_spot",
+    "suspects": [],
+    "healthy": false
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "septoria_leaf_spot",
+    "clear": true
+   },
+   "round": 2
+  },
+  {
+   "class": "Tomato Septoria leaf spot",
+   "file": "263.jpg",
+   "label": "septoria_leaf_spot",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "s": 13,
+   "abstained": true,
+   "crop": true,
+   "stage1": true,
+   "findings": [
+    {
+     "key": "septoria_leaf_spot",
+     "likelihood": 0.65,
+     "en": "Septoria leaf spot"
+    },
+    {
+     "key": "early_blight",
+     "likelihood": 0.25,
+     "en": "Early blight"
+    },
+    {
+     "key": "bacterial_spot",
+     "likelihood": 0.2,
+     "en": "Bacterial spot"
+    }
+   ],
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "bacterial_spot",
+    "prob": 0.5591145742316979
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "septoria_leaf_spot"
+    ],
+    "healthy": false
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "septoria_leaf_spot",
+    "clear": true
+   },
+   "round": 2
+  },
+  {
+   "class": "Tomato Septoria leaf spot",
+   "file": "283.jpg",
+   "label": "septoria_leaf_spot",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "s": 21,
+   "abstained": true,
+   "crop": true,
+   "stage1": true,
+   "findings": [
+    {
+     "key": "septoria_leaf_spot",
+     "likelihood": 0.55,
+     "en": "Septoria leaf spot"
+    },
+    {
+     "key": "bacterial_spot",
+     "likelihood": 0.45,
+     "en": "Bacterial spot"
+    },
+    {
+     "key": "early_blight",
+     "likelihood": 0.25,
+     "en": "Early blight"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "septoria_leaf_spot",
+    "prob": 0.7455496114360685
+   },
+   "answer": {
+    "named": "septoria_leaf_spot",
+    "suspects": [],
+    "healthy": false
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "septoria_leaf_spot",
+    "clear": true
+   },
+   "round": 2
+  },
+  {
+   "class": "Tomato Septoria leaf spot",
+   "file": "34.jpg",
+   "label": "septoria_leaf_spot",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "s": 11,
+   "abstained": true,
+   "crop": true,
+   "stage1": true,
+   "findings": [
+    {
+     "key": "septoria_leaf_spot",
+     "likelihood": 0.58,
+     "en": "Septoria leaf spot"
+    },
+    {
+     "key": "early_blight",
+     "likelihood": 0.52,
+     "en": "Early blight"
+    },
+    {
+     "key": "bacterial_spot",
+     "likelihood": 0.35,
+     "en": "Bacterial spot"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "septoria_leaf_spot",
+    "prob": 0.8288177175418381
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "septoria_leaf_spot",
+     "early_blight"
+    ],
+    "healthy": false
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "early_blight",
+    "clear": true
+   },
+   "round": 2
+  },
+  {
+   "class": "Tomato Septoria leaf spot",
+   "file": "369.jpg",
+   "label": "septoria_leaf_spot",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "s": 25,
+   "abstained": true,
+   "crop": true,
+   "stage1": true,
+   "findings": [
+    {
+     "key": "septoria_leaf_spot",
+     "likelihood": 0.62,
+     "en": "Septoria leaf spot"
+    },
+    {
+     "key": "early_blight",
+     "likelihood": 0.52,
+     "en": "Early blight"
+    },
+    {
+     "key": "bacterial_spot",
+     "likelihood": 0.25,
+     "en": "Bacterial spot"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "early_blight",
+    "prob": 0.8416485269980071
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "septoria_leaf_spot",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "septoria_leaf_spot",
+     "early_blight"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "class": "Tomato Septoria leaf spot",
+   "file": "431.jpg",
+   "label": "septoria_leaf_spot",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "s": 29,
+   "abstained": true,
+   "crop": true,
+   "stage1": true,
+   "findings": [
+    {
+     "key": "bacterial_spot",
+     "likelihood": 0.55,
+     "en": "Bacterial spot"
+    },
+    {
+     "key": "septoria_leaf_spot",
+     "likelihood": 0.45,
+     "en": "Septoria leaf spot"
+    },
+    {
+     "key": "early_blight",
+     "likelihood": 0.25,
+     "en": "Early blight"
+    }
+   ],
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "septoria_leaf_spot",
+    "prob": 0.5487680996583841
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "septoria_leaf_spot",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "septoria_leaf_spot",
+     "bacterial_spot"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "class": "Tomato Septoria leaf spot",
+   "file": "438.jpg",
+   "label": "septoria_leaf_spot",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "s": 21,
+   "abstained": true,
+   "crop": true,
+   "stage1": true,
+   "findings": [
+    {
+     "key": "septoria_leaf_spot",
+     "likelihood": 0.65,
+     "en": "Septoria leaf spot"
+    },
+    {
+     "key": "early_blight",
+     "likelihood": 0.25,
+     "en": "Early blight"
+    },
+    {
+     "key": "bacterial_spot",
+     "likelihood": 0.15,
+     "en": "Bacterial spot"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "septoria_leaf_spot",
+    "prob": 0.8091309542469011
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "early_blight",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "septoria_leaf_spot",
+     "early_blight"
+    ],
+    "healthy": false
+   }
+  }
+ ]
+}

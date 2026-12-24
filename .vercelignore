@@ -4,3 +4,6 @@ api/*.test.js
 *.apk
 android/
 .cache/
+
+# Agros Bot (Telegram): farmers' phone numbers, chat ids and messages
+.agros-bot/

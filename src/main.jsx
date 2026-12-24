@@ -8,6 +8,7 @@ import { StoreProvider, bootClimate } from './store';
 import { AppAuthProvider } from './auth/AuthProvider';
 import { PostHarvestProvider } from './context/PostHarvestContext';
 import { AccountsProvider } from './accounts/AccountsProvider';
+import { InboxProvider } from './accounts/InboxProvider';
 import { SupplyProvider } from './supply/SupplyProvider';
 // Self-hosted fonts: Schibsted Grotesk, DM Serif Display, Instrument Serif italic, JetBrains Mono,
 // Hind Siliguri, Noto Serif Bengali, Inter, and Noto Sans Bengali (offline-ready; only used alphabets download).
@@ -46,9 +47,11 @@ const render = () => createRoot(document.getElementById('root')).render(
           <StoreProvider>
             <PostHarvestProvider>
               <AccountsProvider>
-                <SupplyProvider>
-                  <App />
-                </SupplyProvider>
+                <InboxProvider>
+                  <SupplyProvider>
+                    <App />
+                  </SupplyProvider>
+                </InboxProvider>
               </AccountsProvider>
             </PostHarvestProvider>
           </StoreProvider>

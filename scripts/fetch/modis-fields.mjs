@@ -26,11 +26,13 @@ const R = 6371007.181, RAD = Math.PI / 180; // the MODIS sinusoidal sphere
 // upazila's grid is fetched on its own, as a grid of one).
 const prevFile = existsSync(OUT) ? JSON.parse(readFileSync(OUT)) : {};
 const prev = prevFile.fields ?? {}, prevProv = prevFile.provenance ?? {};
-const missing = parcels.filter((p) => !Object.keys(prev[p.id] ?? {}).length);
-const solo = Object.keys(prev).length > 0;
+// A field that has moved since it was read (its place is kept in `at`) counts as missing: its old numbers are another place's.
+const same = (p) => { const a = prevFile.at?.[p.id]; return !!a && a[0] === p.lat && a[1] === p.lon; };
+const missing = parcels.filter((p) => !same(p) || !Object.keys(prev[p.id] ?? {}).length);
 // Fields already on file get only the years after the last year in the file, a grid per upazila.
 const lastYear = Math.max(2000, ...Object.values(prev).flatMap((s) => Object.keys(s).map((ym) => Number(ym.slice(0, 4)))));
-const have = parcels.filter((p) => Object.keys(prev[p.id] ?? {}).length);
+const have = parcels.filter((p) => !missing.includes(p));
+const solo = have.length > 0;
 // the fields of each upazila, and a grid round them all (km each way from the middle)
 const box = ([u, ps]) => {
   const lat = ps.map((p) => p.lat), lon = ps.map((p) => p.lon);
@@ -65,7 +67,7 @@ function pixel(js, lat, lon) {
   return (js.nrows - 1 - up) * js.ncols + col;
 }
 
-const fields = { ...prev };
+const fields = Object.fromEntries(have.map((p) => [p.id, { ...prev[p.id] }]));
 let n = 0, failed = 0, i = 0;
 console.log(`${jobs.length} requests (${boxes.length} ${solo ? 'missing fields' : 'upazilas'} × ${NOW - 2000} years, ${newBoxes.length} upazilas × years after ${lastYear})`);
 async function worker() {
@@ -96,6 +98,7 @@ const out = {
     method: 'the 250 m pixel holding each registered field’s centre, January–February of every year; each month keeps its highest composite (clouds pull NDVI down)',
     retrieved: new Date().toISOString().slice(0, 10), failedRequests: failed,
   },
+  at: Object.fromEntries(parcels.map((p) => [p.id, [p.lat, p.lon]])),
   fields: Object.fromEntries(Object.entries(fields).map(([id, s]) => [id, Object.fromEntries(Object.entries(s).sort())])),
 };
 if (failed > jobs.length / 4) { console.error(`${failed} of ${jobs.length} requests failed; nothing written, run again later`); process.exit(1); }

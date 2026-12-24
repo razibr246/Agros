@@ -11,7 +11,8 @@ import {
 import { useStore } from '../../store';
 import { PageHeader, Card, Button, Note, Badge } from '../../components/ui';
 import AiDisclosure, { ProvenanceBadges } from '../../components/compliance/AiDisclosure';
-import { num } from '../../engine/dates';
+import { num, bnDigits } from '../../engine/dates';
+import aiCost from '../../../docs/evidence/ai_cost.json';
 import {
   INSTITUTIONAL_BUYERS,
   calculateSaasCohort,
@@ -663,6 +664,7 @@ export default function Institutional() {
                   </li>
                 ))}
               </ul>
+              <p className="text-[13px] leading-6 text-muted">{T(`মাপা (${bnDigits(aiCost.run.slice(0, 10))}): একটি AI উত্তর $${aiCost.usdOnModel['gemini-3.5-flash-lite'].toFixed(4)} (Flash-Lite), Gemini 4 Hydrogen-এ $${aiCost.usdOnModel['gemini-4-hydrogen'].toFixed(4)}। ওপরের AI অনুমানে বছরে ${num(Math.floor(unitEcon.techBreakdown[0].effectiveUsd / aiCost.usdOnModel['gemini-3.5-flash-lite']), lang)} বা ${num(Math.floor(unitEcon.techBreakdown[0].effectiveUsd / aiCost.usdOnModel['gemini-4-hydrogen']), lang)}টি উত্তর চলে।`, `Measured (${aiCost.run.slice(0, 10)}): one AI answer costs $${aiCost.usdOnModel['gemini-3.5-flash-lite'].toFixed(4)} on Flash-Lite and $${aiCost.usdOnModel['gemini-4-hydrogen'].toFixed(4)} on Gemini 4 Hydrogen. The AI assumption above pays for ${Math.floor(unitEcon.techBreakdown[0].effectiveUsd / aiCost.usdOnModel['gemini-3.5-flash-lite'])} or ${Math.floor(unitEcon.techBreakdown[0].effectiveUsd / aiCost.usdOnModel['gemini-4-hydrogen'])} answers a farmer a year.`)}</p>
               <dl className="grid grid-cols-2 gap-2 rounded-xl bg-canvas p-3 text-[13px] sm:grid-cols-4">
                 <div><dt className="text-muted">{T('মোট টেক COGS', 'Tech COGS')}</dt><dd className="font-mono font-bold">${unitEcon.techCogsUsd.toFixed(3)}</dd></div>
                 <div><dt className="text-muted">{T('কন্ট্রিবিউশন', 'Contribution')}</dt><dd className="font-mono font-bold">${unitEcon.contributionMarginUsd.toFixed(3)}</dd></div>

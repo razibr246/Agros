@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import AnswerCheck from '../../components/docs/AnswerCheck';
 import {
   Search, ShieldCheck, Lock, Unlock, Download, Printer, Share2,
   ArrowUp, ArrowDown, Plus, Trash2, CheckCircle2, Clock, Sparkles,
@@ -15,22 +16,24 @@ import {
   reorderSections,
   exportDocsMarkdown,
 } from '../../engine/liveDocs';
+import measured from '../../../docs/evidence/measured.json';
+import testRun from '../../../docs/evidence/tests.json';
 
 const TECH_STACK = [
   { layer: { en: 'Frontend & Offline PWA', bn: 'ফ্রন্টএন্ড ও অফলাইন PWA' }, items: 'React 19, Vite 6, Tailwind CSS v4, HashRouter, Leaflet + MapLibre GL, Three.js, Recharts, Service Worker' },
   { layer: { en: 'Pure Deterministic Engines', bn: 'ডিটারমিনিস্টিক ইঞ্জিন' }, items: 'FAO-56 Water Balance, Q10 Cold-Chain Decay, ICBM Soil Carbon, Geodesic WGS84 Boundaries, replyCheck / checkBrief' },
   { layer: { en: 'Multi-Agent Orchestration', bn: 'মাল্টি-এজেন্ট অর্কেস্ট্রেশন' }, items: 'LangGraph (@langchain/langgraph), LangChain Deep Agents, Google ADK (@google/adk), Mastra (@mastra/core), Chakra Council' },
-  { layer: { en: 'RAG, Vector DB & Local ML', bn: 'RAG, ভেক্টর ডিবি ও লোকাল ML' }, items: 'Neon Postgres + pgvector (vector(384) HNSW + GIN), Xenova/multilingual-e5-small (int8), Ollama (Gemma 4 E4B GGUF), ONNX Runtime, WebLLM' },
-  { layer: { en: 'MCP & Automation', bn: 'MCP ও অটোমেশন' }, items: 'agros-mcp (10 tools, Streamable HTTP & stdio), agros-field-ops-mcp (6 tools, 3 resources, 2 prompts), n8n Bridge, Zapier Catch Hooks' },
+  { layer: { en: 'RAG, Vector DB & Local ML', bn: 'RAG, ভেক্টর ডিবি ও লোকাল ML' }, items: 'Xenova/multilingual-e5-small (int8) + BM25 over the committed knowledge base, ONNX Runtime, WebLLM; pgvector schema and an Ollama (Gemma 4 E4B) server are ready, not hosted' },
+  { layer: { en: 'MCP & Automation', bn: 'MCP ও অটোমেশন' }, items: 'agros-mcp (11 read-only tools, Streamable HTTP & stdio); four more stdio servers for local use; n8n and Zapier bridges (off until their addresses are set)' },
 ];
 
 const API_ENDPOINTS = [
-  { method: 'POST', path: '/api/agent', auth: 'Rate-limited (Upstash)', desc: { en: 'Chakra Agent multi-model council + LangGraph replyCheck verification loop', bn: 'চক্র এজেন্ট মাল্টি-মডেল কাউন্সিল + LangGraph ভেরিফিকেশন লুপ' } },
+  { method: 'POST', path: '/api/agent', auth: 'Rate-limited, fails closed', desc: { en: 'Chakra Agent multi-model council + LangGraph replyCheck verification loop', bn: 'চক্র এজেন্ট মাল্টি-মডেল কাউন্সিল + LangGraph ভেরিফিকেশন লুপ' } },
   { method: 'POST', path: '/api/brief', auth: 'Officer Approval Gate', desc: { en: 'Deep Agents Weekly Upazila Brief with [f:<id>] fact citations (needsApproval: true)', bn: 'ডিপ এজেন্টস সাপ্তাহিক উপজেলা ব্রিফ ও তথ্য সাইটেশন' } },
-  { method: 'POST', path: '/api/mcp', auth: 'Stateless JSON-RPC 2.0', desc: { en: 'Agros MCP 2025-06-18 Streamable HTTP server (10 read-only agronomy & market tools)', bn: 'অ্যাগ্রোস MCP 2025-06-18 সার্ভার (১০টি রিড-অনলি টুল)' } },
-  { method: 'POST', path: '/api/doctor', auth: 'Rate-limited (Upstash)', desc: { en: 'Crop Doctor multimodal leaf/pest diagnosis paired with on-device ONNX models', bn: 'ক্রপ ডক্টর রোগ ও পোকা শনাক্তকরণ এন্ডপয়েন্ট' } },
-  { method: 'POST', path: '/api/sensors', auth: 'Role-gated', desc: { en: 'Officer IoT soil moisture, EC, pH, and temperature live telemetry ingestion', bn: 'অফিসার IoT সেন্সর লাইভ ডেটা সিঙ্ক' } },
-  { method: 'ALL', path: '/api/platform', auth: 'Auth0 RS256 + Audit Log', desc: { en: '14 platform domains (users, market, community, escrow, analytics, bazar, health, n8n, zapier, sensors, srdi, agents) with immutable SHA-256 audit log & double-entry ledger', bn: '১৪টি প্ল্যাটফর্ম ডোমেইন রাউটার, SHA-256 অডিট লগ ও ডাবল-এন্ট্রি লেজার' } },
+  { method: 'POST', path: '/api/mcp', auth: 'Stateless JSON-RPC 2.0', desc: { en: 'Agros MCP 2025-06-18 Streamable HTTP server (11 read-only agronomy & market tools)', bn: 'অ্যাগ্রোস MCP 2025-06-18 সার্ভার (১১টি রিড-অনলি টুল)' } },
+  { method: 'POST', path: '/api/doctor', auth: 'Rate-limited, fails closed', desc: { en: 'Crop Doctor multimodal leaf/pest diagnosis paired with on-device ONNX models', bn: 'ক্রপ ডক্টর রোগ ও পোকা শনাক্তকরণ এন্ডপয়েন্ট' } },
+  { method: 'POST', path: '/api/sensors', auth: 'Role-gated', desc: { en: 'Takes soil moisture, EC, pH and temperature from a field node; no node is in a field yet', bn: 'মাঠের সেন্সর থেকে মাটির তথ্য নেয়; মাঠে এখনো কোনো সেন্সর বসেনি' } },
+  { method: 'ALL', path: '/api/platform', auth: 'Auth0 RS256 + Audit Log', desc: { en: '16 platform domains behind one router, with a hash-chained audit log. Those that need sign-in or money stay closed until the server is set up; /api/health says which are on', bn: 'এক রাউটারের পেছনে ১৬টি ডোমেইন, সাথে শিকল-বাঁধা অডিট লগ। সাইন-ইন বা টাকা লাগে এমনগুলো সার্ভার তৈরি না হওয়া পর্যন্ত বন্ধ; কোনটি চালু তা /api/health বলে' } },
 ];
 
 function resizePhotoToDataUrl(file) {
@@ -86,6 +89,7 @@ function MemberAvatar({ member }) {
 export default function Docs() {
   const { s, T, L, upazila, farmer } = useStore();
   const bn = s.lang === 'bn';
+  const n = (v) => num(v, s.lang);
   const postHarvest = usePostHarvest();
 
   const [config, setConfig] = useState(() => loadDocsConfig());
@@ -106,6 +110,7 @@ export default function Docs() {
     postsCount: postHarvest?.posts?.length ?? 0,
   }), [upazila, farmer, s.lang, postHarvest]);
 
+  const live = measured.answers.live ?? measured.answers.offline;
   const q = query.trim().toLowerCase();
   const visiblePitch = useMemo(() => {
     if (!q) return config.pitchSections;
@@ -213,13 +218,13 @@ export default function Docs() {
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-[12px] font-semibold text-emerald-200">
               <Activity className="h-3.5 w-3.5" />
-              {T(`লাইভ ডকুমেন্টেশন · v${num(config.version)} · সিঙ্কড`, `LIVE DOCS · v${config.version} · Synced with App State`)}
+              {T('পিচ ও কারিগরি নথি', 'Pitch and technical notes')}
             </div>
             <h1 className="mt-3 text-[26px] font-bold tracking-tight sm:text-[34px]">
-              {T('অ্যাগ্রোস (Agros) — লাইভ পিচ ডেক ও টেকনিক্যাল আর্কিটেকচার', 'Agros — Live YC Pitch Deck & Technical System Docs')}
+              {T('অ্যাগ্রোস: পিচ ও ভেতরের কাজ', 'Agros: the pitch and how it works')}
             </h1>
             <p className="mt-1.5 max-w-3xl text-[14px] text-emerald-100/85">
-              {T('জাজ, বিনিয়োগকারী ও ইঞ্জিনিয়ারদের জন্য সিঙ্গেল সোর্স অব ট্রুথ: বিজনেস পিচ, লাইভ সিস্টেম মেট্রিক্স, আর্কিটেকচার ডায়াগ্রাম, API ও RAG/MCP স্পেসিফিকেশন।', 'Single source of truth for judges, investors, and engineers: YC-style pitch deck, live app telemetry, architecture diagrams, APIs, and Multi-Agent/RAG/MCP specs.')}
+              {T('দুই মিনিটের পিচ, তারপর কারিগরি অংশ। প্রতিটি সংখ্যার পাশে উৎস আছে; যা এখনো পরিকল্পনা, তা পরিকল্পনা বলেই লেখা।', 'A two-minute pitch, then the technical part. Each number names its source, and what is still a plan is called a plan.')}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -241,7 +246,7 @@ export default function Docs() {
               className="inline-flex items-center gap-1.5 rounded-xl bg-amber-400 px-3.5 py-2 text-[13px] font-bold text-slate-950 hover:bg-amber-300"
             >
               {adminOpen ? <CheckCircle2 className="h-4 w-4" /> : <ShieldCheck className="h-4 w-4" />}
-              {adminOpen ? T('অ্যাডমিন বন্ধ করুন', 'Close Admin') : T('অ্যাডমিন এডিট ও সিডিউল', 'Admin & Schedule')}
+              {adminOpen ? T('সম্পাদনা বন্ধ করুন', 'Close editing') : T('এই ব্রাউজারে সম্পাদনা', 'Edit in this browser')}
             </button>
           </div>
         </div>
@@ -249,11 +254,11 @@ export default function Docs() {
         {/* Live Data Sync Strip */}
         <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-5">
           {[
-            { label: T('সক্রিয় উপজেলা', 'Active Upazila'), value: bn ? liveMetrics.upazilaBn : liveMetrics.upazila },
-            { label: T('হার্ভেস্ট লট', 'Live Harvest Lots'), value: num(liveMetrics.lotsCount) },
-            { label: T('ক্রেতা অর্ডার', 'Buyer Orders'), value: num(liveMetrics.ordersCount) },
-            { label: T('এক্সচেঞ্জ ট্রান্সফার', 'Exchange Transfers'), value: num(liveMetrics.transfersCount) },
-            { label: T('কৃষি চাতাল পোস্ট', 'Community Posts'), value: num(liveMetrics.postsCount) },
+            { label: T('বাছাই করা উপজেলা', 'Chosen upazila'), value: bn ? liveMetrics.upazilaBn : liveMetrics.upazila },
+            { label: T('নমুনা লট', 'Sample lots'), value: n(liveMetrics.lotsCount) },
+            { label: T('নমুনা অর্ডার', 'Sample orders'), value: n(liveMetrics.ordersCount) },
+            { label: T('নমুনা স্থানান্তর', 'Sample transfers'), value: n(liveMetrics.transfersCount) },
+            { label: T('নমুনা পোস্ট', 'Sample posts'), value: n(liveMetrics.postsCount) },
           ].map((m) => (
             <div key={m.label} className="rounded-2xl border border-white/15 bg-white/10 px-3.5 py-2.5">
               <div className="text-[11px] font-medium text-emerald-200/80">{m.label}</div>
@@ -269,10 +274,10 @@ export default function Docs() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-[18px] font-bold text-slate-900">
-                {T('অ্যাডমিন কন্ট্রোল, ভিজিবিলিটি সিডিউলিং ও লাইভ এডিটর', 'Admin Access Control, Scheduling & Live Editor')}
+                {T('সম্পাদনা ও সময়সূচি (শুধু এই ব্রাউজারে)', 'Edit and schedule (this browser only)')}
               </h2>
               <p className="text-[13px] text-slate-600">
-                {T('পরিবর্তনগুলো সাথে সাথে /docs-এ প্রতিফলিত হয় এবং অফলাইন-ফার্স্ট localStorage-এ সেভ থাকে।', 'Changes reflect immediately on /docs and persist offline-first in localStorage.')}
+                {T('পরিবর্তন শুধু আপনার এই ব্রাউজারে থাকে; অন্যরা মূল লেখাই দেখেন।', 'Changes stay in this browser; everyone else sees the original text.')}
               </p>
             </div>
             <button
@@ -372,12 +377,12 @@ export default function Docs() {
           <nav className="rounded-2xl border border-slate-200 bg-white p-3 text-[13px] shadow-sm">
             <div className="mb-2 px-2 text-[11px] font-bold text-slate-500">{T('সেকশন নেভিগেশন', 'Quick Jump')}</div>
             {[
-              { id: 'pitch-deck', label: T('YC পিচ ডেক (১২টি অংশ)', 'YC Pitch Deck (12)') },
-              { id: 'feature-matrix', label: T('লাইভ ফিচার ম্যাট্রিক্স', 'Feature Matrix') },
+              { id: 'pitch-deck', label: T('পিচ', 'Pitch') },
+              { id: 'feature-matrix', label: T('কোনটি কতটা চলে', 'What runs today') },
               { id: 'architecture', label: T('আর্কিটেকচার ও ডেটা ফ্লো', 'Architecture & Data Flow') },
               { id: 'tech-stack', label: T('টেক স্ট্যাক ও AI/RAG', 'Tech Stack & AI/RAG') },
               { id: 'api-docs', label: T('API ও MCP ডকুমেন্টেশন', 'API & MCP Docs') },
-              { id: 'analytics', label: T('অ্যানালিটিক্স ও KPI', 'Analytics & KPIs') },
+              { id: 'analytics', label: T('মাপা সংখ্যা', 'Measured numbers') },
               { id: 'team-grid', label: T('টিম ও অবদানকারী', 'Team & Contributors') },
               { id: 'roadmap', label: T('রোডম্যাপ ও সিকিউরিটি', 'Roadmap & Security') },
             ].map((item) => (
@@ -403,11 +408,11 @@ export default function Docs() {
             <div className="flex items-center justify-between">
               <h2 className="flex items-center gap-2 text-[20px] font-bold text-slate-900">
                 <Sparkles className="h-5 w-5 text-emerald-700" />
-                {T('YC-স্টাইল লাইভ পিচ ডেক', 'YC-Style Live Pitch Deck')}
+                {T('পিচ', 'The pitch')}
               </h2>
               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-[12px] font-semibold text-emerald-800">
                 <Clock className="h-3.5 w-3.5" />
-                {T('২-মিনিট রিড', '2-min executive read')}
+                {T('২ মিনিটের পড়া', '2-minute read')}
               </span>
             </div>
 
@@ -416,7 +421,7 @@ export default function Docs() {
                 <article key={sec.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-emerald-300">
                   <div className="flex items-start justify-between gap-2">
                     <h3 className="text-[16px] font-bold text-slate-900">
-                      {num(idx + 1)}. {L(sec.title)}
+                      {n(idx + 1)}. {L(sec.title)}
                     </h3>
                     {adminOpen && (
                       <div className="flex items-center gap-1">
@@ -454,24 +459,27 @@ export default function Docs() {
             </div>
           </section>
 
+          {/* The check every AI answer goes through, run here on an answer the visitor can spoil. */}
+          <AnswerCheck />
+
           {/* B. Live Feature Matrix */}
           <section id="docs-feature-matrix" className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
             <h2 className="text-[20px] font-bold text-slate-900">
-              {T('লাইভ ফিচার ম্যাট্রিক্স', 'Live-Synced Feature Matrix')}
+              {T('কোনটি কতটা চলে', 'What runs today')}
             </h2>
             <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {[
-                { name: T('রোপণ রাডার ও FAO-56 সেচ', 'Ropon Radar & FAO-56 Irrigation'), status: 'LIVE', metric: bn ? liveMetrics.upazilaBn : liveMetrics.upazila },
-                { name: T('সরাসরি ক্রেতা বাজার ও এস্ক্রো', 'Direct Buyer Market & Escrow'), status: 'LIVE', metric: `${num(liveMetrics.lotsCount)} ${T('লট', 'lots')}` },
-                { name: T('উপজেলা এক্সচেঞ্জ ও কোল্ড-চেইন', 'Upazila Exchange & Q10 Cold-Chain'), status: 'LIVE', metric: `${num(liveMetrics.transfersCount)} ${T('ট্রান্সফার', 'transfers')}` },
-                { name: T('কৃষি চাতাল ও ট্রাক পুল', 'Krishi Chatal & Truck Pooling'), status: 'LIVE', metric: `${num(liveMetrics.postsCount)} ${T('পোস্ট', 'posts')}` },
-                { name: T('মাল্টি-এজেন্ট (ADK/Mastra/LangGraph)', 'Multi-Agent (ADK/Mastra/LangGraph)'), status: 'LIVE', metric: 'MCP 2025-06-18' },
-                { name: T('৬৪-জেলা রিয়েল-টাইম IoT সিঙ্ক', '64-District Live IoT Telemetry'), status: 'BETA', metric: T('অফিসার স্যুইট', 'Officer Suite') },
+                { name: T('মৌসুমের সিদ্ধান্ত, সেচ, তাপ ও বন্যার হিসাব', 'Season decision, water, heat and flood'), status: 'LIVE', metric: T('আসল তথ্য', 'real data') },
+                { name: T('চক্র এজেন্ট ও উত্তর যাচাই', 'Chakra Agent and the answer check'), status: 'LIVE', metric: T('AI + নিয়ম', 'AI + rules') },
+                { name: T('ফোনেই ফসলের রোগের ছবি পড়া', 'Crop photos read on the phone'), status: 'LIVE', metric: T('মাপা নির্ভুলতাসহ', 'with measured accuracy') },
+                { name: T('অফিসারের ট্রায়াজ ও সাপ্তাহিক ব্রিফ', 'Officer triage and weekly brief'), status: 'LIVE', metric: T('নমুনা কৃষক', 'sample farmers') },
+                { name: T('বাজার, এস্ক্রো, ট্রাক ও হিমাগার', 'Market, escrow, trucks and cold stores'), status: 'DEMO', metric: T('কোনো আসল টাকা নয়', 'no real money') },
+                { name: T('মাঠের সেন্সর', 'Field sensors'), status: 'DEMO', metric: T('মাঠে বসেনি', 'none in a field yet') },
               ].map((feat) => (
                 <div key={feat.name} className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
                   <div className="flex items-center justify-between gap-2">
                     <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${feat.status === 'LIVE' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
-                      {feat.status}
+                      {feat.status === 'LIVE' ? T('চলছে', 'WORKS') : T('ডেমো', 'DEMO')}
                     </span>
                     <span className="text-[11px] font-semibold text-slate-500">{feat.metric}</span>
                   </div>
@@ -515,7 +523,7 @@ export default function Docs() {
                   { x: 10, title: '1. Field & Satellite Input', sub: 'NASA · GloFAS · IoT · Photos' },
                   { x: 206, title: '2. Deterministic Engine', sub: 'FAO-56 · Q10 · Contextual RAG' },
                   { x: 402, title: '3. Multi-Agent + Safety', sub: 'ADK · Mastra · LangGraph · Check' },
-                  { x: 598, title: '4. Seed-to-Sale Output', sub: '3-Tier Delivery · Escrow · QR' },
+                  { x: 598, title: '4. Advice to the farmer', sub: 'App · Voice · SMS draft · QR' },
                   { x: 794, title: '5. Officer & Farmer Loop', sub: 'Chatal · Call Notes · Audit Log' },
                 ].map((b, i) => (
                   <g key={b.title}>
@@ -583,14 +591,14 @@ export default function Docs() {
           {/* E. Live Analytics & KPIs */}
           <section id="docs-analytics" className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
             <h2 className="text-[20px] font-bold text-slate-900">
-              {T('সিস্টেম অ্যানালিটিক্স ও KPI', 'System Analytics & KPIs')}
+              {T('মাপা সংখ্যা', 'Measured numbers')}
             </h2>
             <div className="mt-4 grid gap-3 sm:grid-cols-4">
               {[
-                { kpi: T('কৃষকের প্রাপ্য অংশ', 'Farmer Price Share'), val: '82%', sub: T('প্রচলিত ৪৬%-এর বিপরীতে', 'vs. 46% middleman baseline') },
-                { kpi: T('ভৌগোলিক কভারেজ', 'National Geo Coverage'), val: '495 + 12', sub: T('উপজেলা ও সিটি কর্পোরেশন', 'Upazilas & City Corps') },
-                { kpi: T('অটোমেটেড টেস্ট কভারেজ', 'Automated Test Suites'), val: '63', sub: T('১,৩৮০+ টেস্ট কেস', '1,380+ deterministic cases') },
-                { kpi: T('MCP এন্ডপয়েন্ট', 'MCP Endpoints Built'), val: '21', sub: T('২টি সার্ভার (stdio + HTTP)', 'agros-mcp + field-ops-mcp') },
+                { kpi: T('AI উত্তর যাচাইয়ে টিকেছে', 'AI answers that passed the check'), val: `${n(live.passed)}/${n(live.n)}`, sub: T(`আসল মডেল; ${n(live.afterRetry)}টি একবার ফেরত গিয়ে`, `live model; ${live.afterRetry} after being sent back once`) },
+                { kpi: T('ঠিক তথ্য প্রথমেই মিলেছে', 'Right passage found first'), val: `${n(measured.retrieval.hit1)}/${n(measured.retrieval.n)}`, sub: T('চক্রের তথ্যভান্ডারে প্রশ্ন', 'questions on Chakra’s knowledge base') },
+                { kpi: T('স্বয়ংক্রিয় পরীক্ষা', 'Automated tests'), val: `${n(testRun.pass)}/${n(testRun.tests)}`, sub: T(`পাস, ${testRun.run.slice(0, 10)}`, `passed, ${testRun.run.slice(0, 10)}`) },
+                { kpi: T('মানচিত্রে উপজেলা', 'Upazilas on the map'), val: n(495), sub: T('পুরো আবহাওয়া ও মাটির তথ্য ৭টিতে', 'full weather and soil data for 7') },
               ].map((item) => (
                 <div key={item.kpi} className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-4">
                   <div className="text-[11px] font-bold text-emerald-900">{item.kpi}</div>
@@ -609,7 +617,7 @@ export default function Docs() {
                 {config.teamName} — {T('টিম ও অবদানকারী', 'Team & Contributors')}
               </h2>
               <span className="text-[12px] font-semibold text-slate-500">
-                {num(config.teamMembers.length)} {T('জন সদস্য', 'members')}
+                {n(config.teamMembers.length)} {T('জন সদস্য', 'members')}
               </span>
             </div>
             <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -644,18 +652,18 @@ export default function Docs() {
             <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
               <h3 className="text-[17px] font-bold text-slate-900">{T('সিকিউরিটি ও প্রাইভেসি', 'Security, Guardrails & Privacy')}</h3>
               <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[13px] text-slate-600">
-                <li>Auth0 RS256 verification + SHA-256 hash-chained `agros_audit_log` (`api/_platform.js`)</li>
-                <li>Upstash Redis fail-closed rate limiting (`api/_rateLimit.js`)</li>
-                <li>Deterministic `replyCheck` & `checkBrief` blocking ungrounded spray doses or citations</li>
+                <li>Sign-in checks and a hash-chained audit log are built (`api/_platform.js`); sign-in is off on the public demo</li>
+                <li>AI endpoints are rate-limited and stop if the limiter is down (`api/_rateLimit.js`)</li>
+                <li>`replyCheck` and `checkBrief` stop a spray dose, number or citation that is not in the data</li>
                 <li>Promptfoo OWASP ASI01–ASI10 red-team suite (`npm run eval:redteam`)</li>
               </ul>
             </div>
             <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h3 className="text-[17px] font-bold text-slate-900">{T('রোডম্যাপ ও চেঞ্জলগ', 'Product Roadmap & Changelog')}</h3>
+              <h3 className="text-[17px] font-bold text-slate-900">{T('পরের ধাপ', 'Next steps')}</h3>
               <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[13px] text-slate-600">
-                <li><strong>v3.4 (Current):</strong> Seed-to-Sale OS, Q10 Cold-Chain, Google ADK + Mastra, Contextual/pgvector RAG, Live `/docs`</li>
-                <li><strong>Short-Term:</strong> Live Neon Postgres migration across all 64 districts & UDC co-op onboarding</li>
-                <li><strong>Mid-Term:</strong> Export-grade NRB diaspora corridor & automated cold-storage IoT telemetry</li>
+                <li><strong>{T('এখন', 'Now')}:</strong> {T('ধামরাই অফিসের সই, আর এক ইউনিয়নে এক রবি মৌসুম', 'The Dhamrai office’s signature, then one union for one Rabi season')}</li>
+                <li><strong>{T('তারপর', 'Next')}:</strong> {T('সার্ভারে অ্যাকাউন্ট চালু, অফিসারের সময় বাঁচা মাপা', 'Server accounts switched on; officer time saved measured')}</li>
+                <li><strong>{T('পরে', 'Later')}:</strong> {T('সাত উপজেলা, তারপর কর্মসূচি বা DAE-র চুক্তিতে সারা দেশ', 'Seven upazilas, then the country under a programme or DAE contract')}</li>
               </ul>
             </div>
           </section>

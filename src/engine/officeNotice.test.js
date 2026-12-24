@@ -1,0 +1,45 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { eventText, problemText, runFaults, watchStep, STALE_AFTER } from './officeNotice.js';
+import { N8N_EVENTS } from './n8nBridge.js';
+
+test('every app event becomes a message, but only after a person approved it', () => {
+  for (const event of Object.keys(N8N_EVENTS)) {
+    assert.match(eventText({ event, approvedByHuman: true, payload: { summary: 'X1' } }), /X1/);
+    assert.equal(eventText({ event, approvedByHuman: 'true', payload: {} }), null);
+  }
+  assert.equal(eventText({ event: 'constructor', approvedByHuman: true }), null);
+  assert.equal(eventText(null), null);
+  assert.ok(problemText({ name: 'ক', text: 'x'.repeat(5000) }).length < 1000);
+});
+
+test('GitHub runs: the newest finished run counts, and a late data refresh is a fault', () => {
+  const now = Date.UTC(2026, 11, 23), at = (h) => new Date(now - h * 36e5).toISOString();
+  const run = (name, conclusion, h, o = {}) => ({ name, conclusion, status: 'completed', created_at: at(h), head_branch: 'main', ...o });
+  assert.deepEqual(runFaults([run('A', 'success', 1), run('A', 'failure', 5), run('Refresh data', 'success', 20)], now), []);
+  assert.equal(runFaults([run('A', 'failure', 1), run('A', 'success', 5)], now).length, 1);
+  assert.deepEqual(runFaults([run('A', 'failure', 1, { head_branch: 'x' }), run('A', null, 1, { status: 'in_progress' })], now), []);
+  assert.equal(runFaults([run('Refresh data', 'success', STALE_AFTER / 36e5 + 1)], now).length, 1);
+});
+
+test('a fault is told once, one missed site check is not told, and recovery is told', () => {
+  const s = (prev, ok, key = 'site', detail = 'd') => watchStep(prev, { key, ok, detail });
+  const a = s(undefined, false); assert.equal(a.text, null);
+  const b = s(a.rec, false); assert.ok(b.text);
+  assert.equal(s(b.rec, false).text, null);
+  assert.ok(s(b.rec, true).text);
+  assert.equal(s(undefined, true).text, null);
+  const g = s(undefined, false, 'github'); assert.ok(g.text);
+  assert.equal(s(g.rec, false, 'github').text, null);
+  assert.ok(s(g.rec, false, 'github', 'other').text);
+});
+
+test('the n8n workflows hold no key, token or phone number', () => {
+  const dir = new URL('../../workflows/n8n/', import.meta.url);
+  for (const f of readdirSync(dir).filter((x) => x.endsWith('.json'))) {
+    const s = readFileSync(new URL(f, dir), 'utf8');
+    JSON.parse(s);
+    assert.doesNotMatch(s, /\d{8,}:[\w-]{30,}|(?:\+?88)?01[3-9]\d{8}|"value":\s*"[0-9a-f]{40,}"/, f);
+  }
+});

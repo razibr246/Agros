@@ -8,14 +8,14 @@
 [![বাংলা · English](https://img.shields.io/badge/language-বাংলা%20%C2%B7%20English-b45309?style=flat-square)](https://agroscongress.vercel.app/#/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-6b7280?style=flat-square)](LICENSE)
 
-**A bilingual (`বাংলা` & `English`), offline-first Seed-to-Sale National Operating System for Bangladesh's smallholder farmers, upazila agriculture officers, and direct market buyers—built on 25 seasons of NASA Earth observations, FAO-56 water physics, Q10 cold-chain modeling, Multi-Agent AI (LangGraph, Deep Agents, Google ADK, Mastra), and 5 MCP servers.**
+**One farmer, one field, one decision: what to plant, when, and why, in Bangla. Agros works the answer out from 25 seasons of weather with fixed formulas; AI only explains it, and the dates and amounts it writes are checked against the calculation before the farmer sees them. The agriculture officer approves whatever goes out in the office's name.**
 
 Built for the **CloudCamp Congress AI Builder competition**: domain **AgriSphere AI**, challenge **Climate Smart Farming** ([entry sheet](docs/CLOUDCAMP_CONGRESS.md)). Team: **Team Doom** (six members, including one Non-Resident Bangladeshi in London; [team & field proof](https://agroscongress.vercel.app/#/team)). Agros began at NASA Space Apps 2026 (challenge *Field Shift: Adapting Farms with NASA Data*).
 
 - 🌐 **Live app:** [agroscongress.vercel.app](https://agroscongress.vercel.app/#/)
-- 📘 **Live Pitch & Tech Docs (`/docs`):** [agroscongress.vercel.app/#/docs](https://agroscongress.vercel.app/#/docs) *(YC-style pitch deck, live system telemetry, architecture & data-flow diagrams, API/MCP docs, admin scheduling)*
+- 📘 **Live Pitch & Tech Docs (`/docs`):** [agroscongress.vercel.app/#/docs](https://agroscongress.vercel.app/#/docs) *(two-minute pitch, a card where you make the AI wrong and watch it be stopped, what runs today and what is a demo, architecture, API/MCP docs)*
 - 🤖 **For AI judges and agents:** [llms.txt](https://agroscongress.vercel.app/llms.txt) (index) · [llms-full.txt](https://agroscongress.vercel.app/llms-full.txt) (all key documents in one file) · [judges.html](https://agroscongress.vercel.app/judges.html) (plain-HTML summary, no JavaScript needed) · [agent card](https://agroscongress.vercel.app/.well-known/agent-card.json) (every machine entry point) · [how to judge Agros with an agent](#judging-agros-with-an-ai-agent)
-- 🔌 **Live MCP server:** `POST https://agroscongress.vercel.app/api/mcp` (Streamable HTTP, protocol 2025-06-18, ten read-only tools; [docs/MCP.md](docs/MCP.md))
+- 🔌 **Live MCP server:** `POST https://agroscongress.vercel.app/api/mcp` (Streamable HTTP, protocol 2025-06-18, eleven read-only tools; [docs/MCP.md](docs/MCP.md))
 - 🧠 **Training data:** Agros's own models were trained and evaluated on **78 public datasets, about 216 GB** (measured 15 Dec 2026): 75 crop image sets and 3 Bangla/English speech sets, every one listed with its size in [docs/TRAINING_DATA.md](docs/TRAINING_DATA.md)
 - 🩺 **Live status:** [agroscongress.vercel.app/api/health](https://agroscongress.vercel.app/api/health) (AI keys, rate-limit store and database, as booleans; never a secret)
 - 🎬 **Judge's 5-minute tour:** [below](#a-five-minute-tour-for-judges) · **Three-minute stage demo:** [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md)
@@ -25,7 +25,7 @@ Built for the **CloudCamp Congress AI Builder competition**: domain **AgriSphere
 - 📝 **Submission kit** (project description, challenge mapping): [docs/SUBMISSION.md](docs/SUBMISSION.md)
 - 🔁 **Data register:** [src/engine/provenance.js](src/engine/provenance.js) and [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md) *(the home page's Data section is switched off with `PUBLIC_SHOW_DATA` in `src/config/brand.js`)*
 
-[![Agros — Seed-to-Sale National Operating System](docs/screenshots/home.jpg)](https://agroscongress.vercel.app/#/)
+[![Agros home page](docs/screenshots/home.jpg)](https://agroscongress.vercel.app/#/)
 
 ## Contents
 
@@ -60,7 +60,7 @@ Everything an agent needs is also available as plain text, JSON or a live endpoi
 | README, entry sheet, evidence, judge Q&A, ethics in one file | [/llms-full.txt](https://agroscongress.vercel.app/llms-full.txt) | text |
 | Summary with every role's screenshot | [/judges.html](https://agroscongress.vercel.app/judges.html) | HTML, no JavaScript |
 | Agent card: endpoints, MCP tools, agents, links | [/.well-known/agent-card.json](https://agroscongress.vercel.app/.well-known/agent-card.json) | JSON |
-| Agros as an MCP server (ten read-only tools) | `POST https://agroscongress.vercel.app/api/mcp` | JSON-RPC 2.0, MCP 2025-06-18 |
+| Agros as an MCP server (eleven read-only tools) | `POST https://agroscongress.vercel.app/api/mcp` | JSON-RPC 2.0, MCP 2025-06-18 |
 | What is live: AI keys, rate-limit store, database | [/api/health](https://agroscongress.vercel.app/api/health) | JSON, booleans only |
 | Every measured number and the command behind it | [docs/EVIDENCE.md](docs/EVIDENCE.md), raw [docs/evidence/measured.json](docs/evidence/measured.json) | Markdown, JSON |
 | The training datasets and their sizes | [docs/TRAINING_DATA.md](docs/TRAINING_DATA.md), raw [docs/evidence/training_data.json](docs/evidence/training_data.json) | Markdown, JSON |
@@ -95,9 +95,9 @@ ask.
 | Criterion (weight) | What Agros shows | Open or run | Not there yet |
 | --- | --- | --- | --- |
 | **Innovation** (20%) | One field's crop and sowing date replayed through 25 seasons of NASA weather; every AI number checked against the calculation before it is shown; Sentinel-1 radar transplanting dates against GPM rain onset; a crop doctor that says "not sure" below its measured cut-off; officer advice signed as W3C Verifiable Credentials | `/farmer/plan`, Chakra (header), `/officer/radar`, `/farmer/doctor`, `/verify` | Known methods combined in a new way, not new science |
-| **Technical Execution** (20%) | 1493 automated tests (1492 pass before regenerating embeddings for 371 Chakra KB chunks, updated below); own models trained and evaluated on 78 public datasets (about 216 GB, [docs/TRAINING_DATA.md](docs/TRAINING_DATA.md)); measured evaluations (retrieval 60/65 first, 63/65 top three; live AI answers 24/24 pass the number check; red-line block 17/17); offline PWA (3/3 pages offline) and Android build; LangGraph answer graph, Deep Agents brief, MCP servers | `npm test`, `npm run evidence`, [docs/EVIDENCE.md](docs/EVIDENCE.md) | Field photo models are modest (tomato: 58% overall on field photos, 84% on the photos it answers); the harvest model does not beat its crop-only floor (reported as measured) |
-| **Business Model + Global Readiness** (20%) | Free for farmers; upazila offices, programmes and consent-gated API customers to test; costs stay low because the engine runs in the browser on free public data; global data sources | [docs/BUSINESS_MODEL.md](docs/BUSINESS_MODEL.md), home page ROI calculator (a modeled estimate) | No paying customer; the Dhamrai pilot letter is a draft until signed ([docs/PILOT_LOI_DHAMRAI_DRAFT.md](docs/PILOT_LOI_DHAMRAI_DRAFT.md)); cost per farmer not yet measured |
-| **Real-World Impact + Ethical AI** (20%) | Officer rule review (Boro heat limit moved to 36 °C on his advice); Dhamrai office received stamp (13 Dec 2026); four agronomy faculty and farmers using the app in the field (photos on `/team`); every number labelled with its source; officer approval before anything is sent; red-team suite and threat model; no AI doses | `/team`, [docs/REVIEW_LOG.md](docs/REVIEW_LOG.md), [docs/USER_TESTING.md](docs/USER_TESTING.md), [docs/ETHICAL_AI.md](docs/ETHICAL_AI.md), [docs/AGENTIC_THREAT_MODEL.md](docs/AGENTIC_THREAT_MODEL.md) | No season-long field trial yet; sessions are team-reported |
+| **Technical Execution** (20%) | 1626 automated tests, all passing on 23 December 2026; own models trained and evaluated on 78 public datasets (about 216 GB, [docs/TRAINING_DATA.md](docs/TRAINING_DATA.md)); measured evaluations (retrieval 59/65 first, 63/65 top three; live AI answers 24/24 pass the number check; red-line block 17/17); offline PWA (3/3 pages offline) and Android build; LangGraph answer graph, Deep Agents brief, MCP servers | `npm test`, `npm run evidence`, [docs/EVIDENCE.md](docs/EVIDENCE.md) | Field photo models are modest (tomato: 58% overall on field photos, 84% on the photos it answers); the harvest model does not beat its crop-only floor (reported as measured) |
+| **Business Model + Global Readiness** (20%) | Free for farmers; upazila offices, programmes and consent-gated API customers to test; one AI answer measured at Tk 0.33–1.57, about Tk 11–35 a farmer a season with SMS; the engine runs in the browser on free, global public data | `/business` (change the inputs yourself), [docs/BUSINESS_MODEL.md](docs/BUSINESS_MODEL.md) | No paying customer; the Dhamrai pilot letter is a draft until signed ([docs/PILOT_LOI_DHAMRAI_DRAFT.md](docs/PILOT_LOI_DHAMRAI_DRAFT.md)); how many answers a farmer needs in a season is still an assumption |
+| **Real-World Impact + Ethical AI** (20%) | Officer rule review (Boro heat limit moved to 36 °C on his advice); Dhamrai office received stamp (13 Dec 2026); four agronomy faculty and farmers using the app in the field (photos on `/team`); every number labelled with its source; officer approval before anything is sent; red-team suite and threat model; no AI doses; bias measured by language, crop and place, and published where it is weak (`/business`) | `/team`, [docs/REVIEW_LOG.md](docs/REVIEW_LOG.md), [docs/USER_TESTING.md](docs/USER_TESTING.md), [docs/ETHICAL_AI.md](docs/ETHICAL_AI.md), [docs/AGENTIC_THREAT_MODEL.md](docs/AGENTIC_THREAT_MODEL.md) | No season-long field trial yet; sessions are team-reported |
 | **Scalability + NRB Collaboration** (10%) | A new upazila is a data run, a new language a column; every one of 495 upazilas on the national road graph; NRB member (London) on research, development and architecture | `/officer/exchange`, `/team`, [docs/CLOUDCAMP_CONGRESS.md](docs/CLOUDCAMP_CONGRESS.md) | Shared boards and accounts are browser-only until server auth is switched on; the NRB member's own write-up ([docs/NRB_CONTRIBUTION_FORM.md](docs/NRB_CONTRIBUTION_FORM.md)) |
 | **Presentation** (10%) | One farmer, one field, one decision, three minutes, online and offline | [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md), [docs/JUDGE_QA.md](docs/JUDGE_QA.md) | — |
 
@@ -279,16 +279,16 @@ Stack: Vite 6, React 19, Tailwind 4, recharts, Leaflet / MapLibre, three.js (the
 
 ## CloudCamp Congress 2026: AI-Native & Seed-to-Sale Architecture
 
-Agros extends its browser-first agronomy core with a complete **Seed-to-Sale National Operating System** across Farmer (`#/farmer`), Upazila Officer (`#/officer/exchange`, `#/officer/brief`, `#/officer/sensors`), and Customer/Buyer (`#/buyer`) workflows, plus a live `/docs` module (`#/docs`):
+Around that one decision, Agros has working screens from sowing to sale for the Farmer (`#/farmer`), Upazila Officer (`#/officer/exchange`, `#/officer/brief`, `#/officer/sensors`), and Customer/Buyer (`#/buyer`) workflows, plus a live `/docs` module (`#/docs`):
 
-- **Live `/docs` Module (`src/pages/public/Docs.jsx`, `src/engine/liveDocs.js`):** YC-style 12-section pitch deck, live-synced feature matrix & KPIs, inline SVG end-to-end data-flow diagram, API/MCP documentation, team showcase with auto-resized (`160×160`) avatars, Markdown & PDF 1.4 export, and admin visibility controls (`ON` / `OFF (403)` / `Scheduled` date-time windows).
+- **Live `/docs` Module (`src/pages/public/Docs.jsx`, `src/engine/liveDocs.js`):** 12-part pitch, the live answer check, what works and what is a demo, measured numbers, inline SVG end-to-end data-flow diagram, API/MCP documentation, team showcase with auto-resized (`160×160`) avatars, Markdown & PDF 1.4 export, and admin visibility controls (`ON` / `OFF (403)` / `Scheduled` date-time windows).
 - **Multi-Agent Orchestration (`api/`):**
   - **LangGraph (`api/_answerGraph.js`):** Stateful answer → deterministic `replyCheck` (`R1`–`R3`, `C1`–`C2`) → 1× targeted retry → repair loop.
   - **LangChain Deep Agents (`api/_briefAgent.js`):** Officer Weekly Brief with isolated `StateBackend`, `[f:<id>]` fact citations (`WB1_`–`WB5_`), and mandatory `needsApproval: true` gate.
   - **Google ADK (`api/_adkAgent.js`) & Mastra (`api/_mastraAgent.js`):** `SequentialAgent` and `Mastra` tool-calling pipelines backed by Zod schemas and Q10 cold-chain, spot-vs-storage circuit breaker (`coldChain.js`), and upazila geo engines.
   - **Multi-Model Council & Local ML (`src/engine/chakraCouncil.js`):** Evaluates Gemini, Claude, Hugging Face, Meta, and 4-bit QLoRA fine-tuned Gemma 4 E4B (`notebooks/chakra_llm/make_chakra_llm.py`, served via Ollama as `agros-chakra`), alongside 7 on-device ONNX Crop Doctor models and WebLLM (`src/engine/chakraNeural.js`).
 - **5 Custom MCP Servers (`MCP 2025-06-18`):**
-  1. `agros-mcp` (`api/mcp.js` Streamable HTTP & `scripts/mcp/agros-stdio.mjs` stdio — 10 read-only agronomy, DAE BAMIS, DAM price & Q10 tools).
+  1. `agros-mcp` (`api/mcp.js` Streamable HTTP & `scripts/mcp/agros-stdio.mjs` stdio — 11 read-only agronomy, DAE BAMIS, DAM price & Q10 tools).
   2. `agros-field-ops-mcp` (`scripts/mcp/agros-ops-mcp.mjs` — 6 post-harvest/credit tools, 3 resources, 2 prompts).
   3. `agros-climate-rag-mcp` (`scripts/mcp/agros-climate-rag-mcp.mjs` — 6 RAG, SRDI OCR, Iceberg, Neo4j Cypher, Vega-Lite & PDF tools).
   4. `agros-weather-flood-mcp` (`scripts/mcp/agros-weather-flood-mcp.mjs` — 3 solar & Bangladesh division/upazila tools).

@@ -12,6 +12,8 @@
 import { sha256Hex } from './ledgers.js';
 import { normalisePhone } from './officerRegistry.js';
 import { memberCode, nextSerial } from './memberCode.js';
+import { normDigits, LAND_ID_RULES, SURVEY_TYPES } from './landIds.js';
+import { agentCheck, similarIn } from './signupAgent.js';
 
 export { normalisePhone };
 
@@ -26,6 +28,11 @@ export const ROLES = {
     bn: 'ক্রেতা / পাইকার', en: 'Buyer / trader', approval: 'office',
     does: { bn: 'লটে দর দেয়, দর আটকে রাখে, অর্ডার করে', en: 'Bids on lots, holds a price, places orders' },
     fields: ['businessName', 'tradeLicence'],
+  },
+  seller: {
+    bn: 'বিক্রেতা / দোকানদার', en: 'Seller / shop', approval: 'office',
+    does: { bn: 'কৃষি দোকানে বীজ, সার, যন্ত্র বা নিত্যপণ্য বেচে', en: 'Sells seed, fertiliser, tools or groceries in Krishi Dokan' },
+    fields: ['businessName', 'tradeLicence', 'sells'],
   },
   coop: {
     bn: 'কৃষক সমিতি', en: 'Farmer co-op (samity)', approval: 'office',
@@ -48,9 +55,27 @@ export const ROLES = {
     fields: ['orgName', 'routingNo'],
   },
 };
-// The five kinds of account a person can open, in the order the sign-up page shows them. Co-ops (samity) are no longer
+// The six kinds of account a person can open, in the order the sign-up page shows them. Co-ops (samity) are no longer
 // opened here (removed on request, 14 Dec 2026); the entry above stays so older records still have a label.
-export const SIGNUP_ROLES = ['farmer', 'coldstore', 'buyer', 'driver', 'bank'];
+export const SIGNUP_ROLES = ['farmer', 'buyer', 'seller', 'coldstore', 'driver', 'bank'];
+// What a seller sells decides which licence numbers are asked for (engine/krishiDokan.js CATEGORIES has the same ids;
+// the laws behind each licence are in data/support/verification_docs.js DOCS.seller).
+export const SELL_KINDS = {
+  seed: { bn: 'বীজ ও চারা', en: 'Seed and seedlings', needs: ['seedLicence'] },
+  fertiliser: { bn: 'সার', en: 'Fertiliser', needs: ['fertLicence'] },
+  protect: { bn: 'বালাইনাশক', en: 'Crop protection', needs: ['pestLicence', 'pestExpiry'] },
+  organic: { bn: 'জৈব সার ও কম্পোস্ট', en: 'Organic and compost', needs: [] },
+  tools: { bn: 'যন্ত্রপাতি ও সেচ', en: 'Tools and irrigation', needs: [] },
+  machine: { bn: 'যন্ত্র ভাড়া', en: 'Machine hire', needs: [] },
+  feed: { bn: 'পশু ও মাছের খাদ্য', en: 'Livestock and fish feed', needs: [] },
+  grocery: { bn: 'নিত্যপণ্য ও ঘরের জিনিস', en: 'Groceries and household', needs: [] },
+};
+const sellsOf = (v) => [...new Set((Array.isArray(v) ? v : String(v ?? '').split(',')).map((x) => String(x).trim()).filter((x) => SELL_KINDS[x]))];
+// The papers' fields one person must fill: the role's own, plus a seller's licences for what they sell.
+export function fieldsFor(role, input = {}) {
+  const base = ROLES[role]?.fields ?? [];
+  return role === 'seller' ? [...base, ...sellsOf(input.sells).flatMap((k) => SELL_KINDS[k].needs)] : base;
+}
 // Roles that are appointed, never signed up.
 export const APPOINTED_ROLES = ['officer', 'admin'];
 
@@ -61,6 +86,8 @@ export const STATUS = {
   suspended: { bn: 'স্থগিত', en: 'Suspended' },
 };
 
+// Numbers may be typed in Bangla digits everywhere; they are stored in English ones.
+const CODE = (min) => (v) => new RegExp(`^[\\p{L}\\p{M}\\p{N}./ -]{${min},40}$`, 'u').test(clean(v)) && /\p{N}/u.test(clean(v));
 const clean = (v, max = 120) => String(v ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
 
 // Field rules. Formats are checked only as far as they are known: an NID is 10, 13 or 17 digits; a bank routing number
@@ -69,10 +96,15 @@ const clean = (v, max = 120) => String(v ?? '').replace(/[\u0000-\u001f\u007f<>]
 export const FIELD_RULES = {
   businessName: { bn: 'ব্যবসার নাম', en: 'Business name', check: (v) => clean(v).length >= 2 },
   orgName: { bn: 'প্রতিষ্ঠানের নাম', en: 'Organisation name', check: (v) => clean(v).length >= 2 },
-  tradeLicence: { bn: 'ট্রেড লাইসেন্স নম্বর', en: 'Trade licence no.', check: (v) => /^[A-Za-z0-9/-]{4,30}$/.test(clean(v)) },
+  tradeLicence: { bn: 'ট্রেড লাইসেন্স নম্বর', en: 'Trade licence no.', check: (v) => CODE(4)(v) },
   regNo: { bn: 'সমবায় নিবন্ধন নম্বর', en: 'Co-op registration no.', check: (v) => /^[A-Za-z0-9/-]{3,30}$/.test(clean(v)) },
-  licenceNo: { bn: 'লাইসেন্স নম্বর', en: 'Licence no.', check: (v) => /^[A-Za-z0-9/-]{4,30}$/.test(clean(v)) },
-  vehicleReg: { bn: 'গাড়ির নিবন্ধন নম্বর', en: 'Vehicle registration', check: (v) => /^[\p{L}\p{N} .-]{5,30}$/u.test(clean(v)) },
+  sells: { bn: 'কী কী বেচেন', en: 'What you sell', check: (v) => sellsOf(v).length > 0 },
+  seedLicence: { bn: 'বীজ ডিলার নিবন্ধন নম্বর', en: 'Seed dealer registration no.', check: CODE(3) },
+  fertLicence: { bn: 'সার বিক্রির নিবন্ধন নম্বর', en: 'Fertiliser seller registration no.', check: CODE(3) },
+  pestLicence: { bn: 'বালাইনাশক বিক্রির লাইসেন্স নম্বর', en: 'Pesticide licence no.', check: CODE(3) },
+  pestExpiry: { bn: 'বালাইনাশক লাইসেন্সের মেয়াদ শেষ', en: 'Pesticide licence expiry', check: (v, ctx = {}) => isDate(v) && v > dayOf(ctx.now) },
+  licenceNo: { bn: 'লাইসেন্স নম্বর', en: 'Licence no.', check: (v) => CODE(4)(v) },
+  vehicleReg: { bn: 'গাড়ির নিবন্ধন নম্বর', en: 'Vehicle registration', check: (v) => /^[\p{L}\p{M}\p{N} .-]{5,30}$/u.test(clean(v)) },
   capacityT: { bn: 'ধারণক্ষমতা (টন)', en: 'Capacity (tonnes)', check: (v) => Number(v) > 0 && Number(v) <= 100000 },
   routingNo: { bn: 'শাখার রাউটিং নম্বর', en: 'Branch routing no.', check: (v) => /^\d{9}$/.test(clean(v)) },
   // A licence must still be in date on the day of sign-up (DAM cold-store licence, BRTA driving licence).
@@ -138,13 +170,13 @@ export function normalisePayout(kind, account) {
   const k = PAYOUT_KINDS[kind];
   if (!k) return null;
   if (k.kind === 'wallet') { const p = normalisePhone(account); return p ? { kind, account: p } : null; }
-  const d = String(account ?? '').replace(/[\s-]/g, '');
+  const d = normDigits(account).replace(/[\s-]/g, '');
   return /^\d{9,20}$/.test(d) ? { kind, account: d } : null;
 }
 export const maskAccount = (a) => (a ? `${a.slice(0, 3)}•••${a.slice(-3)}` : '');
 
 export function normaliseNid(v) {
-  const d = String(v ?? '').replace(/[\s-]/g, '');
+  const d = normDigits(v).replace(/[\s-]/g, '');
   return /^(\d{10}|\d{13}|\d{17})$/.test(d) ? d : null;
 }
 
@@ -177,6 +209,50 @@ export const PASSWORD_PROBLEM = {
   name: { bn: 'নিজের নাম পাসওয়ার্ডে রাখবেন না', en: 'Do not put your name in it' },
 };
 
+// ---- A farmer's land ---------------------------------------------------------------------------------------------
+// Optional at sign-up, and it can be added later. What the farmer writes is a claim: the agent (engine/signupAgent.js)
+// checks its form, the office compares it with the papers, and neither ever says who owns the land.
+export const HOLDINGS = {
+  own: { bn: 'নিজের জমি', en: 'My own land', needsPlot: true },
+  family: { bn: 'পরিবারের জমি', en: 'Family land', needsPlot: true },
+  share: { bn: 'বর্গা জমি', en: 'Sharecropped land', needsPlot: false },
+  lease: { bn: 'লিজ / বন্ধক নেওয়া', en: 'Leased land', needsPlot: false },
+};
+export const LAND_UNITS = { decimal: { bn: 'শতক', en: 'decimals', dec: 1 }, bigha: { bn: 'বিঘা (৩৩ শতক)', en: 'bigha (33 decimals)', dec: 33 }, acre: { bn: 'একর', en: 'acres', dec: 100 } };
+export const LAND_STATE = {
+  submitted: { bn: 'অফিস কাগজের সঙ্গে মেলাবে', en: 'The office will compare it with the papers' },
+  seen: { bn: 'অফিস কাগজ দেখেছে (মালিকানার প্রমাণ নয়)', en: 'The office has seen the papers (not proof of ownership)' },
+  back: { bn: 'ঠিক করতে ফেরত এসেছে', en: 'Sent back to fix' },
+};
+export const LAND_FIELDS = {
+  holding: { bn: 'জমি কার', en: 'Whose land' }, area: { bn: 'জমির পরিমাণ', en: 'Area' }, mouza: { bn: 'মৌজা', en: 'Mouza' },
+  jl: { bn: 'জে.এল. নম্বর', en: 'JL no.' }, khatian: { bn: 'খতিয়ান নম্বর', en: 'Khatian no.' }, dag: { bn: 'দাগ নম্বর', en: 'Dag (plot) no.' },
+  survey: { bn: 'কোন জরিপ', en: 'Survey' }, deedNo: { bn: 'দলিল নম্বর', en: 'Deed no.' }, owner: { bn: 'মালিকের নাম', en: 'Owner’s name' },
+};
+export function validateLand(input = {}) {
+  const errors = {};
+  const holding = HOLDINGS[input.holding] ? input.holding : null;
+  if (!holding) errors.holding = 'holding';
+  const unit = LAND_UNITS[input.unit] ? input.unit : 'decimal';
+  const area = Number(normDigits(input.area));
+  const areaDec = Math.round(area * LAND_UNITS[unit].dec * 100) / 100;
+  if (!(areaDec > 0 && areaDec < 100000)) errors.area = 'area';
+  const v = { mouza: clean(input.mouza, 60), jl: normDigits(input.jl), khatian: normDigits(input.khatian), dag: normDigits(input.dag).replace(/\s/g, '') };
+  const need = holding && HOLDINGS[holding].needsPlot ? ['mouza', 'khatian', 'dag'] : ['mouza'];
+  for (const k of Object.keys(v)) if ((need.includes(k) || v[k]) && !LAND_ID_RULES[k].re.test(v[k])) errors[k] = k;
+  const deedNo = normDigits(clean(input.deedNo, 30));
+  if (deedNo && !/^[\p{L}\p{M}\p{N}./ -]{1,30}$/u.test(deedNo)) errors.deedNo = 'deedNo';
+  // Only the SHA-256 of each photo is kept: enough for the office to see the paper is the one sent, nothing to read.
+  const photos = (Array.isArray(input.photos) ? input.photos : []).map(String).filter((h) => /^[0-9a-f]{64}$/.test(h)).slice(0, 5);
+  return {
+    ok: !Object.keys(errors).length, errors,
+    value: { holding, areaDec, ...v, survey: SURVEY_TYPES[input.survey] ? input.survey : null, deedNo: deedNo || null, owner: clean(input.owner, 80) || null, photos },
+  };
+}
+
+// Farmers fill the short form: these are asked of everyone else, and checked for a farmer only when given.
+export const FARMER_OPTIONAL = ['nameEn', 'gender', 'postCode'];
+
 // Check a sign-up. knownUpazila(id) says whether the upazila exists (the 495 + city corporations list).
 // canonical(id) turns any upazila id into the one stored (engine/upazilaIds.js); without it the id is kept as given.
 export function validateSignup(input = {}, opts = {}) {
@@ -191,16 +267,17 @@ export function validateSignup(input = {}, opts = {}) {
   const rawUpz = clean(input.upazila, 60);
   const upazila = rawUpz && knownUpazila(rawUpz) ? canonical(rawUpz) : null;
   if (!upazila) errors.upazila = 'upazila';
+  const skip = (k) => role === 'farmer' && FARMER_OPTIONAL.includes(k) && !clean(input[k]);
   const nameEn = clean(input.nameEn, 80);
-  if (!/^[A-Za-z][A-Za-z .'-]{1,79}$/.test(nameEn)) errors.nameEn = 'nameEn';
+  if (!skip('nameEn') && !/^[A-Za-z][A-Za-z .'-]{1,79}$/.test(nameEn)) errors.nameEn = 'nameEn';
   const guardian = clean(input.guardian, 80);
   if ([...guardian].length < 2) errors.guardian = 'guardian';
-  const dob = clean(input.dob, 10);
+  const dob = normDigits(clean(input.dob, 10));
   const age = ageOn(dob, opts.now);
   if (age == null) errors.dob = 'dob';
   else if (age < 18 || age > 110) errors.dob = 'age';
   const gender = GENDERS[input.gender] ? input.gender : null;
-  if (!gender) errors.gender = 'gender';
+  if (!gender && !skip('gender')) errors.gender = 'gender';
   const nid = normaliseNid(input.nid);
   if (!nid) errors.nid = 'nid';
   else if (!errors.dob && !nidMatchesBirth(nid, dob)) errors.nid = 'nidYear';
@@ -210,15 +287,21 @@ export function validateSignup(input = {}, opts = {}) {
   if ([...union].length < 2) errors.union = 'union';
   const address = clean(input.address, 160);
   if ([...address].length < 3) errors.address = 'address';
-  const postCode = clean(input.postCode, 4);
-  if (!/^\d{4}$/.test(postCode)) errors.postCode = 'postCode';
+  const postCode = normDigits(clean(input.postCode, 4));
+  if (!skip('postCode') && !/^\d{4}$/.test(postCode)) errors.postCode = 'postCode';
   const pw = passwordCheck(input.password, { phone, name });
   if (!pw.ok) errors.password = pw.problems[0];
   const details = {};
-  for (const f of role ? ROLES[role].fields : []) {
-    const v = f === 'capacityT' ? Number(input[f]) : clean(input[f], 60);
+  for (const f of role ? fieldsFor(role, input) : []) {
+    const v = f === 'capacityT' ? Number(normDigits(input[f])) : f === 'sells' ? sellsOf(input[f]).join(',') : normDigits(clean(input[f], 60));
     if (!FIELD_RULES[f].check(v, opts)) errors[f] = f;
     else details[f] = v;
+  }
+  let land = null;
+  if (role === 'farmer' && input.land) {
+    const l = validateLand(input.land);
+    for (const k of Object.keys(l.errors)) errors[`land_${k}`] = k;
+    if (l.ok) land = { ...l.value, state: 'submitted', note: null };
   }
   let payout = null;
   if (input.payoutKind) {
@@ -232,8 +315,8 @@ export function validateSignup(input = {}, opts = {}) {
     // Phone and email are "verified" only where the caller vouches for it (opts.trustVerified: the browser demo, after
     // its one-time code); a server that cannot send a code itself records them as unverified.
     value: role ? {
-      role, name, phone, upazila, nid, details, payout,
-      profile: { nameEn, guardian, dob, gender, email: em.value, union, address, postCode },
+      role, name, phone, upazila, nid, details, payout, land,
+      profile: { nameEn: nameEn || null, guardian, dob, gender, email: em.value, union, address, postCode: postCode || null },
       verified: { phone: !!(opts.trustVerified && input.verified?.phone), email: !!(opts.trustVerified && em.value && input.verified?.email) },
     } : null,
   };
@@ -273,50 +356,84 @@ export function canReview(reviewer, account) {
 
 const fail = (s, code, en) => ({ ...s, error: { code, en } });
 
-// The reducer. Actions: signup { input, at, passwordHash }, review { id, decision: approve|reject|suspend|reinstate,
+// What the office may decide, from which status to which. The land decisions touch only the farmer's land entry.
+export const DECISIONS = { approve: ['pending', 'active'], reject: ['pending', 'rejected'], suspend: ['active', 'suspended'], reinstate: ['suspended', 'active'] };
+export const LAND_DECISIONS = { land_ok: 'seen', land_back: 'back' };
+
+// One review, worked out the same way in the browser and on the server. Returns { error } or { patch: { status?, land? } }.
+// `landAt` is when the land entry the officer looked at was sent: if the farmer sent another since, the answer is no.
+export function decideReview(account, decision, note, { landAt } = {}) {
+  const n = clean(note, 300);
+  if (Object.hasOwn(LAND_DECISIONS, decision)) {
+    if (account.land?.state !== 'submitted' || (landAt && landAt !== account.land.at)) return { error: { code: 'E_STATE', en: 'there is no land entry waiting' } };
+    if (decision === 'land_back' && n.length < 5) return { error: { code: 'E_NOTE', en: 'say why, so the person knows what to fix' } };
+    return { note: n || null, patch: { land: { ...account.land, state: LAND_DECISIONS[decision], note: n || null } } };
+  }
+  const next = Object.hasOwn(DECISIONS, decision) ? DECISIONS[decision] : null;
+  if (!next) return { error: { code: 'E_DECISION', en: 'unknown decision' } };
+  if (account.status !== next[0]) return { error: { code: 'E_STATE', en: `the account is ${account.status}, not ${next[0]}` } };
+  if (decision !== 'approve' && n.length < 5) return { error: { code: 'E_NOTE', en: 'say why, so the person knows what to fix' } };
+  return { note: n || null, patch: { status: next[1], reviewNote: n || null } };
+}
+const nameForCode = (v) => v.details.orgName || v.details.businessName || v.profile.nameEn;
+export function newMemberCode(v, codes) {
+  return memberCode({ role: v.role, upazila: v.upazila, name: nameForCode(v), serial: nextSerial(codes, v.role, v.upazila) });
+}
+
+// The reducer. Actions: signup { input, at, passwordHash, resubmit }, land { id, land, at }, field { id, field (already checked by engine/ownField.js), at }, review { id, decision,
 // note, by: { id, role, upazila }, at }. `passwordHash` is computed by the caller (WebCrypto PBKDF2 in the browser,
-// scrypt on the server) so this stays pure and never sees a password in the clear after validation.
+// scrypt on the server) so this stays pure and never sees a password in the clear after validation. `resubmit` is set
+// only after the caller checked the password of an account the office sent back: the same account then waits again.
 export function accountsReduce(s, a, opts = {}) {
   const st = { accounts: s.accounts ?? {}, log: s.log ?? [] };
+  const put = (account, entry) => ({ accounts: { ...st.accounts, [account.id]: { ...account, agent: agentCheck(account, { now: a.at, similar: similarIn(st.accounts, account) }) } }, log: appendLog(st.log, { at: a.at, account: account.id, upazila: account.upazila, ...entry }), error: null });
   if (a.type === 'signup') {
     const v = validateSignup(a.input, opts);
     if (!v.ok) return fail(st, 'E_INVALID', Object.keys(v.errors).join(','));
     if (!a.passwordHash) return fail(st, 'E_HASH', 'no password hash');
     const id = accountId(v.value.phone, v.value.role);
-    if (st.accounts[id]) return fail(st, 'E_EXISTS', 'an account with this mobile number and role already exists');
+    const old = st.accounts[id];
+    if (old && !(a.resubmit && old.status === 'rejected')) return fail(st, 'E_EXISTS', 'an account with this mobile number and role already exists');
     const status = ROLES[v.value.role].approval === 'none' ? 'active' : 'pending';
-    const serial = nextSerial(Object.values(st.accounts).map((x) => x.memberCode), v.value.role, v.value.upazila);
-    const code = memberCode({ role: v.value.role, upazila: v.value.upazila, name: v.value.details.orgName || v.value.details.businessName || v.value.profile.nameEn, serial });
-    const account = { id, ...v.value, memberCode: code, status, createdAt: a.at, passwordHash: a.passwordHash, reviewedBy: null, reviewNote: null };
-    return {
-      accounts: { ...st.accounts, [id]: account },
-      log: appendLog(st.log, { at: a.at, by: id, byRole: v.value.role, action: status === 'active' ? 'signup_active' : 'signup', account: id, upazila: v.value.upazila }),
-      error: null,
-    };
+    const code = old && old.upazila === v.value.upazila ? old.memberCode : newMemberCode(v.value, Object.values(st.accounts).map((x) => x.memberCode));
+    const account = { id, ...v.value, land: v.value.land && { ...v.value.land, at: a.at }, memberCode: code, status, createdAt: old?.createdAt ?? a.at, passwordHash: a.passwordHash, reviewedBy: null, reviewNote: null };
+    return put(account, { by: id, byRole: v.value.role, action: old ? 'resubmit' : status === 'active' ? 'signup_active' : 'signup' });
+  }
+  if (a.type === 'land') {
+    const acc = st.accounts[a.id];
+    if (!acc || acc.role !== 'farmer' || acc.status !== 'active') return fail(st, 'E_FORBIDDEN', 'only an active farmer account has a land entry');
+    const l = validateLand(a.land);
+    if (!l.ok) return fail(st, 'E_INVALID', Object.keys(l.errors).map((k) => `land_${k}`).join(','));
+    return put({ ...acc, land: { ...l.value, state: 'submitted', note: null, at: a.at } }, { by: acc.id, byRole: acc.role, action: 'land_sent' });
+  }
+  // The field the farmer pages work with (engine/ownField.js): the farmer's own word, not something the office reviews.
+  if (a.type === 'field') {
+    const acc = st.accounts[a.id];
+    if (!acc || acc.role !== 'farmer' || acc.status !== 'active') return fail(st, 'E_FORBIDDEN', 'only an active farmer account has a field');
+    return put({ ...acc, field: a.field }, { by: acc.id, byRole: acc.role, action: 'field_saved' });
   }
   if (a.type === 'review') {
     const acc = st.accounts[a.id];
     if (!acc) return fail(st, 'E_NOT_FOUND', 'no such account');
     if (!canReview(a.by, acc)) return fail(st, 'E_FORBIDDEN', 'only this upazila’s office or an admin may do that');
-    const next = { approve: ['pending', 'active'], reject: ['pending', 'rejected'], suspend: ['active', 'suspended'], reinstate: ['suspended', 'active'] }[a.decision];
-    if (!next) return fail(st, 'E_DECISION', 'unknown decision');
-    if (acc.status !== next[0]) return fail(st, 'E_STATE', `the account is ${acc.status}, not ${next[0]}`);
-    const note = clean(a.note, 300);
-    if (a.decision !== 'approve' && note.length < 5) return fail(st, 'E_NOTE', 'say why, so the person knows what to fix');
-    const updated = { ...acc, status: next[1], reviewedBy: a.by.id ?? a.by.role, reviewNote: note || null, reviewedAt: a.at };
+    const d = decideReview(acc, a.decision, a.note, { landAt: a.landAt });
+    if (d.error) return fail(st, d.error.code, d.error.en);
+    const updated = { ...acc, ...d.patch, reviewedBy: a.by.id ?? a.by.role, reviewedAt: a.at };
     return {
       accounts: { ...st.accounts, [a.id]: updated },
-      log: appendLog(st.log, { at: a.at, by: a.by.id ?? a.by.role, byRole: a.by.role, action: a.decision, account: a.id, upazila: acc.upazila, note: note || null }),
+      log: appendLog(st.log, { at: a.at, by: a.by.id ?? a.by.role, byRole: a.by.role, action: a.decision, account: a.id, upazila: acc.upazila, note: d.note }),
       error: null,
     };
   }
   return fail(st, 'E_ACTION', 'unknown action');
 }
 
+// An account waits for the office when it is pending, or when an active farmer sent land details to compare.
+export const needsOffice = (a) => a.status === 'pending' || (a.status === 'active' && a.land?.state === 'submitted');
 // What an officer sees: their upazila's accounts waiting, oldest first (first come, first checked).
 export function reviewQueue(s, reviewer) {
   return Object.values(s.accounts ?? {})
-    .filter((a) => a.status === 'pending' && canReview(reviewer, a))
+    .filter((a) => needsOffice(a) && canReview(reviewer, a))
     .sort((x, y) => String(x.createdAt).localeCompare(String(y.createdAt)));
 }
 
@@ -326,10 +443,12 @@ export function canTrade(account) { return !!account && account.status === 'acti
 // Never hand the hash or the full phone/NID to a page that does not need them.
 export function publicAccount(a) {
   if (!a) return null;
-  const { passwordHash, nid, payout, profile, ...rest } = a;
+  const { passwordHash, nid, payout, profile, agent, ...rest } = a;
   const pr = profile ?? {};
   const email = pr.email ? pr.email.replace(/^(.)(.*)(@.*)$/, (_, f, m, d) => `${f}${'•'.repeat(Math.min(6, m.length))}${d}`) : null;
-  return { ...rest, profile: profile ? { nameEn: pr.nameEn, union: pr.union, email } : null, phone: a.phone ? `${a.phone.slice(0, 3)}•••••${a.phone.slice(-3)}` : null, hasNid: !!nid, payout: payout ? { kind: payout.kind, account: maskAccount(payout.account) } : null };
+  // Findings about other people's accounts are for the office only (officerOnly), never told to the applicant.
+  const own = agent ? { ...agent, items: agent.items.filter((i) => !i.officerOnly) } : null;
+  return { ...rest, agent: own, profile: profile ? { nameEn: pr.nameEn, union: pr.union, email } : null, phone: a.phone ? `${a.phone.slice(0, 3)}•••••${a.phone.slice(-3)}` : null, hasNid: !!nid, payout: payout ? { kind: payout.kind, account: maskAccount(payout.account) } : null };
 }
 
 // ---- One-time codes for the phone and email --------------------------------------------------------------------------
@@ -341,7 +460,7 @@ export function otpCheck(sent, typed, now = Date.now()) {
   if (!sent?.code) return { ok: false, reason: 'none', sent };
   if (sent.tries >= OTP_TRIES) return { ok: false, reason: 'locked', sent };
   if (now - sent.at > OTP_TTL_MS) return { ok: false, reason: 'expired', sent };
-  const t = String(typed ?? '').replace(/\D/g, '');
+  const t = normDigits(typed).replace(/\D/g, '');
   if (t !== sent.code) return { ok: false, reason: 'wrong', sent: { ...sent, tries: (sent.tries ?? 0) + 1 } };
   return { ok: true, sent };
 }
@@ -354,6 +473,7 @@ export const PAPERS_TO_SEE = {
   farmer: ['nidCard'],
   coldstore: ['nidCard', 'damLicence', 'tradeLicenceCard'],
   buyer: ['nidCard', 'tradeLicenceCard'],
+  seller: ['nidCard', 'tradeLicenceCard'],
   driver: ['nidCard', 'drivingLicence', 'blueBook', 'fitness'],
   bank: ['nidCard', 'branchLetter'],
 };
@@ -364,8 +484,22 @@ export const PAPER_LABEL = {
   drivingLicence: { bn: 'বিআরটিএ ড্রাইভিং লাইসেন্স', en: 'BRTA driving licence' },
   blueBook: { bn: 'গাড়ির নিবন্ধন (ব্লু বুক)', en: 'Vehicle registration (blue book)' },
   fitness: { bn: 'ফিটনেস সনদ', en: 'Fitness certificate' },
+  seedCard: { bn: 'বীজ ডিলার নিবন্ধন সনদ', en: 'Seed dealer registration certificate' },
+  fertCard: { bn: 'সার বিক্রির নিবন্ধন সনদ', en: 'Fertiliser registration certificate' },
+  pestCard: { bn: 'বালাইনাশক লাইসেন্স', en: 'Pesticide licence' },
+  khatianCopy: { bn: 'খতিয়ান (পর্চা)', en: 'Khatian (porcha)' },
+  deedCopy: { bn: 'দলিলের কপি', en: 'Copy of the deed' },
+  ownerWord: { bn: 'জমির মালিকের কাগজ বা সম্মতি', en: 'The landowner’s paper or word' },
   branchLetter: { bn: 'শাখার নিয়োগ / অনুমোদন পত্র', en: 'Branch appointment / authority letter' },
 };
+// The papers this person brings: the role's, plus one for each licence a seller needs.
+export function papersFor(a) {
+  const base = PAPERS_TO_SEE[a?.role] ?? ['nidCard'];
+  if (a?.role !== 'seller') return base;
+  const s = sellsOf(a.details?.sells);
+  return [...base, ...(s.includes('seed') ? ['seedCard'] : []), ...(s.includes('fertiliser') ? ['fertCard'] : []), ...(s.includes('protect') ? ['pestCard'] : [])];
+}
+export const landPapersFor = (land) => (HOLDINGS[land?.holding]?.needsPlot ? ['nidCard', 'khatianCopy', ...(land.deedNo ? ['deedCopy'] : [])] : ['nidCard', 'ownerWord']);
 export function signupChecks(a, now) {
   if (!a) return [];
   const p = a.profile ?? {};
@@ -376,8 +510,9 @@ export function signupChecks(a, now) {
   const age = ageOn(p.dob, now);
   if (age != null) add('age', age >= 18 ? 'ok' : 'bad', `বয়স ${age}`, `Age ${age}`);
   add('phone', a.verified?.phone ? 'ok' : 'todo', a.verified?.phone ? 'মোবাইল কোডে যাচাই' : 'মোবাইল: ফোন করে নিশ্চিত করুন', a.verified?.phone ? 'Mobile confirmed by code' : 'Mobile: call to confirm');
-  if (a.details?.licenceExpiry) {
-    const days = Math.floor((Date.parse(`${a.details.licenceExpiry}T00:00:00Z`) - new Date(now ?? Date.now()).getTime()) / 864e5);
+  const expiry = a.details?.licenceExpiry ?? a.details?.pestExpiry;
+  if (expiry) {
+    const days = Math.floor((Date.parse(`${expiry}T00:00:00Z`) - new Date(now ?? Date.now()).getTime()) / 864e5);
     add('licence', days < 0 ? 'bad' : days < 30 ? 'todo' : 'ok', days < 0 ? 'লাইসেন্সের মেয়াদ শেষ' : `লাইসেন্সের মেয়াদ আর ${days} দিন`, days < 0 ? 'Licence has expired' : `Licence valid ${days} more days`);
   }
   add('papers', 'todo', 'আসল কাগজ দেখুন', 'See the original papers');
@@ -386,13 +521,15 @@ export function signupChecks(a, now) {
 export function reviewAccount(a, now) {
   if (!a) return null;
   const p = a.profile ?? {};
+  const { field: _mine, ...shown } = publicAccount(a); // where the farmer's field is was not sent to the office
   return {
-    ...publicAccount(a),
+    ...shown,
+    agent: a.agent ?? null,
     profile: a.profile ? { nameEn: p.nameEn, guardian: p.guardian, dob: p.dob, age: ageOn(p.dob, now), gender: p.gender, union: p.union, address: p.address, postCode: p.postCode, email: p.email ?? null } : null,
     nidTail: a.nid ? a.nid.slice(-4) : null,
     nidLength: a.nid ? a.nid.length : 0,
     checks: signupChecks(a, now),
-    papers: PAPERS_TO_SEE[a.role] ?? ['nidCard'],
+    papers: a.status === 'pending' ? papersFor(a) : landPapersFor(a.land),
   };
 }
 // The officer's note on an approval says which papers they saw, so the log records what "checked" meant.

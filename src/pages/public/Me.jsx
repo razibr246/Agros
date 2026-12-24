@@ -3,9 +3,9 @@
 // owner's escrow and sale-lot records (engine/deskRecords.js moneySummary); the app itself moves no money yet.
 import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
-import { UserRound, Phone, MapPin, Wallet, ShieldCheck, Clock3, LogOut, Banknote, Lock, Undo2, Gavel, ArrowRight, LogIn, UserPlus, IdCard, QrCode } from 'lucide-react';
+import { UserRound, Phone, MapPin, Wallet, ShieldCheck, Clock3, LogOut, Banknote, Lock, Undo2, Gavel, ArrowRight, LogIn, UserPlus, IdCard } from 'lucide-react';
 import { useStore } from '../../store';
-import { Card, Button, Note, PageHeader, StatCard, EmptyState, Tags } from '../../components/ui';
+import { Card, Button, PageHeader, StatCard, EmptyState, Tags } from '../../components/ui';
 import { useAccounts } from '../../accounts/AccountsProvider';
 import { useDeskRecords } from '../../accounts/useDeskRecords';
 import { useBazar } from '../../accounts/useBazar';
@@ -14,9 +14,11 @@ import { moneySummary, KINDS } from '../../engine/deskRecords';
 import { upazilaName } from '../../engine/upazilaIds';
 import { num } from '../../engine/dates';
 import { DESK_OF } from '../desk/Desk';
-import { ROLE_ICON } from './Join';
+import { ROLE_ICON, APPOINTED, STATUS_TONE as TONE, HOME_OF } from '../../components/accounts/roleUi';
+import MemberCard from '../../components/accounts/MemberCard';
+import { Application, LandCard, SealCard, when } from '../../components/accounts/AccountSections';
+import ConnectPanel from '../../components/accounts/ConnectPanel';
 
-const TONE = { pending: 'bg-amber-100 text-amber-900', active: 'bg-emerald-100 text-emerald-800', rejected: 'bg-red-100 text-red-800', suspended: 'bg-slate-200 text-slate-800' };
 
 export default function Me() {
   const { T, L, s } = useStore();
@@ -44,20 +46,23 @@ export default function Me() {
       <Card className="p-5">
         <div className="flex flex-wrap items-start gap-4">
           <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-primary-100 text-primary-800"><Icon size={26} /></span>
-          <div className="min-w-0 flex-1 space-y-1.5 text-[14.5px]">
-            <p className="flex flex-wrap items-center gap-2"><b className="text-[17px]">{L(ROLES[me.role] ?? { bn: me.role, en: me.role })}</b><span className={`rounded-full px-2.5 py-0.5 text-[12px] font-bold ${TONE[me.status] ?? ''}`}>{L(STATUS[me.status] ?? { bn: me.status, en: me.status })}</span></p>
+          <div className="min-w-0 flex-1 basis-56 space-y-1.5 text-[14.5px]">
+            <p className="flex flex-wrap items-center gap-2"><b className="text-[17px]">{L(ROLES[me.role] ?? APPOINTED[me.role] ?? { bn: me.role, en: me.role })}</b><span className={`rounded-full px-2.5 py-0.5 text-[12px] font-bold ${TONE[me.status] ?? ''}`}>{L(STATUS[me.status] ?? { bn: me.status, en: me.status })}</span></p>
             <p className="flex items-center gap-2 text-muted"><Phone size={15} />{me.phone}</p>
             {me.upazila && <p className="flex items-center gap-2 text-muted"><MapPin size={15} />{upazilaName(me.upazila, s.lang)}</p>}
-            {me.memberCode && <p className="flex items-center gap-2"><QrCode size={15} className="text-primary-700" />{T('সদস্য কোড', 'Member code')} <span className="font-mono font-bold tracking-wide text-primary-900">{me.memberCode}</span></p>}
             {me.verified && <p className="flex items-center gap-2 text-muted"><ShieldCheck size={15} />{T('মোবাইল', 'Mobile')}: {me.verified.phone ? T('কোডে যাচাই', 'confirmed by code') : T('অফিস নিশ্চিত করবে', 'office will confirm')}{me.profile?.email ? ` · ${me.profile.email}: ${me.verified.email ? T('যাচাই', 'confirmed') : T('যাচাই হয়নি', 'not confirmed')}` : ''}</p>}
             <p className="flex items-center gap-2 text-muted"><IdCard size={15} />{me.hasNid ? T('এনআইডি দেওয়া আছে (দেখানো হয় না)', 'NID on file (not shown)') : T('এনআইডি দেওয়া নেই', 'No NID given')}</p>
-            {me.createdAt && <p className="flex items-center gap-2 text-muted"><Clock3 size={15} />{T('অ্যাকাউন্ট খোলা', 'Opened')} {new Date(me.createdAt).toLocaleDateString()}</p>}
+            {me.createdAt && <p className="flex items-center gap-2 text-muted"><Clock3 size={15} />{T('অ্যাকাউন্ট খোলা', 'Opened')} {when(me.createdAt, s.lang)}</p>}
           </div>
-          <Button variant="secondary" onClick={logout}><LogOut size={16} />{T('সাইন আউট', 'Sign out')}</Button>
+          <div className="flex flex-wrap gap-2">{me.status === 'active' && <Button to={HOME_OF[me.role] ?? '/'}>{T('কাজের পাতায় যান', 'Go to my work page')}<ArrowRight size={16} /></Button>}<Button variant="secondary" onClick={logout}><LogOut size={16} />{T('সাইন আউট', 'Sign out')}</Button></div>
         </div>
-        {me.status === 'pending' && <Note tone="gold" className="mt-4">{T('আপনার উপজেলা কৃষি অফিস অ্যাকাউন্টটি যাচাই করছে। যাচাই হলে লেনদেন ও সংরক্ষণ চালু হবে।', 'Your upazila agriculture office is checking this account. Trading and saving open once it is checked.')}</Note>}
-        {me.reviewNote && <Note tone={me.status === 'active' ? 'ok' : 'warn'} className="mt-4">{T('অফিসের নোট', 'Office note')}: “{me.reviewNote}”</Note>}
       </Card>
+
+      {me.agent && me.status !== 'active' && <Application me={me} />}
+      {me.status === 'active' && <ConnectPanel me={me} />}
+      {me.role === 'farmer' && me.status === 'active' && <LandCard me={me} />}
+      <MemberCard account={me} />
+      <SealCard />
 
       <div className="grid gap-4 md:grid-cols-2">
         <Card className="p-5">
@@ -73,7 +78,7 @@ export default function Me() {
         </Card>
       </div>
 
-      <section className="space-y-3">
+      {records?.length > 0 && <section className="space-y-3">
         <h2 className="flex items-center gap-2 text-[19px] font-bold"><Banknote size={20} />{T('আপনার রেকর্ডের টাকা', 'Money on your records')} <Tags list={['OWN', 'RULE']} /></h2>
         <div className="grid gap-3 sm:grid-cols-3">
           <StatCard icon={Lock} label={T('এসক্রোতে আটকে', 'Held in escrow')} value={tk(money.heldBdt)} />
@@ -85,9 +90,9 @@ export default function Me() {
         </div>
         <p className="text-[12.5px] text-muted">{T('এই হিসাব শুধু আপনার নিজের লেখা রেকর্ড থেকে। মার্চেন্ট অ্যাকাউন্ট যুক্ত না হওয়া পর্যন্ত অ্যাপ নিজে টাকা ধরে রাখে না বা পাঠায় না।', 'These sums come only from records you wrote yourself. Until a merchant account is connected, the app itself neither holds nor sends money.')}</p>
         {Object.keys(money.counts).length > 0 && <p className="text-[13.5px]">{Object.entries(money.counts).map(([k, c]) => `${L(KINDS[k])}: ${n(c)}`).join(' · ')}</p>}
-        <div className="flex flex-wrap gap-4"><Link to={['farmer', 'coop'].includes(me.role) ? '/bazar?tab=sell' : ['officer', 'admin'].includes(me.role) ? '/officer/bazar?tab=trade' : '/bazar?tab=offers'} className="inline-flex items-center gap-1.5 text-[14.5px] font-bold text-primary-800 underline">{T('বাজারে আমার বেচা-কেনা', 'My bazar trade')}{bz.unseenTotal > 0 && <span className="rounded-full bg-coral-500 px-2 text-[12px] text-white">{n(bz.unseenTotal)}</span>}<ArrowRight size={15} /></Link>
+      </section>}
+      <div className="flex flex-wrap gap-4"><Link to={['farmer', 'coop'].includes(me.role) ? '/bazar?tab=sell' : ['officer', 'admin'].includes(me.role) ? '/officer/bazar?tab=trade' : '/bazar?tab=offers'} className="inline-flex items-center gap-1.5 text-[14.5px] font-bold text-primary-800 underline">{T('বাজারে আমার বেচা-কেনা', 'My bazar trade')}{bz.unseenTotal > 0 && <span className="rounded-full bg-coral-500 px-2 text-[12px] text-white">{n(bz.unseenTotal)}</span>}<ArrowRight size={15} /></Link>
         {desk && <Link to={`/desk/${desk}`} className="inline-flex items-center gap-1.5 text-[14.5px] font-bold text-primary-800 underline">{T('ফসলসেতুতে আমার ডেস্ক', 'My FosolSetu desk')}<ArrowRight size={15} /></Link>}</div>
-      </section>
     </div>
   );
 }

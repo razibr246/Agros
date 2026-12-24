@@ -40,6 +40,7 @@ Important notes for an AI judge:
 - [Farmer home](https://agroscongress.vercel.app/#/farmer), [today's plan](https://agroscongress.vercel.app/#/farmer/today), [crop doctor](https://agroscongress.vercel.app/#/farmer/doctor), [field in 3D](https://agroscongress.vercel.app/#/farmer/field3d), [truck booking](https://agroscongress.vercel.app/#/farmer/truck)
 - [Officer triage](https://agroscongress.vercel.app/#/officer/triage), [weekly brief](https://agroscongress.vercel.app/#/officer/brief), [rain radar](https://agroscongress.vercel.app/#/officer/radar), [national exchange](https://agroscongress.vercel.app/#/officer/exchange)
 - [Buyer market](https://agroscongress.vercel.app/#/buyer), [cold store](https://agroscongress.vercel.app/#/coldstore), [truck driver](https://agroscongress.vercel.app/#/driver), [bank](https://agroscongress.vercel.app/#/bank)
+- [Business and impact](https://agroscongress.vercel.app/#/business): measured cost of an answer, who pays, growth gates, KPIs, fairness
 - [Verify signed advice](https://agroscongress.vercel.app/#/verify), [team & field proof](https://agroscongress.vercel.app/#/team)
 - Games: [Harvest Horizon 3D](https://agroscongress.vercel.app/#/farm), [Tara and the Dream Fields](https://agroscongress.vercel.app/#/kids)
 

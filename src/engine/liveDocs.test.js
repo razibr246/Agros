@@ -8,7 +8,7 @@ import {
   PITCH_SECTION_IDS,
 } from './liveDocs.js';
 
-test('default docs config contains all 12 YC pitch sections and team members', () => {
+test('default docs config contains all 12 pitch sections and team members', () => {
   const cfg = createDefaultDocsConfig();
   assert.equal(cfg.pitchSections.length, PITCH_SECTION_IDS.length);
   assert.ok(cfg.teamMembers.length >= 4);
@@ -36,4 +36,14 @@ test('reorderSections and exportDocsMarkdown work deterministically', () => {
   assert.match(md, /Agros — Live Technical Documentation/);
   assert.match(md, /Active Upazila: Godagari/);
   assert.match(md, /Harvest Lots: 8/);
+});
+
+test('the pitch claims nothing the project cannot show', () => {
+  const text = createDefaultDocsConfig().pitchSections.map((x) => `${x.body.en} ${x.body.bn}`).join(' ');
+  for (const bad of [/only platform/i, /একমাত্র প্ল্যাটফর্ম/, /operating system/i, /field-tested/i, /zero-middleman/i, /billions/i, /25.35%/, /commission|কমিশন/i, /(2|২)(\.5|\.৫)?% /, /1,3\d\d\+/]) {
+    assert.doesNotMatch(text, bad);
+  }
+  assert.match(text, /BBS Agriculture Census 2019/);
+  assert.match(text, /No signed pilot and no paying customer yet/);
+  assert.match(text, /Farmers pay nothing/);
 });

@@ -72,29 +72,29 @@
  },
  "field": {
   "n": 456,
-  "positives": 67,
+  "positives": 82,
   "seasons": 24,
   "greenness": {
-   "r": 0.03,
-   "skill": -0.035
+   "r": 0.12,
+   "skill": -0.004
   },
   "stressed": {
    "ridge": {
-    "auc": 0.526
+    "auc": 0.559
    },
    "logistic": {
-    "auc": 0.435,
-    "brier": 0.1296,
-    "skill": -0.023
+    "auc": 0.539,
+    "brier": 0.1509,
+    "skill": -0.01
    },
    "tree": {
-    "auc": 0.354,
-    "brier": 0.1345,
-    "skill": -0.061
+    "auc": 0.389,
+    "brier": 0.1546,
+    "skill": -0.034
    },
    "base": {
-    "auc": 0.238,
-    "brier": 0.1267,
+    "auc": 0.219,
+    "brier": 0.1495,
     "skill": 0
    }
   }

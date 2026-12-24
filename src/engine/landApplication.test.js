@@ -143,3 +143,11 @@ test('four boundaries (চৌহদ্দি): sides from the drawn field, neigh
   app = addWitness(app, { side: 'south', says: 'agree', via: 'in_person', name: 'Selina Begum', note: 'Walked it together', actor: officer, at: 't3' }).app;
   assert.equal(verifyApplication(app, ctx()).checks.find((c) => c.id === 'V11_NEIGHBOURS').status, 'pass');
 });
+
+test('a failed check never ends as "everything is consistent", however high the score', () => {
+  const v = validateApplication({ ...form, declaredDec: '1' }).value;
+  const app = buildApplication(farmer, v, { id: applicationId(2026, 77), at: '2026-12-24T00:00:00Z' });
+  const r = verifyApplication(app, ctx());
+  assert.equal(r.checks.find((c) => c.id === 'V2_AREA').status, 'fail');
+  assert.notEqual(r.band, 'consistent');
+});

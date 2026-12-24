@@ -2,6 +2,7 @@
 import { useLocation } from 'react-router-dom';
 import { useStore } from '../../store';
 import FieldHero from '../../components/brand/FieldHero';
+import { LogCard } from '../../components/accounts/AccountSections';
 import ReceiptVerifier from '../../components/receipts/ReceiptVerifier';
 
 export default function Verify() {
@@ -14,6 +15,7 @@ export default function Verify() {
           'Every message from the agriculture office is signed. Use its link, QR code or short code to see whether the words were changed, and whether the office later recalled it.')} />
       <div className="mt-5" />
       <ReceiptVerifier initial={r ? `?r=${r}` : ''} />
+      <div className="mt-5"><LogCard /></div>
     </div>
   );
 }

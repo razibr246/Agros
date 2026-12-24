@@ -1,5 +1,5 @@
 {
- "run": "2026-12-16T18:18:41.271Z",
+ "run": "2026-12-24T09:53:48.089Z",
  "viewport": "390×844",
  "browser": "Chromium 159.0.8154.6",
  "pages": [
@@ -8,63 +8,70 @@
    "errors": [],
    "overflow": false,
    "scrollWidth": 390,
-   "textChars": 21950
+   "textChars": 22157
   },
   {
    "path": "/login",
    "errors": [],
    "overflow": false,
    "scrollWidth": 390,
-   "textChars": 2012
+   "textChars": 1812
   },
   {
    "path": "/farmer",
    "errors": [],
    "overflow": false,
    "scrollWidth": 390,
-   "textChars": 5359
+   "textChars": 4824
   },
   {
    "path": "/farmer/plan",
    "errors": [],
    "overflow": false,
    "scrollWidth": 390,
-   "textChars": 1994
+   "textChars": 2084
+  },
+  {
+   "path": "/business",
+   "errors": [],
+   "overflow": false,
+   "scrollWidth": 390,
+   "textChars": 4029
   },
   {
    "path": "/farmer/impact",
    "errors": [],
    "overflow": false,
    "scrollWidth": 390,
-   "textChars": 2264
+   "textChars": 2647
   },
   {
    "path": "/farmer/support",
    "errors": [],
    "overflow": false,
    "scrollWidth": 390,
-   "textChars": 2172
+   "textChars": 2196
   },
   {
    "path": "/officer",
    "errors": [],
    "overflow": false,
    "scrollWidth": 390,
-   "textChars": 2435
+   "textChars": 2792
   },
   {
    "path": "/officer/triage",
    "errors": [],
    "overflow": false,
    "scrollWidth": 390,
-   "textChars": 4808
+   "textChars": 3487
   },
   {
    "path": "/officer/alerts",
    "errors": [],
    "overflow": false,
    "scrollWidth": 390,
-   "textChars": 3748
+   "textChars": 3287
   },
   {
    "path": "/officer/requests",
@@ -78,17 +85,17 @@
   {
    "path": "/",
    "ok": true,
-   "textChars": 21968
+   "textChars": 22182
   },
   {
    "path": "/farmer",
    "ok": true,
-   "textChars": 5359
+   "textChars": 4824
   },
   {
    "path": "/officer/triage",
    "ok": true,
-   "textChars": 4810
+   "textChars": 3542
   }
  ],
  "history": [
@@ -122,6 +129,54 @@
    "run": "2026-12-16T18:18:41.271Z",
    "pagesClean": 10,
    "pages": 10,
+   "offlineOk": 3,
+   "offline": 3,
+   "failed": []
+  },
+  {
+   "run": "2026-12-23T12:53:29.303Z",
+   "pagesClean": 10,
+   "pages": 10,
+   "offlineOk": 3,
+   "offline": 3,
+   "failed": []
+  },
+  {
+   "run": "2026-12-23T13:08:21.795Z",
+   "pagesClean": 11,
+   "pages": 11,
+   "offlineOk": 3,
+   "offline": 3,
+   "failed": []
+  },
+  {
+   "run": "2026-12-23T13:11:49.114Z",
+   "pagesClean": 11,
+   "pages": 11,
+   "offlineOk": 3,
+   "offline": 3,
+   "failed": []
+  },
+  {
+   "run": "2026-12-23T17:32:07.456Z",
+   "pagesClean": 11,
+   "pages": 11,
+   "offlineOk": 3,
+   "offline": 3,
+   "failed": []
+  },
+  {
+   "run": "2026-12-24T03:07:46.466Z",
+   "pagesClean": 11,
+   "pages": 11,
+   "offlineOk": 3,
+   "offline": 3,
+   "failed": []
+  },
+  {
+   "run": "2026-12-24T09:53:48.089Z",
+   "pagesClean": 11,
+   "pages": 11,
    "offlineOk": 3,
    "offline": 3,
    "failed": []

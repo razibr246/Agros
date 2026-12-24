@@ -1,10 +1,11 @@
 // Pure state, access-control scheduling, live-data sync, and Markdown export helpers
-// for the Live /docs Module (YC-Style Pitch Deck + Technical Documentation + Admin Controls).
+// for the /docs page (pitch, technical documentation, edits kept in this browser).
 // Pure JS so it runs in Node tests and browser offline-first via localStorage.
 
 import { TEAM } from '../data/team.js';
 
-export const DOCS_STORAGE_KEY = 'agros_live_docs_v1';
+// Raise the number when the pitch text changes: a browser that saved the old wording would otherwise keep showing it.
+export const DOCS_STORAGE_KEY = 'agros_live_docs_v2';
 
 export const DEFAULT_SCHEDULE_WINDOW = {
   startAt: '2026-06-10T00:00',
@@ -26,101 +27,104 @@ export const PITCH_SECTION_IDS = [
   'vision',
 ];
 
+// Every line here must hold up when a judge asks "where is that from?": a figure names its source or the file that
+// measured it, a plan says it is a plan, and nothing that runs only as a demo is called live. The business model is the
+// one in docs/BUSINESS_MODEL.md and /business; change them together (liveDocs.test.js holds the wording rules).
 export const DEFAULT_PITCH_SECTIONS = [
   {
     id: 'problem',
     title: { en: 'Problem', bn: 'সমস্যা' },
     body: {
-      en: 'Bangladeshi smallholders lose up to 25–35% of perishable harvest value to sudden heatwaves, river floods, irregular Aman rain onset, delayed extension triage (1 officer per 2,000–4,000+ farms), and distress spot sales to local middlemen.',
-      bn: 'বাংলাদেশের ক্ষুদ্র কৃষকরা হঠাৎ তাপপ্রবাহ, নদী-বন্যা, অনিয়মিত আমন বৃষ্টি, কৃষি অফিসারের সীমিত জনবল এবং ফসল কাটার সাথে সাথে কম দামে ফড়িয়ার কাছে বিক্রির কারণে ২৫–৩৫% পর্যন্ত ফসলের মূল্য হারান।',
+      en: 'Rahim (a sample farmer) has two bigha in Godagari and one question each season: what do I sow, and when? The calendar he inherited no longer fits the weather. Bangladesh has about 1.69 crore farm households (16.88 million, BBS Agriculture Census 2019, final report). Advice for a whole district cannot tell him about his own two bigha.',
+      bn: 'রহিমের (নমুনা কৃষক) গোদাগাড়ীতে দুই বিঘা জমি। প্রতি মৌসুমে তাঁর একটাই প্রশ্ন: কী বুনব, কবে বুনব? বাপ-দাদার পঞ্জিকা এখনকার আবহাওয়ার সাথে মেলে না। দেশে কৃষক পরিবার প্রায় ১ কোটি ৬৯ লাখ (বিবিএস কৃষিশুমারি ২০১৯, চূড়ান্ত প্রতিবেদন)। পুরো জেলার পরামর্শ দিয়ে তাঁর নিজের দুই বিঘার উত্তর মেলে না।',
     },
   },
   {
     id: 'solution',
     title: { en: 'Solution', bn: 'সমাধান' },
     body: {
-      en: 'Agros is an offline-first, bilingual (Bangla & English) Seed-to-Sale National Operating System uniting NASA/Open-Meteo climate telemetry, FAO-56 irrigation balance, Q10 cold-chain shelf-life physics, Upazila Surplus-to-Deficit Exchange, and direct QR-sealed buyer escrow.',
-      bn: 'অ্যাগ্রোস একটি অফলাইন-ফার্স্ট ও দ্বিভাষিক (বাংলা ও ইংরেজি) সিড-টু-সেল ন্যাশনাল অপারেটিং সিস্টেম—যা নাসা/ওপেন-মেটিও আবহাওয়া, FAO-56 সেচ হিসাব, Q10 কোল্ড-চেইন শেলফ-লাইফ, উপজেলা উদ্বৃত্ত-ঘাটতি এক্সচেঞ্জ এবং সরাসরি QR-সিল্ড ক্রেতা এস্ক্রোকে একত্রিত করে।',
+      en: 'Agros answers that question for one field, in Bangla: the crop, the day to sow, the reason, and what to do this week about water, heat and flood. The numbers come from fixed formulas over 25 seasons of weather. AI only explains them, and an answer with a date or an amount that is not in the data is sent back before the farmer sees it.',
+      bn: 'অ্যাগ্রোস ওই প্রশ্নের উত্তর দেয় একটি জমির জন্য, বাংলায়: কোন ফসল, কবে বোনা, কেন, আর এই সপ্তাহে সেচ, তাপ ও বন্যা নিয়ে কী করবেন। সংখ্যাগুলো আসে ২৫ মৌসুমের আবহাওয়ার ওপর বাঁধা সূত্র থেকে। AI শুধু বুঝিয়ে বলে; উত্তরে তথ্যের বাইরের কোনো তারিখ বা পরিমাণ থাকলে কৃষক দেখার আগেই তা ফেরত যায়।',
     },
   },
   {
     id: 'why-now',
     title: { en: 'Why Now', bn: 'কেন এখন' },
     body: {
-      en: 'Smartphone penetration in rural Bangladesh, free global Earth-observation APIs (NASA POWER, Sentinel-2, GloFAS), on-device WebGPU/ONNX inference, and instant mobile financial escrow (bKash/Nagad) now make zero-middleman climate-smart farming viable at national scale.',
-      bn: 'গ্রামীণ বাংলাদেশে স্মার্টফোন বিস্তার, উন্মুক্ত স্যাটেলাইট ডেটা (NASA POWER, Sentinel-2, GloFAS), অন-ডিভাইস WebGPU/ONNX এআই এবং মোবাইল এস্ক্রো (বিকাশ/নগদ) এখন মধ্যস্বত্বভোগীহীন জলবায়ু-স্মার্ট কৃষিকে জাতীয় পর্যায়ে সম্ভব করেছে।',
+      en: 'The data is now free and covers every field: NASA POWER weather, Sentinel-1 and Sentinel-2 images, GloFAS river forecasts. A phone browser can run the whole calculation, and a leaf photo model, without a server.',
+      bn: 'তথ্য এখন বিনা খরচে, সব জমির জন্য পাওয়া যায়: NASA POWER আবহাওয়া, Sentinel-1 ও Sentinel-2 ছবি, GloFAS নদীর পূর্বাভাস। পুরো হিসাব, এমনকি পাতার ছবি পড়াও, এখন ফোনের ব্রাউজারেই চলে, সার্ভার লাগে না।',
     },
   },
   {
     id: 'product-demo',
     title: { en: 'Product Demo', bn: 'প্রোডাক্ট ডেমো' },
     body: {
-      en: 'Explore three live role suites: Farmer (#/farmer), Upazila Officer (#/officer/upazila & #/officer/exchange), and Customer/Buyer (#/buyer), plus the built-in 180-Second Judge Demo Runner and 3D Field Twin (#/farmer/field3d).',
-      bn: 'তিনটি লাইভ রোল সুইট দেখুন: কৃষক (#/farmer), উপজেলা অফিসার (#/officer/upazila ও #/officer/exchange), এবং ক্রেতা (#/buyer) — সাথে ১৮০-সেকেন্ডের জাজ ডেমো রানার ও ৩ডি ফিল্ড টুইন।',
+      en: 'Three pages tell the story. #/farmer: today on one field. #/farmer/plan: the season decision and its reasons. #/officer/triage: which farms the officer should see first. Farmers, fields and requests shown are samples and marked so; weather, satellite, soil and price data are real.',
+      bn: 'তিনটি পাতায় পুরো গল্প। #/farmer: একটি জমির আজকের কাজ। #/farmer/plan: মৌসুমের সিদ্ধান্ত ও কারণ। #/officer/triage: অফিসার আগে কোন জমি দেখবেন। দেখানো কৃষক, জমি ও আবেদন নমুনা, সেভাবেই চিহ্ন দেওয়া; আবহাওয়া, উপগ্রহ, মাটি ও দামের তথ্য আসল।',
     },
   },
   {
     id: 'market',
-    title: { en: 'Market Opportunity', bn: 'বাজারের সম্ভাবনা' },
+    title: { en: 'Market', bn: 'বাজার' },
     body: {
-      en: 'Bangladesh has 16.5M+ farm households across 8 divisions, 64 districts, and 495 upazilas. Reducing post-harvest spoilage by even 10% across perishables and staples unlocks billions of BDT in retained farmer income.',
-      bn: 'বাংলাদেশে ৮টি বিভাগ, ৬৪টি জেলা এবং ৪৯৫টি উপজেলায় ১.৬৫ কোটির বেশি কৃষক পরিবার রয়েছে। পচনশীল ও প্রধান ফসলে মাত্র ১০% অপচয় কমাতে পারলেও হাজার কোটি টাকার কৃষক আয় রক্ষা করা সম্ভব।',
+      en: 'The user is the farmer; the customer is the office that serves farmers. There are 495 upazilas. We give no market value in taka, because no office has paid yet and we have not measured what one would pay.',
+      bn: 'ব্যবহার করবেন কৃষক; টাকা দেবে কৃষককে সেবা দেয় এমন অফিস। দেশে উপজেলা ৪৯৫টি। টাকার অঙ্কে বাজারের আকার বলছি না, কারণ এখনো কোনো অফিস টাকা দেয়নি, কত দেবে তা-ও মাপা হয়নি।',
     },
   },
   {
     id: 'business-model',
-    title: { en: 'Business Model', bn: 'ব্যবসায়িক মডেল' },
+    title: { en: 'Business Model', bn: 'ব্যবসায়িক মডেল' },
     body: {
-      en: '1) 2% verified B2B/diaspora escrow transaction fee on direct harvest lots; 2) 2.5% dispatch commission on pooled cold-storage & harvester bookings; 3) Institutional SaaS & climate-resilience underwriting APIs for agri-banks and extension ministries.',
-      bn: '১) সরাসরি ফসল বিক্রয় ও এস্ক্রোতে ২% ট্রানজেকশন ফি; ২) পুলড ট্রাক, হিমাগার ও হারভেস্টার বুকিংয়ে ২.৫% কমিশন; ৩) কৃষি ব্যাংক ও সরকারি সংস্থার জন্য প্রাতিষ্ঠানিক SaaS ও ক্লাইমেট-রিস্ক API।',
+      en: 'Farmers pay nothing, ever. To be tested in a pilot: a licence for each upazila office, deployment contracts with climate and food programmes, and a consent-only risk service for lenders and insurers. What is measured today is the cost of an AI answer; see #/business.',
+      bn: 'কৃষকের কাছ থেকে কখনো টাকা নেওয়া হবে না। পাইলটে যাচাই হবে: উপজেলা অফিসপ্রতি লাইসেন্স, জলবায়ু ও খাদ্য কর্মসূচির সাথে চুক্তি, আর কৃষকের সম্মতি নিয়ে ব্যাংক ও বিমার জন্য ঝুঁকির হিসাব। আজ যা মাপা আছে তা হলো একটি AI উত্তরের খরচ; দেখুন #/business।',
     },
   },
   {
     id: 'traction',
-    title: { en: 'Traction & Field Proof', bn: 'অগ্রগতি ও মাঠ পর্যায়ের প্রমাণ' },
+    title: { en: 'Field Record', bn: 'মাঠের রেকর্ড' },
     body: {
-      en: 'Presented to Dhamrai Upazila Agriculture Office (received 13 Dec 2026), field-tested with local farmers across Dhaka/Rajshahi/Sylhet/Khulna profiles, and backed by 1,380+ automated Node tests across 63 suites.',
-      bn: 'ধামরাই উপজেলা কৃষি অফিসে উপস্থাপিত (১৩ ডিসেম্বর ২০২৬ গৃহীত), স্থানীয় কৃষকদের সাথে পরীক্ষিত এবং ৬৩টি স্যুইটে ১,৩৮০+ স্বয়ংক্রিয় টেস্ট দ্বারা যাচাইকৃত।',
+      en: 'Dhamrai only, and reported by our own team. 4 Nov 2026: five farmers and the upazila agriculture officer went through the app. 12 Nov: three farmers and a block officer used it, and the upazila officer checked crop rules one by one. 13 Dec: the office received our letter. No signed pilot and no paying customer yet.',
+      bn: 'শুধু ধামরাই, আর এসব আমাদের দলের নিজের জানানো। ৪ নভেম্বর ২০২৬: পাঁচজন কৃষক ও উপজেলা কৃষি কর্মকর্তা অ্যাপটি দেখেন। ১২ নভেম্বর: তিনজন কৃষক ও একজন ব্লক কর্মকর্তা ব্যবহার করেন, আর উপজেলা কর্মকর্তা ফসলের নিয়ম একে একে যাচাই করেন। ১৩ ডিসেম্বর: অফিস আমাদের চিঠি গ্রহণ করে। সই করা পাইলট বা টাকা দেওয়া গ্রাহক এখনো নেই।',
     },
   },
   {
     id: 'competition',
-    title: { en: 'Competition', bn: 'প্রতিযোগিতা' },
+    title: { en: 'What Exists Already', bn: 'এখন যা আছে' },
     body: {
-      en: 'Existing agri-apps focus on isolated advisory or isolated marketplace listings. Agros is the only platform coupling Earth-observation + FAO-56 physics + Q10 cold-chain circuit breakers + Upazila Officer exchange + deterministic AI guardrails.',
-      bn: 'প্রচলিত কৃষি অ্যাপগুলো শুধু পরামর্শ বা শুধু মার্কেটপ্লেসে সীমাবদ্ধ। অ্যাগ্রোসই একমাত্র প্ল্যাটফর্ম যা স্যাটেলাইট ডেটা, FAO-56, Q10 কোল্ড-চেইন, উপজেলা অফিসার এক্সচেঞ্জ এবং গার্ডরেলযুক্ত এআইকে একসাথে যুক্ত করেছে।',
+      en: 'BAMIS gives weather advice, Krishoker Janala describes crop problems, and the Krishi Call Centre (16123) answers by phone. They are good, and Agros quotes and links to them. What we add is one decision for one field, with the source of each number beside it. We have not yet compared results side by side.',
+      bn: 'BAMIS আবহাওয়ার পরামর্শ দেয়, কৃষকের জানালা ফসলের সমস্যা চেনায়, কৃষি কল সেন্টার (১৬১২৩) ফোনে উত্তর দেয়। এগুলো ভালো; অ্যাগ্রোস এদের কথাই সূত্রসহ দেখায়। আমরা যোগ করি একটি জমির জন্য একটি সিদ্ধান্ত, পাশে প্রতিটি সংখ্যার উৎস। পাশাপাশি রেখে ফল তুলনা এখনো করা হয়নি।',
     },
   },
   {
     id: 'unique-advantage',
-    title: { en: 'Unique Advantage', bn: 'অনন্য সুবিধা' },
+    title: { en: 'What Is Different', bn: 'কোথায় আলাদা' },
     body: {
-      en: 'Offline-first PWA + on-device ONNX/WebLLM inference, deterministic replyCheck (zero ungrounded pesticide doses), dual-transport MCP servers (agros-mcp & agros-field-ops-mcp), and hybrid Contextual + Neon pgvector RAG.',
-      bn: 'অফলাইন-ফার্স্ট PWA ও অন-ডিভাইস ONNX/WebLLM, ডিটারমিনিস্টিক replyCheck (ভুল কীটনাশক ডোজ প্রতিরোধ), ডুয়াল-ট্রান্সপোর্ট MCP সার্ভার এবং কনটেক্সচুয়াল + pgvector RAG।',
+      en: 'The AI does not decide. The dates and amounts in each answer are checked against the data it was given; a wrong one is asked for again, and if it is still wrong it is taken out. Try to fool it below. No spray dose is ever given, and a message in the office’s name needs an officer’s approval. The season plan still opens without a network.',
+      bn: 'AI সিদ্ধান্ত নেয় না। তার উত্তরের তারিখ ও পরিমাণ তাকে দেওয়া তথ্যের সাথে মেলানো হয়; ভুল হলে আবার চাওয়া হয়, তবু ভুল থাকলে বাদ যায়। নিচে নিজে ঠকিয়ে দেখুন। কীটনাশকের মাত্রা কখনো বলা হয় না, আর অফিসের নামে কোনো বার্তা অফিসারের অনুমোদন ছাড়া যায় না। নেট না থাকলেও মৌসুমের পরিকল্পনা খোলে।',
     },
   },
   {
     id: 'go-to-market',
-    title: { en: 'Go-To-Market', bn: 'গো-টু-মার্কেট' },
+    title: { en: 'How It Would Spread', bn: 'যেভাবে ছড়াবে' },
     body: {
-      en: 'B2G2C rollout via Upazila Agriculture Officers (SAAO/UAO triage + Weekly Briefs) onboarding farmer cooperatives, paired with urban retail/wholesale buyer hubs in Dhaka, Chattogram, and Sylhet.',
-      bn: 'উপজেলা কৃষি অফিসারদের (SAAO/UAO ট্রায়াজ ও সাপ্তাহিক ব্রিফ) মাধ্যমে কৃষক সমবায় যুক্ত করা এবং ঢাকা, চট্টগ্রাম ও সিলেটের পাইকারি/খুচরা ক্রেতা হাবগুলোর সাথে সরাসরি সংযোগ।',
+      en: 'Through the officer, not an app store. One union for one Rabi season, then one upazila, then seven, then the country; each step starts only when the one before has passed its test. The first step waits for the Dhamrai office to sign.',
+      bn: 'অ্যাপ স্টোর দিয়ে নয়, অফিসারের হাত ধরে। এক ইউনিয়নে এক রবি মৌসুম, তারপর এক উপজেলা, তারপর সাতটি, তারপর দেশ; আগের ধাপ পরীক্ষায় পাস না করলে পরেরটি শুরু হবে না। প্রথম ধাপ ধামরাই অফিসের সইয়ের অপেক্ষায়।',
     },
   },
   {
     id: 'team',
     title: { en: 'Team', bn: 'টিম' },
     body: {
-      en: 'Built by a multidisciplinary Bangladesh engineering, IoT, UX, and agronomy field team working directly with smallholder farmers and upazila extension officers.',
-      bn: 'বাংলাদেশের সফটওয়্যার ইঞ্জিনিয়ারিং, আইওটি, ইউএক্স এবং কৃষি মাঠ পর্যায়ের গবেষকদের সমন্বয়ে গঠিত দল—যারা সরাসরি কৃষক ও কৃষি অফিসের সাথে কাজ করছে।',
+      en: 'Team Doom, six people: software and AI, IoT, design, agriculture and field work, presentation, and one non-resident Bangladeshi member in London. Names and roles are below and on #/team.',
+      bn: 'টিম ডুম, ছয়জন: সফটওয়্যার ও AI, আইওটি, ডিজাইন, কৃষি ও মাঠের কাজ, উপস্থাপনা, আর লন্ডনে থাকা একজন প্রবাসী বাংলাদেশি সদস্য। নাম ও দায়িত্ব নিচে এবং #/team পাতায়।',
     },
   },
   {
     id: 'vision',
-    title: { en: 'Vision', bn: 'ভিশন' },
+    title: { en: 'Vision', bn: 'লক্ষ্য' },
     body: {
-      en: 'Make every smallholder farm in Bangladesh climate-resilient, financially underwritable, and directly connected to fair national and export markets from seed to sale.',
-      bn: 'বাংলাদেশের প্রতিটি ক্ষুদ্র খামারকে জলবায়ু-সহনশীল, আর্থিকভাবে সুরক্ষিত এবং বীজ থেকে বিক্রয় পর্যন্ত ন্যায্য জাতীয় ও রপ্তানি বাজারের সাথে সরাসরি যুক্ত করা।',
+      en: 'Every farmer in Bangladesh can ask what to do on their own field this week and get an answer they can check.',
+      bn: 'দেশের প্রতিটি কৃষক যেন জানতে পারেন এই সপ্তাহে নিজের জমিতে কী করবেন, আর উত্তরটা যেন নিজেই যাচাই করতে পারেন।',
     },
   },
 ];
@@ -138,7 +142,7 @@ export const DEFAULT_TEAM_MEMBERS = TEAM.map((m) => ({
 export function createDefaultDocsConfig() {
   return {
     version: 1,
-    teamName: 'Agros Core Builders',
+    teamName: 'Team Doom',
     access: {
       // 'on' | 'off' | 'scheduled'
       mode: 'on',
@@ -228,21 +232,21 @@ export function exportDocsMarkdown(config, liveMetrics = {}) {
     `# Agros — Live Technical Documentation & Pitch Deck (v${config.version ?? 1})`,
     `Updated: ${config.updatedAt ?? new Date().toISOString()}`,
     '',
-    '## Live System Metrics',
+    '## Counts in this demo (sample records in this browser)',
     `- Active Upazila: ${liveMetrics.upazila ?? 'Godagari'}`,
     `- Harvest Lots: ${liveMetrics.lotsCount ?? 0}`,
     `- Active Orders: ${liveMetrics.ordersCount ?? 0}`,
     `- Exchange Transfers: ${liveMetrics.transfersCount ?? 0}`,
     `- Community Posts: ${liveMetrics.postsCount ?? 0}`,
     '',
-    '## YC-Style Pitch Deck',
+    '## Pitch',
   ];
   for (const sec of config.pitchSections || []) {
     lines.push(`### ${sec.title?.en ?? sec.id}`);
     lines.push(sec.body?.en ?? '');
     lines.push('');
   }
-  lines.push(`## Team (${config.teamName ?? 'Agros Core Builders'})`);
+  lines.push(`## Team (${config.teamName ?? 'Team Doom'})`);
   for (const m of config.teamMembers || []) {
     lines.push(`- **${m.name}** — ${m.role}${m.email ? ` (${m.email})` : ''}`);
   }

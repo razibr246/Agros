@@ -1,0 +1,4491 @@
+{
+ "generated": "2026-12-23",
+ "script": "scripts/eval/bot_crop_eval.mjs",
+ "note": "about three photos a disease; labels as the datasets give them; lentil photos are from its own training set (\"seen\")",
+ "score": {
+  "aman": {
+   "photos": 23,
+   "answered": 23,
+   "named": 3,
+   "namedRight": 3,
+   "sick": 20,
+   "shown": 16,
+   "firstRight": 13,
+   "sickCalledHealthy": 0,
+   "healthy": 3,
+   "healthyRight": 3,
+   "ownSure": 16,
+   "ownSureRight": 12
+  },
+  "banana": {
+   "photos": 12,
+   "answered": 12,
+   "named": 1,
+   "namedRight": 1,
+   "sick": 9,
+   "shown": 9,
+   "firstRight": 7,
+   "sickCalledHealthy": 1,
+   "healthy": 3,
+   "healthyRight": 3,
+   "ownSure": 12,
+   "ownSureRight": 10
+  },
+  "chili": {
+   "photos": 12,
+   "answered": 12,
+   "named": 6,
+   "namedRight": 5,
+   "sick": 9,
+   "shown": 8,
+   "firstRight": 6,
+   "sickCalledHealthy": 0,
+   "healthy": 3,
+   "healthyRight": 2,
+   "ownSure": 12,
+   "ownSureRight": 9
+  },
+  "eggplant": {
+   "photos": 15,
+   "answered": 15,
+   "named": 0,
+   "namedRight": 0,
+   "sick": 12,
+   "shown": 7,
+   "firstRight": 6,
+   "sickCalledHealthy": 0,
+   "healthy": 3,
+   "healthyRight": 2,
+   "ownSure": 0,
+   "ownSureRight": 0
+  },
+  "lentil": {
+   "photos": 12,
+   "answered": 12,
+   "named": 0,
+   "namedRight": 0,
+   "sick": 9,
+   "shown": 9,
+   "firstRight": 9,
+   "sickCalledHealthy": 0,
+   "healthy": 3,
+   "healthyRight": 1,
+   "ownSure": 11,
+   "ownSureRight": 11
+  },
+  "maize": {
+   "photos": 9,
+   "answered": 9,
+   "named": 5,
+   "namedRight": 5,
+   "sick": 6,
+   "shown": 6,
+   "firstRight": 6,
+   "sickCalledHealthy": 0,
+   "healthy": 3,
+   "healthyRight": 3,
+   "ownSure": 9,
+   "ownSureRight": 9
+  },
+  "mango": {
+   "photos": 6,
+   "answered": 6,
+   "named": 1,
+   "namedRight": 1,
+   "sick": 3,
+   "shown": 3,
+   "firstRight": 3,
+   "sickCalledHealthy": 0,
+   "healthy": 3,
+   "healthyRight": 2,
+   "ownSure": 6,
+   "ownSureRight": 5
+  },
+  "mustard": {
+   "photos": 8,
+   "answered": 8,
+   "named": 1,
+   "namedRight": 1,
+   "sick": 8,
+   "shown": 8,
+   "firstRight": 6,
+   "sickCalledHealthy": 0,
+   "healthy": 0,
+   "healthyRight": 0,
+   "ownSure": 6,
+   "ownSureRight": 0
+  },
+  "potato": {
+   "photos": 7,
+   "answered": 7,
+   "named": 1,
+   "namedRight": 1,
+   "sick": 7,
+   "shown": 6,
+   "firstRight": 4,
+   "sickCalledHealthy": 1,
+   "healthy": 0,
+   "healthyRight": 0,
+   "ownSure": 5,
+   "ownSureRight": 3
+  },
+  "wheat": {
+   "photos": 11,
+   "answered": 11,
+   "named": 2,
+   "namedRight": 2,
+   "sick": 8,
+   "shown": 5,
+   "firstRight": 5,
+   "sickCalledHealthy": 0,
+   "healthy": 3,
+   "healthyRight": 1,
+   "ownSure": 2,
+   "ownSureRight": 2
+  }
+ },
+ "rows": [
+  {
+   "crop": "aman",
+   "label": "blast",
+   "file": "aman/blast/IMG_20190419_135937.jpg",
+   "source": "kaggle jonathanrjpereira/rice-disease",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "brown_spot",
+     "likelihood": 0.55,
+     "en": "Brown spot"
+    },
+    {
+     "key": "blast",
+     "likelihood": 0.25,
+     "en": "Leaf blast"
+    },
+    {
+     "key": "other",
+     "likelihood": 0.15,
+     "en": "Nutrient stress or minor insect puncture"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "blast",
+    "prob": 0.9214931489670359
+   },
+   "review": {
+    "crop_seen": "rice",
+    "crop_ok": true,
+    "pick": "brown_spot",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "brown_spot",
+     "blast"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "aman",
+   "label": "blast",
+   "file": "aman/blast/IMG_20190419_135945.jpg",
+   "source": "kaggle jonathanrjpereira/rice-disease",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "brown_spot",
+     "likelihood": 0.55,
+     "en": "Brown spot"
+    },
+    {
+     "key": "blast",
+     "likelihood": 0.25,
+     "en": "Neck blast"
+    },
+    {
+     "key": "other",
+     "likelihood": 0.2,
+     "en": "Nutrient deficiency"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "blast",
+    "prob": 0.681478746032598
+   },
+   "review": {
+    "crop_seen": "rice",
+    "crop_ok": true,
+    "pick": "brown_spot",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "brown_spot",
+     "blast"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "aman",
+   "label": "blast",
+   "file": "aman/blast/IMG_3114.jpg",
+   "source": "kaggle jonathanrjpereira/rice-disease",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "brown_spot",
+     "likelihood": 0.55,
+     "en": "Brown spot"
+    },
+    {
+     "key": "blast",
+     "likelihood": 0.45,
+     "en": "Neck blast"
+    },
+    {
+     "key": "narrow_brown_spot",
+     "likelihood": 0.25,
+     "en": "Narrow brown spot"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "blast",
+    "prob": 0.8321208942765747
+   },
+   "review": {
+    "crop_seen": "rice",
+    "crop_ok": true,
+    "pick": "blast",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "blast",
+     "brown_spot"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "aman",
+   "label": "blast",
+   "file": "aman/blast/Rice blast Magnaporthe grisea.jpg",
+   "source": "Wikimedia Commons",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "blast",
+     "likelihood": 0.8,
+     "en": "Rice blast (Leaf blast)"
+    },
+    {
+     "key": "brown_spot",
+     "likelihood": 0.15,
+     "en": "Brown spot"
+    }
+   ],
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "bacterial_blight",
+    "prob": 0.25389879556087824
+   },
+   "review": {
+    "crop_seen": "rice",
+    "crop_ok": true,
+    "pick": "blast",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "blast"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "aman",
+   "label": "blast",
+   "file": "aman/blast/Rice blast symptoms.jpg",
+   "source": "Wikimedia Commons",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "blast",
+     "likelihood": 0.75,
+     "en": "Node blast"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "sheath_blight",
+    "prob": 0.7005568671642732
+   },
+   "review": {
+    "crop_seen": "rice",
+    "crop_ok": true,
+    "pick": "sheath_blight",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "sheath_blight",
+     "blast"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "aman",
+   "label": "blast",
+   "file": "aman/blast/Rice blast.jpg",
+   "source": "Wikimedia Commons",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "blast",
+     "likelihood": 0.55,
+     "en": "Rice blast (leaf blast)"
+    },
+    {
+     "key": "brown_spot",
+     "likelihood": 0.45,
+     "en": "Brown spot"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "bacterial_blight",
+    "prob": 0.786369036384536
+   },
+   "review": {
+    "crop_seen": "rice",
+    "crop_ok": true,
+    "pick": "blast",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "blast",
+     "bacterial_blight"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "aman",
+   "label": "bph",
+   "file": "aman/bph/Nilaparvata lugens 439632934.jpg",
+   "source": "Wikimedia Commons",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "bph",
+     "likelihood": 0.75,
+     "en": "Brown planthopper"
+    }
+   ],
+   "own": {
+    "otherPlant": true,
+    "sure": false
+   },
+   "review": {
+    "crop_seen": "lemon",
+    "crop_ok": false,
+    "pick": "other",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "aman",
+   "label": "bph",
+   "file": "aman/bph/Nilaparvata lugens 439634058.jpg",
+   "source": "Wikimedia Commons",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "bph",
+     "likelihood": 0.85,
+     "en": "Brown planthopper"
+    }
+   ],
+   "own": {
+    "otherPlant": true,
+    "sure": false
+   },
+   "review": {
+    "crop_seen": "lemon",
+    "crop_ok": false,
+    "pick": "other",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "aman",
+   "label": "brown_spot",
+   "file": "aman/brown_spot/IMG_20190420_193956.jpg",
+   "source": "kaggle jonathanrjpereira/rice-disease",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "poor",
+   "findings": [
+    {
+     "key": "brown_spot",
+     "likelihood": 0.35,
+     "en": "Brown spot"
+    },
+    {
+     "key": "other",
+     "likelihood": 0.35,
+     "en": "Nutrient deficiency or water stress"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "brown_spot",
+    "prob": 0.9280491477183344
+   },
+   "review": {
+    "crop_seen": "rice",
+    "crop_ok": true,
+    "pick": "bacterial_leaf_streak",
+    "clear": false
+   },
+   "answer": {
+    "named": "brown_spot",
+    "suspects": [],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "aman",
+   "label": "brown_spot",
+   "file": "aman/brown_spot/IMG_20190420_194201.jpg",
+   "source": "kaggle jonathanrjpereira/rice-disease",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "brown_spot",
+     "likelihood": 0.58,
+     "en": "Brown spot"
+    },
+    {
+     "key": "blast",
+     "likelihood": 0.25,
+     "en": "Rice blast"
+    },
+    {
+     "key": "narrow_brown_spot",
+     "likelihood": 0.15,
+     "en": "Narrow brown spot"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "brown_spot",
+    "prob": 0.8197715969592129
+   },
+   "review": {
+    "crop_seen": "rice",
+    "crop_ok": true,
+    "pick": "brown_spot",
+    "clear": true
+   },
+   "answer": {
+    "named": "brown_spot",
+    "suspects": [],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "aman",
+   "label": "brown_spot",
+   "file": "aman/brown_spot/IMG_20190424_132022.jpg",
+   "source": "kaggle jonathanrjpereira/rice-disease",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "brown_spot",
+     "likelihood": 0.45,
+     "en": "Brown spot"
+    },
+    {
+     "key": "other",
+     "likelihood": 0.4,
+     "en": "Nutrient deficiency or leaf senescence"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "brown_spot",
+    "prob": 0.7711894888093457
+   },
+   "review": {
+    "crop_seen": "rice",
+    "crop_ok": true,
+    "pick": "brown_spot",
+    "clear": true
+   },
+   "answer": {
+    "named": "brown_spot",
+    "suspects": [],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "aman",
+   "label": "false_smut",
+   "file": "aman/false_smut/U.Virens.jpg",
+   "source": "Wikimedia Commons",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "false_smut",
+     "likelihood": 0.88,
+     "en": "False smut"
+    }
+   ],
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "blast",
+    "prob": 0.2580423177420633
+   },
+   "review": {
+    "crop_seen": "rice",
+    "crop_ok": true,
+    "pick": "false_smut",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "false_smut"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "aman",
+   "label": "false_smut",
+   "file": "aman/false_smut/Ustilaginoidea virens 20151031-2.jpg",
+   "source": "Wikimedia Commons",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "false_smut",
+     "likelihood": 0.85,
+     "en": "False smut"
+    }
+   ],
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "sheath_blight",
+    "prob": 0.26260730313292424
+   },
+   "review": {
+    "crop_seen": "rice",
+    "crop_ok": true,
+    "pick": "false_smut",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "false_smut"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "aman",
+   "label": "healthy",
+   "file": "aman/healthy/IMG_20190419_162743.jpg",
+   "source": "kaggle jonathanrjpereira/rice-disease",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "tungro",
+     "likelihood": 0.45,
+     "en": "Tungro"
+    },
+    {
+     "key": "bacterial_leaf_streak",
+     "likelihood": 0.35,
+     "en": "Bacterial leaf streak"
+    },
+    {
+     "key": "other",
+     "likelihood": 0.25,
+     "en": "Nutrient deficiency"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": true,
+    "key": "healthy",
+    "prob": 0.8557691561390679
+   },
+   "review": {
+    "crop_seen": "rice",
+    "crop_ok": true,
+    "pick": "tungro",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "tungro",
+     "bacterial_leaf_streak"
+    ],
+    "healthy": true
+   }
+  },
+  {
+   "crop": "aman",
+   "label": "healthy",
+   "file": "aman/healthy/IMG_20190419_162938.jpg",
+   "source": "kaggle jonathanrjpereira/rice-disease",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "healthy",
+     "likelihood": 0.65,
+     "en": "Healthy leaf"
+    },
+    {
+     "key": "hispa",
+     "likelihood": 0.2,
+     "en": "Early rice hispa or minor scraping"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": true,
+    "key": "healthy",
+    "prob": 0.41697166316795814
+   },
+   "review": {
+    "crop_seen": "rice",
+    "crop_ok": true,
+    "pick": "bacterial_leaf_streak",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "bacterial_leaf_streak"
+    ],
+    "healthy": true
+   }
+  },
+  {
+   "crop": "aman",
+   "label": "healthy",
+   "file": "aman/healthy/IMG_20190424_131040.jpg",
+   "source": "kaggle jonathanrjpereira/rice-disease",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "poor",
+   "findings": [
+    {
+     "key": "other",
+     "likelihood": 0.4,
+     "en": "Nutrient deficiency or mild yellowing"
+    },
+    {
+     "key": "tungro",
+     "likelihood": 0.25,
+     "en": "Tungro"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": true,
+    "key": "healthy",
+    "prob": 0.6494266365944651
+   },
+   "review": {
+    "crop_seen": "rice",
+    "crop_ok": true,
+    "pick": "bacterial_blight",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "bacterial_blight"
+    ],
+    "healthy": true
+   }
+  },
+  {
+   "crop": "aman",
+   "label": "hispa",
+   "file": "aman/hispa/IMG_20190419_144647.jpg",
+   "source": "kaggle jonathanrjpereira/rice-disease",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "healthy",
+     "likelihood": 0.65,
+     "en": "Healthy leaf"
+    },
+    {
+     "key": "other",
+     "likelihood": 0.25,
+     "en": "Minor mechanical scratch or early insect nibble"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "hispa",
+    "prob": 0.9461139749337683
+   },
+   "review": {
+    "crop_seen": "rice",
+    "crop_ok": true,
+    "pick": "healthy",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "hispa"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "aman",
+   "label": "hispa",
+   "file": "aman/hispa/IMG_20190419_144656.jpg",
+   "source": "kaggle jonathanrjpereira/rice-disease",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "healthy",
+     "likelihood": 0.65,
+     "en": "Healthy leaf (with minor specks)"
+    },
+    {
+     "key": "brown_spot",
+     "likelihood": 0.2,
+     "en": "Brown spot (early suspect)"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "hispa",
+    "prob": 0.6051931247871185
+   },
+   "review": {
+    "crop_seen": "rice",
+    "crop_ok": true,
+    "pick": "healthy",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "hispa"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "aman",
+   "label": "hispa",
+   "file": "aman/hispa/IMG_20190420_194345.jpg",
+   "source": "kaggle jonathanrjpereira/rice-disease",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "healthy",
+     "likelihood": 0.8,
+     "en": "Healthy"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "hispa",
+    "prob": 0.5057546489967525
+   },
+   "review": {
+    "crop_seen": "rice",
+    "crop_ok": true,
+    "pick": "healthy",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "hispa"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "aman",
+   "label": "rice_bug",
+   "file": "aman/rice_bug/Alydidae at Kadavoor.jpg",
+   "source": "Wikimedia Commons",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "abstained": true,
+   "crop_photo": false,
+   "stage1": false,
+   "quality": "good",
+   "findings": [],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "tungro",
+    "prob": 0.3679373748224757
+   },
+   "review": {
+    "crop_seen": "other_plant",
+    "crop_ok": false,
+    "pick": "other",
+    "clear": false
+   },
+   "answer": {
+    "named": null,
+    "suspects": [],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "aman",
+   "label": "rice_bug",
+   "file": "aman/rice_bug/Leptocorisa oratorius-Kadavoor-2016-02-07-001.jpg",
+   "source": "Wikimedia Commons",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "rice_bug",
+     "likelihood": 0.85,
+     "en": "Rice bug"
+    }
+   ],
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "tungro",
+    "prob": 0.24743484266037455
+   },
+   "review": {
+    "crop_seen": "other_plant",
+    "crop_ok": false,
+    "pick": "other",
+    "clear": false
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "rice_bug"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "aman",
+   "label": "stem_borer",
+   "file": "aman/stem_borer/Foto Penggerek Batang Padi (Scirpopaga Incertulas).jpg",
+   "source": "Wikimedia Commons",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "stem_borer",
+     "likelihood": 0.82,
+     "en": "Stem borer"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "blast",
+    "prob": 0.4539802485017873
+   },
+   "review": {
+    "crop_seen": "rice",
+    "crop_ok": true,
+    "pick": "stem_borer",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "stem_borer",
+     "blast"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "aman",
+   "label": "stem_borer",
+   "file": "aman/stem_borer/Scirpophaga incertulas.jpg",
+   "source": "Wikimedia Commons",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "abstained": true,
+   "crop_photo": false,
+   "stage1": false,
+   "quality": "poor",
+   "findings": [],
+   "own": {
+    "otherPlant": true,
+    "sure": false
+   },
+   "review": {
+    "crop_seen": "not_plant",
+    "crop_ok": false,
+    "pick": "other",
+    "clear": false
+   },
+   "answer": {
+    "named": null,
+    "suspects": [],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "banana",
+   "label": "cordana",
+   "file": "banana/cordana/253_jpeg.rf.f58be6c5929c95ff501a6760a6d3159d.jpg",
+   "source": "kaggle rayhanarlistya/banana-leaf-disease-dataset-v4",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "sigatoka",
+     "likelihood": 0.8,
+     "en": "Sigatoka leaf spot"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "cordana",
+    "prob": 0.9212636150131521
+   },
+   "review": {
+    "crop_seen": "banana",
+    "crop_ok": true,
+    "pick": "sigatoka",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "sigatoka",
+     "cordana"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "banana",
+   "label": "cordana",
+   "file": "banana/cordana/255_jpeg.rf.4430df031b56203d854e239717ddd57c.jpg",
+   "source": "kaggle rayhanarlistya/banana-leaf-disease-dataset-v4",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "sigatoka",
+     "likelihood": 0.75,
+     "en": "Sigatoka leaf spot"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "cordana",
+    "prob": 0.9178754409945187
+   },
+   "review": {
+    "crop_seen": "banana",
+    "crop_ok": true,
+    "pick": "sigatoka",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "sigatoka",
+     "cordana"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "banana",
+   "label": "cordana",
+   "file": "banana/cordana/cordana-96_jpg.rf.06876e1a2dcb6153a7d5d634c3ad66eb.jpg",
+   "source": "kaggle rayhanarlistya/banana-leaf-disease-dataset-v4",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "cordana",
+     "likelihood": 0.65,
+     "en": "Cordana leaf spot"
+    },
+    {
+     "key": "sigatoka",
+     "likelihood": 0.25,
+     "en": "Sigatoka leaf spot"
+    },
+    {
+     "key": "pestalotiopsis",
+     "likelihood": 0.15,
+     "en": "Pestalotiopsis leaf spot"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "cordana",
+    "prob": 0.9395942977067736
+   },
+   "review": {
+    "crop_seen": "banana",
+    "crop_ok": true,
+    "pick": "cordana",
+    "clear": true
+   },
+   "answer": {
+    "named": "cordana",
+    "suspects": [],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "banana",
+   "label": "healthy",
+   "file": "banana/healthy/h-194-_jpg.rf.967c84a1fb0004815e3d75956149c347.jpg",
+   "source": "kaggle rayhanarlistya/banana-leaf-disease-dataset-v4",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "healthy",
+     "likelihood": 0.9,
+     "en": "Healthy"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": true,
+    "key": "healthy",
+    "prob": 0.896452556569824
+   },
+   "review": {
+    "crop_seen": "banana",
+    "crop_ok": true,
+    "pick": "healthy",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [],
+    "healthy": true
+   }
+  },
+  {
+   "crop": "banana",
+   "label": "healthy",
+   "file": "banana/healthy/Healthy Leaf (31).jpg",
+   "source": "kaggle rayhanarlistya/banana-leaf-disease-dataset-v4",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "healthy",
+     "likelihood": 0.85,
+     "en": "Healthy leaf"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": true,
+    "key": "healthy",
+    "prob": 0.9359666930278051
+   },
+   "review": {
+    "crop_seen": "banana",
+    "crop_ok": true,
+    "pick": "healthy",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [],
+    "healthy": true
+   }
+  },
+  {
+   "crop": "banana",
+   "label": "healthy",
+   "file": "banana/healthy/Image_700.jpg",
+   "source": "kaggle rayhanarlistya/banana-leaf-disease-dataset-v4",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "healthy",
+     "likelihood": 0.85,
+     "en": "Healthy"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": true,
+    "key": "healthy",
+    "prob": 0.9366202836898583
+   },
+   "review": {
+    "crop_seen": "banana",
+    "crop_ok": true,
+    "pick": "healthy",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [],
+    "healthy": true
+   }
+  },
+  {
+   "crop": "banana",
+   "label": "panama_wilt",
+   "file": "banana/panama_wilt/Image_189.jpg",
+   "source": "kaggle rayhanarlistya/banana-leaf-disease-dataset-v4",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "other",
+     "likelihood": 0.6,
+     "en": "Nutrient deficiency or viral chlorosis"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "panama_wilt",
+    "prob": 0.8775701474275404
+   },
+   "review": {
+    "crop_seen": "banana",
+    "crop_ok": true,
+    "pick": "bract_mosaic_virus",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "panama_wilt",
+     "bract_mosaic_virus"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "banana",
+   "label": "panama_wilt",
+   "file": "banana/panama_wilt/Image_547.jpg",
+   "source": "kaggle rayhanarlistya/banana-leaf-disease-dataset-v4",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "sigatoka",
+     "likelihood": 0.6,
+     "en": "Sigatoka leaf spot"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "panama_wilt",
+    "prob": 0.9131000414084474
+   },
+   "review": {
+    "crop_seen": "banana",
+    "crop_ok": true,
+    "pick": "bract_mosaic_virus",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "panama_wilt",
+     "bract_mosaic_virus"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "banana",
+   "label": "panama_wilt",
+   "file": "banana/panama_wilt/Image_74.jpg",
+   "source": "kaggle rayhanarlistya/banana-leaf-disease-dataset-v4",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "sigatoka",
+     "likelihood": 0.65,
+     "en": "Sigatoka leaf spot"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "panama_wilt",
+    "prob": 0.9249004738263522
+   },
+   "review": {
+    "crop_seen": "banana",
+    "crop_ok": true,
+    "pick": "panama_wilt",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "panama_wilt",
+     "sigatoka"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "banana",
+   "label": "sigatoka",
+   "file": "banana/sigatoka/20210219_113210.jpg",
+   "source": "kaggle rayhanarlistya/banana-leaf-disease-dataset-v4",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "other",
+     "likelihood": 0.45,
+     "en": "General leaf issue or nutrient deficiency"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "sigatoka",
+    "prob": 0.39729358196070763
+   },
+   "review": {
+    "crop_seen": "banana",
+    "crop_ok": true,
+    "pick": "sigatoka",
+    "clear": false
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "sigatoka"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "banana",
+   "label": "sigatoka",
+   "file": "banana/sigatoka/20210219_121555.jpg",
+   "source": "kaggle rayhanarlistya/banana-leaf-disease-dataset-v4",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "sigatoka",
+     "likelihood": 0.65,
+     "en": "Sigatoka leaf spot"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": true,
+    "key": "healthy",
+    "prob": 0.38857477931729967
+   },
+   "review": {
+    "crop_seen": "banana",
+    "crop_ok": true,
+    "pick": "panama_wilt",
+    "clear": false
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "sigatoka"
+    ],
+    "healthy": true
+   }
+  },
+  {
+   "crop": "banana",
+   "label": "sigatoka",
+   "file": "banana/sigatoka/20210219_121947.jpg",
+   "source": "kaggle rayhanarlistya/banana-leaf-disease-dataset-v4",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "sigatoka",
+     "likelihood": 0.8,
+     "en": "Sigatoka leaf spot"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "panama_wilt",
+    "prob": 0.8851688254367245
+   },
+   "review": {
+    "crop_seen": "banana",
+    "crop_ok": true,
+    "pick": "sigatoka",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "sigatoka",
+     "panama_wilt"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "chili",
+   "label": "healthy",
+   "file": "chili/healthy/IMG_1218.jpeg",
+   "source": "kaggle abdulrosyidkun/chili-leaf-disease-ponorogo-east-java",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "healthy",
+     "likelihood": 0.85,
+     "en": "healthy"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": true,
+    "key": "healthy",
+    "prob": 0.8074474521888121
+   },
+   "review": {
+    "crop_seen": "chili",
+    "crop_ok": true,
+    "pick": "leaf_spot",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "leaf_spot"
+    ],
+    "healthy": true
+   }
+  },
+  {
+   "crop": "chili",
+   "label": "healthy",
+   "file": "chili/healthy/IMG-20251114-WA0058.jpg",
+   "source": "kaggle abdulrosyidkun/chili-leaf-disease-ponorogo-east-java",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "leaf_spot",
+     "likelihood": 0.55,
+     "en": "Leaf spot"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "leaf_spot",
+    "prob": 0.8089797138576585
+   },
+   "review": {
+    "crop_seen": "chili",
+    "crop_ok": true,
+    "pick": "leaf_spot",
+    "clear": false
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "leaf_spot"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "chili",
+   "label": "healthy",
+   "file": "chili/healthy/IMG-20251114-WA0060.jpg",
+   "source": "kaggle abdulrosyidkun/chili-leaf-disease-ponorogo-east-java",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "whitefly",
+     "likelihood": 0.6,
+     "en": "Whitefly / Sucking Pest"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": true,
+    "key": "healthy",
+    "prob": 0.761059672091187
+   },
+   "review": {
+    "crop_seen": "chili",
+    "crop_ok": true,
+    "pick": "leaf_curl",
+    "clear": false
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "whitefly"
+    ],
+    "healthy": true
+   }
+  },
+  {
+   "crop": "chili",
+   "label": "leaf_curl",
+   "file": "chili/leaf_curl/IMG_1259.jpeg",
+   "source": "kaggle abdulrosyidkun/chili-leaf-disease-ponorogo-east-java",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "leaf_curl",
+     "likelihood": 0.65,
+     "en": "Leaf curl"
+    },
+    {
+     "key": "yellowish",
+     "likelihood": 0.5,
+     "en": "Yellowing leaves"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "leaf_curl",
+    "prob": 0.7072022197568157
+   },
+   "review": {
+    "crop_seen": "chili",
+    "crop_ok": true,
+    "pick": "leaf_curl",
+    "clear": true
+   },
+   "answer": {
+    "named": "leaf_curl",
+    "suspects": [],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "chili",
+   "label": "leaf_curl",
+   "file": "chili/leaf_curl/IMG-20251114-WA0043.jpg",
+   "source": "kaggle abdulrosyidkun/chili-leaf-disease-ponorogo-east-java",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "healthy",
+     "likelihood": 0.85,
+     "en": "Healthy"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "leaf_curl",
+    "prob": 0.5682208837515207
+   },
+   "review": {
+    "crop_seen": "chili",
+    "crop_ok": true,
+    "pick": "leaf_curl",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "leaf_curl"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "chili",
+   "label": "leaf_curl",
+   "file": "chili/leaf_curl/IMG-20251117-WA0059.jpg",
+   "source": "kaggle abdulrosyidkun/chili-leaf-disease-ponorogo-east-java",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "leaf_curl",
+     "likelihood": 0.75,
+     "en": "Leaf curl"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "leaf_curl",
+    "prob": 0.7207020805029816
+   },
+   "review": {
+    "crop_seen": "chili",
+    "crop_ok": true,
+    "pick": "leaf_curl",
+    "clear": true
+   },
+   "answer": {
+    "named": "leaf_curl",
+    "suspects": [],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "chili",
+   "label": "leaf_spot",
+   "file": "chili/leaf_spot/IMG_20251115_122715.jpg",
+   "source": "kaggle abdulrosyidkun/chili-leaf-disease-ponorogo-east-java",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "leaf_spot",
+     "likelihood": 0.65,
+     "en": "Leaf Spot"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "yellowish",
+    "prob": 0.481834329303705
+   },
+   "review": {
+    "crop_seen": "chili",
+    "crop_ok": true,
+    "pick": "whitefly",
+    "clear": false
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "yellowish",
+     "leaf_spot"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "chili",
+   "label": "leaf_spot",
+   "file": "chili/leaf_spot/MVIMG_20251115_121918.jpg",
+   "source": "kaggle abdulrosyidkun/chili-leaf-disease-ponorogo-east-java",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "leaf_spot",
+     "likelihood": 0.65,
+     "en": "Leaf spot"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "leaf_spot",
+    "prob": 0.835873687963649
+   },
+   "review": {
+    "crop_seen": "chili",
+    "crop_ok": true,
+    "pick": "leaf_spot",
+    "clear": true
+   },
+   "answer": {
+    "named": "leaf_spot",
+    "suspects": [],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "chili",
+   "label": "leaf_spot",
+   "file": "chili/leaf_spot/MVIMG_20251115_122303.jpg",
+   "source": "kaggle abdulrosyidkun/chili-leaf-disease-ponorogo-east-java",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "leaf_spot",
+     "likelihood": 0.8,
+     "en": "Leaf spot"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "leaf_spot",
+    "prob": 0.6536028013895151
+   },
+   "review": {
+    "crop_seen": "chili",
+    "crop_ok": true,
+    "pick": "leaf_spot",
+    "clear": true
+   },
+   "answer": {
+    "named": "leaf_spot",
+    "suspects": [],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "chili",
+   "label": "yellowish",
+   "file": "chili/yellowish/IMG-20251114-WA0074.jpg",
+   "source": "kaggle abdulrosyidkun/chili-leaf-disease-ponorogo-east-java",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "leaf_curl",
+     "likelihood": 0.75,
+     "en": "Leaf curl"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "yellowish",
+    "prob": 0.8743194440033409
+   },
+   "review": {
+    "crop_seen": "chili",
+    "crop_ok": true,
+    "pick": "leaf_curl",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "leaf_curl",
+     "yellowish"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "chili",
+   "label": "yellowish",
+   "file": "chili/yellowish/IMG-20251117-WA0164.jpg",
+   "source": "kaggle abdulrosyidkun/chili-leaf-disease-ponorogo-east-java",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "leaf_curl",
+     "likelihood": 0.65,
+     "en": "Leaf curl"
+    },
+    {
+     "key": "yellowish",
+     "likelihood": 0.45,
+     "en": "Yellowing leaves"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "leaf_curl",
+    "prob": 0.4794398934334392
+   },
+   "review": {
+    "crop_seen": "chili",
+    "crop_ok": true,
+    "pick": "leaf_curl",
+    "clear": true
+   },
+   "answer": {
+    "named": "leaf_curl",
+    "suspects": [],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "chili",
+   "label": "yellowish",
+   "file": "chili/yellowish/IMG-20251117-WA0175.jpg",
+   "source": "kaggle abdulrosyidkun/chili-leaf-disease-ponorogo-east-java",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "yellowish",
+     "likelihood": 0.65,
+     "en": "Yellowing or virus symptoms"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "yellowish",
+    "prob": 0.7187405460977305
+   },
+   "review": {
+    "crop_seen": "chili",
+    "crop_ok": true,
+    "pick": "yellowish",
+    "clear": true
+   },
+   "answer": {
+    "named": "yellowish",
+    "suspects": [],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "eggplant",
+   "label": "healthy",
+   "file": "eggplant/healthy/000025_healthy_leaf035.jpg",
+   "source": "kaggle soysob/preprocessed-dataset",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "healthy",
+     "likelihood": 0.9,
+     "en": "Healthy crop"
+    }
+   ],
+   "own": null,
+   "review": {
+    "crop_seen": "eggplant",
+    "crop_ok": true,
+    "pick": "healthy",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [],
+    "healthy": true
+   }
+  },
+  {
+   "crop": "eggplant",
+   "label": "healthy",
+   "file": "eggplant/healthy/000026_healthy_leaf043.jpg",
+   "source": "kaggle soysob/preprocessed-dataset",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "healthy",
+     "likelihood": 0.85,
+     "en": "Healthy"
+    }
+   ],
+   "own": null,
+   "review": {
+    "crop_seen": "eggplant",
+    "crop_ok": true,
+    "pick": "healthy",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [],
+    "healthy": true
+   }
+  },
+  {
+   "crop": "eggplant",
+   "label": "healthy",
+   "file": "eggplant/healthy/000055_healthy_leaf327.jpg",
+   "source": "kaggle soysob/preprocessed-dataset",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "mosaic_virus",
+     "likelihood": 0.55,
+     "en": "Mosaic virus"
+    },
+    {
+     "key": "leaf_spot",
+     "likelihood": 0.4,
+     "en": "Leaf spot"
+    }
+   ],
+   "own": null,
+   "review": {
+    "crop_seen": "eggplant",
+    "crop_ok": true,
+    "pick": "mosaic_virus",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "mosaic_virus",
+     "leaf_spot"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "eggplant",
+   "label": "insect_pest",
+   "file": "eggplant/insect_pest/000025_insect_disease354.jpg",
+   "source": "kaggle soysob/preprocessed-dataset",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "leaf_spot",
+     "likelihood": 0.65,
+     "en": "Leaf spot"
+    },
+    {
+     "key": "insect_pest",
+     "likelihood": 0.35,
+     "en": "Insect pest / mite damage"
+    }
+   ],
+   "own": null,
+   "review": {
+    "crop_seen": "eggplant",
+    "crop_ok": true,
+    "pick": "phomopsis_blight",
+    "clear": false
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "leaf_spot",
+     "insect_pest"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "eggplant",
+   "label": "insect_pest",
+   "file": "eggplant/insect_pest/000026_insect_disease088.jpg",
+   "source": "kaggle soysob/preprocessed-dataset",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "mosaic_virus",
+     "likelihood": 0.55,
+     "en": "Mosaic virus"
+    }
+   ],
+   "own": null,
+   "review": {
+    "crop_seen": "eggplant",
+    "crop_ok": true,
+    "pick": "mosaic_virus",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "mosaic_virus"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "eggplant",
+   "label": "insect_pest",
+   "file": "eggplant/insect_pest/000055_insect_disease429.jpg",
+   "source": "kaggle soysob/preprocessed-dataset",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "insect_pest",
+     "likelihood": 0.65,
+     "en": "Insect damage"
+    }
+   ],
+   "own": null,
+   "review": {
+    "crop_seen": "eggplant",
+    "crop_ok": true,
+    "pick": "insect_pest",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "insect_pest"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "eggplant",
+   "label": "leaf_spot",
+   "file": "eggplant/leaf_spot/000012_cercospora_leaf_spot370.jpg",
+   "source": "kaggle soysob/preprocessed-dataset",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "insect_pest",
+     "likelihood": 0.65,
+     "en": "Insect damage"
+    }
+   ],
+   "own": null,
+   "review": {
+    "crop_seen": "eggplant",
+    "crop_ok": true,
+    "pick": "insect_pest",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "insect_pest"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "eggplant",
+   "label": "leaf_spot",
+   "file": "eggplant/leaf_spot/000047_cercospora_leaf_spot096.jpg",
+   "source": "kaggle soysob/preprocessed-dataset",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "leaf_spot",
+     "likelihood": 0.65,
+     "en": "Leaf spot"
+    }
+   ],
+   "own": null,
+   "review": {
+    "crop_seen": "eggplant",
+    "crop_ok": true,
+    "pick": "leaf_spot",
+    "clear": false
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "leaf_spot"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "eggplant",
+   "label": "leaf_spot",
+   "file": "eggplant/leaf_spot/000058_cercospora_leaf_spot011.jpg",
+   "source": "kaggle soysob/preprocessed-dataset",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "phomopsis_blight",
+     "likelihood": 0.65,
+     "en": "Phomopsis blight"
+    },
+    {
+     "key": "leaf_spot",
+     "likelihood": 0.5,
+     "en": "Leaf spot"
+    }
+   ],
+   "own": null,
+   "review": {
+    "crop_seen": "eggplant",
+    "crop_ok": true,
+    "pick": "mosaic_virus",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "mosaic_virus",
+     "phomopsis_blight"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "eggplant",
+   "label": "mosaic_virus",
+   "file": "eggplant/mosaic_virus/000025_mosaic_virus_disease246.jpg",
+   "source": "kaggle soysob/preprocessed-dataset",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "insect_pest",
+     "likelihood": 0.65,
+     "en": "Insect or Mite Pest"
+    },
+    {
+     "key": "mosaic_virus",
+     "likelihood": 0.4,
+     "en": "Mosaic virus"
+    }
+   ],
+   "own": null,
+   "review": {
+    "crop_seen": "eggplant",
+    "crop_ok": true,
+    "pick": "mosaic_virus",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "mosaic_virus",
+     "insect_pest"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "eggplant",
+   "label": "mosaic_virus",
+   "file": "eggplant/mosaic_virus/000084_mosaic_virus_disease644.jpg",
+   "source": "kaggle soysob/preprocessed-dataset",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "mosaic_virus",
+     "likelihood": 0.65,
+     "en": "Mosaic virus"
+    },
+    {
+     "key": "insect_pest",
+     "likelihood": 0.35,
+     "en": "Insect damage"
+    }
+   ],
+   "own": null,
+   "review": {
+    "crop_seen": "eggplant",
+    "crop_ok": true,
+    "pick": "mosaic_virus",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "mosaic_virus",
+     "insect_pest"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "eggplant",
+   "label": "mosaic_virus",
+   "file": "eggplant/mosaic_virus/000095_mosaic_virus_disease348.jpg",
+   "source": "kaggle soysob/preprocessed-dataset",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "mosaic_virus",
+     "likelihood": 0.65,
+     "en": "Mosaic virus"
+    }
+   ],
+   "own": null,
+   "review": {
+    "crop_seen": "eggplant",
+    "crop_ok": true,
+    "pick": "mosaic_virus",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "mosaic_virus"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "eggplant",
+   "label": "wilt",
+   "file": "eggplant/wilt/000006_wilt_disease006.jpg",
+   "source": "kaggle soysob/preprocessed-dataset",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "phomopsis_blight",
+     "likelihood": 0.65,
+     "en": "Phomopsis blight"
+    }
+   ],
+   "own": null,
+   "review": {
+    "crop_seen": "eggplant",
+    "crop_ok": true,
+    "pick": "wilt",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "wilt",
+     "phomopsis_blight"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "eggplant",
+   "label": "wilt",
+   "file": "eggplant/wilt/000021_wilt_disease073.jpg",
+   "source": "kaggle soysob/preprocessed-dataset",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "healthy",
+     "likelihood": 0.85,
+     "en": "Healthy leaf"
+    }
+   ],
+   "own": null,
+   "review": {
+    "crop_seen": "eggplant",
+    "crop_ok": true,
+    "pick": "insect_pest",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "insect_pest"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "eggplant",
+   "label": "wilt",
+   "file": "eggplant/wilt/000023_wilt_disease376.jpg",
+   "source": "kaggle soysob/preprocessed-dataset",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "insect_pest",
+     "likelihood": 0.6,
+     "en": "Insect or Mite Damage"
+    },
+    {
+     "key": "wilt",
+     "likelihood": 0.4,
+     "en": "Water Stress or Root Issue"
+    }
+   ],
+   "own": null,
+   "review": {
+    "crop_seen": "eggplant",
+    "crop_ok": true,
+    "pick": "little_leaf",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "little_leaf",
+     "insect_pest"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "lentil",
+   "label": "ascochyta_blight",
+   "file": "lentil/ascochyta_blight/1047.jpg",
+   "source": "huggingface Project-AgML/lentil_disease_classification",
+   "seen": true,
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "other",
+     "likelihood": 0.6,
+     "en": "Nutrient deficiency or water stress"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "ascochyta_blight",
+    "prob": 0.9405835596999068
+   },
+   "review": {
+    "crop_seen": "lentil",
+    "crop_ok": true,
+    "pick": "stemphylium",
+    "clear": false
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "ascochyta_blight"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "lentil",
+   "label": "ascochyta_blight",
+   "file": "lentil/ascochyta_blight/341.jpg",
+   "source": "huggingface Project-AgML/lentil_disease_classification",
+   "seen": true,
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": true,
+   "crop_photo": false,
+   "stage1": false,
+   "quality": "unusable",
+   "findings": [],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "ascochyta_blight",
+    "prob": 0.9177294131366562
+   },
+   "review": {
+    "crop_seen": "lentil",
+    "crop_ok": true,
+    "pick": "other",
+    "clear": false
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "ascochyta_blight"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "lentil",
+   "label": "ascochyta_blight",
+   "file": "lentil/ascochyta_blight/464.jpg",
+   "source": "huggingface Project-AgML/lentil_disease_classification",
+   "seen": true,
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "poor",
+   "findings": [
+    {
+     "key": "healthy",
+     "likelihood": 0.8,
+     "en": "Healthy"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "ascochyta_blight",
+    "prob": 0.9358088935120003
+   },
+   "review": {
+    "crop_seen": "lentil",
+    "crop_ok": true,
+    "pick": "healthy",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "ascochyta_blight"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "lentil",
+   "label": "healthy",
+   "file": "lentil/healthy/3519.jpg",
+   "source": "huggingface Project-AgML/lentil_disease_classification",
+   "seen": true,
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": true,
+   "crop_photo": false,
+   "stage1": false,
+   "quality": "unusable",
+   "findings": [],
+   "own": {
+    "sure": true,
+    "healthy": true,
+    "key": "healthy",
+    "prob": 0.9615472595148168
+   },
+   "review": {
+    "crop_seen": "lentil",
+    "crop_ok": true,
+    "pick": "other",
+    "clear": false
+   },
+   "answer": {
+    "named": null,
+    "suspects": [],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "lentil",
+   "label": "healthy",
+   "file": "lentil/healthy/3542.jpg",
+   "source": "huggingface Project-AgML/lentil_disease_classification",
+   "seen": true,
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "healthy",
+     "likelihood": 0.8,
+     "en": "Healthy seedlings"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": true,
+    "key": "healthy",
+    "prob": 0.9227388760856156
+   },
+   "review": {
+    "crop_seen": "lentil",
+    "crop_ok": true,
+    "pick": "healthy",
+    "clear": false
+   },
+   "answer": {
+    "named": null,
+    "suspects": [],
+    "healthy": true
+   }
+  },
+  {
+   "crop": "lentil",
+   "label": "healthy",
+   "file": "lentil/healthy/3909.jpg",
+   "source": "huggingface Project-AgML/lentil_disease_classification",
+   "seen": true,
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": false,
+   "quality": "poor",
+   "findings": [],
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "healthy",
+    "prob": 0.5806061377081295
+   },
+   "review": {
+    "crop_seen": "lentil",
+    "crop_ok": true,
+    "pick": "other",
+    "clear": false
+   },
+   "answer": {
+    "named": null,
+    "suspects": [],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "lentil",
+   "label": "lentil_rust",
+   "file": "lentil/lentil_rust/4456.jpg",
+   "source": "huggingface Project-AgML/lentil_disease_classification",
+   "seen": true,
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": false,
+   "quality": "poor",
+   "findings": [],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "lentil_rust",
+    "prob": 0.9112782730256481
+   },
+   "review": {
+    "crop_seen": null,
+    "crop_ok": null,
+    "pick": "other",
+    "clear": false
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "lentil_rust"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "lentil",
+   "label": "lentil_rust",
+   "file": "lentil/lentil_rust/4921.jpg",
+   "source": "huggingface Project-AgML/lentil_disease_classification",
+   "seen": true,
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "poor",
+   "findings": [
+    {
+     "key": "root_rot",
+     "likelihood": 0.4,
+     "en": "Foot and root rot"
+    },
+    {
+     "key": "other",
+     "likelihood": 0.35,
+     "en": "Nutrient deficiency or water stress"
+    },
+    {
+     "key": "stemphylium",
+     "likelihood": 0.2,
+     "en": "Stemphylium blight"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "lentil_rust",
+    "prob": 0.9519854397333148
+   },
+   "review": {
+    "crop_seen": "lentil",
+    "crop_ok": true,
+    "pick": "lentil_rust",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "lentil_rust",
+     "root_rot"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "lentil",
+   "label": "lentil_rust",
+   "file": "lentil/lentil_rust/5106.jpg",
+   "source": "huggingface Project-AgML/lentil_disease_classification",
+   "seen": true,
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": false,
+   "quality": "unusable",
+   "findings": [],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "lentil_rust",
+    "prob": 0.9534671187797498
+   },
+   "review": {
+    "crop_seen": "lentil",
+    "crop_ok": true,
+    "pick": "healthy",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "lentil_rust"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "lentil",
+   "label": "powdery_mildew",
+   "file": "lentil/powdery_mildew/1405.jpg",
+   "source": "huggingface Project-AgML/lentil_disease_classification",
+   "seen": true,
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": false,
+   "quality": "poor",
+   "findings": [],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "powdery_mildew",
+    "prob": 0.9433230720531429
+   },
+   "review": {
+    "crop_seen": "lentil",
+    "crop_ok": true,
+    "pick": "healthy",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "powdery_mildew"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "lentil",
+   "label": "powdery_mildew",
+   "file": "lentil/powdery_mildew/1660.jpg",
+   "source": "huggingface Project-AgML/lentil_disease_classification",
+   "seen": true,
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": false,
+   "quality": "poor",
+   "findings": [],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "powdery_mildew",
+    "prob": 0.9503810967269478
+   },
+   "review": {
+    "crop_seen": "lentil",
+    "crop_ok": true,
+    "pick": "healthy",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "powdery_mildew"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "lentil",
+   "label": "powdery_mildew",
+   "file": "lentil/powdery_mildew/1680.jpg",
+   "source": "huggingface Project-AgML/lentil_disease_classification",
+   "seen": true,
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": false,
+   "quality": "poor",
+   "findings": [],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "powdery_mildew",
+    "prob": 0.9561761569252706
+   },
+   "review": {
+    "crop_seen": "lentil",
+    "crop_ok": true,
+    "pick": "healthy",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "powdery_mildew"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "maize",
+   "label": "healthy",
+   "file": "maize/healthy/ZEAMX_20.jpg",
+   "source": "kaggle nelsonkiptanui/maize-leaf-disease-tanzania-planthead",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "healthy",
+     "likelihood": 0.85,
+     "en": "Healthy"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": true,
+    "key": "healthy",
+    "prob": 0.8709702627567384
+   },
+   "review": {
+    "crop_seen": "maize",
+    "crop_ok": true,
+    "pick": "healthy",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [],
+    "healthy": true
+   }
+  },
+  {
+   "crop": "maize",
+   "label": "healthy",
+   "file": "maize/healthy/ZEAMX_48.jpg",
+   "source": "kaggle nelsonkiptanui/maize-leaf-disease-tanzania-planthead",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "healthy",
+     "likelihood": 0.9,
+     "en": "Healthy"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": true,
+    "key": "healthy",
+    "prob": 0.7436153579951359
+   },
+   "review": {
+    "crop_seen": "maize",
+    "crop_ok": true,
+    "pick": "healthy",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [],
+    "healthy": true
+   }
+  },
+  {
+   "crop": "maize",
+   "label": "healthy",
+   "file": "maize/healthy/ZEAMX_52.jpg",
+   "source": "kaggle nelsonkiptanui/maize-leaf-disease-tanzania-planthead",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "healthy",
+     "likelihood": 0.9,
+     "en": "Healthy"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": true,
+    "key": "healthy",
+    "prob": 0.9088048727674766
+   },
+   "review": {
+    "crop_seen": "maize",
+    "crop_ok": true,
+    "pick": "healthy",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [],
+    "healthy": true
+   }
+  },
+  {
+   "crop": "maize",
+   "label": "leaf_blight",
+   "file": "maize/leaf_blight/ZEAMX_SETOTU_32.jpg",
+   "source": "kaggle nelsonkiptanui/maize-leaf-disease-tanzania-planthead",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "leaf_blight",
+     "likelihood": 0.85,
+     "en": "Leaf Blight"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "leaf_blight",
+    "prob": 0.9118185274552015
+   },
+   "review": {
+    "crop_seen": "maize",
+    "crop_ok": true,
+    "pick": "gray_leaf_spot",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "leaf_blight",
+     "gray_leaf_spot"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "maize",
+   "label": "leaf_blight",
+   "file": "maize/leaf_blight/ZEAMX_SETOTU_33.jpg",
+   "source": "kaggle nelsonkiptanui/maize-leaf-disease-tanzania-planthead",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "leaf_blight",
+     "likelihood": 0.85,
+     "en": "Leaf blight"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "leaf_blight",
+    "prob": 0.8946377196276168
+   },
+   "review": {
+    "crop_seen": "maize",
+    "crop_ok": true,
+    "pick": "leaf_blight",
+    "clear": true
+   },
+   "answer": {
+    "named": "leaf_blight",
+    "suspects": [],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "maize",
+   "label": "leaf_blight",
+   "file": "maize/leaf_blight/ZEAMX_SETOTU_9.jpg",
+   "source": "kaggle nelsonkiptanui/maize-leaf-disease-tanzania-planthead",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "leaf_blight",
+     "likelihood": 0.75,
+     "en": "Leaf Blight"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "leaf_blight",
+    "prob": 0.927104773040441
+   },
+   "review": {
+    "crop_seen": "maize",
+    "crop_ok": true,
+    "pick": "leaf_blight",
+    "clear": true
+   },
+   "answer": {
+    "named": "leaf_blight",
+    "suspects": [],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "maize",
+   "label": "maize_streak_virus",
+   "file": "maize/maize_streak_virus/ZEAMX_MSV000_32.jpg",
+   "source": "kaggle nelsonkiptanui/maize-leaf-disease-tanzania-planthead",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "maize_streak_virus",
+     "likelihood": 0.65,
+     "en": "Maize streak virus"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "maize_streak_virus",
+    "prob": 0.8972696268322752
+   },
+   "review": {
+    "crop_seen": "maize",
+    "crop_ok": true,
+    "pick": "maize_streak_virus",
+    "clear": true
+   },
+   "answer": {
+    "named": "maize_streak_virus",
+    "suspects": [],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "maize",
+   "label": "maize_streak_virus",
+   "file": "maize/maize_streak_virus/ZEAMX_MSV000_33.jpg",
+   "source": "kaggle nelsonkiptanui/maize-leaf-disease-tanzania-planthead",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "maize_streak_virus",
+     "likelihood": 0.6,
+     "en": "Maize streak virus"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "maize_streak_virus",
+    "prob": 0.9171512173460126
+   },
+   "review": {
+    "crop_seen": "maize",
+    "crop_ok": true,
+    "pick": "maize_streak_virus",
+    "clear": true
+   },
+   "answer": {
+    "named": "maize_streak_virus",
+    "suspects": [],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "maize",
+   "label": "maize_streak_virus",
+   "file": "maize/maize_streak_virus/ZEAMX_MSV000_6.jpg",
+   "source": "kaggle nelsonkiptanui/maize-leaf-disease-tanzania-planthead",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "maize_streak_virus",
+     "likelihood": 0.65,
+     "en": "Maize streak virus"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "maize_streak_virus",
+    "prob": 0.911964697161983
+   },
+   "review": {
+    "crop_seen": "maize",
+    "crop_ok": true,
+    "pick": "maize_streak_virus",
+    "clear": true
+   },
+   "answer": {
+    "named": "maize_streak_virus",
+    "suspects": [],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "mango",
+   "label": "anthracnose",
+   "file": "mango/anthracnose/cropped_IMG_20230701_210547.jpg",
+   "source": "kaggle shuvokumarbasak4004/the-mango-leaf-disease-classification-dataset",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "anthracnose",
+     "likelihood": 0.65,
+     "en": "Anthracnose"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "anthracnose",
+    "prob": 0.9120454329000955
+   },
+   "review": {
+    "crop_seen": "mango",
+    "crop_ok": true,
+    "pick": "anthracnose",
+    "clear": true
+   },
+   "answer": {
+    "named": "anthracnose",
+    "suspects": [],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "mango",
+   "label": "anthracnose",
+   "file": "mango/anthracnose/sheared_IMG_20230701_211403.jpg",
+   "source": "kaggle shuvokumarbasak4004/the-mango-leaf-disease-classification-dataset",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "anthracnose",
+     "likelihood": 0.65,
+     "en": "Anthracnose"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "anthracnose",
+    "prob": 0.7173207970789499
+   },
+   "review": {
+    "crop_seen": "mango",
+    "crop_ok": true,
+    "pick": "anthracnose",
+    "clear": false
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "anthracnose"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "mango",
+   "label": "anthracnose",
+   "file": "mango/anthracnose/shifted_IMG_20230701_211051.jpg",
+   "source": "kaggle shuvokumarbasak4004/the-mango-leaf-disease-classification-dataset",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "anthracnose",
+     "likelihood": 0.65,
+     "en": "Anthracnose"
+    },
+    {
+     "key": "die_back",
+     "likelihood": 0.5,
+     "en": "Die back"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "anthracnose",
+    "prob": 0.8050414418162417
+   },
+   "review": {
+    "crop_seen": "mango",
+    "crop_ok": true,
+    "pick": "die_back",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "anthracnose",
+     "die_back"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "mango",
+   "label": "healthy",
+   "file": "mango/healthy/IMG_20230701_204750.jpg",
+   "source": "kaggle shuvokumarbasak4004/the-mango-leaf-disease-classification-dataset",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "healthy",
+     "likelihood": 0.95,
+     "en": "Healthy"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": true,
+    "key": "healthy",
+    "prob": 0.7660561150361344
+   },
+   "review": {
+    "crop_seen": "mango",
+    "crop_ok": true,
+    "pick": "healthy",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [],
+    "healthy": true
+   }
+  },
+  {
+   "crop": "mango",
+   "label": "healthy",
+   "file": "mango/healthy/IMG_20230701_205320.jpg",
+   "source": "kaggle shuvokumarbasak4004/the-mango-leaf-disease-classification-dataset",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "healthy",
+     "likelihood": 0.9,
+     "en": "Healthy"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": true,
+    "key": "healthy",
+    "prob": 0.8706527114919483
+   },
+   "review": {
+    "crop_seen": "mango",
+    "crop_ok": true,
+    "pick": "sooty_mould",
+    "clear": false
+   },
+   "answer": {
+    "named": null,
+    "suspects": [],
+    "healthy": true
+   }
+  },
+  {
+   "crop": "mango",
+   "label": "healthy",
+   "file": "mango/healthy/IMG_20230701_205541.jpg",
+   "source": "kaggle shuvokumarbasak4004/the-mango-leaf-disease-classification-dataset",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "poor",
+   "findings": [
+    {
+     "key": "healthy",
+     "likelihood": 0.65,
+     "en": "Healthy young leaf"
+    },
+    {
+     "key": "other",
+     "likelihood": 0.25,
+     "en": "Leaf drying or water stress"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "anthracnose",
+    "prob": 0.6948452474428692
+   },
+   "review": {
+    "crop_seen": "mango",
+    "crop_ok": true,
+    "pick": "anthracnose",
+    "clear": false
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "anthracnose"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "mustard",
+   "label": "aphid",
+   "file": "mustard/aphid/Lipaphis erysimi 2.jpg",
+   "source": "Wikimedia Commons",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "aphid",
+     "likelihood": 0.95,
+     "en": "Aphids"
+    }
+   ],
+   "own": {
+    "otherPlant": true,
+    "sure": false
+   },
+   "review": null,
+   "answer": {
+    "named": null,
+    "suspects": [
+     "aphid"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "mustard",
+   "label": "aphid",
+   "file": "mustard/aphid/Lipaphis erysimi.jpg",
+   "source": "Wikimedia Commons",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "aphid",
+     "likelihood": 0.95,
+     "en": "Aphid"
+    }
+   ],
+   "own": {
+    "otherPlant": true,
+    "sure": false
+   },
+   "review": {
+    "crop_seen": "mustard",
+    "crop_ok": true,
+    "pick": "aphid",
+    "clear": true
+   },
+   "answer": {
+    "named": "aphid",
+    "suspects": [],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "mustard",
+   "label": "orobanche",
+   "file": "mustard/orobanche/Orobanche aegyptiaca 67.JPG",
+   "source": "Wikimedia Commons",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "orobanche",
+     "likelihood": 0.95,
+     "en": "Broomrape (Orobanche)"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "aphid",
+    "prob": 0.9056196537462833
+   },
+   "review": {
+    "crop_seen": "mustard",
+    "crop_ok": true,
+    "pick": "orobanche",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "orobanche",
+     "aphid"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "mustard",
+   "label": "orobanche",
+   "file": "mustard/orobanche/rted from iNaturalist photo 18391573 on 28 February 2024.jpg",
+   "source": "Wikimedia Commons",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "orobanche",
+     "likelihood": 0.9,
+     "en": "Broomrape (Orobanche)"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "aphid",
+    "prob": 0.9437989470201884
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": false,
+    "pick": "orobanche",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "aphid",
+     "orobanche"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "mustard",
+   "label": "orobanche",
+   "file": "mustard/orobanche/rted from iNaturalist photo 28865432 on 28 February 2024.jpg",
+   "source": "Wikimedia Commons",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "orobanche",
+     "likelihood": 0.95,
+     "en": "Broomrape (Orobanche)"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "aphid",
+    "prob": 0.9412276631812013
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": false,
+    "pick": "orobanche",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "aphid",
+     "orobanche"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "mustard",
+   "label": "white_rust",
+   "file": "mustard/white_rust/Mustard- White rust - 2.jpg",
+   "source": "Wikimedia Commons",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "white_rust",
+     "likelihood": 0.8,
+     "en": "White rust"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "aphid",
+    "prob": 0.9433040054973058
+   },
+   "review": {
+    "crop_seen": "mustard",
+    "crop_ok": true,
+    "pick": "white_rust",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "white_rust",
+     "aphid"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "mustard",
+   "label": "white_rust",
+   "file": "mustard/white_rust/Mustard- White rust - 3.jpg",
+   "source": "Wikimedia Commons",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "white_rust",
+     "likelihood": 0.85,
+     "en": "White rust"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "aphid",
+    "prob": 0.9522299491926883
+   },
+   "review": {
+    "crop_seen": "mustard",
+    "crop_ok": true,
+    "pick": "white_rust",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "white_rust",
+     "aphid"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "mustard",
+   "label": "white_rust",
+   "file": "mustard/white_rust/Mustard- White rust.jpg",
+   "source": "Wikimedia Commons",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "white_rust",
+     "likelihood": 0.85,
+     "en": "White rust"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "aphid",
+    "prob": 0.9593284510418736
+   },
+   "review": {
+    "crop_seen": "mustard",
+    "crop_ok": true,
+    "pick": "white_rust",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "white_rust",
+     "aphid"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "potato",
+   "label": "fungal",
+   "file": "potato/fungal/116.jpg",
+   "source": "huggingface InriaXagriscienceFM/potato_field_leaves_with_disease_symptom_classification",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "fungal",
+     "likelihood": 0.55,
+     "en": "Fungal disease (Early blight)"
+    },
+    {
+     "key": "late_blight",
+     "likelihood": 0.3,
+     "en": "Late blight"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "fungal",
+    "prob": 0.8291774686358215
+   },
+   "review": {
+    "crop_seen": "potato",
+    "crop_ok": true,
+    "pick": "fungal",
+    "clear": true
+   },
+   "answer": {
+    "named": "fungal",
+    "suspects": [],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "potato",
+   "label": "fungal",
+   "file": "potato/fungal/415.jpg",
+   "source": "huggingface InriaXagriscienceFM/potato_field_leaves_with_disease_symptom_classification",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "late_blight",
+     "likelihood": 0.62,
+     "en": "Late blight"
+    },
+    {
+     "key": "fungal",
+     "likelihood": 0.45,
+     "en": "Fungal disease"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "fungal",
+    "prob": 0.894176926605936
+   },
+   "review": {
+    "crop_seen": "potato",
+    "crop_ok": true,
+    "pick": "late_blight",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "late_blight",
+     "fungal"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "potato",
+   "label": "fungal",
+   "file": "potato/fungal/420.jpg",
+   "source": "huggingface InriaXagriscienceFM/potato_field_leaves_with_disease_symptom_classification",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "late_blight",
+     "likelihood": 0.92,
+     "en": "Late Blight"
+    },
+    {
+     "key": "fungal",
+     "likelihood": 0.15,
+     "en": "Fungal disease"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "fungal",
+    "prob": 0.8726900936430234
+   },
+   "review": {
+    "crop_seen": "potato",
+    "crop_ok": true,
+    "pick": "late_blight",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "late_blight",
+     "fungal"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "potato",
+   "label": "late_blight",
+   "file": "potato/late_blight/837.jpg",
+   "source": "huggingface InriaXagriscienceFM/potato_field_leaves_with_disease_symptom_classification",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "late_blight",
+     "likelihood": 0.65,
+     "en": "Late blight"
+    },
+    {
+     "key": "fungal",
+     "likelihood": 0.35,
+     "en": "Fungal disease"
+    },
+    {
+     "key": "bacterial",
+     "likelihood": 0.2,
+     "en": "Bacterial disease"
+    }
+   ],
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "late_blight",
+    "prob": 0.3298784612682953
+   },
+   "review": null,
+   "answer": {
+    "named": null,
+    "suspects": [
+     "late_blight",
+     "fungal"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "potato",
+   "label": "late_blight",
+   "file": "potato/late_blight/879.jpg",
+   "source": "huggingface InriaXagriscienceFM/potato_field_leaves_with_disease_symptom_classification",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "late_blight",
+     "likelihood": 0.65,
+     "en": "Late Blight"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "fungal",
+    "prob": 0.7286824736158436
+   },
+   "review": {
+    "crop_seen": "potato",
+    "crop_ok": true,
+    "pick": "late_blight",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "late_blight",
+     "fungal"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "potato",
+   "label": "late_blight",
+   "file": "potato/late_blight/885.jpg",
+   "source": "huggingface InriaXagriscienceFM/potato_field_leaves_with_disease_symptom_classification",
+   "status": 200,
+   "model": "gemini-4-hydrogen",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "late_blight",
+     "likelihood": 0.68,
+     "en": "Late blight"
+    },
+    {
+     "key": "fungal",
+     "likelihood": 0.2,
+     "en": "Fungal leaf spot / Early blight"
+    },
+    {
+     "key": "pest",
+     "likelihood": 0.1,
+     "en": "Insect damage"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "fungal",
+    "prob": 0.8232800814003766
+   },
+   "review": {
+    "crop_seen": "potato",
+    "crop_ok": true,
+    "pick": "late_blight",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "late_blight",
+     "fungal"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "potato",
+   "label": "viral",
+   "file": "potato/viral/1114.jpg",
+   "source": "huggingface InriaXagriscienceFM/potato_field_leaves_with_disease_symptom_classification",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "healthy",
+     "likelihood": 0.9,
+     "en": "Healthy plant"
+    }
+   ],
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "fungal",
+    "prob": 0.465612369618342
+   },
+   "review": {
+    "crop_seen": "potato",
+    "crop_ok": true,
+    "pick": "healthy",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [],
+    "healthy": true
+   }
+  },
+  {
+   "crop": "wheat",
+   "label": "healthy",
+   "file": "wheat/healthy/loh(3).JPG",
+   "source": "kaggle olyadgetch/wheat-leaf-dataset",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "powdery_mildew",
+     "likelihood": 0.65,
+     "en": "Powdery mildew"
+    }
+   ],
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "wheat_blast",
+    "prob": 0.5392946474499632
+   },
+   "review": {
+    "crop_seen": "wheat",
+    "crop_ok": true,
+    "pick": "powdery_mildew",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "powdery_mildew"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "wheat",
+   "label": "healthy",
+   "file": "wheat/healthy/loh(83).JPG",
+   "source": "kaggle olyadgetch/wheat-leaf-dataset",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "spot_blotch",
+     "likelihood": 0.55,
+     "en": "Spot blotch"
+    }
+   ],
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "healthy",
+    "prob": 0.5176817785936441
+   },
+   "review": {
+    "crop_seen": "wheat",
+    "crop_ok": true,
+    "pick": "powdery_mildew",
+    "clear": true
+   },
+   "answer": {
+    "named": null,
+    "suspects": [
+     "powdery_mildew",
+     "spot_blotch"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "wheat",
+   "label": "healthy",
+   "file": "wheat/healthy/loh(93).JPG",
+   "source": "kaggle olyadgetch/wheat-leaf-dataset",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "healthy",
+     "likelihood": 0.85,
+     "en": "Healthy"
+    }
+   ],
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "wheat_blast",
+    "prob": 0.6044877086411001
+   },
+   "review": null,
+   "answer": {
+    "named": null,
+    "suspects": [],
+    "healthy": true
+   }
+  },
+  {
+   "crop": "wheat",
+   "label": "leaf_rust",
+   "file": "wheat/leaf_rust/ (Puccinia recondita f.sp. tritici on Triticum aestivum).jpg",
+   "source": "Wikimedia Commons",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "leaf_rust",
+     "likelihood": 0.85,
+     "en": "Leaf rust"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "leaf_rust",
+    "prob": 0.7869405164888796
+   },
+   "review": null,
+   "answer": {
+    "named": "leaf_rust",
+    "suspects": [],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "wheat",
+   "label": "leaf_rust",
+   "file": "wheat/leaf_rust/itici on Triticum aestivum, Bruine roest op gewone tarwe.jpg",
+   "source": "Wikimedia Commons",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "leaf_rust",
+     "likelihood": 0.85,
+     "en": "Leaf rust"
+    }
+   ],
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "leaf_rust",
+    "prob": 0.9117197132737126
+   },
+   "review": null,
+   "answer": {
+    "named": "leaf_rust",
+    "suspects": [],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "wheat",
+   "label": "septoria",
+   "file": "wheat/septoria/los(32).JPG",
+   "source": "kaggle olyadgetch/wheat-leaf-dataset",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "spot_blotch",
+     "likelihood": 0.65,
+     "en": "Spot blotch"
+    }
+   ],
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "septoria",
+    "prob": 0.3929376175716432
+   },
+   "review": null,
+   "answer": {
+    "named": null,
+    "suspects": [
+     "spot_blotch"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "wheat",
+   "label": "septoria",
+   "file": "wheat/septoria/los(86).JPG",
+   "source": "kaggle olyadgetch/wheat-leaf-dataset",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "spot_blotch",
+     "likelihood": 0.55,
+     "en": "Spot blotch"
+    }
+   ],
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "septoria",
+    "prob": 0.3814201643334895
+   },
+   "review": null,
+   "answer": {
+    "named": null,
+    "suspects": [
+     "spot_blotch"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "wheat",
+   "label": "septoria",
+   "file": "wheat/septoria/los(96).JPG",
+   "source": "kaggle olyadgetch/wheat-leaf-dataset",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "spot_blotch",
+     "likelihood": 0.65,
+     "en": "Spot Blotch"
+    }
+   ],
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "septoria",
+    "prob": 0.3998036886575705
+   },
+   "review": null,
+   "answer": {
+    "named": null,
+    "suspects": [
+     "spot_blotch"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "wheat",
+   "label": "yellow_rust",
+   "file": "wheat/yellow_rust/lolr(145).JPG",
+   "source": "kaggle olyadgetch/wheat-leaf-dataset",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "yellow_rust",
+     "likelihood": 0.85,
+     "en": "Yellow (stripe) rust"
+    },
+    {
+     "key": "leaf_rust",
+     "likelihood": 0.35,
+     "en": "Leaf rust"
+    }
+   ],
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "black_rust",
+    "prob": 0.41428547762601053
+   },
+   "review": null,
+   "answer": {
+    "named": null,
+    "suspects": [
+     "yellow_rust",
+     "leaf_rust"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "wheat",
+   "label": "yellow_rust",
+   "file": "wheat/yellow_rust/lolr(63).JPG",
+   "source": "kaggle olyadgetch/wheat-leaf-dataset",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "yellow_rust",
+     "likelihood": 0.85,
+     "en": "Yellow (stripe) rust"
+    }
+   ],
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "wheat_blast",
+    "prob": 0.5200752763820196
+   },
+   "review": null,
+   "answer": {
+    "named": null,
+    "suspects": [
+     "yellow_rust"
+    ],
+    "healthy": false
+   }
+  },
+  {
+   "crop": "wheat",
+   "label": "yellow_rust",
+   "file": "wheat/yellow_rust/lolr(84).JPG",
+   "source": "kaggle olyadgetch/wheat-leaf-dataset",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "yellow_rust",
+     "likelihood": 0.85,
+     "en": "Yellow (stripe) rust"
+    }
+   ],
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "black_rust",
+    "prob": 0.48337329970327453
+   },
+   "review": null,
+   "answer": {
+    "named": null,
+    "suspects": [
+     "yellow_rust"
+    ],
+    "healthy": false
+   }
+  }
+ ]
+}

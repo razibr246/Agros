@@ -158,6 +158,7 @@ volunteer growth are not counted.
 | Forecast length | 16 days from Open-Meteo (its maximum); the plan uses 14 | Open-Meteo API limit |
 | Rain-outcome weights (as forecast / half / none) | days 1–3: 0.60 / 0.25 / 0.15; days 4–7: 0.40 / 0.30 / 0.30; days 8+: 0.25 / 0.35 / 0.40 | Assumption: forecast rain skill falls with lead time; to be fitted to Open-Meteo hindcasts at BMD stations |
 | Cost of one irrigation (pump hire, labour) | 8 mm-equivalent | Assumption |
+| Water missing after the last planned day | owed at the pump cost, plus one trip if below the stress point | Rule (23 Dec 2026): before it, water missing at the end looked free and the plan watered days too early |
 | Cost of 1 mm the crop goes short ((1 − Ks)·Kc·ET₀) | 15 × the cost of 1 mm pumped | Assumption from FAO-33 (Ky ≈ 1): wheat ≈ 3.5 t/ha over ≈ 300 mm seasonal ET ≈ 12 kg/ha per mm ≈ Tk 450/ha, against ≈ Tk 30/ha to pump 1 mm from a shallow tube well |
 | Urea top-dress: heavy rain | 20 mm or more on the day and the next two, or 5 mm on the day itself | Assumption; urea on the surface before heavy rain washes off or leaches (to confirm against BARC Fertilizer Recommendation Guide 2018) |
 | Heat watch | The crop heat rules above (Boro 36 °C × 3 days at days 75–95, wheat, tomato, mung, Aus) applied to the forecast; "near" = one hot day short, or a hot day within 3 days before the window | Same sources as the crop rules |
@@ -181,6 +182,7 @@ ones are listed here.
 | No drying (AWD off) | A Boro field that is saline (EC ≥ 4 dS/m) or marked as in a haor keeps 2–5 cm of water all season | Assumption, from the SMART-A blueprint (IRRI caution on AWD in saline soils and deep haor basins; not yet checked against IRRI/BRRI text) | |
 | Late planting | Planted 21 days or more after the crop's usual date → medium (the hot or flood months move closer to flowering and harvest) | Assumption | |
 | River flood | GloFAS 30-day forecast flow at the upazila's river cell ≥ that cell's own 90th percentile of daily flow since 1997 → medium; ≥ the median of its yearly highest flows (the 2-year return level) → high; one level higher on a haor field. Flow (m³/s) is never compared with danger levels (metres). Not checked in tidal upazilas (Dacope, Bakerganj) or where no cell carries a river (median flow under 25 m³/s, an assumption); a river under 100 m³/s median is checked but marked "small river, less reliable" (assumption). Points to BWDB FFWC (ffwc.gov.bd) and the 1090 warning line | 90th percentile: the plan's rule; 2-year return level: the usual GloFAS reporting threshold. Both from the cell's own simulated history (`riverFlood.js`, `scripts/fetch/glofas.mjs`) | |
+| Haor flash flood (`haorWatch`, Gowainghat and fields marked haor) | Forecast rain over the wettest two days in a row at Cherrapunji or Dawki, up to 3 days ahead: ≥ 60 mm → medium, ≥ 120 mm → high; or the river check above → high. A forecast that could not be fetched is "not checked", never safe. No gauge and no radar is read; the practice flood in the demo control is marked Simulated | Assumption: the rain steps and the two points are the app's own and have not been checked against past flash floods | |
 
 ## Farmer home and impact (`src/engine/farmerHome.js`)
 
@@ -296,6 +298,19 @@ Design choices of Agros, not cited standards; change them here and in `TRACK` to
 | Messages | 1–280 characters or a quick message; any 6-digit run matching the delivery code is refused; open from driver assigned to 24 h after the trip ends |
 
 
+## The live trip map (`engine/localRoads.js`, `tripRoute.js`, `onTheWay.js`, `liveTrip.js`, `townShape.js`)
+
+| What | Value | Kind |
+|---|---|---|
+| Way between two places | main roads on the OSM graph, village roads from the map tiles at each end; village roads alone under 9 km when they are not over 1.25 × the main way | rule |
+| Cost of a small road | minor 1.1, service lane 1.4, earth track 2, unpaved × 1.4; footpaths never | assumption |
+| Road ends that meet | within 4 m (5 m at the side of another road); a place may lie up to 1.2 km from a road | rule; the rest is drawn dashed, never as a road |
+| Turn told to the driver | a main-road junction where the way bends 35° or more, or the road's number changes | rule |
+| Beside the road | pump 0.25 km, hospital and police 0.4 km, town 2.5 km; the next 12 km | rule; names from OpenStreetMap |
+| Sample driver's way to the pickup | played faster so it takes about 40 s; the page says how much | demo |
+| Two phones | sent every 4 s, read every 3 s, at most 12 s of movement guessed ahead of a fix; deleted on stop, at the trip's end and after 24 h | rule (`api/_track.js`) |
+| House heights | OSM's where given, otherwise guessed from the outline's size; walls, roofs, windows and trees are drawn | drawn, said on the page |
+
 ## Truck trips: vehicle, pickup day and freshness (`src/engine/truckBooking.js`, `src/engine/tripPlus.js`)
 
 | Rule | Value | Source |
@@ -308,3 +323,45 @@ Design choices of Agros, not cited standards; change them here and in `TRACK` to
 | Freshness | the trip may use at most half of the crop's keeping time | `PERISHABLE_SHARE_LIMIT` and `KEEPS_HOURS` in `exchange.js` (tomato only) |
 | Pickup PIN | 4 digits; the driver needs it to mark the crop loaded | Rule (as a ride app's trip PIN) |
 | Emergency number | 999 | Bangladesh national emergency service |
+
+## Agros Bot on Telegram (`src/engine/farmReport.js`, `scripts/bot/telegram_bot.mjs`)
+
+| Rule | Value | Source |
+|---|---|---|
+| First report | 2 hours after the farmer joins | Rule (the owner's choice) |
+| Daily report | 08:00 in Dhaka, at least 12 hours after the last one | Rule |
+| Look for new risks | every 3 hours, never 21:00–06:00 | Rule |
+| Same warning again | after 3 days, or sooner if it got worse | Rule |
+| Questions, photos | 15 and 6 a day per farmer; voice up to 60 s | Rule (keeps the AI keys within their limits) |
+| Photo suspects shown | likelihood 0.3 or more, at most two; one name alone only when `cropDoctor.js` does not abstain | Assumption; not measured in the field |
+| Site and job faults | site: 2 misses in a row (15 min apart); data refresh late after 36 h | Rule |
+
+## Accounts, codes and the sign-up agent (`api/_accounts.js`, `api/_otp.js`, `src/engine/signupAgent.js`)
+
+| Rule | Value | Source |
+|---|---|---|
+| Wrong passwords | 5 lock the account for 15 minutes | Rule |
+| One-time code | 5 minutes, 5 tries; 3 codes in 10 minutes and 8 a day for one number; 300 a day in all (`OTP_DAILY_MAX`) | Rule (SMS costs money) |
+| Per internet address | sign-up 40/h, codes 60/h, code checks 200/h, sign-in 60 in 15 min, password reset 10/h, appoint 60/h | Assumption: one address is often a whole mobile cell or office |
+| Very large plot | over 3,300 decimals (about 100 bigha) is sent back to check the unit | Assumption |
+
+## Admin portal (`src/engine/national.js`)
+
+| Rule | Value | Source |
+|---|---|---|
+| Normal | mean of 2017–2025 for the same NASA POWER cell | Data check, 24 Dec 2026: the country median of June–September rain steps from about 1,260 mm (2001–2015) to 1,750 mm (2017–2025) |
+| Low / high monsoon rain | under 80% / over 120% of normal | Assumption |
+| Unusual spring heat | hottest March–May day at least 1.5 °C over normal | Assumption |
+| Rice yield grew slowly | main-season mean of 2007–2016 less than 25% above 1981–1990 | Assumption |
+| Yield change in percent | left out when the first ten years average under 0.5 t/ha | Rule |
+| Queue too old | an account waiting over 3 days | Rule |
+
+## The story of a field (`src/engine/fieldStory.js`, 24 Dec 2026)
+
+| Rule | Value | Why |
+|---|---|---|
+| A crop stands / is young / the ground is bare | NDVI 0.45 and over / 0.30–0.45 / under 0.30 | The app's own choice, from the bare and full-cover ends of the season curves in `fieldwatch.js`; not a published limit |
+| Water on the field | open water on 40% of it, or NDVI under 0.2 with NDWI over 0.05 | The same water signs as `fieldwatch.js` |
+| Which crop | this winter's fit and last winter's fit on the same field, multiplied with weights: last winter weighs 0.8 when this winter's green runs within 0.10 NDVI of the same dates a year ago, 0.5 within 0.18, else 0.2; a pattern that has no crop in the ground counts a tenth on a green field | Few clear passes exist early in winter; last winter's whole curve is the stronger evidence |
+| "Likely" / "probably" / not named | 50% and over / 30–50% / under 30% (then the two likeliest are named if together they reach 50%) | An estimate from space, never a field visit |
+| Growing since | the last pass with NDVI under 0.30, up to 150 days back | Almost bare ground; tiny seedlings look the same, so it is never called the sowing date |

@@ -76,6 +76,21 @@ export const PATTERNS = {
     pts: [[11, 1, 0.3], [11, 25, 0.3], [12, 25, 0.46], [1, 25, 0.6], [2, 25, 0.58], [3, 25, 0.4], [4, 20, 0.3], [5, 31, 0.3]],
     stages: [[11, 1, 'চারা লাগানো', 'Transplanting'], [12, 15, 'গাছ বাড়ছে', 'Growing'], [1, 20, 'ফুল ও ফল', 'Flowering and fruiting'], [3, 1, 'ফল তোলা', 'Picking']],
   },
+  // Like wheat until February, but green into April (seen on the Godagari chars and in Dhamrai, winter 2025–26).
+  maize: {
+    season: RABI, crops: ['maize'], name: { bn: 'ভুট্টা', en: 'Maize' },
+    pts: [[11, 1, 0.32], [11, 25, 0.24], [12, 20, 0.34], [1, 10, 0.52], [2, 1, 0.72], [2, 20, 0.77], [3, 20, 0.7], [4, 10, 0.58], [4, 28, 0.3], [5, 31, 0.3]],
+    stages: [[11, 1, 'জমি তৈরি ও বোনা', 'Land preparation and sowing'], [12, 15, 'চারা বাড়ছে', 'Young crop'], [2, 1, 'ফুল ও মোচা আসার সময়', 'Tasselling and cobs'],
+      [3, 10, 'দানা পুষ্ট হচ্ছে', 'Grain filling'], [4, 15, 'কাটার সময়', 'Harvest time']],
+  },
+  // The south after late Aman: bare in January and February, then a crop sown on the last moisture. Mung bean, sesame
+  // and watermelon look the same from space, so the name says all three.
+  late_rabi: {
+    season: RABI, crops: ['late_rabi'], name: { bn: 'দেরিতে বোনা রবি (মুগ, তিল বা তরমুজ)', en: 'Late-sown Rabi crop (mung, sesame or watermelon)' },
+    pts: [[11, 1, 0.76], [11, 25, 0.6], [12, 20, 0.36], [1, 20, 0.28], [2, 15, 0.2], [3, 5, 0.24], [3, 25, 0.5], [4, 12, 0.74], [5, 1, 0.62], [5, 31, 0.6]],
+    stages: [[11, 1, 'আমন ধান পাকছে', 'Aman rice ripening'], [12, 10, 'আমন কাটা, জমি ফাঁকা', 'Aman harvested, field empty'], [2, 10, 'বোনার সময়', 'Sowing time'],
+      [3, 15, 'গাছ বাড়ছে', 'Growing'], [4, 5, 'ফুল ও ফল', 'Flowering and fruiting'], [5, 5, 'তোলার সময়', 'Harvest time']],
+  },
   rabi_fallow: {
     season: RABI, crops: [], name: { bn: 'রবিতে পতিত', en: 'Fallow in Rabi' },
     pts: [[11, 1, 0.3], [12, 15, 0.24], [2, 15, 0.2], [4, 15, 0.2], [5, 31, 0.25]],
@@ -181,6 +196,73 @@ const nearest = (obs, t, within) => {
   return best;
 };
 
+// ---- what is in the ground ----
+// What is in the ground through each pattern: [month, day, crop or null (empty)] from that day on.
+const GROUND = {
+  aman: [[6, 1, null], [7, 10, 'aman'], [12, 1, null]],
+  aman_late: [[6, 1, null], [8, 25, 'aman'], [12, 15, null]],
+  mustard_boro: [[11, 1, 'mustard'], [1, 25, null], [2, 10, 'boro'], [5, 25, null]],
+  boro: [[11, 1, null], [1, 1, 'boro'], [5, 15, null]],
+  wheat: [[11, 1, 'wheat'], [3, 20, null]],
+  lentil: [[11, 1, 'lentil'], [3, 5, null]],
+  vegetables: [[11, 1, 'vegetables'], [4, 20, null]],
+  maize: [[11, 1, 'maize'], [4, 25, null]],
+  late_rabi: [[11, 1, 'aman'], [12, 10, null], [2, 20, 'late_rabi'], [5, 25, null]],
+};
+export const STANDING = 0.45, BARE = 0.3; // NDVI: a crop that covers the ground; ground with hardly any green
+
+// The crop of a pattern on day t, and the next one after it: { now, next }.
+export function groundOf(id, season, t, shift = 0) {
+  const g = GROUND[id];
+  if (!g) return { now: null, next: null };
+  const m0 = new Date(season.start).getUTCMonth() + 1;
+  const segs = g.map(([m, d, c]) => ({ t: Date.UTC(m < m0 ? season.year + 1 : season.year, m - 1, d) + shift * DAY, c }));
+  let i = 0;
+  while (i + 1 < segs.length && t >= segs[i + 1].t) i++;
+  return { now: segs[i].c, next: segs.slice(i + 1).find((s) => s.c)?.c ?? null };
+}
+
+export const groundState = (o) => (o.water >= 0.4 || (o.ndvi < 0.2 && o.ndwi > 0.05) ? 'water' : o.ndvi >= STANDING ? 'standing' : o.ndvi >= BARE ? 'young' : 'bare');
+
+// The same, seen against the month before: thin green on its way down is a crop being cut or just cut, not a young one.
+export function stateNow(series) {
+  const last = series[series.length - 1], base = groundState(last), t = last.t ?? parseISO(last.d);
+  if (base !== 'young') return base;
+  const peak = Math.max(...series.filter((o) => { const x = o.t ?? parseISO(o.d); return x < t && x >= t - 30 * DAY; }).map((o) => o.ndvi), 0);
+  return peak >= STANDING && peak - last.ndvi >= 0.12 ? 'cut' : 'young';
+}
+
+// How far this season's green runs from the same dates a year before (mean difference in NDVI), or null with under 3 pairs.
+export function yearGap(series, season) {
+  const obs = series.map((o) => ({ t: o.t ?? parseISO(o.d), v: o.ndvi }));
+  const gaps = obs.filter((o) => o.t >= season.start && o.t <= season.end).map((o) => {
+    const near = obs.filter((x) => Math.abs(x.t - (o.t - 365 * DAY)) <= 8 * DAY).sort((x, y) => Math.abs(x.t - (o.t - 365 * DAY)) - Math.abs(y.t - (o.t - 365 * DAY)))[0];
+    return near ? Math.abs(near.v - o.v) : null;
+  }).filter((x) => x != null);
+  return gaps.length >= 3 ? gaps.reduce((x, y) => x + y, 0) / gaps.length : null;
+}
+// The weight of last winter against this one: a field running just as it did is most likely under the same crop.
+export const pastWeight = (gap) => (gap == null ? 0.5 : gap < 0.1 ? 0.8 : gap < 0.18 ? 0.5 : 0.2);
+
+// This season's fits joined with last winter's on the same field and with today's ground, best first; each with the crop it
+// puts in the ground now and the next one. Early in winter many crops look alike from space, so last winter's whole curve
+// counts for more the closer this winter runs to it, and a pattern that says "empty" hardly counts on a green field.
+export function weighGuesses(guess, { lastRabi, season, series }) {
+  if (!guess.length) return guess;
+  const last = series[series.length - 1], state = stateNow(series), t = last.t ?? parseISO(last.d);
+  const past = season.key === RABI && lastRabi?.length ? Object.fromEntries(lastRabi.map((g) => [g.id, g.p])) : null;
+  const k = past ? pastWeight(yearGap(series, season)) : 0;
+  const rows = guess.map((g) => {
+    const { now, next } = groundOf(g.id, season, t, g.shift);
+    let w = past ? Math.max(0.02, g.p) ** (1 - k) * Math.max(0.02, past[g.id] ?? 0) ** k : g.p;
+    if (past && state === 'standing' && !now) w *= 0.1;
+    if (past && (state === 'bare' || state === 'cut') && now) w *= 0.5;
+    return { ...g, w, now, next };
+  });
+  const sum = rows.reduce((a, r) => a + r.w, 0) || 1;
+  return rows.map(({ w, ...r }) => ({ ...r, p: w / sum })).sort((a, b) => b.p - a.p);
+}
+
 // What can usually go wrong at this time of year for this crop (so the farmer knows what to look for). [RULE]
 const SEASON_RISKS = {
   aman: [
@@ -212,8 +294,8 @@ export function readField(watch, { today = todayDhaka(), s1Series = null, s2Clou
   const last = obs[obs.length - 1];
   const season = seasonOf(last.t);
   const isField = looksLikeField(series, last.t);
-  const guess = isField ? matchSeason(series, season) : [{ id: 'trees', pattern: PATTERNS.trees, p: 1, rmse: 0, shift: 0 }];
   const lastRabi = matchSeason(series, previousRabi(last.t));
+  const guess = isField ? weighGuesses(matchSeason(series, season), { lastRabi, season, series: obs }) : [{ id: 'trees', pattern: PATTERNS.trees, p: 1, rmse: 0, shift: 0 }];
   const top = guess[0];
   const findings = [];
 

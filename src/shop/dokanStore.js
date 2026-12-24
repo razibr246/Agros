@@ -5,6 +5,8 @@
 import { useEffect, useState } from 'react';
 import { STORAGE_PREFIX } from '../config/brand';
 import { SAMPLE_SELLERS, SAMPLE_LISTINGS } from '../data/support/sample_shops';
+import { UPAZILAS } from '../data/upazilas';
+import { canonicalUpazila } from '../engine/upazilaIds';
 import * as KD from '../engine/krishiDokan';
 
 const KEY = `${STORAGE_PREFIX}:dokan:v1`;
@@ -49,6 +51,13 @@ export const dokan = {
     const seller = { id, sample: false, createdAt: nowIso(), deliveryFee: 0, freeOver: null, delivery: true, serves: [], licences: {}, ...input };
     save({ ...s, sellers: [...s.sellers, seller], me: id });
     return seller;
+  },
+  // A signed-in seller account (accounts/AccountsProvider) has one shop, made the first time it opens the desk.
+  openAccountShop(a) {
+    const s = load(), old = s.sellers.find((x) => x.accountId === a.id);
+    if (old) { if (s.me !== old.id) save({ ...s, me: old.id }); return old; }
+    const d = a.details ?? {}, shop = d.businessName || a.name;
+    return dokan.signUpSeller({ accountId: a.id, name: { bn: shop, en: shop }, upazila: Object.values(UPAZILAS).find((u) => canonicalUpazila(u.id) === a.upazila)?.id ?? a.upazila, phone: '', licences: Object.fromEntries(Object.entries({ seed: d.seedLicence, fertiliser: d.fertLicence, pesticide: d.pestLicence }).filter(([, v]) => v).map(([k, v]) => [k, { number: v, checkedBy: 'office' }])) });
   },
   openSeller(id) { save({ ...load(), me: id }); },
   signOutSeller() { save({ ...load(), me: null }); },

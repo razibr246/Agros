@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { dischargeLevels, riverFloodCheck, historyAsForecast, riverForecastUrl, haorFlashFloodAlert } from './riverFlood.js';
+import { dischargeLevels, riverFloodCheck, historyAsForecast, riverForecastUrl, haorFlashFloodAlert, haorWatch, upstreamRainUrl } from './riverFlood.js';
 import { fieldHazards } from './hazards.js';
 import { RABI_CROPS } from './crops.js';
 import { ymd, addDays, iso, parseISO, daysBetween } from './dates.js';
@@ -139,4 +139,33 @@ test('haorFlashFloodAlert falls back to S1 SAR + Barak 36h rain when ffwcOnline 
   assert.equal(quiet.alert, false);
   assert.equal(quiet.severity, 'none');
   assert.equal(quiet.earlyHarvestAlert, false);
+});
+
+const rainAt = (id, mm) => ({ id, days: mm.map((rain, i) => ({ d: `2027-04-0${i + 1}`, rain })) });
+const T0 = Date.UTC(2027, 3, 1);
+const LV = { p90: 100, ret2: 200 };
+const flowOf = (q) => ({ days: [1, 2, 3].map((k) => ({ d: `2027-04-0${k + 1}`, q, qMax: null })) });
+
+test('haorWatch: a dry upstream forecast and a normal river raise nothing', () => {
+  const w = haorWatch({ rain: { points: [rainAt('dawki', [0, 0, 0, 0])] }, river: flowOf(40), levels: LV, today: T0 });
+  assert.equal(w.level, 'none');
+  assert.equal(w.partial, false);
+  assert.equal(w.rain.mm, 0);
+});
+
+test('haorWatch: takes the wettest two days in a row at any upstream point', () => {
+  const rain = { points: [rainAt('cherrapunji', [10, 20, 30, 40]), rainAt('dawki', [5, 70, 65, 0])] };
+  const w = haorWatch({ rain, river: flowOf(40), levels: LV, today: T0 });
+  assert.deepEqual(w.rain, { mm: 135, from: '2027-04-02', to: '2027-04-03', point: 'dawki' });
+  assert.equal(w.level, 'high');
+  assert.equal(haorWatch({ rain: { points: [rainAt('dawki', [30, 35, 0, 0])] }, river: flowOf(40), levels: LV, today: T0 }).level, 'medium');
+});
+
+test('haorWatch: a high river raises it even without rain, and a missing part is never called safe', () => {
+  assert.equal(haorWatch({ rain: { points: [rainAt('dawki', [0, 0, 0, 0])] }, river: flowOf(150), levels: LV, today: T0 }).level, 'high');
+  const half = haorWatch({ rain: null, river: flowOf(40), levels: LV, today: T0 });
+  assert.equal(half.partial, true);
+  assert.deepEqual(haorWatch({ today: T0 }), { level: null, partial: true, rain: null, flow: null });
+  assert.equal(haorWatch({ rain: { points: [rainAt('dawki', [null, 90, null, 90])] }, today: T0 }).level, null);
+  assert.match(upstreamRainUrl(), /latitude=25\.28,25\.18/);
 });

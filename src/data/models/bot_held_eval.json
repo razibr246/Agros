@@ -1,0 +1,3040 @@
+{
+ "generated": "2026-12-23",
+ "script": "scripts/eval/bot_held_eval.mjs",
+ "note": "photos not used to choose any rule of the bot; names are the web sources' own",
+ "score": {
+  "problems": {
+   "photos": 62,
+   "answered": 61,
+   "named": 33,
+   "namedRight": 29,
+   "shown": 54,
+   "firstRight": 50,
+   "calledHealthy": 1,
+   "turnedAway": 0
+  },
+  "wrongCrop": {
+   "photos": 18,
+   "caught": 15,
+   "rightCropSaid": 15,
+   "namedADisease": 0
+  }
+ },
+ "rows": [
+  {
+   "id": "commons-44298756",
+   "set": "problem",
+   "crop": "maize",
+   "said": "maize",
+   "label": "leaf_blight",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "gray_leaf_spot",
+    "prob": 0.7496772020866369
+   },
+   "review": {
+    "crop_seen": "maize",
+    "crop_ok": true,
+    "pick": "leaf_blight",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "leaf_blight",
+     "likelihood": 0.85,
+     "en": "Leaf Blight"
+    }
+   ],
+   "answer": {
+    "named": null,
+    "suspects": [
+     "leaf_blight",
+     "gray_leaf_spot"
+    ],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-102159790",
+   "set": "problem",
+   "crop": "tomato",
+   "said": "tomato",
+   "label": "late_blight",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "early_blight",
+    "prob": 0.8901131848784534
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "late_blight",
+    "clear": false
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "late_blight",
+     "likelihood": 0.75,
+     "en": "Late Blight"
+    }
+   ],
+   "answer": {
+    "named": null,
+    "suspects": [
+     "early_blight",
+     "late_blight"
+    ],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-117447677",
+   "set": "problem",
+   "crop": "mustard",
+   "said": "mustard",
+   "label": "aphid",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "otherPlant": true,
+    "sure": false
+   },
+   "review": {
+    "crop_seen": "mustard",
+    "crop_ok": true,
+    "pick": "aphid",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "aphid",
+     "likelihood": 0.9,
+     "en": "Aphids"
+    }
+   ],
+   "answer": {
+    "named": "aphid",
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-121827016",
+   "set": "problem",
+   "crop": "tomato",
+   "said": "tomato",
+   "label": "early_blight",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "late_blight",
+    "prob": 0.28365280783220054
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "early_blight",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "early_blight",
+     "likelihood": 0.75,
+     "en": "Early blight"
+    },
+    {
+     "key": "septoria_leaf_spot",
+     "likelihood": 0.25,
+     "en": "Septoria leaf spot"
+    }
+   ],
+   "answer": {
+    "named": null,
+    "suspects": [
+     "early_blight"
+    ],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-138137957",
+   "set": "problem",
+   "crop": "mango",
+   "said": "mango",
+   "label": "gall_midge",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "gall_midge",
+    "prob": 0.9301445807953965
+   },
+   "review": {
+    "crop_seen": "mango",
+    "crop_ok": true,
+    "pick": "gall_midge",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "gall_midge",
+     "likelihood": 0.9,
+     "en": "Gall midge"
+    }
+   ],
+   "answer": {
+    "named": "gall_midge",
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-167805313",
+   "set": "problem",
+   "crop": "banana",
+   "said": "banana",
+   "label": "sigatoka",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "panama_wilt",
+    "prob": 0.8879382092482079
+   },
+   "review": {
+    "crop_seen": "banana",
+    "crop_ok": true,
+    "pick": "sigatoka",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "sigatoka",
+     "likelihood": 0.85,
+     "en": "Sigatoka leaf spot"
+    }
+   ],
+   "answer": {
+    "named": null,
+    "suspects": [
+     "sigatoka",
+     "panama_wilt"
+    ],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-180835155",
+   "set": "problem",
+   "crop": "banana",
+   "said": "banana",
+   "label": "sigatoka",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "sigatoka",
+    "prob": 0.9167613343616259
+   },
+   "review": {
+    "crop_seen": "banana",
+    "crop_ok": true,
+    "pick": "sigatoka",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "sigatoka",
+     "likelihood": 0.85,
+     "en": "Sigatoka leaf spot"
+    }
+   ],
+   "answer": {
+    "named": "sigatoka",
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-183904795",
+   "set": "problem",
+   "crop": "banana",
+   "said": "banana",
+   "label": "sigatoka",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "panama_wilt",
+    "prob": 0.6295935178400591
+   },
+   "review": {
+    "crop_seen": "banana",
+    "crop_ok": true,
+    "pick": "sigatoka",
+    "clear": true
+   },
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "sigatoka",
+     "likelihood": 0.65,
+     "en": "Sigatoka leaf spot"
+    }
+   ],
+   "answer": {
+    "named": null,
+    "suspects": [
+     "sigatoka",
+     "panama_wilt"
+    ],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-189639522",
+   "set": "problem",
+   "crop": "mustard",
+   "said": "mustard",
+   "label": "aphid",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "otherPlant": true,
+    "sure": false
+   },
+   "review": {
+    "crop_seen": "mustard",
+    "crop_ok": true,
+    "pick": "aphid",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "aphid",
+     "likelihood": 0.9,
+     "en": "Aphids"
+    }
+   ],
+   "answer": {
+    "named": "aphid",
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-201077747",
+   "set": "problem",
+   "crop": "mustard",
+   "said": "mustard",
+   "label": "flea_beetle",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "otherPlant": true,
+    "sure": false
+   },
+   "review": {
+    "crop_seen": "mustard",
+    "crop_ok": true,
+    "pick": "flea_beetle",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "flea_beetle",
+     "likelihood": 0.85,
+     "en": "Flea beetle damage"
+    }
+   ],
+   "answer": {
+    "named": "flea_beetle",
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-212434635",
+   "set": "problem",
+   "crop": "maize",
+   "said": "maize",
+   "label": "common_rust",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "common_rust",
+    "prob": 0.9915196581293481
+   },
+   "review": {
+    "crop_seen": "maize",
+    "crop_ok": true,
+    "pick": "common_rust",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "common_rust",
+     "likelihood": 0.85,
+     "en": "Common rust"
+    }
+   ],
+   "answer": {
+    "named": "common_rust",
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-216793137",
+   "set": "problem",
+   "crop": "banana",
+   "said": "banana",
+   "label": "sigatoka",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "sigatoka",
+    "prob": 0.4434542579960541
+   },
+   "review": {
+    "crop_seen": "banana",
+    "crop_ok": true,
+    "pick": "sigatoka",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "sigatoka",
+     "likelihood": 0.8,
+     "en": "Sigatoka leaf spot"
+    }
+   ],
+   "answer": {
+    "named": "sigatoka",
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-216831056",
+   "set": "problem",
+   "crop": "banana",
+   "said": "banana",
+   "label": "sigatoka",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "sigatoka",
+    "prob": 0.8009273465819755
+   },
+   "review": {
+    "crop_seen": "banana",
+    "crop_ok": true,
+    "pick": "sigatoka",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "sigatoka",
+     "likelihood": 0.85,
+     "en": "Sigatoka leaf spot"
+    }
+   ],
+   "answer": {
+    "named": "sigatoka",
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-224707689",
+   "set": "problem",
+   "crop": "mango",
+   "said": "mango",
+   "label": "gall_midge",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "gall_midge",
+    "prob": 0.9427007284834705
+   },
+   "review": {
+    "crop_seen": "mango",
+    "crop_ok": true,
+    "pick": "gall_midge",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "gall_midge",
+     "likelihood": 0.85,
+     "en": "Mango Leaf Gall Midge"
+    }
+   ],
+   "answer": {
+    "named": "gall_midge",
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-229218644",
+   "set": "problem",
+   "crop": "tomato",
+   "said": "tomato",
+   "label": "septoria",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "otherPlant": true,
+    "sure": false
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "septoria_leaf_spot",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "early_blight",
+     "likelihood": 0.75,
+     "en": "Early blight"
+    }
+   ],
+   "answer": {
+    "named": null,
+    "suspects": [
+     "septoria_leaf_spot",
+     "early_blight"
+    ],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-233237417",
+   "set": "problem",
+   "crop": "maize",
+   "said": "maize",
+   "label": "leaf_blight",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "leaf_blight",
+    "prob": 0.9059460804395348
+   },
+   "review": {
+    "crop_seen": "maize",
+    "crop_ok": true,
+    "pick": "leaf_blight",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "leaf_blight",
+     "likelihood": 0.8,
+     "en": "Leaf Blight"
+    }
+   ],
+   "answer": {
+    "named": "leaf_blight",
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-245737275",
+   "set": "problem",
+   "crop": "potato",
+   "said": "potato",
+   "label": "late_blight",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "late_blight",
+    "prob": 0.640352401486194
+   },
+   "review": {
+    "crop_seen": "potato",
+    "crop_ok": true,
+    "pick": "fungal",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "fungal",
+     "likelihood": 0.75,
+     "en": "Fungal disease (Early Blight)"
+    }
+   ],
+   "answer": {
+    "named": null,
+    "suspects": [
+     "fungal"
+    ],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-260473977",
+   "set": "problem",
+   "crop": "mango",
+   "said": "mango",
+   "label": "gall_midge",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "gall_midge",
+    "prob": 0.926566952946156
+   },
+   "review": {
+    "crop_seen": "mango",
+    "crop_ok": true,
+    "pick": "gall_midge",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "gall_midge",
+     "likelihood": 0.85,
+     "en": "Mango gall midge"
+    }
+   ],
+   "answer": {
+    "named": "gall_midge",
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-269036317",
+   "set": "problem",
+   "crop": "wheat",
+   "said": "wheat",
+   "label": "yellow_rust",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "leaf_rust",
+    "prob": 0.2898647991567097
+   },
+   "review": {
+    "crop_seen": "wheat",
+    "crop_ok": true,
+    "pick": "yellow_rust",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "yellow_rust",
+     "likelihood": 0.85,
+     "en": "Yellow (stripe) rust"
+    }
+   ],
+   "answer": {
+    "named": null,
+    "suspects": [
+     "yellow_rust"
+    ],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-271234972",
+   "set": "problem",
+   "crop": "wheat",
+   "said": "wheat",
+   "label": "yellow_rust",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "leaf_rust",
+    "prob": 0.5797838209430112
+   },
+   "review": {
+    "crop_seen": "wheat",
+    "crop_ok": true,
+    "pick": "leaf_rust",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "leaf_rust",
+     "likelihood": 0.85,
+     "en": "Leaf rust"
+    }
+   ],
+   "answer": {
+    "named": "leaf_rust",
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-272320281",
+   "set": "problem",
+   "crop": "mustard",
+   "said": "mustard",
+   "label": "aphid",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "aphid",
+    "prob": 0.9300850602277093
+   },
+   "review": {
+    "crop_seen": "mustard",
+    "crop_ok": true,
+    "pick": "aphid",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "aphid",
+     "likelihood": 0.95,
+     "en": "Aphids"
+    }
+   ],
+   "answer": {
+    "named": "aphid",
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-281291346",
+   "set": "problem",
+   "crop": "mustard",
+   "said": "mustard",
+   "label": "aphid",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "otherPlant": true,
+    "sure": false
+   },
+   "review": {
+    "crop_seen": "mustard",
+    "crop_ok": true,
+    "pick": "aphid",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "aphid",
+     "likelihood": 0.95,
+     "en": "Aphids"
+    }
+   ],
+   "answer": {
+    "named": "aphid",
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-285091424",
+   "set": "problem",
+   "crop": "wheat",
+   "said": "wheat",
+   "label": "yellow_rust",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "tan_spot",
+    "prob": 0.3811250214580946
+   },
+   "review": {
+    "crop_seen": "wheat",
+    "crop_ok": true,
+    "pick": "yellow_rust",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "leaf_rust",
+     "likelihood": 0.85,
+     "en": "Leaf rust"
+    }
+   ],
+   "answer": {
+    "named": null,
+    "suspects": [
+     "yellow_rust",
+     "leaf_rust"
+    ],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-29165682",
+   "set": "problem",
+   "crop": "tomato",
+   "said": "tomato",
+   "label": "early_blight",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "otherPlant": true,
+    "sure": false
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "target_spot",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "target_spot",
+     "likelihood": 0.75,
+     "en": "Target spot"
+    },
+    {
+     "key": "early_blight",
+     "likelihood": 0.4,
+     "en": "Early blight"
+    }
+   ],
+   "answer": {
+    "named": "target_spot",
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-293275733",
+   "set": "problem",
+   "crop": "tomato",
+   "said": "tomato",
+   "label": "early_blight",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "late_blight",
+    "prob": 0.44788274786358667
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "early_blight",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "early_blight",
+     "likelihood": 0.75,
+     "en": "Early blight"
+    }
+   ],
+   "answer": {
+    "named": null,
+    "suspects": [
+     "early_blight"
+    ],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-299293836",
+   "set": "problem",
+   "crop": "maize",
+   "said": "maize",
+   "label": "common_rust",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "common_rust",
+    "prob": 0.8339537091807842
+   },
+   "review": {
+    "crop_seen": "maize",
+    "crop_ok": true,
+    "pick": "common_rust",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "common_rust",
+     "likelihood": 0.8,
+     "en": "Common Rust"
+    }
+   ],
+   "answer": {
+    "named": "common_rust",
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-308204109",
+   "set": "problem",
+   "crop": "maize",
+   "said": "maize",
+   "label": "common_rust",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": true,
+    "healthy": true,
+    "key": "healthy",
+    "prob": 0.8253842073641021
+   },
+   "review": {
+    "crop_seen": "maize",
+    "crop_ok": true,
+    "pick": "common_rust",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "common_rust",
+     "likelihood": 0.85,
+     "en": "Common rust"
+    }
+   ],
+   "answer": {
+    "named": null,
+    "suspects": [
+     "common_rust"
+    ],
+    "healthy": true,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-318069646",
+   "set": "problem",
+   "crop": "wheat",
+   "said": "wheat",
+   "label": "yellow_rust",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "leaf_rust",
+    "prob": 0.5281719540098786
+   },
+   "review": {
+    "crop_seen": "wheat",
+    "crop_ok": true,
+    "pick": "leaf_rust",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "leaf_rust",
+     "likelihood": 0.85,
+     "en": "Leaf rust"
+    }
+   ],
+   "answer": {
+    "named": "leaf_rust",
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-323244923",
+   "set": "problem",
+   "crop": "maize",
+   "said": "maize",
+   "label": "common_rust",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "common_rust",
+    "prob": 0.9261501532378469
+   },
+   "review": {
+    "crop_seen": "maize",
+    "crop_ok": true,
+    "pick": "common_rust",
+    "clear": true
+   },
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "gray_leaf_spot",
+     "likelihood": 0.65,
+     "en": "Gray leaf spot"
+    },
+    {
+     "key": "leaf_blight",
+     "likelihood": 0.45,
+     "en": "Leaf blight"
+    }
+   ],
+   "answer": {
+    "named": null,
+    "suspects": [
+     "common_rust",
+     "gray_leaf_spot"
+    ],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-36345965",
+   "set": "problem",
+   "crop": "potato",
+   "said": "potato",
+   "label": "late_blight",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "fungal",
+    "prob": 0.6868668433167223
+   },
+   "review": {
+    "crop_seen": "potato",
+    "crop_ok": true,
+    "pick": "late_blight",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "late_blight",
+     "likelihood": 0.85,
+     "en": "Late blight"
+    },
+    {
+     "key": "fungal",
+     "likelihood": 0.15,
+     "en": "Other fungal leaf spot"
+    }
+   ],
+   "answer": {
+    "named": null,
+    "suspects": [
+     "late_blight"
+    ],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-36358386",
+   "set": "problem",
+   "crop": "wheat",
+   "said": "wheat",
+   "label": "yellow_rust",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "leaf_rust",
+    "prob": 0.6291561008060511
+   },
+   "review": {
+    "crop_seen": "wheat",
+    "crop_ok": true,
+    "pick": "yellow_rust",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "yellow_rust",
+     "likelihood": 0.85,
+     "en": "Yellow (stripe) rust"
+    }
+   ],
+   "answer": {
+    "named": null,
+    "suspects": [
+     "yellow_rust"
+    ],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-382378323",
+   "set": "problem",
+   "crop": "mango",
+   "said": "mango",
+   "label": "gall_midge",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "gall_midge",
+    "prob": 0.9174938081394429
+   },
+   "review": {
+    "crop_seen": "mango",
+    "crop_ok": true,
+    "pick": "gall_midge",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "gall_midge",
+     "likelihood": 0.85,
+     "en": "Gall midge"
+    }
+   ],
+   "answer": {
+    "named": "gall_midge",
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-383963881",
+   "set": "problem",
+   "crop": "mustard",
+   "said": "mustard",
+   "label": "aphid",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "otherPlant": true,
+    "sure": false
+   },
+   "review": {
+    "crop_seen": "mustard",
+    "crop_ok": true,
+    "pick": "aphid",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "aphid",
+     "likelihood": 0.9,
+     "en": "Aphids"
+    }
+   ],
+   "answer": {
+    "named": "aphid",
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-446097584",
+   "set": "problem",
+   "crop": "maize",
+   "said": "maize",
+   "label": "leaf_blight",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "leaf_blight",
+    "prob": 0.7552605568234014
+   },
+   "review": {
+    "crop_seen": "maize",
+    "crop_ok": true,
+    "pick": "gray_leaf_spot",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "leaf_blight",
+     "likelihood": 0.75,
+     "en": "Leaf blight"
+    },
+    {
+     "key": "gray_leaf_spot",
+     "likelihood": 0.4,
+     "en": "Gray leaf spot"
+    }
+   ],
+   "answer": {
+    "named": null,
+    "suspects": [
+     "leaf_blight",
+     "gray_leaf_spot"
+    ],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-450075681",
+   "set": "problem",
+   "crop": "tomato",
+   "said": "tomato",
+   "label": "early_blight",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "early_blight",
+    "prob": 0.8303106369416888
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "late_blight",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "early_blight",
+     "likelihood": 0.75,
+     "en": "Early Blight"
+    }
+   ],
+   "answer": {
+    "named": null,
+    "suspects": [
+     "early_blight",
+     "late_blight"
+    ],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-46468766",
+   "set": "problem",
+   "crop": "tomato",
+   "said": "tomato",
+   "label": "late_blight",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "late_blight",
+    "prob": 0.5538361267949775
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "late_blight",
+    "clear": false
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "early_blight",
+     "likelihood": 0.75,
+     "en": "Early blight"
+    }
+   ],
+   "answer": {
+    "named": null,
+    "suspects": [
+     "early_blight"
+    ],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-504593932",
+   "set": "problem",
+   "crop": "mustard",
+   "said": "mustard",
+   "label": "aphid",
+   "status": 502,
+   "model": null,
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "aphid",
+    "prob": 0.9333435819414438
+   },
+   "review": {
+    "crop_seen": "mustard",
+    "crop_ok": true,
+    "pick": "aphid",
+    "clear": true
+   },
+   "abstained": null,
+   "crop_photo": null,
+   "stage1": null,
+   "quality": null,
+   "findings": [],
+   "answer": {
+    "named": null,
+    "suspects": [
+     "aphid",
+     "aphid"
+    ],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-522044566",
+   "set": "problem",
+   "crop": "potato",
+   "said": "potato",
+   "label": "late_blight",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "late_blight",
+    "prob": 0.7809470796021453
+   },
+   "review": {
+    "crop_seen": "potato",
+    "crop_ok": true,
+    "pick": "late_blight",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "late_blight",
+     "likelihood": 0.85,
+     "en": "Late blight"
+    }
+   ],
+   "answer": {
+    "named": "late_blight",
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-542158355",
+   "set": "problem",
+   "crop": "banana",
+   "said": "banana",
+   "label": "sigatoka",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "panama_wilt",
+    "prob": 0.6277486657884551
+   },
+   "review": {
+    "crop_seen": "banana",
+    "crop_ok": true,
+    "pick": "cordana",
+    "clear": false
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "sigatoka",
+     "likelihood": 0.85,
+     "en": "Sigatoka Leaf Spot"
+    }
+   ],
+   "answer": {
+    "named": null,
+    "suspects": [
+     "panama_wilt",
+     "sigatoka"
+    ],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-564790407",
+   "set": "problem",
+   "crop": "mango",
+   "said": "mango",
+   "label": "gall_midge",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "gall_midge",
+    "prob": 0.7957834422442834
+   },
+   "review": {
+    "crop_seen": "mango",
+    "crop_ok": true,
+    "pick": "gall_midge",
+    "clear": true
+   },
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "gall_midge",
+     "likelihood": 0.65,
+     "en": "Mango gall midge"
+    }
+   ],
+   "answer": {
+    "named": "gall_midge",
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-577180036",
+   "set": "problem",
+   "crop": "aman",
+   "said": "aman",
+   "label": "brown_spot",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "leaf_scald",
+    "prob": 0.28441373490982613
+   },
+   "review": {
+    "crop_seen": "rice",
+    "crop_ok": true,
+    "pick": "brown_spot",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "brown_spot",
+     "likelihood": 0.75,
+     "en": "Brown spot"
+    },
+    {
+     "key": "blast",
+     "likelihood": 0.35,
+     "en": "Blast"
+    }
+   ],
+   "answer": {
+    "named": null,
+    "suspects": [
+     "brown_spot",
+     "blast"
+    ],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-591502124",
+   "set": "problem",
+   "crop": "mango",
+   "said": "mango",
+   "label": "gall_midge",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "gall_midge",
+    "prob": 0.9188787553880429
+   },
+   "review": {
+    "crop_seen": "mango",
+    "crop_ok": true,
+    "pick": "gall_midge",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "gall_midge",
+     "likelihood": 0.85,
+     "en": "Gall midge"
+    }
+   ],
+   "answer": {
+    "named": "gall_midge",
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-591572291",
+   "set": "problem",
+   "crop": "mango",
+   "said": "mango",
+   "label": "gall_midge",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "gall_midge",
+    "prob": 0.9267822949678618
+   },
+   "review": {
+    "crop_seen": "mango",
+    "crop_ok": true,
+    "pick": "gall_midge",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "gall_midge",
+     "likelihood": 0.85,
+     "en": "Mango gall midge"
+    }
+   ],
+   "answer": {
+    "named": "gall_midge",
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-596006830",
+   "set": "problem",
+   "crop": "banana",
+   "said": "banana",
+   "label": "sigatoka",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "sigatoka",
+    "prob": 0.9291782708708268
+   },
+   "review": {
+    "crop_seen": "banana",
+    "crop_ok": true,
+    "pick": "sigatoka",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "sigatoka",
+     "likelihood": 0.85,
+     "en": "Sigatoka leaf spot"
+    }
+   ],
+   "answer": {
+    "named": "sigatoka",
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-601160335",
+   "set": "problem",
+   "crop": "banana",
+   "said": "banana",
+   "label": "sigatoka",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "sigatoka",
+    "prob": 0.5906731785067997
+   },
+   "review": {
+    "crop_seen": "banana",
+    "crop_ok": true,
+    "pick": "sigatoka",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "sigatoka",
+     "likelihood": 0.85,
+     "en": "Sigatoka leaf spot"
+    }
+   ],
+   "answer": {
+    "named": "sigatoka",
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-621051113",
+   "set": "problem",
+   "crop": "mango",
+   "said": "mango",
+   "label": "gall_midge",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "gall_midge",
+    "prob": 0.9137480877815413
+   },
+   "review": {
+    "crop_seen": "mango",
+    "crop_ok": true,
+    "pick": "gall_midge",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "gall_midge",
+     "likelihood": 0.8,
+     "en": "Gall midge"
+    }
+   ],
+   "answer": {
+    "named": "gall_midge",
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-655749022",
+   "set": "problem",
+   "crop": "wheat",
+   "said": "wheat",
+   "label": "yellow_rust",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "yellow_rust",
+    "prob": 0.29124447615811944
+   },
+   "review": {
+    "crop_seen": "wheat",
+    "crop_ok": true,
+    "pick": "yellow_rust",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "yellow_rust",
+     "likelihood": 0.85,
+     "en": "Yellow rust"
+    }
+   ],
+   "answer": {
+    "named": "yellow_rust",
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-662678355",
+   "set": "problem",
+   "crop": "eggplant",
+   "said": "eggplant",
+   "label": "insect_pest",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": null,
+   "review": {
+    "crop_seen": "eggplant",
+    "crop_ok": true,
+    "pick": "insect_pest",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "insect_pest",
+     "likelihood": 0.85,
+     "en": "Insect pest (Epilachna beetle)"
+    }
+   ],
+   "answer": {
+    "named": null,
+    "suspects": [
+     "insect_pest"
+    ],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-685148070",
+   "set": "problem",
+   "crop": "wheat",
+   "said": "wheat",
+   "label": "yellow_rust",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "leaf_rust",
+    "prob": 0.576446825659995
+   },
+   "review": {
+    "crop_seen": "wheat",
+    "crop_ok": true,
+    "pick": "yellow_rust",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "yellow_rust",
+     "likelihood": 0.85,
+     "en": "Yellow rust"
+    }
+   ],
+   "answer": {
+    "named": null,
+    "suspects": [
+     "yellow_rust"
+    ],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-695126273",
+   "set": "problem",
+   "crop": "tomato",
+   "said": "tomato",
+   "label": "early_blight",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "early_blight",
+    "prob": 0.6074610512403601
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "early_blight",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "early_blight",
+     "likelihood": 0.75,
+     "en": "Early blight"
+    }
+   ],
+   "answer": {
+    "named": "early_blight",
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-695806343",
+   "set": "problem",
+   "crop": "mango",
+   "said": "mango",
+   "label": "gall_midge",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "gall_midge",
+    "prob": 0.9396501825413417
+   },
+   "review": {
+    "crop_seen": "mango",
+    "crop_ok": true,
+    "pick": "gall_midge",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "gall_midge",
+     "likelihood": 0.8,
+     "en": "Gall midge"
+    }
+   ],
+   "answer": {
+    "named": "gall_midge",
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-702865703",
+   "set": "problem",
+   "crop": "banana",
+   "said": "banana",
+   "label": "sigatoka",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "panama_wilt",
+    "prob": 0.5353453999762592
+   },
+   "review": {
+    "crop_seen": "banana",
+    "crop_ok": true,
+    "pick": "sigatoka",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "sigatoka",
+     "likelihood": 0.85,
+     "en": "Sigatoka Leaf Spot"
+    }
+   ],
+   "answer": {
+    "named": null,
+    "suspects": [
+     "sigatoka",
+     "panama_wilt"
+    ],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-706428243",
+   "set": "problem",
+   "crop": "maize",
+   "said": "maize",
+   "label": "common_rust",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "leaf_blight",
+    "prob": 0.8894684839496007
+   },
+   "review": {
+    "crop_seen": "maize",
+    "crop_ok": true,
+    "pick": "common_rust",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "common_rust",
+     "likelihood": 0.75,
+     "en": "Common rust"
+    },
+    {
+     "key": "leaf_blight",
+     "likelihood": 0.35,
+     "en": "Leaf blight"
+    }
+   ],
+   "answer": {
+    "named": null,
+    "suspects": [
+     "common_rust",
+     "leaf_blight"
+    ],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-711477078",
+   "set": "problem",
+   "crop": "potato",
+   "said": "potato",
+   "label": "fungal",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "fungal",
+    "prob": 0.9183555494900693
+   },
+   "review": {
+    "crop_seen": "potato",
+    "crop_ok": true,
+    "pick": "late_blight",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "late_blight",
+     "likelihood": 0.85,
+     "en": "Late blight"
+    }
+   ],
+   "answer": {
+    "named": null,
+    "suspects": [
+     "late_blight",
+     "fungal"
+    ],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-714408017",
+   "set": "problem",
+   "crop": "tomato",
+   "said": "tomato",
+   "label": "septoria",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "septoria_leaf_spot",
+    "prob": 0.6254847764256813
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": true,
+    "pick": "bacterial_spot",
+    "clear": false
+   },
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "bacterial_spot",
+     "likelihood": 0.65,
+     "en": "Bacterial spot"
+    },
+    {
+     "key": "septoria_leaf_spot",
+     "likelihood": 0.5,
+     "en": "Septoria leaf spot"
+    }
+   ],
+   "answer": {
+    "named": null,
+    "suspects": [
+     "bacterial_spot",
+     "septoria_leaf_spot"
+    ],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-718454711",
+   "set": "problem",
+   "crop": "wheat",
+   "said": "wheat",
+   "label": "yellow_rust",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "leaf_rust",
+    "prob": 0.675276199539157
+   },
+   "review": {
+    "crop_seen": "wheat",
+    "crop_ok": true,
+    "pick": "leaf_rust",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "leaf_rust",
+     "likelihood": 0.85,
+     "en": "Leaf rust"
+    }
+   ],
+   "answer": {
+    "named": "leaf_rust",
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-737601238",
+   "set": "problem",
+   "crop": "mustard",
+   "said": "mustard",
+   "label": "aphid",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "aphid",
+    "prob": 0.9424904584112982
+   },
+   "review": {
+    "crop_seen": "mustard",
+    "crop_ok": true,
+    "pick": "aphid",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "aphid",
+     "likelihood": 0.95,
+     "en": "Aphids"
+    }
+   ],
+   "answer": {
+    "named": "aphid",
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-742147443",
+   "set": "problem",
+   "crop": "wheat",
+   "said": "wheat",
+   "label": "yellow_rust",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "leaf_rust",
+    "prob": 0.3295085719967209
+   },
+   "review": {
+    "crop_seen": "wheat",
+    "crop_ok": true,
+    "pick": "yellow_rust",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "leaf_rust",
+     "likelihood": 0.85,
+     "en": "Leaf rust"
+    }
+   ],
+   "answer": {
+    "named": null,
+    "suspects": [
+     "yellow_rust",
+     "leaf_rust"
+    ],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-745303411",
+   "set": "problem",
+   "crop": "aman",
+   "said": "aman",
+   "label": "brown_spot",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "brown_spot",
+    "prob": 0.47912633319077946
+   },
+   "review": {
+    "crop_seen": "rice",
+    "crop_ok": true,
+    "pick": "blast",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "blast",
+     "likelihood": 0.85,
+     "en": "Rice Blast"
+    }
+   ],
+   "answer": {
+    "named": null,
+    "suspects": [
+     "blast",
+     "brown_spot"
+    ],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-749397281",
+   "set": "problem",
+   "crop": "mustard",
+   "said": "mustard",
+   "label": "aphid",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "aphid",
+    "prob": 0.9222540090882426
+   },
+   "review": {
+    "crop_seen": "mustard",
+    "crop_ok": true,
+    "pick": "aphid",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "aphid",
+     "likelihood": 0.85,
+     "en": "Aphids"
+    }
+   ],
+   "answer": {
+    "named": "aphid",
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-77403669",
+   "set": "problem",
+   "crop": "eggplant",
+   "said": "eggplant",
+   "label": "insect_pest",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": null,
+   "review": {
+    "crop_seen": "eggplant",
+    "crop_ok": true,
+    "pick": "insect_pest",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "insect_pest",
+     "likelihood": 0.9,
+     "en": "Insect pest (Hadda beetle)"
+    }
+   ],
+   "answer": {
+    "named": null,
+    "suspects": [
+     "insect_pest"
+    ],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-88393012",
+   "set": "problem",
+   "crop": "maize",
+   "said": "maize",
+   "label": "leaf_blight",
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "leaf_blight",
+    "prob": 0.8950798564196355
+   },
+   "review": {
+    "crop_seen": "maize",
+    "crop_ok": true,
+    "pick": "leaf_blight",
+    "clear": true
+   },
+   "abstained": false,
+   "crop_photo": true,
+   "stage1": true,
+   "quality": "good",
+   "findings": [
+    {
+     "key": "leaf_blight",
+     "likelihood": 0.75,
+     "en": "Leaf Blight"
+    }
+   ],
+   "answer": {
+    "named": "leaf_blight",
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-103246800",
+   "set": "wrong_crop",
+   "crop": "tomato",
+   "said": "aman",
+   "label": null,
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "bacterial_blight",
+    "prob": 0.2068081885367094
+   },
+   "review": {
+    "crop_seen": "other_plant",
+    "crop_ok": false,
+    "pick": "other",
+    "clear": false
+   },
+   "abstained": true,
+   "crop_photo": false,
+   "stage1": false,
+   "quality": "unusable",
+   "findings": [],
+   "answer": {
+    "named": null,
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-10855791",
+   "set": "wrong_crop",
+   "crop": "tomato",
+   "said": "banana",
+   "label": null,
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "panama_wilt",
+    "prob": 0.2707003536917866
+   },
+   "review": {
+    "crop_seen": "tomato",
+    "crop_ok": false,
+    "pick": "other",
+    "clear": true
+   },
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": false,
+   "quality": "good",
+   "findings": [],
+   "answer": {
+    "named": null,
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": "tomato"
+   }
+  },
+  {
+   "id": "inat-112632629",
+   "set": "wrong_crop",
+   "crop": "aman",
+   "said": "tomato",
+   "label": null,
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "early_blight",
+    "prob": 0.43204288934033463
+   },
+   "review": {
+    "crop_seen": "rice",
+    "crop_ok": false,
+    "pick": "other",
+    "clear": false
+   },
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": false,
+   "quality": "good",
+   "findings": [],
+   "answer": {
+    "named": null,
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": "rice"
+   }
+  },
+  {
+   "id": "inat-116163302",
+   "set": "wrong_crop",
+   "crop": "mango",
+   "said": "wheat",
+   "label": null,
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "common_root_rot",
+    "prob": 0.45711192279536167
+   },
+   "review": {
+    "crop_seen": "mango",
+    "crop_ok": false,
+    "pick": "healthy",
+    "clear": true
+   },
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": false,
+   "quality": "good",
+   "findings": [],
+   "answer": {
+    "named": null,
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": "mango"
+   }
+  },
+  {
+   "id": "inat-154302919",
+   "set": "wrong_crop",
+   "crop": "wheat",
+   "said": "eggplant",
+   "label": null,
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": null,
+   "review": {
+    "crop_seen": "wheat",
+    "crop_ok": false,
+    "pick": "other",
+    "clear": true
+   },
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": false,
+   "quality": "good",
+   "findings": [],
+   "answer": {
+    "named": null,
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": "wheat"
+   }
+  },
+  {
+   "id": "inat-171954151",
+   "set": "wrong_crop",
+   "crop": "potato",
+   "said": "maize",
+   "label": null,
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "leaf_blight",
+    "prob": 0.5390194652484005
+   },
+   "review": {
+    "crop_seen": "potato",
+    "crop_ok": false,
+    "pick": "healthy",
+    "clear": true
+   },
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": false,
+   "quality": "good",
+   "findings": [],
+   "answer": {
+    "named": null,
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": "potato"
+   }
+  },
+  {
+   "id": "inat-176569927",
+   "set": "wrong_crop",
+   "crop": "mustard",
+   "said": "tomato",
+   "label": null,
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "early_blight",
+    "prob": 0.2924652536946209
+   },
+   "review": {
+    "crop_seen": "mustard",
+    "crop_ok": false,
+    "pick": "healthy",
+    "clear": true
+   },
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": false,
+   "quality": "good",
+   "findings": [],
+   "answer": {
+    "named": null,
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": "mustard"
+   }
+  },
+  {
+   "id": "inat-210400788",
+   "set": "wrong_crop",
+   "crop": "potato",
+   "said": "tomato",
+   "label": null,
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "septoria_leaf_spot",
+    "prob": 0.34480208295788856
+   },
+   "review": {
+    "crop_seen": "potato",
+    "crop_ok": false,
+    "pick": "healthy",
+    "clear": true
+   },
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": false,
+   "quality": "good",
+   "findings": [],
+   "answer": {
+    "named": null,
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": "potato"
+   }
+  },
+  {
+   "id": "inat-29767647",
+   "set": "wrong_crop",
+   "crop": "maize",
+   "said": "wheat",
+   "label": null,
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "common_root_rot",
+    "prob": 0.19754173559309898
+   },
+   "review": {
+    "crop_seen": "maize",
+    "crop_ok": false,
+    "pick": "healthy",
+    "clear": true
+   },
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": false,
+   "quality": "good",
+   "findings": [],
+   "answer": {
+    "named": null,
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": "maize"
+   }
+  },
+  {
+   "id": "inat-316819055",
+   "set": "wrong_crop",
+   "crop": "banana",
+   "said": "mustard",
+   "label": null,
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "aphid",
+    "prob": 0.936471570885142
+   },
+   "review": {
+    "crop_seen": "banana",
+    "crop_ok": false,
+    "pick": "healthy",
+    "clear": false
+   },
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": false,
+   "quality": "poor",
+   "findings": [],
+   "answer": {
+    "named": null,
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": "banana"
+   }
+  },
+  {
+   "id": "inat-323278084",
+   "set": "wrong_crop",
+   "crop": "aman",
+   "said": "maize",
+   "label": null,
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "healthy",
+    "prob": 0.23498772057370318
+   },
+   "review": {
+    "crop_seen": "rice",
+    "crop_ok": false,
+    "pick": "other",
+    "clear": true
+   },
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": false,
+   "quality": "good",
+   "findings": [],
+   "answer": {
+    "named": null,
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": "rice"
+   }
+  },
+  {
+   "id": "inat-335077118",
+   "set": "wrong_crop",
+   "crop": "maize",
+   "said": "banana",
+   "label": null,
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "sigatoka",
+    "prob": 0.2279860052441949
+   },
+   "review": {
+    "crop_seen": "maize",
+    "crop_ok": false,
+    "pick": "healthy",
+    "clear": true
+   },
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": false,
+   "quality": "good",
+   "findings": [],
+   "answer": {
+    "named": null,
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": "maize"
+   }
+  },
+  {
+   "id": "inat-341423205",
+   "set": "wrong_crop",
+   "crop": "banana",
+   "said": "aman",
+   "label": null,
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "hispa",
+    "prob": 0.19967488716169193
+   },
+   "review": {
+    "crop_seen": "banana",
+    "crop_ok": false,
+    "pick": "healthy",
+    "clear": true
+   },
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": false,
+   "quality": "good",
+   "findings": [],
+   "answer": {
+    "named": null,
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": "banana"
+   }
+  },
+  {
+   "id": "inat-34937019",
+   "set": "wrong_crop",
+   "crop": "eggplant",
+   "said": "mango",
+   "label": null,
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "gall_midge",
+    "prob": 0.8800508637653163
+   },
+   "review": {
+    "crop_seen": "eggplant",
+    "crop_ok": false,
+    "pick": "healthy",
+    "clear": false
+   },
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": false,
+   "quality": "good",
+   "findings": [],
+   "answer": {
+    "named": null,
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": "eggplant"
+   }
+  },
+  {
+   "id": "inat-459412657",
+   "set": "wrong_crop",
+   "crop": "eggplant",
+   "said": "aman",
+   "label": null,
+   "status": 502,
+   "model": null,
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "tungro",
+    "prob": 0.516415240687805
+   },
+   "review": {
+    "crop_seen": "eggplant",
+    "crop_ok": false,
+    "pick": "other",
+    "clear": false
+   },
+   "abstained": null,
+   "crop_photo": null,
+   "stage1": null,
+   "quality": null,
+   "findings": [],
+   "answer": {
+    "named": null,
+    "suspects": [
+     "tungro"
+    ],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-621392146",
+   "set": "wrong_crop",
+   "crop": "mustard",
+   "said": "potato",
+   "label": null,
+   "status": 502,
+   "model": null,
+   "own": {
+    "sure": false,
+    "healthy": false,
+    "key": "nematode",
+    "prob": 0.62112461091898
+   },
+   "review": {
+    "crop_seen": "mustard",
+    "crop_ok": false,
+    "pick": "healthy",
+    "clear": true
+   },
+   "abstained": null,
+   "crop_photo": null,
+   "stage1": null,
+   "quality": null,
+   "findings": [],
+   "answer": {
+    "named": null,
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": null
+   }
+  },
+  {
+   "id": "inat-662621546",
+   "set": "wrong_crop",
+   "crop": "wheat",
+   "said": "mustard",
+   "label": null,
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": true,
+    "healthy": false,
+    "key": "aphid",
+    "prob": 0.7861884644240552
+   },
+   "review": {
+    "crop_seen": "wheat",
+    "crop_ok": false,
+    "pick": "healthy",
+    "clear": true
+   },
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": false,
+   "quality": "good",
+   "findings": [],
+   "answer": {
+    "named": null,
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": "wheat"
+   }
+  },
+  {
+   "id": "inat-692993477",
+   "set": "wrong_crop",
+   "crop": "mango",
+   "said": "maize",
+   "label": null,
+   "status": 200,
+   "model": "gemini-3.5-flash-lite",
+   "own": {
+    "sure": true,
+    "healthy": true,
+    "key": "healthy",
+    "prob": 0.5597906232729573
+   },
+   "review": {
+    "crop_seen": "mango",
+    "crop_ok": false,
+    "pick": "healthy",
+    "clear": true
+   },
+   "abstained": true,
+   "crop_photo": true,
+   "stage1": false,
+   "quality": "good",
+   "findings": [],
+   "answer": {
+    "named": null,
+    "suspects": [],
+    "healthy": false,
+    "otherCrop": "mango"
+   }
+  }
+ ]
+}

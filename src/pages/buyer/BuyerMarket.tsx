@@ -27,6 +27,7 @@ import {
   generateFarmerChatReply,
 } from '../../engine/farmerMarket';
 import { Card, Badge, Button } from '../../components/ui';
+import RealAccountCard from '../../components/accounts/RealAccountCard';
 import BookTruck from '../../components/truck/BookTruck';
 import { HatBazarShedArt } from '../../components/art/AgrosArt';
 import type {
@@ -504,6 +505,8 @@ export default function BuyerMarket() {
           </Card>
         </div>
       </div>
+
+      <RealAccountCard role="buyer" />
 
       {/* Mode Tabs + Live Stock Share CTA */}
       {watchBanner && (

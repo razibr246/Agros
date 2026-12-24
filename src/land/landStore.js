@@ -3,14 +3,16 @@
 //
 // Two modes, chosen when the page opens:
 // - 'demo': everything lives in this browser's storage. Nothing reaches an office. Sample applications are marked.
-// - 'live': GET /api/land?health answers { mode: 'live' } only when the server has a database and verified sign-in
-//   (Auth0) configured. Then every read and write goes to the server with the signed-in person's token, and the
-//   server repeats every check in engine/landApplication.js (the browser's answer is never trusted).
+// - 'live': the server answers { mode: 'live' } and a farmer or officer is signed in (an Agros account, or Auth0). Then
+//   every read and write goes to the server as that person, and the server repeats every check in
+//   engine/landApplication.js (the browser's answer is never trusted). Nobody signed in: the samples, on this device.
 import { useSyncExternalStore } from 'react';
 import { STORAGE_PREFIX } from '../config/brand.js';
 import registry from '../data/fields/parcels.json';
 import shapes from '../data/fields/sample_shapes.json';
 import { measure, UNIT_M2 } from '../engine/landgeom.js';
+import { withAgentCheck } from '../engine/landCase.js';
+import { landCtx } from './landCtx.js';
 import { applicationId, buildApplication, applyAction, validateApplication, addWitness, fieldSides } from '../engine/landApplication.js';
 
 const KEY = `${STORAGE_PREFIX}.land.v1`;
@@ -21,7 +23,7 @@ const storage = () => { try { return window.localStorage; } catch { return null;
 // office really meets: a clean claim with neighbours who agreed, a declared size that does not match the drawing, a
 // neighbour who disputes a bund, a finished one, and a second person claiming the same dag. All outlines stay "drawn on
 // the photo": none is called walked or measured.
-const SAMPLE_VER = 3;
+const SAMPLE_VER = 4;
 const P = (en, bn) => ({ en, bn });
 const PEOPLE = {
   dhamrai: [P('Abdul Mannan', 'আব্দুল মান্নান'), P('Shefali Akter', 'শেফালী আক্তার'), P('Nurul Islam', 'নুরুল ইসলাম'), P('Jahanara Begum', 'জাহানারা বেগম'), P('Abul Kashem', 'আবুল কাশেম')],
@@ -41,9 +43,8 @@ const CASES = [
   { f: 1.04, flow: ['start_review', 'confirm'], days: 23, sides: [['east', 'neighbour', 'agree'], ['west', 'neighbour', 'agree'], ['north', 'homestead']] },
 ];
 const reason = { request_info: 'খতিয়ানের ছবি দিন; লেখা জমি আঁকার চেয়ে অনেক বেশি / Please add the khatian photo; the declared size is much larger than the drawing' };
-const NOW = Date.UTC(2026, 11, 3, 10);
 function samples() {
-  const out = [];
+  const NOW = Date.now(), out = []; // filed a few days before this device first opened them
   const byUpazila = {};
   for (const p of registry.parcels) if (shapes.fields[p.id]?.ok) (byUpazila[p.upazila] ??= []).push(p);
   let n = 0;
@@ -86,7 +87,7 @@ function samples() {
       out.push(dup);
     }
   }
-  return out;
+  return out.map((a) => withAgentCheck(a, landCtx(a, out), a.updatedAt));
 }
 
 const empty = () => ({ accounts: [], currentId: null, apps: samples(), seq: 1, sampleVer: SAMPLE_VER });
@@ -99,8 +100,10 @@ function load() {
   return empty();
 }
 
+const checked = (app, apps) => withAgentCheck(app, landCtx(app, apps), app.updatedAt);
+
 let state = typeof window === 'undefined' ? empty() : load();
-let mode = 'demo';
+let mode = 'demo', serverLive = false, who = null; // who: the signed-in person's id, or null
 const subs = new Set();
 const emit = () => { storage()?.setItem(KEY, JSON.stringify(state)); subs.forEach((f) => f()); };
 const set = (patch) => { state = { ...state, ...patch }; emit(); };
@@ -111,26 +114,36 @@ let probed = false;
 function probe() {
   if (probed || typeof fetch === 'undefined') return;
   probed = true;
-  fetch('/api/land?health=1').then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.mode === 'live') { mode = 'live'; subs.forEach((f) => f()); } }).catch(() => {});
+  fetch('/api/land?health=1').then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.mode === 'live') { serverLive = true; choose(); } }).catch(() => {});
 }
 
 export const landMode = () => mode;
+function choose() {
+  const next = serverLive && who ? 'live' : 'demo';
+  if (next === mode && next === 'demo') return;
+  mode = next; remote = { me: null, apps: [], loaded: false }; subs.forEach((f) => f());
+  if (next === 'live') refreshLive();
+}
+/** The page says who is signed in (accounts or Auth0); a change of person drops what the last one saw. */
+export function setLandPerson(id) { if (id !== who) { who = id; choose(); } }
 
-// Live mode: the signed-in person's Auth0 access token goes with every call (set by the page from useAuth()).
+// Live mode: the account's cookie goes with every call, and an Auth0 access token when there is one.
 let tokenGetter = async () => null;
 export const setLandToken = (fn) => { tokenGetter = fn ?? (async () => null); };
 async function api(body) {
-  const token = await tokenGetter();
-  if (!token) return { ok: false, error: { bn: 'আগে সাইন ইন করুন।', en: 'Sign in first.' } };
-  const r = await fetch('/api/land', { method: body ? 'POST' : 'GET', headers: { Authorization: `Bearer ${token}`, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  const token = await Promise.resolve(tokenGetter()).catch(() => null);
+  const r = await fetch('/api/land', { method: body ? 'POST' : 'GET', credentials: 'same-origin', cache: 'no-store', headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined }).catch(() => null);
+  if (!r) return { ok: false, error: { bn: 'সার্ভার সাড়া দেয়নি। আবার চেষ্টা করুন।', en: 'The server did not answer. Try again.' } };
   const j = await r.json().catch(() => ({}));
   return r.ok ? { ok: true, ...j } : { ok: false, error: j.error ?? { bn: 'সার্ভারে সমস্যা।', en: 'Server problem.' } };
 }
-let remote = { me: null, apps: [] };
+let remote = { me: null, apps: [], loaded: false };
 export async function refreshLive() {
   if (mode !== 'live') return;
-  const r = await api();
-  if (r.ok) { remote = { me: r.me ?? null, apps: r.apps ?? [] }; subs.forEach((f) => f()); }
+  const asked = who, r = await api();
+  if (asked !== who) return;
+  remote = r.ok ? { me: r.me ?? null, apps: r.apps ?? [], loaded: true } : { ...remote, loaded: true, error: r.error };
+  subs.forEach((f) => f());
 }
 
 const demoActions = {
@@ -164,7 +177,7 @@ const demoActions = {
   /** Submits a checked application; returns the new application. */
   submit(account, value) {
     const id = applicationId(new Date().getFullYear(), state.seq);
-    const app = buildApplication(account, value, { id, at: new Date().toISOString() });
+    const app = checked(buildApplication(account, value, { id, at: new Date().toISOString() }), state.apps);
     if (account.nameBn) app.applicantNameBn = account.nameBn;
     set({ apps: [app, ...state.apps], seq: state.seq + 1 });
     return app;
@@ -174,6 +187,7 @@ const demoActions = {
     const app = state.apps.find((a) => a.id === id);
     if (!app) return { ok: false, error: { bn: 'আবেদন পাওয়া যায়নি।', en: 'Application not found.' } };
     const r = applyAction(app, { action, actor, reason, at: new Date().toISOString() });
+    if (r.ok && action === 'reply') r.app = checked(r.app, state.apps);
     if (r.ok) set({ apps: state.apps.map((a) => (a.id === id ? { ...r.app, sample: a.sample } : a)) });
     return r;
   },
@@ -182,6 +196,7 @@ const demoActions = {
     const app = state.apps.find((a) => a.id === id);
     if (!app) return { ok: false, error: { bn: 'আবেদন পাওয়া যায়নি।', en: 'Application not found.' } };
     const r = addWitness(app, { ...w, actor, at: new Date().toISOString() });
+    if (r.ok) r.app = checked(r.app, state.apps);
     if (r.ok) set({ apps: state.apps.map((a) => (a.id === id ? { ...r.app, sample: a.sample } : a)) });
     return r;
   },
@@ -191,7 +206,7 @@ const demoActions = {
 // Every action is async, so pages work the same in both modes.
 const liveActions = {
   async createAccount(value) { const r = await api({ op: 'account', account: value }); if (r.ok) await refreshLive(); return r.ok ? r.me : null; },
-  async submit(_account, value) { const r = await api({ op: 'submit', form: value }); if (r.ok) await refreshLive(); return r.ok ? r.app : null; },
+  async submit(_account, value) { const r = await api({ op: 'submit', form: value }); if (r.ok) await refreshLive(); return r.ok ? r.app : { error: r.error }; },
   async act(id, action, _actor, reason) { const r = await api({ op: 'act', id, action, reason }); if (r.ok) await refreshLive(); return r; },
   async witness(id, w) { const r = await api({ op: 'witness', id, witness: w }); if (r.ok) await refreshLive(); return r; },
 };
@@ -206,7 +221,7 @@ export const landActions = {
 export function useLand() {
   probe();
   const snap = useSyncExternalStore(subscribe, () => (mode === 'live' ? remote : state), () => state);
-  if (mode === 'live') return { accounts: [], apps: snap.apps, current: snap.me, mode, live: true, ...landActions };
+  if (mode === 'live') return { accounts: [], apps: snap.apps, current: snap.me, loaded: snap.loaded, error: snap.error ?? null, mode, live: true, ...landActions };
   const current = snap.accounts.find((a) => a.id === snap.currentId) ?? null;
   return { ...snap, current, mode, live: false, ...landActions };
 }

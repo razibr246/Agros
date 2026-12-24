@@ -72,8 +72,10 @@ export function rotationFit(crop, lastCropId) {
 // part counts the same for every crop (nothing is made up to fill the gap).
 // today (UTC ms): a sowing day already gone is not offered; when every day of a crop has gone, its latest stays,
 // marked `late`, so the crop is still shown but never as an on-time choice.
+// planted: { crop, date } of the farmer's confirmed plan. Its own sowing day stays in the list after it has passed (marked
+// `planted`), because that crop is in the field, not a choice still to make.
 // exclude: crop ids the farmer cannot grow (no market, machine or seed); kept out unless nothing else is left.
-export function decide({ clim, soil, plot, union, priorities = [], econ = null, today = null, exclude = [], boroHeat = null }) {
+export function decide({ clim, soil, plot, union, priorities = [], econ = null, today = null, exclude = [], boroHeat = null, planted = null }) {
   const weights = weightsFor(priorities);
   const raw = [];
   // the crop grown now stays in, to compare against, even when ruled out; it is just never recommended then
@@ -112,12 +114,13 @@ export function decide({ clim, soil, plot, union, priorities = [], econ = null, 
       const mine = raw.filter((r) => r.crop.id === id);
       if (!mine.length) continue;
       const open = mine.filter((r) => r.t0 >= today);
-      for (const r of mine) if (!open.includes(r) && (open.length || r !== mine[mine.length - 1])) r.gone = true;
+      for (const r of mine) if (planted && planted.crop === id && planted.date === r.t0 && r.t0 < today) r.planted = true;
+      for (const r of mine) if (!r.planted && !open.includes(r) && (open.length || r !== mine[mine.length - 1])) r.gone = true;
       if (!open.length) mine[mine.length - 1].late = true;
     }
     for (let i = raw.length - 1; i >= 0; i--) if (raw[i].gone) raw.splice(i, 1);
   }
-  const bestOf = (id) => raw.filter((r) => r.crop.id === id).sort((a, b) => b.score - a.score)[0];
+  const bestOf = (id) => raw.filter((r) => r.crop.id === id && !(r.planted && raw.some((x) => x.crop.id === id && !x.planted))).sort((a, b) => b.score - a.score)[0];
   const cur = plot.last_crop;
   const curNormal = raw.find((r) => r.crop.id === cur && r.shift === 0) ?? bestOf(cur);
   const curBest = bestOf(cur);
@@ -127,7 +130,9 @@ export function decide({ clim, soil, plot, union, priorities = [], econ = null, 
 
   let label, rec;
   const curOut = exclude.includes(cur) && otherBest;
-  if (otherBest && (curOut || !curBest || otherBest.score >= curBest.score + 15 || (curBest.late && !otherBest.late))) { label = 'SHIFT'; rec = otherBest; }
+  // Never send a farmer from a crop that can still go in on time to one whose sowing days have gone.
+  const tooLate = !!otherBest?.late && !!curBest && !curBest.late;
+  if (otherBest && (curOut || !curBest || (!tooLate && otherBest.score >= curBest.score + 15) || (curBest.late && !otherBest.late))) { label = 'SHIFT'; rec = otherBest; }
   else if (curBest.shift !== 0 && curBest.score >= curNormal.score + 10) { label = 'ADJUST'; rec = curBest; }
   else { label = 'KEEP'; rec = curNormal; }
   const caution = label === 'KEEP' && curNormal.score < 60;

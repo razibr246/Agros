@@ -17,7 +17,7 @@ const cookieFrom = (out) => String(out.headers['Set-Cookie'] ?? '').split(';')[0
 async function setup() {
   const accts = memoryStore();
   const A = makeAccountsHandler({ env: DEV, store: accts, rateLimit: okLimit });
-  const T = makeTradeHandler({ env: DEV, store: memoryTradeStore(async (id) => (await accts.get(id))?.status ?? null) });
+  const T = makeTradeHandler({ env: DEV, store: memoryTradeStore((id) => accts.get(id)) });
   const mk = async (role, phone, extra) => {
     await call(A, { method: 'POST', body: { op: 'signup', role, name: `Test ${role}`, nameEn: `Test ${role}`, guardian: 'Rahim Mia', dob: '1985-04-12', gender: 'male', nid: '19852612345678901', union: 'Kulla', address: 'Kulla village, house 4', postCode: '1350', licenceExpiry: '2099-06-30', phone, upazila: 'dhamrai', password: 'a long enough pass phrase', consent: true, ...extra } });
     await accts.update(accountId(phone, role), { status: 'active' });
@@ -51,6 +51,14 @@ describe('api/trade', () => {
     const upd = await call(T, { method: 'POST', headers: { cookie: cs1.cookie }, body: { op: 'save', kind: 'store', id, data: { ...storeRec, name: 'Renamed store' } } });
     assert.equal(upd.body.record.data.name, 'Renamed store');
     assert.equal((await call(T, { method: 'POST', headers: { cookie: cs1.cookie }, body: { op: 'delete', id } })).statusCode, 200);
+  });
+
+  it('a session from before a password change is nobody', async () => {
+    const { T, mk, accts } = await setup();
+    const d = await mk('driver', '01711000209', { licenceNo: 'DK0145678HV', vehicleReg: 'Dhaka Metro Ta 11-4821', capacityT: 5 });
+    assert.equal((await call(T, { method: 'GET', headers: { cookie: d.cookie } })).statusCode, 200);
+    await accts.update(d.id, { password_hash: 'changed' });
+    assert.equal((await call(T, { method: 'GET', headers: { cookie: d.cookie } })).statusCode, 401);
   });
 
   it('checks role, account status and the record’s shape', async () => {

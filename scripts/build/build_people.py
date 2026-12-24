@@ -76,6 +76,7 @@ def make_body(p):
         "height": 0.38 if p["female"] else 0.46, "proportions": 0.55,
         "african": eth[0], "asian": eth[1], "caucasian": eth[2],
     }
+    macros.update(l.get("macros", {}))  # a person whose build the rules above do not fit, such as a small child
     for k, v in macros.items():
         HOP.set_value(k, v, entity_reference=h)
     TargetService.reapply_macro_details(h)
@@ -88,7 +89,9 @@ def make_body(p):
             continue
         files = sorted(f for f in os.listdir(d) if f.endswith(".target.gz"))
         for f in rnd.sample(files, min(3, len(files))):
-            TargetService.load_target(h, os.path.join(d, f), weight=round(rnd.uniform(0.05, 0.4), 2))
+            TargetService.load_target(h, os.path.join(d, f), weight=round(rnd.uniform(0.05, 0.4) * l.get("faceVary", 1), 2))
+    for name, w in l.get("targets", {}).items():
+        TargetService.load_target(h, os.path.join(troot, name + ".target.gz"), weight=w)
     skin = AssetService.find_asset_absolute_path(skin_file(p), asset_subdir="skins")
     HumanService.set_character_skin(skin, h, skin_type="GAMEENGINE")
     rig = HumanService.add_builtin_rig(h, "game_engine")
@@ -1037,9 +1040,9 @@ def build(p):
     pieces += hp
     if wants_hair:
         g = "young" if p["age"] < 36 else "middle" if p["age"] < 58 else "old"
-        hair = add_asset(h, "hair", (HAIR_F if female else HAIR_M)[g] + ".mhclo", "Hair")
+        hair = add_asset(h, "hair", (l.get("hairpiece") or (HAIR_F if female else HAIR_M)[g]) + ".mhclo", "Hair")
         lift = {"tupi": 0.035, "sindhi": 0.012, "monkeycap": -0.02}.get(l.get("head"))
-        if hair:  # no fringe over the eyes: farmers keep it off the face, combed back over the scalp
+        if hair and not l.get("fringe"):  # no fringe over the eyes: farmers keep it off the face, combed back over the scalp
             # (strands are moved, not deleted: deleting cut the hair cards into a torn, jagged hairline)
             fr = head_frame(B); b0 = (fr["eye"][2] + 0.03 if fr["eye"] is not None else fr["top"] - 0.09)
             eye_z = fr["eye"][2] if fr["eye"] is not None else fr["top"] - 0.12

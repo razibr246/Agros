@@ -10,7 +10,8 @@ import { Truck, MapPin, Navigation, Route as RouteIcon, Clock3, Star, KeyRound, 
 import { useStore } from '../../store';
 import { Card, Button, Input, Select, Tags, Note } from '../ui';
 import MapFrame from '../map/MapFrame';
-import { PinMarker, VehicleMarker, RouteLine, ReachRing, MapLegend, hoursAt } from './truckMapKit';
+import WayLine from './WayLine';
+import { PinMarker, VehicleMarker, ReachRing, MapLegend, hoursAt } from './truckMapKit';
 import { useSupply } from '../../supply/SupplyProvider';
 import { useFmt } from '../../supply/useFmt';
 import { UNIONS } from '../../data/demo';
@@ -22,7 +23,7 @@ import { fetchForecast } from '../../engine/forecast';
 import { TRUCK_KMH } from '../../engine/exchange';
 import { routeBetween, haversineKm } from '../../engine/exchange';
 import { RAILS, railAllows } from '../../engine/payments';
-import LiveTrack, { loadRoadGraph } from './LiveTrack';
+import LiveTrack, { loadRoadGraph, showsLive } from './LiveTrack';
 import TripTalk from './TripTalk';
 
 const STEP_WORD = {
@@ -167,7 +168,7 @@ export default function BookTruck({ customer, start }) {
               overlay={<MapLegend items={[['pickup', T('তোলা', 'Pick-up')], ['drop', T('নামানো', 'Drop')], ['route', T('রাস্তার পথ', 'Road route')], ['truck', T('কাছের গাড়ি', 'Vehicles nearby')], ['ring', T('৮০ কিমির মধ্যে খোঁজা', 'Searched within 80 km')]]} />}>
               <FitTo points={[A.loc, ...(route ? [B.loc] : []), ...near.slice(0, 6).map((d) => d.loc)]} />
               <ReachRing at={A.loc} km={80} />
-              {route && <RouteLine path={route.path} how={route.how} label={`${f.n(route.km, 1)} km · ~${f.n(hoursAt(route.km), 1)} ${T('ঘণ্টা', 'h')}${route.how === 'road' ? '' : T(' (আনুমানিক)', ' (approx.)')}`} />}
+              {route && <WayLine from={A.loc} to={B.loc} path={route.path} how={route.how} label={`${f.n(route.km, 1)} km · ~${f.n(hoursAt(route.km), 1)} ${T('ঘণ্টা', 'h')}${route.how === 'road' ? '' : T(' (আনুমানিক)', ' (approx.)')}`} />}
               {near.slice(0, 8).map((d) => (
                 <VehicleMarker key={d.id} at={d.loc} vehicle={vehicleOf(d)} live={!!d.online} chip={`${f.n(d.distKm, 1)} km · ${f.n(Math.max(1, Math.round(hoursAt(d.distKm * 1.3) * 60)))} ${T('মি', 'min')}`}>
                   <Tooltip direction="top">{L(d.name)} · {L(VEHICLES[vehicleOf(d)])} · {T('তোলার জায়গায় পৌঁছাতে প্রায়', 'about')} {f.n(Math.max(1, Math.round(hoursAt(d.distKm * 1.3) * 60)))} {T('মিনিট', 'min to the pick-up')}</Tooltip>
@@ -306,7 +307,7 @@ function TripCard({ b, now, customer }) {
             {b.state === 'on_road' && drv?.sample && <Button variant="secondary" onClick={() => sup.ops.deliver(b.id, b.driverId, code)}><PackageCheck size={16} />{T('মাল পেয়েছি, কোড দিলাম (ডেমো)', 'Got it, gave the code (demo)')}</Button>}
           </div>
         )}
-        {b.state === 'on_road' && <LiveTrack b={b} sample={!!drv?.sample} />}
+        {showsLive(b) && <LiveTrack b={b} sample={!!drv?.sample} who="customer" driverLoc={drv?.loc} />}
         {b.driverId && <TripTalk b={b} me="customer" meId={customer.id} sampleDriver={!!drv?.sample} otherName={dn} />}
         {b.state === 'delivered' && (
           <div className="flex flex-wrap items-center gap-2">

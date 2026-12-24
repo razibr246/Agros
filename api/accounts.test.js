@@ -79,6 +79,9 @@ describe('api/accounts', () => {
     const r = await call(h, { method: 'POST', body: { ...signup, role: 'officer' } });
     assert.equal(r.statusCode, 422);
     assert.equal(r.body.fields.role, 'appointed');
+    const nobody = await call(h, { method: 'GET', query: { session: '1' }, headers: { cookie: 'agros_session=eyJhbGciOiJub25lIn0.eyJzdWIiOiJ4Iiwicm9sZSI6ImFkbWluIn0.' } });
+    assert.equal(nobody.statusCode, 200);
+    assert.equal(nobody.body.account, null, 'a forged cookie is nobody');
     assert.equal((await call(h, { method: 'GET', headers: { cookie: 'agros_session=eyJhbGciOiJub25lIn0.eyJzdWIiOiJ4Iiwicm9sZSI6ImFkbWluIn0.' } })).statusCode, 401);
   });
 
@@ -101,5 +104,56 @@ describe('api/accounts', () => {
     const r = await call(h, { method: 'POST', body: signup });
     assert.equal(r.statusCode, 429);
     assert.equal(r.headers['Retry-After'], '60');
+  });
+
+  it('an admin appoints an officer and sees national counts; nobody else can', async () => {
+    const store = memoryStore(), h = makeAccountsHandler({ env: DEV, store, rateLimit: okLimit });
+    const person = async (role, phone, upazila) => { await store.insert({ id: accountId(phone, role), role, name: role, phone, upazila, details: {}, status: 'active', password_hash: await hashPassword('rice fields of bengal 26'), created_at: 'x' }); return cookieFrom(await call(h, { method: 'POST', body: { op: 'login', role, phone, password: 'rice fields of bengal 26' } })); };
+    const admin = await person('admin', '01700000009', null), officer = await person('officer', '01700000001', 'dhaka-dhamrai');
+    await call(h, { method: 'POST', body: signup });
+    const national = (cookie) => call(h, { method: 'GET', query: { op: 'national' }, headers: { cookie } });
+    assert.equal((await national(officer)).statusCode, 403);
+    const got = await national(admin);
+    assert.deepEqual(got.body.upazilas['dhaka-dhamrai'], { accounts: 1, active: 0, farmers: 0, officers: 1, waiting: 1, oldestDays: 0 });
+    assert.ok(!/0181|0170|Halim|Himagar/.test(JSON.stringify(got.body)), 'counts only');
+
+    const post = { op: 'appoint', name: 'New Officer', phone: '01700000005', upazila: 'rajshahi-godagari', orderNo: 'DAE-2026-88' };
+    assert.equal((await call(h, { method: 'POST', body: post })).statusCode, 403);
+    assert.equal((await call(h, { method: 'POST', body: post, headers: { cookie: officer } })).statusCode, 403);
+    assert.deepEqual(Object.keys((await call(h, { method: 'POST', body: { ...post, orderNo: '', upazila: 'atlantis' }, headers: { cookie: admin } })).body.fields), ['orderNo', 'upazila']);
+    assert.equal((await call(h, { method: 'POST', body: { ...post, role: 'admin' }, headers: { cookie: admin } })).statusCode, 201);
+    assert.equal((await store.get(accountId('01700000005', 'officer'))).role, 'officer', 'never an admin');
+    assert.equal(store.log.at(-1).action, 'appointed');
+    assert.equal((await call(h, { method: 'POST', body: post, headers: { cookie: admin } })).statusCode, 409);
+  });
+
+  it('keeps a farmer’s own field with the account: own upazila only, one random id, never for another role', async () => {
+    const { UNIONS } = await import('../src/data/demo.js');
+    const store = memoryStore(), h = makeAccountsHandler({ env: DEV, store, rateLimit: okLimit });
+    const add = async (role, phone, upazila) => {
+      await store.insert({ id: accountId(phone, role), role, name: 'Test', phone, upazila, details: {}, status: 'active', password_hash: await hashPassword('fields by the river 1') });
+      return cookieFrom(await call(h, { method: 'POST', body: { op: 'login', role, phone, password: 'fields by the river 1' } }));
+    };
+    const farmer = await add('farmer', '01700000011', 'dhaka-dhamrai'), buyer = await add('buyer', '01700000012', 'dhaka-dhamrai');
+    const at = (id) => { const u = UNIONS.find((x) => x.upazila === id); return { lat: u.lat, lon: u.lon, area_dec: 40, last_crop: 'mustard', irrigation: 'stw' }; };
+    const send = (cookie, field) => call(h, { method: 'POST', body: { op: 'field', field }, headers: { cookie } });
+    assert.equal((await send('', at('dhamrai'))).statusCode, 401);
+    assert.equal((await send(buyer, at('dhamrai'))).statusCode, 403);
+    assert.equal((await send(farmer, at('godagari'))).statusCode, 422);
+    const one = await send(farmer, { ...at('dhamrai'), id: 'RAHIM', note: 'x' });
+    assert.equal(one.statusCode, 200);
+    assert.match(one.body.account.field.id, /^OWN-[0-9a-f]{12}$/);
+    assert.equal(one.body.account.field.note, undefined);
+    assert.equal(one.body.account.details.field, undefined);
+    const two = await send(farmer, { ...at('dhamrai'), area_dec: 55 });
+    assert.equal(two.body.account.field.id, one.body.account.field.id);
+    const again = await call(h, { method: 'GET', query: { session: '1' }, headers: { cookie: farmer } });
+    assert.equal(again.body.account.field.area_dec, 55);
+    const send2 = (body) => call(h, { method: 'POST', body: { ...body, op: 'field' }, headers: { cookie: farmer } });
+    const more = await send2({ add: true, field: at('dhamrai') });
+    assert.equal(more.body.account.field.more.length, 1);
+    assert.equal((await send2({ id: 'OWN-000000000000', remove: true })).statusCode, 422);
+    const { reviewAccount } = await import('../src/engine/accounts.js');
+    assert.equal(reviewAccount(more.body.account).field, undefined, 'the office queue does not carry where the field is');
   });
 });

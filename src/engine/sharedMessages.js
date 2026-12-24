@@ -1,7 +1,8 @@
 // Officer → farmer messages through api/messages.js. When the store cannot be reached the app keeps working with
 // the messages in this browser.
 const BASE = `${import.meta.env?.BASE_URL || './'}api/messages`;
-let unavailable = false;
+// A production server always answers 503 here until real sign-in exists (api/_runtime.js), so a built app does not ask.
+let unavailable = !!import.meta.env?.PROD;
 
 async function storageDisabled(r) {
   if (r.status !== 503 || !(r.headers.get('content-type') || '').includes('json')) return false;

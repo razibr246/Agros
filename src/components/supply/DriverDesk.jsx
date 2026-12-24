@@ -16,10 +16,12 @@ import { UPAZILAS, UPAZILA_IDS } from '../../data/upazilas';
 import { PaperForm } from './Papers';
 import { Timeline, placeLabel } from '../truck/BookTruck';
 import ShareLocation from '../truck/ShareLocation';
-import LiveTrack from '../truck/LiveTrack';
+import LiveTrack, { showsLive } from '../truck/LiveTrack';
 import MapFrame from '../map/MapFrame';
 import { FitTo } from '../truck/BookTruck';
-import { PinMarker, VehicleMarker, RouteLine, ReachRing, MapLegend, hoursAt } from '../truck/truckMapKit';
+import WayLine from '../truck/WayLine';
+import RealDrivers from '../truck/RealDrivers';
+import { PinMarker, VehicleMarker, ReachRing, MapLegend, hoursAt } from '../truck/truckMapKit';
 import TripTalk from '../truck/TripTalk';
 
 const NEXT_WORD = { paid: { bn: 'তোলার জায়গায় পৌঁছেছি', en: 'At the pickup' }, at_pickup: { bn: 'মাল তোলা হয়েছে', en: 'Loaded' }, loaded: { bn: 'রওনা দিলাম', en: 'On the road' } };
@@ -74,7 +76,7 @@ export default function DriverDesk({ sampleId, me, section = 'all' }) {
   }, [sup.bookings, d]);
   if (!d) {
     if (sampleId) return <Note tone="warn">{T('এই নমুনা চালক পাওয়া যায়নি।', 'This sample driver was not found.')}</Note>;
-    return <div className="space-y-4"><RegisterDriver me={me} /><PaperForm accountId={me.id} role="driver" papers={papers} /></div>;
+    return <div className="space-y-4">{['trips', 'requests'].includes(section) && <RealDrivers role="driver" />}<RegisterDriver me={me} /><PaperForm accountId={me.id} role="driver" papers={papers} /></div>;
   }
   const tag = d.sample ? 'DEMO' : 'OWN';
   const mine = sup.bookings.filter((b) => b.driverId === d.id).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
@@ -154,6 +156,7 @@ export default function DriverDesk({ sampleId, me, section = 'all' }) {
         )}
       </Card>}
 
+      {(section === 'trips' || section === 'requests') && !d.sample && <RealDrivers role="driver" />}
       {section === 'trips' && !active.length && <Card className="p-6 text-center text-[14px] text-muted">{T('এখন কোনো চলতি ট্রিপ নেই। অনুরোধ পাতায় ট্রিপ নিন।', 'No trip under way. Take one on the Requests page.')}</Card>}
       {on('trips') && active.length > 0 && (
         <Card className="p-5">
@@ -163,17 +166,17 @@ export default function DriverDesk({ sampleId, me, section = 'all' }) {
               <li key={b.id} className="rounded-xl bg-white p-3 ring-1 ring-border">
                 <p className="flex flex-wrap items-center gap-1.5 text-[14.5px] font-bold">{placeLabel(b.from, L)}<ArrowRight size={14} className="text-muted" />{placeLabel(b.to, L)}<span className="ml-auto font-display tabular">৳{f.n(b.fareBdt)}</span></p>
                 <p className="text-[12.5px] text-muted">{b.customer.name} · {f.tonnes(b.kg)} · {b.escrow ? T(`এসক্রো: ${b.escrow.state}`, `Escrow: ${b.escrow.state}`) : T('এখনো টাকা দেওয়া হয়নি', 'Not paid yet')}</p>
-                <Timeline b={b} />
-                <div className="mt-2 flex flex-wrap items-center gap-2">
+                {showsLive(b) && <div className="mt-2"><LiveTrack b={b} sample={!!d.sample} who="driver" driverLoc={d.loc} /></div>}
+                <div className="mt-3 flex flex-wrap items-center gap-2">
                   {b.state === 'countered' && <span className="text-[13px] text-amber-800">{T('গ্রাহকের উত্তরের অপেক্ষা', 'Waiting for the customer')}</span>}
                   {b.state === 'accepted' && <span className="text-[13px] text-amber-800">{T('গ্রাহক টাকা দিলে রওনা দিন', 'Set off once the customer has paid')}</span>}
-                  {b.state === 'at_pickup' && b.pinHash && <><KeyRound size={16} className="text-sky-700" /><Input className="!h-9 !w-24 font-mono text-[14px] tracking-widest" inputMode="numeric" maxLength={4} placeholder={T('পিন', 'PIN')} value={code[`pin-${b.id}`] ?? ''} onChange={(e) => setCode({ ...code, [`pin-${b.id}`]: e.target.value.replace(/\D/g, '') })} /></>}
-                  {NEXT_WORD[b.state] && <Button className="!h-9 text-[13px]" disabled={b.state === 'at_pickup' && b.pinHash && (code[`pin-${b.id}`] ?? '').length !== 4} onClick={() => sup.ops.advance(b.id, d.id, code[`pin-${b.id}`])}>{L(NEXT_WORD[b.state])}</Button>}
-                  {b.state === 'on_road' && <><KeyRound size={16} className="text-amber-700" /><Input className="!h-9 !w-32 font-mono text-[14px] tracking-widest" inputMode="numeric" maxLength={6} placeholder="000000" value={code[b.id] ?? ''} onChange={(e) => setCode({ ...code, [b.id]: e.target.value.replace(/\D/g, '') })} /><Button className="!h-9 text-[13px]" disabled={(code[b.id] ?? '').length !== 6} onClick={() => sup.ops.deliver(b.id, d.id, code[b.id])}><PackageCheck size={15} />{T('ডেলিভারি দিলাম', 'Delivered')}</Button></>}
+                  {b.state === 'at_pickup' && b.pinHash && <><KeyRound size={16} className="text-sky-700" /><Input aria-label={T('তোলার পিন', 'Pickup PIN')} className="!h-12 !w-28 font-mono text-[18px] tracking-widest" inputMode="numeric" maxLength={4} placeholder={T('পিন', 'PIN')} value={code[`pin-${b.id}`] ?? ''} onChange={(e) => setCode({ ...code, [`pin-${b.id}`]: e.target.value.replace(/\D/g, '') })} /></>}
+                  {NEXT_WORD[b.state] && <Button className="!h-12 !px-6 text-[16px]" disabled={b.state === 'at_pickup' && b.pinHash && (code[`pin-${b.id}`] ?? '').length !== 4} onClick={() => sup.ops.advance(b.id, d.id, code[`pin-${b.id}`])}>{L(NEXT_WORD[b.state])}</Button>}
+                  {b.state === 'on_road' && <><KeyRound size={16} className="text-amber-700" /><Input aria-label={T('ডেলিভারি কোড', 'Delivery code')} className="!h-12 !w-36 font-mono text-[18px] tracking-widest" inputMode="numeric" maxLength={6} placeholder="000000" value={code[b.id] ?? ''} onChange={(e) => setCode({ ...code, [b.id]: e.target.value.replace(/\D/g, '') })} /><Button className="!h-12 !px-6 text-[16px]" disabled={(code[b.id] ?? '').length !== 6} onClick={() => sup.ops.deliver(b.id, d.id, code[b.id])}><PackageCheck size={15} />{T('ডেলিভারি দিলাম', 'Delivered')}</Button></>}
                 </div>
                 <div className="mt-2"><ShareLocation b={b} /></div>
                 <div className="mt-2"><TripTalk b={b} me="driver" meId={d.id} otherName={b.customer.name} /></div>
-                {b.state === 'on_road' && <div className="mt-2"><LiveTrack b={b} sample={!!d.sample} /></div>}
+                <div className="mt-2"><Timeline b={b} /></div>
               </li>
             ))}
           </ul>
@@ -195,7 +198,7 @@ export default function DriverDesk({ sampleId, me, section = 'all' }) {
 }
 
 // The driver's map of jobs nearby: where the driver is, the 80 km the app searches, and each request's pick-up (A) and
-// drop (B) with its fare. Lines are straight between the two places; the road route is drawn once a job is taken.
+// drop (B) with its fare, joined along the real roads (a dashed straight line until they are read).
 function DriverJobsMap({ d, jobs }) {
   const { T } = useStore();
   const f = useFmt();
@@ -209,7 +212,7 @@ function DriverJobsMap({ d, jobs }) {
         <ReachRing at={d.loc} km={80} />
         {jobs.map(({ b, dist }) => (
           <Fragment key={b.id}>
-            {b.to?.loc && <RouteLine path={[b.from.loc, b.to.loc]} how="line" label={`৳${f.n(b.fareBdt)} · ${f.n(b.km, 0)} km`} />}
+            {b.to?.loc && <WayLine from={b.from.loc} to={b.to.loc} label={`৳${f.n(b.fareBdt)} · ${f.n(b.km, 0)} km`} />}
             <PinMarker at={b.from.loc} kind="pickup" label={`${f.n(dist?.distKm ?? 0, 1)} km · ~${f.n(Math.max(1, Math.round(hoursAt((dist?.distKm ?? 0) * 1.3) * 60)))} ${T('মি', 'min')}`} />
             {b.to?.loc && <PinMarker at={b.to.loc} kind="drop" />}
           </Fragment>

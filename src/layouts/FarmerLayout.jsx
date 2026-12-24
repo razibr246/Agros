@@ -9,7 +9,14 @@ import BrandMark from '../components/brand/BrandMark';
 import SavedCopyBadge from '../components/farmer/SavedCopyBadge';
 import { LangToggle, PlaceholderBanner, ResetDemo, BackButton, SkipToMain } from '../components/chrome';
 import MessagePopup from '../components/MessagePopup';
-import { useStore, demo } from '../store';
+import { useStore, demo, loadClimate } from '../store';
+import { useAccounts } from '../accounts/AccountsProvider';
+import { useSignedInFarmer } from '../accounts/useSignedInFarmer';
+import { OwnFieldPrompt } from '../components/farmer/OwnField';
+import { InboxBell, useInbox } from '../accounts/InboxProvider';
+import { UPAZILAS } from '../data/upazilas';
+import { upazilaOfUnion } from '../data/demo';
+import { canonicalUpazila, upazilaName } from '../engine/upazilaIds';
 import { IRRIGATION, cropName } from '../engine/crops';
 import { num, bnDigits } from '../engine/dates';
 import FarmerAvatar from '../components/brand/FarmerAvatar';
@@ -81,6 +88,7 @@ export function useFarmerNav() {
 // The signed-in farmer's own account: who they are, where, their land and officer, and links to their pages.
 function AccountMenu() {
   const { s, L, T, farmer, profile, upazila } = useStore();
+  const { mine, name } = useSignedInFarmer(), { logout } = useAccounts();
   const [open, setOpen] = useState(false);
   const ref = useRef();
   const loc = useLocation();
@@ -92,13 +100,14 @@ function AccountMenu() {
     document.addEventListener('mousedown', h); document.addEventListener('keydown', k);
     return () => { document.removeEventListener('mousedown', h); document.removeEventListener('keydown', k); };
   }, []);
-  const facts = [
+  const facts = mine ? [[T('সদস্য কোড', 'Member code'), mine.memberCode ?? T('অফিস খুললে পাবেন', 'After the office check')], [T('উপজেলা', 'Upazila'), upazilaName(mine.upazila, s.lang)]] : [
     [T('জমি', 'Field'), T(`${num(farmer.area_dec / 33, 'bn', { dp: 1 })} বিঘা`, `${num(farmer.area_dec / 33, 'en', { dp: 1 })} bigha`)],
     [T('গতবার', 'Last Rabi'), cropName(farmer.last_crop, s.lang)],
     [T('সেচ', 'Water'), L(IRRIGATION[farmer.irrigation])],
     [T('কর্মকর্তা', 'Officer'), L(upazila.officer)],
   ];
   const links = [
+    ...(mine ? [{ to: '/me', icon: ShieldCheck, label: T('আমার অ্যাকাউন্ট', 'My account') }] : []),
     { to: '/farmer/profile', icon: UserRound, label: T('আমার প্রোফাইল', 'My profile') },
     { to: '/farmer/farm', icon: MapPinned, label: T('আমার জমি', 'My field') },
     { to: '/farmer/help', icon: LifeBuoy, label: T('আমার অনুরোধ', 'My requests') },
@@ -106,21 +115,21 @@ function AccountMenu() {
   return (
     <div className="relative" ref={ref} data-tour="account">
       <button type="button" onClick={() => setOpen(!open)} className="flex h-10 items-center gap-2 rounded-xl border border-border bg-white px-2 text-left hover:bg-primary-50" aria-haspopup="menu" aria-expanded={open} aria-label={T('আমার অ্যাকাউন্ট', 'My account')}>
-        <FarmerAvatar id={farmer.id} size={28} rounded="rounded-lg" fallback={<span className="grid h-7 w-7 place-items-center rounded-lg bg-primary-100 text-[14px] font-bold text-primary-800">{L(farmer.name).slice(0, 1)}</span>} />
+        <FarmerAvatar id={mine ? null : farmer.id} size={28} rounded="rounded-lg" fallback={<span className="grid h-7 w-7 place-items-center rounded-lg bg-primary-100 text-[14px] font-bold text-primary-800">{name.slice(0, 1)}</span>} />
         <span className="hidden leading-tight md:block">
-          <span className="block max-w-[130px] truncate text-[14px] font-bold">{L(farmer.name)}</span>
-          <span className="block text-[11.5px] text-muted">{L(u)}, {L(upazila.name)}</span>
+          <span className="block max-w-[130px] truncate text-[14px] font-bold">{name}</span>
+          <span className="block text-[11.5px] text-muted">{mine ? upazilaName(mine.upazila, s.lang) : `${L(u)}, ${L(upazila.name)}`}</span>
         </span>
         <ChevronDown size={15} className="text-muted" />
       </button>
       {open && (
         <div className="menu-pop keep-solid absolute right-0 top-12 z-50 w-[320px] max-w-[calc(100vw-24px)] rounded-2xl border border-border bg-white p-2 shadow-2xl ring-1 ring-black/8" role="menu">
           <div className="flex items-start gap-3 rounded-xl bg-primary-50 p-3">
-            <FarmerAvatar id={farmer.id} size={44} fallback={<span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary-100 text-[18px] font-bold text-primary-800">{L(farmer.name).slice(0, 1)}</span>} />
+            <FarmerAvatar id={mine ? null : farmer.id} size={44} fallback={<span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary-100 text-[18px] font-bold text-primary-800">{name.slice(0, 1)}</span>} />
             <span className="min-w-0 flex-1">
-              <span className="block text-[16px] font-bold leading-tight">{L(farmer.name)}</span>
-              <span className="mt-0.5 block text-[12.5px] text-muted">{profile.mobile ? (s.lang === 'bn' ? bnDigits(profile.mobile) : profile.mobile) : T('মোবাইল নম্বর দেওয়া হয়নি', 'No mobile number yet')}</span>
-              <span className="mt-1 block text-[12.5px] leading-5 text-primary-800">{T(`গ্রাম ${farmer.villageBn}, ${u.full.bn}, ${upazila.name.bn} উপজেলা, ${upazila.district.bn} জেলা, ${upazila.division.bn} বিভাগ`, `${farmer.village} village, ${u.full.en}, ${upazila.name.en} upazila, ${upazila.district.en} district, ${upazila.division.en} division`)}</span>
+              <span className="block text-[16px] font-bold leading-tight">{name}</span>
+              <span className="mt-0.5 block text-[12.5px] text-muted">{mine ? T('নিজের অ্যাকাউন্টে আছেন', 'Signed in to your own account') : profile.mobile ? (s.lang === 'bn' ? bnDigits(profile.mobile) : profile.mobile) : T('মোবাইল নম্বর দেওয়া হয়নি', 'No mobile number yet')}</span>
+              <span className="mt-1 block text-[12.5px] leading-5 text-primary-800">{mine ? (farmer.own ? T(`মাঠের পাতাগুলোয় আপনার নিজের জমি: ${farmer.villageBn}, ${u.full.bn}।`, `The field pages show your own field: ${farmer.village}, ${u.full.en}.`) : T(`মাঠের পাতাগুলোয় এখন ${upazila.name.bn} উপজেলার একটি নমুনা জমি দেখানো হচ্ছে।`, `The field pages show a sample field in ${upazila.name.en} upazila.`)) : T(`গ্রাম ${farmer.villageBn}, ${u.full.bn}, ${upazila.name.bn} উপজেলা, ${upazila.district.bn} জেলা, ${upazila.division.bn} বিভাগ`, `${farmer.village} village, ${u.full.en}, ${upazila.name.en} upazila, ${upazila.district.en} district, ${upazila.division.en} division`)}</span>
             </span>
           </div>
           <dl className="grid grid-cols-2 gap-x-3 gap-y-2 px-3 py-3 text-[13px]">
@@ -132,7 +141,7 @@ function AccountMenu() {
             ))}
           </div>
           <div className="mt-1 border-t border-border pt-1.5">
-            <Link to="/login" role="menuitem" className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[14px] font-semibold text-muted hover:bg-primary-50 hover:text-ink"><LogOut size={17} />{T('অন্য অ্যাকাউন্টে ঢুকুন', 'Switch account')}</Link>
+            {mine ? <button type="button" role="menuitem" onClick={() => { setOpen(false); logout(); }} className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-[14px] font-semibold text-muted hover:bg-primary-50 hover:text-ink"><LogOut size={17} />{T('সাইন আউট', 'Sign out')}</button> : <Link to="/login" role="menuitem" className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[14px] font-semibold text-muted hover:bg-primary-50 hover:text-ink"><LogOut size={17} />{T('অন্য অ্যাকাউন্টে ঢুকুন', 'Switch account')}</Link>}
           </div>
         </div>
       )}
@@ -198,10 +207,26 @@ function MoreSheet({ items, onClose }) {
 }
 
 export default function FarmerLayout() {
-  const { s, T, L, unreadAdvisories, upazila, weather, macosPortal } = useStore();
+  const { s, dispatch, T, L, unreadAdvisories, upazila, weather, macosPortal } = useStore();
   const nav = useFarmerNav();
   const loc = useLocation();
   const navigate = useNavigate();
+  const inbox = useInbox();
+  const { mine } = useSignedInFarmer(), { ready, mode } = useAccounts();
+  // A signed-in farmer of one of the seven field upazilas gets that upazila's weather and sample field, not another's.
+  useEffect(() => {
+    // Their own field, once they have marked one. Only a server that answered can say nobody is signed in: with no
+    // connection the field saved on this phone stays open.
+    if (mine?.field) { const field = { ...mine.field, live: mode === 'live' }; loadClimate(field.upazila).then(() => dispatch({ type: 'ownField', field }), () => {}); return; }
+    if (s.own) {
+      if (ready && !(mode === 'demo' && s.own.live)) dispatch({ type: 'ownFieldOut', sampleId: demo.farmers.find((x) => upazilaOfUnion(x.union).id === s.own.upazila)?.id ?? demo.farmers[0].id });
+      return;
+    }
+    const here = mine && Object.keys(UPAZILAS).find((id) => canonicalUpazila(id) === mine.upazila);
+    const f = here && here !== upazila.id && demo.farmers.find((x) => upazilaOfUnion(x.union).id === here);
+    // The weather first, so the page is not taken away and drawn again under the reader.
+    if (f) loadClimate(here).then(() => dispatch({ type: 'chooseFarmer', id: f.id }), () => {});
+  }, [mine?.id, mine?.field?.at, ready, !!s.own]); // eslint-disable-line react-hooks/exhaustive-deps
   const [more, setMore] = useState(false);
   useScrollOnNavigate();
   // The current page's tab sits on a glossy liquid-spring pill that stretches and glides to the next tab.
@@ -318,7 +343,8 @@ export default function FarmerLayout() {
               title={T('গাইড মোড: অ্যাপের পুরো সফর', 'Guide Mode: Tour of the whole app')}>
               <Compass size={18} className="text-primary-700" />
             </button>
-            <button type="button" onClick={() => navigate('/farmer/help')} data-tour="bell"
+            {/* Signed in: the real inbox. Otherwise the sample officer's messages. */}
+            {inbox.on ? <span data-tour="bell"><InboxBell /></span> : <button type="button" onClick={() => navigate('/farmer/help')} data-tour="bell"
               className={`relative grid h-9 w-9 sm:h-10 sm:w-10 place-items-center rounded-xl border bg-white transition-all duration-200 hover:scale-105 active:scale-95 shadow-2xs shrink-0 ${unreadAdvisories > 0 ? 'border-red-200 text-red-600 shadow-[0_0_14px_rgba(220,38,38,0.25)] hover:bg-red-50/50' : 'border-border text-ink/75 hover:bg-primary-50'}`}
               aria-label={unreadAdvisories ? T(`কর্মকর্তার ${num(unreadAdvisories, 'bn')}টি নতুন বার্তা`, `${unreadAdvisories} new messages from your officer`) : T('কর্মকর্তার বার্তা', 'Messages from your officer')}>
               <Bell size={18} className={unreadAdvisories > 0 ? 'animate-[drift_3s_ease-in-out_infinite]' : ''} />
@@ -327,7 +353,7 @@ export default function FarmerLayout() {
                   {T(num(unreadAdvisories, 'bn'), String(unreadAdvisories))}
                 </span>
               )}
-            </button>
+            </button>}
             <div className="hidden lg:block shrink-0"><AccountMenu /></div>
             <div data-tour="lang" className="shrink-0"><LangToggle /></div>
             <NavLink to="/farmer/profile" className={({ isActive }) => `hidden h-10 items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 text-[14px] font-semibold text-white transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] min-[1800px]:inline-flex shrink-0 ${isActive ? 'bg-primary-700 shadow-sm' : 'bg-primary-950 hover:bg-primary-900 shadow-2xs'}`}><UserRound size={16} />{T('আমার প্রোফাইল', 'My profile')}</NavLink>
@@ -397,6 +423,7 @@ export default function FarmerLayout() {
           </div>
         )}
         <SavedCopyBadge className="mb-3" />
+        {mine && !mine.field && <OwnFieldPrompt />}
         <FarmerFeatureArt />
         <PageOutlet />
       </main>

@@ -2,6 +2,7 @@
 // All data is local demo data. Each "service" this store calls (weather, places, the engine) is a plain function,
 // so swapping in a backend later means replacing those calls, not the components.
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { tellOffice } from './engine/n8nBridge';
 import soilGodagari from './data/soil/soil_godagari.json';
 import soilDhamrai from './data/soil/soil_dhamrai.json';
 import soilSitakunda from './data/soil/soil_sitakunda.json';
@@ -45,6 +46,7 @@ import { loadMessages, postMessage } from './engine/sharedMessages.js';
 import { PLAN_SEASON } from './engine/climate.js';
 import { appendAudit, appendExecutionTrace, TRACE_RETENTION_DAYS, sanitize } from './engine/chakra.js';
 import { applyTest } from './engine/soiltest.js';
+import { ownFarmer, withOwnField, withoutOwnField } from './engine/ownField.js';
 import { mergeExclude } from './engine/constraints.js';
 import { parsePaniPipeCm } from './engine/fieldwater.js';
 import {
@@ -90,7 +92,7 @@ const STATE_KEY = `${STORAGE_PREFIX}.demo.v5`; // v5: every farmer's fields from
 const LANG_KEY = `${STORAGE_PREFIX}.lang`;
 const SAVED_KEYS = [
   'fieldUpdates', 'updateFeedback', 'seenMsgs', 'irrigated', 'farmerId', 'profiles', 'priorities', 'exclude', 'constraints', 'pick', 'confirmed',
-  'fields', 'requests', 'advisories', 'escalations', 'seenAdvisories', 'officerUpazila', 'officerUnion', 'step',
+  'own', 'fields', 'requests', 'advisories', 'escalations', 'seenAdvisories', 'officerUpazila', 'officerUnion', 'step',
   'fieldCheck', 'scenario', 'harvests', 'parcelEdits', 'activeParcel', 'savedCompares', 'sawStrategies', 'chakra',
   'soilTests', 'callNotes', 'farmerMode', 'macosPortal', 'hazardLog', 'actionLog', 'farmerFeedback',
   'paniPipeLogs', 'pdpaConsent', 'rectifications', 'erasureReceipts', 'executionTraces', 'traceRetentionDays',
@@ -115,6 +117,7 @@ const fresh = () => ({
   macosPortal: true, // optional macOS Liquid Glass chrome, traffic-light window controls & floating Dock in portal views
   step: 0, // season planner step
   farmerId: 'RAHIM',
+  own: null, // the signed-in farmer's own field, from their account (engine/ownField.js); null on a sample farmer
   fields: {}, // farmerId -> { lat, lon, union, village, villageBn, area_dec, last_crop, irrigation, confirmed }
   parcelEdits: {}, // parcelId -> changes to a registered field, or a whole field the farmer added ({ added: true, … })
   activeParcel: {}, // farmerId -> the parcel the season plan is for (default: the registry's main field)
@@ -206,6 +209,8 @@ function reducer(s, a) {
       return { ...s, priorities: p, pick: null };
     }
     case 'chooseFarmer': return { ...s, farmerId: a.id, step: 0, pick: null, priorities: [], fieldCheck: null, daysAfter: null, seenAdvisories: 0, remoteMsgs: [] };
+    case 'ownField': return withOwnField(s, a.field);
+    case 'ownFieldOut': return withoutOwnField(s, a.sampleId);
     case 'markSeen': return { ...s, seenMsgs: { ...s.seenMsgs, [a.id]: [...new Set([...(s.seenMsgs[a.id] ?? []), ...a.ids])].slice(-300) } };
     case 'confirmPlan': return { ...s, confirmed: s.confirmed.filter((p) => p.plot_id !== a.plan.plot_id).concat(a.plan) };
     case 'setField': {
@@ -385,6 +390,13 @@ function reducer(s, a) {
 
 export function StoreProvider({ children }) {
   const [s, dispatch] = useReducer(reducer, undefined, initial);
+  // What the pages get: the same dispatch, and a farmer's request or an officer's saved draft is also told to the office
+  // through n8n when one is connected. Messages arriving from another tab use the plain dispatch, so they are told once.
+  const pageDispatch = useCallback((a) => {
+    dispatch(a);
+    if (a.type === 'addRequest') tellOffice('request', a.req);
+    if (a.type === 'addAdvisory') tellOffice('advisory', a.adv);
+  }, []);
 
   // Save the demo state (photos are dropped to stay within browser storage limits).
   useEffect(() => {
@@ -406,16 +418,19 @@ export function StoreProvider({ children }) {
     const name = p?.nameBn || p?.nameEn ? { bn: p.nameBn || f.name.bn, en: p.nameEn || f.name.en } : f.name;
     return s.fields[f.id] || p ? { ...f, ...s.fields[f.id], name } : f;
   }), [s.fields, s.profiles]);
-  const farmerById = useMemo(() => new Map(farmers.map((f) => [f.id, f])), [farmers]);
+  // The signed-in farmer's own field stands beside the sample farmers: `farmers` (the officer's lists) never holds it.
+  const own = useMemo(() => (s.own ? { ...ownFarmer(s.own), ...s.fields[s.own.id] } : null), [s.own, s.fields]);
+  const farmerById = useMemo(() => new Map([...farmers, ...(own ? [own] : [])].map((f) => [f.id, f])), [farmers, own]);
   const world = useMemo(() => ({ ...demo, farmers }), [farmers]);
   const farmer = farmerById.get(s.farmerId) ?? farmers[0];
   const unionSoil = soilData.unions[farmer.union];
   // Every registered field with the farmers' and officers' changes on top, and the fields farmers added.
-  const parcels = useMemo(() => [
+  const allParcels = useMemo(() => [
     ...PARCELS.map((p) => (s.parcelEdits[p.id] ? { ...p, ...s.parcelEdits[p.id] } : p)),
     ...Object.values(s.parcelEdits).filter((p) => p.added),
   ], [s.parcelEdits]);
-  const myParcels = useMemo(() => parcels.filter((p) => p.owner === farmer.id), [parcels, farmer.id]);
+  const parcels = useMemo(() => allParcels.filter((p) => !p.own), [allParcels]);
+  const myParcels = useMemo(() => allParcels.filter((p) => p.owner === farmer.id), [allParcels, farmer.id]);
   const activeParcel = myParcels.find((p) => p.id === s.activeParcel[farmer.id]) ?? myParcels.find((p) => p.main) ?? myParcels[0] ?? null;
   const srdiUnion = useMemo(() => srdiUnionOf(srdi, farmer.union), [farmer.union]);
   // The field's own SoilGrids cell when it is a registered field still where it was read; otherwise the union's centre.
@@ -459,12 +474,17 @@ export function StoreProvider({ children }) {
   const planToday = todayDhaka();
   // The farmer's own "cannot grow" list and the crops their constraints rule out, as one list for every plan.
   const excludeAll = useMemo(() => mergeExclude(s.exclude, s.constraints), [s.exclude, s.constraints]);
-  const decision = useMemo(() => decide({ clim: climW, soil, plot: farmer, union, priorities: s.priorities, econ, today: planToday, exclude: excludeAll }), [climW, farmer, soil, union, s.priorities, econ, planToday, excludeAll]);
+  // A plan the farmer has confirmed is in the field once its sowing day has passed: it is kept, not replaced by a new choice.
+  const myPlan = s.confirmed.find((p) => p.plot_id === farmer.id) ?? null;
+  const planted = useMemo(() => (myPlan?.crop && myPlan.date ? { crop: myPlan.crop, date: myPlan.date } : null), [myPlan?.crop, myPlan?.date]);
+  const decision = useMemo(() => decide({ clim: climW, soil, plot: farmer, union, priorities: s.priorities, econ, today: planToday, exclude: excludeAll, planted }), [climW, farmer, soil, union, s.priorities, econ, planToday, excludeAll, planted]);
   // What decide() was given, on the measured climate: the "how this was made" panel re-runs it in other climates.
   const decisionArgs = useMemo(() => ({ clim: fclim, soil, plot: farmer, union, priorities: s.priorities, econ, today: planToday, exclude: excludeAll }), [fclim, soil, farmer, union, s.priorities, econ, planToday, excludeAll]);
   // The as-measured answer, kept alongside so a what-if can show what changed.
-  const decisionBase = useMemo(() => (climW === fclim ? decision : decide({ clim: fclim, soil, plot: farmer, union, priorities: s.priorities, econ, today: planToday, exclude: excludeAll })), [excludeAll, climW, fclim, decision, farmer, soil, union, s.priorities, econ, planToday]);
+  const decisionBase = useMemo(() => (climW === fclim ? decision : decide({ clim: fclim, soil, plot: farmer, union, priorities: s.priorities, econ, today: planToday, exclude: excludeAll, planted })), [excludeAll, climW, fclim, decision, farmer, soil, union, s.priorities, econ, planToday, planted]);
   const chosen = useMemo(() => {
+    const inField = decision.all.find((r) => r.planted);
+    if (inField) return inField;
     if (!s.pick) return decision.rec;
     return decision.all.find((r) => r.crop.id === s.pick.crop && r.shift === s.pick.shift) ?? decision.rec;
   }, [decision, s.pick]);
@@ -644,7 +664,8 @@ export function StoreProvider({ children }) {
   const T = useCallback((bn, en) => (s.lang === 'bn' ? bn : en), [s.lang]);
   const L = useCallback((o) => (o ? (s.lang === 'bn' ? o.bn : o.en) : ''), [s.lang]);
   const toast = useCallback((bn, en) => dispatch({ type: 'toast', toast: { bn, en } }), []);
-  const farmerOf = useCallback((id) => farmerById.get(id), [farmerById]);
+  // A request left by an account that has since signed out still opens for the officer, with no name.
+  const farmerOf = useCallback((id) => farmerById.get(id) ?? (s.parcelEdits[id]?.own ? ownFarmer(s.parcelEdits[id]) : undefined), [farmerById, s.parcelEdits]);
 
   const profile = useMemo(() => ({ ...(farmer.mobile ? { mobile: farmer.mobile } : {}), ...s.profiles[farmer.id] }), [farmer.mobile, s.profiles, farmer.id]);
   const markSeen = useCallback((ids) => dispatch({ type: 'markSeen', id: farmer.id, ids: ids ?? myAdvisories.map((a) => a.id) }), [farmer.id, myAdvisories]);
@@ -691,7 +712,7 @@ export function StoreProvider({ children }) {
   }), [farmer, unionsAll, s.officerUnion, union, hazards, thermal, plan, landConfirmed, confirmedPlan, myAdvisories, unreadMsgs.length, s.actionLog, s.farmerFeedback, s.requests, s.advisories, hotspots, live, savedFrom, soil]);
 
   const value = useMemo(() => ({
-    s, dispatch, T, L, toast, farmer, farmers, farmerOf, soil, union, unions, unionsAll, decision, decisionBase, decisionArgs, chosen, rotation, hotspots, excludeAll,
+    s, dispatch: pageDispatch, T, L, toast, farmer, farmers, farmerOf, soil, union, unions, unionsAll, decision, decisionBase, decisionArgs, chosen, rotation, hotspots, excludeAll,
     profile, upazila, clim: fclim, tm: tms[upazila.id], officerUpazila, officerClim, upazilaFarmers,
     today, daysAfter, demoNow: today, weather, liveWeather: !!live, stage, water, hazards, plan, thermal, savedFrom, river,
     triangle, submitFeedback,

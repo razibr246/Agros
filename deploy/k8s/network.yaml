@@ -1,0 +1,12 @@
+# In: the app's port. Out: DNS, and https to the outside (AI, weather, database); never to private addresses.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: agros }
+spec:
+  podSelector: { matchLabels: { app: agros } }
+  policyTypes: [Ingress, Egress]
+  ingress: [{ ports: [{ port: 8080 }] }]
+  egress:
+    - ports: [{ port: 53, protocol: UDP }, { port: 53, protocol: TCP }]
+    - to: [{ ipBlock: { cidr: 0.0.0.0/0, except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16] } }]
+      ports: [{ port: 443 }]

@@ -61,7 +61,7 @@ export default function ProfilePage() {
 function Profile() {
   const { s, dispatch, T, L, toast, farmer, profile, upazila, chosen, confirmedPlan, landConfirmed, myAdvisories, pdpaConsent, rectifications, erasureReceipts } = useStore();
   const lang = s.lang;
-  const base = demo.farmers.find((f) => f.id === farmer.id);
+  const base = demo.farmers.find((f) => f.id === farmer.id) ?? farmer; // or the signed-in farmer's own record
   const empty = { nameBn: base.name.bn, nameEn: base.name.en, mobile: '', guardian: '', card: '', ownership: 'own', years: '', household: '', contact: 'app' };
   const [form, setForm] = useState({ ...empty, ...profile });
   const [rectField, setRectField] = useState('land_area');

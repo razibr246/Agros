@@ -1,0 +1,4 @@
+[
+ {"id": "officer", "role": "film", "country": "bangladesh", "name": "officer", "age": 40, "female": false, "look": {"hair": "#14100d", "feet": "shoe", "skin": "#9a6846", "build": 1.05, "head": "bare", "top": "shirt", "topA": "#c9d8e4", "topB": "#c3d3e0", "lower": "cargo", "lowA": "#2b313b", "lowB": "#2b313b"}},
+ {"id": "farmer", "role": "film", "country": "bangladesh", "name": "farmer", "age": 43, "female": false, "look": {"hair": "#15100c", "feet": "sandal", "skin": "#7f5236", "build": 0.98, "moustache": "#1a1512", "head": "bare", "top": "fotua", "topA": "#6f8fb4", "topB": "#4c6c92", "lower": "lungi", "lowA": "#2f6a45", "lowB": "#c9cf8a"}}
+]

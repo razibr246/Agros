@@ -9,12 +9,11 @@ import { useStore } from '../../store';
 import { PageHeader, Card, Badge, Button, Tags, Note, Select, Input, ProgressBar } from '../../components/ui';
 import { num } from '../../engine/dates';
 import { STORAGE_PREFIX } from '../../config/brand';
-import { emptyRegistry, registryReduce, registryIntact, coverage, maskPhone, DESIGNATIONS, ADMIN_OFFICES } from '../../engine/officerRegistry';
+import { emptyRegistry, registryReduce, registryIntact, coverage, maskPhone, DESIGNATIONS } from '../../engine/officerRegistry';
 
 const KEY = `${STORAGE_PREFIX}.ministryRegistry.v1`;
 const ADMINS = [
   { id: 'MOA-ADMIN-1', office: 'MoA', label: { bn: 'নমুনা প্রশাসক (মন্ত্রণালয়)', en: 'Sample admin (Ministry)' } },
-  { id: 'DAE-ADMIN-1', office: 'DAE-HQ', label: { bn: 'নমুনা প্রশাসক (DAE)', en: 'Sample admin (DAE)' } },
 ];
 const DESIG = { UAO: ['উপজেলা কৃষি অফিসার', 'Upazila agriculture officer'], AAO: ['অতিরিক্ত কৃষি অফিসার', 'Additional agriculture officer'], AEO: ['কৃষি সম্প্রসারণ অফিসার', 'Agriculture extension officer'] };
 const STATUS_TONE = { active: 'green', appointed: 'blue', requested: 'amber', suspended: 'red', rejected: 'slate', relieved: 'slate' };
@@ -28,7 +27,7 @@ export default function MinistryAdmin() {
   const lang = s.lang, n = (x) => num(x, lang);
   const [reg, setReg] = useState(load);
   const [ups, setUps] = useState(null);
-  const [admin, setAdmin] = useState(ADMINS[0].id);
+  const admin = ADMINS[0].id;
   const [shown, setShown] = useState(null); // the one-time code, shown once
   useEffect(() => { import('../../data/region/upazilas_bd.json').then((m) => setUps(m.default.upazilas)); }, []);
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(reg)); } catch { /* full storage: keep in memory */ } }, [reg]);
@@ -61,17 +60,10 @@ export default function MinistryAdmin() {
         subtitle={T('কৃষক ও উপজেলা কর্মকর্তার উপরের স্তর। এখান থেকে কর্মকর্তার অ্যাকাউন্ট খোলা হয়; কেউ নিজে নিজে কোনো পদে বসতে পারেন না। এই নমুনায় সব তথ্য এই ডিভাইসেই থাকে।',
           'The level above farmers and upazila officers. Officer accounts are opened here; nobody can put themselves into a post. In this demo everything stays on this device.')}
         tags={['RECORD', 'RULE', 'DEMO']}
-        action={(
-          <label className="text-[13px] font-semibold">{T('প্রশাসক', 'Acting as')}
-            <Select value={admin} onChange={(e) => setAdmin(e.target.value)} className="mt-1 min-w-[240px]">
-              {ADMINS.map((a) => <option key={a.id} value={a.id}>{lang === 'bn' ? a.label.bn : a.label.en} — {lang === 'bn' ? ADMIN_OFFICES[a.office].bn : ADMIN_OFFICES[a.office].en}</option>)}
-            </Select>
-          </label>
-        )}
       />
 
-      <Note tone="gold">{T('নমুনা: প্রশাসক ও কর্মকর্তারা বানানো, কোনো আসল ব্যক্তি নন। উপজেলার তালিকা আসল (BBS কোড, OCHA COD-AB)। আসল ব্যবহারে প্রশাসকের পরিচয় যাচাই করা লগইন (Auth0) ও সার্ভারে রাখা নিবন্ধন লাগবে।',
-        'Sample: the admins and officers are invented, not real people. The upazila list is real (BBS codes, OCHA COD-AB). Real use needs a verified admin login (Auth0) and the register kept on a server.')}</Note>
+      <Note tone="gold">{T('নমুনা: প্রশাসক ও এখানে যোগ করা কর্মকর্তারা বানানো, কোনো আসল ব্যক্তি নন। উপজেলার তালিকা আসল (BBS কোড, OCHA COD-AB)। আসল নিয়োগ হয় প্রশাসকের অ্যাকাউন্টে সাইন ইন করে; তখন তা সার্ভারে থাকে।',
+        'Sample: the admins and officers are invented, not real people. The upazila list is real (BBS codes, OCHA COD-AB). A real appointment is made after signing in to an admin account, and is then kept on the server.')}</Note>
 
       {cov && (
         <Card className="p-5">

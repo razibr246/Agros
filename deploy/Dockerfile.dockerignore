@@ -1,0 +1,19 @@
+# used instead of the root .dockerignore, which is for the training image
+.git
+**/node_modules
+dist
+dist-single
+.env*
+!.env.example
+.agros-bot
+.cache
+.vercel
+.claude
+android
+*.apk
+firmware
+native/**/target
+services
+notebooks/kaggle
+**/.DS_Store
+**/*.log

@@ -1,6 +1,6 @@
 // 180-second Congress Day Judge Demo & Offline Failover Simulation Toggle.
 // Accessible from PublicLayout, OfficerLayout, and TestKit.jsx.
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
@@ -10,81 +10,83 @@ import { useStore } from '../../store';
 import { Card, Button } from '../ui';
 import { ProvenanceBadges } from '../compliance/AiDisclosure';
 import { num } from '../../engine/dates';
-import { STORAGE_PREFIX } from '../../config/brand';
-import JudgeSmsQrDemo from './JudgeSmsQrDemo';
 
+// Loaded when the panel opens: it brings Chakra's offline brain and its 1.4 MB knowledge base, which no first visit needs.
+const JudgeSmsQrDemo = lazy(() => import('./JudgeSmsQrDemo'));
+
+// The same story as docs/DEMO_SCRIPT.md: one farmer, one field, one decision. Say only what the screen shows.
 const CHAPTERS = [
   {
-    id: 'offline',
+    id: 'today',
     window: '0:00–0:30',
     startSec: 0,
     endSec: 30,
     route: '/farmer',
-    title: { bn: '১. অফলাইন ফেইলওভার ও ২৫ মৌসুমের ভিত্তি', en: '1. Offline Failover & 25-Season NASA Baseline' },
+    title: { bn: '১. রহিম আর তাঁর একটা জমি', en: '1. Rahim and his one field' },
     desc: {
-      bn: 'অফলাইন ফেইলওভার চালু করুন — নেটওয়ার্ক বন্ধ থাকলেও সংরক্ষিত পূর্বাভাস ও লোকাল ইঞ্জিন চলবে।',
-      en: 'Toggle Offline Failover below — weather/river saved copy and deterministic engines keep running with zero network.',
+      bn: 'আজ জমিতে কী করবেন: ফসল, সেচ, আবহাওয়ার ঝুঁকি। কৃষক নমুনা, আবহাওয়া আসল।',
+      en: 'What to do on the field today: crop, water, weather risk. The farmer is a sample; the weather is real.',
     },
   },
   {
-    id: 'awd',
+    id: 'decision',
     window: '0:30–1:00',
     startSec: 30,
     endSec: 60,
-    route: '/farmer/today',
-    title: { bn: '২. বোরো AWD ১৫ সেমি পানি-পাইপ ও FRG-2024', en: '2. Boro AWD 15cm Pani-Pipe & BARC FRG-2024' },
+    route: '/farmer/plan',
+    title: { bn: '২. কী লাগাবেন, কবে, কেন', en: '2. What to plant, when, and why' },
     desc: {
-      bn: 'ভার্চুয়াল মাটি-পানি এস্টিমেটর, পানি-পাইপ লগ ও ডিএপি ১৮% নাইট্রোজেন ক্রেডিট দেখুন।',
-      en: 'Inspect Virtual Soil-Water Estimator, 15 cm pani-pipe logs, and DAP 18% N credit unit converter.',
+      bn: '২৫ মৌসুমের আবহাওয়ায় প্রতিটি ফসল আর তারিখ চালিয়ে একটা সিদ্ধান্ত, পাশে কারণ।',
+      en: 'Every crop and date run through 25 seasons of weather, then one decision with its reasons.',
     },
   },
   {
-    id: 'chokh',
+    id: 'check',
     window: '1:00–1:30',
     startSec: 60,
     endSec: 90,
-    route: '/farmer/doctor',
-    title: { bn: '৩. চোখ প্রাক-নেতিয়ে পড়া (LRI+VPD) ও কনফর্মাল অ্যাবস্টেনশন', en: '3. Chokh Pre-Wilting (LRI+VPD) & Conformal Abstention' },
+    route: '/docs',
+    section: 'answer-check',
+    title: { bn: '৩. AI-কে ভুল বলান', en: '3. Make the AI wrong' },
     desc: {
-      bn: '২-ধাপ ভিশন, VPD ≥ ১.৫ kPa সতর্কতা ও অনিশ্চিত হলে কীটনাশক লুকিয়ে SAAO প্রেরণ।',
-      en: '2-stage vision diagnosis, VPD >= 1.5 kPa pre-wilting alert, and SAAO escalation on low confidence.',
+      bn: 'ভুল তারিখ বা কীটনাশকের মাত্রা বসান: কৃষকের কাছে যাওয়ার আগেই আটকায়।',
+      en: 'Put in a wrong date or a spray dose: it is stopped before the farmer sees it.',
     },
   },
   {
-    id: 'haor',
+    id: 'unsure',
     window: '1:30–2:00',
     startSec: 90,
     endSec: 120,
-    route: '/officer/alerts',
-    title: { bn: '৪. হাওর ৭২ঘণ্টা SAR ফলব্যাক ও সুরক্ষা-এফএল', en: '4. 72h Haor SAR Fallback & Surakkha-FL (ε ≤ 0.5)' },
+    route: '/farmer/doctor',
+    title: { bn: '৪. ছবি দেখে নিশ্চিত না হলে', en: '4. When a photo is not clear' },
     desc: {
-      bn: 'FFWC অফলাইন হলে S1 SAR + বরাক বৃষ্টি সতর্কতা এবং গোপনীয়তা-সুরক্ষিত পেস্ট রাডার।',
-      en: 'FFWC->SAR flash-flood fallback, coastal salinity cultivars, and Surakkha-FL DP pest radar.',
+      bn: 'রোগ আন্দাজ করে না; "নিশ্চিত নই" বলে কৃষি কর্মকর্তার কাছে পাঠায়।',
+      en: 'It does not guess a disease. It says “not sure” and sends the photo to the agriculture officer.',
     },
   },
   {
-    id: 'chakra',
+    id: 'officer',
     window: '2:00–2:30',
     startSec: 120,
     endSec: 150,
-    route: '/farmer/voice',
-    openChakra: true, // the dialect picker and trace viewer live in the Chakra agent
-    title: { bn: '৫. ৫ বাংলা উপভাষা, Red-Line গার্ড ও ১৮০-দিন ট্রেস', en: '5. 5 Bangla Dialects, Red-Line Guard & 180d Traces' },
+    route: '/officer/triage',
+    title: { bn: '৫. কর্মকর্তা আগে কোন জমি দেখবেন', en: '5. Which farms the officer sees first' },
     desc: {
-      bn: 'আঞ্চলিক বাংলা, ২জি অপাস মোড, এবং চক্র এজেন্টের Langfuse-শৈলী ট্রেস দর্শক দেখুন।',
-      en: 'Regional Bangla dialects, 2G Opus mode, 16123 IVR parity, and Chakra Trace & Latency Viewer.',
+      bn: 'ঝুঁকির জমি ওপরে। কর্মকর্তা অনুমোদন না দিলে অফিসের নামে কোনো বার্তা যায় না।',
+      en: 'Farms at risk come first. No message goes out in the office’s name until the officer approves it.',
     },
   },
   {
-    id: 'institutional',
+    id: 'cost',
     window: '2:30–3:00',
     startSec: 150,
     endSec: 180,
-    route: '/officer/institutional',
-    title: { bn: '৬. উপজেলা এক্সচেঞ্জ → সরাসরি ক্রেতা এসক্রো → QR পাসপোর্ট', en: '6. Upazila Exchange → Direct Buyer Escrow → QR Passport' },
+    route: '/business',
+    title: { bn: '৬. খরচ কত, টাকা দেবে কে', en: '6. What it costs and who pays' },
     desc: {
-      bn: 'উদ্বৃত্ত-ঘাটতি মানচিত্র, ৩-স্তর পুলড ট্রাক, bKash/Nagad এসক্রো ও SHA-256 QR পাসপোর্ট।',
-      en: 'Surplus-deficit exchange, 3-tier pooled truck logistics, bKash/Nagad escrow & SHA-256 QR passport + Verra dMRV.',
+      bn: 'কৃষকের জন্য বিনা মূল্যে। একটি AI উত্তরের খরচ মাপা; বাকিটা পাইলটে যাচাই হবে।',
+      en: 'Free for farmers. The cost of one AI answer is measured; the rest is for the pilot to test.',
     },
   },
 ];
@@ -113,14 +115,16 @@ const demoClock = {
 const useClock = () => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, () => clock, () => clock);
 const chapterAt = (sec) => Math.min(CHAPTERS.length - 1, Math.floor(sec / 30));
 const fmt = (sec) => { const r = Math.max(0, TOTAL - sec); return `${String(Math.floor(r / 60)).padStart(2, '0')}:${String(r % 60).padStart(2, '0')}`; };
-// The first-visit tour chooser would cover the demo screens, so a demo run marks both tours as already offered.
-function quietTours() {
-  try { localStorage.setItem('fs-farmer-tour-seen', '1'); localStorage.setItem(`${STORAGE_PREFIX}.officerTourSeen`, '1'); } catch { /* storage blocked */ }
-}
 function showChapter(ch, navigate) {
-  quietTours();
   navigate(ch.route);
-  if (ch.openChakra) setTimeout(() => window.dispatchEvent(new CustomEvent('open-chakra')), 700);
+  if (!ch.section) return;
+  let tries = 0; // the page loads on its own, so look until the part is there
+  const look = () => {
+    const el = document.getElementById(ch.section);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    else if (++tries < 25) setTimeout(look, 200);
+  };
+  setTimeout(look, 400);
 }
 
 export const openCongressDemo = () => {
@@ -140,8 +144,8 @@ export function CongressDemoTrigger({ className = '', dark = false }) {
             ? 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100'
             : 'border-primary-200 bg-primary-50/90 text-primary-900 hover:bg-primary-100'
       } ${className}`}
-      title={T('১৮০-সেকেন্ডের কংগ্রেস বিচারক ডেমো ও অফলাইন ফেইলওভার', '180s Congress Judge Demo & Offline Failover')}
-      aria-label={T('১৮০-সেকেন্ডের কংগ্রেস বিচারক ডেমো ও অফলাইন ফেইলওভার', '180s Congress Judge Demo & Offline Failover')}
+      title={T('তিন মিনিটের ডেমো', 'Three-minute demo')}
+      aria-label={T('তিন মিনিটের ডেমো', 'Three-minute demo')}
     >
       {offlineFailover ? <WifiOff size={14} className="text-amber-700" /> : <Sparkles size={14} />}
       <span className="hidden sm:inline">{T('ডেমো', 'Demo')}</span>
@@ -172,16 +176,16 @@ function RunnerBody({ onClose }) {
   const toggleOffline = () => {
     dispatch({ type: 'toggleOfflineFailover' });
     toast(
-      !offlineFailover ? 'অফলাইন ফেইলওভার সিমুলেশন চালু (সংরক্ষিত কপি ব্যবহার হচ্ছে)' : 'লাইভ নেটওয়ার্ক মোড চালু',
-      !offlineFailover ? 'Offline failover simulation ON (using saved copies)' : 'Live network mode restored',
+      !offlineFailover ? 'নেট বন্ধের অনুকরণ চালু: সংরক্ষিত কপি দেখাচ্ছে' : 'লাইভ নেটওয়ার্ক মোড চালু',
+      !offlineFailover ? 'Offline simulation on: showing saved copies' : 'Live network mode restored',
     );
   };
 
   const toggleFfwc = () => {
     dispatch({ type: 'toggleFfwcOffline' });
     toast(
-      !ffwcOfflineSim ? 'FFWC অফলাইন সিমুলেশন চালু (S1 SAR + বরাক ফলব্যাক সক্রিয়)' : 'FFWC গেজ অনলাইন মোড',
-      !ffwcOfflineSim ? 'FFWC offline simulation ON (S1 SAR + Barak fallback active)' : 'FFWC gauge online mode restored',
+      !ffwcOfflineSim ? 'হাওরের বন্যার মহড়া চালু' : 'মহড়া বন্ধ',
+      !ffwcOfflineSim ? 'Haor flood practice on' : 'Practice off',
     );
   };
 
@@ -190,7 +194,7 @@ function RunnerBody({ onClose }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Clock size={18} className="text-primary-700" />
-          <h2 className="text-[18px] font-bold">{T('১৮০-সেকেন্ড কংগ্রেস ডে জাজ ডেমো রানার', '180-Second Congress Day Judge Demo')}</h2>
+          <h2 className="text-[18px] font-bold">{T('তিন মিনিটের ডেমো', 'The three-minute demo')}</h2>
           <ProvenanceBadges list={['DEMO', 'SIMULATED']} />
         </div>
         {onClose && (
@@ -226,7 +230,7 @@ function RunnerBody({ onClose }) {
             }`}
           >
             {offlineFailover ? <WifiOff size={15} /> : <Wifi size={15} className="text-emerald-700" />}
-            {offlineFailover ? T('অফলাইন ফেইলওভার: চালু (SIMULATED)', 'Offline Failover: ON (SIMULATED)') : T('অফলাইন ফেইলওভার টেস্ট করুন', 'Simulate Offline Failover')}
+            {offlineFailover ? T('নেট বন্ধ ধরে চলছে (অনুকরণ)', 'Running as if offline (simulated)') : T('নেট বন্ধ ধরে দেখুন', 'Try it as if offline')}
           </button>
           <button
             type="button"
@@ -237,7 +241,7 @@ function RunnerBody({ onClose }) {
             }`}
           >
             <ShieldAlert size={15} />
-            {ffwcOfflineSim ? T('FFWC অফলাইন: S1 SAR সক্রিয়', 'FFWC Offline: S1 SAR Active') : T('FFWC->SAR ফলব্যাক টেস্ট', 'Simulate FFWC->SAR Fallback')}
+            {ffwcOfflineSim ? T('হাওরের বন্যার মহড়া চলছে (অনুকরণ)', 'Haor flood practice is on (simulated)') : T('হাওরের বন্যার মহড়া দেখুন', 'Practise a haor flood')}
           </button>
         </div>
       </div>
@@ -276,7 +280,7 @@ function RunnerBody({ onClose }) {
           );
         })}
       </div>
-      <JudgeSmsQrDemo />
+      <Suspense fallback={null}><JudgeSmsQrDemo /></Suspense>
     </div>
   );
 }

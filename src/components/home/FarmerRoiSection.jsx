@@ -580,7 +580,7 @@ export default function FarmerRoiSection() {
               <ul className="mt-4 space-y-2.5 text-[13.5px] leading-6 text-muted">
                 <li>
                   <b className="text-ink">{T('বিশাল বাজার (BBS ২০১৯):', 'Addressable Market (BBS 2019):')}</b>{' '}
-                  {T('বাংলাদেশে ১.৬৫ কোটি কৃষক পরিবার; ৪৯৫+ উপজেলায় কৃষি অফিসের মাধ্যমে দ্রুত বিস্তার।', '16.5M farm households in Bangladesh; officer-led distribution across 495+ upazilas.')}
+                  {T('দেশে প্রায় ১.৬৯ কোটি কৃষক পরিবার (কৃষিশুমারি ২০১৯)। ছড়াবে উপজেলা কৃষি অফিসের হাত ধরে, এক ইউনিয়ন থেকে শুরু।', 'About 16.9 million farm households (Agriculture Census 2019). It would spread through upazila agriculture offices, starting with one union.')}
                 </li>
                 <li>
                   <b className="text-ink">{T('উপজেলা কৃষি অফিসের স্বীকৃতি:', 'Upazila Office Review:')}</b>{' '}

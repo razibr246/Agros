@@ -28,7 +28,10 @@ npm test                             # every Node test suite (list in package.js
 node --test src/engine/engine.test.js                                  # one suite
 node --test --test-name-pattern="weights" src/engine/engine.test.js    # one test by name
 npm run build && npm run preview     # production build in dist/, served locally
+node tests/e2e/run_e2e.mjs --contracts-only   # e2e tiers, not in npm test (31 of 146 failed on 23 Dec 2026: compare, not a gate)
 npm run build:single                 # inline app JS/CSS in dist-single/index.html; worker and public assets stay alongside it
+npm run build && npm run check:mobile  # main pages at phone size plus offline reload (needs Playwright, see the script)
+npm run check:deploy                 # pages and API of the live site; sends one question to each AI endpoint (uses quota)
 npm run                              # list fetch:*, data:*, photos:* and train:* scripts (index in scripts/README.md)
 bash scripts/refresh-data.sh         # daily data refresh + retrain (keys from .env.local)
 ```
@@ -36,18 +39,24 @@ bash scripts/refresh-data.sh         # daily data refresh + retrain (keys from .
 Run one `npm run dev` per folder: it holds port 5173 (`strictPort`), and a second one stops with "Port 5173 is already
 in use" instead of rebuilding the shared `node_modules/.vite` cache under every open tab (that showed "a new version of
 the app is here"). Reuse the running server; if you need your own, `npm run dev -- --port 5180` gets its own cache.
-Needs Node 18 or newer. There is no linter or formatter. `npm test` plus `npm run build` is the validation path; for UI
+The app itself builds on Node 18; the full `npm test`, `api/` and some scripts need Node 20+ (LangChain), and CI runs 22.
+There is no linter or formatter. `npm test` plus `npm run build` is the validation path; for UI
 changes also open the affected farmer, officer or public page. Tests import engine modules and JSON (via
 `readFileSync`) only: Node cannot import `.jsx`, so logic that needs a test belongs in `src/engine/` (e.g. `smsSplit`
 lives in `engine/text.js`).
 `npm test` runs an explicit file list in `package.json` `"test"`, not a glob: a new `*.test.js` runs only once it is
-added there.
+added there. A listed file that does not exist is skipped without an error, so when you delete or rename a test, fix the list too.
+CI (`.github/workflows/check.yml`) runs `npm test` and the build, and also fails on a high-severity `npm audit` advisory in
+production dependencies, a container that does not start, or invalid `deploy/k8s/` files.
 
 ## Layout
 
-- `src/App.jsx`: routes, every page lazy-loaded; three groups with their own layout in `src/layouts/`: public (`/`,
-  the two games `/farm` and `/kids`), `/farmer/*` and `/officer/*`. The game hub, `/play`, `/saga`, `/stories` and `/people` were removed on
-  request (27 Nov 2026), with the Field Future and Science pages; do not bring them back unless asked. The app covers Bangladesh only: the neighbouring-country and
+- `src/App.jsx`: routes, every page lazy-loaded; four layouts in `src/layouts/`: public (`/`,
+  the games `/farm` and `/kids`, `/buyer`, `/seller`, `/desk/:role` ...), `/farmer/*`, `/officer/*` and the supply apps
+  (`/coldstore`, `/driver`, `/bank`). The game hub, `/play`, `/saga`, `/stories` and `/people` were removed on
+  request (27 Nov 2026), with the Field Future and Science pages; do not bring them back unless asked. Note: `/games`, `/play` and
+  `/farmer/future` are routed again since commit 24e0de6 (5 Dec 2026), whose message does not mention it; ask the owner
+  before extending or removing them. The app covers Bangladesh only: the neighbouring-country and
   "beyond South Asia" section (`/abroad/:cc`) was removed on purpose, with its data, API, game farmers and scripts;
   do not bring it back unless asked.
 - `src/store.jsx`: one context holds the selected farmer, field, priorities, requests and officer context, and derives
@@ -58,8 +67,9 @@ added there.
   through `T(bn, en)` and `L({ bn, en })`; numbers through `num()` / `bnDigits()` (`engine/dates.js`). Bangla first.
 - Auth0 is optional and UI-only: `src/auth/AuthProvider.jsx` enables it only when `VITE_AUTH0_DOMAIN` and
   `VITE_AUTH0_CLIENT_ID` are set; otherwise `useAuth()` is a demo no-op and `/login` still offers sample accounts.
-  No API route verifies an Auth0 token yet, so it does not authorise the shared boards.
-- `src/engine/`: pure functions, no React. `soilfuture.js` (the Field Future page itself was removed; Signals, the plan and Chakra still use it): `fieldContext` → `fieldFuture` runs every
+  `api/land.js` and the platform domains that call `verifyPlatformToken` (`api/_platform.js`) verify Auth0 tokens; the shared
+  boards (`plans`, `messages`) do not, so signing in does not authorise them.
+- `src/engine/`: pure functions, no React. `soilfuture.js` (used by Signals, the plan, Chakra and `/farmer/future`): `fieldContext` → `fieldFuture` runs every
   feasible rotation for ten years (ICBM soil carbon, FAO-56 water, NRCS soil health), `rank()` re-weights by the
   farmer's priorities, `climateLedger` does IPCC paddy methane, `modelTest` the 40-future ensemble.
 - `src/data/`: grouped by kind (`climate/`, `water/`, `land/`, `soil/`, `radar/`, `fields/`, `market/`, `region/`,
@@ -68,12 +78,15 @@ added there.
   Seven upazilas, one per division (`UPAZILAS`); `stories.js` `LEVELS` fixes their order everywhere.
   The build keeps only the series listed in `CLIMATE_IN_APP` (`vite.config.js`) from each `climate_*.json`; a new
   series reaches the app only once it is added there too.
+- Outside the app: `native/visit-anneal/` (Rust to WebAssembly port of `anneal` in `engine/visitQubo.js`; change the two
+  together), `firmware/agros-field-node/` (Arduino sensor node), `workflows/n8n/`, `specs/`, and `tools/night-agent/`
+  (unattended local agents, each in its own git worktree).
 - `scripts/`: `fetch/`, `build/`, `onset/` (the rain-onset rule, also imported by `src/radar/onset.test.js`),
   `photos/`, `lib/`; index in `scripts/README.md`. Do not hand-edit generated data: change the script and re-run it.
   Moving a script changes its depth, so check its `ROOT` path and relative imports. The crop-stress model is generated
   too: `npm run train:stress` (`scripts/build/train_stress_model.mjs`) writes `src/data/models/stress_model.json`,
   which `src/engine/stressModel.js` reads (no page shows it since the Science page was removed). Its skill is reported per place, as measured.
-- `api/`: Vercel functions. Keep total non-underscore `api/*.js` handlers <= 12 to stay within Vercel Hobby's deployment limit; the 15 platform domains in `ROUTES` (`_users.js`, `_market.js`, `_community.js`, `_escrow.js`, `_analytics.js`, `_accounts.js`, `_trade.js`, `_bazar.js`, `_health.js`, `_n8n.js`, `_zapier.js`, `_sensors.js`, `_srdi.js`) route through `api/platform.js` via `vercel.json` rewrites, sharing `api/_platform.js` (Auth0 RS256, Neon `/sql`, O(1) versioned Redis cache, SHA-256 `agros_audit_log`). Schema: `db/postgres/agros_platform.sql` (`node scripts/db/verify_schema.mjs` validates, `node scripts/db/migrate_neon.mjs` applies over Neon HTTP). `plans` and `messages` are demo boards: hosted/production builds return 503 for
+- `api/`: Vercel functions. Keep total non-underscore `api/*.js` handlers <= 12 to stay within Vercel Hobby's deployment limit; the 19 platform domains in `ROUTES` (`_anchor.js`, `_connect.js`, `_track.js`, `_users.js`, `_market.js`, `_community.js`, `_escrow.js`, `_analytics.js`, `_accounts.js`, `_trade.js`, `_bazar.js`, `_health.js`, `_n8n.js`, `_zapier.js`, `_sensors.js`, `_srdi.js`, `_agents.js`, `_secondlook.js`, `_sms.js`, `_track.js`, `_connect.js` ...) route through `api/platform.js` via `vercel.json` rewrites, sharing `api/_platform.js` (Auth0 RS256, Neon `/sql`, O(1) versioned Redis cache, SHA-256 `agros_audit_log`). Schema: `db/postgres/agros_platform.sql` (`node scripts/db/verify_schema.mjs` validates, `node scripts/db/migrate_neon.mjs` applies over Neon HTTP). `plans` and `messages` are demo boards: hosted/production builds return 503 for
   them (`api/_runtime.js`) until real server-side auth exists; do not remove that guard without it. `vite.config.js`
   serves in-memory copies in dev only.
   The AI endpoints (`doctor`, `agent`, `tts`, `transcribe`) share `api/_body.js`, `api/_rateLimit.js` (Upstash,
@@ -87,14 +100,15 @@ added there.
   (the model may only propose actions), and `src/voice/brain.js` + `src/engine/chakraLLM.js` as the offline fallback and
   RAG over `src/data/models/chakra_knowledge_base.json` (`npm run train:chakra`; regenerate when app data changes). Every
   AI answer is checked against the app data it was sent by `src/engine/replyCheck.js` (rule ids such as `R1_RAIN_OFFSET`,
-  `R3_OWN_DOSE`), asked for once more if it fails, then repaired; new rules go there with a test. That answer -> check -> one retry -> check order is a LangGraph state graph, `api/_answerGraph.js`
+  `R3_OWN_DOSE`), asked for once more if it fails, then repaired; new rules go there with a test. For a sick crop, draining, pruning, uprooting or burning may be said only when the app's own steps say it (`R10_UNSOURCED_STEP`), and `plainWater()` puts the water light's colour in words. Dates are checked too (`G2_UNGROUNDED_DATE`, `engine/replyDates.js`: a day must be in the data, the question, a from–to pair or the 16 forecast days), and a sentence whose
+  figure or date is still wrong after the retry is dropped by `repairReply`, never sent. `components/docs/AnswerCheck.jsx` on `/docs` runs this same check on text a visitor spoils. That answer -> check -> one retry -> check order is a LangGraph state graph, `api/_answerGraph.js`
   (`@langchain/langgraph`, tested in `api/_answerGraph.test.js`), shared by every provider; change it there, not in
   `api/agent.js`. LangChain packages need Node 20+ and stay in `api/` and `scripts/`: nothing in `src/` may import them
   (a test fails if it does), so the browser bundle and its Node 18 floor are unchanged.
 - Chakra council and Agros's own model (`docs/AGROS_LLM.md`): `api/agent.js` can ask every model with a key at once
   (Gemini, Claude, Hugging Face, Meta, and Agros's fine-tuned Gemma on any OpenAI-compatible server via `AGROS_LLM_URL`)
   and send the best answer by `replyCheck` (`src/engine/chakraCouncil.js`, tested); `CHAKRA_COUNCIL` = `all` (default, the owner's
-  wish of 24 Dec 2026: all start at the same time, and a helper such as Gemma, Qwen, GLM or GPT-OSS (hosts, unit prices and the reason for each in `api/_openHost.js`) is sent only when the main models have no equally good answer), `help` (helpers wait 3 s, spends less quota), `deep` or `off`; `node scripts/eval/council_live.mjs` shows who answers on the live site. Never turn on a host that needs a card by itself. "Better than Gemini/Claude/GPT" may be claimed only from `npm run eval:chakra`
+  wish of 24 Dec 2026: all start at the same time, and a helper such as Gemma, Qwen, GLM or GPT-OSS (hosts, unit prices and the reason for each in `api/_openHost.js`) is sent only when the main models have no equally good answer), `help` (helpers wait 3 s, spends less quota), `deep` or `off`; a helper's quick answer is kept in hand while a main model still works (`MAIN_WAIT`, longer when deep), and a clean main answer ends the wait; `node scripts/eval/council_live.mjs` shows who answers on the live site. Never turn on a host that needs a card by itself. "Better than Gemini/Claude/GPT" may be claimed only from `npm run eval:chakra`
   (`scripts/eval/chakra_bench.json`, writes `src/data/models/chakra_bench.json`), never from training loss. Training data
   comes from `npm run data:chakra-sft` (checked passages only; no sample people, no doses) and must never include a
   benchmark case; the Colab notebook is generated by `notebooks/chakra_llm/make_chakra_llm.py`.
@@ -144,6 +158,7 @@ added there.
   "Which one looks like yours?" (`engine/doctorCompare.js`, `components/doctor/CompareCard.jsx`): an unsure answer shows up to four
   problems with a credited example photo and signs (`data/knowledge/disease_signs.js`: each sign quotes its TNAU page, a test checks it;
   never write a sign from memory). The farmer's tap is an observation, never a diagnosis: no spray text, and it goes to the officer.
+  Giving those signs to the online second look did not help (24 Dec 2026, 79 tune photos: 67 right without, 66 with), nor did a third vote: do not add them without a new measurement.
   Measure with `node scripts/eval/doctor_web_score.mjs --fast --compare` after a model changes and update the sentence on the card.
   The web photos in `scripts/eval/doctor_web_photos.json` are a test: never train on them.
   The 15 sample photos on the page (`data/crop_samples.js`, `public/samples/`, `node scripts/photos/crop_samples.mjs`) are real, credited field photos no
@@ -160,7 +175,7 @@ added there.
   update `RECORD`. `scripts/eval/crop_photos.json` (iNaturalist) is a test of crop recognition: never train on it.
   The crop check (`gate`, 37 crops since 23 Dec 2026) is compared with a candidate on both photo tests by `node scripts/eval/gate_compare.mjs <folder>` (`PHOTO_CACHE` names the photo cache in a worktree).
   The phone models' runtime is served from `public/vendor/ort/` through `src/ai/ort.js`: the live site's security policy blocks
-  scripts from a CDN, which the dev server does not show, so check a model change on the built app (`npm run build`, then serve `dist/` with the headers of `vercel.json`).
+  scripts from a CDN, which the dev server does not show, so check a model change on the built app (`PORT=8080 node deploy/server.mjs`).
   The ladder (`engine/cropLadder.js`, its record in `LadderCard.jsx`) says sick or not, then the sort of problem, from summed probabilities, each with
   its measured `RECORD`; re-measure with `doctor_web_score.mjs --fast --ladder` after a model changes. It never names a disease.
 - The learning loop (`scripts/learn/`, `npm run learn:status`; launchd `com.agros.learn` on the owner's Mac, every 30 min, installed by `scripts/learn/install.sh`): one job
@@ -194,6 +209,14 @@ added there.
   from a pin it picks a wrong patch about half the time, so the sample outlines were checked by eye and the bad ones
   hand-traced (`scripts/build/sample_field_traces.json`). A PostGIS schema for storing boundaries exists at
   `db/postgis/parcels.sql`, but the app does not write to it yet.
+- Sample fields and their story (24 Dec 2026): each pin in `parcels.json` is the middle of a real field traced by hand on the Esri photo (`sample_field_traces.json`), chosen where
+  Sentinel-2 shows a crop; `area_dec` is the outline's own area. After moving one: `npm run data:field-shapes`, `data:fields`, `data:field-around`, the main field's hero in `data/demo.js`,
+  soil, terrain, MODIS and Landsat, `train:chakra`. The satellite reads inside the outline while the pin is in it (`satelliteAreaOf`, the same rule as `area_of()` in Python). The card opens with
+  `engine/fieldStory.js` (tested; UI `FieldStory.jsx`): what stands there and how much first, percentages last and folded. Today's ground beats any pattern: bare ground is "empty", never a crop.
+  It never names a disease. The newest pass loads by itself (on opening, hourly, on coming back); Sentinel-2 comes about every 5 days, so never call it real time.
+- No stand-in values on a page (24 Dec 2026): the band panel once drew one fixed curve for every field, and the haor, salinity and groundwater cards ran on typed-in numbers under satellite and gauge tags.
+  Now `MultiSpectralInspector.jsx` fetches the field's own bands, `HaorFloodCard.jsx` reads `haorWatch` (upstream rain and GloFAS, no gauge, no radar), salinity comes only from a soil test, and
+  the groundwater card is gone. A card with no measurement says "not measured"; a practice figure sits in its own box marked Simulated. Sentinel-1 is real only in the saved Aman radar data; no page reads it live for a field, so never say one does.
 - A farmer's own soil test (`soilTests` in the store, `engine/soiltest.js`, entered on My field) is laid over the
   SoilGrids soil, so `soil.tested` is set and pH / organic matter / N are measured; code that says "estimate, not a
   soil test" must check `soil.tested`. River flood (`engine/riverFlood.js`, in `hazards.js`): the live GloFAS forecast at each
@@ -221,6 +244,9 @@ added there.
   (Bangla is Unicode: 70/67 characters a part, not 160) and saved only on the officer's tap. The public home's live
   strip (`components/home/LiveStrip.jsx`, `engine/demoPlaces.js`) has an "April heat" switch: anything it changes must
   carry the Simulated mark.
+- The day matters: `decide()` never recommends a crop whose sowing days have passed while the current one can still go in, and keeps a confirmed plan's row (`planted`). Both farmer homes take their season line, water
+  light, weak-match sentence and forecast days from `engine/seasonNow.js` (tested); `weather.days` starts 92 days back, so always count from `weather.today`. The guided tours open only from the compass button.
+- `/docs` (`engine/liveDocs.js`): each pitch line names its source or says it is a plan, and matches `docs/BUSINESS_MODEL.md`; raise `DOCS_STORAGE_KEY` when the text changes.
 - Farmer home (redesign step 4): risk lights and the two most urgent action cards (`components/farmer/RiskLights.jsx`,
   `ActionCards.jsx`) come from `engine/farmerHome.js` over the store's `hazards` and `plan`; each card keeps calculated
   numbers, cited passages and AI wording apart. "I did this" goes to `actionLog` (farmer-reported) and every hazard
@@ -246,9 +272,14 @@ added there.
   officers are added in `land_officers`, never self-registered; identity comes only from the verified token.
   The four boundaries (চৌহদ্দি, `fieldSides` / `addWitness`, UI in `components/land/Chauhaddi.jsx`): sides come from the
   drawn boundary, the farmer names what is on each, and a neighbour's agree/dispute is evidence about the shared bund
-  only (V11_NEIGHBOURS), never ownership; a dispute suggests a field visit, not a clash. Sample applicants in
+  only (V11_NEIGHBOURS), never ownership; a dispute suggests a field visit, not a clash. Since 24 Dec 2026 an Agros account is enough:
+  a signed-in farmer or officer works on the server (`api/land.js` reads the account's cookie, Auth0 stays as the second way), anyone else sees the samples
+  on their device (`setLandPerson`). The land agent (`withAgentCheck` in `engine/landCase.js`, fixed rules, not AI) checks every application as it is sent,
+  answered or witnessed and writes `agent_check` into the chained log; it never changes a status, and one failed check is never "consistent". `V12_ACCOUNT` compares
+  the claim with the plot on the farmer's account. Place data: `api/_landPlaces.js` (server), `land/landCtx.js` (browser). The support list
+  (`components/land/LandBenefits.jsx`) is a possibility from `data/support/bd_support.js`, never a promise. Sample applicants in
   `land/landStore.js` are invented people on the labelled sample outlines; bump `SAMPLE_VER` when you change them.
-- National exchange (`/officer/exchange`) and ministry admin (`/officer/ministry`): every upazila (495 + 12 city
+- National exchange (`/officer/exchange`) and the sample officer register (`pages/officer/MinistryAdmin.jsx`, shown at `/admin/appoint` without an admin sign-in): every upazila (495 + 12 city
   corporations, `src/data/region/upazilas_bd.json`, `npm run data:upazilas`) on the OSM main-road graph
   (`roads_bd.json`, `npm run data:roads`; Overpass bans this machine, use the HOT raw-data API in overlapping tiles).
   Ledger, routing, cited truck rate/speed, shelf checks and the national min-cost max-flow plan (`planMatches`) are in
@@ -269,6 +300,13 @@ added there.
   recalled / invalid, never "correct". Officers recall at `/officer/receipts`; anyone checks at `/verify`. Ed25519 is
   kept (the cryptosuite requires it) though it is not post-quantum. Nearest DAE upazila office:
   `engine/agriOffices.js` over `npm run fetch:offices` (`agri_offices.json`), shown on `/farmer/help`.
+- 3D maps (`src/components/exchange3d/`): `ground.js` (satellite sources, no three.js), `stage.js` (shared light, trucks, trees), `town.js` (houses on
+  OSM outlines; the `plots` layer must stay, without it MapLibre drops the building data), `scene.js` (`/officer/exchange`), `tripScene.js` (one truck).
+  Roads, names, outlines and land are real; walls, roofs, trees and the road surface are drawn, and the page says so. Never draw a road where the map has
+  none: `spans` kind 3 is a dashed line. `components/admin/RealDistrictMap.jsx` tints districts over the same ground; `DistrictMap.jsx` is its fallback.
+- Live trip between two phones (`components/truck/RealTrip.jsx`, `supply/useLiveTrip.js`, `api/_track.js` at `/api/track`, rules `engine/liveTrip.js`): only the two
+  people of an accepted truck request, positions deleted on stop, at the end and after 24 h. It needs accounts on a server and the two `agros_trip*` tables.
+  Sample drivers stay a simulation marked DEMO (`LiveTrack.jsx`); both draw through `TripView`. Names ahead on the road: `engine/onTheWay.js`, never typed in.
 - Harvest page extras (ideas from AgriPulse AI, rebuilt, no AgriPulse code): "Will cut paddy dry this week?"
   (`engine/grainDrying.js`, `components/fields/GrainDryCheck.jsx`) reads the live hourly forecast against the rough rice
   EMC table copied from University of Arkansas FSA-1074 (`src/data/harvest/rice_emc.js`; US long-grain, so `MODEL`, an
@@ -330,6 +368,22 @@ added there.
   `components/farmer/SimpleFarmerDashboard.jsx`; a change to the farmer home usually needs both.
   Every Leaflet map needs `<StopOnLeave />` (`map/StopOnLeave.jsx`, already inside `MapFrame`); without it, a
   zoom animation still running when the page changes throws `_leaflet_pos` / `getZoom` errors after the map is gone.
+- The home page's films (`ClimateScene`, `OfficerLoopScene`, `LiveStrip`, played by `components/media/Film.jsx`) are Blender scenes, not footage: change
+  `scripts/build/film/` (`world.py` shared world, `shots.py` the ten shots, `cow.py`, `people.json`) and run `npm run films:home` (hours; `-- --only NAME`, `-- --pack` only
+  encodes). Frames wait in `.cache/film3d/frames/<shot>`: delete a shot's folder after changing it. Every motion is a function of the loop's time, so a loop has no jump; what
+  crosses the picture must come in and leave outside it. What a hand holds is fitted by touch (`Hand` in `paddy_crew.py`), never placed by eye. Keep the "3D illustration" labels.
+- The home page pauses CSS and SVG animation in sections far off screen (`components/useRestOffscreen.js`, `[data-rest]` in `index.css`): it ran some 270 at once without it.
+- The harvest landscape above the home footer (`components/art/PaddyHorizon.jsx`, scene in `art/paddy/`): a canvas with one
+  pixel to each screen pixel; a slow device redraws the crop less often, never at a lower resolution (that looked blurred).
+  The people are rendered 3D (MakeHuman, CC0): change `scripts/build/paddy_crew.{json,py}` and run `npm run paddy:crew`
+  (Blender with MPFB); never hand-edit `public/art/paddy/*.webp` or `art/paddy/crew.json`.
+  A `2` after a name (`carrier2`) is another person at the same work, so nobody is seen twice; narrow strips skip them. The country itself (far bank, palms, boats,
+  egrets, rice, the bund, clouds) is `scripts/build/paddy_land.py` over the home films' models and in the crew's light: `npm run paddy:land`, sizes and places in `land.json`.
+  In the bank, 0 m stands under the sun; the river's reflection, wind and ripples are drawn on the canvas.
+  Who has cut what by when is `art/paddy/harvest.js` (pure, tested): a hill goes at the frame the sickle takes it, so the cutters' `CUTS`, `FREE` and
+  `step` in the Blender script reach the page through `crew.json`. The doyel (footer and the home page's typed line) is `scripts/build/doyel.py`.
+- The Join page's paddy photo moves in the wind (`components/art/WindPaddy.jsx`): a WebGL2 shader over the real `goldenPaddy` photo, its field line,
+  tall grass and depth written for that one photo. The still `<Photo>` stays underneath and is what reduced motion, no WebGL and phones get.
 - `src/game/`: Harvest Horizon (ফসলের দিগন্ত; comments still say মাঠের মানুষ), the 3D farm game for the seven
   Bangladesh farmers, one per division (three.js in `game/three/`). Its simulation (`sim.js`) is pure and
   tested like the engine; keep rendering out of them. `three/stage.js` runs the loop through `renderer.setAnimationLoop`
@@ -366,6 +420,8 @@ added there.
 - Before changing behaviour, check `docs/THRESHOLDS.md` (crop thresholds), `docs/DATA_SOURCES.md` (update it when
   data changes), `docs/RADAR.md` (onset rule), `docs/VOICE.md` and `docs/MERGE.md`; for API or deployment work,
   `docs/SECURITY.md`.
+- Dates in the engine are UTC-midnight timestamps in ms. Use the helpers in `src/engine/dates.js` (`ymd`, `parseISO`,
+  `addDays`, `daysBetween`, `iso`), and `todayDhaka()` for today: local-time `Date` getters give the wrong day.
 - Style: ES modules and JSX as the surrounding code; PascalCase component files, lowercase engine and script files;
   match indentation and quotes. Keep calculations in `src/engine/`, not in pages.
 - Commits: short sentence-style subjects naming the user-visible change; call out generated data or config changes.
@@ -381,7 +437,7 @@ added there.
   empty and holds only the signed-in account's own records (the one-tap sample desk accounts were removed on request,
   14 Dec 2026; do not bring them back unless asked); numbers a person types wear the `OWN` tag. Without
   `DATABASE_URL` + `AGROS_SESSION_SECRET` the server fails closed and the browser keeps accounts and records locally.
-  Sign-up offers five roles (`SIGNUP_ROLES`: farmer, cold storage owner, buyer, truck driver, bank; co-op removed on
+  Sign-up offers six roles (`SIGNUP_ROLES`: farmer, buyer, seller, cold storage owner, truck driver, bank; co-op removed on
   request, 14 Dec 2026) and asks what a government form does: Bangla and English name, father's/husband's name, birth
   date (18+), gender, NID (required; a 17-digit NID must start with the birth year, a format check only), mobile,
   optional email (Gmail's own name rule), union, address, post code, and a future licence expiry for cold stores and
@@ -411,16 +467,49 @@ added there.
   trip is paid to on the road (`mayShare`), fixes snap to the road route and are rejected when bad (accuracy, age, jumps),
   the ETA blends the truck's own speed with the cited 19 km/h and shows a ±25% range. Sample drivers' positions are a
   seeded simulation marked DEMO. Messages never carry the delivery code (TT1), open only between the trip's customer and
-  driver (TT4) until 24 h after it ends; sample drivers' auto-replies are marked. Fixes and messages travel through
-  `supply/trackBus.js` (BroadcastChannel + localStorage), so they reach other tabs of the same browser only; between phones
-  needs a server route, which is not built. Thresholds in `docs/THRESHOLDS.md`.
+  driver (TT4) until 24 h after it ends; sample drivers' auto-replies are marked. In the demo booking, fixes and messages travel through
+  `supply/trackBus.js` (BroadcastChannel + localStorage), so they reach other tabs of the same browser only; between two phones see "Live trip". Thresholds in `docs/THRESHOLDS.md`.
 - **Added Tooling & Endpoints (Dec 2026):**
-  - `api/_health.js` at `/api/health` via `api/platform.js` (`api/health.test.js`): read-only capability/readiness check (`GET`/`HEAD`, `Cache-Control: no-store`, never leaks secrets), reports `schemaVersion: '2026-12-enterprise'`, `platformDomains: 15`, and boolean `security` hardening flags.
+  - `api/_health.js` at `/api/health` via `api/platform.js` (`api/health.test.js`): read-only capability/readiness check (`GET`/`HEAD`, `Cache-Control: no-store`, never leaks secrets), reports `schemaVersion: '2026-12-enterprise'`, `platformDomains: 19`, and boolean `security` hardening flags.
   - Enterprise DB hardening (`db/postgres/enterprise_hardening.sql`, verified by `node scripts/db/verify_schema.mjs`, applied via checksum-tracked `node scripts/db/migrate_neon.mjs [--dry-run]` which now includes `accounts.sql` + `enterprise_hardening.sql`): immutable `BEFORE UPDATE OR DELETE` triggers on `agros_audit_log` & `agros_ledger_entries`, advisory-locked `agros_append_audit()`, double-entry BDT escrow ledger, transactional `agros_outbox_events` queue with `dead_letter`, `agros_orders` OTP lockout (`otp_attempts`, `otp_locked_until`), `agros_schema_migrations`, retention cleanup function, and aligned `db/warehouse/agros_analytics.sql` views.
   - `api/_platform.js` adds transient Neon SQL retry/backoff, per-domain JWKS caching, `safeEqualHex`, `newEntityId`, `attachRequestId` (`X-Request-Id`), `HSTS`/`Permissions-Policy`, `recordLedgerEntry`, and `enqueueOutboxEvent`. `api/_market.js` uses `crypto.randomInt` OTP, timing-safe comparison, 5-miss OTP lockout, compensating stock rollback on order insert failure, self-order block, and single-review enforcement. `api/_users.js` & `api/_community.js` use composite keyset pagination. `api/_escrow.js` adds optional `X-Agros-Timestamp` replay protection and finalized-escrow guard. `api/_analytics.js` parallelizes its 7 SQL queries with `Promise.all`.
   - `api/_zapier.js` at `/api/zapier` via `api/platform.js` (`api/zapier.test.js`): Zapier Catch Hook bridge (`ZAPIER_WEBHOOK_URL`), strictly gated on `approvedByHuman === true` and `detectRedLines()`.
   - `api/doctor.js`, `api/agent.js`, `api/transcribe.js`: default to Gemini 4 (`gemini-4-hydrogen`, deep mode `gemini-4-neon`/`gemini-4-argon`, fallback `gemini-3.5-flash-lite`; Chakra then `gemini-3.1-flash-lite`, each with its own free allowance of 15 a minute per key: a key refused for the minute rests as long as Google says, `restFor`); `api/_rateLimit.js` enforces a 4s Upstash fetch timeout.
   - `scripts/bot/agros_bot.mjs` (`scripts/bot/agros_bot.test.js`, `.github/workflows/agros-bot.yml`): test-gated Agros Bot restricted to `api/*.js` / `api/*.test.js` (`npm test && npm run build` with automatic rollback on failure; runs with clean hermetic test env).
   - `scripts/bot/verify_or_keep.sh` (Agros Bot and Refresh data workflows): runs `npm test && npm run build` after a refresh; a refreshed file that fails (e.g. a rebuilt Chakra knowledge base one passage under the `semanticSearch` floor) gets its committed copy back and the rest is kept. Never lower a test floor to make a run pass. The game's season test seeds `Math.random` (it failed about 1 run in 20 unseeded); keep tests that use randomness seeded.
+  - Agros Bot on Telegram (`docs/TELEGRAM_BOT.md`): report wording and rules in `src/engine/farmReport.js` (pure, tested; fixed Bangla text, no dose, no diagnosis), questions (typed or voice) answered by `api/agent.js` and filtered by `src/engine/botAnswer.js`, crop photos read by Agros's own models (`scripts/bot/own_model.mjs`), checked by `api/doctor.js` and the blind second look (`api/_secondlook.js`), voted on and worded by `src/engine/botMedia.js` (asks consent once; one name only when the cloud doctor and another agent agree and nobody leans elsewhere, else suspects; measured in `src/data/models/bot_held_eval.json`, whose photos must never be used to choose a rule (use `--tune`); never a spray; a photo is kept and retried while the AI is busy), runner `scripts/bot/telegram_bot.mjs`, local n8n workflows (`workflows/n8n/agros_{telegram_daily,events,watch}.json`: timetable, the app's approved events, site and GitHub watch; office wording in `src/engine/officeNotice.js`), installed by `scripts/bot/install_telegram.sh` (launchd). Phone numbers and chat ids stay in `.agros-bot/` (git-ignored); never commit them. A farmer joins only by sharing their own contact, and one copy runs at a time.
+  - `tellOffice(kind, record)` (`src/engine/n8nBridge.js`) reports a person's tap (request, booking, trip, papers, loan, account) to the office through n8n; its `NOTICES` may carry kind, crop, weight, money and place, never a name, phone, paper number or code (tested). `N8N_EVENTS` is the one list of events.
+  - Container (`docs/DEPLOYMENT.md`): `deploy/server.mjs` serves `dist/` and `api/` from `vercel.json`'s rules; `deploy/Dockerfile`, `deploy/k8s/`. A new model file or a module that calls a model must be added to `docs/governance/ai_register.json`, or `scripts/ml/ai_register.test.js` fails.
   - Crop doctor GPU notebooks: `notebooks/local_gpu/make_local.py` (6 round 3 jobs) and `--new` (26 crops with no phone model, `NEW_CROPS` in `run_doctor_crops.py`, one AgML set each); each notebook runs on Colab, Kaggle or an own GPU, tries 4 settings and picks on validation photos only (results JSON carries `validation`).
   - Android APK (`capacitor.config.json`, `android/`, `agros-android.apk`): wraps `dist/` via Capacitor (`base: './'`, `HashRouter`); Gradle builds require JDK 21 (`openjdk@21`) and Android SDK (`~/Library/Android/sdk`), plus `npx cap sync android` after `npm run build`.
+  - Business and impact page (`/business`, `pages/public/Business.jsx`): cost of an AI answer from tokens the provider reported (`docs/evidence/ai_cost.json`, written by `npm run evidence -- --live` through `scripts/lib/usage_meter.mjs`) times the published prices in `src/engine/costToServe.js` (re-check them with their date, never from memory); KPIs, growth gates and what travels abroad in `src/data/impactKpis.js`. A KPI with no measurement stays `pilot`, with no value.
+  - Fairness (`npm run eval:fairness`, `-- --photos` re-scores the phone models): the gap by language, crop and place in `docs/evidence/fairness.json`, copied into EVIDENCE.md by `npm run evidence`. Show the weak groups too.
+  - SMS (`api/_sms.js`, `/api/sms`, `npm run sms:test -- 01...`): an Android phone running SMSGate or a BulkSMSBD account; only an active officer's session, `approvedByHuman`, red-line check, no number in a log, a file or the repo. While testing set `SMS_ALLOW_ONLY`. "accepted" is the gateway's word, never "delivered".
+  - Google's free tier gives 20 `gemini-4-hydrogen` requests a day for each project; `poolCall` stops after three keys that are out for the day and the caller moves to its next model.
+  - First load: keep Chakra's knowledge base out of the entry chunk (`JudgeSmsQrDemo` and `@sentry/react` load on demand); a static import of `voice/brain.js` or `chakraLLM.js` from the home page, a layout or the store brings 1.4 MB back.
+- Accounts, second layer (24 Dec 2026):
+  - `/join` is a step-by-step wizard, `/login` one picker for eight kinds with their samples below. What the account pages share is in `components/accounts/roleUi.jsx`.
+    `engine/signupAgent.js` checks each sign-up on the server (NID, licence, vehicle or plot used twice, dates); it advises, the officer decides. Land details
+    are optional, reviewed on their own (`op: 'land'`), and "seen" never means ownership.
+  - One-time codes: `api/_otp.js` (SMS, Telegram bot, email; on a local server only, a code on the screen marked DEMO, which can never reset a password).
+    `verified.phone` is true only for a code that went to that phone. SMS sending is shared through `api/_smsSend.js`.
+  - Who is signed in: only `readLiveSession(req, secret, accountOf)` (with `accountReader(env)` where there is no store). It reads the row again, so a changed
+    password or a suspension ends the session. Never trust the cookie's own role.
+  - Requests between accounts: `api/_connect.js`, `engine/connect.js`; people are named by a random `public_id`, and phone numbers open only after both agree. An officer may write first (`notice`), only inside
+    the own upazila; nobody else can look up a farmer. `accounts/InboxProvider.jsx` is the one inbox: `<InboxBell>` in every portal's header, the drawer, and `open({ kind, details })` to start a filled-in request (a sold crop leads to a truck through `nextAsk`).
+    "News" is a request changed since that side last opened it; your own answer is never news to you.
+  - A limit for a signed-in person passes `who: me.id` to `rateLimit`; without it the limit is per internet address, which a whole hall or phone cell in Bangladesh shares.
+  - A signed-in farmer's own name is for the screen only (`accounts/useSignedInFarmer.js`); never send it to an AI model.
+  - Their own field (`engine/ownField.js`, tested; `op: 'field'` in `api/_accounts.js`, `components/farmer/OwnField.jsx`): marked on My field with the pin, kept in the account's `details.field` under a random `OWN-…` id,
+    and laid beside the sample farmers in the store (`s.own`; `farmers` and `parcels`, the officer's lists, never hold it). The union comes from the pin, never typed. Until it is marked, and for an account outside the seven
+    upazilas with a climate record, the pages show a sample field and say so. It is the farmer's own word (`OWN`): never call it registered or checked. Up to ten fields and
+    their boundaries are kept (`changeOwnField`, one rule for server and demo; a boundary's `checked` is always null, and the office queue never carries the place). Outside the seven, `HereForecast.jsx` gives the live forecast and
+    spray hours for the account's own upazila headquarters, never crop advice.
+  - `api/_anchor.js` seals the audit log's hashes into Bitcoin through OpenTimestamps, once a day. Say "waiting" until a block confirms it.
+  - Officers and admins are appointed, never self-registered: an admin at `/admin/appoint` (`op: 'appoint'`), or the database owner with
+    `scripts/db/appoint_officer.mjs` (the only way to make an admin). They set a password with "Forgot password", so SMS or Telegram must work first.
+  - Local database: `DATABASE_URL` in `.env.local` ends in `/agros_local`; sample sign-ins (`dev_officer`) work only there or in memory. Never point it at the live database.
+- Admin portal (`/admin`, `pages/admin/AdminPortal.jsx`, rules `engine/national.js`, tested): every upazila office with its officer (`agri_offices.json`), this monsoon and spring heat,
+  yields then and later (`national_crops.json`, `npm run fetch:national`), and problems. One sample admin only. 507 places (495 upazilas + 12 city areas), 482 named officers: never
+  write another number. NASA POWER's rain and heat step in 2017, so a year is compared only with 2017 on (`BASE_FROM`). GDHY's rice seasons are "main" and "second": do not call
+  them Aman and Boro. "No officer named" is about the website, not a vacant post. Live counts (`?op=national`) carry no names and are for admins only.

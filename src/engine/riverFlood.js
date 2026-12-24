@@ -197,3 +197,51 @@ export function haorFlashFloodAlert({
     tags: fallbackUsed ? ['SAT', 'MODEL', 'RULE'] : ['STATION', 'RULE'],
   };
 }
+
+// ── The haor watch, from live forecasts only ──────────────────────────────────────────────────────────────────────
+// Flash floods reach the Sylhet haors from rain on the Khasi–Jaintia hills of Meghalaya, just north of Gowainghat.
+// These are two forecast points there, not gauges: the plateau edge near Cherrapunji and the foothills near Dawki.
+export const UPSTREAM_POINTS = [
+  { id: 'cherrapunji', name: { bn: 'চেরাপুঞ্জি', en: 'Cherrapunji' }, lat: 25.28, lon: 91.72 },
+  { id: 'dawki', name: { bn: 'ডাউকি', en: 'Dawki' }, lat: 25.18, lon: 92.02 },
+];
+export const upstreamRainUrl = (pts = UPSTREAM_POINTS) =>
+  `https://api.open-meteo.com/v1/forecast?latitude=${pts.map((p) => p.lat).join(',')}&longitude=${pts.map((p) => p.lon).join(',')}&daily=precipitation_sum&forecast_days=4&timezone=Asia%2FDhaka`;
+
+// → { points: [{ id, days: [{ d, rain }] }], url } or null when the forecast cannot be had.
+export async function fetchUpstreamRain({ timeout = 15000 } = {}) {
+  const url = upstreamRainUrl();
+  const ctl = new AbortController();
+  const to = setTimeout(() => ctl.abort(), timeout);
+  try {
+    const r = await fetch(url, { signal: ctl.signal });
+    if (!r.ok) return null;
+    const j = await r.json();
+    const points = UPSTREAM_POINTS.map((p, i) => ({ id: p.id, days: (j[i]?.daily?.time ?? []).map((d, k) => ({ d, rain: j[i].daily.precipitation_sum?.[k] ?? null })) }));
+    return points.some((p) => p.days.some((x) => x.rain != null)) ? { points, url } : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(to);
+  }
+}
+
+// The wettest two days in a row upstream, and the river against its own past. A part that could not be fetched is
+// "not checked", never "safe": level is null when neither is known, and `partial` is set when one is missing.
+// Rain steps (60 and 120 mm in two days) are the app's own assumption; no gauge or radar is read here.
+export function haorWatch({ rain = null, river = null, levels = null, today }) {
+  let up = null;
+  for (const p of rain?.points ?? []) {
+    const ds = p.days.filter((x) => x.rain != null && parseISO(x.d) >= today);
+    for (let i = 0; i + 1 < ds.length; i++) {
+      if (daysBetween(parseISO(ds[i].d), parseISO(ds[i + 1].d)) !== 1) continue;
+      const mm = Math.round(ds[i].rain + ds[i + 1].rain);
+      if (!up || mm > up.mm) up = { mm, from: ds[i].d, to: ds[i + 1].d, point: p.id };
+    }
+  }
+  const flow = riverFloodCheck({ river, levels, today, haor: true });
+  if (!up && !flow) return { level: null, partial: true, rain: null, flow: null };
+  const byRain = !up ? 0 : up.mm >= BARAK_36H_RAIN_HIGH_MM ? 2 : up.mm >= BARAK_36H_RAIN_MEDIUM_MM ? 1 : 0;
+  const byFlow = flow?.found ? 2 : 0;
+  return { level: ['none', 'medium', 'high'][Math.max(byRain, byFlow)], partial: !up || !flow, rain: up, flow };
+}

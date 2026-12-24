@@ -2,7 +2,7 @@
 // opens a shop, lists products at their own price (OWN), and takes farmers' orders the moment they are placed
 // (accept, pack, send, hand over with the farmer's code, or refuse with a reason). Seed, fertiliser and pesticide need
 // the licence number; the office marks it seen. Rules: engine/krishiDokan.js. State: shop/dokanStore.js (this browser).
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Store, Package, ClipboardList, BarChart3, LogOut, Plus, BadgeCheck, ShieldAlert, Eye, EyeOff } from 'lucide-react';
 import { useStore } from '../../store';
@@ -11,6 +11,10 @@ import { dokan, useDokan } from '../../shop/dokanStore';
 import { CATEGORIES, LICENCES, UNITS, MACHINE_TYPES, machineOf, categoryOf, licenceState, listingProblems, sellerAdvance, sellerRefuse, deliver, sellerScore, OPEN } from '../../engine/krishiDokan';
 import { UPAZILAS } from '../../data/upazilas';
 import { num } from '../../engine/dates';
+import { upazilaName } from '../../engine/upazilaIds';
+import { useAccounts } from '../../accounts/AccountsProvider';
+import PasswordSignIn from '../../components/accounts/PasswordSignIn';
+import ConnectPanel from '../../components/accounts/ConnectPanel';
 import PesticideComplianceCard from '../../components/shared/PesticideComplianceCard';
 import OrderTrackerCard from '../../components/shared/OrderTrackerCard';
 
@@ -27,6 +31,10 @@ const STEP_BTN = { placed: ['অর্ডার নিন', 'Accept'], accepted:
 export default function SellerDesk() {
   const { T, L, s } = useStore();
   const db = useDokan();
+  const { me: acct, logout } = useAccounts();
+  const own = acct?.role === 'seller' && acct.status === 'active' ? acct : null;
+  // Signed in as an approved seller: the desk is that account's own shop.
+  useEffect(() => { if (own) dokan.openAccountShop(own); }, [own?.id]);
   const me = db.sellers.find((x) => x.id === db.me);
   const [params, setParams] = useSearchParams();
   const tab = params.get('tab') || 'orders';
@@ -36,6 +44,7 @@ export default function SellerDesk() {
   const run = (f) => { try { f(); setErr(''); } catch (e) { setErr(e.message); } };
 
   if (!me) return <SellerGate T={T} L={L} db={db} />;
+  const placeOf = UPAZILAS[me.upazila]?.name ?? { bn: upazilaName(me.upazila, 'bn'), en: upazilaName(me.upazila, 'en') };
   const orders = db.orders.filter((o) => o.sellerId === me.id);
   const open = orders.filter((o) => OPEN.has(o.status));
   const listings = db.listings.filter((l) => l.sellerId === me.id);
@@ -45,14 +54,15 @@ export default function SellerDesk() {
   return (
     <div className="page-shell pb-16 pt-[calc(var(--ag-bar-h,0px)+108px)]">
       <PageHeader eyebrow={T('বিক্রেতার ডেস্ক · কৃষি দোকান', 'Seller desk · Krishi Dokan')} title={L(me.name)}
-        subtitle={T(`${L(UPAZILAS[me.upazila]?.name ?? { bn: me.upazila, en: me.upazila })} · কৃষকের অর্ডার এখানে সাথে সাথে আসে`, `${L(UPAZILAS[me.upazila]?.name ?? { bn: me.upazila, en: me.upazila })} · farmers’ orders arrive here the moment they are placed`)}
+        subtitle={T(`${L(placeOf)} · কৃষকের অর্ডার এখানে সাথে সাথে আসে`, `${L(placeOf)} · farmers’ orders arrive here the moment they are placed`)}
         tags={[me.sample ? 'DEMO' : 'OWN']}
-        action={<Button variant="secondary" onClick={() => dokan.signOutSeller()}><LogOut size={16} />{T('বের হোন', 'Sign out')}</Button>} />
+        action={<Button variant="secondary" onClick={() => { dokan.signOutSeller(); if (own && me.accountId) logout(); }}><LogOut size={16} />{T('বের হোন', 'Sign out')}</Button>} />
       <div role="tablist" className="mb-4 flex flex-wrap gap-2">
         {TABS.map(([id, Icon, label]) => <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => go(id)} className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-[14px] font-semibold ${tab === id ? 'bg-primary-700 text-white' : 'bg-white ring-1 ring-border hover:bg-primary-50'}`}><Icon size={16} />{label}</button>)}
       </div>
       {err && <Note tone="warn" className="mb-3">{err}</Note>}
 
+      {tab === 'orders' && own && me.accountId === own.id && <div className="mb-4"><ConnectPanel me={own} /></div>}
       {tab === 'orders' && (orders.length === 0 ? <EmptyState icon={ClipboardList} title={T('এখনো অর্ডার নেই', 'No orders yet')} text={T('কৃষক কৃষি দোকানে আপনার পণ্য কিনলে এখানে আসবে।', 'When a farmer buys your products in Krishi Dokan, the order lands here.')} /> : (
         <div className="space-y-3">
           {(() => {
@@ -193,25 +203,14 @@ function ShopProfile({ me, T, L }) {
 }
 
 function SellerGate({ T, L, db }) {
-  const [f, setF] = useState({ bn: '', en: '', upazila: 'godagari', phone: '' });
-  const ok = f.bn.trim() && /^01[3-9]\d{8}$/.test(f.phone.replace(/[\s-]/g, ''));
   return (
     <div className="page-shell pb-16 pt-[calc(var(--ag-bar-h,0px)+108px)]">
       <PageHeader eyebrow={T('বিক্রেতা · কৃষি দোকান', 'Seller · Krishi Dokan')} title={T('কৃষকের কাছে সরাসরি বিক্রি করুন', 'Sell straight to farmers')}
         subtitle={T('বীজ-সারের দোকান, মুদি, যন্ত্রের দোকান বা যন্ত্রের মালিক: দোকান খুলুন, নিজের দামে পণ্য দিন, অর্ডার সাথে সাথে পান।', 'Input dealer, grocer, tool shop or machine owner: open a shop, list at your own price, get orders the moment they are placed.')} tags={['OWN']} />
       <div className="grid gap-4 lg:grid-cols-2">
         <Card className="p-4">
-          <form onSubmit={(e) => { e.preventDefault(); if (ok) dokan.signUpSeller({ name: { bn: f.bn.trim(), en: (f.en || f.bn).trim() }, upazila: f.upazila, phone: f.phone.replace(/[\s-]/g, '') }); }} className="space-y-2.5">
-            <p className="text-[15px] font-bold">{T('নতুন দোকান খুলুন', 'Open a new shop')}</p>
-            <label className="block text-[13px] font-semibold">{T('দোকানের নাম (বাংলা)', 'Shop name (Bangla)')}<Input value={f.bn} onChange={(e) => setF({ ...f, bn: e.target.value })} required /></label>
-            <label className="block text-[13px] font-semibold">{T('দোকানের নাম (ইংরেজি)', 'Shop name (English)')}<Input value={f.en} onChange={(e) => setF({ ...f, en: e.target.value })} /></label>
-            <div className="grid grid-cols-2 gap-2">
-              <label className="text-[13px] font-semibold">{T('উপজেলা', 'Upazila')}<Select value={f.upazila} onChange={(e) => setF({ ...f, upazila: e.target.value })}>{Object.values(UPAZILAS).map((u) => <option key={u.id} value={u.id}>{L(u.name)}</option>)}</Select></label>
-              <label className="text-[13px] font-semibold">{T('মোবাইল', 'Mobile')}<Input inputMode="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} placeholder="01XXXXXXXXX" /></label>
-            </div>
-            <Button type="submit" disabled={!ok}>{T('দোকান খুলুন', 'Open the shop')}</Button>
-            <p className="text-[12px] text-muted">{T('এখন দোকান এই ব্রাউজারে থাকে। লেনদেনের আগে উপজেলা অফিস কাগজ দেখে।', 'For now the shop lives in this browser. The upazila office sees the papers before trading.')}</p>
-          </form>
+          <p className="mb-3 text-[17px] font-bold">{T('নিজের দোকানে ঢুকুন, বা নতুন দোকান খুলুন', 'Open your own shop, or start a new one')}</p>
+          <PasswordSignIn fixedRole="seller" home="/seller" />
         </Card>
         <Card className="p-4">
           <p className="text-[15px] font-bold">{T('নমুনা দোকান খুলে দেখুন', 'Open a sample shop to look around')} <Tags list={['DEMO']} /></p>

@@ -9,6 +9,8 @@ phosphorus, potash, sulphur, zinc or boron (those come from SRDI's union data, b
 ISRIC asks for at most 5 requests a minute, so a full run takes about 15 minutes; answers are cached in
 .cache/data/soilgrids/.
     python3 scripts/build/build_soil.py
+    python3 scripts/build/build_soil.py --fields   # only the registered fields (after moving some); the unions stay as saved
+With --fields, a field SoilGrids does not answer for takes its union's saved soil, marked `from: union`; run it again later.
 """
 import json
 import sys
@@ -28,6 +30,9 @@ SG = CACHE / 'soilgrids'
 _last = [0.0]
 
 
+FIELDS_ONLY = '--fields' in sys.argv
+
+
 def get(url, name):
     path = SG / name
     if path.exists():
@@ -35,15 +40,17 @@ def get(url, name):
     wait = 12.5 - (time.time() - _last[0])  # 5 requests a minute
     if wait > 0:
         time.sleep(wait)
-    for i in range(5):
+    for i in range(1 if FIELDS_ONLY else 5):
         try:
             _last[0] = time.time()
-            j = json.load(urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'agrovision-data-build'}), timeout=120))
+            j = json.load(urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'agrovision-data-build'}), timeout=30 if FIELDS_ONLY else 120))
             SG.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps(j))
             return j
         except Exception as e:  # 429/502 from a busy server: back off
-            print(f'    retry {i + 1}: {e}')
+            print(f'    retry {i + 1}: {e}', flush=True)
+            if FIELDS_ONLY:
+                raise ConnectionError(name) from e
             time.sleep(30 * (i + 1))
     raise SystemExit(f'SoilGrids did not answer for {name}')
 
@@ -113,7 +120,7 @@ def main():
     prov = {'status': 'REAL', 'dataset': 'ISRIC SoilGrids 2.0, 250 m, top 30 cm (thickness-weighted mean of 0-5, 5-15, 15-30 cm)',
             'license': 'CC BY 4.0', 'url': 'https://soilgrids.org', 'retrieved': today,
             'notes': 'A model estimate for each 250 m cell, not a soil test. Plant-available P, K, S, Zn and B are not in SoilGrids; see srdi_frs.json.'}
-    for key in ('godagari', 'dhamrai', 'sitakunda', 'dacope', 'bakerganj', 'gangachara', 'gowainghat'):
+    for key in ('godagari', 'dhamrai', 'sitakunda', 'dacope', 'bakerganj', 'gangachara', 'gowainghat') if not FIELDS_ONLY else ():
         places = json.loads((GEO / f'{key}_places.json').read_text(encoding='utf-8'))
         unions = {}
         for u in places['unions']:
@@ -133,10 +140,23 @@ def main():
             if s:
                 unions[uid] = {**s, 'at': at, 'drainage': drainage(s['wrb'])}
         write_json(SRC_DATA / 'soil' / f'soil_{key}.json', {'provenance': prov, 'unions': unions})
-    fields = {}
+    saved = json.loads((SRC_DATA / 'soil' / 'soil_fields.json').read_text(encoding='utf-8'))['fields']
+    fields, down = {}, 0
     for p in json.loads((SRC_DATA / 'fields' / 'parcels.json').read_text(encoding='utf-8'))['parcels']:
         print(f"  field {p['id']}", flush=True)
-        s = point(p['lat'], p['lon'], f"field-{p['id']}-{p['lat']}-{p['lon']}")
+        old = saved.get(p['id'])
+        if FIELDS_ONLY and old and old['at'] == [p['lat'], p['lon']] and not old.get('from'):
+            fields[p['id']] = old
+            continue
+        try:
+            if down >= 2:
+                raise ConnectionError('SoilGrids is not answering')
+            s = point(p['lat'], p['lon'], f"field-{p['id']}-{p['lat']}-{p['lon']}")
+        except ConnectionError:
+            down += 1
+            u = json.loads((SRC_DATA / 'soil' / f"soil_{p['upazila']}.json").read_text(encoding='utf-8'))['unions'][p['union']]
+            fields[p['id']] = {**u, 'from': 'union'}
+            continue
         if s:
             fields[p['id']] = {**s, 'at': [p['lat'], p['lon']], 'drainage': drainage(s['wrb'])}
     write_json(SRC_DATA / 'soil' / 'soil_fields.json', {'provenance': prov, 'fields': fields})

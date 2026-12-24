@@ -117,15 +117,22 @@ const devAccountsApi = (env) => ({
   name: 'dev-accounts-api',
   apply: 'serve',
   configureServer(server) {
-    for (const k of ['DATABASE_URL', 'AGROS_SESSION_SECRET']) if (env[k] && !process.env[k]) process.env[k] = env[k];
+    for (const k of ['DATABASE_URL', 'AGROS_SESSION_SECRET', 'N8N_WEBHOOK_URL', 'N8N_WEBHOOK_SECRET', 'ZAPIER_WEBHOOK_URL', 'AGROS_N8N_BOT_SECRET', 'TELEGRAM_BOT_USERNAME', 'SMS_GATE_URL', 'SMS_GATE_USER', 'SMS_GATE_PASSWORD', 'BULKSMSBD_API_KEY', 'BULKSMSBD_SENDER_ID', 'SMS_ALLOW_ONLY', 'RESEND_API_KEY', 'OTP_EMAIL_FROM', 'OTP_DAILY_MAX']) if (env[k] && !process.env[k]) process.env[k] = env[k];
     // /api/accounts and /api/trade share one in-memory store in dev (api/_accounts.js devStore), so records see accounts.
     for (const [route, file] of [
       ['/api/accounts', './api/_accounts.js'],
       ['/api/trade', './api/_trade.js'],
+      ['/api/land', './api/land.js'],
       ['/api/bazar', './api/_bazar.js'],
       ['/api/agents', './api/_agents.js'],
       ['/api/health', './api/_health.js'],
       ['/api/secondlook', './api/_secondlook.js'],
+      ['/api/sms', './api/_sms.js'],
+      ['/api/anchor', './api/_anchor.js'],
+      ['/api/connect', './api/_connect.js'],
+      ['/api/track', './api/_track.js'],
+      ['/api/n8n', './api/_n8n.js'],
+      ['/api/zapier', './api/_zapier.js'],
       ['/api/users', './api/_users.js'],
       ['/api/market', './api/_market.js'],
       ['/api/community', './api/_community.js'],

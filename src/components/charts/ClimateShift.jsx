@@ -102,7 +102,7 @@ function ClimateShiftView() {
     <section className="py-16 sm:py-20">
       <div className="page-shell grid items-start gap-10 lg:grid-cols-[1fr_1.15fr] [&>*]:min-w-0">
         <figure ref={fig} data-reveal className="relative overflow-hidden rounded-[22px] shadow-[var(--shadow-card)] lg:sticky lg:top-24">
-          <ClimateScene country="bangladesh" rain={sceneRain} />
+          <ClimateScene rain={sceneRain} paused={!playing} />
           <button type="button" onClick={() => setPlaying((v) => !v)} className="absolute bottom-3 right-3 grid h-9 w-9 place-items-center rounded-full bg-black/45 text-white backdrop-blur-md transition hover:bg-black/60 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/50" aria-label={playing ? T('থামান', 'Pause the seasons') : T('চালান', 'Play the seasons')}>
             {playing ? <Pause size={15} /> : <Play size={15} className="fill-current" />}
           </button>

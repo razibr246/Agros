@@ -262,7 +262,7 @@ export function buildDemo({ today = DEMO_TODAY } = {}) {
   const heroes = [
     // Rahim and Razib work on the main field of their upazila office registry (parcels.json; real cropland).
     { id: 'RAHIM', name: { en: 'Rahim Uddin', bn: 'রহিম উদ্দিন' }, union: 'Deopara', village: 'Purbapara', villageBn: 'পূর্বপাড়া',
-      lat: 24.4125, lon: 88.5023, area_dec: 66, last_crop: 'boro', irrigation: 'dtw', hero: true },
+      lat: 24.41405, lon: 88.49923, area_dec: 37, last_crop: 'boro', irrigation: 'dtw', hero: true },
     { id: 'SELINA', name: { en: 'Selina Begum', bn: 'সেলিনা বেগম' }, union: 'Char Ashariadaha', village: 'Madhyapara', villageBn: 'মধ্যপাড়া',
       lat: 24.4110, lon: 88.3420, area_dec: 50, last_crop: 'tomato', irrigation: 'none', hero: true },
     { id: 'JALAL', name: { en: 'Jalal Pramanik', bn: 'জালাল প্রামানিক' }, union: 'Rishikul', village: 'Uttarpara', villageBn: 'উত্তরপাড়া',
@@ -270,19 +270,19 @@ export function buildDemo({ today = DEMO_TODAY } = {}) {
     // Dhamrai: mustard then Boro on a shallow tube well, the usual Chauhat pattern.
     // His mobile is the demo phone: Chakra Agent's SMS to a button phone go to this number.
     { id: 'RAZIB', name: { en: 'Razib Miah', bn: 'রাজিব মিয়া' }, union: 'Chauhat', village: 'Chauhat', villageBn: 'চৌহাট',
-      lat: 24.0233, lon: 90.079, area_dec: 50, last_crop: 'mustard', irrigation: 'stw', hero: true, mobile: '01927228826' },
+      lat: 24.02341, lon: 90.08091, area_dec: 54, last_crop: 'mustard', irrigation: 'stw', hero: true, mobile: '01927228826' },
     // The five division story farmers (data/stories.js), in real GeoNames villages, on fields that are cropland in
     // the 2025 Esri / Impact Observatory 10 m land cover. The people are composite characters.
     { id: 'DIDARUL', name: { en: 'Md. Didarul Alam', bn: 'মো. দিদারুল আলম' }, union: 'Saidpur', village: 'Jafarnagar', villageBn: 'জাফরনগর',
-      lat: 22.63, lon: 91.605, area_dec: 140, last_crop: 'tomato', irrigation: 'stw', hero: true },
+      lat: 22.61593, lon: 91.61246, area_dec: 57, last_crop: 'tomato', irrigation: 'stw', hero: true },
     { id: 'PRAHLAD', name: { en: 'Prahlad Chandra Roy', bn: 'প্রহ্লাদ চন্দ্র রায়' }, union: 'Tildanga', village: 'Tildanga', villageBn: 'তিলডাঙ্গা',
-      lat: 22.59, lon: 89.4725, area_dec: 180, last_crop: 'boro', irrigation: 'none', hero: true },
+      lat: 22.59128, lon: 89.47272, area_dec: 173, last_crop: 'boro', irrigation: 'none', hero: true },
     { id: 'KADER', name: { en: 'Abdul Kader Howlader', bn: 'আবদুল কাদের হাওলাদার' }, union: 'Garuria', village: 'Nilganj', villageBn: 'নীলগঞ্জ',
-      lat: 22.5654, lon: 90.3896, area_dec: 150, last_crop: 'boro', irrigation: 'stw', hero: true },
+      lat: 22.55637, lon: 90.38346, area_dec: 96, last_crop: 'boro', irrigation: 'stw', hero: true },
     { id: 'MOFIZUL', name: { en: 'Md. Mofizul Islam', bn: 'মো. মফিজুল ইসলাম' }, union: 'Kolkanda', village: 'Dakshin Kolkonda', villageBn: 'দক্ষিণ কোলকোন্দ',
-      lat: 25.8701, lon: 89.20271, area_dec: 160, last_crop: 'wheat', irrigation: 'stw', hero: true },
+      lat: 25.89163, lon: 89.21208, area_dec: 60, last_crop: 'wheat', irrigation: 'stw', hero: true },
     { id: 'RAHIMA', name: { en: 'Rahima Begum', bn: 'রহিমা বেগম' }, union: 'Rustampur', village: 'Kurikhola', villageBn: 'কুড়িখোলা',
-      lat: 25.09832, lon: 91.88955, area_dec: 140, last_crop: 'boro', irrigation: 'stw', hero: true },
+      lat: 25.11532, lon: 91.90414, area_dec: 51, last_crop: 'boro', irrigation: 'stw', hero: true },
   ];
   farmers.unshift(...heroes);
 

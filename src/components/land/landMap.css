@@ -1,0 +1,5 @@
+/* Labels on the land application map: readable on a satellite photo, small enough not to hide the field. */
+.leaflet-tooltip.land-side, .leaflet-tooltip.land-dag { border: 0; border-radius: 8px; padding: 3px 7px; font: 500 12px/1.35 inherit; font-family: inherit; box-shadow: 0 1px 4px rgb(0 0 0 / .4); }
+.leaflet-tooltip.land-side { background: rgb(255 255 255 / .94); color: #13261b; }
+.leaflet-tooltip.land-dag { background: rgb(19 38 27 / .88); color: #fff; text-align: center; }
+.leaflet-tooltip.land-side::before, .leaflet-tooltip.land-dag::before { display: none; }

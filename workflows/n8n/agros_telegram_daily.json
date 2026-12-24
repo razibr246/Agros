@@ -1,0 +1,158 @@
+{
+  "id": "agrosTelegramDaily",
+  "name": "Agros Bot: daily farm report and warnings",
+  "active": false,
+  "nodes": [
+    {
+      "id": "note",
+      "name": "Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -220
+      ],
+      "parameters": {
+        "width": 620,
+        "height": 180,
+        "content": "## Agros Bot timetable\nEvery 2 minutes: ask Agros Bot (scripts/bot/telegram_bot.mjs, same computer) which farmers are due, then order each message. The bot reads the satellite, forecast and river, writes the report and sends it on Telegram.\n\nThe secret is filled in by scripts/bot/install_telegram.sh. No phone number or bot token is kept in n8n."
+      }
+    },
+    {
+      "id": "clock",
+      "name": "Every 2 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "due",
+      "name": "Who is due?",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5690/due",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-agros-n8n-secret",
+              "value": "__AGROS_N8N_BOT_SECRET__"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        }
+      }
+    },
+    {
+      "id": "split",
+      "name": "One farmer at a time",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "fieldToSplitOut": "jobs",
+        "options": {}
+      }
+    },
+    {
+      "id": "send",
+      "name": "Send on Telegram",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5690/send",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-agros-n8n-secret",
+              "value": "__AGROS_N8N_BOT_SECRET__"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ farmerId: $json.farmerId, kind: $json.kind }) }}",
+        "options": {
+          "timeout": 180000,
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1000
+            }
+          }
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every 2 minutes": {
+      "main": [
+        [
+          {
+            "node": "Who is due?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Who is due?": {
+      "main": [
+        [
+          {
+            "node": "One farmer at a time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One farmer at a time": {
+      "main": [
+        [
+          {
+            "node": "Send on Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Dhaka",
+    "saveDataSuccessExecution": "none"
+  }
+}

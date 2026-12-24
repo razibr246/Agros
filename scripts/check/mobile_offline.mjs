@@ -11,7 +11,7 @@ import { writeFileSync, readFileSync, mkdirSync, existsSync } from 'node:fs';
 const ROOT = new URL('../../', import.meta.url);
 const PORT = 4318;
 const BASE = `http://localhost:${PORT}/`;
-const PAGES = ['/', '/login', '/farmer', '/farmer/plan', '/farmer/impact', '/farmer/support', '/officer', '/officer/triage', '/officer/alerts', '/officer/requests'];
+const PAGES = ['/', '/login', '/farmer', '/farmer/plan', '/business', '/farmer/impact', '/farmer/support', '/officer', '/officer/triage', '/officer/alerts', '/officer/requests'];
 const OFFLINE = ['/', '/farmer', '/officer/triage'];
 // Network noise that is not a page fault: map tiles and live forecasts can fail on a slow link, and these are logged
 // by the browser rather than the app.

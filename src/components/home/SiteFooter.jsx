@@ -47,7 +47,7 @@ function useSeen(ref) {
   useEffect(() => {
     const el = ref.current;
     if (!el || typeof IntersectionObserver === 'undefined') { setSeen(true); return undefined; }
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); io.disconnect(); } }, { threshold: 0.15 });
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); io.disconnect(); } }, { threshold: 0.02, rootMargin: '0px 0px 80px 0px' });
     io.observe(el);
     return () => io.disconnect();
   }, [ref]);
@@ -208,6 +208,7 @@ export default function SiteFooter() {
           <p className="rounded-2xl border border-white/10 bg-white/[.04] p-3.5">{T('সিদ্ধান্ত নিতে সহায়ক একটি মাধ্যম, ফলনের নিশ্চয়তা নয়। ফসলের সীমা ও মাঠের কাজ আমাদের কৃষিতত্ত্ব শিক্ষক, কৃষি বিশেষজ্ঞ ও স্থানীয় কৃষি কর্মকর্তাদের সঙ্গে পর্যালোচনা করা; জমির চূড়ান্ত সিদ্ধান্তের আগে উপজেলা কৃষি অফিসের পরামর্শ নিন।', 'A decision-support tool, not a yield guarantee. Crop thresholds and field workflows are reviewed with our agronomy faculty, domain expert, and local agriculture officers — always confirm plot-level actions with your Upazila Agriculture Office.')}</p>
           <div className="flex flex-wrap gap-2 pt-1 text-[13.5px]">
             <Link to="/team" className="sf-pill font-semibold text-mint-300">{T('দল ও মাঠের প্রমাণ', 'Team & field proof')}</Link>
+            <Link to="/business" className="sf-pill text-white/80">{T('ব্যবসা ও প্রভাব', 'Business & impact')}</Link>
             <Link to="/whitepaper" className="sf-pill text-white/80">{T('হোয়াইটপেপার', 'Whitepaper')}</Link>
           </div>
         </div>

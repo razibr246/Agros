@@ -3,22 +3,22 @@
 //   GET  /api/trade?kind=pool             -> the caller's own records of one kind
 //   POST /api/trade { op: 'save', kind, id?, data }   create or update one of the caller's records
 //   POST /api/trade { op: 'delete', id }               delete one of the caller's records
-// The owner always comes from the verified session cookie (api/_accounts.js readSession), never from the body; a
+// The owner always comes from the verified session cookie (api/_accounts.js readLiveSession), never from the body; a
 // record can be read, changed or deleted only by the account that made it. The account must be active (checked by its
 // upazila office), its role must be allowed that kind (engine/deskRecords.js KIND_ROLES), and the data must pass the
 // engine's shape check. Hosted without a database or a session secret: 503 (fail closed), as for accounts.
 import { parseBody } from './_body.js';
 import { isHostedRuntime } from './_runtime.js';
 import { sqlClient, setSecurityHeaders, sendErr } from './_platform.js';
-import { readSession, sessionSecret, missingAccountsConfig, devAccountStatus } from './_accounts.js';
+import { readLiveSession, sessionSecret, missingAccountsConfig, devAccountGet } from './_accounts.js';
 import { validateRecord, canKeep, newRecordId, RECORD_ID, KINDS, LIMITS } from '../src/engine/deskRecords.js';
 
-// statusOf(accountId) -> the account's status; in dev it reads the accounts handler's memory store.
-export function memoryTradeStore(statusOf = async () => null) {
+// account(id) -> the account's row; in dev it reads the accounts handler's memory store.
+export function memoryTradeStore(account = async () => null) {
   const rows = new Map();
   return {
     kind: 'dev-memory',
-    async accountStatus(id) { return statusOf(id); },
+    account,
     async list(owner, kind) { return [...rows.values()].filter((r) => r.owner_id === owner && (!kind || r.kind === kind)).sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at))); },
     async get(id) { return rows.get(id) ?? null; },
     async count(owner, kind) { return [...rows.values()].filter((r) => r.owner_id === owner && r.kind === kind).length; },
@@ -31,7 +31,7 @@ export function sqlTradeStore(sql) {
   const row = (r) => (r ? { ...r, data: typeof r.data === 'string' ? JSON.parse(r.data) : r.data } : null);
   return {
     kind: 'live',
-    async accountStatus(id) { const [r] = await sql('SELECT status FROM agros_accounts WHERE id = $1', [id]); return r?.status ?? null; },
+    async account(id) { const [r] = await sql('SELECT id, role, upazila, status, password_hash FROM agros_accounts WHERE id = $1', [id]); return r ?? null; },
     async list(owner, kind) {
       const rs = kind
         ? await sql('SELECT * FROM agros_desk_records WHERE owner_id = $1 AND kind = $2 ORDER BY updated_at DESC LIMIT 500', [owner, kind])
@@ -62,14 +62,14 @@ export function makeTradeHandler({ env = process.env, store: storeIn, now = () =
   const missing = missingAccountsConfig(env);
   const secret = sessionSecret(env);
   const mode = storeIn ? storeIn.kind : !missing.length ? 'live' : hosted ? 'off' : 'dev-memory';
-  const getStore = () => storeIn ?? (mode === 'live' ? sqlTradeStore(sqlClient(env.DATABASE_URL)) : mode === 'dev-memory' ? (devStore ??= memoryTradeStore(devAccountStatus)) : null);
+  const getStore = () => storeIn ?? (mode === 'live' ? sqlTradeStore(sqlClient(env.DATABASE_URL)) : mode === 'dev-memory' ? (devStore ??= memoryTradeStore(devAccountGet)) : null);
 
   return async function handler(req, res) {
     setSecurityHeaders(res);
     res.setHeader('Cache-Control', 'no-store');
     const store = getStore();
     if (!store || !secret) return sendErr(res, 503, 'Desk records are not live on this server yet.', 'ডেস্কের রেকর্ড এখনো লাইভ নয়।');
-    const me = await readSession(req, secret);
+    const me = await readLiveSession(req, secret, store.account);
     if (!me) return sendErr(res, 401, 'Not signed in.', 'সাইন ইন করা নেই।');
 
     if (req.method === 'GET') {
@@ -86,8 +86,7 @@ export function makeTradeHandler({ env = process.env, store: storeIn, now = () =
     const op = String(body.op ?? '');
 
     // Writes need an account the office has checked; it is read from the store, so a suspension takes effect at once.
-    const status = await store.accountStatus(me.id);
-    if (status !== 'active') return sendErr(res, 403, 'Your account is waiting for, or was stopped by, the upazila office.', 'আপনার অ্যাকাউন্ট উপজেলা অফিসের যাচাইয়ের অপেক্ষায়, বা বন্ধ।');
+    if (me.status !== 'active') return sendErr(res, 403, 'Your account is waiting for, or was stopped by, the upazila office.', 'আপনার অ্যাকাউন্ট উপজেলা অফিসের যাচাইয়ের অপেক্ষায়, বা বন্ধ।');
 
     if (op === 'delete') {
       const id = String(body.id ?? '');

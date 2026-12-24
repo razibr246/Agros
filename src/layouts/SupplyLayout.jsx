@@ -8,6 +8,7 @@ import { LayoutDashboard, FileCheck2, Eye, LogOut, Globe, X } from 'lucide-react
 import { SUPPLY_ROLES, FEATURES, HAS_PAPERS } from '../supply/features';
 import { useStore } from '../store';
 import { useAccounts } from '../accounts/AccountsProvider';
+import { InboxBell } from '../accounts/InboxProvider';
 import { useSupply } from '../supply/SupplyProvider';
 import BrandMark from '../components/brand/BrandMark';
 import FarmerAtmosphere from '../components/brand/FarmerAtmosphere';
@@ -69,6 +70,7 @@ export default function SupplyLayout({ role }) {
           </div>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <SupplyCraftVignette role={role} className="hidden h-9 w-24 md:block" />
+            <InboxBell />
             <LangToggle />
             {mine && (
               <button type="button" onClick={logout} title={T('সাইন আউট', 'Sign out')}

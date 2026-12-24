@@ -1,0 +1,14 @@
+# docker compose -f deploy/compose.yaml up --build     → http://localhost:8080
+# Keys come from .env.local when it exists; without keys the pages work and the AI endpoints answer 503.
+name: agros
+services:
+  app:
+    build: { context: .., dockerfile: deploy/Dockerfile }
+    image: agros:local
+    ports: ["127.0.0.1:8080:8080"]
+    env_file: [{ path: ../.env.local, required: false }]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped

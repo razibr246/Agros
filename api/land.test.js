@@ -2,6 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { generateKeyPair, SignJWT, createLocalJWKSet, exportJWK } from 'jose';
 import { makeHandler, missingConfig, verifyToken } from './land.js';
+import { makeAccountsHandler, memoryStore, hashPassword } from './_accounts.js';
+import { accountId } from '../src/engine/accounts.js';
 
 const env = { AUTH0_DOMAIN: 'agros.example.auth0.com', AUTH0_AUDIENCE: 'https://api.agros', DATABASE_URL: 'postgres://u:p@db.example/neondb', KV_REST_API_URL: 'x', KV_REST_API_TOKEN: 'y' };
 const field = { type: 'Polygon', coordinates: [[[88.491, 24.4162], [88.49127, 24.4162], [88.49127, 24.41647], [88.491, 24.41647], [88.491, 24.4162]]] };
@@ -11,6 +13,7 @@ const form = { upazila: 'godagari', union: 'Deopara', mouza: 'Deopara', jl: '42'
 function fakeDb() {
   const t = { accounts: new Map(), officers: new Map([['officer|1', { upazila: 'godagari' }], ['officer|2', { upazila: 'dhamrai' }]]), apps: new Map(), audit: [], seq: 0 };
   const sql = async (q, p = []) => {
+    if (q.startsWith('select id, role, name, phone')) { const a = t.people?.get(p[0]); return a ? [a] : []; }
     if (q.startsWith('select upazila from land_officers')) { const o = t.officers.get(p[0]); return o ? [o] : []; }
     if (q.startsWith('select sub, name')) { const a = t.accounts.get(p[0]); return a ? [a] : []; }
     if (q.startsWith('insert into land_accounts')) { if (!t.accounts.has(p[0])) t.accounts.set(p[0], { sub: p[0], name: p[1], email: p[2], phone: p[3], upazila: p[5], union_id: p[6] }); return []; }
@@ -40,7 +43,7 @@ test('without its production settings the endpoint reports demo mode and refuses
   const h = makeHandler({ env: {} });
   assert.deepEqual((await run(h, { query: { health: 1 } })).json.mode, 'demo');
   assert.equal((await run(h, {})).status, 503);
-  assert.deepEqual(missingConfig({}).sort(), ['AUTH0_AUDIENCE', 'AUTH0_DOMAIN', 'DATABASE_URL', 'RATE_LIMIT_STORE']);
+  assert.deepEqual(missingConfig({}).sort(), ['DATABASE_URL', 'SIGN_IN']);
 });
 
 test('tokens are verified for issuer, audience and signature', async () => {
@@ -68,7 +71,8 @@ test('a farmer registers and files; only that upazila officer sees and acts on i
   assert.equal((await run(h, { method: 'POST', sub: 'farmer|1', body: { op: 'act', id, action: 'start_review' } })).status, 403);
   const ok = await run(h, { method: 'POST', sub: 'officer|1', body: { op: 'act', id, action: 'start_review' } });
   assert.equal(ok.status, 200); assert.equal(ok.json.app.status, 'pending_review');
-  assert.equal(db.t.audit.length, 2); assert.notEqual(db.t.audit[0][9], db.t.audit[1][9]);
+  assert.deepEqual(db.t.audit.map((x) => x[5]), ['submit', 'agent_check', 'start_review'], 'the agent looks the moment it arrives'); assert.equal(new Set(db.t.audit.map((x) => x[9])).size, 3);
+  assert.equal(ok.json.app.agent.band, 'consistent'); assert.equal(ok.json.app.status, 'pending_review', 'the agent never changes the status');
 });
 
 test('bad input and rate limits are refused', async () => {
@@ -91,5 +95,29 @@ test('the office records a neighbour\'s answer on one side; farmers and other of
   const ok = await run(h, { method: 'POST', sub: 'officer|1', body: { op: 'witness', id, witness } });
   assert.equal(ok.status, 200);
   assert.equal(ok.json.app.witnesses[0].says, 'disagree');
-  assert.equal(db.t.audit.at(-1)[5], 'witness');
+  assert.deepEqual(db.t.audit.slice(-2).map((x) => x[5]), ['witness', 'agent_check']);
+  assert.equal(ok.json.app.agent.next, 'schedule_inspection', 'a disputed bund asks for a visit');
+});
+
+test('an Agros account is enough: the farmer files, the agent compares the account’s plot, only their own officer sees it', async () => {
+  const db = fakeDb(), store = memoryStore(), secret = 's'.repeat(40), aenv = { DATABASE_URL: env.DATABASE_URL, AGROS_SESSION_SECRET: secret };
+  const accounts = makeAccountsHandler({ env: { AGROS_SESSION_SECRET: secret }, store, rateLimit: async () => ({ ok: true }) });
+  db.t.people = { get: (id) => people.get(id) }; const people = new Map(), cookies = {};
+  const pw = 'rice and river 2026', hash = await hashPassword(pw);
+  for (const [key, role, phone, upazila, details] of [['farmer', 'farmer', '01811000001', 'rajshahi-godagari', { memberCode: 'FR-1', profile: { union: 'Deopara' }, verified: { phone: true }, land: { dag: '1234', khatian: '56', state: 'seen' } }], ['mine', 'officer', '01811000002', 'rajshahi-godagari', {}], ['other', 'officer', '01811000003', 'dhaka-dhamrai', {}], ['buyer', 'buyer', '01811000004', 'rajshahi-godagari', {}]]) {
+    const row = { id: accountId(phone, role), role, name: key, phone, upazila, details, status: 'active', password_hash: hash, created_at: 'x' };
+    await store.insert(row); people.set(row.id, row);
+    let c = ''; await accounts({ method: 'POST', headers: {}, query: {}, body: { op: 'login', role, phone, password: pw } }, { setHeader: (k, v) => { if (k === 'Set-Cookie') c = v.split(';')[0]; }, status() { return this; }, json() { return this; } });
+    cookies[key] = c;
+  }
+  const h = makeHandler({ env: aenv, sql: db.sql, verify: async () => null, rateLimit: async () => ({ ok: true }) });
+  const as = async (who, method = 'GET', body) => { const o = {}; await h({ method, query: {}, body, headers: { cookie: cookies[who] ?? '' } }, { setHeader() {}, status(c) { o.status = c; return this; }, json(j) { o.json = j; return this; } }); return o; };
+  assert.equal((await as('nobody')).status, 401); assert.equal((await as('buyer')).status, 401);
+  assert.equal((await as('farmer')).json.me.upazila, 'godagari');
+  const sent = await as('farmer', 'POST', { op: 'submit', form }); assert.equal(sent.status, 201);
+  const a = sent.json.app; assert.equal(a.account.memberCode, 'FR-1'); assert.equal(a.agent.band, 'consistent'); assert.ok(!a.agent.look.includes('V12_ACCOUNT'));
+  assert.equal((await as('mine')).json.apps.length, 1); assert.equal((await as('other')).json.apps.length, 0);
+  assert.equal((await as('other', 'POST', { op: 'act', id: a.id, action: 'start_review' })).status, 403);
+  people.get(accountId('01811000002', 'officer')).status = 'suspended';
+  assert.equal((await as('mine')).status, 401, 'a suspended officer sees nothing at once');
 });

@@ -2,30 +2,23 @@
 // matcher thinks is growing, the open-rule health reading, what to look for at this time of year, and the
 // field's green-cover line through the seasons.
 import { useEffect, useMemo, useState } from 'react';
-import { Satellite, RefreshCw, Sprout, ScanLine, Send, Pencil, Sparkles, Loader2, WifiOff, CheckCircle2, Clock, CloudOff, Layers, Download } from 'lucide-react';
+import { Satellite, RefreshCw, Sprout, Send, Pencil, Sparkles, Loader2, WifiOff, CheckCircle2, Clock, Layers } from 'lucide-react';
 import { useStore, demo } from '../../store';
-import { Card, Badge, Button, Note, Tags, Segmented } from '../ui';
+import { Card, Badge, Button, Segmented } from '../ui';
 import NdviChart from './NdviChart';
 import MultiSpectralInspector from './MultiSpectralInspector';
 import { LEVEL_LOOK } from './FieldsMap';
 import { useFieldWatch } from './useFieldWatch';
+import FieldStory from './FieldStory';
 import { readField } from '../../engine/fieldwatch';
-import { pictureBox, BOA_ADD_OFFSET, S2_PB04_DATE, s1SarFallback } from '../../engine/sentinel';
-import { FTW_SAFEGUARD, agroPolygonScaleMismatch } from '../../engine/harmonize';
-import { toFiboaGeoJSON, toStacItem } from '../../engine/openExports';
+import { pictureBox } from '../../engine/sentinel';
 import { boundaryOf, measure } from '../../engine/landgeom';
-import { ShapeOverPhoto, BoundaryBadge, FtwExploratoryBadge } from '../map/FieldShape';
+import { ShapeOverPhoto, BoundaryBadge } from '../map/FieldShape';
 import { cropName, IRRIGATION } from '../../engine/crops';
 import { num, fmtDate, parseISO, todayDhaka } from '../../engine/dates';
 import { WATCH_PROV } from '../../data/fieldWatch';
 
 const pctLabel = (p, lang) => `${num(Math.round(p * 100), lang)}%`;
-const downloadJson = (name, obj) => {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' }));
-  const a = Object.assign(document.createElement('a'), { href: url, download: name });
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1500);
-};
 
 // The field over the picture: its real boundary, or only its pin when no boundary has been given (never a square).
 function Outline({ parcel, box }) {
@@ -86,7 +79,7 @@ export function PhotoPicture({ parcel, close, tight = false }) {
       <p className="mt-2 text-[12.5px] leading-5 text-muted">
         {close
           ? T('উৎসের ছবি থেকে AI (Real-ESRGAN) চার গুণ বড় ও পরিষ্কার করেছে, আপনার ফোনেই। আইল আর জমির কিনারা আসল ছবির; ঘাস বা গাছের মতো সূক্ষ্ম দাগ AI-এর অনুমান, মাপা নয়।', 'AI (Real-ESRGAN) made the source photo four times larger and clearer, on your own device. Bunds and field edges come from the real photo; grass-like fine texture is the AI’s estimate, not a measurement.')
-          : T('উপগ্রহের সবচেয়ে পরিষ্কার ছবি (Esri, Maxar)। তারিখ নির্দিষ্ট নয়, কয়েক বছর পুরোনো হতে পারে; আজকের অবস্থা দেখতে "আজকের ছবি" দেখুন।', 'The sharpest satellite photo (Esri, Maxar). Its date is not given and it may be a few years old; see "Today" for the field as it is now.')}
+          : T('উপগ্রহের সবচেয়ে পরিষ্কার ছবি (Esri, Maxar)। তারিখ নির্দিষ্ট নয়, কয়েক বছর পুরোনো হতে পারে; এখনকার অবস্থা দেখতে "এখন, উপগ্রহ থেকে" দেখুন।', 'The sharpest satellite photo (Esri, Maxar). Its date is not given and it may be a few years old; see "Now, from the satellite" for the field as it is.')}
         {mpp ? T(` উৎস: প্রতি বিন্দু প্রায় ${num(mpp, 'bn', { dp: 1 })} মিটার।`, ` Source: about ${num(mpp, 'en', { dp: 1 })} m per pixel.`) : ''}
       </p>
     </>
@@ -116,19 +109,13 @@ export default function FieldSatellite({ parcel, index, active, onPlan, onEdit, 
   const { s, T, L, dispatch, toast, farmer } = useStore();
   const lang = s.lang;
   const fw = useFieldWatch(parcel);
-  const [kind, setKind] = useState('photo');
+  const [kind, setKind] = useState('live');
   const r = useMemo(() => (fw.watch ? readField(fw.watch, { today: todayDhaka() }) : null), [fw.watch]);
   const look = LEVEL_LOOK[r?.level ?? 'none'];
   useEffect(() => { if (r) onReading?.(parcel.id, r); }, [r]); // eslint-disable-line react-hooks/exhaustive-deps
   const notField = r?.top?.pattern.notField;
   const registeredMatch = r?.lastRabi?.[0] && r.lastRabi[0].pattern.crops.includes(parcel.last_crop);
-  const sarInfo = useMemo(() => s1SarFallback({
-    s2ClearCount: r?.series?.length ?? 0,
-    s2CloudCoverPct: (r?.top?.n ?? 0) < 3 ? 85 : 20,
-    s1Series: fw.watch?.s1Series ?? [],
-  }), [r, fw.watch]);
-  const scaleMismatch = useMemo(() => agroPolygonScaleMismatch({ polygonHa: 150, areaDec: parcel.area_dec }), [parcel.area_dec]);
-  const hasBoundary = Boolean(boundaryOf(parcel));
+  const [tech, setTech] = useState(false);
 
   const tellOffice = () => {
     const issues = r.findings.filter((f) => f.tone !== 'ok');
@@ -150,20 +137,9 @@ export default function FieldSatellite({ parcel, index, active, onPlan, onEdit, 
             <p className="mt-0.5 text-[14px] text-muted">{lang === 'bn' ? parcel.villageBn : parcel.village}, {L(demo.unions.find((u) => u.id === parcel.union)?.full)} · {T(`${num(parcel.area_dec, 'bn')} শতক (${num(parcel.area_dec / 33, 'bn', { dp: 1 })} বিঘা)`, `${parcel.area_dec} decimal (${num(parcel.area_dec / 33, 'en', { dp: 1 })} bigha)`)} · {L(IRRIGATION[parcel.irrigation])}</p>
             <div className="mt-1.5 flex flex-wrap gap-1.5">
               {parcel.pending ? <Badge tone="amber"><Clock size={12} />{T('উপজেলা অফিসের যাচাই বাকি', 'Waiting for the office to check')}</Badge>
+                : parcel.own ? <Badge><CheckCircle2 size={12} />{T('আপনার নিজের দেওয়া জমি', 'Field you entered')}</Badge>
                 : <Badge><CheckCircle2 size={12} />{T(`উপজেলা কৃষি অফিসে নিবন্ধিত · ${parcel.id}`, `Registered with the upazila office · ${parcel.id}`)}</Badge>}
               <BoundaryBadge parcel={parcel} />
-              <FtwExploratoryBadge />
-              <Badge tone="blue" title={T(`সেন্টিনেল-২ PB04+ (${S2_PB04_DATE} থেকে) BOA_ADD_OFFSET = ${BOA_ADD_OFFSET} DN সমন্বিত`, `Sentinel-2 PB04+ (since ${S2_PB04_DATE}) harmonized with BOA_ADD_OFFSET = ${BOA_ADD_OFFSET}`)}>
-                <Layers size={12} />{T(`S2 BOA অফসেট ${num(BOA_ADD_OFFSET, 'bn')}`, `S2 BOA_ADD_OFFSET ${BOA_ADD_OFFSET}`)}
-              </Badge>
-              <Badge tone={sarInfo.opticalBlocked ? 'amber' : 'mint'}>
-                <CloudOff size={12} />
-                {sarInfo.active
-                  ? T('মেঘমুক্ত S1 SAR ফলব্যাক সক্রিয়', 'Cloud-proof S1 SAR Fallback Active')
-                  : sarInfo.opticalBlocked
-                    ? T('মেঘের কারণে S1 SAR ফলব্যাক প্রস্তুত', 'Cloudy S2 · S1 SAR Fallback Ready')
-                    : T('S1 SAR মেঘ-প্রতিরোধী ফলব্যাক প্রস্তুত', 'S1 SAR Fallback Ready')}
-              </Badge>
               {active && <Badge tone="blue"><Sprout size={12} />{T('এই জমির মৌসুম পরিকল্পনা চলছে', 'Season plan is for this field')}</Badge>}
             </div>
           </div>
@@ -171,32 +147,30 @@ export default function FieldSatellite({ parcel, index, active, onPlan, onEdit, 
         <div className="flex flex-wrap gap-2">
           {!active && <Button onClick={onPlan} className="min-h-[48px] !py-2"><Sprout size={16} />{T('এই জমির পরিকল্পনা করুন', 'Plan this field')}</Button>}
           <Button variant="secondary" onClick={onEdit} className="min-h-[48px] !py-2"><Pencil size={15} />{T('অবস্থান ঠিক করুন', 'Correct the position')}</Button>
-          {hasBoundary && (
-            <>
-              <Button variant="secondary" onClick={() => downloadJson(`${parcel.id}.fiboa.geojson`, toFiboaGeoJSON(parcel, { crop: parcel.last_crop }))} className="min-h-[48px] !py-2">
-                <Download size={15} />fiboa GeoJSON
-              </Button>
-              <Button variant="secondary" onClick={() => downloadJson(`${parcel.id}.stac.json`, toStacItem(parcel, { crop: parcel.last_crop, s1FallbackUsed: sarInfo.active }))} className="min-h-[48px] !py-2">
-                <Download size={15} />STAC
-              </Button>
-            </>
-          )}
         </div>
       </div>
 
-      <div className="mx-4 mt-4 space-y-2 sm:mx-5">
-        <Note tone="gold">
-          <b>{T('নন-ক্যাডাস্ট্রাল সতর্কতা (FTW ১০মি): ', 'Non-cadastral boundary notice (FTW 10m): ')}</b>
-          {L(FTW_SAFEGUARD.caveat)}{' '}
-          {T('জমির মালিকানা বা ভর্তুকি বাতিলের কাজে ব্যবহার করা নিষিদ্ধ।', 'Legal tenure or subsidy denial is strictly prohibited.')}
-        </Note>
-        {scaleMismatch?.mismatch && (
-          <Note tone="info">
-            <b>{T('গ্রাম/ব্লক স্কেল-অমিল (৫০–৫০০ হে. বনাম ≤১ হে.): ', 'Village/Block scale-mismatch (50–500 ha vs ≤1 ha): ')}</b>
-            {L(scaleMismatch.warning)}
-          </Note>
-        )}
-      </div>
+      {r?.last && (
+        <FieldStory parcel={parcel} reading={r} status={fw.status} progress={fw.progress} onRefresh={fw.refresh}>
+          <div className="min-w-0">
+            <Segmented value={kind} onChange={setKind} className="mb-3 grid w-full grid-cols-2"
+              options={[{ value: 'live', icon: Satellite, label: T('এখন, উপগ্রহ থেকে', 'Now, from the satellite') }, { value: 'photo', label: T('কাছের ছবি', 'Sharp photo') }, { value: 'close', icon: Sparkles, label: T('জমি কাছ থেকে', 'Close-up') },
+                { value: 'ndvi', label: T('সবুজের মানচিত্র', 'Green cover') }]} />
+            {kind === 'live' ? (
+              fw.watch.pictures && <Picture key={`tc-${fw.watch.pictures.date}`} parcel={parcel} pictures={fw.watch.pictures} kind="tc" />
+            ) : kind === 'photo' || kind === 'close' ? <PhotoPicture key={kind} parcel={parcel} close={kind === 'close'} />
+              : fw.watch.pictures ? <Picture key={`${kind}-${fw.watch.pictures.date}`} parcel={parcel} pictures={fw.watch.pictures} kind={kind} /> : null}
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-muted">
+              <span className={kind === 'photo' || kind === 'close' ? 'invisible' : ''}>{T(`সেন্টিনেল-২ উপগ্রহ, ${fmtDate(parseISO(fw.watch.latest), 'bn')} · ১০ মিটার`, `Sentinel-2, ${fmtDate(parseISO(fw.watch.latest), 'en')} · 10 m`)}{r?.ageDays > 0 ? T(` (${num(r.ageDays, 'bn')} দিন আগে)`, ` (${r.ageDays} days ago)`) : ''}</span>
+              <button type="button" onClick={fw.refresh} disabled={fw.status === 'loading'} className="inline-flex items-center gap-1 rounded-lg px-2 py-1 font-semibold text-primary-700 hover:bg-primary-50 disabled:opacity-60">
+                <RefreshCw size={13} className={fw.status === 'loading' ? 'animate-spin' : ''} />
+                {fw.status === 'loading' ? T('নতুন ছবি খোঁজা হচ্ছে…', 'Looking for new pictures…') : fw.status === 'offline' ? T('অফলাইন', 'Offline') : T('নতুন ছবি খুঁজুন', 'Check for new pictures')}
+              </button>
+            </div>
+            <p className={`mt-1 text-[12.5px] leading-5 text-muted ${kind === 'photo' || kind === 'close' ? 'hidden' : ''}`}>{boundaryOf(parcel)?.source === 'sample' ? T('হলুদ রেখা ডেমোর নমুনা সীমানা: ছবিতে দেখা একটি আসল জমির আইল ধরে আঁকা, মাপা নয়। উপগ্রহ এই দাগের ভেতরটাই পড়ে।', 'The yellow line is the demo’s sample boundary: drawn along a real field’s edges seen in the photo, not measured. The satellite reads inside this line.') : boundaryOf(parcel) ? T('হলুদ রেখা জমির দেওয়া সীমানা; উপগ্রহ এই সীমানার ভেতরটাই পড়ে। প্রতিটি বিন্দু ১০ মিটার, তাই ছোট আইল দেখা যায় না।', 'The yellow line is the field’s given boundary; the satellite reads inside it. Each pixel is 10 m, so small bunds do not show.') : T(`হলুদ চিহ্ন জমির পিন; আসল সীমানা দেওয়া হয়নি, তাই উপগ্রহ পিনের চারপাশে জমির মাপের (${num(parcel.area_dec, 'bn')} শতক) একটি ঘর পড়ে। নিচে সীমানা দিলে উপগ্রহ ঠিক জমিটাই পড়বে।`, `The yellow mark is the field’s pin; no real boundary has been given, so the satellite reads a window of the field’s recorded size (${parcel.area_dec} decimal) around the pin. Add the boundary below and it reads exactly this field.`)}</p>
+          </div>
+        </FieldStory>
+      )}
 
       {!fw.watch ? (
         <div className="grid place-items-center gap-2 p-10 text-center text-[14.5px] text-muted">
@@ -206,71 +180,8 @@ export default function FieldSatellite({ parcel, index, active, onPlan, onEdit, 
                 : <><Satellite size={22} />{T('উপগ্রহের হিসাব শুরু হচ্ছে…', 'Starting the satellite reading…')}</>}
         </div>
       ) : (
-        <div className="grid gap-5 p-4 sm:p-5 lg:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)]">
+        <div className="border-t border-border p-4 sm:p-5">
           <div className="min-w-0">
-            <Segmented value={kind} onChange={setKind} className="mb-3 grid w-full grid-cols-2 sm:grid-cols-4"
-              options={[{ value: 'photo', label: T('কাছের ছবি', 'Sharp photo') }, { value: 'close', icon: Sparkles, label: T('জমি কাছ থেকে', 'Close-up') },
-                { value: 'tc', label: T('আজকের ছবি', 'Today') }, { value: 'ndvi', label: T('সবুজের মানচিত্র', 'Green cover') }]} />
-            {kind === 'photo' || kind === 'close' ? <PhotoPicture key={kind} parcel={parcel} close={kind === 'close'} />
-              : fw.watch.pictures ? <Picture key={`${kind}-${fw.watch.pictures.date}`} parcel={parcel} pictures={fw.watch.pictures} kind={kind} /> : null}
-            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-muted">
-              <span className={kind === 'photo' || kind === 'close' ? 'invisible' : ''}>{T(`সেন্টিনেল-২ উপগ্রহ, ${fmtDate(parseISO(fw.watch.latest), 'bn')} · ১০ মিটার`, `Sentinel-2, ${fmtDate(parseISO(fw.watch.latest), 'en')} · 10 m`)}{r?.ageDays > 0 ? T(` (${num(r.ageDays, 'bn')} দিন আগে)`, ` (${r.ageDays} days ago)`) : ''}</span>
-              <button type="button" onClick={fw.refresh} disabled={fw.status === 'loading'} className="inline-flex items-center gap-1 rounded-lg px-2 py-1 font-semibold text-primary-700 hover:bg-primary-50 disabled:opacity-60">
-                <RefreshCw size={13} className={fw.status === 'loading' ? 'animate-spin' : ''} />
-                {fw.status === 'loading' ? T('নতুন ছবি খোঁজা হচ্ছে…', 'Looking for new pictures…') : fw.status === 'offline' ? T('অফলাইন', 'Offline') : T('নতুন ছবি খুঁজুন', 'Check for new pictures')}
-              </button>
-            </div>
-            <p className={`mt-1 text-[12.5px] leading-5 text-muted ${kind === 'photo' || kind === 'close' ? 'hidden' : ''}`}>{boundaryOf(parcel)?.source === 'sample' ? T(`হলুদ রেখা ডেমোর নমুনা সীমানা (ছবিতে দেখা কাছের একটি আসল জমি)। উপগ্রহ এখনো পিনের চারপাশে জমির মাপের (${num(parcel.area_dec, 'bn')} শতক) একটি ঘর পড়ে।`, `The yellow line is the demo’s sample boundary (a real field seen nearby in the photo). The satellite still reads a window of the recorded size (${parcel.area_dec} decimal) around the pin.`) : boundaryOf(parcel) ? T('হলুদ রেখা জমির দেওয়া সীমানা; উপগ্রহ এই সীমানার ভেতরটাই পড়ে। প্রতিটি বিন্দু ১০ মিটার, তাই ছোট আইল দেখা যায় না।', 'The yellow line is the field’s given boundary; the satellite reads inside it. Each pixel is 10 m, so small bunds do not show.') : T(`হলুদ চিহ্ন জমির পিন; আসল সীমানা দেওয়া হয়নি, তাই উপগ্রহ পিনের চারপাশে জমির মাপের (${num(parcel.area_dec, 'bn')} শতক) একটি ঘর পড়ে। নিচে সীমানা দিলে উপগ্রহ ঠিক জমিটাই পড়বে।`, `The yellow mark is the field’s pin; no real boundary has been given, so the satellite reads a window of the field’s recorded size (${parcel.area_dec} decimal) around the pin. Add the boundary below and it reads exactly this field.`)}</p>
-          </div>
-
-          <div className="min-w-0 space-y-4">
-            <div className="rounded-2xl bg-canvas p-4">
-              <div className="flex items-center justify-between gap-2"><span className="text-[13px] font-semibold text-muted">{T('এখন জমিতে কী আছে', 'What is on the field now')}</span><Tags list={['REAL', 'AI']} /></div>
-              {r?.top ? (
-                <>
-                  <div className="font-display mt-1 text-[22px] font-bold leading-tight">{L(r.top.pattern.name)}</div>
-                  {r.stage && <div className="text-[14.5px] text-ink/80">{T('এখন', 'Now')}: {L(r.stage)}</div>}
-                  {!notField && (
-                    <ul className="mt-3 space-y-1.5">
-                      {r.guess.slice(0, 3).map((g) => (
-                        <li key={g.id} className="grid grid-cols-[1fr_auto] items-center gap-x-3 text-[13px]">
-                          <span className="truncate">{L(g.pattern.name)}</span><span className="tabular font-semibold">{pctLabel(g.p, lang)}</span>
-                          <span className="col-span-2 h-1.5 overflow-hidden rounded-full bg-black/[.06]"><span className="block h-full rounded-full bg-violet-500" style={{ width: `${Math.max(2, g.p * 100)}%` }} /></span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  {r.top.n < 3 && !notField && <p className="mt-2 text-[12.5px] text-muted">{T('এই মৌসুমে মেঘের জন্য পরিষ্কার ছবি কম, তাই অনুমান কম নিশ্চিত।', 'Clouds left few clear pictures this season, so the guess is less certain.')}</p>}
-                </>
-              ) : <p className="mt-1 text-[14px] text-muted">{T('এই মৌসুমে এখনো যথেষ্ট পরিষ্কার ছবি নেই।', 'Not enough clear pictures this season yet.')}</p>}
-            </div>
-
-            <div>
-              <div className="mb-2 flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[14px] font-bold text-white" style={{ background: look.color }}><look.icon size={15} />{L(look)}</span>
-                <span className="text-[13px] text-muted">{T(`সবুজ ${num(Math.round(r.last.ndvi * 100), 'bn')}/১০০`, `Green cover ${Math.round(r.last.ndvi * 100)}/100`)}</span>
-                <Tags list={['RULE']} />
-              </div>
-              <div className="space-y-2">
-                {r.findings.map((f, i) => <Note key={i} tone={f.tone === 'warn' ? 'warn' : f.tone === 'watch' ? 'gold' : 'ok'}>{L(f)}</Note>)}
-              </div>
-            </div>
-
-            {r.risks.length > 0 && (
-              <div className="rounded-2xl border border-border p-3.5">
-                <div className="text-[13px] font-semibold text-muted">{T('এই সময়ে জমিতে যা খেয়াল রাখবেন', 'What to look for at this time of year')}</div>
-                <ul className="mt-1.5 list-disc space-y-1 pl-5 text-[14px] leading-6">{r.risks.map((x, i) => <li key={i}>{L(x)}</li>)}</ul>
-              </div>
-            )}
-
-            <div className="flex flex-wrap gap-2">
-              <Button to="/farmer/doctor" variant="secondary" className="!py-2"><ScanLine size={16} />{T('পাতার ছবি তুলে দেখান', 'Photograph a leaf')}</Button>
-              {(r.level !== 'ok' || notField) && <Button onClick={tellOffice} className="!py-2"><Send size={16} />{notField ? T('অবস্থান-সমস্যা ডেমোতে রাখুন', 'Save location issue in demo') : T('তথ্য ডেমোতে রাখুন', 'Save finding in demo')}</Button>}
-            </div>
-            <p className="text-[12.5px] leading-5 text-muted">{T('উপগ্রহ রোগ বা পোকার নাম বলতে পারে না, শুধু দেখায় জমির কোথায় ফসল দুর্বল। নিশ্চিত হতে জমিতে গিয়ে দেখুন বা পাতার ছবি পাঠান। ডেমোতে অফিসকে জানালে তথ্যটি এই ব্রাউজারে থাকে, অফিসে যায় না।', 'A satellite cannot name a disease or a pest; it only shows where the crop is weaker. Walk the field or send a leaf photo to be sure. In this demo, telling the office only saves the finding in this browser; it does not reach the office.')}</p>
-          </div>
-
-          <div className="min-w-0 lg:col-span-2">
             <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
               <h3 className="flex items-center gap-2 text-[17px] font-bold"><Satellite size={17} className="text-primary-600" />{T('মৌসুম ধরে জমির সবুজ', 'The field’s green cover through the seasons')}</h3>
               <span className="text-[12.5px] text-muted">{T(`${num(r.series.length, 'bn')}টি পরিষ্কার ছবি`, `${r.series.length} clear pictures`)}</span>
@@ -280,14 +191,25 @@ export default function FieldSatellite({ parcel, index, active, onPlan, onEdit, 
               <p className="mt-3 rounded-xl bg-canvas px-3.5 py-2.5 text-[14px] leading-6">
                 <span className="font-semibold">{T('গত রবিতে উপগ্রহ যা দেখেছে', 'What the satellite saw last Rabi')}: </span>
                 {L(r.lastRabi[0].pattern.name)} ({pctLabel(r.lastRabi[0].p, lang)}).{' '}
-                <span className={registeredMatch ? 'text-primary-800' : 'text-clay-700'}>{T(`অফিসের খাতায়: ${cropName(parcel.last_crop, 'bn')}${registeredMatch ? ', মিলে গেছে।' : ', মেলেনি; অফিস একবার দেখে নিতে পারে।'}`, `The office record says ${cropName(parcel.last_crop, 'en').toLowerCase()}${registeredMatch ? ', which matches.' : ', which does not match; the office may want to check.'}`)}</span>
+                <span className={registeredMatch ? 'text-primary-800' : 'text-clay-700'}>{parcel.own ? T(`আপনি লিখেছেন: ${cropName(parcel.last_crop, 'bn')}${registeredMatch ? ', মিলে গেছে।' : ', মেলেনি।'}`, `You wrote: ${cropName(parcel.last_crop, 'en')}${registeredMatch ? ', it matches.' : ', it does not match.'}`) : T(`অফিসের খাতায়: ${cropName(parcel.last_crop, 'bn')}${registeredMatch ? ', মিলে গেছে।' : ', মেলেনি; অফিস একবার দেখে নিতে পারে।'}`, `The office record says ${cropName(parcel.last_crop, 'en').toLowerCase()}${registeredMatch ? ', which matches.' : ', which does not match; the office may want to check.'}`)}</span>
               </p>
             )}
             <p className="mt-2 text-[12px] leading-5 text-muted">{T(`উৎস: ${WATCH_PROV.dataset}, ${WATCH_PROV.via}। মেঘ বা কুয়াশা ঢাকা ছবি বাদ। সবুজ = NDVI × ১০০।`, `Source: ${WATCH_PROV.dataset}, via ${WATCH_PROV.via}. Cloudy and hazy passes are left out. Green cover = NDVI × 100.`)}</p>
+            <div className="mt-4 space-y-3">
+              <div className="flex flex-wrap gap-2">
+              {(r.level !== 'ok' || notField) && <Button onClick={tellOffice} className="!py-2"><Send size={16} />{notField ? T('অবস্থান-সমস্যা ডেমোতে রাখুন', 'Save location issue in demo') : T('তথ্য ডেমোতে রাখুন', 'Save finding in demo')}</Button>}
+              </div>
+              <p className="text-[12.5px] leading-5 text-muted">{T('উপগ্রহ রোগ বা পোকার নাম বলতে পারে না, শুধু দেখায় জমির কোথায় ফসল দুর্বল। নিশ্চিত হতে জমিতে গিয়ে দেখুন বা পাতার ছবি পাঠান। ডেমোতে অফিসকে জানালে তথ্যটি এই ব্রাউজারে থাকে, অফিসে যায় না।', 'A satellite cannot name a disease or a pest; it only shows where the crop is weaker. Walk the field or send a leaf photo to be sure. In this demo, telling the office only saves the finding in this browser; it does not reach the office.')}</p>
+            </div>
           </div>
         </div>
       )}
-      <MultiSpectralInspector parcel={parcel} />
+      {fw.watch?.scene && (
+        <details className="border-t border-border" onToggle={(e) => setTech(e.currentTarget.open)} data-testid="field-tech">
+          <summary className="flex min-h-[52px] cursor-pointer items-center gap-2 px-4 py-3 text-[14.5px] font-semibold text-primary-800 sm:px-5"><Layers size={16} />{T('আরও দেখুন: ইনফ্রারেড ছবি ও আলোর মান', 'See more: infrared pictures and band values')}</summary>
+          <div className="px-4 pb-5 sm:px-5">{tech && <MultiSpectralInspector parcel={parcel} scene={fw.watch.scene} date={fw.watch.latest} />}</div>
+        </details>
+      )}
     </Card>
   );
 }

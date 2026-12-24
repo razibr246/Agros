@@ -11,6 +11,7 @@
 // Officer status: requested → active (verified)  |  appointed → active (code used)  |  active → suspended/relieved;
 //                 requested → rejected.
 import { sha256Hex } from './ledgers.js';
+import { normDigits } from './landIds.js';
 
 export const DESIGNATIONS = ['UAO', 'AAO', 'AEO']; // upazila agriculture officer; additional; agriculture extension officer
 export const ADMIN_OFFICES = { MoA: { en: 'Ministry of Agriculture', bn: 'কৃষি মন্ত্রণালয়' }, 'DAE-HQ': { en: 'Department of Agricultural Extension, head office', bn: 'কৃষি সম্প্রসারণ অধিদপ্তর, প্রধান কার্যালয়' } };
@@ -22,9 +23,9 @@ export function emptyRegistry(admins = []) {
   return s;
 }
 
-/** Bangladeshi mobile numbers: 11 digits starting 01[3-9], with or without +88. */
+/** Bangladeshi mobile numbers: 11 digits starting 01[3-9], with or without +88, in Bangla or English digits. */
 export function normalisePhone(p) {
-  const d = String(p ?? '').replace(/[\s-]/g, '').replace(/^\+?88/, '');
+  const d = normDigits(p).replace(/[\s-]/g, '').replace(/^\+?88/, '');
   return /^01[3-9]\d{8}$/.test(d) ? d : null;
 }
 export const maskPhone = (p) => (p ? `${p.slice(0, 3)}•••••${p.slice(-3)}` : '');

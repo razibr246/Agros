@@ -40,14 +40,16 @@ async function consumePostgres(sql, key, limit, windowSeconds) {
   return [r?.count, r?.ttl];
 }
 
-export async function consumeRateLimit(req, { scope, limit, windowSeconds }, env = process.env, deps = {}) {
+// `who`: the signed-in account a limit belongs to. Without it the limit is counted for the internet address, which in
+// Bangladesh a whole phone cell, office or hall can share, so a signed-in person must never be held to it.
+export async function consumeRateLimit(req, { scope, limit, windowSeconds, who }, env = process.env, deps = {}) {
   const url = env.KV_REST_API_URL || env.UPSTASH_REDIS_REST_URL;
   const token = env.KV_REST_API_TOKEN || env.UPSTASH_REDIS_REST_TOKEN;
   if (!/^[a-z0-9_-]{1,32}$/.test(scope ?? '') || !Number.isInteger(limit) || limit < 1 || !Number.isInteger(windowSeconds) || windowSeconds < 1) return unavailable();
   const kind = rateStoreKind(env);
   if (!kind) return isHostedRuntime(env) ? unavailable() : { ok: true, remaining: limit };
 
-  const ip = clientIp(req, env);
+  const ip = who ? `account:${who}` : clientIp(req, env);
   if (!ip) return unavailable();
   const digest = createHash('sha256').update(ip).digest('hex').slice(0, 32);
   const key = `fs360:rate:${scope}:${digest}`;

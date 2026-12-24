@@ -18,6 +18,7 @@ import { Card, Button, Input, Select, Textarea, Note, Tags, RISK_STYLE } from '.
 import Photo from '../../components/Photo';
 import PriceSeason from '../../components/charts/PriceSeason';
 import { useAccounts } from '../../accounts/AccountsProvider';
+import { useSignedInFarmer } from '../../accounts/useSignedInFarmer';
 import { bazarPost } from '../../accounts/useBazar';
 import { canPost } from '../../engine/bazar';
 import { RABI_CROPS, MAUND_KG } from '../../engine/crops';
@@ -58,6 +59,7 @@ function CropTile({ id, className = '' }) {
 }
 
 export default function SellCrop() {
+  const { name: greetName } = useSignedInFarmer();
   const { s, T, L, farmer, chosen, decision } = useStore();
   const { me, mode } = useAccounts();
   const lang = s.lang;
@@ -202,7 +204,7 @@ export default function SellCrop() {
         ] : []} />
         <div className="relative max-w-2xl p-6 pb-16 sm:p-9 sm:pb-16">
           <p className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[12.5px] font-bold uppercase tracking-[0.12em]"><Store size={14} />{T('ফসল বিক্রি', 'Sell my crop')}</p>
-          <h1 className="mt-3 text-[28px] font-bold leading-tight sm:text-[36px]">{T(`${L(farmer.name)}, আপনার ফসলের ন্যায্য দাম জানুন, তারপর বেচুন`, `${L(farmer.name)}, know your crop’s fair price, then sell`)}</h1>
+          <h1 className="mt-3 text-[28px] font-bold leading-tight sm:text-[36px]">{T(`${greetName}, আপনার ফসলের ন্যায্য দাম জানুন, তারপর বেচুন`, `${greetName}, know your crop’s fair price, then sell`)}</h1>
           <p className="mt-2 text-[15.5px] leading-7 text-white/85">{T('সরকারি দামের রেকর্ড, আপনার উৎপাদন খরচ, কোন মাসে দাম সাধারণত বেশি — সব এক পাতায়। দাম ঠিক করেন আপনি।', 'Government price records, your cost of growing and the months prices are usually higher, on one page. You set the price.')}</p>
           {typeof window !== 'undefined' && 'speechSynthesis' in window && <button type="button" onClick={listen} className="mt-4 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-[15px] font-bold text-primary-900 shadow">{speaking ? <Square size={16} /> : <Volume2 size={16} />}{speaking ? T('থামান', 'Stop') : T('শুনুন: আমার ফসলের হিসাব', 'Listen: my crop’s sums')}</button>}
           <button type="button" onClick={askChakra} className="ml-2 mt-4 inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-[15px] font-bold text-white ring-1 ring-white/40 backdrop-blur">{<Bot size={16} />}{T('চক্রকে জিজ্ঞেস করুন', 'Ask Chakra')}</button>

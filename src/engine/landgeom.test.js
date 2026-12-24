@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   R_AUTHALIC, UNIT_M2, areaIn, inverse, distanceM, measure, ringAreaM2, selfIntersects, checkBoundary, polygonFrom,
   parseCoordList, parseBoundaryFile, fromTrack, averageFix, boundaryOf, boundaryStatus, toGeoJSON, toKML, shapeKey,
-  areaUncertaintyM2, toBoxPercent, labelPoint, measuredBoundaryOf, svgPathCentroid,
+  areaUncertaintyM2, toBoxPercent, labelPoint, measuredBoundaryOf, satelliteAreaOf, svgPathCentroid,
 } from './landgeom.js';
 
 const rel = (a, b) => Math.abs(a - b) / Math.abs(b);
@@ -154,6 +154,9 @@ test('a parcel without a boundary has none; nothing is made up from its pin', ()
   assert.ok(boundaryOf(sample));
   assert.equal(boundaryStatus(boundaryOf(sample)), 'sample');
   assert.equal(measuredBoundaryOf(sample), null);
+  // The satellite reads inside it only while the pin is in it.
+  assert.ok(satelliteAreaOf({ ...sample, lat: 24.0003, lon: 90.0007 }));
+  assert.equal(satelliteAreaOf({ ...sample, lat: 24.01, lon: 90.0007 }), null);
 });
 
 test('GPS walk: poor readings and near-duplicates are dropped, corners averaged by accuracy', () => {

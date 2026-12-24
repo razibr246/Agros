@@ -30,10 +30,13 @@ student, domain expert, field research) and Md Muddaser Fayaz Minhaj, "MuFa" (re
 The team page showed the pre-judgment eligibility as +7 points: team size (5 members, +5), one NRB member (+1) and one
 female member (+1), all self-flagged. Check it on the team page again before the deadline.
 
-## What we could not read
+## What the event page says (read 23 December 2026, signed in)
 
-The event page and its training section sit behind a CloudCamp sign-in, so the Congress's own deliverables and deadlines are **not** in this repository. The criteria map below uses the
-rubric CloudCamp published for its 2026 BuildFest; confirm after signing in that the Congress uses the same one.
+Congress Day is 26 December 2026, Daffodil International University, Ashulia Campus, Dhaka. The two phases ask for: a
+preliminary submission (idea, problem, solution, target users, short pitch; closed 30 November) and the final program:
+"Polished product, full pitch, live demo, and complete submission for judging." The training section is still empty (0
+resources, 0 FAQs). The rubric is the one in the criteria map below, with at least five judges and a weighted score out
+of 100.
 
 ## How Agros answers Climate Smart Farming
 
@@ -58,8 +61,7 @@ the code behind it and how far it has been checked.
 against the data it was sent (`replyCheck.js`) and asked for again or repaired if it fails. Anything sent in the
 office's name needs an officer's approval. Also: a crop doctor from photos, voice and SMS answers, and call notes that
 keep an amount only when its words are in the transcript. The measured figures are in EVIDENCE.md (on 15 December 2026: retrieval
-right passage first 60 of 65, in the top three 63 of 65; answer check 24 of 24 passed, offline and live; 1395 of 1395
-automated tests passed).
+right passage first 60 of 65, in the top three 63 of 65; answer check 24 of 24 passed, offline and live; automated tests: the current count is in EVIDENCE.md).
 
 **Real or sample.** Climate, rain, radar, soil, prices and yields are real data. Farmers, fields and requests are samples.
 Every number in the app carries a label saying what produced it (satellite, station, model, record, rule, AI, demo).
@@ -75,17 +77,24 @@ Every number in the app carries a label saying what produced it (satellite, stat
 
 ## Criteria map
 
-The rubric below is CloudCamp's published rubric for The Infinity AI BuildFest 2026
-(https://cloudcampbd.com/the-infinity-ai-buildfest, read 11 December 2026: at least 5 judges, final score out of 100,
-"AI evaluation with our panel of expert judges"). The Congress page itself is behind a sign-in, so check after signing
-in that the Congress uses the same rubric, and change this table if it does not.
+The Congress's own rubric, from the event page on 23 December 2026 (it has the same six criteria and weights as the 2026
+BuildFest). The top band of each criterion is what we aim at:
 
-| Criterion (BuildFest 2026 wording) | Points | Our proof | Honest gap |
+| Criterion | Top band, in the page's words |
+| --- | --- |
+| Innovation (20) | "Breakthrough or globally competitive innovation" |
+| Technical Execution (20) | "Production-grade engineering maturity suitable for real-world deployment" |
+| Business Model + Global Readiness (20) | "Scalable, globally adaptable economic model with strong potential" |
+| Real-World Impact + Ethical AI (20) | "High social return with documented ethical safeguards" |
+| Scalability + NRB Collaboration (10) | "Clear deployment pathway and strong global collaboration readiness" |
+| Presentation (10) | "Compelling, data-driven, and investor-ready presentation" |
+
+| Criterion | Points | Our proof | Honest gap |
 | --- | --- | --- | --- |
 | Innovation | 20 | Rotation replayed through 25 seasons of NASA weather; radar rain-onset vs transplanting; visit plan as a QUBO; every AI answer checked against the app's own data (`replyCheck.js`); IRRI/FAO-style Sowing & Yield DST + bidirectional Farmer ↔ Officer Hat-Bazar daily price & complaint sync | Ideas are combined in a new way, not new science |
-| Technical Execution | 20 | 1,341 Node tests passing across 63 suites with 0 failures (`npm test`; count in `EVIDENCE.md` via `npm run evidence -- --tests`), measured results in `EVIDENCE.md`, offline-first PWA and Android APK (`com.agros.app` v2.0.0), Bangla voice and SMS | Live AI needs keys on Vercel (`npm run check:deploy`) |
-| Business Model (+ Global Readiness) | 20 | [BUSINESS_MODEL.md](BUSINESS_MODEL.md): free for farmers; office, programme and consent-gated API customers *to test*; global data sources | No paying customer or measured cost per farmer yet; a pilot letter for Dhamrai is drafted, not signed (`docs/PILOT_LOI_DHAMRAI_DRAFT.md`) |
-| Real-World Impact (+ Ethical AI Compliance) | 20 | Climate-smart table above; officer review (`REVIEW_LOG.md`); [ETHICAL_AI.md](ETHICAL_AI.md): human approval, consent, no AI doses, "not sure" gate, privacy suppression | No season-long field trial yet. Field proof on `/team`: Dhamrai office received stamp (13 Dec), four agronomy faculty reviewing on a phone, farmers using the app in the field (photos), a cold-store owner |
+| Technical Execution | 20 | Node tests with 0 failures (`npm test`; the count is in `EVIDENCE.md`), measured results in `EVIDENCE.md`, offline-first PWA and Android APK (`com.agros.app` v2.0.0), Bangla voice and SMS | Live AI needs keys on Vercel (`npm run check:deploy`) |
+| Business Model (+ Global Readiness) | 20 | [BUSINESS_MODEL.md](BUSINESS_MODEL.md): one AI answer measured at Tk 0.33–1.57, about Tk 11–35 a farmer a season with SMS; `/business` lets a judge change the inputs; growth in four gates; what travels abroad and what does not | No paying customer; a pilot letter for Dhamrai is drafted, not signed (`docs/PILOT_LOI_DHAMRAI_DRAFT.md`) |
+| Real-World Impact (+ Ethical AI Compliance) | 20 | Climate-smart table above; officer review (`REVIEW_LOG.md`); [ETHICAL_AI.md](ETHICAL_AI.md): human approval, consent, no AI doses, "not sure" gate, privacy suppression; bias measured by language, crop and place; KPIs and stop limits fixed before the pilot (`/business`) | No season-long field trial yet. Field proof on `/team`: Dhamrai office received stamp (13 Dec), four agronomy faculty reviewing on a phone, farmers using the app in the field (photos), a cold-store owner |
 | Scalability (+ NRB Collaboration) | 10 | New upazila = a data run; language is a layer; engine runs in the browser | NRB member Md Muddaser Fayaz Minhaj (London): research, development and scalable architecture, as the team page records it (`/team`, `src/data/team.js`). Still to add: one concrete deliverable or outside link in their own words (`docs/NRB_CONTRIBUTION_FORM.md`) |
 | Presentation | 10 | [DEMO_SCRIPT.md](DEMO_SCRIPT.md), one farmer and one field, live on a phone, once online and once offline | Rehearse to time |
 
@@ -98,8 +107,7 @@ and show the officer approving the SMS.
 
 ## Before judging
 
-1. Sign in to CloudCamp: confirm the rubric in the criteria map, copy the deliverables and deadlines here, and have
-   the NRB member write their part in the Scalability row.
+1. Have the NRB member write their part in the Scalability row (`docs/NRB_CONTRIBUTION_FORM.md`).
 2. Set `GEMINI_API_KEYS` and an Upstash store on the Vercel project `agroscongress`, redeploy, run `npm run check:deploy`.
 3. Run `npm test`, `npm run build`, `npm run evidence -- --tests` and `npm run check:mobile` on the submitted commit.
 4. Rehearse `DEMO_SCRIPT.md` on the phone you will present with, once online and once offline.

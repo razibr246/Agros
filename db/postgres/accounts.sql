@@ -7,7 +7,7 @@
 
 CREATE TABLE IF NOT EXISTS agros_accounts (
   id             text PRIMARY KEY,                         -- AC-<10 hex>, from phone + role
-  role           text NOT NULL CHECK (role IN ('farmer','buyer','coop','coldstore','driver','bank','officer','admin')),
+  role           text NOT NULL CHECK (role IN ('farmer','buyer','seller','coop','coldstore','driver','bank','officer','admin')),
   name           text NOT NULL CHECK (char_length(name) BETWEEN 2 AND 80),
   phone          text NOT NULL CHECK (phone ~ '^01[3-9][0-9]{8}$'),
   upazila        text,                                     -- national id, e.g. dhaka-dhamrai; NULL only for admin
@@ -25,7 +25,52 @@ CREATE TABLE IF NOT EXISTS agros_accounts (
   UNIQUE (phone, role),
   CHECK (role = 'admin' OR upazila IS NOT NULL)
 );
+-- What other people see instead of the id: the id is a hash of role + phone, so it can be turned back into the number.
+ALTER TABLE agros_accounts ADD COLUMN IF NOT EXISTS public_id text NOT NULL DEFAULT ('p-' || replace(gen_random_uuid()::text, '-', ''));
+CREATE UNIQUE INDEX IF NOT EXISTS agros_accounts_public_id ON agros_accounts (public_id);
 CREATE INDEX IF NOT EXISTS agros_accounts_queue ON agros_accounts (upazila, created_at) WHERE status = 'pending';
+-- Sellers joined on 24 Dec 2026: a table made before that still has the older list of roles.
+ALTER TABLE agros_accounts DROP CONSTRAINT IF EXISTS agros_accounts_role_check;
+ALTER TABLE agros_accounts ADD CONSTRAINT agros_accounts_role_check CHECK (role IN ('farmer','buyer','seller','coop','coldstore','driver','bank','officer','admin'));
+-- Farmers' land details waiting for the office, and the sign-up agent's look for a number used twice.
+CREATE INDEX IF NOT EXISTS agros_accounts_land_queue ON agros_accounts (upazila, created_at) WHERE details->'land'->>'state' = 'submitted';
+CREATE INDEX IF NOT EXISTS agros_accounts_nid ON agros_accounts (nid) WHERE nid IS NOT NULL;
+
+-- One-time codes (api/_otp.js). Neither the code nor the number is stored, only a keyed hash of each; rows older than
+-- two days are deleted when the next code is made.
+CREATE TABLE IF NOT EXISTS agros_otp (
+  id          text PRIMARY KEY CHECK (char_length(id) = 22),
+  target_hash text NOT NULL CHECK (target_hash ~ '^[0-9a-f]{64}$'),
+  kind        text NOT NULL CHECK (kind IN ('phone','email')),
+  channel     text NOT NULL CHECK (channel IN ('sms','telegram','email','screen')),
+  purpose     text NOT NULL CHECK (purpose IN ('signup','reset')),
+  code_hash   text CHECK (code_hash IS NULL OR code_hash ~ '^[0-9a-f]{64}$'),
+  tries       integer NOT NULL DEFAULT 0 CHECK (tries BETWEEN 0 AND 5),
+  expires_at  timestamptz NOT NULL,
+  used_at     timestamptz,
+  spent_at    timestamptz,
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS agros_otp_target ON agros_otp (target_hash, created_at);
+CREATE INDEX IF NOT EXISTS agros_otp_created ON agros_otp (created_at);
+
+-- Seals of the audit log in Bitcoin (api/_anchor.js, engine/merkle.js). Seal n covers the entries after seal n-1 up to
+-- to_seq; its root also covers the root before it. `ots` is the OpenTimestamps proof (base64).
+CREATE TABLE IF NOT EXISTS agros_anchors (
+  n            integer PRIMARY KEY CHECK (n > 0),
+  from_seq     bigint NOT NULL,
+  to_seq       bigint NOT NULL CHECK (to_seq >= from_seq),
+  count        integer NOT NULL CHECK (count > 0),
+  prev_root    text NOT NULL CHECK (prev_root ~ '^[0-9a-f]{64}$'),
+  top          text NOT NULL CHECK (top ~ '^[0-9a-f]{64}$'),
+  root         text NOT NULL UNIQUE CHECK (root ~ '^[0-9a-f]{64}$'),
+  state        text NOT NULL DEFAULT 'new' CHECK (state IN ('new','waiting','bitcoin')),
+  ots          text,
+  block_height integer,
+  block_time   timestamptz,
+  tried_at     timestamptz,
+  created_at   timestamptz NOT NULL DEFAULT now()
+);
 
 -- Rate-limit counters, used when Upstash is not set (api/_accounts.js dbRateLimit). Key = scope + a hash of the IP.
 CREATE TABLE IF NOT EXISTS agros_rate_limits (
@@ -82,3 +127,52 @@ CREATE TABLE IF NOT EXISTS agros_bazar_offers (
 );
 CREATE INDEX IF NOT EXISTS agros_bazar_offers_post ON agros_bazar_offers (post_id, created_at);
 CREATE INDEX IF NOT EXISTS agros_bazar_offers_buyer ON agros_bazar_offers (buyer_id, created_at DESC);
+
+-- Requests between two accounts and what they write to each other (api/_connect.js, rules in src/engine/connect.js).
+CREATE TABLE IF NOT EXISTS agros_requests (
+  id         text PRIMARY KEY CHECK (id ~ '^cr-[A-Za-z0-9_-]{16}$'),
+  kind       text NOT NULL CHECK (kind IN ('truck','storage','crop','supply','loan','help','notice')),
+  status     text NOT NULL CHECK (status IN ('sent','offered','accepted','declined','cancelled','done')),
+  from_id    text NOT NULL REFERENCES agros_accounts(id) ON DELETE CASCADE,
+  to_id      text NOT NULL REFERENCES agros_accounts(id) ON DELETE CASCADE,
+  details    jsonb NOT NULL DEFAULT '{}'::jsonb CHECK (jsonb_typeof(details) = 'object'),
+  price_bdt  integer CHECK (price_bdt > 0),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  from_read  timestamptz NOT NULL DEFAULT 'epoch',
+  to_read    timestamptz NOT NULL DEFAULT 'epoch',
+  CHECK (from_id <> to_id)
+);
+-- A database made before the office could write first ('notice') gets the wider list.
+ALTER TABLE agros_requests DROP CONSTRAINT IF EXISTS agros_requests_kind_check;
+ALTER TABLE agros_requests ADD CONSTRAINT agros_requests_kind_check CHECK (kind IN ('truck','storage','crop','supply','loan','help','notice'));
+CREATE INDEX IF NOT EXISTS agros_requests_from ON agros_requests (from_id, updated_at DESC);
+CREATE INDEX IF NOT EXISTS agros_requests_to ON agros_requests (to_id, updated_at DESC);
+CREATE TABLE IF NOT EXISTS agros_request_messages (
+  id         bigserial PRIMARY KEY,
+  request_id text NOT NULL REFERENCES agros_requests(id) ON DELETE CASCADE,
+  by_id      text NOT NULL REFERENCES agros_accounts(id) ON DELETE CASCADE,
+  text       text NOT NULL CHECK (char_length(text) BETWEEN 1 AND 500),
+  at         timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS agros_request_messages_thread ON agros_request_messages (request_id, at);
+CREATE INDEX IF NOT EXISTS agros_accounts_find ON agros_accounts (role, upazila) WHERE status = 'active';
+
+-- The live map of an agreed truck trip (api/_track.js, rules in src/engine/liveTrip.js). Positions go when the trip ends
+-- or after 24 hours; deleting the request or an account deletes them too.
+CREATE TABLE IF NOT EXISTS agros_trips (
+  request_id text PRIMARY KEY REFERENCES agros_requests(id) ON DELETE CASCADE,
+  phase      text NOT NULL DEFAULT 'agreed' CHECK (phase IN ('agreed','to_pickup','at_pickup','to_drop','at_drop')),
+  pins       jsonb NOT NULL DEFAULT '{}'::jsonb CHECK (jsonb_typeof(pins) = 'object'),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS agros_trip_fixes (
+  request_id text NOT NULL REFERENCES agros_requests(id) ON DELETE CASCADE,
+  side       text NOT NULL CHECK (side IN ('customer','driver')),
+  at         timestamptz NOT NULL,
+  lat        double precision NOT NULL CHECK (lat BETWEEN 20 AND 27),
+  lon        double precision NOT NULL CHECK (lon BETWEEN 87.5 AND 93),
+  accuracy_m integer NOT NULL CHECK (accuracy_m BETWEEN 0 AND 250),
+  PRIMARY KEY (request_id, side, at)
+);
+CREATE INDEX IF NOT EXISTS agros_trip_fixes_at ON agros_trip_fixes (at);

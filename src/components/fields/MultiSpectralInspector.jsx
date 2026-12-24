@@ -1,257 +1,106 @@
-// Multi-Spectral Satellite Band Inspector for field parcels.
-// Powered by Copernicus Sentinel-2 MSI (10m/20m) & Landsat-9 OLI-2.
-// Visualizes True Color RGB, Color Infrared (CIR), Agriculture SWIR, and NDWI water indices with live spectral signature curves.
-import { useState, useMemo } from 'react';
-import { Eye, Layers, Sparkles, Droplets, Leaf, Activity, Info, CheckCircle2 } from 'lucide-react';
+// The field in light the eye cannot see: real pictures and band values of the newest Sentinel-2 pass over this field,
+// fetched when the part is opened. Nothing here is a typical or example curve: with no answer, it says so.
+import { useEffect, useMemo, useState } from 'react';
+import { Layers, Loader2, RefreshCw } from 'lucide-react';
 import { useStore } from '../../store';
-import { Card, Tags, Badge } from '../ui';
-import { num, bnDigits } from '../../engine/dates';
+import { Button, Segmented, Tags } from '../ui';
+import { ShapeOverPhoto } from '../map/FieldShape';
+import { bandPictures, fieldBands, pictureBox } from '../../engine/sentinel';
+import { shapeKey } from '../../engine/landgeom';
+import { STORAGE_PREFIX } from '../../config/brand';
+import { fmtDate, num, parseISO } from '../../engine/dates';
 
-const COMPOSITES = [
-  {
-    id: 'rgb',
-    name: { bn: 'প্রাকৃতিক রঙ (RGB)', en: 'True Colour (Natural RGB)' },
-    bands: 'B4 (লাল), B3 (সবুজ), B2 (নীল)',
-    bandsEn: 'B4 (Red), B3 (Green), B2 (Blue)',
-    desc: {
-      bn: 'মানুষের চোখ মহাকাশ থেকে জমি যেমন দেখবে: ফসল, মাটি আর বাড়িঘরের স্বাভাবিক দৃশ্য।',
-      en: 'Natural human vision perspective: displays crops, bare soil, and field boundaries as seen by eye.',
-    },
-    filterStyle: 'contrast(1.05) saturate(1.1)',
-    badge: 'স্বাভাবিক দৃশ্য',
-    badgeEn: 'Visual',
+const VIEWS = {
+  infrared: {
+    name: { bn: 'গাছের সতেজতা', en: 'Plant vigour' },
+    help: { bn: 'গাছের পাতা ইনফ্রারেড আলো বেশি ফেরত দেয়। তাই ঘন সবুজ ফসল এখানে লাল, খালি মাটি নীলচে বা ধূসর।', en: 'Leaves send back a lot of infrared light, so thick green crop is red here and bare soil is bluish or grey.' },
+    bands: 'B8, B4, B3',
   },
-  {
-    id: 'cir',
-    name: { bn: 'ইনফ্রারেড সবুজের সতেজতা', en: 'Colour Infrared (CIR - Chlorophyll)' },
-    bands: 'B8 (নিয়ার ইনফ্রারেড), B4 (লাল), B3 (সবুজ)',
-    bandsEn: 'B8 (NIR), B4 (Red), B3 (Green)',
-    desc: {
-      bn: 'ক্লোরোফিল ইনফ্রারেড আলো প্রতিফলিত করে, তাই সুস্থ ও ঘন ফসল উজ্জ্বল গাঢ় লাল/ক্রিমসন দেখায়; দুর্বল বা আক্রান্ত ফসল ফিকে গোলাপি।',
-      en: 'Chlorophyll reflects near-infrared; vigorous dense crops appear vivid crimson, while stressed plants show pale pink.',
-    },
-    filterStyle: 'sepia(0.3) saturate(2.4) hue-rotate(-50deg)',
-    badge: 'সবুজের তেজ',
-    badgeEn: 'Vigour',
+  moisture: {
+    name: { bn: 'ফসল ও মাটি', en: 'Crop and soil' },
+    help: { bn: 'ফসল এখানে সবুজ, শুকনো খালি মাটি লালচে বা বাদামি, পানি কালচে।', en: 'Crop is green here, dry bare soil reddish or brown, and water dark.' },
+    bands: 'B11, B8, B2',
   },
-  {
-    id: 'agri',
-    name: { bn: 'কৃষি ও মাটির আর্দ্রতা (SWIR)', en: 'Agriculture (SWIR Moisture)' },
-    bands: 'B11 (শর্ট-ওয়েভ ইনফ্রারেড), B8 (NIR), B2 (নীল)',
-    bandsEn: 'B11 (SWIR-1), B8 (NIR), B2 (Blue)',
-    desc: {
-      bn: 'কুয়াশা ও ধোঁয়াশা ভেদ করে মাটির নিচের আর্দ্রতা এবং ফসলের আসল পাতার পানি পরিমাপ করে। ভেজা মাটি গাঢ়, শুকনো মাটি হালকা।',
-      en: 'Penetrates atmospheric haze to isolate canopy water content from bare soil moisture saturation.',
-    },
-    filterStyle: 'contrast(1.25) saturate(1.8) hue-rotate(45deg)',
-    badge: 'মাটির রস',
-    badgeEn: 'Moisture',
+  water: {
+    name: { bn: 'পানি', en: 'Water' },
+    help: { bn: 'যত গাঢ় নীল, তত বেশি খোলা পানির মতো। ফসলে ঢাকা জমির নিচের পানি এতে দেখা যায় না।', en: 'The darker the blue, the more it looks like open water. Water under a crop does not show.' },
+    bands: '(B3 − B8) / (B3 + B8)',
   },
-  {
-    id: 'ndwi',
-    name: { bn: 'জলাবদ্ধতা ও সেচ সূচক (NDWI)', en: 'Water Index (NDWI Ponding)' },
-    bands: '(B3 সবুজ − B8 NIR) / (B3 + B8)',
-    bandsEn: '(B3 Green − B8 NIR) / (B3 + B8)',
-    desc: {
-      bn: 'জমিতে সেচের পানি জমে থাকা বা বর্ষার প্লাবন স্পষ্টভাবে নীল রঙে ফুটিয়ে তোলে। ধানের কাদায় পানি নিশ্চিত করার নির্ভরযোগ্য উপায়।',
-      en: 'Isolates open water, standing irrigation ponding, and flash-flood submergence in bright fluorescent blue.',
-    },
-    filterStyle: 'invert(0.15) saturate(2.2) hue-rotate(160deg)',
-    badge: 'পানির স্তর',
-    badgeEn: 'Water Index',
-  },
-];
+};
+const COLOUR = {
+  B02: { bn: 'নীল', en: 'Blue' }, B03: { bn: 'সবুজ', en: 'Green' }, B04: { bn: 'লাল', en: 'Red' },
+};
+const cacheKey = (p, scene) => `${STORAGE_PREFIX}.bands.${p.id}|${p.lat.toFixed(5)}|${p.lon.toFixed(5)}|${p.area_dec}|${p.boundary ? shapeKey(p.boundary) : ''}|${scene}`;
 
-// 13 Spectral Bands of Sentinel-2 MSI with typical reflectance (%)
-const SPECTRAL_BANDS = [
-  { band: 'B1', nm: 443, name: 'Coastal', cropRef: 4, wetSoilRef: 6, drySoilRef: 12 },
-  { band: 'B2', nm: 490, name: 'Blue', cropRef: 5, wetSoilRef: 8, drySoilRef: 16 },
-  { band: 'B3', nm: 560, name: 'Green', cropRef: 12, wetSoilRef: 12, drySoilRef: 22 },
-  { band: 'B4', nm: 665, name: 'Red', cropRef: 6, wetSoilRef: 14, drySoilRef: 28 },
-  { band: 'B5', nm: 705, name: 'RedEdge1', cropRef: 18, wetSoilRef: 16, drySoilRef: 30 },
-  { band: 'B6', nm: 740, name: 'RedEdge2', cropRef: 38, wetSoilRef: 18, drySoilRef: 32 },
-  { band: 'B7', nm: 783, name: 'RedEdge3', cropRef: 46, wetSoilRef: 19, drySoilRef: 33 },
-  { band: 'B8', nm: 842, name: 'NIR', cropRef: 52, wetSoilRef: 20, drySoilRef: 34 },
-  { band: 'B8A', nm: 865, name: 'Narrow NIR', cropRef: 53, wetSoilRef: 20, drySoilRef: 34 },
-  { band: 'B9', nm: 945, name: 'Vapor', cropRef: 22, wetSoilRef: 15, drySoilRef: 26 },
-  { band: 'B11', nm: 1610, name: 'SWIR-1', cropRef: 24, wetSoilRef: 14, drySoilRef: 38 },
-  { band: 'B12', nm: 2190, name: 'SWIR-2', cropRef: 12, wetSoilRef: 10, drySoilRef: 36 },
-];
+function BandBars({ rows, lang, label }) {
+  const top = Math.max(60, ...rows.map((r) => r.pct)), h = 110;
+  return (
+    <svg viewBox="0 0 350 158" className="mt-2 w-full" role="img" aria-label={label}>
+      <line x1="4" x2="346" y1={h + 18} y2={h + 18} stroke="currentColor" strokeOpacity="0.2" />
+      {rows.map((r, i) => {
+        const x = 6 + i * 34, bh = Math.max(1, (r.pct / top) * h);
+        return (
+          <g key={r.band}>
+            <title>{`${r.band}, ${r.nm} nm: ${r.pct}%`}</title>
+            <path d={`M${x},${h + 18} v${-(bh - Math.min(4, bh))} q0,${-Math.min(4, bh)} 4,${-Math.min(4, bh)} h20 q4,0 4,${Math.min(4, bh)} v${bh - Math.min(4, bh)} z`} className="fill-primary-600" />
+            <text x={x + 14} y={h + 13 - bh} textAnchor="middle" fontSize="10" fontWeight="600" fill="currentColor">{num(Math.round(r.pct), lang)}</text>
+            <text x={x + 14} y={h + 31} textAnchor="middle" fontSize="9.5" fill="currentColor">{COLOUR[r.band]?.[lang] ?? r.band.replace('B0', 'B')}</text>
+            <text x={x + 14} y={h + 43} textAnchor="middle" fontSize="8" fill="currentColor" fillOpacity="0.65">{num(r.nm, lang)}</text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
 
-export default function MultiSpectralInspector({ parcel }) {
+export default function MultiSpectralInspector({ parcel, scene, date }) {
   const { s, T, L } = useStore();
   const lang = s.lang;
-  const [activeCompositeId, setActiveCompositeId] = useState('rgb');
-  const [showSpectralCurve, setShowSpectralCurve] = useState(true);
-
-  const activeComp = COMPOSITES.find((c) => c.id === activeCompositeId) ?? COMPOSITES[0];
-
+  const [view, setView] = useState('infrared');
+  const [bad, setBad] = useState({});
+  const [st, setSt] = useState({ phase: 'load' });
+  const [again, setAgain] = useState(0);
+  const pics = useMemo(() => (scene ? bandPictures({ scene, date }, parcel) : null), [scene, date, parcel]);
+  useEffect(() => {
+    if (!scene) return undefined;
+    const k = cacheKey(parcel, scene);
+    try { const c = JSON.parse(localStorage.getItem(k) || 'null'); if (c) { setSt({ phase: 'done', rows: c }); return undefined; } } catch { /* unreadable copy: fetch again */ }
+    const ac = new AbortController();
+    setSt({ phase: 'load' }); setBad({});
+    fieldBands({ scene, date }, parcel, ac.signal).then((rows) => {
+      if (ac.signal.aborted) return;
+      setSt(rows ? { phase: 'done', rows } : { phase: 'error' });
+      if (rows) try { localStorage.setItem(k, JSON.stringify(rows)); } catch { /* storage full */ }
+    }).catch((e) => { if (e.name !== 'AbortError') setSt({ phase: 'error' }); });
+    return () => ac.abort();
+  }, [parcel, scene, date, again]);
+  if (!scene) return null;
+  const day = T(fmtDate(parseISO(date), 'bn'), fmtDate(parseISO(date), 'en'));
+  const failed = T('আনা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।', 'Could not be fetched. Check the connection and try again.');
   return (
-    <Card className="mt-5 p-4 sm:p-5">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="max-w-3xl">
-          <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-violet-100 text-violet-800">
-              <Layers size={18} />
-            </span>
-            <h3 className="text-[18px] font-bold text-ink">
-              {T('মাল্টি-স্পেকট্রাল উপগ্রহ ব্যান্ড বিশ্লেষক', 'Multi-Spectral Satellite Band Inspector')}
-            </h3>
+    <section data-testid="field-bands">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="flex items-center gap-2 text-[17px] font-bold"><Layers size={17} className="text-primary-600" />{T('চোখে দেখা যায় না এমন আলোয় জমি', 'The field in light the eye cannot see')}</h3>
+        <Tags list={['SAT']} />
+      </div>
+      <div className="mt-3 grid gap-5 lg:grid-cols-2">
+        <div className="min-w-0">
+          <Segmented value={view} onChange={setView} className="mb-3 grid w-full grid-cols-3" options={Object.entries(VIEWS).map(([value, v]) => ({ value, label: L(v.name) }))} />
+          <div className="relative aspect-square overflow-hidden rounded-2xl bg-primary-950">
+            {bad[view] ? <p className="absolute inset-0 grid place-items-center p-6 text-center text-[13.5px] text-white/85">{failed}</p>
+              : <><img key={pics[view]} src={pics[view]} alt={L(VIEWS[view].name)} className="crisp-img h-full w-full object-cover" onError={() => setBad((b) => ({ ...b, [view]: true }))} decoding="async" /><ShapeOverPhoto parcel={parcel} box={pictureBox(parcel)} /></>}
           </div>
-          <p className="mt-1 text-[13px] leading-5 text-muted">
-            {T(
-              'ইউরোপীয় স্পেস এজেন্সির সেন্টিনেল-২ এবং নাসার ল্যান্ডস্যাটের ১৩টি স্পেকট্রাল ব্যান্ডের আলো: অদৃশ্য ইনফ্রারেড ও শর্ট-ওয়েভ তরঙ্গদৈর্ঘ্য ব্যবহার করে ফসলের ক্লোরোফিল ঘনত্ব, মাটির রস এবং জলাবদ্ধতার প্রকৃত চিত্র উদ্ঘাটন করুন।',
-              'Copernicus Sentinel-2 & Landsat 13-band surface reflectance: utilises invisible near-infrared and short-wave infrared spectra to diagnose chlorophyll vigour, internal canopy hydration, and field standing water.'
-            )}
-          </p>
+          <p className="mt-2 text-[13.5px] leading-6">{L(VIEWS[view].help)}</p>
+          <p className="text-[12px] text-muted">{T('ব্যান্ড', 'Bands')}: {VIEWS[view].bands} · {T('সেন্টিনেল-২', 'Sentinel-2')}, {day}</p>
         </div>
-        <Tags list={['SAT', 'MODEL']} />
-      </div>
-
-      {/* Composite Selector Buttons */}
-      <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {COMPOSITES.map((comp) => {
-          const isSelected = comp.id === activeCompositeId;
-          return (
-            <button
-              key={comp.id}
-              type="button"
-              onClick={() => setActiveCompositeId(comp.id)}
-              className={`flex flex-col rounded-xl border p-2.5 text-left transition ${
-                isSelected
-                  ? 'border-violet-600 bg-violet-50/90 shadow-xs ring-2 ring-violet-500/20'
-                  : 'border-border bg-white hover:border-violet-300'
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-[12.5px] font-bold text-ink">{L(comp.name)}</span>
-                {isSelected && <CheckCircle2 size={14} className="text-violet-700" />}
-              </div>
-              <span className="mt-1 text-[11px] text-muted line-clamp-1">{lang === 'bn' ? comp.bands : comp.bandsEn}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Active Composite Description Banner */}
-      <div className="mt-3 rounded-xl border border-violet-200 bg-violet-50/50 p-3">
-        <div className="flex items-start gap-2">
-          <Info size={16} className="mt-0.5 shrink-0 text-violet-700" />
-          <div className="text-[12.5px] leading-5 text-ink/85">
-            <span className="font-semibold text-violet-950">{L(activeComp.name)} ({lang === 'bn' ? activeComp.bands : activeComp.bandsEn}):</span>{' '}
-            {L(activeComp.desc)}
-          </div>
+        <div className="min-w-0">
+          <h4 className="text-[15px] font-bold">{T('এই জমি কোন আলো কতটা ফেরত দিয়েছে (%)', 'How much of each light this field sent back (%)')}</h4>
+          {st.phase === 'done' ? <BandBars rows={st.rows} lang={lang} label={st.rows.map((r) => `${r.band} ${r.pct}%`).join(', ')} />
+            : st.phase === 'load' ? <p className="flex items-center gap-2 py-10 text-[14px] text-muted"><Loader2 size={18} className="animate-spin" />{T('উপগ্রহের মান আনা হচ্ছে…', 'Fetching the satellite values…')}</p>
+              : <div className="space-y-2 py-6 text-[14px] text-muted"><p>{failed}</p><Button variant="secondary" onClick={() => { setBad({}); setAgain((x) => x + 1); }}><RefreshCw size={15} />{T('আবার চেষ্টা', 'Try again')}</Button></div>}
+          <p className="mt-2 text-[13px] leading-6 text-muted">{T('নিচের সংখ্যা আলোর তরঙ্গের মাপ (ন্যানোমিটার)। সতেজ ফসলে লাল আলো কম আর B8 (ইনফ্রারেড) অনেক বেশি ফেরে; খালি মাটিতে দুটোর তফাত কম। এটি জমির দাগের ভেতরের গড়, ফসলের রোগ বলে না।', 'The lower numbers are wavelengths in nanometres. A healthy crop sends back little red and much B8 (infrared); over bare soil the two are closer. This is the average inside the field’s line and does not name a disease.')}</p>
         </div>
       </div>
-
-      {/* Spectral Reflectance Profile Graph */}
-      <div className="mt-4 rounded-xl border border-border bg-white p-3.5">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2.5">
-          <div className="flex items-center gap-1.5 text-[13px] font-bold text-ink">
-            <Activity size={15} className="text-violet-700" />
-            {T('জমির বর্ণালী প্রতিফলন বক্ররেখা', 'Parcel Spectral Reflectance Signature')}
-          </div>
-          <div className="flex items-center gap-3 text-[11.5px]">
-            <span className="flex items-center gap-1 text-emerald-700 font-semibold">
-              <span className="h-2 w-2 rounded-full bg-emerald-600" />
-              {T('সতেজ সবুজ ফসল', 'Healthy Crop')}
-            </span>
-            <span className="flex items-center gap-1 text-sky-700 font-semibold">
-              <span className="h-2 w-2 rounded-full bg-sky-600" />
-              {T('ভেজামাটি / পানি', 'Wet Soil / Water')}
-            </span>
-            <span className="flex items-center gap-1 text-amber-700 font-semibold">
-              <span className="h-2 w-2 rounded-full bg-amber-600" />
-              {T('শুকনো খোলা মাটি', 'Dry Soil')}
-            </span>
-          </div>
-        </div>
-
-        {/* SVG Spectral Graph */}
-        <div className="mt-3 overflow-x-auto">
-          <svg viewBox="0 0 540 160" className="w-full min-w-[500px]" role="img" aria-label={T('জমির বর্ণালী প্রতিফলন বক্ররেখা', 'Spectral Signature Curve')}>
-            <defs>
-              <linearGradient id="cropGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#16a34a" stopOpacity="0.25" />
-                <stop offset="100%" stopColor="#16a34a" stopOpacity="0.0" />
-              </linearGradient>
-            </defs>
-
-            {/* Grid Lines */}
-            {[20, 50, 80, 110, 140].map((y) => (
-              <line key={y} x1="40" y1={y} x2="520" y2={y} stroke="#f1f5f9" strokeWidth="1" />
-            ))}
-
-            {/* Y Axis Labels (Reflectance 0% to 60%) */}
-            <text x="32" y="24" textAnchor="end" fontSize="9" fill="#94a3b8">{num(60, lang)}%</text>
-            <text x="32" y="64" textAnchor="end" fontSize="9" fill="#94a3b8">{num(40, lang)}%</text>
-            <text x="32" y="104" textAnchor="end" fontSize="9" fill="#94a3b8">{num(20, lang)}%</text>
-            <text x="32" y="144" textAnchor="end" fontSize="9" fill="#94a3b8">{num(0, lang)}%</text>
-
-            {/* Spectral Points & Curve for Crop (Green) */}
-            <path
-              d={SPECTRAL_BANDS.map((b, i) => {
-                const x = 50 + i * 39;
-                const y = 140 - (b.cropRef / 60) * 120;
-                return `${i === 0 ? 'M' : 'L'} ${x},${y}`;
-              }).join(' ')}
-              fill="none"
-              stroke="#16a34a"
-              strokeWidth="2.5"
-            />
-
-            {/* Wet Soil / Water Curve (Sky Blue) */}
-            <path
-              d={SPECTRAL_BANDS.map((b, i) => {
-                const x = 50 + i * 39;
-                const y = 140 - (b.wetSoilRef / 60) * 120;
-                return `${i === 0 ? 'M' : 'L'} ${x},${y}`;
-              }).join(' ')}
-              fill="none"
-              stroke="#0284c7"
-              strokeWidth="2"
-              strokeDasharray="4 2"
-            />
-
-            {/* Dry Soil Curve (Amber) */}
-            <path
-              d={SPECTRAL_BANDS.map((b, i) => {
-                const x = 50 + i * 39;
-                const y = 140 - (b.drySoilRef / 60) * 120;
-                return `${i === 0 ? 'M' : 'L'} ${x},${y}`;
-              }).join(' ')}
-              fill="none"
-              stroke="#d97706"
-              strokeWidth="1.8"
-              strokeDasharray="2 2"
-            />
-
-            {/* Individual Band Markers & X Labels */}
-            {SPECTRAL_BANDS.map((b, i) => {
-              const x = 50 + i * 39;
-              const y = 140 - (b.cropRef / 60) * 120;
-              return (
-                <g key={b.band}>
-                  <circle cx={x} cy={y} r="3.5" fill="#16a34a" stroke="#ffffff" strokeWidth="1" />
-                  <text x={x} y="152" textAnchor="middle" fontSize="8.5" fill="#64748b" fontWeight="600">
-                    {b.band}
-                  </text>
-                  <text x={x} y="160" textAnchor="middle" fontSize="7" fill="#94a3b8">
-                    {num(b.nm, lang)}
-                  </text>
-                </g>
-              );
-            })}
-          </svg>
-        </div>
-
-        <div className="mt-2 text-[11px] text-muted text-center">
-          {T(
-            'তরঙ্গদৈর্ঘ্য (ন্যানোমিটার): দৃশ্যমান নীল (৪৯০ ন্যানোমিটার) ও লাল (৬৬৫ ন্যানোমিটার) শোষণ করে উদ্ভিদ ক্লোরোফিল তৈরি করে, আর নিয়ার-ইনফ্রারেড (B8: ৮৪২ ন্যানোমিটার) জোরালোভাবে প্রতিফলিত করে।',
-            'Wavelength (nm): Healthy plants absorb Blue (490 nm) & Red (665 nm) for photosynthesis while intensely scattering Near-Infrared (B8: 842 nm).'
-          )}
-        </div>
-      </div>
-    </Card>
+    </section>
   );
 }

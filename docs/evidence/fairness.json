@@ -1,0 +1,265 @@
+{
+ "generated": "2026-12-23",
+ "script": "scripts/eval/fairness.mjs",
+ "agent": {
+  "run": "2026-12-23",
+  "bn": {
+   "right": 12,
+   "n": 12,
+   "range": [
+    0.757,
+    1
+   ],
+   "firstTry": 11,
+   "medianMs": 2770
+  },
+  "en": {
+   "right": 12,
+   "n": 12,
+   "range": [
+    0.757,
+    1
+   ],
+   "firstTry": 12,
+   "medianMs": 2958
+  }
+ },
+ "retrieval": {
+  "main": {
+   "bn": {
+    "right": 32,
+    "n": 32,
+    "range": [
+     0.893,
+     1
+    ]
+   },
+   "en": {
+    "right": 31,
+    "n": 33,
+    "range": [
+     0.804,
+     0.983
+    ]
+   }
+  },
+  "heldOut": {
+   "bn": {
+    "right": 9,
+    "n": 10,
+    "range": [
+     0.596,
+     0.982
+    ]
+   },
+   "en": {
+    "right": 23,
+    "n": 25,
+    "range": [
+     0.75,
+     0.978
+    ]
+   }
+  }
+ },
+ "photos": {
+  "measured": "2026-12-23",
+  "crops": {
+   "banana": {
+    "right": 12,
+    "n": 25,
+    "range": [
+     0.3,
+     0.665
+    ],
+    "sure": {
+     "right": 12,
+     "n": 25,
+     "range": [
+      0.3,
+      0.665
+     ]
+    },
+    "stoppedByCropCheck": 0
+   },
+   "eggplant": {
+    "right": 8,
+    "n": 12,
+    "range": [
+     0.391,
+     0.862
+    ],
+    "sure": {
+     "right": 7,
+     "n": 8,
+     "range": [
+      0.529,
+      0.978
+     ]
+    },
+    "stoppedByCropCheck": 2
+   },
+   "maize": {
+    "right": 23,
+    "n": 33,
+    "range": [
+     0.527,
+     0.826
+    ],
+    "sure": {
+     "right": 23,
+     "n": 32,
+     "range": [
+      0.546,
+      0.844
+     ]
+    },
+    "stoppedByCropCheck": 0
+   },
+   "mango": {
+    "right": 33,
+    "n": 39,
+    "range": [
+     0.703,
+     0.928
+    ],
+    "sure": {
+     "right": 33,
+     "n": 39,
+     "range": [
+      0.703,
+      0.928
+     ]
+    },
+    "stoppedByCropCheck": 1
+   },
+   "mustard": {
+    "right": 33,
+    "n": 34,
+    "range": [
+     0.851,
+     0.995
+    ],
+    "sure": {
+     "right": 33,
+     "n": 34,
+     "range": [
+      0.851,
+      0.995
+     ]
+    },
+    "stoppedByCropCheck": 15
+   },
+   "potato": {
+    "right": 10,
+    "n": 11,
+    "range": [
+     0.623,
+     0.984
+    ],
+    "sure": {
+     "right": 7,
+     "n": 7,
+     "range": [
+      0.646,
+      1
+     ]
+    },
+    "stoppedByCropCheck": 0
+   },
+   "rice": {
+    "right": 5,
+    "n": 11,
+    "range": [
+     0.213,
+     0.72
+    ],
+    "sure": {
+     "right": 5,
+     "n": 10,
+     "range": [
+      0.237,
+      0.763
+     ]
+    },
+    "stoppedByCropCheck": 2
+   },
+   "tomato": {
+    "right": 25,
+    "n": 47,
+    "range": [
+     0.392,
+     0.667
+    ],
+    "sure": {
+     "right": 11,
+     "n": 12,
+     "range": [
+      0.646,
+      0.985
+     ]
+    },
+    "stoppedByCropCheck": 3
+   },
+   "wheat": {
+    "right": 26,
+    "n": 53,
+    "range": [
+     0.361,
+     0.621
+    ],
+    "sure": {
+     "right": 12,
+     "n": 17,
+     "range": [
+      0.469,
+      0.867
+     ]
+    },
+    "stoppedByCropCheck": 1
+   }
+  }
+ },
+ "places": {
+  "withOwnData": [
+   {
+    "upazila": "Godagari",
+    "division": "Rajshahi"
+   },
+   {
+    "upazila": "Dhamrai",
+    "division": "Dhaka"
+   },
+   {
+    "upazila": "Sitakunda",
+    "division": "Chattogram"
+   },
+   {
+    "upazila": "Dacope",
+    "division": "Khulna"
+   },
+   {
+    "upazila": "Bakerganj",
+    "division": "Barishal"
+   },
+   {
+    "upazila": "Gangachara",
+    "division": "Rangpur"
+   },
+   {
+    "upazila": "Gowainghat",
+    "division": "Sylhet"
+   }
+  ],
+  "divisionsWithout": [
+   "Mymensingh"
+  ]
+ },
+ "notMeasured": [
+  "gender",
+  "reading ability",
+  "age",
+  "farm size",
+  "dialect in live speech"
+ ]
+}

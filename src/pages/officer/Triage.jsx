@@ -3,7 +3,8 @@
 // draft per group that the officer reads, edits and saves. Nothing goes out in the office's name without that.
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Send, CheckCircle2, Users, ChevronRight, Copy, AlertTriangle, ShieldCheck, Waves, Download, Lock } from 'lucide-react';
+import { Send, CheckCircle2, Users, ChevronRight, Copy, AlertTriangle, ShieldCheck, Download, MessageSquare } from 'lucide-react';
+import HaorFloodCard from '../../components/fields/HaorFloodCard';
 import { useStore } from '../../store';
 import { PageHeader, Card, Button, Tags, Note, SmsMeter } from '../../components/ui';
 import { ProvenanceBadges } from '../../components/compliance/AiDisclosure';
@@ -12,9 +13,7 @@ import { LazyMount } from '../../components/SectionNav';
 import FloodPanel from '../../components/officer/FloodPanel';
 import VisitPlanner from '../../components/officer/VisitPlanner';
 import { fetchLiveWeather } from '../../engine/water';
-import { fetchRiverForecast, haorFlashFloodAlert } from '../../engine/riverFlood';
-import { FTW_SAFEGUARD, agroPolygonScaleMismatch } from '../../engine/harmonize';
-import { DEFAULT_SURAKKHA_HUBS, hubMonitoringSummary } from '../../engine/surakkhaFL';
+import { fetchRiverForecast } from '../../engine/riverFlood';
 import { daeDpiCapacity } from '../../engine/institutional';
 import { evaluateArt14OversightGate } from '../../engine/compliance';
 import { toFiboaFeatureCollection, toAdaptCropOperation, mapAgrovocUri } from '../../engine/openExports';
@@ -63,7 +62,7 @@ function useRiver(cell) {
 }
 
 export default function Triage() {
-  const { s, dispatch, T, L, toast, unionsAll, upazilaFarmers, officerUpazila, parcels, today, ffwcOfflineSim, art14Approvals } = useStore();
+  const { s, dispatch, T, L, toast, unionsAll, upazilaFarmers, officerUpazila, parcels, today, art14Approvals } = useStore();
   const lang = s.lang;
   const unions = useMemo(() => Object.values(unionsAll), [unionsAll]);
   const wxByUnion = useUnionForecasts(unions);
@@ -73,16 +72,7 @@ export default function Triage() {
   const [hazard, setHazard] = useState('');
   const [shown, setShown] = useState(20);
 
-  const flSummary = useMemo(() => hubMonitoringSummary(DEFAULT_SURAKKHA_HUBS), []);
-  const haorAlert = useMemo(() => haorFlashFloodAlert({
-    sarSaturation: officerUpazila.id === 'gowainghat' || ffwcOfflineSim ? 0.66 : 0.22,
-    barakRainMm36h: officerUpazila.id === 'gowainghat' || ffwcOfflineSim ? 128 : 20,
-    ffwcGauge: ffwcOfflineSim ? null : { levelM: 10.1, dangerM: 10.75 },
-    ffwcOnline: !ffwcOfflineSim,
-    maturityPct: 82,
-  }), [officerUpazila.id, ffwcOfflineSim]);
   const dpi = useMemo(() => daeDpiCapacity({ saaoCount: 28 }), []);
-  const scaleWarning = useMemo(() => agroPolygonScaleMismatch({ polygonHa: 150, fieldHa: 0.45 }), []);
   const art14Approved = Boolean(art14Approvals?.triage_broadcast?.humanApproved);
   const art14Gate = useMemo(() => evaluateArt14OversightGate({
     actionType: 'officer_advisory_broadcast',
@@ -188,35 +178,10 @@ export default function Triage() {
         <VisitPlanner rows={rows} />
       </div>
 
-      {/* Blueprint M1/M4 Officer Integration Strip: 72h Haor SAR Fallback, Surakkha-FL, FTW Non-Cadastral, DAE DPI & Art. 14 Gate, Exports */}
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card className="p-4 sm:p-5 space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="flex items-center gap-2 text-[16px] font-bold">
-              <Waves size={17} className="text-sky-700" />
-              {T('হাওর ৭২ঘণ্টা SAR ও সুরক্ষা-এফএল অবস্থা', 'Haor 72h SAR Fallback & Surakkha-FL Status')}
-            </h2>
-            <ProvenanceBadges list={haorAlert.fallbackUsed ? ['SAT', 'SIMULATED'] : ['STATION', 'SIMULATED']} />
-          </div>
-          <p className="text-[13px] text-ink/85">{L(haorAlert.headline)}</p>
-          <div className="flex flex-wrap items-center gap-2 text-[12px]">
-            <button
-              type="button"
-              onClick={() => dispatch({ type: 'toggleFfwcOffline' })}
-              className={`min-h-[34px] rounded-full px-3 py-1 font-bold ring-1 cursor-pointer ${ffwcOfflineSim ? 'bg-red-600 text-white ring-red-700' : 'bg-white text-ink ring-border'}`}
-            >
-              {ffwcOfflineSim ? T('FFWC অফলাইন → SAR ফলব্যাক চালু', 'FFWC Offline → SAR Fallback ON') : T('FFWC->SAR ফলব্যাক টেস্ট', 'Test FFWC->SAR Fallback')}
-            </button>
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-900 ring-1 ring-emerald-200">
-              <Lock size={12} /> Surakkha-FL: ε={flSummary.maxEpsilonObserved} ≤ {flSummary.epsilonCap} ({num(flSummary.activeHubs, lang)} hubs)
-            </span>
-          </div>
-          <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-2.5 text-[12px] text-amber-950">
-            <b>{T('নন-ক্যাডাস্ট্রাল FTW ১০মি সতর্কতা:', 'Non-cadastral FTW 10m warning:')}</b> {L(FTW_SAFEGUARD.caveat)}
-            {scaleWarning?.warning && <span className="mt-1 block text-muted">{L(scaleWarning.warning)}</span>}
-          </div>
-        </Card>
+      <HaorFloodCard upazilaId={officerUpazila.id} />
 
+      {/* DAE capacity, Art. 14 gate and open exports */}
+      <div>
         <Card className="p-4 sm:p-5 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-[16px] font-bold">
@@ -318,6 +283,7 @@ function ClusterSms({ c, rows, union, sign }) {
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <Button disabled={sent} onClick={save}>{sent ? <><CheckCircle2 size={16} />{T('ডেমোতে রাখা হয়েছে', 'Saved in demo')}</> : <><Send size={16} />{T('পড়েছি, ডেমোতে রাখুন', 'Reviewed: save in demo')}</>}</Button>
         <Button variant="secondary" onClick={() => { navigator.clipboard?.writeText(draft); toast('এসএমএস কপি হয়েছে', 'SMS text copied'); }}><Copy size={15} />{T('কপি করুন', 'Copy SMS')}</Button>
+        <a href={`sms:?&body=${encodeURIComponent(draft)}`} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border bg-white px-3.5 text-[14px] font-semibold text-ink hover:bg-canvas md:hidden"><MessageSquare size={15} aria-hidden />{T('নিজের ফোনের SMS-এ খুলুন', 'Open in my phone’s SMS')}</a>
         <span className="text-[12.5px] text-muted">{T('কর্মকর্তা পড়ে চাপ না দিলে অফিসের নামে কিছুই যায় না।', 'Nothing goes out in the office’s name until an officer reads it and taps.')}</span>
       </div>
     </Card>

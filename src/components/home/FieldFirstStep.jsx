@@ -27,6 +27,7 @@ export default function FieldFirstStep() {
   const [still, setStill] = useState(false);
   const [inView, setInView] = useState(false);
   const [pausedUntil, setPausedUntil] = useState(0);
+  const [hovered, setHovered] = useState(false);
   const [visible, setVisible] = useState(() => typeof document === 'undefined' || !document.hidden);
   useEffect(() => {
     const on = () => setVisible(!document.hidden);
@@ -38,14 +39,14 @@ export default function FieldFirstStep() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setStill(true); setStage(3); return undefined; }
     const el = box.current;
     if (!el) return undefined;
-    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.4 });
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.2 });
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
   // The loop: one timer per step, so a tap or leaving the screen simply stops the next one being set.
   useEffect(() => {
-    if (still || !inView) return undefined;
+    if (still || !inView || hovered) return undefined;
     const wait = pausedUntil - Date.now();
     if (wait > 0) { const id = setTimeout(() => setPausedUntil(0), wait); return () => clearTimeout(id); }
     if (!visible) return undefined;
@@ -55,7 +56,7 @@ export default function FieldFirstStep() {
       if (stage === 3) { setStage(0); setCycle((c) => c + 1); } else setStage(stage + 1);
     }, ms);
     return () => clearTimeout(id);
-  }, [stage, inView, still, pausedUntil, visible]);
+  }, [stage, inView, still, pausedUntil, visible, hovered]);
 
   const show = useCallback((n) => {
     if (still) return;
@@ -69,7 +70,7 @@ export default function FieldFirstStep() {
     [Ruler, T('জমির মাপ দিন', 'Enter the size'), T('শতক বা বিঘায়, যেটা আপনি জানেন।', 'In decimal or bigha, whichever you know.')],
     [Layers, T('বাকিটা অ্যাপ বের করে', 'The app works out the rest'), <>{T('কোন ইউনিয়ন, সেখানকার মাটি আর ২৫ বছরের নাসার আবহাওয়া।', 'Your union, its soil and 25 years of NASA weather.')} <Tags list={['MODEL']} /></>],
   ];
-  const paused = pausedUntil > Date.now();
+  const paused = pausedUntil > Date.now() || hovered;
 
   return (
     <section id="land" className="scroll-mt-20 py-16 sm:py-20">
@@ -91,7 +92,7 @@ export default function FieldFirstStep() {
             <h2 className="fs-in mt-3 text-[28px] font-bold leading-tight sm:text-[34px]" style={{ '--i': 1 }}>{T('আগে নিজের জমিটা দেখিয়ে দিন', 'Start by showing us your field')}</h2>
             <p className="fs-in mt-2 text-[15.5px] leading-7 text-white/80" style={{ '--i': 2 }}>{T('উপগ্রহের ছবিতে জমিতে একটা পিন — বাকি হিসাব সেখান থেকেই।', 'One pin on the satellite map — the rest is worked out from there.')}</p>
 
-            <ol className="fs-steps relative mt-5 space-y-1.5" aria-label={T('তিনটি ধাপ', 'Three steps')}>
+            <ol onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} className="fs-steps relative mt-5 space-y-1.5" aria-label={T('তিনটি ধাপ', 'Three steps')}>
               {/* the rail joining the three step icons, filled up to the step being shown */}
               <span aria-hidden="true" className="fs-rail" style={{ '--fill': still ? 1 : Math.max(0, stage - 1) / 2 }} />
               {steps.map(([Icon, head, body], i) => {

@@ -1,3 +1,4 @@
+import useRestOffscreen from '../../components/useRestOffscreen';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Bell, Camera, Send, Eye, CalendarDays, ArrowRight, ArrowUp, Users, ChevronLeft, ChevronRight, Pause, Play, MapPinned, Sprout, ShieldCheck, CloudSun, Layers, SlidersHorizontal, RefreshCw, TrendingDown, Droplets, Wheat, Satellite, Mic, Radar as RadarIcon, Swords, Glasses, Baby, ScanLine, LifeBuoy, Clapperboard, Sparkles, Activity, Volume2, VolumeX, Ruler, Compass, Clock, FileText, PhoneCall, BadgeCheck } from 'lucide-react';
@@ -39,11 +40,13 @@ import { PROJECT_NAME, PROJECT_TAGLINE, PROJECT_EVENT, PROJECT_TEAM, PUBLIC_SHOW
 import { GAMES } from '../../data/games';
 import ChakraLogo from '../../components/chakra/ChakraLogo';
 import { DATASETS } from '../../engine/provenance';
-import { PaddyHorizonArt, BotanicalSprig } from '../../components/art/AgrosArt';
+import { BotanicalSprig } from '../../components/art/AgrosArt';
+import { PaddyHorizonArt } from '../../components/art/PaddyHorizon';
 import census from '../../data/region/census.json';
 import { SYMPTOMS, UNIONS } from '../../data/demo';
 
 export default function Home() {
+  useRestOffscreen();
   const { s, T, L, decision: d, dispatch, today } = useStore();
   const navigate = useNavigate();
   const lang = s.lang;
@@ -82,7 +85,7 @@ export default function Home() {
     [Layers, T('মাটি ও নিজস্ব মাটি পরীক্ষা', 'Know your soil & lab test'), T('SoilGrids pH ও জৈব পদার্থের ওপর আপনার নিজের মাটি পরীক্ষা ও BARC সার গাইড বসান।', 'Layer your own soil test over ISRIC SoilGrids (pH, carbon, drainage) & BARC guide.'), 'SoilGrids · BARC', '/farmer/plan', T('জমির পরিকল্পনা', 'Open Plan')],
     [SlidersHorizontal, T('আপনার চাওয়া ও কণ্ঠে প্রশ্ন', 'Priorities, Chakra & 5-dialect voice'), T('কম সেচ, বেশি আয়, কম ঝুঁকি বা ভালো মাটি বেছে নিন — স্লাইডার, চক্র AI বা ৫ উপভাষার কণ্ঠে।', 'Weigh water, profit, risk or soil — via sliders, Chakra AI, or 5-dialect Bangla voice.'), 'Chakra AI · Voice', '/farmer/voice', T('কণ্ঠে বলুন', 'Open Voice')],
     [Sprout, T('সুপারিশ ও ১০-বছরের ফসলচক্র', 'Grounded advice & 10Y rotation'), T('FAO-56 সেচের দিন, ICBM ১০-বছরের মাটির কার্বন ও ৪০টি জলবায়ু ভবিষ্যতের পরীক্ষা সহ পরামর্শ।', 'Keep, adjust or shift with FAO-56 irrigation, 10-year ICBM carbon & 40-future tests.'), 'FAO-56 · ICBM', '/farmer/future', T('১০-বছরের ভবিষ্যৎ', 'Open Field Future')],
-    [RefreshCw, T('ফসল তোলা, বাজার ও স্বাক্ষরিত রসিদ', 'Harvest, market & signed proof'), T('ধান শুকানোর আবহাওয়া, প্রতিবেশীর দাম-ধস ঝুঁকি, হিমাগার/ট্রাক বুকিং ও W3C VC 2.0 রসিদ।', 'Grain-drying check, neighbor glut risk, cold-store/truck booking & W3C VC 2.0 proof.'), 'Direct Sale · VC 2.0', '/farmer/harvest', T('ফসল তোলা ও বাজার', 'Open Harvest')],
+    [RefreshCw, T('ফসল তোলা, বাজার ও স্বাক্ষরিত রসিদ', 'Harvest, market & signed proof'), T('ধান শুকানোর আবহাওয়া, প্রতিবেশীর দাম-ধস ঝুঁকি, হিমাগার/ট্রাক বুকিং ও W3C VC 2.0 রসিদ।', 'Grain-drying check, neighbour glut risk, cold-store/truck booking & W3C VC 2.0 proof.'), 'Direct Sale · VC 2.0', '/farmer/harvest', T('ফসল তোলা ও বাজার', 'Open Harvest')],
   ];
   return (
     <>
@@ -214,9 +217,9 @@ export default function Home() {
                     aria-selected={isAct}
                     onClick={() => setActiveStep(i)}
                     onMouseEnter={() => setActiveStep(i)}
-                    className={`rounded-xl px-2.5 py-1.5 font-mono text-[11px] font-bold transition-all cursor-pointer ${
+                    className={`rounded-xl px-2.5 py-1.5 font-mono text-[11px] font-bold transition-all duration-300 cursor-pointer ${
                       isAct
-                        ? 'bg-void-900 text-mint-300 shadow-sm'
+                        ? 'bg-void-900 text-mint-300 shadow-sm ring-2 ring-mint-400/50'
                         : 'text-muted hover:bg-primary-50 hover:text-ink'
                     }`}
                   >
@@ -280,7 +283,7 @@ export default function Home() {
         <div className="page-shell grid items-center gap-10 lg:grid-cols-[1fr_1.05fr]">
           <div data-reveal className="order-2 lg:order-1">
             <h2 className="text-[32px] font-bold sm:text-[40px]">{T('তিনটির একটি পরামর্শ, সঙ্গে কারণ', 'One of three answers, always with the reason')}</h2>
-            <p className="mt-3 text-[16.5px] leading-8 text-muted">{T('পাঁচটি রবি ফসল, প্রতিটি তিনটি আলাদা তারিখে লাগালে গত ২৫ মৌসুমে কী হতো — সঙ্গে ১৬-দিনের পূর্বাভাস, FAO-56 সেচ, ১০-বছরের মাটির কার্বন, লাভ ও প্রতিবেশীর ফসল।', 'Five Rabi crops, each at three planting dates, replayed through 25 NASA seasons alongside the 16-day forecast, FAO-56 water, 10-year soil carbon, profit, and neighbor planting.')}</p>
+            <p className="mt-3 text-[16.5px] leading-8 text-muted">{T('পাঁচটি রবি ফসল, প্রতিটি তিনটি আলাদা তারিখে লাগালে গত ২৫ মৌসুমে কী হতো — সঙ্গে ১৬-দিনের পূর্বাভাস, FAO-56 সেচ, ১০-বছরের মাটির কার্বন, লাভ ও প্রতিবেশীর ফসল।', 'Five Rabi crops, each at three planting dates, replayed through 25 NASA seasons alongside the 16-day forecast, FAO-56 water, 10-year soil carbon, profit, and neighbour planting.')}</p>
             <div className="mt-6 space-y-3">
               {['KEEP', 'ADJUST', 'SHIFT'].map((k) => {
                 const x = LABEL_STYLE[k];
@@ -290,7 +293,8 @@ export default function Home() {
                   <button
                     key={k}
                     type="button"
-                    onClick={() => setRecChoice((cur) => (cur === k ? null : k))}
+                    aria-pressed={isSel}
+                    onClick={() => setRecChoice(k)}
                     onMouseEnter={() => setRecChoice(k)}
                     className={`lift glass flat spotlight-card group flex w-full gap-4 rounded-[20px] p-4 text-left transition-all cursor-pointer ${isSel ? 'border-primary-400 bg-white shadow-md ring-2 ring-primary-200/70' : 'hover:border-primary-300'}`}
                   >
@@ -309,7 +313,7 @@ export default function Home() {
             </div>
           </div>
           <div data-reveal style={{ '--d': '120ms' }} className="order-1 lg:order-2">
-            <RecommendationScene T={T} active={recChoice} onSelect={(k) => setRecChoice((cur) => (cur === k ? null : k))} />
+            <RecommendationScene T={T} active={recChoice} onSelect={(k) => setRecChoice(k)} />
           </div>
         </div>
       </section>
@@ -428,7 +432,7 @@ export default function Home() {
         </div>
       </section>
 
-      <PaddyHorizonArt className="-mb-px" />
+      <PaddyHorizonArt className="-mb-5 -mt-16" />
       <SiteFooter />
     </>
   );
@@ -493,11 +497,17 @@ function AtAGlance() {
         </div>
         <div className="spotlight-grid mt-8 grid gap-4 md:grid-cols-3">
           {cards.map(([Icon, tone, h, body], i) => (
-            <div key={i} data-reveal style={{ '--d': `${i * 90}ms`, '--c1': cardColors[i][0], '--c2': cardColors[i][1] }} className="gl-card glass flat spotlight-card rounded-[24px] p-6">
-              <span className="gl-num" aria-hidden="true">{`0${i + 1}`}</span>
-              <span className={`gl-icon grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br shadow-sm ${tone}`} style={{ animationDelay: `${-i * 1.2}s` }}><Icon size={23} /></span>
-              <h3 className="mt-4 text-[21px] font-bold">{h}</h3>
-              <p className="mt-2 text-[15.5px] leading-7 text-muted">{body}</p>
+            <div key={i} data-reveal style={{ '--d': `${i * 90}ms`, '--c1': cardColors[i][0], '--c2': cardColors[i][1] }} className="gl-card glass flat spotlight-card flex h-full flex-col justify-between rounded-[24px] p-6">
+              <div>
+                <span className="gl-num" aria-hidden="true">{`0${i + 1}`}</span>
+                <span className={`gl-icon grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br shadow-sm ${tone}`} style={{ animationDelay: `${-i * 1.2}s` }}><Icon size={23} /></span>
+                <h3 className="mt-4 text-[21px] font-bold">{h}</h3>
+                <p className="mt-2 text-[15.5px] leading-7 text-muted">{body}</p>
+              </div>
+              <div className="mt-4 flex items-center gap-2 border-t border-border/50 pt-3 font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em]" style={{ color: cardColors[i][0] }}>
+                <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: cardColors[i][0] }} />
+                {[T('জলবায়ু ঝুঁকি', 'CLIMATE SHIFT'), T('২৫-মৌসুম ইঞ্জিন', '25-SEASON ENGINE'), T('কৃষক ও কর্মকর্তা', 'FARMER & OFFICER')][i]}
+              </div>
             </div>
           ))}
         </div>
@@ -560,6 +570,10 @@ function AtAGlance() {
                   </div>
                   <p className="mt-1.5 text-[12.5px] leading-5 text-muted">{b.desc}</p>
                 </div>
+                <div className="mt-3 flex items-center gap-1 border-t border-border/50 pt-2.5 text-[12px] font-semibold" style={{ color: btColors[i][0] }}>
+                  <span>{T('খুলে দেখুন', 'Explore')}</span>
+                  <ArrowRight size={12} className="transition-transform group-hover:translate-x-0.5" />
+                </div>
               </Link>
             ))}
           </div>
@@ -575,7 +589,9 @@ function OfficerSection() {
   const { s, T, L, hotspots } = useStore();
   const lang = s.lang;
   const open = s.requests.filter((r) => r.status === 'open');
-  const req = open.find((r) => r.text && r.village) ?? open[0];
+  const from = open.find((r) => r.text && r.village) ?? open[0];
+  // the film's farmer stands in paddy, so the example on the card is a paddy one (sample data, tagged DEMO)
+  const req = from && { ...from, symptom: 'leaf_spot', text: { bn: 'ধানের নিচের পাতায় বাদামি দাগ, দাগের চারপাশ হলুদ', en: 'Brown spots with yellow edges on the lower rice leaves' } };
   const hot = [...hotspots].sort((a, b) => b.members.length - a.members.length)[0];
   const unionName = (id) => { const u = UNIONS.find((x) => x.id === id); return u ? L({ bn: u.bn, en: u.en }) : id; };
   const [phase, setPhase] = useState(null); // which step the scene is acting out, so its card lights up
@@ -607,13 +623,13 @@ function OfficerSection() {
             </div>
           )}
           {req && (
-            <figcaption className="absolute inset-x-4 bottom-4 rounded-2xl bg-white/92 p-4 text-ink shadow-xl ring-1 ring-black/5 backdrop-blur-md sm:inset-x-5 sm:bottom-5 sm:max-w-[400px]">
+            <figcaption className="absolute inset-x-4 bottom-3 rounded-2xl bg-white/92 p-3 sm:p-4 text-ink shadow-xl ring-1 ring-black/5 backdrop-blur-md sm:inset-x-5 sm:bottom-5 sm:max-w-[400px]">
               <div className="flex items-center justify-between gap-2 text-[12.5px] font-semibold text-muted">
-                <span className="inline-flex items-center gap-1.5"><Camera size={14} className="text-primary-700" />{T('কৃষকের অনুরোধ', 'A farmer’s request')} · {lang === 'bn' ? req.villageBn ?? req.village : req.village}, {unionName(req.union)}</span>
+                <span className="inline-flex items-center gap-1.5"><Camera size={14} className="text-primary-700" />{T('কৃষকের অনুরোধ', 'A farmer’s request')}<span className="hidden sm:inline">· {lang === 'bn' ? req.villageBn ?? req.village : req.village}, {unionName(req.union)}</span></span>
                 <Tags list={['DEMO']} />
               </div>
-              <p className="mt-2 text-[15px] leading-6">“{L(req.text)}”</p>
-              <div className="mt-3 flex flex-wrap items-center gap-2 text-[12.5px]">
+              <p className="mt-1.5 text-[14px] leading-5 sm:mt-2 sm:text-[15px] sm:leading-6">“{L(req.text)}”</p>
+              <div className="mt-3 hidden flex-wrap items-center gap-2 text-[12.5px] sm:flex">
                 {req.symptom && SYMPTOMS[req.symptom] && <span className="rounded-full bg-amber-100 px-2.5 py-1 font-semibold text-amber-900">{L(SYMPTOMS[req.symptom])}</span>}
                 <span className="inline-flex items-center gap-1 rounded-full bg-primary-50 px-2.5 py-1 font-semibold text-primary-800"><ShieldCheck size={13} />{T('উপজেলা কৃষি অফিসে পৌঁছেছে', 'Reached the upazila office')}</span>
               </div>

@@ -1,3 +1,4 @@
+import { RULE_REVIEW } from '../../../engine/ruleReview';
 import { useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react';
 import { clockText } from '../../../engine/forecast';
 // Season planner steps 5–7: the recommendation, the next crop, and the price-drop (glut) check.
@@ -73,7 +74,7 @@ export function optionWhy(o, d, ctx) {
         ...(o.money ? [T(`বিঘায় লাভ প্রায় ৳${num(o.money.net, 'bn')}: ফলন ${num(o.money.kg, 'bn')} কেজি (FAOSTAT, দেশের গড়) × (দাম ৳${num(o.money.priceKg, 'bn', { dp: 2 })} − সব খরচ ৳${num(o.money.costKg, 'bn', { dp: 2 })} প্রতি কেজি)। দাম: ${o.money.price.what.bn}${o.money.price.year ? `, ${bnDigits(o.money.price.year)}` : ''}; খরচ: ${o.money.costSrc.what.bn}।`, `Profit about ৳${num(o.money.net, 'en')} a bigha: yield ${o.money.kg} kg (FAOSTAT, national average) × (price ৳${o.money.priceKg} − full cost ৳${o.money.costKg} a kg). Price: ${o.money.price.what.en}${o.money.price.year ? `, ${o.money.price.year}` : ''}; cost: ${o.money.costSrc.what.en}.`)] : []),
         T(`ইউনিয়নে দাম পড়ার ঝুঁকি: ${RISK_STYLE[o.glut.level].bn}।`, `Price-drop risk in your union: ${o.glut.level.toLowerCase()}.`),
         T(`ফসল তোলা আনুমানিক ${fmtRange(o.hw.start, o.hw.end, 'bn')}।`, `Harvest roughly ${fmtRange(o.hw.start, o.hw.end, 'en')}.`)] },
-      { h: T('মনে রাখবেন', 'Keep in mind'), lines: [T('এটা সিদ্ধান্তে সাহায্যের হিসাব, কোনো নিশ্চয়তা নয়। কৃষিবিদ অনুমোদনের কথা জানানো হয়েছে, কিন্তু কোন নিয়ম যাচাই হয়েছে তা নথিভুক্ত নেই; স্থানীয় পরামর্শ মিলিয়ে নিন।', 'This helps you decide; it is not a guarantee. Agronomist approval is reported, but the rules checked are not documented; confirm locally before acting.')] },
+      { h: T('মনে রাখবেন', 'Keep in mind'), lines: [T(`এটা সিদ্ধান্তে সাহায্যের হিসাব, কোনো নিশ্চয়তা নয়। ${RULE_REVIEW.full.bn} স্থানীয় পরামর্শ মিলিয়ে নিন।`, `This helps you decide; it is not a guarantee. ${RULE_REVIEW.full.en} Confirm locally before acting.`)] },
     ],
     sources: [climateSource(lang), soilSource(lang), ...(o.money ? [T(`দাম: ${o.money.price.what.bn} (${bnDigits(o.money.price.year)}); খরচ: ${o.money.costSrc.what.bn} (${bnDigits(o.money.costSrc.year)}); ফলন: FAOSTAT ${bnDigits(o.money.faoYear)}, দেশের গড়`, `Price: ${o.money.price.what.en} (${o.money.price.year}); cost: ${o.money.costSrc.what.en} (${o.money.costSrc.year}); yield: FAOSTAT ${o.money.faoYear}, national average`)] : []),
       T('পাশের কৃষকদের পরিকল্পনা (দাম পড়ার ঝুঁকি): নমুনা তথ্য', 'Neighbours’ plans (price-drop risk): sample data')],
@@ -168,12 +169,15 @@ export function StepDecision() {
       ranks: result.options.slice(0, 3).map((item) => ({ id: item.crop.id, name: L(item.crop.name), score: item.score })),
     });
     return [
-      summarize('current', T('বর্তমান সীমা: ৩৫° · ৩ দিন', 'Current rule: 35 °C · 3 days'), decisionBase, true),
+      summarize('current', T('বর্তমান সীমা: ৩৬° · ৩ দিন', 'Current rule: 36 °C · 3 days'), decisionBase, true),
       ...BORO_HEAT_SENSITIVITIES.map((variant) => summarize(variant.id, L(variant), decide({ ...decisionArgs, boroHeat: variant }))),
     ];
   }, [decisionArgs, decisionBase, L, T]);
   const when = T(`${fmtBangla(rec.t0, 'bn')} (${fmtDate(rec.t0, 'bn')})`, `${fmtDate(rec.t0, 'en')} (${fmtBangla(rec.t0, 'en')})`);
-  const sentence = d.label === 'SHIFT'
+  const gone = d.options.filter((o) => o.late && o.crop.id !== rec.crop.id); // crops whose good sowing days have passed
+  const sentence = rec.late
+    ? T(`এ মৌসুমে ${rec.crop.name.bn} লাগানোর শেষ ভালো দিন ছিল ${fmtDate(rec.t0, 'bn')}। এখন নতুন করে লাগানোর আগে কৃষি কর্মকর্তার সঙ্গে কথা বলুন।`, `The last good day for ${rec.crop.name.en.toLowerCase()} this season was ${fmtDate(rec.t0, 'en')}. Talk to the agriculture officer before planting anything now.`)
+    : d.label === 'SHIFT'
     ? T(`এবার ${cropName(farmer.last_crop, 'bn')} না করে ${rec.crop.name.bn} করুন। ${rec.crop.action.bn} ${when}।`, `Grow ${rec.crop.name.en.toLowerCase()} instead of ${cropName(farmer.last_crop, 'en').toLowerCase()}. ${rec.crop.action.en} around ${when}.`)
     : d.label === 'ADJUST'
       ? T(`${rec.crop.name.bn}ই করুন, তবে ${shiftLabel(rec.shift, T)}। ${rec.crop.action.bn} ${when}।`, `Stay with ${rec.crop.name.en.toLowerCase()} but plant ${shiftLabel(rec.shift, T)}, around ${when}.`)
@@ -202,14 +206,14 @@ export function StepDecision() {
       {(chosen.crop.id !== rec.crop.id || chosen.shift !== rec.shift) && (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-primary-200 bg-primary-50/70 px-4 py-3">
           <p className="text-[14.5px] leading-6"><CheckCircle2 size={16} className="mr-1.5 inline text-primary-700" />{T(`আপনার বাছাই: ${chosen.crop.name.bn}, ${L(chosen.crop.action)} ${fmtDate(chosen.t0, 'bn')}। নিচের পরামর্শ শুধু এই এক মৌসুমের হিসাবে; দুটোই নিচের তালিকায় পাশাপাশি আছে।`, `Your choice: ${chosen.crop.name.en.toLowerCase()}, ${L(chosen.crop.action).toLowerCase()} ${fmtDate(chosen.t0, 'en')}. The advice below weighs this one season only; both are side by side in the list.`)}</p>
-          <button type="button" onClick={() => dispatch({ type: 'set', patch: { pick: null } })} className="rounded-lg px-3 py-1.5 text-[13.5px] font-semibold text-primary-800 hover:bg-primary-100">{T('পরামর্শটাই নিন', 'Take the advice')}</button>
+          {!chosen.planted && <button type="button" onClick={() => dispatch({ type: 'set', patch: { pick: null } })} className="rounded-lg px-3 py-1.5 text-[13.5px] font-semibold text-primary-800 hover:bg-primary-100">{T('পরামর্শটাই নিন', 'Take the advice')}</button>}
         </div>
       )}
       <div key={s.whatIf} className={`swap-in rounded-[20px] ${st.bg} p-5 text-white shadow-[var(--shadow-card)] sm:p-6`}>
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 text-[14px] text-white/80"><MapPin size={15} className="shrink-0" />{T(`আপনার জমির জন্য পরামর্শ · ${fieldName}`, `Advice for your field · ${fieldName}`)}</div>
-            <div className="font-display mt-1 text-[32px] font-bold leading-[1.1] sm:text-[38px]">{L(st)}</div>
+            <div className="font-display mt-1 text-[32px] font-bold leading-[1.1] sm:text-[38px]">{rec.late ? T('সময় পার হয়েছে', 'Too late to sow') : L(st)}</div>
           </div>
           <div className="flex shrink-0 flex-col items-center">
             <div className="rounded-full bg-white p-1"><ScoreRing value={rec.score} size={60} /></div>
@@ -217,6 +221,7 @@ export function StepDecision() {
           </div>
         </div>
         <p className="mt-3 max-w-2xl text-[17px] font-medium leading-7">{sentence}</p>
+        {gone.length > 0 && !rec.late && <p className="mt-2 max-w-2xl text-[14.5px] leading-6 text-white/85">{T(`${gone.map((o) => o.crop.name.bn).join(', ')}: লাগানোর ভালো সময় পার হয়ে গেছে, তাই এগুলো আর পরামর্শে নেই।`, `${gone.map((o) => o.crop.name.en).join(', ')}: the good sowing days have passed, so they are no longer advised.`)}</p>}
         <dl className="mt-4 grid grid-cols-2 gap-2 lg:grid-cols-4">
           {facts.map((f) => (
             <div key={f.k} className="min-w-0 rounded-xl bg-white/10 px-3 py-2.5 ring-1 ring-white/15">
@@ -250,7 +255,8 @@ export function StepDecision() {
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="font-display text-[19px] font-bold">{L(o.crop.name)}</span>
                     {isCur && <span className="chip bg-black/5 text-ink/70">{T('গতবারের ফসল', 'your last crop')}</span>}
-                    {isRec && <span className="chip bg-primary-700 text-white">{T('পরামর্শ', 'recommended')}</span>}
+                    {isRec && !o.late && <span className="chip bg-primary-700 text-white">{T('পরামর্শ', 'recommended')}</span>}
+                    {o.late && <span className="chip bg-amber-100 text-amber-900">{T('লাগানোর ভালো সময় পার হয়েছে', 'good sowing days have passed')}</span>}
                   </div>
                   <div className="text-[13.5px] text-muted">{L(o.crop.action)} {fmtDate(o.t0, lang)}, {shiftLabel(o.shift, T)}</div>
                   <dl className="mt-2 grid grid-cols-1 gap-x-4 gap-y-1 text-[13.5px] sm:grid-cols-2">
@@ -309,7 +315,7 @@ function rotationWhy(o, r, ctx) {
       { h: T('পানি', 'Water'), lines: [o.water
         ? T(`FAO-56 পদ্ধতিতে (ফসল-সহগ × হারগ্রিভস ET₀, কাজে লাগা বৃষ্টি বাদ) ${bnDigits(o.water.seasons)} মৌসুমের মধ্যমা: পুরো ফলনে প্রায় ${num(o.water.mm, 'bn')} মিমি।`, `FAO-56 (crop coefficient × Hargreaves ET₀, less usable rain), median of ${o.water.seasons} seasons: about ${o.water.mm} mm for a full yield.`)
         : T('FAO-56-এ এই ফসলের সহগ নেই, তাই মিলিমিটারে মাপা হয়নি; শুধু ফসলের পানির শ্রেণি ধরা হয়েছে।', 'FAO-56 has no coefficients for this crop, so only its water class is used.')] },
-      { h: T('মনে রাখবেন', 'Keep in mind'), lines: [T('বোনার সময় আর ঝুঁকির সীমাগুলো বারি, বিজেআরআই আর ব্রির প্রকাশিত সুপারিশ থেকে শুরুর মান; স্থানীয় পর্যালোচনার পরিধি নথিভুক্ত নেই। এই ফসলগুলোর দাম ও ফলনের তথ্য এখনো যোগ হয়নি, তাই লাভ হিসাবে ধরা হয়নি।', 'Sowing windows and risk thresholds are starting values from BARI, BJRI and BRRI guidance; the scope of local review is not documented. Prices and yields for these crops are not loaded yet, so profit is not counted.')] },
+      { h: T('মনে রাখবেন', 'Keep in mind'), lines: [T(`বোনার সময় আর ঝুঁকির সীমাগুলো বারি, বিজেআরআই আর ব্রির প্রকাশিত সুপারিশ থেকে শুরুর মান। ${RULE_REVIEW.none.bn} এই ফসলগুলোর দাম ও ফলনের তথ্য এখনো যোগ হয়নি, তাই লাভ হিসাবে ধরা হয়নি।`, `Sowing windows and risk thresholds are starting values from BARI, BJRI and BRRI guidance. ${RULE_REVIEW.none.en} Prices and yields for these crops are not loaded yet, so profit is not counted.`)] },
     ],
     sources: [climateSource(lang), soilSource(lang),
       T('আমন রোপণের দিন: কোপার্নিকাস সেন্টিনেল-১ রাডার (VH), প্রতি উপজেলায় ৩৬টি ফসলি জমি, ২০১৭–২০২৫', 'Aman transplanting day: Copernicus Sentinel-1 radar (VH), 36 cropland points per upazila, 2017–2025'),

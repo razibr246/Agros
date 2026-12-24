@@ -2,16 +2,20 @@
 // The application is a record of what the farmer says (mouza, dag, khatian) plus the field drawn on the map; the
 // office confirms farming details only. Nothing here gives or proves ownership.
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { FileSignature, Send, Search, CheckCircle2, LogOut, Undo2, CircleSlash, AlertTriangle, CircleHelp, ShieldCheck, Share2, Save, Info, Plus, Ruler, Scale, Bot, Link2, Clock } from 'lucide-react';
 import { useStore } from '../../store';
 import { useAuth } from '../../auth/AuthProvider';
 import { Card, Button, Input, Select, Textarea, Note, Badge, PageHeader, Tags } from '../../components/ui';
 import { DrawField, ApplicationsMap } from '../../components/land/LandMap';
 import { ChauhaddiEditor, ChauhaddiPanel } from '../../components/land/Chauhaddi';
-import { GEO } from '../../data/geo';
+import CaseFile, { LawQuote } from '../../components/land/CaseFile';
+import LandBenefits from '../../components/land/LandBenefits';
+import { useAccounts } from '../../accounts/AccountsProvider';
+import { landCtx, placeOf } from '../../land/landCtx';
 import { STORAGE_PREFIX } from '../../config/brand';
 import CreateAccount from '../../components/land/CreateAccount';
-import { useLand, setLandToken, refreshLive } from '../../land/landStore';
+import { useLand, setLandToken, setLandPerson } from '../../land/landStore';
 import { UPAZILAS } from '../../data/upazilas';
 import { UNIONS } from '../../data/demo';
 import { LEVELS } from '../../data/stories';
@@ -22,16 +26,19 @@ import { num } from '../../engine/dates';
 import { validateApplication, SURVEY_TYPES, STATUS, isApplicationId, allowedActions, ACTIONS, buildApplication, verifyApplication, BAND, SIDES, WAIT_TARGET_DAYS } from '../../engine/landApplication';
 import { bnDigits } from '../../engine/dates';
 import { measure, UNIT_M2 } from '../../engine/landgeom';
-import { landCase, measureQuality, landSummary, TAX_FREE_BIGHA, CEILING_BIGHA } from '../../engine/landCase';
+import { measureQuality, landSummary, TAX_FREE_BIGHA, CEILING_BIGHA } from '../../engine/landCase';
 import { lawById } from '../../data/knowledge/landLaw';
 
 const TONE = { sky: 'blue', amber: 'amber', violet: 'violet', green: 'green', red: 'red', gray: 'slate' };
 export const StatusBadge = ({ status }) => { const { L } = useStore(); const s = STATUS[status]; return s ? <Badge tone={TONE[s.tone]}>{L(s)}</Badge> : null; };
 
 export function useLandSession() {
-  const auth = useAuth();
+  const auth = useAuth(), { me, mode } = useAccounts();
   const land = useLand();
-  useEffect(() => { if (land.live) { setLandToken(auth.getAccessTokenSilently); refreshLive(); } }, [land.live, auth.isAuthenticated]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The same person as in the rest of the app: a signed-in farmer or officer works on the server, anyone else on the samples.
+  const account = mode === 'live' && me?.status === 'active' && ['farmer', 'officer'].includes(me.role) ? me.id : null;
+  const person = account ?? (auth.isAuthenticated ? auth.user?.sub ?? 'auth0' : null);
+  useEffect(() => { setLandToken(auth.isAuthenticated ? auth.getAccessTokenSilently : null); setLandPerson(person); }, [person]); // eslint-disable-line react-hooks/exhaustive-deps
   return land;
 }
 
@@ -53,10 +60,11 @@ export default function LandApply() {
     <div className="space-y-5">
       <PageHeader eyebrow={T('জমির আবেদন', 'Land application')} title={T('জমির তথ্য উপজেলা অফিসে পাঠান', 'Send your field’s details to the upazila office')}
         subtitle={T('মৌজা, দাগ, খতিয়ান আর মানচিত্রে জমির সীমানা দিন। অফিস চাষের তথ্য যাচাই করবে; মালিকানা ঠিক করে ভূমি অফিস, এই অ্যাপ নয়।', 'Give the mouza, dag, khatian and the field’s boundary on the map. The office checks the farming details; ownership is decided by the land office, not this app.')} />
-      {!land.live && <Note tone="gold">{T('ডেমো: আবেদন এই ব্রাউজারেই থাকে, কোনো অফিসে যায় না। আসল সার্ভার চালু হলে এই পাতা নিজে থেকেই সেখানে পাঠাবে।', 'Demo: applications stay in this browser and reach no office. When the live server is switched on, this page sends them there by itself.')}</Note>}
+      {!land.live && <Note tone="gold">{T('নমুনা কৃষক: আবেদন এই ব্রাউজারেই থাকে, কোনো অফিসে যায় না।', 'Sample farmer: applications stay in this browser and reach no office.')} <Link to="/login?role=farmer" className="font-bold underline">{T('নিজের অ্যাকাউন্টে ঢুকলে আপনার উপজেলা অফিসে যাবে', 'Sign in to your account to send them to your upazila office')}</Link></Note>}
+      {land.live && land.error && <Note tone="warn">{L(land.error)}</Note>}
 
       <ProcessGuide />
-      {!me ? (
+      {land.live && !land.loaded ? <p role="status" className="py-10 text-center text-muted">{T('আপনার জমির তথ্য খোলা হচ্ছে…', 'Opening your land details…')}</p> : !me ? (
         <Card className="max-w-xl p-5">
           <h2 className="mb-3 text-[18px] font-bold">{T('আগে অ্যাকাউন্ট খুলুন', 'First, create your account')}</h2>
           <CreateAccount />
@@ -69,16 +77,17 @@ export default function LandApply() {
         </Card>
       ) : (<>
         <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
-          <div><p className="text-[16px] font-bold">{me.nameBn ? T(me.nameBn, me.name) : me.name}</p><p className="text-[13.5px] text-muted">{[me.email, me.phone, L(UPAZILAS[me.upazila]?.name ?? { bn: '', en: '' })].filter(Boolean).join(' · ')}</p>
+          <div><p className="text-[16px] font-bold">{me.nameBn ? T(me.nameBn, me.name) : me.name}</p><p className="text-[13.5px] text-muted">{[me.email, me.phone, L(placeOf(me.upazila)?.name ?? { bn: '', en: '' })].filter(Boolean).join(' · ')}</p>
             {me.linked && <p className="mt-0.5 flex items-center gap-1 text-[12.5px] font-semibold text-primary-800"><Link2 size={13} />{T('আপনার কৃষক অ্যাকাউন্টের সাথে যুক্ত; আলাদা অ্যাকাউন্ট লাগবে না।', 'Linked to your farmer account; no separate account needed.')}</p>}</div>
           <div className="flex gap-2">
             {!showForm && <Button onClick={() => { setShowForm(true); setDone(null); }}>{mine.length ? <Plus size={16} /> : <FileSignature size={16} />}{mine.length ? T('আরেকটি জমি যোগ করুন', 'Add another field') : T('প্রথম জমি যোগ করুন', 'Add your first field')}</Button>}
             {!land.live && !me.linked && <Button variant="ghost" onClick={land.signOut}><LogOut size={16} />{T('বের হোন', 'Sign out')}</Button>}
           </div>
         </Card>
-        {done && <Note tone="ok"><span><b>{T('আবেদন জমা হয়েছে।', 'Application submitted.')}</b> {T('আবেদন নম্বর', 'Request ID')}: <b className="font-mono">{done.id}</b>. {T(`এটি ${UPAZILAS[done.officeUpazila]?.name.bn} উপজেলা কৃষি অফিসে গেছে।`, `It went to the ${UPAZILAS[done.officeUpazila]?.name.en} upazila agriculture office.`)}</span></Note>}
+        {done && <Note tone="ok"><span><b>{T('আবেদন জমা হয়েছে।', 'Application submitted.')}</b> {T('আবেদন নম্বর', 'Request ID')}: <b className="font-mono">{done.id}</b>. {T(`এটি ${placeOf(done.officeUpazila)?.name.bn} উপজেলা কৃষি অফিসে গেছে।`, `It went to the ${placeOf(done.officeUpazila)?.name.en} upazila agriculture office.`)}</span></Note>}
         {showForm && <ApplyForm me={me} onCancel={() => setShowForm(false)} onDone={(app) => { setShowForm(false); setDone(app); }} />}
         {mine.length > 0 && <MyFields apps={mine} onAdd={() => { setShowForm(true); setDone(null); }} adding={showForm} />}
+        {mine.length > 0 && <LandBenefits apps={mine} />}
         <Track apps={mine} me={me} />
       </>)}
       <TrackById apps={land.apps} lang={s.lang} />
@@ -90,10 +99,12 @@ function ApplyForm({ me, onDone, onCancel }) {
   const { T, L, s } = useStore();
   const land = useLand();
   const upzList = LEVELS.map((l) => UPAZILAS[l.upz]).filter(Boolean);
+  if (!upzList.some((x) => x.id === me.upazila) && placeOf(me.upazila)) upzList.unshift({ id: me.upazila, name: placeOf(me.upazila).name });
+  const mine = me.land ?? {}; // the plot already given with the account, so nobody types it twice
   // A half-filled form is kept on this phone, so a farmer can fetch the khatian copy and come back later.
   const DRAFT = `${STORAGE_PREFIX}.land.draft.${me.id}`;
   const draft = useMemo(() => { try { return JSON.parse(localStorage.getItem(DRAFT) ?? 'null'); } catch { return null; } }, [DRAFT]);
-  const [f, setF] = useState(() => ({ upazila: me.upazila, union: me.union ?? '', mouza: '', jl: '', sheet: '', dag: '', khatian: '', survey: 'RS', declaredDec: '', crop: 'boro', consent: false, docs: [], chauhaddi: [], ...(draft?.f ?? {}) }));
+  const [f, setF] = useState(() => ({ upazila: me.upazila, union: me.union ?? '', mouza: mine.mouza ?? '', jl: mine.jl ?? '', sheet: '', dag: mine.dag ?? '', khatian: mine.khatian ?? '', survey: mine.survey ?? 'RS', declaredDec: mine.areaDec ? String(mine.areaDec) : '', crop: 'boro', consent: false, docs: [], chauhaddi: [], ...(draft?.f ?? {}) }));
   const [shape, setShape] = useState(() => draft?.shape ?? { boundary: null, source: null, gpsAccM: null });
   const [savedAt, setSavedAt] = useState(draft?.at ?? null);
   useEffect(() => {
@@ -106,7 +117,7 @@ function ApplyForm({ me, onDone, onCancel }) {
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value, ...(k === 'upazila' ? { union: '' } : {}) });
   const unions = UNIONS.filter((u) => u.upazila === f.upazila);
   const u = unions.find((x) => x.id === f.union);
-  const center = u ? [u.lat, u.lon] : UPAZILAS[f.upazila]?.center ?? [24.4667, 88.3306];
+  const center = u ? [u.lat, u.lon] : placeOf(f.upazila)?.center ?? [23.8, 90.3];
   const m = shape.boundary ? measure(shape.boundary) : null;
 
   const addDocs = async (e) => {
@@ -127,15 +138,15 @@ function ApplyForm({ me, onDone, onCancel }) {
     setBusy(true);
     const app = await land.submit(me, v.value);
     setBusy(false);
-    if (app) { clearDraft(); onDone(app); }
+    if (app && !app.error) { clearDraft(); onDone(app); } else setErrors({ send: app?.error ?? { bn: 'পাঠানো যায়নি। আবার চেষ্টা করুন।', en: 'It was not sent. Try again.' } });
   };
   // The same rules the office runs, on the draft, before it is sent: a problem is fixed now, not after a week's wait.
   const form = { ...f, boundary: shape.boundary, boundarySource: shape.source, gpsAccM: shape.gpsAccM };
   const pre = useMemo(() => {
     const v = validateApplication({ ...form, consent: true });
     if (!form.boundary) return null;
-    const draftApp = buildApplication({ id: me.id, name: me.name }, { ...v.value, chauhaddi: v.value.chauhaddi }, { id: 'DRAFT', at: new Date().toISOString() });
-    return verifyApplication(draftApp, { upazilaRing: GEO[f.upazila]?.boundary?.ring, unionCentre: u ? { lat: u.lat, lon: u.lon } : null, others: land.apps });
+    const draftApp = buildApplication({ id: me.id, name: me.name, link: me.link }, { ...v.value, chauhaddi: v.value.chauhaddi }, { id: 'DRAFT', at: new Date().toISOString() });
+    return verifyApplication(draftApp, landCtx(draftApp, land.apps));
   }, [JSON.stringify(form), land.apps]); // eslint-disable-line react-hooks/exhaustive-deps
   const steps = [
     { n: 1, bn: 'জায়গা', en: 'Place', ok: !!(f.upazila && f.union) },
@@ -160,7 +171,7 @@ function ApplyForm({ me, onDone, onCancel }) {
           <h2 className="text-[17px] font-bold">{T('১. জমি কোথায়', '1. Where the field is')}</h2>
           <div className="mt-2 grid gap-3 sm:grid-cols-2">
             <label className={lab}>{T('উপজেলা', 'Upazila')}<Select value={f.upazila} onChange={set('upazila')} className="mt-1">{upzList.map((x) => <option key={x.id} value={x.id}>{L(x.name)}</option>)}</Select>{err('upazila')}</label>
-            <label className={lab}>{T('ইউনিয়ন', 'Union')}<Select value={f.union} onChange={set('union')} className="mt-1"><option value="">{T('বেছে নিন', 'Choose')}</option>{unions.map((x) => <option key={x.id} value={x.id}>{L(x)}</option>)}</Select>{err('union')}</label>
+            <label className={lab}>{T('ইউনিয়ন', 'Union')}{unions.length ? <Select value={f.union} onChange={set('union')} className="mt-1"><option value="">{T('বেছে নিন', 'Choose')}</option>{unions.map((x) => <option key={x.id} value={x.id}>{L(x)}</option>)}</Select> : <Input value={f.union} onChange={set('union')} className="mt-1" />}{err('union')}</label>
           </div>
         </section>
         <section>
@@ -202,6 +213,7 @@ function ApplyForm({ me, onDone, onCancel }) {
         </section>
         {pre && <PreCheck v={pre} />}
         <p className="text-[12.5px] text-muted">{T(`জমার পর: অফিস সাধারণত ${bnDigits(WAIT_TARGET_DAYS)} দিনের মধ্যে প্রথমবার দেখে (অ্যাপের লক্ষ্য, সরকারি নিয়ম নয়)। দরকার হলে তথ্য চাইবে বা মাঠে আসবে; শেষে চাষের তথ্য নিশ্চিত করবে বা মালিকানার প্রশ্ন হলে ভূমি অফিসে পাঠাবে।`, `After you send it: the office usually takes a first look within ${WAIT_TARGET_DAYS} days (the app’s target, not a government rule). It may ask for information or visit the field; at the end it confirms the farming details, or refers an ownership question to the land office.`)}</p>
+        {err('send')}
         <div className="flex flex-wrap gap-2">
           <Button type="submit" loading={busy}><Send size={16} />{T('জমা দিন', 'Submit')}</Button>
           <Button variant="ghost" onClick={onCancel}>{T('বাতিল', 'Cancel')}</Button>
@@ -243,12 +255,13 @@ function PreCheck({ v }) {
 }
 
 // The application's path so far, from its audit log, and what normally comes next.
-const STEP_TEXT = {
+export const STEP_TEXT = {
   submit: { bn: 'জমা দিলেন', en: 'You sent it' }, start_review: { bn: 'অফিস দেখা শুরু করল', en: 'Office started the review' },
   request_info: { bn: 'অফিস তথ্য চাইল', en: 'Office asked for information' }, reply: { bn: 'আপনি উত্তর দিলেন', en: 'You replied' },
   schedule_inspection: { bn: 'মাঠ পরিদর্শন ঠিক হলো', en: 'Field visit scheduled' }, confirm: { bn: 'চাষের তথ্য নিশ্চিত', en: 'Farming details confirmed' },
   refer: { bn: 'ভূমি অফিসে পাঠানো হলো', en: 'Referred to the land office' }, reject: { bn: 'গ্রহণ করা হয়নি', en: 'Not accepted' },
   withdraw: { bn: 'প্রত্যাহার করলেন', en: 'You withdrew it' }, witness: { bn: 'প্রতিবেশীর উত্তর লেখা হলো', en: 'A neighbour’s answer was recorded' },
+  agent_check: { bn: 'এজেন্ট যাচাই করল', en: 'The agent checked it' },
 };
 function Timeline({ app }) {
   const { T, L } = useStore();
@@ -342,7 +355,7 @@ function MyFields({ apps, onAdd, adding }) {
   const [sel, setSel] = useState(null);
   const sum = useMemo(() => landSummary(apps), [apps]);
   const tax = lawById('ldt-s3'), ceiling = lawById('lra-s4');
-  const centre = useMemo(() => { const c = measure(apps.find((a) => a.boundary)?.boundary)?.centre; return c ? [c.lat, c.lon] : UPAZILAS[apps[0]?.officeUpazila]?.center ?? [23.8, 90.3]; }, [apps]);
+  const centre = useMemo(() => { const c = measure(apps.find((a) => a.boundary)?.boundary)?.centre; return c ? [c.lat, c.lon] : placeOf(apps[0]?.officeUpazila)?.center ?? [23.8, 90.3]; }, [apps]);
   return (
     <Card className="p-5">
       <div className="flex flex-wrap items-center gap-2">
@@ -350,7 +363,7 @@ function MyFields({ apps, onAdd, adding }) {
         <Badge tone="slate">{T(`${bnDigits(sum.count)}টি জমি`, `${sum.count} field(s)`)}</Badge>
         {!adding && <Button variant="secondary" className="ml-auto" onClick={onAdd}><Plus size={15} />{T('আরেকটি জমি যোগ করুন', 'Add another field')}</Button>}
       </div>
-      <div className="mt-3 overflow-hidden rounded-2xl"><ApplicationsMap apps={apps} selected={sel} onPick={setSel} height={300} center={centre} /></div>
+      <div className="mt-3"><ApplicationsMap apps={apps} selected={sel} onPick={setSel} height={360} center={centre} upazila={apps[0]?.officeUpazila} /></div>
       <ul className="mt-3 grid gap-2 sm:grid-cols-2">
         {sum.fields.map((f) => (
           <li key={f.id}><button type="button" onClick={() => setSel(f.id)} className={`w-full rounded-xl p-3 text-left text-[13.5px] ring-1 ${sel === f.id ? 'bg-amber-50 ring-amber-300' : 'bg-surface-2/50 ring-border'}`}>
@@ -391,57 +404,6 @@ function MeasurePanel({ q }) {
       {q.declaredInRange === true && <p className="mt-1 text-[13px] font-semibold text-primary-800">{T('আপনার লেখা পরিমাণ মাপের সীমার ভেতরে।', 'The area you wrote is inside the measured range.')}</p>}
       {q.advice.length > 0 && <ul className="mt-1 list-disc pl-5 text-[13px]">{q.advice.map((a, i) => <li key={i}>{L(a)}</li>)}</ul>}
     </div>
-  );
-}
-
-/** One passage of law, in the law's own words, with its section and a link to the official page. */
-function LawQuote({ p }) {
-  const { T, L } = useStore();
-  if (!p) return null;
-  return (
-    <details className="mt-2 rounded-xl bg-white/70 p-2.5 text-[13px] ring-1 ring-border">
-      <summary className="flex cursor-pointer items-start gap-1.5 font-semibold"><Scale size={14} className="mt-0.5 shrink-0 text-primary-700" /><span>{L(p.summary)} <span className="font-normal text-muted">({L(p.title)}, {p.section})</span></span></summary>
-      <blockquote lang={p.lang} className="mt-1.5 border-l-2 border-primary-300 pl-2.5 leading-6">{p.quote}</blockquote>
-      <p className="mt-1 text-[12px] text-muted">{T('আইনের নিজের ভাষা; সরকারি পাতা:', 'The law’s own words; official page:')} <a href={p.url} target="_blank" rel="noreferrer" className="text-primary-700 underline">bdlaws.minlaw.gov.bd</a>{p.reviewedBy ? '' : T(' · এখনো কোনো আইনজীবী মিলিয়ে দেখেননি', ' · not yet checked by a lawyer')} · {T('এটি আইনি পরামর্শ নয়।', 'This is not legal advice.')}</p>
-    </details>
-  );
-}
-
-const AGENT = {
-  records: { bn: 'রেকর্ড', en: 'Records' }, surveyor: { bn: 'মাপজোখ', en: 'Surveyor' }, neighbours: { bn: 'প্রতিবেশী', en: 'Neighbours' },
-  law: { bn: 'আইন', en: 'Law' }, office: { bn: 'অফিস', en: 'Office' },
-};
-const STATE_UI = {
-  done: [CheckCircle2, 'text-primary-700', { bn: 'হয়েছে', en: 'Done' }], attention: [AlertTriangle, 'text-amber-600', { bn: 'দেখা দরকার', en: 'Needs a look' }],
-  waiting: [Clock, 'text-sky-600', { bn: 'অপেক্ষায়', en: 'Waiting' }], not_available: [CircleHelp, 'text-slate-400', { bn: 'তথ্য নেই', en: 'No data' }],
-};
-
-/** The case file: each checker's step, what it found, the law that bears on it, and what comes next (engine/landCase.js). */
-function CaseFile({ app, all }) {
-  const { T, L } = useStore();
-  const c = useMemo(() => {
-    const u = UNIONS.find((x) => x.id === app.union);
-    return landCase(app, { upazilaRing: GEO[app.officeUpazila]?.boundary?.ring, unionCentre: u ? { lat: u.lat, lon: u.lon } : null, others: all });
-  }, [app, all]);
-  return (
-    <details className="mt-3 rounded-2xl bg-surface-2/50 p-3 ring-1 ring-border">
-      <summary className="flex cursor-pointer flex-wrap items-center gap-2 text-[14px] font-bold"><Bot size={16} className="text-primary-700" />{T('কেস ফাইল: ধাপে ধাপে যাচাই', 'Case file: checked step by step')} <Tags list={['RULE']} />
-        <span className="text-[12.5px] font-semibold text-muted">{L(c.summary)}</span></summary>
-      <ol className="mt-2 space-y-2">
-        {c.steps.map((st) => { const [Icon, cls, label] = STATE_UI[st.state]; return (
-          <li key={st.agent} className="rounded-xl bg-white/80 p-2.5 ring-1 ring-border">
-            <p className="flex flex-wrap items-center gap-2 text-[13.5px] font-bold"><Icon size={15} className={cls} />{L(AGENT[st.agent])}: {L(st.title)} <span className={`text-[12px] font-semibold ${cls}`}>{L(label)}</span></p>
-            {st.findings.length > 0 && <ul className="mt-1 space-y-0.5 text-[13px]">{st.findings.map((x) => <li key={x.id} className={x.status === 'fail' ? 'text-red-700' : x.status === 'warn' ? 'text-amber-800' : 'text-muted'}>{L(x.text)}</li>)}</ul>}
-            {st.agent === 'law' && st.cites.map((id) => <LawQuote key={id} p={lawById(id)} />)}
-          </li>
-        ); })}
-      </ol>
-      {c.next.farmer.length > 0 && (
-        <div className="mt-2 text-[13px]"><p className="font-bold">{T('আপনি এখন যা করতে পারেন', 'What you can do now')}</p><ul className="list-disc pl-5">{c.next.farmer.map((x, i) => <li key={i}>{L(x)}</li>)}</ul></div>
-      )}
-      {c.next.officer && <p className="mt-2 text-[13px]"><b>{T('অফিসের সম্ভাব্য পরের ধাপ', 'The office’s likely next step')}:</b> {L(ACTIONS[c.next.officer.action]?.label ?? { bn: c.next.officer.action, en: c.next.officer.action })}. {L(c.next.officer.why)}</p>}
-      <p className="mt-2 text-[12px] text-muted">{T('এই ফাইল নিয়ম দিয়ে তৈরি, কোনো এআই নয়; একই আবেদনে সবসময় একই ফল। সিদ্ধান্ত শুধু কর্মকর্তা নেন, আর মালিকানা ঠিক করে ভূমি অফিস।', 'Made by fixed rules, not AI: the same application always gets the same file. Only the officer decides, and ownership is for the land office.')}</p>
-    </details>
   );
 }
 

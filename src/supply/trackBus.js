@@ -1,7 +1,8 @@
 // How a driver's GPS fixes reach the farmer's or buyer's screen, as they arrive. In this build the fixes travel inside
 // one browser: kept in localStorage (so a reload keeps the trail) and announced on a BroadcastChannel, with the
 // `storage` event as a fallback, so the driver app (/driver) and the customer's page in another tab update within a
-// second. Between two phones this needs a server route, which Agros does not have yet; the page says so.
+// second. The live map between two phones is another path: trips agreed between two checked
+// accounts go through api/_track.js (supply/useLiveTrip.js).
 // The phone shares only while the trip is live (engine/truckTracking.js mayShare) and only after the driver turns it on.
 import { STORAGE_PREFIX } from '../config/brand';
 

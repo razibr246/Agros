@@ -346,6 +346,26 @@ test('decision with today: a sowing day already gone is never offered, and a cro
   if (lateIdx >= 0) assert.ok(d.options.slice(lateIdx).every((o) => o.late), 'late crops after the on-time ones');
 });
 
+test('late December: no farmer is sent to a crop whose sowing days have gone, and a confirmed plan stays in the field', () => {
+  const demo = buildDemo();
+  const today = Date.UTC(2026, 11, 23);
+  const mine = demo.farmers.filter((f) => soilJson.unions[f.union] && demo.unions.some((u) => u.id === f.union && (u.upazila ?? 'godagari') === 'godagari')).slice(0, 40);
+  assert.ok(mine.length > 5);
+  for (const plot of mine) {
+    const args = { clim, soil: soilJson.unions[plot.union], plot, union: makeUnion(clim, demo, plot.union), priorities: [], today };
+    const d = decide(args);
+    if (d.options.some((o) => !o.late)) assert.ok(!d.rec.late && d.rec.t0 >= today, `${plot.id}: ${d.rec.crop.id} on ${new Date(d.rec.t0).toISOString()}`);
+  }
+  // Lentil confirmed for 19 November is still this field's crop on 23 December, and is not offered as a fresh choice.
+  const plot = demo.farmers.find((f) => f.id === 'RAHIM');
+  const planted = { crop: 'lentil', date: Date.UTC(2026, 10, 19) };
+  const d = decide({ clim, soil: soilJson.unions[plot.union], plot, union: makeUnion(clim, demo, plot.union), priorities: [], today, planted });
+  const row = d.all.find((r) => r.planted);
+  assert.equal(row.crop.id, 'lentil');
+  assert.equal(row.t0, planted.date);
+  assert.notEqual(d.rec, row);
+});
+
 test('Bangla possessive and locative read naturally', async () => {
   const { bnOf, bnIn } = await import('./text.js');
   assert.equal(bnOf('রাজিব মিয়া'), 'রাজিব মিয়ার');

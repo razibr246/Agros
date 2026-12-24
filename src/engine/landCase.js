@@ -16,7 +16,7 @@
 //   law        — the passages of Bangladesh law (data/knowledge/landLaw.js) that bear on what the others found
 //   office     — the next step the rules suggest to the officer (suggestNext) and what the farmer can do meanwhile
 import { measure, UNIT_M2, areaUncertaintyM2, SOURCES } from './landgeom.js';
-import { verifyApplication, suggestNext, OPEN, STATUS } from './landApplication.js';
+import { verifyApplication, suggestNext, OPEN, STATUS, addAudit } from './landApplication.js';
 import { lawFor } from '../data/knowledge/landLaw.js';
 
 // How far each corner of a boundary may be off, by how it was captured (metres, 1 sd). Assumptions, shown with the
@@ -83,6 +83,18 @@ export function landSummary(apps = []) {
   };
 }
 
+/**
+ * The land agent: runs the case file the moment an application arrives or changes, keeps what it found on the
+ * application and writes it into the chained log. Fixed rules, no AI; it never changes the status, which only an officer may.
+ */
+export const LAND_AGENT = 'agros-land-agent';
+export function withAgentCheck(app, ctx, at) {
+  const c = landCase(app, ctx), v = c.verify, next = c.next.officer?.action ?? null;
+  const clashes = [...new Set(v.checks.filter((x) => ['V6_OVERLAP', 'V7_DUPLICATE_CLAIM'].includes(x.id) && Array.isArray(x.value)).flatMap((x) => x.value))];
+  const agent = { at, band: v.band, score: v.score, look: v.checks.filter((x) => x.status === 'fail' || x.status === 'warn').map((x) => x.id), clashes, next };
+  return { ...app, updatedAt: at, agent, audit: addAudit(app, { at, by: LAND_AGENT, role: 'agent', action: 'agent_check', from: app.status, to: app.status, reason: `${v.band} ${v.score ?? '-'}/100${next ? `; ${next}` : ''}` }) };
+}
+
 const STATE = { pass: 'done', warn: 'attention', fail: 'attention', unavailable: 'not_available' };
 const worst = (list) => (list.includes('attention') ? 'attention' : list.includes('waiting') ? 'waiting' : list.every((s) => s === 'not_available') ? 'not_available' : 'done');
 
@@ -99,7 +111,7 @@ export function landCase(app, ctx = {}) {
   const cites = (ids) => [...new Set(ids.flatMap((id) => (by[id] && by[id].status !== 'pass' ? lawFor(id).map((p) => p.id) : [])))];
 
   const steps = [];
-  const recF = [f('V8_ID_FORMAT'), f('V7_DUPLICATE_CLAIM'), f('V9_CADASTRAL'), f('V10_DOCUMENTS')].filter(Boolean);
+  const recF = [f('V8_ID_FORMAT'), f('V7_DUPLICATE_CLAIM'), f('V12_ACCOUNT'), f('V9_CADASTRAL'), f('V10_DOCUMENTS')].filter(Boolean);
   steps.push({ agent: 'records', title: t('রেকর্ডের তথ্য', 'Record details'), state: worst(recF.map((x) => STATE[x.status])), findings: recF,
     cites: [...cites(['V7_DUPLICATE_CLAIM', 'V9_CADASTRAL']), ...(by.V9_CADASTRAL ? ['sat-144a'] : [])].filter((v, i, a) => a.indexOf(v) === i) });
 

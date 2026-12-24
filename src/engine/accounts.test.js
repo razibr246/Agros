@@ -105,8 +105,8 @@ test('payout: a wallet needs a BD mobile, a bank a 9-20 digit account; always ma
   assert.deepEqual(publicAccount(Object.values(s.accounts)[0]).payout, { kind: 'bank', account: '205•••789' });
 });
 
-test('sign-up offers five roles: farmer, cold storage owner, buyer, truck driver, bank (no co-op)', () => {
-  assert.deepEqual(SIGNUP_ROLES, ['farmer', 'coldstore', 'buyer', 'driver', 'bank']);
+test('sign-up offers six roles: farmer, buyer, seller, cold storage owner, truck driver, bank (no co-op)', () => {
+  assert.deepEqual(SIGNUP_ROLES, ['farmer', 'buyer', 'seller', 'coldstore', 'driver', 'bank']);
   assert.equal(validateSignup({ ...base, role: 'coop', orgName: 'Samity', regNo: 'REG-1' }).errors.role, 'role');
 });
 
@@ -186,4 +186,63 @@ test('the office sees the identity to compare with the papers, the NID’s last 
   assert.deepEqual(state, { nid: 'ok', nidYear: 'ok', age: 'ok', phone: 'todo', licence: 'ok', papers: 'todo' });
   assert.deepEqual(r.papers, PAPERS_TO_SEE.driver);
   assert.equal(approvalNote(r.papers, { nidCard: true, drivingLicence: true }), 'Seen: Original NID card, BRTA driving licence');
+});
+
+test('a farmer fills the short form; Bangla digits are understood', () => {
+  const v = validateSignup({ role: 'farmer', name: 'করিম মিয়া', guardian: 'রহিম মিয়া', dob: '1985-04-12', nid: '১২৩৪৫৬৭৮৯০', phone: '০১৭১২৩৪৫৬৭৮', upazila: 'dhamrai', union: 'কুল্লা', address: 'কুল্লা গ্রাম', password: 'mustard field at dawn', consent: true });
+  assert.deepEqual(v.errors, {});
+  assert.equal(v.value.phone, '01712345678');
+  assert.equal(v.value.nid, '1234567890');
+  assert.equal(validateSignup({ ...base, role: 'farmer', postCode: '12' }).errors.postCode, 'postCode', 'given but wrong is still wrong');
+  assert.equal(validateSignup({ ...base, nameEn: '' }).errors.nameEn, 'nameEn', 'a buyer still needs it');
+});
+
+test('a seller gives a licence only for what they sell that needs one', () => {
+  const s = { ...base, role: 'seller' };
+  assert.equal(validateSignup(s).errors.sells, 'sells');
+  assert.deepEqual(validateSignup({ ...s, sells: ['grocery'] }).errors, {});
+  assert.deepEqual(Object.keys(validateSignup({ ...s, sells: ['seed', 'protect'] }).errors), ['seedLicence', 'pestLicence', 'pestExpiry']);
+  const ok = validateSignup({ ...s, sells: ['seed', 'hack'], seedLicence: 'বীজ-১২৩' });
+  assert.deepEqual(ok.errors, {});
+  assert.equal(ok.value.details.sells, 'seed');
+  assert.equal(ok.value.details.seedLicence, 'বীজ-123');
+});
+
+const LAND = { holding: 'own', area: '২', unit: 'bigha', mouza: 'কুল্লা', khatian: '১২৩', dag: '৪৫৬', deedNo: '' };
+test('land is optional, checked for form, and an own plot needs its khatian and dag', async () => {
+  const { validateLand } = await import('./accounts.js');
+  const v = validateLand(LAND);
+  assert.deepEqual([v.errors, v.value.areaDec, v.value.dag], [{}, 66, '456']);
+  assert.deepEqual(Object.keys(validateLand({ ...LAND, dag: '' }).errors), ['dag']);
+  assert.ok(validateLand({ holding: 'share', area: 20, mouza: 'Kulla' }).ok, 'a sharecropper has no khatian to give');
+  assert.equal(validateSignup({ ...base, role: 'farmer', land: { ...LAND, area: 'x' } }).errors.land_area, 'area');
+  assert.equal(validateSignup({ ...base, land: LAND }).value.land, null, 'only a farmer has a land entry');
+});
+
+test('land goes to the office, which has seen the papers or sends it back with a reason; the account stays open', () => {
+  const by = { id: 'O1', role: 'officer', upazila: 'dhamrai' };
+  let s = accountsReduce(emptyAccounts(), { type: 'signup', input: { ...base, role: 'farmer', land: LAND }, at, passwordHash: 'h' });
+  const id = Object.keys(s.accounts)[0];
+  assert.equal(reviewQueue(s, by).length, 1);
+  assert.equal(accountsReduce(s, { type: 'review', id, decision: 'land_back', by, at }).error.code, 'E_NOTE');
+  s = accountsReduce(s, { type: 'review', id, decision: 'land_back', note: 'dag number not readable', by, at });
+  assert.deepEqual([s.accounts[id].land.state, s.accounts[id].status, reviewQueue(s, by).length], ['back', 'active', 0]);
+  s = accountsReduce(s, { type: 'land', id, land: { ...LAND, dag: '457' }, at });
+  s = accountsReduce(s, { type: 'review', id, decision: 'land_ok', by, at });
+  assert.equal(s.accounts[id].land.state, 'seen');
+  assert.equal(accountsReduce(s, { type: 'review', id, decision: 'land_ok', by, at }).error.code, 'E_STATE');
+  assert.equal(accountsReduce(s, { type: 'review', id, decision: 'constructor', by, at }).error.code, 'E_DECISION');
+  assert.ok(accountsIntact(s.log).ok);
+});
+
+test('an account sent back can be fixed and sent again, and keeps its member code', () => {
+  const by = { id: 'O1', role: 'officer', upazila: 'dhaka-dhamrai' }, input = { ...base, upazila: 'dhaka-dhamrai' };
+  let s = accountsReduce(emptyAccounts(), { type: 'signup', input, at, passwordHash: 'h' });
+  const id = Object.keys(s.accounts)[0], code = s.accounts[id].memberCode;
+  assert.equal(accountsReduce(s, { type: 'signup', input, at, passwordHash: 'h', resubmit: true }).error.code, 'E_EXISTS', 'not while it still waits');
+  s = accountsReduce(s, { type: 'review', id, decision: 'reject', note: 'licence number is wrong', by, at });
+  assert.equal(accountsReduce(s, { type: 'signup', input, at, passwordHash: 'h' }).error.code, 'E_EXISTS', 'not without the password check');
+  s = accountsReduce(s, { type: 'signup', input: { ...input, tradeLicence: 'TRAD/DSCC/9999' }, at, passwordHash: 'h2', resubmit: true });
+  assert.deepEqual([s.accounts[id].status, s.accounts[id].memberCode, s.accounts[id].details.tradeLicence], ['pending', code, 'TRAD/DSCC/9999']);
+  assert.equal(s.log.at(-1).action, 'resubmit');
 });

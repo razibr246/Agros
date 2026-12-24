@@ -13,7 +13,7 @@ coding agent needs.
 
 ## Commands
 
-Use Node 18 or newer.
+Use Node 20 or newer (the app itself builds on 18, but the full `npm test` and `api/` need 20+; CI runs 22).
 
 ```bash
 npm install
@@ -69,7 +69,7 @@ It computes from committed data in the browser:
   `src/data/README.md` and `scripts/README.md` before changing a data pipeline.
 - `api/` contains Vercel AI and demo-board handlers. Shared plans/messages are demo
   boards and return 503 in production until real server-side auth exists. Reuse
-  `api/body.js`, `api/rateLimit.js`, and `api/_keypool.js` for AI endpoints.
+  `api/_body.js`, `api/_rateLimit.js`, and `api/_keypool.js` for AI endpoints.
 - `src/game/` and `src/radar/` contain the 3D simulation/story logic and in-app radar
   onset logic. Keep simulation state/rendering separate and test pure modules.
 - `public/radar/` is the original separate radar prototype and is copied as static

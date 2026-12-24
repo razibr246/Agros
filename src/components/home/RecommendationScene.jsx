@@ -62,7 +62,7 @@ export default function RecommendationScene({ T, active: controlledActive, onSel
           {T('FAO-56 সেচ · ICBM কার্বন', 'FAO-56 Water · ICBM Carbon')}
         </span>
         <span className="rounded-full border border-white/80 bg-white/70 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#6b4d12] backdrop-blur-sm">
-          {T('প্রতিবেশী দাম-ধস ও তাপ ঝুঁকি', 'Neighbor Glut & Heat Watch')}
+          {T('প্রতিবেশী দাম-ধস ও তাপ ঝুঁকি', 'Neighbour Glut & Heat Watch')}
         </span>
       </div>
 

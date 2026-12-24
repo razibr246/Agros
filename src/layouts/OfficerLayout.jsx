@@ -15,6 +15,17 @@ import { openCommandPalette } from '../components/CommandPalette';
 import { MacNavPills, MacPortalToggle, MacPortalDock } from '../components/MacOSPortalChrome';
 import { CongressDemoTrigger } from '../components/demo/CongressDemoRunner';
 import { useAuth } from '../auth/AuthProvider';
+import { useAccounts } from '../accounts/AccountsProvider';
+import { InboxBell, useInbox } from '../accounts/InboxProvider';
+import { UPAZILAS } from '../data/upazilas';
+import { canonicalUpazila, upazilaName } from '../engine/upazilaIds';
+
+// Who the menu names: the signed-in officer, or the sample officer of the upazila being looked at.
+function useOfficer() {
+  const { me } = useAccounts(), { T, L, s, officerUpazila: upz } = useStore();
+  const mine = me?.role === 'officer' && me.status === 'active' ? me : null, here = canonicalUpazila(upz.id);
+  return { mine, own: !mine || mine.upazila === here, name: mine?.name ?? L(upz.officer), place: mine ? upazilaName(mine.upazila, s.lang) : L(upz.name), viewing: T(`${upz.name.bn} উপজেলা, ${upz.district.bn} জেলা, ${upz.division.bn} বিভাগ`, `${upz.name.en} upazila, ${upz.district.en} district, ${upz.division.en} division`) };
+}
 
 // The white highlight behind the current page's link glides from item to item instead of jumping.
 function useNavThumb(navRef, deps) {
@@ -39,6 +50,7 @@ function useNavThumb(navRef, deps) {
 function Sidebar({ onNavigate }) {
   const { s, dispatch, T, L, hotspots, officerUpazila: upz, macosPortal } = useStore();
   const { isAuthenticated, user } = useAuth();
+  const { mine, own, name, place, viewing } = useOfficer(), { logout } = useAccounts();
   const navRef = useRef(null);
   const { pathname } = useLocation();
   const thumb = useNavThumb(navRef, [pathname, s.lang]);
@@ -76,7 +88,6 @@ function Sidebar({ onNavigate }) {
     { title: T('পুরো উপজেলা', 'Whole upazila'), items: [
       { to: '/officer/upazila', icon: Building2, label: T('উপজেলার সার্বিক চিত্র', 'Upazila overview') },
       { to: '/officer/exchange', icon: Truck, label: T('জাতীয় বিনিময় (Exchange)', 'National Exchange') },
-      { to: '/officer/ministry', icon: Landmark, label: T('মন্ত্রণালয়: কর্মকর্তা নিয়োগ', 'Ministry: appoint officers') },
       { to: '/officer/institutional', icon: Landmark, label: T('প্রাতিষ্ঠানিক ও dMRV', 'Institutional & dMRV') },
     ] },
     { title: T('সহায়তা', 'Help'), items: [
@@ -103,8 +114,9 @@ function Sidebar({ onNavigate }) {
       <div className="p-4">
         <div className="officer-context rounded-2xl bg-white/[.07] p-4">
           <div className="text-[12.5px] text-primary-200">{T('উপজেলা কৃষি অফিসার', 'Upazila agriculture officer')}</div>
-          <div className="mt-0.5 text-[16px] font-bold">{L(upz.officer)}</div>
-          <div className="mt-0.5 text-[13px] text-primary-200">{T(`${upz.name.bn} উপজেলা, ${upz.district.bn} জেলা, ${upz.division.bn} বিভাগ`, `${upz.name.en} upazila, ${upz.district.en} district, ${upz.division.en} division`)}</div>
+          <div className="mt-0.5 text-[16px] font-bold">{name}</div>
+          <div className="mt-0.5 text-[13px] text-primary-200">{own ? viewing : place}</div>
+          {!own && <div className="mt-2 rounded-lg bg-white/10 px-2.5 py-1.5 text-[12.5px] leading-5 text-white">{T(`মাঠের পাতাগুলোয় এখন নমুনা উপজেলা: ${upz.name.bn}`, `The field pages show a sample upazila: ${upz.name.en}`)}</div>}
           <label className="mt-3 block">
             <span className="mb-1 block text-[12px] text-primary-300">{T('কোন ইউনিয়ন বা পৌরসভা দেখবেন', 'Union or municipality to look at')}</span>
             <select value={s.officerUnion} onChange={(e) => dispatch({ type: 'set', patch: { officerUnion: e.target.value } })}
@@ -119,7 +131,9 @@ function Sidebar({ onNavigate }) {
           </label>
           <div className="mt-2.5 flex items-center justify-between text-[12px] text-primary-300">
             <span>
-              {isAuthenticated ? (
+              {mine ? (
+                <span className="flex items-center gap-1.5 font-bold text-emerald-300"><span className="inline-block h-2 w-2 rounded-full bg-emerald-400"></span>{mine.details?.sample ? T('নমুনা অ্যাকাউন্ট', 'Sample account') : T('সাইন ইন করা', 'Signed in')}</span>
+              ) : isAuthenticated ? (
                 <span className="flex items-center gap-1.5 font-bold text-emerald-300">
                   <span className="inline-block h-2 w-2 rounded-full bg-emerald-400"></span>
                   Auth0: {user?.name || user?.email}
@@ -128,9 +142,9 @@ function Sidebar({ onNavigate }) {
                 T('নমুনা অ্যাকাউন্ট', 'Sample account')
               )}
             </span>
-            <Link to="/login" onClick={onNavigate} className="text-emerald-100 font-semibold underline hover:text-white">
+            {mine ? <button type="button" onClick={logout} className="min-h-8 font-semibold text-emerald-100 underline hover:text-white">{T('সাইন আউট', 'Sign out')}</button> :             <Link to="/login" onClick={onNavigate} className="text-emerald-100 font-semibold underline hover:text-white">
               {isAuthenticated ? T('হিসাব', 'Account') : T('সাইন ইন', 'Sign in')}
-            </Link>
+            </Link>}
           </div>
         </div>
       </div>
@@ -159,7 +173,7 @@ function Sidebar({ onNavigate }) {
 }
 
 export default function OfficerLayout() {
-  const { s, T, L, hotspots, officerUpazila: upz, macosPortal } = useStore();
+  const { s, dispatch, T, L, hotspots, officerUpazila: upz, macosPortal } = useStore();
   const [drawer, setDrawer] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
   const [q, setQ] = useState('');
@@ -223,7 +237,12 @@ export default function OfficerLayout() {
     { to: '/officer/map', icon: MapIcon, label: T('এলাকার মানচিত্র', 'Area map') },
     { to: '/officer/radar', icon: RadarIcon, label: T('রোপণ রাডার', 'Ropon Radar') },
   ];
-  const name = L(upz.officer);
+  const { mine, name, place } = useOfficer(), inbox = useInbox();
+  // A signed-in officer of one of the seven field upazilas starts on their own, not on the sample one.
+  useEffect(() => {
+    const u = mine && Object.values(UPAZILAS).find((x) => canonicalUpazila(x.id) === mine.upazila);
+    if (u && u.id !== upz.id) dispatch({ type: 'set', patch: { officerUpazila: u.id, officerUnion: u.defaultUnion } });
+  }, [mine?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const search = (e) => { e.preventDefault(); navigate(`/officer/farmers?q=${encodeURIComponent(q.trim())}`); setShowSearch(false); };
   return (
     <div data-macos-portal={macosPortal ? 'true' : 'false'} className="officer-experience relative isolate min-h-screen overflow-x-clip lg:flex">
@@ -279,18 +298,18 @@ export default function OfficerLayout() {
                 className="officer-guide-trigger inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-primary-200 bg-primary-50 px-2 text-[14px] font-semibold text-primary-800 transition-all duration-200 hover:scale-105 hover:bg-primary-100 active:scale-95 sm:h-10 sm:px-2.5">
                 <Compass size={16} /><span className="hidden 2xl:inline">{T('গাইড', 'Guide')}</span>
               </button>
-              <button type="button" onClick={() => navigate('/officer/requests')}
+              {inbox.on ? <InboxBell /> : <button type="button" onClick={() => navigate('/officer/requests')}
                 className={`relative grid h-9 w-9 shrink-0 place-items-center rounded-xl border bg-white transition-all duration-200 hover:scale-105 active:scale-95 shadow-2xs sm:h-10 sm:w-10 ${open > 0 ? 'border-amber-200 text-amber-700 shadow-[0_0_12px_rgba(208,143,38,0.25)] hover:bg-amber-50/50' : 'border-border text-ink hover:bg-primary-50'}`}
                 aria-label={T(`খোলা অনুরোধ ${num(open, s.lang)}টি`, `${open} open requests`)}>
                 <Bell size={17} />
                 {open > 0 && <span className="pulse-ring absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-amber-600 px-1 text-[11px] font-bold text-white shadow-sm">{num(open, s.lang)}</span>}
-              </button>
+              </button>}
               <div className="shrink-0"><LangToggle /></div>
               <div className="hidden text-right 2xl:block">
                 <div className="max-w-[140px] truncate text-[14px] font-bold text-ink">{name}</div>
-                <div className="max-w-[160px] truncate text-[12px] text-muted">{T(`উপজেলা কৃষি অফিসার, ${upz.name.bn}`, `Upazila agriculture officer, ${upz.name.en}`)}</div>
+                <div className="max-w-[160px] truncate text-[12px] text-muted">{T(`উপজেলা কৃষি অফিসার, ${place}`, `Upazila agriculture officer, ${place}`)}</div>
               </div>
-              <div className="hidden h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary-100 font-bold text-primary-800 shadow-2xs sm:grid" title={`${name} · ${T(`উপজেলা কৃষি অফিসার, ${upz.name.bn}`, `Upazila agriculture officer, ${upz.name.en}`)}`}>{name.slice(0, 1)}</div>
+              <div className="hidden h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary-100 font-bold text-primary-800 shadow-2xs sm:grid" title={`${name} · ${T(`উপজেলা কৃষি অফিসার, ${place}`, `Upazila agriculture officer, ${place}`)}`}>{name.slice(0, 1)}</div>
             </div>
           </div>
           {showSearch && (

@@ -4,7 +4,9 @@
 import { PLAN_SEASON } from './climate.js';
 
 const BASE = `${import.meta.env?.BASE_URL || './'}api/plans`;
-let unavailableReason = null;
+// A production server always answers 503 here until real sign-in exists (api/_runtime.js), so a built app does not ask
+// and does not log an error on every page. Take this out together with that guard.
+let unavailableReason = import.meta.env?.PROD ? 'unconfigured' : null;
 
 async function unavailable(r) {
   if (r.status !== 503 || !(r.headers.get('content-type') || '').includes('json')) return false;

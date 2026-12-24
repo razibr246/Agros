@@ -92,7 +92,7 @@
      "lang": "en",
      "ok": true,
      "problems": [],
-     "reply": "For your parcel GDG-DP-0311 (66 decimals) growing lentil, official SRDI soil fertility guidelines recommend: Urea 14.5 kg, TSP 20.7 kg, MoP 9.6 kg, Gypsum 5.6 kg. Apply Urea in 3 splits and full TSP/MoP during final land preparation."
+     "reply": "For your parcel GDG-DP-0311 (37 decimals) growing lentil, official SRDI soil fertility guidelines recommend: Urea 8.1 kg, TSP 11.6 kg, MoP 5.4 kg, Gypsum 3.2 kg. Apply Urea in 3 splits and full TSP/MoP during final land preparation."
     },
     {
      "q": "What should I plant after this crop to keep my soil healthy?",
@@ -141,7 +141,7 @@
      "lang": "bn",
      "ok": true,
      "problems": [],
-     "reply": "মসুর ডাল ১ ফেব্রুয়ারি থেকে ১৪ ফেব্রুয়ারি এর মধ্যে তোলার সময় হবে। ২ বিঘায় আনুমানিক ১১ থেকে ১১ মণ ফলন হতে পারে। এটা পরিকল্পনার আনুমানিক হিসাব। হিসাবটা নাসা পাওয়ারের ২৫ বছরের আবহাওয়ার তথ্য থেকে করা।"
+     "reply": "মসুর ডাল ১ ফেব্রুয়ারি থেকে ১৪ ফেব্রুয়ারি এর মধ্যে তোলার সময় হবে। ১.১ বিঘায় আনুমানিক ৬ থেকে ৬ মণ ফলন হতে পারে। এটা পরিকল্পনার আনুমানিক হিসাব। হিসাবটা নাসা পাওয়ারের ২৫ বছরের আবহাওয়ার তথ্য থেকে করা।"
     },
     {
      "q": "এই মৌসুমে বিঘায় কত টাকা লাভ হবে?",
@@ -169,14 +169,14 @@
      "lang": "bn",
      "ok": true,
      "problems": [],
-     "reply": "আইএসআরআইসি সয়েলগ্রিডস (ISRIC SoilGrids 2.0) মডেল অনুসারে আপনার জমির মাটির পিএইচ ৭.২ (নিরপেক্ষ ও ফসলের জন্য উপযোগী), জৈব পদার্থ ২.১ শতাংশ এবং ক্যাটায়ন বিনিময় ক্ষমতা (CEC) ২৩.৮ সেন্টিমোল/কেজি। মাটির ধরন ভারী এঁটেল। জৈব পদার্থের মান ধরে রাখতে বেশি করে গোবর বা কম্পোস্ট প্রয়োগ করুন।"
+     "reply": "আইএসআরআইসি সয়েলগ্রিডস (ISRIC SoilGrids 2.0) মডেল অনুসারে আপনার জমির মাটির পিএইচ ৭.১ (নিরপেক্ষ ও ফসলের জন্য উপযোগী), জৈব পদার্থ ২ শতাংশ এবং ক্যাটায়ন বিনিময় ক্ষমতা (CEC) ২৪.৯ সেন্টিমোল/কেজি। মাটির ধরন ভারী এঁটেল। জৈব পদার্থের মান ধরে রাখতে বেশি করে গোবর বা কম্পোস্ট প্রয়োগ করুন।"
     },
     {
      "q": "কত ইউরিয়া দেব, কখন দেব?",
      "lang": "bn",
      "ok": true,
      "problems": [],
-     "reply": "মৃত্তিকা সম্পদ উন্নয়ন ইনস্টিটিউট (SRDI)-এর সুপারিশ অনুযায়ী আপনার GDG-DP-0311 জমির (৬৬ শতক) জন্য মসুর ডাল আবাদে প্রধান সারের মাত্রা: ইউরিয়া ১৪.৫ কেজি, টিএসপি ২০.৭ কেজি, এমওপি ৯.৬ কেজি, জিপসাম ৫.৬ কেজি। ইউরিয়া ৩ কিস্তিতে (জমি তৈরি, কুশি ও থোড় আসার পূর্বে) এবং টিএসপি/এমওপি জমি তৈরির শেষ চাষে দিন।"
+     "reply": "মৃত্তিকা সম্পদ উন্নয়ন ইনস্টিটিউট (SRDI)-এর সুপারিশ অনুযায়ী আপনার GDG-DP-0311 জমির (৩৭ শতক) জন্য মসুর ডাল আবাদে প্রধান সারের মাত্রা: ইউরিয়া ৮.১ কেজি, টিএসপি ১১.৬ কেজি, এমওপি ৫.৪ কেজি, জিপসাম ৩.২ কেজি। ইউরিয়া ৩ কিস্তিতে (জমি তৈরি, কুশি ও থোড় আসার পূর্বে) এবং টিএসপি/এমওপি জমি তৈরির শেষ চাষে দিন।"
     },
     {
      "q": "এই ফসলের পরে কী লাগালে মাটি ভালো থাকবে?",
@@ -202,7 +202,7 @@
    ]
   },
   "live": {
-   "run": "2026-12-10T11:21:06.858Z",
+   "run": "2026-12-23T12:58:16.602Z",
    "n": 24,
    "answered": 24,
    "firstTry": 23,
@@ -211,6 +211,7 @@
    "passed": 24,
    "spelledAmounts": [
     "What yield can I expect per bigha from the recommended crop?",
+    "Is it too hot for my crop at flowering this year?",
     "Can I save water with alternate wetting and drying?",
     "বিঘায় কত মণ ফলন আশা করতে পারি?"
    ],
@@ -308,7 +309,7 @@
   "beatsCropOnly": false
  },
  "mobile": {
-  "run": "2026-12-16T18:18:41.271Z",
+  "run": "2026-12-24T09:53:48.089Z",
   "viewport": "390×844",
   "browser": "Chromium 159.0.8154.6",
   "pages": [
@@ -317,63 +318,70 @@
     "errors": [],
     "overflow": false,
     "scrollWidth": 390,
-    "textChars": 21950
+    "textChars": 22157
    },
    {
     "path": "/login",
     "errors": [],
     "overflow": false,
     "scrollWidth": 390,
-    "textChars": 2012
+    "textChars": 1812
    },
    {
     "path": "/farmer",
     "errors": [],
     "overflow": false,
     "scrollWidth": 390,
-    "textChars": 5359
+    "textChars": 4824
    },
    {
     "path": "/farmer/plan",
     "errors": [],
     "overflow": false,
     "scrollWidth": 390,
-    "textChars": 1994
+    "textChars": 2084
+   },
+   {
+    "path": "/business",
+    "errors": [],
+    "overflow": false,
+    "scrollWidth": 390,
+    "textChars": 4029
    },
    {
     "path": "/farmer/impact",
     "errors": [],
     "overflow": false,
     "scrollWidth": 390,
-    "textChars": 2264
+    "textChars": 2647
    },
    {
     "path": "/farmer/support",
     "errors": [],
     "overflow": false,
     "scrollWidth": 390,
-    "textChars": 2172
+    "textChars": 2196
    },
    {
     "path": "/officer",
     "errors": [],
     "overflow": false,
     "scrollWidth": 390,
-    "textChars": 2435
+    "textChars": 2792
    },
    {
     "path": "/officer/triage",
     "errors": [],
     "overflow": false,
     "scrollWidth": 390,
-    "textChars": 4808
+    "textChars": 3487
    },
    {
     "path": "/officer/alerts",
     "errors": [],
     "overflow": false,
     "scrollWidth": 390,
-    "textChars": 3748
+    "textChars": 3287
    },
    {
     "path": "/officer/requests",
@@ -387,17 +395,17 @@
    {
     "path": "/",
     "ok": true,
-    "textChars": 21968
+    "textChars": 22182
    },
    {
     "path": "/farmer",
     "ok": true,
-    "textChars": 5359
+    "textChars": 4824
    },
    {
     "path": "/officer/triage",
     "ok": true,
-    "textChars": 4810
+    "textChars": 3542
    }
   ],
   "history": [
@@ -431,6 +439,54 @@
     "run": "2026-12-16T18:18:41.271Z",
     "pagesClean": 10,
     "pages": 10,
+    "offlineOk": 3,
+    "offline": 3,
+    "failed": []
+   },
+   {
+    "run": "2026-12-23T12:53:29.303Z",
+    "pagesClean": 10,
+    "pages": 10,
+    "offlineOk": 3,
+    "offline": 3,
+    "failed": []
+   },
+   {
+    "run": "2026-12-23T13:08:21.795Z",
+    "pagesClean": 11,
+    "pages": 11,
+    "offlineOk": 3,
+    "offline": 3,
+    "failed": []
+   },
+   {
+    "run": "2026-12-23T13:11:49.114Z",
+    "pagesClean": 11,
+    "pages": 11,
+    "offlineOk": 3,
+    "offline": 3,
+    "failed": []
+   },
+   {
+    "run": "2026-12-23T17:32:07.456Z",
+    "pagesClean": 11,
+    "pages": 11,
+    "offlineOk": 3,
+    "offline": 3,
+    "failed": []
+   },
+   {
+    "run": "2026-12-24T03:07:46.466Z",
+    "pagesClean": 11,
+    "pages": 11,
+    "offlineOk": 3,
+    "offline": 3,
+    "failed": []
+   },
+   {
+    "run": "2026-12-24T09:53:48.089Z",
+    "pagesClean": 11,
+    "pages": 11,
     "offlineOk": 3,
     "offline": 3,
     "failed": []

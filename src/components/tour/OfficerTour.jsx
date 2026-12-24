@@ -290,7 +290,6 @@ export default function OfficerTour() {
   const [k, setK] = useState(() => { try { const v = localStorage.getItem(KEY); return v == null ? null : +v; } catch { return null; } });
   const [rect, setRect] = useState(null);
   const [menu, setMenu] = useState(false);
-  const [invite, setInvite] = useState(() => { try { return !localStorage.getItem(SEEN); } catch { return false; } });
   const [chooser, setChooser] = useState(false);
   const [autoMode, setAutoMode] = useState(() => !!readMode().auto);
   const [quickMode, setQuickMode] = useState(() => !!readMode().quick);
@@ -313,7 +312,6 @@ export default function OfficerTour() {
   const set = useCallback((n) => {
     setK(n); setMenu(false);
     try { if (n == null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, String(n)); localStorage.setItem(SEEN, '1'); } catch { /* storage blocked */ }
-    setInvite(false);
   }, []);
   useEffect(() => {
     const on = () => {
@@ -439,7 +437,7 @@ export default function OfficerTour() {
   };
 
   if (k == null) {
-    if (!chooser && !invite) return null;
+    if (!chooser) return null; // opened from the compass button only
     return <TourModePicker T={T} title={T(`${ctx.officer}, অফিসার অংশের গাইড`, `${ctx.officer}, officer section guide`)}
       steps={STEPS.length} quickSteps={QUICK_STEPS.length} onStart={startTour} onClose={closeTour} />;
   }

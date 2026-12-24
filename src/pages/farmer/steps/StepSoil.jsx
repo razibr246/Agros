@@ -10,6 +10,7 @@ import { RABI_CROPS, cropName } from '../../../engine/crops.js';
 import { soilFit } from '../../../engine/decision.js';
 import { fertilizerPlan, phWord, PH_GOOD, TEXTURE, WRB, LAND_TYPES, PRICE_SRC } from '../../../engine/soil.js';
 import { num } from '../../../engine/dates.js';
+import { fertName, howText } from '../../../components/fields/srdiWords';
 
 const SRC = {
   soilgrids: { label: 'ISRIC SoilGrids 2.0, 250 m (CC BY 4.0)', url: 'https://soilgrids.org' },
@@ -19,12 +20,6 @@ const SRC = {
   lab: { label: 'SRDI mobile soil labs: Tk 25 per sample for pH, P, K, S (Jago News, 2025)', url: 'https://www.jagonews24.com/en/sci-tech/news/78422' },
 };
 const TONE = { ok: 'text-primary-800 bg-primary-50 ring-primary-200', watch: 'text-amber-800 bg-amber-50 ring-amber-200', warn: 'text-red-800 bg-red-50 ring-red-200' };
-const FERT_EN = {
-  'ইউরিয়া': 'Urea', 'ইউরিয়া': 'Urea', 'টিএসপি': 'TSP', 'ডিএপি': 'DAP',
-  'এমওপি': 'MoP', 'জিপসাম': 'Gypsum', 'জিংক সালফেট': 'Zinc sulphate',
-  'বরিক এসিড': 'Boric acid', 'বোরিক এসিড': 'Boric acid',
-  'গোবর/কম্পোস্ট': 'Cow dung / compost', 'গোবর/কম্পোষ্ট': 'Cow dung / compost', 'চুন': 'Lime',
-};
 const NUTR_EN = {
   'নাইট্রোজেন': 'Nitrogen', 'ফসফরাস': 'Phosphorus', 'পটাশিয়াম': 'Potassium', 'পটাশিয়াম': 'Potassium',
   'গন্ধক': 'Sulphur', 'দস্তা': 'Zinc', 'বোরণ': 'Boron', 'বোরন': 'Boron', 'গোবর': 'Organic manure', 'চুন': 'Lime',
@@ -34,10 +29,6 @@ const PHYS_EN = {
   'খিয়ার মাটি': 'Barind clay (Khiyar)', 'খিয়ার মাটি': 'Barind clay (Khiyar)',
   'পাহাড়ী মাটি': 'Hill soil', 'পাহাড়ী মাটি': 'Hill soil',
 };
-const fertName = (raw, lang) => {
-  const b = String(raw || '').replace(/\s*\(.*\)/, '').trim();
-  return lang === 'en' ? (FERT_EN[b] || FERT_EN[b.normalize('NFC')] || b) : b;
-};
 const nutrName = (raw, lang) => {
   const b = String(raw || '').trim();
   return lang === 'en' ? (NUTR_EN[b] || NUTR_EN[b.normalize('NFC')] || b) : b;
@@ -46,15 +37,6 @@ const physName = (raw, lang) => {
   const b = String(raw || '').trim();
   return lang === 'en' ? (PHYS_EN[b] || PHYS_EN[b.normalize('NFC')] || b) : b;
 };
-const howText = (raw, lang) => {
-  if (lang !== 'en' || !raw) return raw;
-  const s = String(raw).trim();
-  if (!/[\u0980-\u09ff]/.test(s)) return s;
-  if (s.includes('জমি তৈরির')) return 'Apply at final land preparation';
-  if (s.includes('কিস্তি')) return 'Apply in split doses per SRDI schedule (basal / tillering / panicle initiation)';
-  return 'Apply as per SRDI schedule';
-};
-
 export default function StepSoil() {
   const { s, T, L, soil, union, chosen, farmer, activeParcel, srdiUnion } = useStore();
   const lang = s.lang;

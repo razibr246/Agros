@@ -31,9 +31,32 @@ export const SOURCES = {
     title: { bn: 'সড়ক পরিবহন আইন ২০১৮: ফিটনেস, ট্যাক্স টোকেন, রুট পারমিট ও লাইসেন্সের মেয়াদ পেরোলে জরিমানা', en: 'Road Transport Act 2018: fines for lapsed fitness certificates, tax tokens, route permits and licences' },
     url: 'https://www.thedailystar.net/backpage/news/updating-transport-papers-govt-caves-waives-delay-fine-1856902',
   },
+  seeds2018: {
+    title: { bn: 'বীজ আইন, ২০১৮, ধারা ৮(১): নিবন্ধন সনদ ছাড়া কেউ বীজ ডিলার হিসেবে ব্যবসা করতে পারবে না', en: 'Seeds Act 2018, s.8(1): nobody may do business as a seed dealer without a registration certificate' },
+    url: 'http://bdlaws.minlaw.gov.bd/act-1227/section-46349.html',
+  },
+  fertiliser2006: {
+    title: { bn: 'সার (ব্যবস্থাপনা) আইন, ২০০৬, ধারা ৮(১): নিবন্ধন ছাড়া সার মজুদ, বিতরণ, পরিবহন বা বিক্রি নয়', en: 'Fertiliser (Management) Act 2006, s.8(1): no storing, distributing, transporting or selling fertiliser without registration' },
+    url: 'https://bdlaws.minlaw.gov.bd/act-934/section-26880.html',
+  },
+  pesticides2018: {
+    title: { bn: 'বালাইনাশক আইন, ২০১৮, ধারা ৯–১১: বালাইনাশকের লাইসেন্স ও তার ২ বছরের মেয়াদ', en: 'Pesticides Act 2018, ss.9–11: licences for pesticides, valid for 2 years' },
+    url: 'https://bdlaws.minlaw.gov.bd/act-details-1243.html',
+  },
 };
 
-const NUM = /^[\p{L}\p{N} ./-]{4,40}$/u;
+// Licences a shop on Krishi Dokan gives, by what it sells (ids as SELL_KINDS in engine/accounts.js). The three Acts
+// were opened and read on SELLER_CHECKED. The Pesticides Act speaks of the holder of a brand's registration, so for a
+// small retailer the licence is asked for as Agros's rule, with no claim that the Act names retailers.
+export const SELLER_CHECKED = '2026-12-23';
+export const SELLER_LICENCES = {
+  trade: { basis: 'law', source: 'tradeLicence' },
+  seed: { basis: 'law', source: 'seeds2018' },
+  fertiliser: { basis: 'law', source: 'fertiliser2006' },
+  protect: { basis: 'rule', source: 'pesticides2018' },
+};
+
+const NUM = /^[\p{L}\p{M}\p{N} ./-]{4,40}$/u;
 
 // One entry per paper. `number`: a format the number must match (checked as far as it is known; the office checks the
 // paper itself). `expires`: the paper has an end date that must be given and must not have passed. `photo`: a picture
@@ -60,7 +83,7 @@ export const DOCS = {
     { id: 'drivingLicence', basis: 'law', source: 'rta2018Papers', also: 'brtaPortal', expires: true, photo: true, number: NUM,
       bn: 'বিআরটিএ ড্রাইভিং লাইসেন্স (পেশাদার, ভারী/মাঝারি যান)', en: 'BRTA driving licence (professional, heavy/medium vehicle)',
       help: { bn: 'স্মার্ট কার্ডের কিউআর কোড বিআরটিএর সঙ্গে মেলানো যায়; অফিস তা নিজে দেখে।', en: 'The smart card’s QR code can be checked with BRTA; the office does that itself.' } },
-    { id: 'vehicleReg', basis: 'law', source: 'brtaPortal', expires: false, photo: true, number: /^[\p{L}\p{N} .-]{5,30}$/u,
+    { id: 'vehicleReg', basis: 'law', source: 'brtaPortal', expires: false, photo: true, number: /^[\p{L}\p{M}\p{N} .-]{5,30}$/u,
       bn: 'গাড়ির নিবন্ধন সনদ (ব্লু বুক)', en: 'Vehicle registration certificate',
       help: { bn: 'যেমন: ঢাকা মেট্রো-ট ১১-২২৩৩', en: 'e.g. Dhaka Metro-Ta 11-2233' } },
     { id: 'fitness', basis: 'law', source: 'rta2018Papers', also: 'brtaPortal', expires: true, photo: true, number: NUM,

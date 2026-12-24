@@ -47,3 +47,6 @@ scripts/eval/redteam/results.json
 notebooks/kaggle/jobs/job_phone_r3*/
 notebooks/kaggle/jobs/job_llama_agros/
 notebooks/kaggle/jobs/job_phone_b[0-9]*/
+
+# Agros Bot (Telegram): farmers' phone numbers, chat ids and messages
+.agros-bot/

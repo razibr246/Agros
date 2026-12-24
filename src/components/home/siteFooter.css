@@ -19,35 +19,35 @@
 .site-foot a:focus-visible, .site-foot button:focus-visible { outline: 2px solid #e9c46a; outline-offset: 3px; border-radius: 8px; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .sf-stitch-run, .sf-stitch-glow { stroke-dashoffset: 1; transition: stroke-dashoffset 2.2s cubic-bezier(.3, .7, .2, 1); }
-  .sf-stitch-run { stroke-dasharray: .012 .008; stroke-dashoffset: 0; clip-path: inset(0 100% 0 0); transition: clip-path 2.2s cubic-bezier(.3, .7, .2, 1); }
+  .sf-stitch-run, .sf-stitch-glow { stroke-dashoffset: 1; transition: stroke-dashoffset .95s cubic-bezier(.22, 1, .36, 1); }
+  .sf-stitch-run { stroke-dasharray: .012 .008; stroke-dashoffset: 0; clip-path: inset(0 100% 0 0); transition: clip-path .95s cubic-bezier(.22, 1, .36, 1); }
   .sf-stitch-glow { stroke-dasharray: 1; }
   .site-foot[data-seen='true'] .sf-stitch-run { clip-path: inset(0 0 0 0); }
   .site-foot[data-seen='true'] .sf-stitch-glow { stroke-dashoffset: 0; }
-  .sf-stitch-shimmer { animation: sf-shimmer 5.5s linear infinite; }
-  .sf-col { opacity: 0; transform: translateY(14px); transition: opacity .7s ease, transform .7s cubic-bezier(.2, .8, .2, 1); transition-delay: calc(var(--i) * 120ms + 250ms); }
+  .sf-stitch-shimmer { animation: sf-shimmer 7s ease-in-out infinite; }
+  .sf-col { opacity: 0; transform: translateY(10px); transition: opacity .48s ease, transform .48s cubic-bezier(.22, 1, .36, 1); transition-delay: calc(var(--i) * 65ms + 40ms); }
   .site-foot[data-seen='true'] .sf-col { opacity: 1; transform: none; }
-  .sf-live { animation: sf-live 2s ease-out infinite; }
-  .sf-fly { animation: sf-fly 10s ease-in-out infinite; }
-  .sf-star { animation: sf-twinkle 4.2s ease-in-out infinite; }
-  .sf-moon-halo { transform-box: fill-box; transform-origin: center; animation: sf-moon-breathe 5.5s ease-in-out infinite; }
-  .sf-horizon-glow { animation: sf-horizon 6.5s ease-in-out infinite alternate; }
-  .sf-stalk { transform-box: fill-box; animation: sf-stalk-sway 3.6s ease-in-out infinite; }
-  .sf-birds { animation: sf-bird-glide 24s linear -6s infinite; }
-  .sf-bird-bob { transform-box: fill-box; transform-origin: center; animation: sf-bird-bob .95s ease-in-out infinite; }
-  .sf-wing-front { transform-box: fill-box; transform-origin: 90% 90%; animation: sf-wing-beat .95s ease-in-out infinite; }
-  .sf-wing-back { transform-box: fill-box; transform-origin: 90% 90%; animation: sf-wing-beat-back .95s ease-in-out infinite; }
-  .sf-shoot { animation: sf-shoot 14s ease-in-out 3s infinite; }
+  .sf-live { animation: sf-live 2.2s ease-out infinite; }
+  .sf-fly { animation: sf-fly 11.5s ease-in-out infinite; }
+  .sf-star { animation: sf-twinkle 4.8s ease-in-out infinite; }
+  .sf-moon-halo { transform-box: fill-box; transform-origin: center; animation: sf-moon-breathe 6.5s ease-in-out infinite; }
+  .sf-horizon-glow { animation: sf-horizon 7.5s ease-in-out infinite alternate; }
+  .sf-stalk { transform-box: fill-box; animation: sf-stalk-sway 4.4s ease-in-out infinite; }
+  .sf-birds { animation: sf-bird-glide 32s cubic-bezier(.35, 0, .65, 1) -8s infinite; will-change: transform, opacity; }
+  .sf-bird-bob { transform-box: fill-box; transform-origin: center; animation: sf-bird-bob 1.25s ease-in-out infinite; }
+  .sf-wing-front { transform-box: fill-box; transform-origin: 90% 90%; animation: sf-wing-beat .78s cubic-bezier(.45, 0, .55, 1) infinite; }
+  .sf-wing-back { transform-box: fill-box; transform-origin: 90% 90%; animation: sf-wing-beat-back .78s cubic-bezier(.45, 0, .55, 1) infinite; }
+  .sf-shoot { animation: sf-shoot 16s ease-in-out 1.2s infinite; }
 }
 @keyframes sf-live { 0% { box-shadow: 0 0 0 0 rgba(77, 219, 153, .6); } 80%, 100% { box-shadow: 0 0 0 9px rgba(77, 219, 153, 0); } }
 @keyframes sf-shimmer { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes sf-fly { 0%, 100% { opacity: 0; transform: translate(0, 0) scale(.8); } 22% { opacity: .95; transform: translate(10px, -12px) scale(1.12); } 48% { opacity: .35; transform: translate(22px, -22px) scale(.9); } 74% { opacity: .9; transform: translate(-8px, -32px) scale(1.18); } }
-@keyframes sf-twinkle { 0%, 100% { opacity: .22; } 50% { opacity: .95; } }
-@keyframes sf-moon-breathe { 0%, 100% { opacity: .65; transform: scale(.96); } 50% { opacity: 1; transform: scale(1.08); } }
-@keyframes sf-horizon { from { opacity: .7; } to { opacity: 1; } }
-@keyframes sf-stalk-sway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(7deg); } }
-@keyframes sf-bird-glide { 0% { transform: translateX(-90px) translateY(4px); } 25% { transform: translateX(300px) translateY(-10px); } 50% { transform: translateX(700px) translateY(2px); } 75% { transform: translateX(1100px) translateY(-8px); } 100% { transform: translateX(1520px) translateY(3px); } }
-@keyframes sf-bird-bob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-3px) rotate(2deg); } }
-@keyframes sf-wing-beat { 0%, 100% { transform: rotate(6deg) scaleY(1); } 50% { transform: rotate(-28deg) scaleY(-.82); } }
-@keyframes sf-wing-beat-back { 0%, 100% { transform: rotate(2deg) scaleY(.92); } 50% { transform: rotate(-22deg) scaleY(-.76); } }
-@keyframes sf-shoot { 0%, 84%, 100% { opacity: 0; transform: translate(0, 0); } 88% { opacity: .9; } 96% { opacity: 0; transform: translate(180px, 64px); } }
+@keyframes sf-fly { 0%, 100% { opacity: 0; transform: translate(0, 0) scale(.82); } 22% { opacity: .9; transform: translate(9px, -11px) scale(1.1); } 50% { opacity: .32; transform: translate(20px, -21px) scale(.92); } 76% { opacity: .88; transform: translate(-7px, -30px) scale(1.14); } }
+@keyframes sf-twinkle { 0%, 100% { opacity: .24; } 50% { opacity: .92; } }
+@keyframes sf-moon-breathe { 0%, 100% { opacity: .65; transform: scale(.96); } 50% { opacity: 1; transform: scale(1.07); } }
+@keyframes sf-horizon { from { opacity: .72; } to { opacity: 1; } }
+@keyframes sf-stalk-sway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5.5deg); } }
+@keyframes sf-bird-glide { 0% { opacity: 0; transform: translateX(-100px) translateY(8px); } 6% { opacity: 1; transform: translateX(0px) translateY(3px); } 28% { transform: translateX(360px) translateY(-10px); } 54% { transform: translateX(740px) translateY(3px); } 78% { transform: translateX(1140px) translateY(-9px); } 94% { opacity: 1; transform: translateX(1430px) translateY(0px); } 100% { opacity: 0; transform: translateX(1540px) translateY(6px); } }
+@keyframes sf-bird-bob { 0%, 100% { transform: translateY(0) rotate(-1.8deg); } 50% { transform: translateY(-2.4px) rotate(1.6deg); } }
+@keyframes sf-wing-beat { 0%, 100% { transform: rotate(8deg) scaleY(1); } 50% { transform: rotate(-24deg) scaleY(-.68); } }
+@keyframes sf-wing-beat-back { 0%, 100% { transform: rotate(4deg) scaleY(.92); } 50% { transform: rotate(-18deg) scaleY(-.62); } }
+@keyframes sf-shoot { 0%, 84%, 100% { opacity: 0; transform: translate(0, 0); } 88% { opacity: .82; } 96% { opacity: 0; transform: translate(190px, 66px); } }

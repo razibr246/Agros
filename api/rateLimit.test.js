@@ -128,3 +128,13 @@ test('a database error fails closed instead of letting requests through', async 
   const r = await consumeRateLimit({ headers: { 'x-vercel-forwarded-for': '203.0.113.9' } }, { scope: 'agent', limit: 5, windowSeconds: 60 }, env, { sql });
   assert.equal(r.status, 503);
 });
+
+test('signed-in people behind one address each have their own limit', async () => {
+  const env = { VERCEL_ENV: 'production', DATABASE_URL: 'postgres://u:p@db.example.com/x' }, rows = new Map();
+  const sql = async (query, params = []) => { if (query.startsWith('CREATE')) return []; const n = (rows.get(params[0]) ?? 0) + 1; rows.set(params[0], n); return [{ count: n, ttl: 60 }]; };
+  const req = { headers: { 'x-vercel-forwarded-for': '203.0.113.9' } }, ask = (who) => consumeRateLimit(req, { scope: 'send', limit: 1, windowSeconds: 60, who }, env, { sql });
+  assert.equal((await ask('AC-1')).ok, true);
+  assert.equal((await ask('AC-2')).ok, true, 'a neighbour on the same network is not held up');
+  assert.equal((await ask('AC-1')).status, 429);
+  assert.doesNotMatch([...rows.keys()].join(), /AC-/);
+});

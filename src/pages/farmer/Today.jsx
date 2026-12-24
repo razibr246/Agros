@@ -21,7 +21,6 @@ import FarmTaskReminders from '../../components/farmer/FarmTaskReminders';
 import SeasonalCropCalendar from '../../components/farmer/SeasonalCropCalendar';
 import ClimateSmartPlan from '../../components/fields/ClimateSmartPlan';
 import PhenologyFertilizerCard from '../../components/fields/PhenologyFertilizerCard';
-import AquiferDepthMeter from '../../components/charts/AquiferDepthMeter';
 import { splitFertilizerSchedule } from '../../engine/phenology';
 import { cropName } from '../../engine/crops';
 import SpokenTodayBrief from '../../components/voice/SpokenTodayBrief';
@@ -488,7 +487,6 @@ export default function Today() {
             <div className="mt-4"><SymptomTriageWidget weather={wx ? { temperature: wx.tmax?.[0], humidity: wx.rh?.[0], rainInHours: wx.rain?.[0] >= 2 ? 3 : 18 } : undefined} /></div>
             <div className="mt-4"><SeasonalCropCalendar /></div>
             <div className="mt-4"><FarmTaskReminders /></div>
-            <div className="mt-4"><AquiferDepthMeter upazilaId={farmer.upazila} cropId={crop.id} /></div>
             <div className="mt-4 flex flex-wrap gap-2">
               <Button to="/farmer/doctor" variant="secondary"><ScanLine size={16} />{T('পাতার ছবি পরীক্ষা', 'Check a leaf photo')}</Button>
               <Button to="/farmer/help" variant="ghost"><AlertTriangle size={16} />{T('কর্মকর্তাকে জানান', 'Tell your officer')}</Button>

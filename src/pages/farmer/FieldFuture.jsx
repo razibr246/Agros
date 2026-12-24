@@ -1,5 +1,6 @@
 // Field Future: this field over the next ten years under its usual rotation, the best rotation found for it, and the
 // farmer's own, in today's weather and in NASA's projections for the 2040s. Engine: engine/soilfuture.js.
+import { RULE_REVIEW } from '../../engine/ruleReview';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, ScatterChart, Scatter, ZAxis } from 'recharts';
@@ -684,7 +685,7 @@ function RobustSays({ bestRow, ff, sumOf }) {
         <ul className="mt-1 list-disc space-y-0.5 pl-5 text-[13.5px] leading-6 text-ink/85">
           <li>{T('লাভের ক্রম: আজকের দাম আর দেশের গড় ফলন ধরে; দাম বদলালে বদলায়।', 'The profit order: at today’s prices and national yields; it moves with prices.')}</li>
           <li>{T('কত কার্বন (মাপ): শুরুর মাটি SoilGrids-এর আনুমানিক হিসাব।', 'How much carbon (the size): the starting soil is SoilGrids’ estimate.')}</li>
-          <li>{T('সীমা পেরোনো মৌসুম: ফসলের তাপ-বৃষ্টির সীমা; স্থানীয় পর্যালোচনার পরিধি নথিভুক্ত নেই।', 'Seasons over a limit: the crops’ heat and rain limits; the scope of any local review is not documented.')}</li>
+          <li>{T(`সীমা পেরোনো মৌসুম: ফসলের তাপ-বৃষ্টির সীমা; ${RULE_REVIEW.full.bn}`, `Seasons over a limit: the crops’ heat and rain limits. ${RULE_REVIEW.full.en}`)}</li>
         </ul>
       </div>
     </div>

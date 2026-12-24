@@ -10,6 +10,15 @@ import { CROP_PHOTOS } from '../../data/crop_photos';
 import { CROP_CLASS_NAMES } from '../../engine/cropModels';
 import { useStore } from '../../store';
 
+// what the home page's 3D films are built from (docs/DATA_SOURCES.md, "Home page films")
+const FILM_PARTS = [
+  { bn: 'গরুর শরীর (“Cow”; গড়ন, রং ও লোম বদলানো)', en: 'The cow (“Cow”; reshaped, re-dyed, hair added)', who: 'Josué Boisvert', licence: 'CC BY 4.0', page: 'https://sketchfab.com/3d-models/cow-99d333e3b4e4470a8d7d38436489c001' },
+  { bn: 'ল্যান্ডস্যাট ৮ উপগ্রহের মডেল', en: 'Landsat 8 satellite model', who: 'NASA 3D Resources', licence: 'NASA', page: 'https://github.com/nasa/NASA-3D-Resources' },
+  { bn: 'পৃথিবীর ছবি (Blue Marble)', en: 'The Earth (Blue Marble)', who: 'NASA Earth Observatory', licence: 'NASA', page: 'https://visibleearth.nasa.gov' },
+  { bn: 'আকাশ, মাটি, গাছ', en: 'Skies, ground, trees', who: 'Poly Haven', licence: 'CC0', page: 'https://polyhaven.com' },
+  { bn: 'মানুষের শরীর ও পোশাক', en: 'People’s bodies and clothes', who: 'MakeHuman', licence: 'CC0', page: 'http://www.makehumancommunity.org' },
+];
+
 const commons = (file) => `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file.replace(/ /g, '_'))}`;
 
 function Row({ img, title, who, licence, page }) {
@@ -39,6 +48,12 @@ export default function Credits() {
       <h2 className="mt-8 text-[16px] font-bold text-ink">{T('প্রথম পাতার ছবি', 'Home page photos')}</h2>
       <ul className="divide-y divide-line">
         {gallery.map(([k, im]) => <Row key={k} img={im.src} title={L(im.alt)} who={im.credit.artist} licence={im.credit.license} page={im.credit.page} />)}
+      </ul>
+
+      <h2 className="mt-8 text-[16px] font-bold text-ink">{T('প্রথম পাতার 3D দৃশ্য', 'Home page 3D scenes')}</h2>
+      <p className="text-[13px] text-muted">{T('ভিডিওগুলো আর ফুটারের ধানকাটার দৃশ্য Blender-এ বানানো চিত্র, আসল ভিডিও নয়; মানুষ, অফিস আর গ্রাম কল্পিত। যেসব মুক্ত মডেল ও ছবি কাজে লেগেছে:', 'The films and the harvest landscape above the footer are illustrations made in Blender, not footage; the people, the office and the villages are made up. The free models and pictures they are built from:')}</p>
+      <ul className="divide-y divide-line">
+        {FILM_PARTS.map((p) => <Row key={p.page} title={T(p.bn, p.en)} who={p.who} licence={p.licence} page={p.page} />)}
       </ul>
 
       <h2 className="mt-8 text-[16px] font-bold text-ink">{T('ফসলের ছবি', 'Crop photos')}</h2>

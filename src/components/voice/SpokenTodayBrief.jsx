@@ -6,6 +6,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Volume2, VolumeX, Play, Pause, RotateCcw, Sparkles } from 'lucide-react';
 import { useStore } from '../../store';
 import { num, fmtBangla, fmtDate } from '../../engine/dates';
+import { forecastFrom } from '../../engine/seasonNow';
 import { speakNatural, stopSpeaking, ttsSupported } from '../../voice/speech';
 
 export default function SpokenTodayBrief({ crop, water, weather, dToday }) {
@@ -19,17 +20,19 @@ export default function SpokenTodayBrief({ crop, water, weather, dToday }) {
     return () => stopSpeaking();
   }, []);
 
+  const rain = forecastFrom(weather, 1)[0]?.rain ?? null; // today's forecast; null when it could not be fetched
+
   const buildScript = () => {
     if (lang === 'bn') {
       const cropName = crop?.name?.bn || 'ফসল';
       const waterStatus = water?.color === 'GREEN'
         ? 'মাটিতে পর্যাপ্ত রস আছে, আজ সেচ দেওয়ার দরকার নেই।'
-        : water?.color === 'RED'
-        ? 'মাটিতে পানির টান পড়েছে, আজই সেচ দেওয়া জরুরি।'
-        : 'মাটি শুকিয়ে আসছে, আগামী দুই দিনের মধ্যে সেচ দেওয়ার প্রস্তুতি নিন।';
+        : (water?.color === 'RED' || water?.color === 'ORANGE')
+        ? 'মাটিতে পানির টান পড়েছে, আজই সেচ দিন।'
+        : 'জমিতে গিয়ে মাটি হাতে নিয়ে দেখুন, শুকনো হলে সেচ দিন।';
 
-      const rainText = weather?.rain
-        ? `আজ প্রায় ${num(Math.round(weather.rain), 'bn')} মিলিমিটার বৃষ্টির সম্ভাবনা রয়েছে।`
+      const rainText = rain == null ? '' : rain >= 1
+        ? `আজ প্রায় ${num(Math.round(rain), 'bn')} মিলিমিটার বৃষ্টির সম্ভাবনা রয়েছে।`
         : 'আজ বৃষ্টির তেমন সম্ভাবনা নেই।';
 
       return `আসসালামু আলাইকুম ${farmer?.name?.bn || 'কৃষক ভাই'}। আপনার ${cropName} জমির আজকের বার্তা। ${waterStatus} ${rainText} জমিতে ওষুধ স্প্রে করার আগে বাতাসের গতি দেখে নিন। ধন্যবাদ।`;
@@ -37,12 +40,12 @@ export default function SpokenTodayBrief({ crop, water, weather, dToday }) {
       const cropName = crop?.name?.en || 'crop';
       const waterStatus = water?.color === 'GREEN'
         ? 'Soil moisture is sufficient, no irrigation needed today.'
-        : water?.color === 'RED'
-        ? 'Root zone water is critically low, urgent irrigation required today.'
-        : 'Soil moisture is depleting, prepare to irrigate within two days.';
+        : (water?.color === 'RED' || water?.color === 'ORANGE')
+        ? 'The soil is short of water. Irrigate today.'
+        : 'Go and feel the soil; water it if it is dry.';
 
-      const rainText = weather?.rain
-        ? `About ${Math.round(weather.rain)} mm of rain is forecast today.`
+      const rainText = rain == null ? '' : rain >= 1
+        ? `About ${Math.round(rain)} mm of rain is forecast today.`
         : 'No significant rain is expected today.';
 
       return `Hello ${farmer?.name?.en || 'Farmer'}. Here is today's briefing for your ${cropName}. ${waterStatus} ${rainText} Check wind speeds before spraying crop protection.`;

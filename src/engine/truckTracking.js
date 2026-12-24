@@ -216,3 +216,8 @@ export function simulatedPings(idx, { seed, leftAt, from, to, everyS = 20 }) {
   }
   return out;
 }
+
+// A sample driver's way to the pickup is played faster, so that the truck a demo books is there in about APPROACH_S
+// seconds; the page says how much faster. SupplyProvider waits the same time before it marks the truck as arrived.
+export const APPROACH_S = 40;
+export const approachSpeedup = (km) => Math.max(1, Math.round((km / TRUCK_KMH) * 3600 / APPROACH_S));

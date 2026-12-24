@@ -29,6 +29,7 @@ const Play = load(() => import('./pages/public/Play'));
 const TestKit = load(() => import('./pages/public/TestKit'));
 const Whitepaper = load(() => import('./pages/public/Whitepaper'));
 const Docs = load(() => import('./pages/public/Docs'));
+const Business = load(() => import('./pages/public/Business'));
 const TeamProof = load(() => import('./pages/public/TeamProof'));
 const Credits = load(() => import('./pages/public/Credits'));
 const BuyerMarket = load(() => import('./pages/buyer/BuyerMarket'));
@@ -98,7 +99,7 @@ const Upazila = load(() => import('./pages/officer/UpazilaSupply'), 'Upazila');
 const Supply = load(() => import('./pages/officer/UpazilaSupply'), 'Supply');
 const Institutional = load(() => import('./pages/officer/Institutional'));
 const NationalExchange = load(() => import('./pages/officer/NationalExchange'));
-const MinistryAdmin = load(() => import('./pages/officer/MinistryAdmin'));
+const AdminPortal = load(() => import('./pages/admin/AdminPortal'));
 const OfficerAnalytics = load(() => import('./pages/officer/Analytics'));
 const KrishiChatal = load(() => import('./pages/farmer/KrishiChatal'));
 
@@ -176,7 +177,7 @@ export default function App() {
   return (
     <>
       <Routes>
-        <Route element={<PublicLayout />}><Route path="/" element={<HomeByLook />} /><Route path="/games" element={page(<Games />)} /><Route path="/play" element={page(<Play />)} /><Route path="/farm" element={page(<FarmGame />)} /><Route path="/kids" element={page(<KidsDream />)} /><Route path="/testkit" element={page(<TestKit />)} /><Route path="/whitepaper" element={page(<Whitepaper />)} /><Route path="/docs" element={page(<Docs />)} /><Route path="/buyer" element={page(<BuyerMarket />)} /><Route path="/desk" element={<Navigate to="/desk/coop" replace />} /><Route path="/desk/:role" element={page(<Desk />)} /><Route path="/me" element={page(<Me />)} /><Route path="/bazar" element={page(<Bazar />)} /><Route path="/verify" element={page(<Verify />)} /><Route path="/design" element={page(<NakshiDesign />)} /><Route path="/seller" element={page(<SellerDesk />)} /><Route path="/credits" element={page(<Credits />)} /><Route path="/team" element={page(<TeamProof />)} /></Route>
+        <Route element={<PublicLayout />}><Route path="/" element={<HomeByLook />} /><Route path="/games" element={page(<Games />)} /><Route path="/play" element={page(<Play />)} /><Route path="/farm" element={page(<FarmGame />)} /><Route path="/kids" element={page(<KidsDream />)} /><Route path="/testkit" element={page(<TestKit />)} /><Route path="/whitepaper" element={page(<Whitepaper />)} /><Route path="/docs" element={page(<Docs />)} /><Route path="/business" element={page(<Business />)} /><Route path="/buyer" element={page(<BuyerMarket />)} /><Route path="/desk" element={<Navigate to="/desk/coop" replace />} /><Route path="/desk/:role" element={page(<Desk />)} /><Route path="/me" element={page(<Me />)} /><Route path="/bazar" element={page(<Bazar />)} /><Route path="/verify" element={page(<Verify />)} /><Route path="/design" element={page(<NakshiDesign />)} /><Route path="/seller" element={page(<SellerDesk />)} /><Route path="/credits" element={page(<Credits />)} /><Route path="/team" element={page(<TeamProof />)} /></Route>
         {['coldstore', 'driver', 'bank'].map((r) => (
           <Route key={r} path={`/${r}`} element={page(<SupplyLayout role={r} />)}>
             <Route index element={page(<RolePortal role={r} />)} />
@@ -217,6 +218,7 @@ export default function App() {
           <Route path="sms" element={page(<SmsMode />)} />
           <Route path="community" element={page(<KrishiChatal />)} />
         </Route>
+        <Route path="/admin/*" element={page(<AdminPortal />)} />
         <Route path="/officer" element={page(<OfficerLayout />)}>
           <Route index element={page(<OfficerDashboard />)} />
           <Route path="requests" element={page(<Requests />)} />
@@ -234,7 +236,7 @@ export default function App() {
           <Route path="supply" element={page(<Supply />)} />
           <Route path="upazila" element={page(<Upazila />)} />
           <Route path="exchange" element={page(<NationalExchange />)} />
-          <Route path="ministry" element={page(<MinistryAdmin />)} />
+          <Route path="ministry" element={<Navigate to="/admin/appoint" replace />} />
           <Route path="analytics" element={page(<OfficerAnalytics />)} />
           <Route path="institutional" element={page(<Institutional />)} />
           <Route path="voice" element={page(<OfficerVoice />)} />

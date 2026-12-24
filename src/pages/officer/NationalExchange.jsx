@@ -2,35 +2,23 @@
 // (OCHA COD-AB headquarters, OpenStreetMap roads), a replay of a simulated season in which trucks move along those
 // roads, the measured 2-year comparison of the three versions, and a quote for any pair of upazilas from the cited
 // truck rate and speed. Calculations live in engine/exchange.js; this page only draws them.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Play, Pause, RotateCcw, Truck, MapPin, Route as RouteIcon, Gauge, PackageCheck, AlertTriangle, Layers, Cpu, ExternalLink } from 'lucide-react';
 import { googleDirectionsUrl } from '../../engine/googleMapsLinks';
 import { useStore } from '../../store';
 import { PageHeader, Card, Badge, Button, Tags, Note, Select, Input, Segmented } from '../../components/ui';
 import { num } from '../../engine/dates';
 import {
-  buildGraph, routeTree, routeBetween, routeShape, quoteTransfer, pointAlong, HOUR, DAY,
+  buildGraph, routeBetween, routeShape, quoteTransfer, HOUR, DAY,
   RATE_USD_PER_TKM, RATE_USD_RANGE, TK_PER_USD, TRUCK_KMH, TRUCK_TONS, KEEPS_HOURS,
 } from '../../engine/exchange';
 import { signColdStorageReceipt, q10ShelfLife, spotVsStorageCircuitBreaker, rankBuyerHubBids } from '../../engine/coldChain';
 import { dispatchZapierEvent } from '../../engine/zapierBridge';
 import { dispatchN8nEvent } from '../../engine/n8nBridge';
-import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
+import Exchange3D, { RIDE_SPEED } from '../../components/exchange3d/Exchange3D';
 
 const CROPS = { tomato: ['টমেটো', 'Tomato'], potato: ['আলু', 'Potato'], boro: ['বোরো ধান', 'Boro rice'], mustard: ['সরিষা', 'Mustard'] };
-const STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
-const PLAIN_STYLE = { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#eef3ea' } }] };
-const SPEEDS = [{ value: 3, label: '3 h/s' }, { value: 12, label: '12 h/s' }, { value: 48, label: '2 d/s' }];
-const BD_CENTER = [90.3, 23.75];
-const startZoom = (el) => ((el?.clientWidth ?? 800) < 500 ? 5.4 : 6.2); // the whole country on a phone too
-
-// a square (about 9 km) round a headquarters, big enough to read at country scale, so a column stands on it; surplus west half, deficit east half
-const square = ([lat, lon], side) => {
-  const d = 0.04, w = side === 'surplus' ? [lon - d, lon] : [lon, lon + d];
-  return [[[w[0], lat - d], [w[1], lat - d], [w[1], lat + d], [w[0], lat + d], [w[0], lat - d]]];
-};
-const fc = (features) => ({ type: 'FeatureCollection', features });
-const line = (pts, props = {}) => ({ type: 'Feature', properties: props, geometry: { type: 'LineString', coordinates: pts.map(([la, lo]) => [lo, la]) } });
+const SPEEDS = [{ value: RIDE_SPEED, bn: '৫ সে/সে', en: '5 s/s' }, { value: 1, bn: '১ ঘণ্টা/সে', en: '1 h/s' }, { value: 6, bn: '৬ ঘণ্টা/সে', en: '6 h/s' }, { value: 48, bn: '২ দিন/সে', en: '2 d/s' }];
 
 export default function NationalExchange() {
   const { s, T } = useStore();
@@ -53,37 +41,12 @@ export default function NationalExchange() {
     return () => { gone = true; };
   }, []);
 
-  // --- truck paths: one shortest-path tree per sending office, drawn on the road shapes --------------------------
-  const [paths, setPaths] = useState(null);
-  useEffect(() => {
-    if (!data) return undefined;
-    let gone = false;
-    const { replay, graph, byId, roads } = data;
-    const byFrom = new Map();
-    replay.trips.forEach((t, i) => { if (!byFrom.has(t.from)) byFrom.set(t.from, []); byFrom.get(t.from).push(i); });
-    const origins = [...byFrom.keys()], out = new Array(replay.trips.length);
-    let k = 0;
-    const step = () => {
-      if (gone) return;
-      const until = performance.now() + 30; // a slice of work per frame, so the page stays responsive
-      while (k < origins.length && performance.now() < until) {
-        const from = origins[k++], tree = routeTree(graph, byId[from].hq);
-        for (const i of byFrom.get(from)) {
-          const r = tree?.to(byId[replay.trips[i].to].hq);
-          out[i] = r ? routeShape(roads, r) : [byId[from].hq, byId[replay.trips[i].to].hq];
-        }
-      }
-      if (k < origins.length) requestAnimationFrame(step); else setPaths(out);
-    };
-    requestAnimationFrame(step);
-    return () => { gone = true; };
-  }, [data]);
-
   // --- clock -------------------------------------------------------------------------------------------------
   const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const [clock, setClock] = useState(null);
   const [playing, setPlaying] = useState(!reduce);
-  const [speed, setSpeed] = useState(12);
+  const [speed, setSpeed] = useState(1);
+  const [seek, setSeek] = useState(null);
   const [storageMap, setStorageMap] = useState({});
   const [chamberPower, setChamberPower] = useState('grid');
   const [slotTons, setSlotTons] = useState(5);
@@ -100,19 +63,8 @@ export default function NationalExchange() {
     const freeTons = status === 'available' ? 85 + (hash % 70) : status === 'limited' ? 12 + (hash % 18) : 0;
     return { status, freeTons, tempC: status === 'full' ? 6 : 4 };
   };
-  const startT = data?.replay.start ?? 0, endT = startT + (data?.replay.days.length ?? 0) * DAY;
-  useEffect(() => { if (data && clock == null) setClock(data.replay.start + 9 * HOUR); }, [data, clock]);
-  useEffect(() => {
-    if (!playing || clock == null) return undefined;
-    let raf, last = performance.now();
-    const tick = (now) => {
-      const dt = Math.min(0.1, (now - last) / 1000); last = now;
-      setClock((c) => { const nx = c + dt * speed * HOUR; return nx >= endT ? startT + 9 * HOUR : nx; });
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [playing, speed, clock == null, endT, startT]); // eslint-disable-line react-hooks/exhaustive-deps
+  const startT = data?.replay.start ?? 0;
+  // the 3D scene keeps the time (components/exchange3d); the page hears it about eight times a second
   const dayIdx = clock == null ? 0 : Math.max(0, Math.min((data?.replay.days.length ?? 1) - 1, Math.floor((clock - startT) / DAY)));
 
   // --- what is happening at the clock ------------------------------------------------------------------------
@@ -146,100 +98,10 @@ export default function NationalExchange() {
     return { a, b, route, shape: routeShape(data.roads, route), q: quoteTransfer({ km: route.km, tons: Math.max(0.1, +qTons || 0), cropId: qCrop }) };
   }, [data, qFrom, qTo, qCrop, qTons]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // --- the map -----------------------------------------------------------------------------------------------
-  const box = useRef(null), mapRef = useRef(null);
-  const [mapReady, setMapReady] = useState(false);
-  const [mapErr, setMapErr] = useState(false);
   const [selected, setSelected] = useState(null);
   useEffect(() => {
     if (data?.ups?.length && !selected) setSelected(data.ups[0].id);
   }, [data, selected]);
-  useEffect(() => {
-    if (!data || !box.current) return undefined;
-    let map, gone = false;
-    (async () => {
-      try {
-        const [ml] = await Promise.all([import('maplibre-gl'), import('maplibre-gl/dist/maplibre-gl.css')]);
-        ml.setWorkerUrl(workerUrl);
-        let style = PLAIN_STYLE;
-        try { const r = await fetch(STYLE_URL, { signal: AbortSignal.timeout(5000) }); if (r.ok) style = await r.json(); } catch { /* offline or slow: plain background, the roads are ours anyway */ }
-        if (gone) return;
-        for (const k of ['center', 'zoom', 'pitch', 'bearing']) delete style[k]; // the country view is ours
-        style.layers?.forEach((l) => { const tf = l.layout?.['text-field']; if (tf && JSON.stringify(tf).includes('name')) l.layout['text-field'] = ['coalesce', ['get', 'name:latin'], ['get', 'name_en'], ['get', 'name:en']]; });
-        map = new ml.Map({ container: box.current, style, center: BD_CENTER, zoom: startZoom(box.current), pitch: 52, bearing: -12, maxPitch: 70, attributionControl: { compact: true }, cooperativeGestures: true }); // page scrolling passes over the map; Ctrl/⌘ + scroll or two fingers zoom it
-        mapRef.current = map;
-        if (import.meta.env.DEV) window.__exMap = map; // lets a headless browser check the map in dev
-        map.addControl(new ml.NavigationControl({ visualizePitch: true }), 'top-right');
-        map.on('load', () => {
-          if (gone) return;
-          const { roads } = data;
-          const roadLines = roads.shapes.map((f) => { const pts = []; for (let i = 0; i < f.length; i += 2) pts.push([f[i + 1], f[i]]); return { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: pts } }; });
-          map.addSource('roads', { type: 'geojson', data: fc(roadLines) });
-          map.addLayer({ id: 'roads', type: 'line', source: 'roads', paint: { 'line-color': '#4d6b35', 'line-opacity': 0.7, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 0.7, 8, 1.4, 11, 2.5] } });
-          map.addSource('cols', { type: 'geojson', data: fc([]) });
-          map.addLayer({ id: 'cols', type: 'fill-extrusion', source: 'cols', paint: {
-            'fill-extrusion-color': ['match', ['get', 'side'], 'surplus', '#1f8a4c', '#d9480f'],
-            'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-opacity': 0.88,
-            'fill-extrusion-height-transition': { duration: 600 },
-          } });
-          map.addSource('routes', { type: 'geojson', data: fc([]) });
-          map.addLayer({ id: 'routes', type: 'line', source: 'routes', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#f59f00', 'line-width': 2.2, 'line-opacity': 0.75 } });
-          map.addSource('quote', { type: 'geojson', data: fc([]) });
-          map.addLayer({ id: 'quote', type: 'line', source: 'quote', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#1c7ed6', 'line-width': 4.5 } });
-          map.addSource('trucks', { type: 'geojson', data: fc([]) });
-          map.addLayer({ id: 'trucks-halo', type: 'circle', source: 'trucks', paint: { 'circle-radius': 11, 'circle-color': '#f59f00', 'circle-opacity': 0.3 } });
-          map.addLayer({ id: 'trucks', type: 'circle', source: 'trucks', paint: { 'circle-radius': 4.5, 'circle-color': '#ffffff', 'circle-stroke-color': '#e8590c', 'circle-stroke-width': 2.5 } });
-          map.on('click', 'cols', (e) => setSelected(e.features?.[0]?.properties?.id ?? null));
-          map.on('mouseenter', 'cols', () => { map.getCanvas().style.cursor = 'pointer'; });
-          map.on('mouseleave', 'cols', () => { map.getCanvas().style.cursor = ''; });
-          map.jumpTo({ center: BD_CENTER, zoom: startZoom(box.current), pitch: 52, bearing: -12 });
-          setMapReady(true);
-        });
-        map.on('error', () => {}); // a missing tile must not break the page
-      } catch { if (!gone) setMapErr(true); }
-    })();
-    return () => { gone = true; setMapReady(false); try { map?.remove(); } catch { /* already gone */ } mapRef.current = null; };
-  }, [data]);
-
-  // columns change once a day of the replay
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!mapReady || !map || !data) return;
-    const { replay, byId } = data, feats = [];
-    for (const [i, sur, def] of replay.days[dayIdx] ?? []) {
-      const u = byId[replay.offices[i]]; if (!u) continue;
-      if (sur > 0) feats.push({ type: 'Feature', properties: { id: u.id, side: 'surplus', h: 4000 * Math.sqrt(sur) }, geometry: { type: 'Polygon', coordinates: square(u.hq, 'surplus') } });
-      if (def > 0) feats.push({ type: 'Feature', properties: { id: u.id, side: 'deficit', h: 4000 * Math.sqrt(def) }, geometry: { type: 'Polygon', coordinates: square(u.hq, 'deficit') } });
-    }
-    map.getSource('cols')?.setData(fc(feats));
-  }, [mapReady, data, dayIdx]);
-
-  // trucks and their roads every frame
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!mapReady || !map || !now || !paths) return;
-    const { replay } = data;
-    const trucks = [], routes = [];
-    for (const i of now.moving) {
-      const t = replay.trips[i], p = paths[i]; if (!p) continue;
-      const [la, lo] = pointAlong(p, (clock - t.dep) / (t.arr - t.dep));
-      trucks.push({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [lo, la] } });
-      routes.push(line(p));
-    }
-    map.getSource('trucks')?.setData(fc(trucks));
-    map.getSource('routes')?.setData(fc(routes));
-  }, [mapReady, now, paths, clock, data]);
-
-  // the quoted route
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!mapReady || !map) return;
-    map.getSource('quote')?.setData(fc(quote?.shape ? [line(quote.shape)] : []));
-    if (quote?.shape) {
-      const xs = quote.shape.map((p) => p[1]), ys = quote.shape.map((p) => p[0]);
-      map.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { padding: 60, pitch: 45, duration: reduce ? 0 : 1200 });
-    }
-  }, [mapReady, quote, reduce]);
 
   // --- render ------------------------------------------------------------------------------------------------
   const sel = selected && data ? data.byId[selected] : null;
@@ -265,27 +127,18 @@ export default function NationalExchange() {
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
         <Card className="flex flex-col overflow-hidden p-0">
-          <div className="relative min-h-[560px] flex-1 bg-[#eef3ea]">
-            <div ref={box} className="h-full w-full" aria-label={T('বাংলাদেশের ত্রিমাত্রিক মানচিত্র', '3D map of Bangladesh')} role="img" />
-            {(!data || !paths) && !failed && (
-              <div className="absolute inset-0 grid place-items-center text-[14px] text-muted">{T('রাস্তা আর ট্রাকের পথ সাজানো হচ্ছে…', 'Laying out roads and truck routes…')}</div>
-            )}
-            {mapErr && <div className="absolute inset-x-4 top-4"><Note tone="warn">{T('এই ব্রাউজারে ত্রিমাত্রিক মানচিত্র চলে না (WebGL নেই)। নিচের হিসাব ঠিকই কাজ করে।', 'This browser cannot draw the 3D map (no WebGL). The numbers below still work.')}</Note></div>}
-            <div className="pointer-events-none absolute left-3 top-3 flex flex-col gap-1.5 rounded-xl bg-white/90 px-3 py-2 text-[12.5px] shadow-sm backdrop-blur">
-              <span className="font-mono-label text-[12px] text-ink">{dateStr}</span>
-              <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-[#1f8a4c]" />{T('উদ্বৃত্ত (উচ্চতা = টন)', 'Surplus (height = tons)')}</span>
-              <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-[#d9480f]" />{T('ঘাটতি', 'Shortage')}</span>
-              <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full border-2 border-[#e8590c] bg-white" />{T('রাস্তায় ট্রাক', 'Truck on the road')}</span>
-            </div>
-          </div>
+          {data ? (
+            <Exchange3D data={data} T={T} n={n} lang={lang} crops={CROPS} name={name} playing={playing} speed={speed} setSpeed={setSpeed} seek={seek}
+              selected={selected} onSelect={setSelected} quote={quote} onTick={setClock} dateStr={dateStr} />
+          ) : <div className="min-h-[620px] flex-1 bg-[#0d2233]" />}
           <div className="flex flex-wrap items-center gap-3 border-t border-border/70 px-4 py-3">
             <Button variant="secondary" onClick={() => setPlaying((p) => !p)} aria-label={playing ? T('থামান', 'Pause') : T('চালান', 'Play')}>
               {playing ? <Pause size={16} /> : <Play size={16} />}{playing ? T('থামান', 'Pause') : T('চালান', 'Play')}
             </Button>
-            <Button variant="ghost" onClick={() => setClock(startT + 9 * HOUR)} aria-label={T('শুরুতে', 'Back to start')}><RotateCcw size={16} /></Button>
-            <Segmented value={speed} onChange={setSpeed} options={SPEEDS} />
+            <Button variant="ghost" onClick={() => setSeek({ at: startT + 9 * HOUR })} aria-label={T('শুরুতে', 'Back to start')}><RotateCcw size={16} /></Button>
+            <Segmented value={speed} onChange={setSpeed} options={SPEEDS.map((o) => ({ value: o.value, label: T(o.bn, o.en) }))} />
             <input type="range" className="min-w-[160px] flex-1 accent-primary-600" min={0} max={Math.max(0, (data?.replay.days.length ?? 1) - 1)} value={dayIdx}
-              onChange={(e) => setClock(startT + +e.target.value * DAY + 9 * HOUR)} aria-label={T('মৌসুমের দিন', 'Day of the season')} />
+              onChange={(e) => setSeek({ at: startT + +e.target.value * DAY + 9 * HOUR })} aria-label={T('মৌসুমের দিন', 'Day of the season')} />
             <Tags list={['SIMULATED']} />
           </div>
         </Card>

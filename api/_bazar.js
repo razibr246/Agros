@@ -12,7 +12,7 @@
 import { parseBody } from './_body.js';
 import { isHostedRuntime } from './_runtime.js';
 import { sqlClient, setSecurityHeaders, sendErr } from './_platform.js';
-import { readSession, sessionSecret, missingAccountsConfig, devAccountGet, dbRateLimit } from './_accounts.js';
+import { readLiveSession, sessionSecret, missingAccountsConfig, devAccountGet, dbRateLimit } from './_accounts.js';
 import { validatePost, validateOffer, answerOffer, canPost, canOffer, officeSees, unseen, LIMITS } from '../src/engine/bazar.js';
 
 const rid = (p) => `${p}-${Date.now().toString(36)}-${Math.floor(Math.random() * 36 ** 6).toString(36).padStart(6, '0')}`;
@@ -55,7 +55,7 @@ export function sqlBazarStore(sql) {
   const one = async (q, p) => (await sql(q, p))[0] ?? null;
   return {
     kind: 'live',
-    account: (id) => one('SELECT id, role, name, phone, upazila, status FROM agros_accounts WHERE id = $1', [id]),
+    account: (id) => one('SELECT id, role, name, phone, upazila, status, password_hash FROM agros_accounts WHERE id = $1', [id]),
     board: ({ crop, upazila }) => sql(`SELECT * FROM agros_bazar_posts WHERE status = 'open' AND ($1::text IS NULL OR crop ILIKE '%' || $1 || '%') AND ($2::text IS NULL OR upazila = $2) ORDER BY created_at DESC LIMIT 60`, [crop || null, upazila || null]),
     post: (id) => one('SELECT * FROM agros_bazar_posts WHERE id = $1', [id]),
     insertPost: (r) => one(`INSERT INTO agros_bazar_posts (id, owner_id, owner_name, owner_role, upazila, crop, qty_kg, left_kg, price_bdt_per_kg, ready_on, photo, note, status, created_at, updated_at)
@@ -87,8 +87,8 @@ export function makeBazarHandler({ env = process.env, store: storeIn, rateLimit 
   const secret = sessionSecret(env);
   const mode = storeIn ? storeIn.kind : !missing.length ? 'live' : hosted ? 'off' : 'dev-memory';
   const getStore = () => storeIn ?? (mode === 'live' ? sqlBazarStore(sqlClient(env.DATABASE_URL)) : mode === 'dev-memory' ? (devStore ??= memoryBazarStore(devAccountGet)) : null);
-  const limited = async (req, res, scope, n, win) => {
-    const r = await rateLimit(req, { scope, limit: n, windowSeconds: win }, env);
+  const limited = async (req, res, scope, n, win, who) => {
+    const r = await rateLimit(req, { scope, limit: n, windowSeconds: win, who }, env);
     if (r.ok) return false;
     sendErr(res, r.status ?? 503, 'Too many tries. Wait a little and try again.', 'অনেকবার চেষ্টা হয়েছে। একটু পরে আবার চেষ্টা করুন।');
     return true;
@@ -103,13 +103,11 @@ export function makeBazarHandler({ env = process.env, store: storeIn, rateLimit 
 
     if (req.method === 'GET' && !q.op) {
       const rows = await store.board({ crop: q.crop ? String(q.crop).slice(0, 40) : null, upazila: q.upazila ? String(q.upazila).slice(0, 60) : null });
-      const viewer = (await readSession(req, secret))?.id ?? null;
+      const viewer = (await readLiveSession(req, secret, store.account))?.id ?? null;
       return res.status(200).json({ posts: rows.map((r) => showPost(toPost(r), viewer)) });
     }
 
-    const me = await readSession(req, secret);
-    if (!me) return sendErr(res, 401, 'Sign in first.', 'আগে সাইন ইন করুন।');
-    const acct = await store.account(me.id);
+    const acct = (await readLiveSession(req, secret, store.account))?.row;
     if (!acct) return sendErr(res, 401, 'Sign in first.', 'আগে সাইন ইন করুন।');
     const phoneOf = async (id) => (await store.account(id))?.phone ?? null;
 
@@ -142,7 +140,7 @@ export function makeBazarHandler({ env = process.env, store: storeIn, rateLimit 
 
     if (body.op === 'post') {
       if (!canPost(a)) return sendErr(res, 403, 'Only active farmer and co-op accounts post crops.', 'শুধু চালু কৃষক ও সমিতি অ্যাকাউন্ট ফসল পোস্ট করতে পারে।');
-      if (await limited(req, res, 'bazar-post', 20, 3600)) return;
+      if (await limited(req, res, 'bazar-post', 20, 3600, acct.id)) return;
       if ((await store.countOpenPosts(acct.id)) >= LIMITS.openPostsPerOwner) return sendErr(res, 409, 'Too many open posts; close some first.', 'খোলা পোস্ট অনেক বেশি; আগে কয়েকটি বন্ধ করুন।');
       const v = validatePost(body, { now: now() });
       if (!v.ok) return res.status(422).json({ error: { en: 'Some details need fixing.', bn: 'কিছু তথ্য ঠিক করতে হবে।' }, fields: v.errors });
@@ -165,7 +163,7 @@ export function makeBazarHandler({ env = process.env, store: storeIn, rateLimit 
       const p = toPost(POST_ID.test(id) ? await store.post(id) : null);
       if (!p) return sendErr(res, 404, 'No such post.', 'এমন পোস্ট নেই।');
       if (!canOffer(a, p)) return sendErr(res, 403, 'Only active buyer and co-op accounts make offers, and not on their own posts.', 'শুধু চালু ক্রেতা ও সমিতি অ্যাকাউন্ট দর দিতে পারে, নিজের পোস্টে নয়।');
-      if (await limited(req, res, 'bazar-offer', 60, 3600)) return;
+      if (await limited(req, res, 'bazar-offer', 60, 3600, acct.id)) return;
       if ((await store.countPendingOffers(acct.id)) >= LIMITS.openOffersPerBuyer) return sendErr(res, 409, 'Too many offers waiting; withdraw some first.', 'অপেক্ষমাণ দর অনেক বেশি।');
       const v = validateOffer(p, body);
       if (!v.ok) return res.status(422).json({ error: { en: 'Some details need fixing.', bn: 'কিছু তথ্য ঠিক করতে হবে।' }, fields: v.errors });

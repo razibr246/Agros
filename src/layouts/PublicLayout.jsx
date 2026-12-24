@@ -4,6 +4,7 @@ import { Menu, X, Swords, Search, ArrowRight } from 'lucide-react';
 import BrandMark from '../components/brand/BrandMark';
 import { PUBLIC_SHOW_DATA } from '../config/brand';
 import PublicAtmosphere from '../components/brand/PublicAtmosphere';
+import { InboxBell } from '../accounts/InboxProvider';
 import { LangToggle, PlaceholderBanner, SkipToMain } from '../components/chrome';
 import { useStore } from '../store';
 import { PageOutlet, ScrollProgress, scrollToEl, scrollToTop, useScrollOnNavigate } from '../components/Motion';
@@ -360,6 +361,7 @@ export default function PublicLayout() {
               </button>
               <CongressDemoTrigger />
               <LookToggle />
+              <InboxBell />
               <LangToggle glass />
               <Link
                 to="/login"
@@ -371,6 +373,7 @@ export default function PublicLayout() {
             </div>
 
             <div className="ml-auto flex items-center gap-1.5 sm:ml-0 xl:hidden">
+              <InboxBell className="!h-11 !w-11 !rounded-full" />
               <span className="sm:hidden"><LangToggle glass /></span>
               <button
                 type="button"

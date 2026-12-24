@@ -159,5 +159,5 @@ export const IRRIGATION = {
 };
 
 // Crops named in the app that are not planned here (the satellite field watch sees them).
-const OTHER_CROPS = { aman: { name: { bn: 'আমন ধান', en: 'Aman rice' } } };
+const OTHER_CROPS = { aman: { name: { bn: 'আমন ধান', en: 'Aman rice' } }, maize: { name: { bn: 'ভুট্টা', en: 'Maize' } }, late_rabi: { name: { bn: 'মুগ, তিল বা তরমুজ', en: 'Mung, sesame or watermelon' } } };
 export const cropName = (id, lang) => (RABI_CROPS[id] || ROTATION_CROPS[id] || OTHER_CROPS[id])?.name[lang] ?? id;

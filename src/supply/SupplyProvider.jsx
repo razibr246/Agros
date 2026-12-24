@@ -17,7 +17,9 @@ import { buildSampleSupply } from '../data/support/sample_supply';
 import { walkIn, takeOut, confirmToday } from '../engine/himagar';
 import { submitPaper, reviewPaper, canOperate } from '../engine/verification';
 import { createBooking, driverAccept, driverCounter, customerAccept, customerCounter, cancelBooking, payBooking, driverAdvance, deliver, disputeBooking, rateTrip, matchDrivers, bookingCode, pickupPin } from '../engine/truckBooking';
+import { APPROACH_S } from '../engine/truckTracking';
 import { rankForTrip } from '../engine/tripPlus';
+import { tellOffice } from '../engine/n8nBridge';
 import { requestLoan, moveLoan, ledgerEvents } from '../engine/bankLedger';
 
 const KEY = `${STORAGE_PREFIX}:supply:v1`;
@@ -72,27 +74,29 @@ export function SupplyProvider({ children }) {
   const act = useCallback((fn) => {
     try { const next = fn(ref.current); if (next) { ref.current = next; setSt(next); } setError(null); return { ok: true }; } catch (e) { setError(e.message); return { ok: false, message: e.message }; }
   }, []);
+  // the office hears of it through n8n when one is connected; the action is done either way
+  const told = (r, kind, pick) => { if (r.ok) tellOffice(kind, pick(ref.current)); return r; };
   const put = (s, coll, rec) => ({ ...s, [coll]: { ...s[coll], [rec.id]: rec } });
 
   // ---- cold stores ----
-  const registerStore = useCallback((input) => act((s) => {
+  const registerStore = useCallback((input) => told(act((s) => {
     const id = input.id ?? `HS-own-${input.accountId}`;
     return put(s, 'stores', { bookings: [], updatedAt: nowIso(), ...s.stores[id], ...input, id, sample: false });
-  }), [act]);
+  }), 'store', () => input), [act]);
   const storeWalkIn = useCallback((storeId, lot) => act((s) => put(s, 'stores', walkIn(s.stores[storeId], { id: rid('L'), at: nowIso(), ...lot }))), [act]);
   const storeTakeOut = useCallback((storeId, bookingId, kg) => act((s) => put(s, 'stores', takeOut(s.stores[storeId], bookingId, { kg, at: nowIso() }))), [act]);
   const storeConfirm = useCallback((storeId) => act((s) => put(s, 'stores', confirmToday(s.stores[storeId], nowIso()))), [act]);
 
   // ---- papers ----
-  const givePaper = useCallback((accountId, role, docId, input) => act((s) => {
+  const givePaper = useCallback((accountId, role, docId, input) => told(act((s) => {
     const cur = s.papers[accountId] ?? { role, papers: {} };
     return { ...s, papers: { ...s.papers, [accountId]: { role, papers: submitPaper(cur.papers, role, docId, input, nowIso()) } } };
-  }), [act]);
-  const checkPaper = useCallback((accountId, docId, decision, by, note) => act((s) => {
+  }), 'paper', () => ({ role })), [act]);
+  const checkPaper = useCallback((accountId, docId, decision, by, note) => told(act((s) => {
     const cur = s.papers[accountId];
     if (!cur) throw new Error('no papers');
     return { ...s, papers: { ...s.papers, [accountId]: { ...cur, papers: reviewPaper(cur.papers, docId, decision, { by, at: nowIso(), note }) } } };
-  }), [act]);
+  }), 'paper', (s) => ({ role: s.papers[accountId].role, decision })), [act]);
 
   // ---- drivers ----
   const registerDriver = useCallback((input) => act((s) => {
@@ -110,19 +114,21 @@ export function SupplyProvider({ children }) {
     const id = rid('BK');
     const seed = `${id}-${Math.random().toString(36).slice(2)}`;
     const r = act((s) => ({ ...put(s, 'bookings', createBooking({ id, at: nowIso(), codeSeed: seed, ...input })), secrets: { ...s.secrets, [id]: seed } }));
+    told(r, 'booking', (s) => s.bookings[id]);
     return r.ok ? { ...r, id } : r;
   }, [act]);
   const onBooking = useCallback((id, fn) => act((s) => put(s, 'bookings', fn(s.bookings[id], s))), [act]);
+  const trip = (id, r) => told(r, 'trip', (s) => s.bookings[id]);
   const ops = useMemo(() => ({
     accept: (id, driver) => onBooking(id, (b) => driverAccept(b, { driver, at: nowIso() })),
     counter: (id, driver, bdt) => onBooking(id, (b) => driverCounter(b, { driver, bdt, at: nowIso() })),
     customerAccept: (id) => onBooking(id, (b) => customerAccept(b, { at: nowIso() })),
     customerCounter: (id, bdt) => onBooking(id, (b) => customerCounter(b, { bdt, at: nowIso() })),
-    cancel: (id, by) => onBooking(id, (b) => cancelBooking(b, { by, at: nowIso() })),
-    pay: (id, rail) => onBooking(id, (b) => payBooking(b, { rail, at: nowIso() })),
+    cancel: (id, by) => trip(id, onBooking(id, (b) => cancelBooking(b, { by, at: nowIso() }))),
+    pay: (id, rail) => trip(id, onBooking(id, (b) => payBooking(b, { rail, at: nowIso() }))),
     advance: (id, driverId, pin) => onBooking(id, (b) => driverAdvance(b, { driverId, pin, at: nowIso() })),
-    deliver: (id, driverId, code) => onBooking(id, (b) => deliver(b, { driverId, code, at: nowIso() })),
-    dispute: (id, by, note) => onBooking(id, (b) => disputeBooking(b, { by, at: nowIso(), note })),
+    deliver: (id, driverId, code) => trip(id, onBooking(id, (b) => deliver(b, { driverId, code, at: nowIso() }))),
+    dispute: (id, by, note) => trip(id, onBooking(id, (b) => disputeBooking(b, { by, at: nowIso(), note }))),
     rate: (id, stars) => onBooking(id, (b) => rateTrip(b, { stars, at: nowIso() })),
   }), [onBooking]);
   const codeFor = useCallback((id) => (ref.current.secrets[id] ? bookingCode(ref.current.secrets[id]) : null), []);
@@ -130,8 +136,11 @@ export function SupplyProvider({ children }) {
   const pinFor = useCallback((id) => (ref.current.secrets[id] && ref.current.bookings[id]?.pinHash ? pickupPin(ref.current.secrets[id]) : null), []);
 
   // ---- loans ----
-  const askLoan = useCallback((input) => act((s) => put(s, 'loans', requestLoan({ id: rid('LN'), at: nowIso(), ...input, store: s.stores[input.storeId] }))), [act]);
-  const decideLoan = useCallback((id, action, extra) => act((s) => put(s, 'loans', moveLoan(s.loans[id], action, { at: nowIso(), ...extra, store: s.stores[s.loans[id].storeId] }))), [act]);
+  const askLoan = useCallback((input) => {
+    const id = rid('LN');
+    return told(act((s) => put(s, 'loans', requestLoan({ id, at: nowIso(), ...input, store: s.stores[input.storeId] }))), 'loan', (s) => s.loans[id]);
+  }, [act]);
+  const decideLoan = useCallback((id, action, extra) => told(act((s) => put(s, 'loans', moveLoan(s.loans[id], action, { at: nowIso(), ...extra, store: s.stores[s.loans[id].storeId] }))), 'loan', (s) => s.loans[id]), [act]);
 
   // ---- office settings ----
   const setDemand = useCallback((upazila, union, kg) => act((s) => ({ ...s, demand: { ...s.demand, [upazila]: { ...s.demand[upazila], [union]: Math.max(0, Number(kg) || 0) } } })), [act]);
@@ -161,7 +170,8 @@ export function SupplyProvider({ children }) {
         const d = b.driverId && s.drivers[b.driverId];
         // a booked-ahead trip waits for its pickup time; with a PIN the sample driver waits for the customer to give it
         const waiting = (b.state === 'paid' && b.pickupAt && Date.parse(b.pickupAt) - Date.now() > 3600e3) || (b.state === 'at_pickup' && b.pinHash);
-        if (d?.sample && !waiting && ['paid', 'at_pickup', 'loaded'].includes(b.state) && Date.now() - Date.parse(b.log.at(-1).at) > 6000) {
+        if (d?.sample && !waiting && ['paid', 'at_pickup', 'loaded'].includes(b.state) && Date.now() - Date.parse(b.log.at(-1).at) > (b.state === 'paid' ? (APPROACH_S + 6) * 1000 : 6000)) // the truck is seen coming first
+          {
           try { next = put(next, 'bookings', driverAdvance(next.bookings[b.id], { driverId: d.id, at: now })); changed = true; } catch { /* */ }
         }
       }

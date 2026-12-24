@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dispatchN8nEvent, N8N_EVENTS } from './n8nBridge.js';
+import { dispatchN8nEvent, N8N_EVENTS, NOTICES, tellOffice } from './n8nBridge.js';
 
 test('dispatchN8nEvent enforces human approval and valid event types', async () => {
   const bad = await dispatchN8nEvent({ event: 'bogus', approvedByHuman: true });
@@ -42,4 +42,19 @@ test('dispatchN8nEvent strips image blobs and handles live and offline queue pat
   });
   assert.equal(offRes.ok, false);
   assert.equal(offRes.mode, 'queued-offline');
+});
+
+test('every role is covered, and a notice never carries a name, phone, paper or code', async () => {
+  const rec = { id: 'X-1', name: 'NAME', farmer: { id: 'F', name: 'NAME', phone: '01712345678' }, customer: { id: 'F', role: 'farmer', name: 'NAME', phone: '01712345678' }, phone: '01712345678', nid: '19900000000000000', note: 'NAME', codeHash: 'HASH', pinHash: 'HASH', receiptNo: 'RNO', role: 'driver', type: 'pest', crop: 'rice', kg: 500, km: 12, fareBdt: 900, amountBdt: 1000, state: 'paid', from: { loc: [1, 2], upazila: 'dhamrai', name: 'NAME' }, to: ['F1'], upazila: 'dhamrai' };
+  for (const [kind, f] of Object.entries(NOTICES)) {
+    const n = f(rec);
+    assert.ok(N8N_EVENTS[n.event], kind); assert.ok(n.summary.length > 5, kind);
+    assert.doesNotMatch(JSON.stringify(n), /NAME|0171|1990|HASH|RNO|undefined/, kind);
+  }
+  const sent = [];
+  await tellOffice('booking', rec, { send: async (x) => { sent.push(x); return { status: 200 }; } });
+  assert.equal(sent[0].event, 'truck_booking'); assert.equal(sent[0].approvedByHuman, true);
+  assert.equal(await tellOffice('booking', rec, { send: async () => { throw new Error('down'); } }), null);
+  await tellOffice('loan', rec, { send: async () => ({ status: 503 }) });
+  assert.equal(await tellOffice('loan', rec, { send: async () => { throw new Error('must not be called'); } }), null);
 });

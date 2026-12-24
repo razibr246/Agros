@@ -8,14 +8,14 @@
 //   │  │     │     └ serial within this upazila and role, 0001 upward
 //   │  │     └ upazila: three letters of its English name + its BBS upazila code (Dhamrai, 14)
 //   │  └ district: three letters + its BBS district code (Dhaka, 26)
-//   └ role: FR farmer, CS cold storage, BY buyer, TD truck driver, BK bank
+//   └ role: FR farmer, CS cold storage, BY buyer, SL seller, TD truck driver, BK bank
 //
 // Pure and tested (memberCode.test.js). The code is an identifier, never a proof: anyone can read it off a QR, and
 // only the upazila office's approval (engine/accounts.js) says the details behind it were checked.
 import upazilasBd from '../data/region/upazilas_bd.json' with { type: 'json' };
 import { sha256Hex } from './ledgers.js';
 
-export const ROLE_PREFIX = { farmer: 'FR', coldstore: 'CS', buyer: 'BY', driver: 'TD', bank: 'BK', coop: 'CP' };
+export const ROLE_PREFIX = { farmer: 'FR', coldstore: 'CS', buyer: 'BY', seller: 'SL', driver: 'TD', bank: 'BK', coop: 'CP' };
 const PREFIX_ROLE = Object.fromEntries(Object.entries(ROLE_PREFIX).map(([k, v]) => [v, k]));
 const UNITS = new Map((upazilasBd?.upazilas ?? []).map((u) => [u.id, u]));
 
@@ -64,7 +64,7 @@ export function memberCode({ role, upazila, name, serial }) {
   return `${body}-${check(body)}`;
 }
 
-const PATTERN = /^(FR|CS|BY|TD|BK|CP)-([A-Z]{3})(\d{2})-([A-Z]{3})(\d{2})-(\d{4})-([A-Z]{1,3})-([0-9A-Z])$/;
+const PATTERN = /^(FR|CS|BY|SL|TD|BK|CP)-([A-Z]{3})(\d{2})-([A-Z]{3})(\d{2})-(\d{4})-([A-Z]{1,3})-([0-9A-Z])$/;
 // Read a code back: its parts, and whether the check character fits (a typo or an edited code fails).
 export function readMemberCode(code) {
   const c = String(code ?? '').trim().toUpperCase();

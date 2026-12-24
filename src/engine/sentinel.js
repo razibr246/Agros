@@ -4,7 +4,7 @@
 // square, clear share at least 90%, hazy passes dropped. Used to add passes newer than the saved copy, and to read
 // a field the farmer has just marked or moved. Every function here only fetches; nothing is sent about the farmer.
 import { plotSquare } from './world.js';
-import { measuredBoundaryOf, cleanGeometry, measure } from './landgeom.js';
+import { measuredBoundaryOf, satelliteAreaOf, cleanGeometry, measure } from './landgeom.js';
 
 const STAC = 'https://planetarycomputer.microsoft.com/api/stac/v1/search';
 const DATA = 'https://planetarycomputer.microsoft.com/api/data/v1/item';
@@ -318,10 +318,10 @@ export async function searchPasses(lat, lon, from, to, signal) {
   return out;
 }
 
-// The area read from each pass: the field's real boundary when it has one; otherwise a window of the field's
+// The area read from each pass: the field's own outline when it has one; otherwise a window of the field's
 // recorded size around its pin (a sampling window for the satellite, never shown as the field's shape).
 const areaOf = (field) => {
-  const b = measuredBoundaryOf(field);
+  const b = satelliteAreaOf(field);
   if (b) return cleanGeometry(b);
   const sq = plotSquare(field.lat, field.lon, field.area_dec).map(([la, lo]) => [lo, la]);
   return { type: 'Polygon', coordinates: [[...sq, sq[0]]] };
@@ -377,5 +377,43 @@ export function pictureUrls(obs, field) {
   return {
     tc: `${base}.jpg?${new URLSearchParams({ ...common, assets: 'visual', color_formula: 'sigmoidal RGB 4 0.35 saturation 1.15' })}`,
     ndvi: `${base}.png?${new URLSearchParams({ ...common, expression: `(B08-B04)/(B08+B04-${off})`, asset_as_band: 'true', rescale: '0,0.9', colormap_name: 'rdylgn' })}`,
+  };
+}
+
+// The light the field itself sent back in one pass: Sentinel-2's ten land bands at 10 and 20 m, in order of wavelength
+// (nm, band centres from ESA). Read inside the same outline as every other reading.
+export const LAND_BANDS = [['B02', 490], ['B03', 560], ['B04', 665], ['B05', 705], ['B06', 740], ['B07', 783], ['B08', 842], ['B8A', 865], ['B11', 1610], ['B12', 2190]];
+
+// Mean digital numbers from the data API ({ "B02_b1": { mean, count }, … }) -> [{ band, nm, pct }], pct = share of light sent back.
+export function bandShares(statistics, date) {
+  const out = LAND_BANDS.map(([band, nm]) => {
+    const st = Object.entries(statistics ?? {}).find(([k]) => k === band || k.startsWith(`${band}_`))?.[1];
+    const v = harmonizeS2Band(st?.mean, { date });
+    return v == null ? null : { band, nm, pct: Math.round(v / 10) / 10 };
+  });
+  return out.every(Boolean) ? out : null;
+}
+
+export async function fieldBands({ scene, date }, field, signal) {
+  const q = new URLSearchParams({ collection: 'sentinel-2-l2a', item: scene, asset_as_band: 'true' });
+  for (const [b] of LAND_BANDS) q.append('assets', b);
+  const j = await post(`${DATA}/statistics?${q}`, { type: 'Feature', properties: {}, geometry: areaOf(field) }, signal);
+  return bandShares(j.properties?.statistics, date);
+}
+
+// Pictures of the same pass in light the eye cannot see, over the same square as the true-colour one.
+export function bandPictures({ scene, date }, field) {
+  const [[s, w], [n, e]] = pictureBox(field);
+  const off = harmonizeS2Band(1000, { date }) === 0 ? 1000 : 0;
+  const url = (o, assets = [], rescale = []) => {
+    const q = new URLSearchParams({ collection: 'sentinel-2-l2a', item: scene, reproject: 'cubic', asset_as_band: 'true', ...o });
+    assets.forEach((a) => q.append('assets', a));
+    rescale.forEach((m) => q.append('rescale', `${off},${off + m}`));
+    return `${DATA}/bbox/${w},${s},${e},${n}/320x320.png?${q}`;
+  };
+  return {
+    infrared: url({}, ['B08', 'B04', 'B03'], [5000, 2500, 2500]),
+    moisture: url({}, ['B11', 'B08', 'B02'], [4000, 5000, 2000]),
+    water: url({ expression: `(B03-B08)/(B03+B08-${2 * off})`, rescale: '-0.8,0.4', colormap_name: 'blues' }),
   };
 }

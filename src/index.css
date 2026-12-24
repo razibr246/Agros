@@ -4614,3 +4614,6 @@ table th {
     border-color: rgba(11, 31, 20, 0.35) !important;
   }
 }
+
+/* sections away from the screen hold their animations still (components/useRestOffscreen.js) */
+[data-rest], [data-rest] *, [data-rest]::before, [data-rest]::after, [data-rest] *::before, [data-rest] *::after { animation-play-state: paused !important; }

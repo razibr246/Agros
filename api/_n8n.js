@@ -1,19 +1,12 @@
 import { parseBody } from './_body.js';
 import { rateLimitResponse } from './_rateLimit.js';
+import { N8N_EVENTS } from '../src/engine/n8nBridge.js';
 import { detectRedLines } from '../src/engine/replyCheck.js';
 
 // Self-hosted n8n workflow automation bridge for Agros agricultural alerts, escalations, and exchange dispatches.
 // Requires N8N_WEBHOOK_URL in server environment (supports https:// or localhost/127.0.0.1 for self-hosted n8n).
 // Enforces human approval (approvedByHuman === true), Red-Line safety clearance, and bounded 8s timeout.
-export const ALLOWED_N8N_EVENTS = new Set([
-  'flood_alert_dispatch',
-  'pest_cluster_escalation',
-  'crop_doctor_escalation',
-  'exchange_transfer_match',
-  'chakra_advisory',
-  'buyer_order_escrow',
-  'cold_storage_alert',
-]);
+export const ALLOWED_N8N_EVENTS = new Set(Object.keys(N8N_EVENTS));
 
 export function isValidN8nWebhookUrl(raw) {
   if (!raw || typeof raw !== 'string') return false;
@@ -60,7 +53,7 @@ export default async function handler(req, res) {
     return res.status(422).json({ error: 'blocked by safety red-line protocol', rules: red.rules });
   }
 
-  const blocked = await rateLimitResponse(req, res, { scope: 'n8n', limit: 30, windowSeconds: 3600 });
+  const blocked = await rateLimitResponse(req, res, { scope: 'n8n', limit: 60, windowSeconds: 3600 });
   if (blocked) return blocked;
 
   const cleanPayload = {

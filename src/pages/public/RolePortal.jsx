@@ -13,6 +13,7 @@ import { ROLES, STATUS } from '../../engine/accounts';
 import { useFmt } from '../../supply/useFmt';
 import { areaSummary } from '../../engine/himagar';
 import { ledgerSummary } from '../../engine/bankLedger';
+import ConnectPanel from '../../components/accounts/ConnectPanel';
 import PasswordSignIn from '../../components/accounts/PasswordSignIn';
 import SupplyRolePanel from '../../components/supply/SupplyRolePanel';
 import { PaperForm } from '../../components/supply/Papers';
@@ -123,6 +124,7 @@ export default function RolePortal({ role }) {
               <Button variant="ghost" className="!h-8 text-[13px]" onClick={logout}><LogOut size={14} />{T('সাইন আউট', 'Sign out')}</Button>
             </span>
           </Note>
+          {me.status === 'active' ? <ConnectPanel me={me} /> : <Button to="/me">{T('আবেদনের অবস্থা দেখুন', 'See my application')}</Button>}
           <Desk me={me} section="overview" />
         </>
       ) : (

@@ -332,6 +332,21 @@ export function measuredBoundaryOf(parcel) {
   return b && b.source !== 'sample' ? b : null;
 }
 
+// The outline the satellite reads for a field: its own boundary, or the demo's sample outline while the pin is still
+// inside it (a moved pin leaves the outline behind). Null: read a window round the pin. The same rule as area_of() in
+// scripts/build/build_field_watch.py. A sample outline is still never a measured boundary.
+export function satelliteAreaOf(parcel) {
+  const b = boundaryOf(parcel);
+  if (!b || b.source !== 'sample') return b;
+  const { lat, lon } = parcel;
+  let c = false;
+  for (const [outer] of polygonsOf(b)) for (let i = 0, j = outer.length - 1; i < outer.length; j = i++) {
+    const [xi, yi] = outer[i], [xj, yj] = outer[j];
+    if ((yi > lat) !== (yj > lat) && lon < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) c = !c;
+  }
+  return c ? b : null;
+}
+
 // A short fingerprint of a boundary's shape, to key caches that depend on it.
 export function shapeKey(b) {
   if (!b) return '';

@@ -3,6 +3,7 @@ import { isHostedRuntime } from './_runtime.js';
 import { isValidWebhookUrl } from './_zapier.js';
 import { isValidN8nWebhookUrl } from './_n8n.js';
 import { ollamaConfig } from './_ollama.js';
+import { smsConfig } from './_sms.js';
 import { rateStoreKind } from './_rateLimit.js';
 
 // Read-only health & readiness endpoint for uptime probes, Vercel edge checks, and Agros Bot.
@@ -29,7 +30,7 @@ export function buildHealthReport(env = process.env) {
     service: 'agros-api',
     runtime: hosted ? 'production' : 'local',
     schemaVersion: '2026-12-enterprise',
-    platformDomains: 15,
+    platformDomains: 19,
     aiReady,
     rateLimitReady,
     rateStore: rateStore ?? 'none',
@@ -43,6 +44,7 @@ export function buildHealthReport(env = process.env) {
       zapier,
       n8n,
       escrow,
+      sms: Boolean(smsConfig(env)),
       platformLive: postgres && upstash && auth0,
     },
     security: {

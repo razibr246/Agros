@@ -1,8 +1,8 @@
 import { Fragment, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { SAMPLE_SELLERS } from '../../data/support/sample_shops';
 import { dokan } from '../../shop/dokanStore';
-import { ChevronRight, Building2, ShieldCheck, UserRound, Info, MapPinned, UserPlus, ShoppingBag, Landmark, Snowflake, Truck, Store } from 'lucide-react';
+import { ChevronRight, Building2, Info, MapPinned, ShoppingBag, Landmark, Store } from 'lucide-react';
 import BrandMark from '../../components/brand/BrandMark';
 import Photo from '../../components/Photo';
 import { LangToggle, BackButton } from '../../components/chrome';
@@ -10,25 +10,37 @@ import { useStore, demo } from '../../store';
 import { UPAZILAS, placeLine } from '../../data/upazilas';
 import { cropName, IRRIGATION } from '../../engine/crops';
 import { num } from '../../engine/dates';
-import { PROJECT_NAME } from '../../config/brand';
+import { PROJECT_NAME, STORAGE_PREFIX } from '../../config/brand';
 import registry from '../../data/fields/parcels.json';
 import { LEVELS } from '../../data/stories';
 import { bnDigits } from '../../engine/dates';
 import FarmerAvatar from '../../components/brand/FarmerAvatar';
 import Auth0LoginCard from '../../components/auth/Auth0LoginCard';
-import CreateAccount from '../../components/land/CreateAccount';
 import PasswordSignIn from '../../components/accounts/PasswordSignIn';
+import { ROLE_ICON, APPOINTED } from '../../components/accounts/roleUi';
+import { ROLES, SIGNUP_ROLES } from '../../engine/accounts';
 import SupplySamples from '../../components/supply/SupplySamples';
 import { usePostHarvest } from '../../context/PostHarvestContext';
 import { useAuth } from '../../auth/AuthProvider';
+import { useAccounts } from '../../accounts/AccountsProvider';
+
+const LOGIN_ROLES = [...SIGNUP_ROLES, 'officer', 'admin'];
+const LAST_ROLE = `${STORAGE_PREFIX}:login:role`;
+const SHORT = { buyer: { bn: 'ক্রেতা', en: 'Buyer' }, seller: { bn: 'বিক্রেতা', en: 'Seller' }, coldstore: { bn: 'হিমাগার', en: 'Cold store' }, bank: { bn: 'ব্যাংক', en: 'Bank' }, officer: { bn: 'কর্মকর্তা', en: 'Officer' }, admin: { bn: 'প্রশাসক', en: 'Admin' } };
 
 export default function Login() {
   const { s, dispatch, T, L, farmers } = useStore();
-  const { buyers, selectBuyer, createBuyerAccount } = usePostHarvest();
+  const { buyers, selectBuyer } = usePostHarvest();
   const auth0On = useAuth().isConfigured;
-  const [role, setRole] = useState('farmer');
-  const [signup, setSignup] = useState(false);
-  const [buyerForm, setBuyerForm] = useState({ name: '', city: 'Dhaka', phone: '' });
+  const { me, localServer, openSampleOfficer } = useAccounts();
+  // One picker for the whole page: it sets the sign-in form, the new-account link and the samples below. ?role= opens
+  // a kind directly, and this browser remembers the last one used.
+  const [params] = useSearchParams();
+  const [role, setRoleState] = useState(() => [params.get('role'), localStorage.getItem(LAST_ROLE)].find((r) => LOGIN_ROLES.includes(r)) ?? 'farmer');
+  // The samples follow the picker, and every kind of sample can also be opened from its own row.
+  const [demoRole, setDemoRole] = useState(role);
+  const setRole = (r) => { setRoleState(r); setDemoRole(r); try { localStorage.setItem(LAST_ROLE, r); } catch { /* private window */ } };
+  const roleOf = (r) => ROLES[r] ?? APPOINTED[r];
   const navigate = useNavigate();
   // One sample farmer per upazila, each where that upazila's area alert is: Rahim in Purbapara, Deopara (tomato leaf
   // spot, Godagari) and Razib Miah in Chauhat village, Chauhat union (mustard aphids and a cold-hit seedbed, Dhamrai).
@@ -65,38 +77,31 @@ export default function Login() {
         <div className="flex items-center justify-between gap-3"><div className="flex min-w-0 items-center gap-2.5"><BackButton /><Link to="/" aria-label={T('প্রথম পাতা', 'Home')}><BrandMark /></Link></div><LangToggle /></div>
         <div className="mx-auto my-auto w-full max-w-[520px] py-10">
           <h1 className="text-[32px] font-bold">{T(`${PROJECT_NAME} খুলুন`, `Open ${PROJECT_NAME}`)}</h1>
-          <p className="mt-2 text-[16px] leading-7 text-muted">{T('আপনার মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে সাইন ইন করুন। অ্যাকাউন্ট না থাকলে এক মিনিটে খুলুন।', 'Sign in with your mobile number and password. No account yet? Making one takes a minute.')}</p>
-          <div className="mt-5"><PasswordSignIn /></div>
+          <p id="who" className="mt-2 text-[17px] leading-7 text-muted">{T('আপনি কে, বেছে নিন।', 'Choose who you are.')}</p>
+          <div role="radiogroup" aria-labelledby="who" className="mt-4 grid grid-cols-4 gap-2">
+            {LOGIN_ROLES.map((k) => {
+              const Icon = ROLE_ICON[k], on = role === k;
+              return (
+                <button key={k} type="button" role="radio" aria-checked={on} onClick={() => setRole(k)}
+                  className={`flex min-h-[84px] flex-col items-center justify-center gap-1.5 rounded-2xl border-2 px-1 py-2 text-center text-[13.5px] font-bold leading-tight transition-colors focus-visible:ring-4 focus-visible:ring-primary-500/30 ${on ? 'border-primary-700 bg-primary-700 text-white' : 'border-border bg-white text-ink hover:border-primary-400 hover:bg-primary-50'}`}>
+                  <Icon size={24} strokeWidth={on ? 2.2 : 1.8} className={on ? 'text-paddy-300' : 'text-primary-700'} />{L(SHORT[k] ?? roleOf(k))}
+                </button>
+              );
+            })}
+          </div>
+          <h2 className="mb-2.5 mt-6 text-[20px] font-bold">{T(`${roleOf(role).bn} হিসেবে সাইন ইন`, `Sign in as ${roleOf(role).en.toLowerCase()}`)}</h2>
+          <PasswordSignIn key={role} role={role} />
           {auth0On && <div className="mt-4"><Auth0LoginCard role="farmer" /></div>}
           <details open className="group mt-8 rounded-2xl border border-border bg-white p-4 open:pb-5">
             <summary className="flex cursor-pointer list-none items-center gap-2 text-[15px] font-bold text-ink"><MapPinned size={18} className="text-primary-700" />{T('অ্যাকাউন্ট ছাড়া ঘুরে দেখুন', 'Look around without an account')}<span className="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-900">{T('নমুনা মানুষ', 'Sample people')}</span><ChevronRight size={18} className="ml-auto transition group-open:rotate-90" /></summary>
             <p className="mt-2 text-[13.5px] leading-6 text-muted">{T('এখানকার কৃষক, ক্রেতা ও তাদের জমি বানানো নমুনা; আবহাওয়া, মাটি, দাম ও ফলনের তথ্য আসল। নিজের কাজ নিজের অ্যাকাউন্টে করুন।', 'The farmers, buyers and their fields here are invented samples; the weather, soil, price and yield data are real. Do your own work on your own account.')}</p>
-          {/* Six roles in a 3 × 2 grid (2 columns on a narrow phone). Cold storage, truck driver and bank each have their
-              own page (/coldstore, /driver, /bank); the other three sign in here. */}
-          <div role="tablist" aria-label={T('আপনি কে', 'Who are you')} className="mt-4 grid w-full grid-cols-2 gap-1.5 rounded-2xl bg-black/[.05] p-1.5 shadow-inner sm:grid-cols-4">
-            {[
-              { value: 'farmer', icon: UserRound, label: T('আমি কৃষক', 'I am a farmer') },
-              { value: 'officer', icon: ShieldCheck, label: T('কৃষি কর্মকর্তা', 'Officer') },
-              { value: 'buyer', icon: ShoppingBag, label: T('আমি ক্রেতা', 'Customer / Buyer') },
-              { value: 'seller', icon: Store, label: T('বিক্রেতা', 'Seller'), page: '/seller' },
-              { value: 'coldstore', icon: Snowflake, label: T('হিমাগার', 'Cold storage'), page: '/coldstore' },
-              { value: 'driver', icon: Truck, label: T('ট্রাক চালক', 'Truck driver'), page: '/driver' },
-              { value: 'bank', icon: Landmark, label: T('ব্যাংক', 'Bank'), page: '/bank' },
-            ].map((o) => (
-              <button key={o.value} type="button" role="tab" aria-selected={role === o.value}
-                onClick={() => setRole(o.value)}
-                className={`flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-center text-[14px] font-semibold leading-tight transition-all duration-200 active:scale-[0.97] motion-reduce:transition-none ${role === o.value ? 'bg-white text-primary-800 shadow-sm ring-1 ring-black/5' : 'text-muted hover:bg-white/60 hover:text-ink'}`}>
-                <o.icon size={16} className="shrink-0" />{o.label}
-              </button>
-            ))}
+          <div role="tablist" aria-label={T('কার নমুনা দেখবেন', 'Whose sample to open')} className="mt-4 flex flex-wrap gap-1.5">
+            {LOGIN_ROLES.map((k) => {
+              const Icon = ROLE_ICON[k], on = demoRole === k;
+              return <button key={k} type="button" role="tab" aria-selected={on} onClick={() => setDemoRole(k)} className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 text-[13.5px] font-bold transition-colors ${on ? 'bg-amber-200 text-amber-950' : 'bg-black/[.05] text-ink/75 hover:bg-black/[.09]'}`}><Icon size={15} />{L(SHORT[k] ?? roleOf(k))}</button>;
+            })}
           </div>
-          {role === 'farmer' && (
-            <div className="mt-4 rounded-2xl border border-primary-200 bg-white p-4">
-              <button type="button" onClick={() => setSignup(!signup)} aria-expanded={signup} className="flex w-full items-center gap-2 text-left text-[16px] font-bold text-primary-900"><UserPlus size={19} />{T('নতুন? নিজের অ্যাকাউন্ট খুলুন', 'New here? Create your own account')}<ChevronRight size={18} className={`ml-auto transition ${signup ? 'rotate-90' : ''}`} /></button>
-              {signup && <div className="mt-3"><CreateAccount onDone={(acc) => { /* the app's farm pages need a sample farmer; take the one from the new account's upazila */ const lv = LEVELS.find((l) => l.upz === acc?.upazila); if (lv) dispatch({ type: 'chooseFarmer', id: lv.live }); navigate('/farmer/land'); }} /></div>}
-            </div>
-          )}
-          {role === 'farmer' ? (
+          {demoRole === 'farmer' ? (
             <div className="mt-5 space-y-2.5">
               {heroes.map((h) => (
                 <button key={h.id} type="button" onClick={() => enterFarmer(h.id)} className={`cv-auto ${row} ${h.id === s.farmerId ? 'border-primary-300 bg-white' : 'border-border bg-white'}`}>
@@ -110,17 +115,20 @@ export default function Login() {
                 </button>
               ))}
             </div>
-          ) : role === 'officer' ? (
+          ) : demoRole === 'admin' ? (
             <div className="mt-5 space-y-2.5">
-              <button type="button" onClick={() => { const u = LEVELS.map((l) => UPAZILAS[l.upz]).find(Boolean); if (u) dispatch({ type: 'set', patch: { officerUpazila: u.id, officerUnion: u.defaultUnion } }); navigate('/officer/ministry'); }}
+              <button type="button" onClick={async () => { if (localServer && !me) await openSampleOfficer(null, 'admin'); navigate('/admin'); }}
                 className="group flex w-full items-center gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-left transition hover:border-amber-400 hover:bg-amber-100">
                 <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-amber-200/70 text-amber-900"><Landmark size={21} /></span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[16px] font-bold text-ink">{T('কৃষি মন্ত্রণালয় / DAE প্রধান কার্যালয় (নমুনা প্রশাসক)', 'Ministry of Agriculture / DAE head office (sample admin)')}</span>
-                  <span className="block text-[13.5px] leading-5 text-muted">{T('৪৯৫ উপজেলায় কর্মকর্তা নিয়োগ, যাচাই ও বদলি', 'Appoint, verify and transfer officers in all 495 upazilas')}</span>
+                  <span className="block text-[13.5px] leading-5 text-muted">{T('সব উপজেলার কর্মকর্তা, ফসল, আবহাওয়া ও সমস্যা এক জায়গায়', 'Every upazila’s officer, crops, weather and problems in one place')}</span>
                 </span>
                 <ChevronRight size={20} className="text-amber-700" />
               </button>
+            </div>
+          ) : demoRole === 'officer' ? (
+            <div className="mt-5 space-y-2.5">
               {LEVELS.map((l) => UPAZILAS[l.upz]).filter(Boolean).map((u) => (
                 <button key={u.id} type="button" onClick={() => enterOfficer(u)} className="cv-auto group flex w-full items-center gap-3 rounded-2xl bg-primary-950 p-3.5 text-left text-white transition hover:bg-primary-900">
                   <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-white/10"><Building2 size={21} /></span>
@@ -133,33 +141,8 @@ export default function Login() {
                 </button>
               ))}
             </div>
-          ) : role === 'buyer' ? (
+          ) : demoRole === 'buyer' ? (
             <div className="mt-5 space-y-3">
-              <div className="rounded-2xl border border-primary-200 bg-white p-4">
-                <button type="button" onClick={() => setSignup(!signup)} aria-expanded={signup} className="flex w-full items-center gap-2 text-left text-[16px] font-bold text-primary-900">
-                  <UserPlus size={19} />{T('নতুন ক্রেতা অ্যাকাউন্ট খুলুন', 'New buyer? Create buyer account')}<ChevronRight size={18} className={`ml-auto transition ${signup ? 'rotate-90' : ''}`} />
-                </button>
-                {signup && (
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      if (!buyerForm.name.trim()) return;
-                      createBuyerAccount(buyerForm.name.trim(), buyerForm.city.trim(), buyerForm.phone.trim());
-                      navigate('/buyer');
-                    }}
-                    className="mt-3 space-y-2.5"
-                  >
-                    <input value={buyerForm.name} onChange={(e) => setBuyerForm((p) => ({ ...p, name: e.target.value }))} placeholder={T('আপনার নাম / প্রতিষ্ঠানের নাম', 'Your name or business')} className="h-10 w-full rounded-xl border border-border px-3 text-[13.5px]" required />
-                    <div className="grid grid-cols-2 gap-2">
-                      <input value={buyerForm.city} onChange={(e) => setBuyerForm((p) => ({ ...p, city: e.target.value }))} placeholder={T('শহর / জেলা', 'City / District')} className="h-10 rounded-xl border border-border px-3 text-[13.5px]" />
-                      <input value={buyerForm.phone} onChange={(e) => setBuyerForm((p) => ({ ...p, phone: e.target.value }))} placeholder="+88017..." className="h-10 rounded-xl border border-border px-3 text-[13.5px]" />
-                    </div>
-                    <button type="submit" className="w-full rounded-xl bg-primary-700 py-2.5 text-[14px] font-bold text-white hover:bg-primary-800 cursor-pointer">
-                      {T('ক্রেতা হিসেবে প্রবেশ করুন', 'Create & Open Buyer Market')}
-                    </button>
-                  </form>
-                )}
-              </div>
               {buyers.map((b) => (
                 <button key={b.id} type="button" onClick={() => { selectBuyer(b.id); navigate('/buyer'); }} className={`cv-auto ${row} border-border bg-white`}>
                   <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-emerald-100 text-emerald-800"><ShoppingBag size={21} /></span>
@@ -172,14 +155,9 @@ export default function Login() {
                 </button>
               ))}
             </div>
-          ) : role === 'seller' ? (
+          ) : demoRole === 'seller' ? (
             <div className="mt-4 space-y-3">
-              <Link to="/seller" className="group flex items-center gap-3 rounded-2xl border border-primary-200 bg-white p-4 transition hover:border-primary-400 hover:shadow-md">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary-700 text-white"><Store size={20} /></span>
-                <span className="min-w-0 flex-1"><span className="block text-[16px] font-bold text-primary-900">{T('বিক্রেতার ডেস্কে যান: দোকান খুলুন বা নমুনা দোকান দেখুন', 'Go to the seller desk: open a shop or look at a sample shop')}</span><span className="block text-[13px] text-muted">{T('বীজ, সার, বালাইনাশক, যন্ত্র, যন্ত্র ভাড়া আর নিত্যপণ্য — কৃষকের কাছে সরাসরি', 'Seed, fertiliser, crop protection, tools, machine hire and groceries — straight to farmers')}</span></span>
-                <ChevronRight size={20} className="text-primary-700 transition group-hover:translate-x-0.5" />
-              </Link>
-              <p className="text-[13px] font-bold text-muted">{T('নমুনা দোকান — প্রতি উপজেলায় একটি', 'Sample shops — one in each upazila')}</p>
+              <p className="text-[13px] font-bold text-muted">{T('নমুনা দোকান, প্রতি উপজেলায় একটি', 'Sample shops, one in each upazila')}</p>
               {SAMPLE_SELLERS.map((x) => (
                 <button key={x.id} type="button" onClick={() => { dokan.openSeller(x.id); navigate('/seller'); }} className={`cv-auto ${row} border-border bg-white`}>
                   <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-emerald-100 text-emerald-800"><Store size={21} /></span>
@@ -194,12 +172,7 @@ export default function Login() {
             </div>
           ) : (
             <div className="mt-4 space-y-3">
-              <Link to={`/${role}`} className="group flex items-center gap-3 rounded-2xl border border-primary-200 bg-white p-4 transition hover:border-primary-400 hover:shadow-md">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary-700 text-white">{role === 'coldstore' ? <Snowflake size={20} /> : role === 'driver' ? <Truck size={20} /> : <Landmark size={20} />}</span>
-                <span className="min-w-0 flex-1"><span className="block text-[16px] font-bold text-primary-900">{role === 'coldstore' ? T('হিমাগারের পাতায় যান: সাইন ইন বা অ্যাকাউন্ট খুলুন', 'Go to the cold storage page: sign in or open an account') : role === 'driver' ? T('ট্রাক চালকের পাতায় যান: সাইন ইন বা অ্যাকাউন্ট খুলুন', 'Go to the truck driver page: sign in or open an account') : T('ব্যাংকের পাতায় যান: সাইন ইন বা অ্যাকাউন্ট খুলুন', 'Go to the bank page: sign in or open an account')}</span><span className="block text-[13px] text-muted">{T('নিজের অ্যাপ: ডেস্ক, কাগজপত্র ও যাচাই, নমুনা', 'Its own app: desk, papers and checks, samples')}</span></span>
-                <ChevronRight size={20} className="text-primary-700 transition group-hover:translate-x-0.5" />
-              </Link>
-              <SupplySamples role={role} per={6} />
+              <SupplySamples role={demoRole} per={6} />
             </div>
           )}
           </details>

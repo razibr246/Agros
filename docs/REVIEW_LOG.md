@@ -4,7 +4,7 @@ Who reviewed which rule or assumption, when, and what changed. Every crop rule i
 published research (sources in `docs/THRESHOLDS.md`). A row below records who looked at them, when, what they looked
 at and what changed; a single rule counts as checked one by one only when the row says so.
 
-When a review happens, add a row here **and** the same entry to `src/data/reviews.js`, so the app shows it. Never fill this in on anyone's behalf.
+When a review happens, add a row here **and** update the sentences in `src/engine/ruleReview.js`, which every page reads. Never fill this in on anyone's behalf.
 
 ## Reviews
 

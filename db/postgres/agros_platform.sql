@@ -198,6 +198,14 @@ CREATE TABLE IF NOT EXISTS agros_orders (
   updated_at             TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- A table made before these columns existed gets them here, before the index below needs one.
+ALTER TABLE agros_orders ADD COLUMN IF NOT EXISTS escrow_trx_id TEXT;
+ALTER TABLE agros_orders ADD COLUMN IF NOT EXISTS escrow_funded_at TIMESTAMPTZ;
+ALTER TABLE agros_orders ADD COLUMN IF NOT EXISTS escrow_released_at TIMESTAMPTZ;
+ALTER TABLE agros_orders ADD COLUMN IF NOT EXISTS otp_attempts INT NOT NULL DEFAULT 0;
+ALTER TABLE agros_orders ADD COLUMN IF NOT EXISTS otp_locked_until TIMESTAMPTZ;
+ALTER TABLE agros_orders ADD COLUMN IF NOT EXISTS idempotency_key TEXT;
+
 CREATE INDEX IF NOT EXISTS idx_orders_buyer ON agros_orders (buyer_sub, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_orders_farmer ON agros_orders (farmer_sub, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_orders_escrow_status ON agros_orders (escrow_status, updated_at DESC);

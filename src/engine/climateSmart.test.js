@@ -196,3 +196,11 @@ test('Constrained Boro AWD is strictly disabled at flowering, saline (ec_dsm >= 
   assert.equal(checkBoroAwdConstraints({ dap: 82 }).allowed, false);
   assert.equal(checkBoroAwdConstraints({ dap: 35, soil: { ec_dsm: 2.0 }, field: { landform: 'medium_high' } }).allowed, true);
 });
+
+test('the plan does not water a field that is still wet, and waits for rain that is on its way', () => {
+  const field = (Dr, rain = {}) => ({ mode: 'balance', now: { Dr }, area_m2: 2670, horizon: Array.from({ length: 14 }, (_, i) => ({ d: i, rain: rain[i] ?? 0, et0: 3, kc: 1, TAW: 110, RAW: 55 })) });
+  const dry = planIrrigation(field(20));
+  assert.ok(dry.first.before > 50, `watered at ${dry.first.before} mm down, long before the 55 mm stress point`);
+  assert.equal(dry.path.some((p) => p.stressed), false);
+  assert.equal(planIrrigation(field(40, { 4: 25 })).first, null, '25 mm on day 5 makes the watering unnecessary');
+});

@@ -11,12 +11,11 @@
 // - The verifier is a fixed set of rules with evidence for each result, not a language model's opinion.
 
 import { measure, checkBoundary, selfIntersects, polygonsOf, UNIT_M2, distanceM, inverse, openRing } from './landgeom.js';
+import { normDigits, SURVEY_TYPES, LAND_ID_RULES } from './landIds.js';
 
 // ---------------------------------------------------------------- text and numbers
 
-const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
-/** Bangla digits to ASCII, trimmed; other characters are kept. */
-export const normDigits = (v) => String(v ?? '').replace(/[০-৯]/g, (d) => String(BN_DIGITS.indexOf(d))).trim();
+export { normDigits, SURVEY_TYPES };
 
 // ---------------------------------------------------------------- accounts
 
@@ -51,14 +50,6 @@ export function validateAccount(input = {}, { upazilas = null, unions = null } =
 
 // ---------------------------------------------------------------- application ids and fields
 
-export const SURVEY_TYPES = {
-  CS: msg('সিএস (ক্যাডাস্ট্রাল সার্ভে)', 'CS (Cadastral Survey)'),
-  SA: msg('এসএ (স্টেট অ্যাকুইজিশন)', 'SA (State Acquisition)'),
-  RS: msg('আরএস (রিভিশনাল সার্ভে)', 'RS (Revisional Survey)'),
-  BRS: msg('বিআরএস (বাংলাদেশ রিভিশনাল সার্ভে)', 'BRS (Bangladesh Revisional Survey)'),
-  BDS: msg('বিডিএস (বাংলাদেশ ডিজিটাল সার্ভে)', 'BDS (Bangladesh Digital Survey)'),
-};
-
 /** Request id: SL-<year>-<5 digits>-<check letter>. The check letter catches a mistyped id when a farmer tracks it. */
 export function applicationId(year, seq) {
   const body = `${year}${String(seq).padStart(5, '0')}`;
@@ -72,13 +63,7 @@ export function isApplicationId(id) {
 }
 
 // Identifier formats are kept loose on purpose (they vary by district and survey); these only catch typing mistakes.
-const ID_RULES = {
-  mouza: { re: /^[\p{L}\p{M}\s.'-]{2,60}$/u, label: msg('মৌজার নাম', 'Mouza name') },
-  jl: { re: /^\d{1,4}$/, label: msg('জে.এল. নম্বর', 'JL number') },
-  sheet: { re: /^[\dA-Za-z/-]{1,10}$/, label: msg('শিট নম্বর', 'Sheet number'), optional: true },
-  dag: { re: /^\d{1,6}(?:\/\d{1,4})?$/, label: msg('দাগ নম্বর', 'Dag (plot) number') },
-  khatian: { re: /^\d{1,6}$/, label: msg('খতিয়ান নম্বর', 'Khatian number') },
-};
+const ID_RULES = LAND_ID_RULES;
 
 /** Cleans and checks the farmer's form. Returns { ok, errors, value }. */
 export function validateApplication(form = {}) {
@@ -167,6 +152,7 @@ function addAudit(app, e) {
   return [...(app.audit ?? []), { ...entry, sum: chainSum(prev, entry) }];
 }
 
+export { addAudit };
 /** Builds a submitted application from a checked form. Routing: it goes to the office of the upazila chosen. */
 export function buildApplication(account, value, { id, at }) {
   const m = measure(value.boundary);
@@ -176,6 +162,7 @@ export function buildApplication(account, value, { id, at }) {
     claim: { mouza: value.mouza, jl: value.jl, sheet: value.sheet || null, dag: value.dag, khatian: value.khatian, survey: value.survey },
     declaredDec: value.declaredDec, crop: value.crop, boundary: value.boundary, boundarySource: value.boundarySource, gpsAccM: value.gpsAccM,
     measuredDec: m ? m.areaM2 / UNIT_M2.decimal : null,
+    ...(account.link ? { account: account.link } : {}),
     docs: value.docs, chauhaddi: value.chauhaddi ?? [], witnesses: [], status: 'submitted', createdAt: at, updatedAt: at, messages: [],
   };
   app.audit = addAudit(app, { at, by: account.id, role: 'farmer', action: 'submit', from: null, to: 'submitted' });
@@ -298,6 +285,15 @@ export function verifyApplication(app, ctx = {}) {
   // V11 neighbours: the people the farmer named on each side (চৌহদ্দি) say whether the shared bund is right
   out.push(neighbourCheck(app));
 
+  // V12 the plot the same farmer gave when opening the account (engine/accounts.js land), when there is one
+  const own = app.account?.land;
+  if (own && (own.dag || own.khatian)) {
+    const same = normDigits(own.dag) === app.claim?.dag && normDigits(own.khatian) === app.claim?.khatian;
+    out.push(same
+      ? check('V12_ACCOUNT', 1, 'pass', `কৃষকের অ্যাকাউন্টে দেওয়া দাগ ও খতিয়ানের সাথে মেলে${own.state === 'seen' ? '; অফিস সেই কাগজ দেখেছে' : ''}।`, `Same dag and khatian as on the farmer's account${own.state === 'seen' ? '; the office has seen those papers' : ''}.`)
+      : check('V12_ACCOUNT', 1, 'warn', `অ্যাকাউন্টে দাগ ${own.dag ?? '—'}, খতিয়ান ${own.khatian ?? '—'}; এখানে আলাদা। অন্য জমি হলে ঠিক আছে।`, `The account has dag ${own.dag ?? '—'}, khatian ${own.khatian ?? '—'}; this one differs. Fine if it is another field.`));
+  }
+
   // V9, V10: need data the app is not authorised to use
   out.push(check('V9_CADASTRAL', 3, NOT_AVAILABLE, 'খতিয়ান/মৌজা নকশার সাথে মেলানো যায়নি: অনুমোদিত সরকারি ডেটা সংযুক্ত নেই।', 'Not matched to khatian or mouza map: no authorised government dataset is connected.'));
   out.push(check('V10_DOCUMENTS', 2, NOT_AVAILABLE, app.docs?.length ? `${app.docs.length}টি নথি সংযুক্ত; পড়ে যাচাই করার ব্যবস্থা নেই, কর্মকর্তা নিজে দেখবেন।` : 'কোনো নথি সংযুক্ত নেই।',
@@ -309,7 +305,9 @@ export function verifyApplication(app, ctx = {}) {
   const ranW = ran.reduce((a, c) => a + c.weight, 0);
   const score = ranW ? Math.round((100 * got) / ranW) : null;
   const hardFail = out.some((c) => c.status === 'fail' && ['V1_GEOMETRY', 'V6_OVERLAP', 'V7_DUPLICATE_CLAIM'].includes(c.id));
-  const band = score == null ? 'none' : hardFail ? 'conflict' : score >= 85 ? 'consistent' : score >= 60 ? 'check' : 'weak';
+  // One failed check is enough: a high score from the others never turns it into "everything matches".
+  const anyFail = out.some((c) => c.status === 'fail');
+  const band = score == null ? 'none' : hardFail ? 'conflict' : score >= 85 && !anyFail ? 'consistent' : score >= 60 ? 'check' : 'weak';
   return { checks: out, score, coverage: total ? ranW / total : 0, band };
 }
 

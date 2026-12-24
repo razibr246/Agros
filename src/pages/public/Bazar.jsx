@@ -4,11 +4,12 @@
 // the server api/_bazar.js.
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Store, Camera, Send, CheckCircle2, XCircle, Phone, Bell, Search, Package, Undo2, Lock, LogIn, UserPlus, Building2, ImageOff } from 'lucide-react';
+import { Store, Truck, Camera, Send, CheckCircle2, XCircle, Phone, Bell, Search, Package, Undo2, Lock, LogIn, UserPlus, Building2, ImageOff } from 'lucide-react';
 import { useStore } from '../../store';
 import { Card, Button, Input, Select, Textarea, Note, PageHeader, Tags, EmptyState, Segmented } from '../../components/ui';
 import { useAccounts } from '../../accounts/AccountsProvider';
 import { useBazar, bazarPost } from '../../accounts/useBazar';
+import { useInbox } from '../../accounts/InboxProvider';
 import { canPost, OFFER_ROLES, UNITS, POST_ROLES } from '../../engine/bazar';
 import { ROLES } from '../../engine/accounts';
 import { upazilaName } from '../../engine/upazilaIds';
@@ -192,6 +193,7 @@ function Sell({ bz }) {
                     <Pill s={o.status} />
                     {o.status === 'pending' && p.status === 'open' && <><Button onClick={() => answer(o.id, 'accept')}><CheckCircle2 size={16} />{T('গ্রহণ', 'Accept')}</Button><Button variant="secondary" onClick={() => answer(o.id, 'decline')}><XCircle size={16} />{T('না', 'Decline')}</Button></>}
                     {o.status === 'accepted' && o.buyerPhone && <a href={`tel:${o.buyerPhone}`} className="inline-flex items-center gap-1 font-bold text-primary-800 underline"><Phone size={14} />{o.buyerPhone}</a>}
+                    {o.status === 'accepted' && <DealTruck crop={p.crop} kg={o.qtyKg} />}
                   </div>
                 ))}
               </div>
@@ -202,6 +204,13 @@ function Sell({ bz }) {
       ))}
     </>
   );
+}
+
+// A deal is agreed: the next step is a truck, asked for with the crop and weight already filled in.
+function DealTruck({ crop, kg }) {
+  const { T } = useStore();
+  const inbox = useInbox();
+  return inbox.on ? <Button variant="secondary" onClick={() => inbox.open({ kind: 'truck', details: { goods: crop ?? '', weightKg: String(kg) } })}><Truck size={16} />{T('ট্রাক চাই', 'Ask for a truck')}</Button> : null;
 }
 
 function MyOffers({ bz }) {
@@ -217,6 +226,7 @@ function MyOffers({ bz }) {
           <span className="min-w-0 flex-1"><b>{o.post?.crop}</b> · {o.post?.ownerName} · {n(o.qtyKg)} kg × ৳{n(o.priceBdtPerKg, 2)}{o.note && <span className="block text-[12.5px] text-muted">{o.note}</span>}</span>
           <Pill s={o.status} />
           {o.status === 'accepted' && o.sellerPhone && <a href={`tel:${o.sellerPhone}`} className="inline-flex items-center gap-1 font-bold text-primary-800 underline"><Phone size={14} />{o.sellerPhone}</a>}
+          {o.status === 'accepted' && <DealTruck crop={o.post?.crop} kg={o.qtyKg} />}
           {o.status === 'pending' && <Button variant="ghost" onClick={() => withdraw(o.id)}><Undo2 size={16} />{T('তুলে নিন', 'Withdraw')}</Button>}
         </div>
       ))}

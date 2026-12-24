@@ -3,6 +3,7 @@
 // recommendation, glut check, officer map) follows the confirmed location. Demo data only.
 // parcel: which of the farmer's registered fields to edit (default: the one the season plan is for).
 // mode 'add': mark a new field; it waits for the upazila agriculture office to check it.
+// mode 'own': a signed-in farmer's first own field. It, and later changes to it, are saved with the account.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import L from 'leaflet';
 import { Marker, useMap, useMapEvents } from 'react-leaflet';
@@ -16,6 +17,7 @@ import { locate, distanceKm } from '../../engine/world';
 import { BoundaryLayer } from './FieldShape';
 import { IRRIGATION, RABI_CROPS, cropName } from '../../engine/crops';
 import { num } from '../../engine/dates';
+import { useAccounts } from '../../accounts/AccountsProvider';
 
 const pinIcon = L.divIcon({
   className: 'fs-pin',
@@ -47,11 +49,17 @@ const parseCoords = (q) => {
 
 export default function LandPicker({ height = 420, onDone, compact = false, parcel: given, mode = 'edit' }) {
   const { s, dispatch, T, L: tr, toast, farmer: owner, farmers, landConfirmed, upazila, activeParcel, myParcels } = useStore();
-  const adding = mode === 'add';
+  const { sendField } = useAccounts();
+  const first = mode === 'own';
+  const adding = mode === 'add' || first;
+  const [saving, setSaving] = useState(false);
   const target = adding ? null : given ?? activeParcel;
   const isActive = !target || target.id === activeParcel?.id;
   // Where the pin starts: the field being edited, or (new field) the farmer's own field's surroundings.
-  const farmer = target ? { ...owner, ...target } : owner;
+  // A first own field starts empty at the upazila centre: nothing of the sample field may be saved as the person's own.
+  const centre = first && ALL_PLACES.find((p) => p.kind === 'upazila' && p.upazila === upazila.id);
+  const farmer = target ? { ...owner, ...target } : first ? { ...owner, lat: centre.lat, lon: centre.lon, area_dec: '', last_crop: '', irrigation: '' } : owner;
+  const toAccount = first || !!owner.own;
   // Land can be marked anywhere inside the farmer's own upazila.
   const PLACES = useMemo(() => ALL_PLACES.filter((p) => p.upazila === upazila.id), [upazila.id]);
   const insideUpazila = (lat, lon) => insideIn(lat, lon, upazila.id);
@@ -84,7 +92,7 @@ export default function LandPicker({ height = 420, onDone, compact = false, parc
   const moved = distanceKm(saved, pos) > 0.005;
   const resized = Number(area) !== farmer.area_dec;
   const dirty = adding ? moved : moved || resized || lastCrop !== farmer.last_crop || irrigation !== farmer.irrigation;
-  const savedOk = target ? !target.pending : landConfirmed;
+  const savedOk = first ? false : target ? !target.pending : landConfirmed;
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -115,12 +123,18 @@ export default function LandPicker({ height = 420, onDone, compact = false, parc
   };
   const pinToCentre = () => { const c = grabCenter.current?.(); if (c) byHand({ lat: c.lat, lon: c.lng }); };
   const undo = () => { setPos(saved); setArea(farmer.area_dec); setLastCrop(farmer.last_crop); setIrrigation(farmer.irrigation); setFly({ ...saved, zoom: 16 }); setMsg(null); };
-  const confirm = () => {
-    if (!inside || !where) return;
+  const confirm = async () => {
+    if (!inside || !where || saving) return;
     const values = { lat: pos.lat, lon: pos.lon, upazila: upazila.id, union: where.union, village: where.village, villageBn: where.villageBn, area_dec: Math.max(1, Math.round(Number(area) || 1)), last_crop: lastCrop, irrigation };
     // A field the farmer marks or moves waits for the upazila agriculture office to check it.
     const check = moved || resized ? { source: 'farmer', pending: true } : {};
-    if (adding) {
+    if (toAccount) {
+      setSaving(true);
+      const r = await sendField({ ...(mode === 'add' ? { add: true } : target ? { id: target.id } : {}), field: { lat: values.lat, lon: values.lon, area_dec: values.area_dec, last_crop: lastCrop, irrigation } });
+      setSaving(false);
+      if (!r.ok) { setMsg({ tone: 'warn', ...(r.message ?? { bn: 'জমি রাখা যায়নি। পিন, মাপ, ফসল আর সেচ দেখে আবার চেষ্টা করুন।', en: 'The field was not saved. Check the pin, size, crop and water source, then try again.' }) }); return; }
+      toast('জমি আপনার অ্যাকাউন্টে রাখা হয়েছে', 'Field saved with your account');
+    } else if (adding) {
       const n = myParcels.length + 1;
       dispatch({ type: 'saveParcel', parcel: { id: `NEW-${owner.id}-${Date.now().toString(36)}`, owner: owner.id, added: true, source: 'farmer', pending: true,
         name: { bn: `নতুন জমি ${num(n, 'bn')}`, en: `New field ${n}` }, ...values } });
@@ -222,12 +236,14 @@ export default function LandPicker({ height = 420, onDone, compact = false, parc
             <label className="block" htmlFor="lp-last">
               <span className="text-[14px] font-semibold">{T('গত রবিতে কী ছিল', 'Last Rabi crop')}</span>
               <select id="lp-last" value={lastCrop} onChange={(e) => setLastCrop(e.target.value)} className="mt-1.5 h-11 w-full rounded-xl border border-border bg-white px-3 text-[15px]">
+                {first && <option value="" disabled>{T('বেছে নিন', 'Choose')}</option>}
                 {Object.keys(RABI_CROPS).map((k) => <option key={k} value={k}>{cropName(k, lang)}</option>)}
               </select>
             </label>
             <label className="block" htmlFor="lp-irr">
               <span className="text-[14px] font-semibold">{T('সেচের পানি কোথা থেকে', 'Water source')}</span>
               <select id="lp-irr" value={irrigation} onChange={(e) => setIrrigation(e.target.value)} className="mt-1.5 h-11 w-full rounded-xl border border-border bg-white px-3 text-[15px]">
+                {first && <option value="" disabled>{T('বেছে নিন', 'Choose')}</option>}
                 {Object.entries(IRRIGATION).map(([k, v]) => <option key={k} value={k}>{tr(v)}</option>)}
               </select>
             </label>
@@ -235,12 +251,15 @@ export default function LandPicker({ height = 420, onDone, compact = false, parc
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <Button onClick={confirm} disabled={!inside || !where || !(Number(area) > 0) || (!dirty && savedOk)} className="flex-1 py-3">
-            <CheckCircle2 size={18} />{adding ? T('এই জমি যোগ করুন', 'Add this field') : savedOk && !dirty ? T('জমি নিশ্চিত করা আছে', 'Field saved') : T('এটাই আমার জমি', 'This is my field')}
+          <Button onClick={confirm} disabled={saving || (first && !moved) || !inside || !where || !(Number(area) > 0) || !lastCrop || !irrigation || (!dirty && savedOk)} className="flex-1 py-3">
+            <CheckCircle2 size={18} />{saving ? T('রাখা হচ্ছে…', 'Saving…') : first ? T('এটাই আমার জমি', 'This is my field') : adding ? T('এই জমি যোগ করুন', 'Add this field') : savedOk && !dirty ? T('জমি নিশ্চিত করা আছে', 'Field saved') : T('এটাই আমার জমি', 'This is my field')}
           </Button>
           {dirty && !adding && <Button variant="secondary" onClick={undo}><RotateCcw size={16} />{T('আগের মতো', 'Undo')}</Button>}
         </div>
-        <p className="text-[12.5px] leading-5 text-muted">{adding
+        {first && !moved && <p className="text-[13px] font-semibold text-amber-800">{T('পিন এখন উপজেলা সদরে। আগে নিজের জমির ওপর বসান।', 'The pin is at the upazila centre. Put it on your own field first.')}</p>}
+        <p className="text-[12.5px] leading-5 text-muted">{toAccount
+          ? T('জমির জায়গা, মাপ, গত ফসল আর সেচের উৎস আপনার অ্যাকাউন্টে থাকবে, অন্য ফোনে ঢুকলেও পাবেন। এটা আপনার নিজের দেওয়া তথ্য: অফিস যাচাই করেনি, মালিকানার প্রমাণও নয়।', 'The place, size, last crop and water source are kept with your account, so another phone shows them too. This is your own entry: no office has checked it, and it does not prove ownership.')
+          : adding
           ? T('নতুন জমি উপজেলা কৃষি অফিসে যাচাইয়ের জন্য যাবে। উপগ্রহের ছবি থেকে জমির অবস্থা সঙ্গে সঙ্গে দেখা যাবে।', 'The new field goes to the upazila agriculture office to check. Its satellite reading starts straight away.')
           : T('জমির অবস্থান বা মাপ বদলালে উপজেলা কৃষি অফিস আবার যাচাই করবে। যে জমির পরিকল্পনা চলছে, তার ইউনিয়ন, মাটি, সুপারিশ আর দাম পড়ার হিসাবও নতুন করে হবে।', 'If you move or resize a field, the upazila agriculture office checks it again. For the field you are planning, the union, soil, recommendation and price-drop check are worked out again.')}</p>
       </div>

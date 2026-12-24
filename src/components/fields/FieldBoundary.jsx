@@ -4,17 +4,16 @@
 // office. Without a boundary the field is a pin, and the card says so instead of drawing a shape.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Marker, Polygon, Polyline, CircleMarker, useMap, useMapEvents } from 'react-leaflet';
-import { Footprints, PenLine, ShieldCheck, FileUp, Download, Trash2, Undo2, Eraser, Save, X, Crosshair, Ruler, MapPinned, Loader2, Scale, Wand2, AlertTriangle, ShieldAlert } from 'lucide-react';
+import { Footprints, PenLine, ShieldCheck, FileUp, Download, Trash2, Undo2, Eraser, Save, X, Crosshair, Ruler, MapPinned, Loader2, Scale, Wand2 } from 'lucide-react';
+import { useAccounts } from '../../accounts/AccountsProvider';
 import { useStore } from '../../store';
-import { Card, Button, Note, Segmented, Tags } from '../ui';
-import { ProvenanceBadges } from '../compliance/AiDisclosure';
+import { Card, Button, Note, Segmented } from '../ui';
 import MapFrame from '../map/MapFrame';
-import { BoundaryLayer, BoundaryBadge, FtwExploratoryBadge, CornersAndSides, cornerIcon, leafletRings } from '../map/FieldShape';
+import { BoundaryLayer, BoundaryBadge, CornersAndSides, cornerIcon, leafletRings } from '../map/FieldShape';
 import {
   boundaryOf, measuredBoundaryOf, measure, checkBoundary, polygonFrom, cleanGeometry, parseCoordList, parseBoundaryFile, averageFix, areaUncertaintyM2,
   distanceM, toGeoJSON, toKML, polygonsOf, latLngs, UNIT_NAMES, SOURCES, GPS_MAX_ACC, GPS_MIN_STEP,
 } from '../../engine/landgeom';
-import { FTW_SAFEGUARD, agroPolygonScaleMismatch } from '../../engine/harmonize';
 import { toFiboaGeoJSON, toStacItem } from '../../engine/openExports';
 import { num, iso, todayDhaka } from '../../engine/dates';
 import { sampleBoundary } from '../../data/parcels';
@@ -107,6 +106,8 @@ export function BoundaryFacts({ geometry, posErr = null, recordDec = null, compa
 // ---- the editor ----
 function BoundaryEditor({ parcel, onClose }) {
   const { s, T, L: tr, dispatch, toast } = useStore();
+  const { sendField } = useAccounts();
+  const [sending, setSending] = useState(false);
   const lang = s.lang;
   // The editor starts from a boundary someone gave; a demo sample outline is never carried into a saved one.
   const old = measuredBoundaryOf(parcel);
@@ -220,13 +221,22 @@ function BoundaryEditor({ parcel, onClose }) {
     } catch (e) { setCandidates([]); setFileGeom(null); setErr(e.bn ? e : { bn: e.message, en: e.message }); }
   };
 
-  const save = () => {
-    if (!canSave) return;
+  const save = async () => {
+    if (!canSave || sending) return;
     const b = {
       ...cleanGeometry(geometry), source, at: source === 'survey' && survey.date ? survey.date : iso(todayDhaka()),
       by: source === 'survey' ? survey.by.trim() : 'farmer', posErr: posErr ?? null, note: survey.note.trim() || null,
       file: source === 'file' ? fileName : null, checked: null, aid: source === 'drawn' && found ? 'photo-edge' : null,
     };
+    if (parcel.own) {
+      setSending(true);
+      const r = await sendField({ id: parcel.id, boundary: b });
+      setSending(false);
+      if (!r.ok) { setErr(r.errors?.boundary || !r.message ? { bn: 'সীমানা রাখা যায়নি: কোণ ৪০০টির বেশি, বা আকার ঠিক নেই।', en: 'The boundary was not saved: more than 400 corners, or the shape is not right.' } : r.message); return; }
+      toast('জমির সীমানা আপনার অ্যাকাউন্টে রাখা হয়েছে', 'Field boundary saved with your account');
+      onClose();
+      return;
+    }
     dispatch({ type: 'saveParcel', parcel: { id: parcel.id, boundary: b } });
     toast('জমির সীমানা রাখা হয়েছে। উপজেলা কৃষি অফিস দেখে নেবে।', 'Field boundary saved. The upazila agriculture office will check it.');
     onClose();
@@ -358,24 +368,36 @@ function BoundaryEditor({ parcel, onClose }) {
 
 export default function FieldBoundary({ parcel }) {
   const { s, T, L: tr, dispatch, toast, farmer, activeParcel } = useStore();
+  const { sendField } = useAccounts();
+  const NOT_SAVED = ['রাখা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।', 'Not saved. Check your connection and try again.'];
   const lang = s.lang;
   const [editing, setEditing] = useState(false);
   useEffect(() => { setEditing(false); }, [parcel.id]);
   const b = boundaryOf(parcel);
   const isSample = b?.source === 'sample';
   const m = useMemo(() => (b ? measure(b) : null), [b]);
-  const scaleCheck = useMemo(() => agroPolygonScaleMismatch({ polygonHa: 150, areaDec: parcel.area_dec }), [parcel.area_dec]);
   const fiboaExport = useMemo(() => (b ? toFiboaGeoJSON(parcel, { crop: parcel.last_crop }) : null), [parcel, b]);
   const stacExport = useMemo(() => (b ? toStacItem(parcel, { crop: parcel.last_crop }) : null), [parcel, b]);
 
-  const useMeasured = () => {
+  const useMeasured = async () => {
     const area_dec = Math.max(1, Math.round(m.area.decimal));
+    if (parcel.own) {
+      const { lat, lon, last_crop, irrigation } = parcel;
+      const r = await sendField({ id: parcel.id, field: { lat, lon, last_crop, irrigation, area_dec } });
+      toast(...(r.ok ? ['জমির মাপ সীমানা থেকে নেওয়া হয়েছে', 'Field size taken from the boundary'] : NOT_SAVED));
+      return;
+    }
     const change = { area_dec, source: 'farmer', pending: true };
     dispatch({ type: 'saveParcel', parcel: { id: parcel.id, ...change } });
     if (parcel.id === activeParcel?.id) dispatch({ type: 'useParcel', id: farmer.id, parcel: { ...parcel, ...change } });
     toast('জমির মাপ সীমানা থেকে নেওয়া হয়েছে। অফিস যাচাই করবে।', 'Field size taken from the boundary. The office will check it.');
   };
-  const remove = () => {
+  const remove = async () => {
+    if (parcel.own) {
+      const r = await sendField({ id: parcel.id, boundary: null });
+      toast(...(r.ok ? ['সীমানা মুছে ফেলা হয়েছে', 'Boundary removed'] : NOT_SAVED));
+      return;
+    }
     // Back to the demo's sample outline where there is one (registry fields), otherwise none.
     dispatch({ type: 'saveParcel', parcel: { id: parcel.id, boundary: sampleBoundary(parcel.id) } });
     toast('সীমানা মুছে ফেলা হয়েছে', 'Boundary removed');
@@ -389,47 +411,20 @@ export default function FieldBoundary({ parcel }) {
           <p className="mt-0.5 text-[13.5px] text-muted">{tr(parcel.name)} · {parcel.id}</p>
           <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
             <BoundaryBadge parcel={parcel} />
-            <FtwExploratoryBadge />
           </div>
         </div>
         {!editing && (
           <div className="flex flex-wrap gap-2">
             <Button onClick={() => setEditing(true)} className="min-h-[48px] !py-2">{b ? <PenLine size={15} /> : <Footprints size={15} />}{isSample ? T('আসল সীমানা দিন', 'Give the real boundary') : b ? T('সীমানা বদলান', 'Change boundary') : T('সীমানা দিন', 'Add the boundary')}</Button>
-            {b && <Button variant="secondary" onClick={() => download(`${parcel.id}.geojson`, JSON.stringify(toGeoJSON(parcel), null, 2), 'application/geo+json')} className="min-h-[48px] !py-2"><Download size={15} />GeoJSON</Button>}
-            {b && <Button variant="secondary" onClick={() => download(`${parcel.id}.kml`, toKML(parcel), 'application/vnd.google-earth.kml+xml')} className="min-h-[48px] !py-2"><Download size={15} />KML</Button>}
-            {fiboaExport && <Button variant="secondary" onClick={() => download(`${parcel.id}.fiboa.geojson`, JSON.stringify(fiboaExport, null, 2), 'application/geo+json')} className="min-h-[48px] !py-2"><Download size={15} />{T('fiboa GeoJSON', 'fiboa GeoJSON')}</Button>}
-            {stacExport && <Button variant="secondary" onClick={() => download(`${parcel.id}.stac.json`, JSON.stringify(stacExport, null, 2), 'application/json')} className="min-h-[48px] !py-2"><Download size={15} />{T('STAC আইটেম', 'STAC Item')}</Button>}
           </div>
         )}
       </div>
 
       <div className="space-y-3 p-4 sm:p-5">
-        <div role="note" className="rounded-2xl border border-amber-300/90 bg-amber-50/85 p-3.5 text-[13px] leading-6 text-amber-950">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 font-bold">
-              <ShieldAlert size={16} className="shrink-0 text-amber-700" />
-              {T('নন-ক্যাডাস্ট্রাল সুরক্ষা নীতি (FAO Ag-RAI)', 'Non-cadastral Safeguard Banner (FAO Ag-RAI)')}
-            </span>
-            <Tags list={FTW_SAFEGUARD.tags} />
-          </div>
-          <p className="mt-1">
-            {tr(FTW_SAFEGUARD.caveat)}{' '}
-            {T('এই সীমানা দিয়ে কখনোই আইনি জমির মালিকানা নির্ধারণ বা কৃষি ভর্তুকি/উপকরণ সহায়তা বাতিল করা যাবে না।', 'It must NEVER be used to deny legal land tenure or block farmer subsidy/input entitlements.')}
-          </p>
-        </div>
-
-        {scaleCheck?.mismatch && (
-          <div role="note" className="rounded-2xl border border-sky-200 bg-sky-50/80 p-3.5 text-[13px] leading-6 text-sky-950">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 font-bold">
-                <AlertTriangle size={16} className="shrink-0 text-sky-700" />
-                {T('৫০–৫০০ হে. গ্রাম/ব্লক অ্যাগ্রো-পলিগন বনাম ≤১ হে. জমি স্কেল-অমিল সতর্কতা', '50–500 ha Village/Block Agro-Polygon vs ≤1 ha Plot Scale-Mismatch')}
-              </span>
-              <ProvenanceBadges list={scaleCheck.tags} />
-            </div>
-            <p className="mt-1">{tr(scaleCheck.warning)}</p>
-          </div>
-        )}
+        <Note tone="gold">
+          <b>{T('এটি জমির দলিল নয়। ', 'Not a land record (non-cadastral). ')}</b>
+          {T('এই সীমানা শুধু চাষের পরামর্শের জন্য। এটি খতিয়ান, দাগ বা মৌজা ম্যাপ নয়, মালিকানার প্রমাণও নয়; এর জন্য কারও ভর্তুকি বা সহায়তা আটকানো যাবে না।', 'This boundary is only for farming advice. It is not a khatian, dag or mouza map and does not prove ownership, and nobody may be refused a subsidy or support because of it.')}
+        </Note>
         {editing ? <BoundaryEditor parcel={parcel} onClose={() => setEditing(false)} /> : b ? (
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
             <div className="min-w-0">
@@ -458,7 +453,7 @@ export default function FieldBoundary({ parcel }) {
         ) : (
           <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-center">
             <Note tone="gold">
-              {T(`এই জমির আসল সীমানা এখনো কারো কাছ থেকে আসেনি; অফিসের খাতায় শুধু একটি পিন আর মাপ (${num(parcel.area_dec, 'bn')} শতক) আছে। তাই মানচিত্রে জমিকে কোনো বানানো চারকোনা আকারে দেখানো হয় না, শুধু পিন। আসল আকার দেখাতে নিচের যেকোনো একভাবে সীমানা দিন।`, `No one has given this field’s real boundary yet; the office record has only a pin and a size (${parcel.area_dec} decimal). So the map shows a pin, not a made-up square. Give the boundary in any of the ways below to show its real shape.`)}
+              {T(`এই জমির আসল সীমানা এখনো কারো কাছ থেকে আসেনি; ${parcel.own ? 'আপনার অ্যাকাউন্টে' : 'অফিসের খাতায়'} শুধু একটি পিন আর মাপ (${num(parcel.area_dec, 'bn')} শতক) আছে। তাই মানচিত্রে জমিকে কোনো বানানো চারকোনা আকারে দেখানো হয় না, শুধু পিন। আসল আকার দেখাতে নিচের যেকোনো একভাবে সীমানা দিন।`, `No one has given this field’s real boundary yet; the office record has only a pin and a size (${parcel.area_dec} decimal). So the map shows a pin, not a made-up square. Give the boundary in any of the ways below to show its real shape.`)}
             </Note>
             <ul className="grid gap-2 text-[13.5px]">
               {[[Wand2, T('উপগ্রহ ছবিতে জমির ভেতরে চাপ দিলে কিনারা খুঁজে দেবে, তারপর মিলিয়ে ঠিক করুন (আনুমানিক)', 'Tap your field on the satellite photo: its edge is found for you to check and fix (approximate)')], [Footprints, T('জমির চারপাশে হেঁটে ফোনের জিপিএসে', 'Walk round it with phone GPS')], [ShieldCheck, T('সার্ভেয়ার বা ভূমি অফিসের স্থানাঙ্ক বসিয়ে', 'Enter a surveyor’s or land office’s coordinates')], [FileUp, T('GeoJSON / KML ফাইল দিয়ে', 'Load a GeoJSON / KML file')]].map(([Icon, t]) => (
@@ -466,6 +461,17 @@ export default function FieldBoundary({ parcel }) {
               ))}
             </ul>
           </div>
+        )}
+        {b && !editing && (
+          <details className="rounded-xl border border-border">
+            <summary className="flex min-h-[48px] cursor-pointer items-center gap-2 px-3.5 py-2.5 text-[14px] font-semibold text-primary-800"><Download size={15} />{T('সীমানার ফাইল নামান (GeoJSON, KML, fiboa GeoJSON, STAC)', 'Download the boundary (GeoJSON, KML, fiboa GeoJSON, STAC)')}</summary>
+            <div className="flex flex-wrap gap-2 px-3.5 pb-3.5">
+              <Button variant="secondary" onClick={() => download(`${parcel.id}.geojson`, JSON.stringify(toGeoJSON(parcel), null, 2), 'application/geo+json')} className="min-h-[48px] !py-2"><Download size={15} />GeoJSON</Button>
+              <Button variant="secondary" onClick={() => download(`${parcel.id}.kml`, toKML(parcel), 'application/vnd.google-earth.kml+xml')} className="min-h-[48px] !py-2"><Download size={15} />KML</Button>
+              {fiboaExport && <Button variant="secondary" onClick={() => download(`${parcel.id}.fiboa.geojson`, JSON.stringify(fiboaExport, null, 2), 'application/geo+json')} className="min-h-[48px] !py-2"><Download size={15} />{T('fiboa GeoJSON', 'fiboa GeoJSON')}</Button>}
+              {stacExport && <Button variant="secondary" onClick={() => download(`${parcel.id}.stac.json`, JSON.stringify(stacExport, null, 2), 'application/json')} className="min-h-[48px] !py-2"><Download size={15} />{T('STAC আইটেম', 'STAC Item')}</Button>}
+            </div>
+          </details>
         )}
       </div>
     </Card>

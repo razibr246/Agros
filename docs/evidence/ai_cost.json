@@ -1,0 +1,22 @@
+{
+ "run": "2026-12-23T12:58:16.602Z",
+ "pricesChecked": "2026-12-23",
+ "pricesUrl": "https://ai.google.dev/gemini-api/docs/pricing",
+ "answers": 24,
+ "perAnswer": {
+  "input": 8071.5,
+  "cached": 0,
+  "output": 97.08333333333333,
+  "billedCalls": 1.0416666666666667,
+  "searches": 0
+ },
+ "modelsUsed": [
+  "gemini-3.5-flash-lite"
+ ],
+ "usdAsRun": 0.0026641583333333334,
+ "usdOnModel": {
+  "gemini-3.5-flash-lite": 0.0026641583333333334,
+  "gemini-4-hydrogen": 0.012835375,
+  "gemini-4-neon": 0.02567075
+ }
+}

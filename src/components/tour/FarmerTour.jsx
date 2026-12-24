@@ -1,8 +1,7 @@
 // The farmer's complete guided tour (steps in src/data/farmer_tour.js): it opens each page of the farmer section in
 // turn, lights up one part at a time with a soft window over the dimmed page (clicks still pass through, so the farmer
 // can try things as they go) and says what it is, how it helps and what to try. A chapter list jumps anywhere; → ←
-// and Esc work from the keyboard. Start it with startFarmerTour() (the compass button in the farmer header) or from
-// the invitation on the farmer's home page the first time. Where it was is kept in this browser.
+// and Esc work from the keyboard. Start it with startFarmerTour() (the compass button in the farmer header). Where it was is kept in this browser.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ChevronDown, Compass, HeartHandshake, MousePointerClick, X, GripHorizontal } from 'lucide-react';
@@ -34,7 +33,6 @@ export default function FarmerTour() {
   const [k, setK] = useState(() => { try { const v = localStorage.getItem(KEY); return v == null ? null : Math.min(+v, STEPS.length - 1); } catch { return null; } });
   const [rect, setRect] = useState(null);
   const [menu, setMenu] = useState(false);
-  const [invite, setInvite] = useState(() => { try { return !localStorage.getItem(SEEN); } catch { return false; } });
   const [chooser, setChooser] = useState(false);
   const [autoMode, setAutoMode] = useState(false);
   const [quickMode, setQuickMode] = useState(false);
@@ -46,7 +44,7 @@ export default function FarmerTour() {
   const { hasMoved, isDragging, resetPos, dragProps, style: dragStyle } = useDraggable({ nodeRef: panel });
 
   const set = useCallback((n) => {
-    setK(n); setMenu(false); setInvite(false);
+    setK(n); setMenu(false);
     try { if (n == null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, String(n)); localStorage.setItem(SEEN, '1'); } catch { /* storage blocked */ }
   }, []);
   useEffect(() => {
@@ -150,7 +148,6 @@ export default function FarmerTour() {
     return () => window.removeEventListener('keydown', on);
   }, [step, k, menu, set]);
 
-  const home = pathname === '/farmer';
   const sequence = quickMode ? QUICK_STEPS : STEPS.map((_, index) => index);
   const sequencePosition = Math.max(0, sequence.indexOf(k));
   const changeStep = (direction) => {
@@ -165,7 +162,7 @@ export default function FarmerTour() {
     set(firstOf(chapter));
   };
   if (!step) {
-    if (!chooser && (!invite || !home)) return null;
+    if (!chooser) return null; // it opens from the compass button only: a first visit starts on the page, not under a dialog
     return <TourModePicker T={T} title={T(`${farmer.name.bn}, কৃষক অংশের গাইড`, `${farmer.name.en}, farmer section guide`)}
       steps={STEPS.length} quickSteps={QUICK_STEPS.length} onStart={startTour} onClose={closeTour} />;
   }

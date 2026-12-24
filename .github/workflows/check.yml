@@ -21,3 +21,21 @@ jobs:
       - run: npm audit --omit=dev --audit-level=high
       - run: npm test
       - run: npm run build
+  # The same app as a container: the image builds, answers, and the Kubernetes files are valid. Nothing is pushed.
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -f deploy/Dockerfile -t agros:local .
+      - name: Smoke test the running image
+        run: |
+          docker run -d --name agros --read-only --tmpfs /tmp --cap-drop ALL -p 8080:8080 agros:local
+          for i in $(seq 1 30); do curl -fs localhost:8080/healthz && break; sleep 1; done
+          curl -fs localhost:8080/ | grep -qi '<!doctype html'
+          curl -s localhost:8080/api/health | grep -q '"service":"agros-api"'
+          test "$(docker exec agros id -u)" != 0
+      - name: Validate the Kubernetes files
+        run: |
+          kubectl kustomize deploy/k8s > k8s.yaml
+          docker run --rm -i ghcr.io/yannh/kubeconform:v0.7.0 -strict -summary - < k8s.yaml

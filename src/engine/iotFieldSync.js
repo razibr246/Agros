@@ -321,7 +321,7 @@ export function summarizeAreaIot(iotNodes = {}, upazilaId = null) {
 /** Compare latest IoT node reading against FAO-56 water balance via sensors.compareWithModel. */
 export function iotWaterAgreement(node, waterStatus) {
   if (!node?.snap?.values) return null;
-  const modelDry = waterStatus ? (waterStatus.color === 'RED' || waterStatus.color === 'AMBER') : null;
+  const modelDry = waterStatus ? (waterStatus.color === 'RED' || waterStatus.color === 'ORANGE') : null;
   return compareWithModel(node.snap.values, { modelDry }, node.cal ?? DEFAULT_VWC_CAL);
 }
 

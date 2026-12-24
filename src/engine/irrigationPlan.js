@@ -59,9 +59,11 @@ const bin = (v) => Math.round(v);
 function solve(days, cost) {
   const n = days.length;
   const maxT = Math.ceil(Math.max(...days.map((x) => x.TAW)));
-  // After the last day the field is left as it is; a field left below the stress point owes the refill it will need.
+  // After the last day the crop still needs the water it has used, so every millimetre missing then is owed at pump cost
+  // (and a field left below the stress point owes the trip too). Without this, water missing at the end looked free and
+  // the plan watered days before the field needed it.
   const last = days[n - 1];
-  let V = Array.from({ length: maxT + 1 }, (_, s) => (s >= last.RAW ? cost.perIrrigation + cost.perMmPumped * (s / FIELD_EFF) : 0));
+  let V = Array.from({ length: maxT + 1 }, (_, s) => cost.perMmPumped * (s / FIELD_EFF) + (s >= last.RAW ? cost.perIrrigation : 0));
   const act = [];
   for (let t = n - 1; t >= 0; t--) {
     const x = days[t], w = outcomesAt(t + 1);

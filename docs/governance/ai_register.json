@@ -1,0 +1,236 @@
+{
+ "note": "Every AI system in Agros. scripts/ml/ai_register.test.js fails when a model or an AI endpoint is missing here, or when evidence does not exist. Risk is the team's own judgement, not a legal class.",
+ "updated": "2026-12-23",
+ "systems": [
+  {
+   "id": "chakra-agent",
+   "name": "Chakra agent and council",
+   "kind": "cloud LLM",
+   "files": [
+    "api/agent.js",
+    "api/_ollama.js",
+    "api/_openHost.js",
+    "src/engine/agrosModel.js",
+    "api/_keypool.js",
+    "api/_health.js"
+   ],
+   "does": "Answers farmers and officers in Bangla from the app data it is sent; may propose actions, never do them.",
+   "risk": "high",
+   "oversight": "A person taps to approve every action; replyCheck tests each answer, asks once more, then repairs it.",
+   "dataLeaves": "The question and the app data for that turn go to the model providers that have a key.",
+   "evidence": [
+    "src/engine/replyCheck.test.js",
+    "src/engine/chakra.test.js",
+    "api/agent.test.js",
+    "api/_answerGraph.test.js",
+    "src/data/models/chakra_bench.json",
+    "docs/AGENTIC_THREAT_MODEL.md"
+   ],
+   "limits": "It can still be wrong inside the rules. Better than another model may be claimed only from npm run eval:chakra."
+  },
+  {
+   "id": "chakra-offline",
+   "name": "Chakra on the phone",
+   "kind": "on-device model and retrieval",
+   "files": [
+    "src/ai/localLLM.js",
+    "src/data/models/chakra_knowledge_base.json",
+    "src/data/models/chakra_embeddings.json",
+    "src/data/models/chakra_bench.json"
+   ],
+   "does": "Offline answers from the bundled knowledge base; an optional WebLLM model for plain questions.",
+   "risk": "medium",
+   "oversight": "Rules in the brain keep every action and yes/no turn; the model never acts.",
+   "dataLeaves": "Nothing.",
+   "evidence": [
+    "src/engine/chakraNeural.test.js",
+    "src/engine/semanticSearch.test.js",
+    "src/engine/chakraRetrieval.test.js"
+   ],
+   "limits": "Small models answer worse than the cloud ones."
+  },
+  {
+   "id": "weekly-brief",
+   "name": "Weekly upazila brief",
+   "kind": "cloud LLM agent",
+   "files": [
+    "api/brief.js",
+    "api/_briefAgent.js"
+   ],
+   "does": "Drafts an officer brief from numbered facts it must cite.",
+   "risk": "medium",
+   "oversight": "A draft only (needsApproval); nothing is sent or stored.",
+   "dataLeaves": "The numbered facts go to Google Gemini.",
+   "evidence": [
+    "api/_briefAgent.test.js",
+    "src/engine/weeklyBrief.test.js"
+   ],
+   "limits": "Checks cover numbers and citations, not judgement."
+  },
+  {
+   "id": "trade-agents",
+   "name": "Trade pipelines (Google ADK and Mastra)",
+   "kind": "cloud LLM agents over fixed tools",
+   "files": [
+    "api/_adkAgent.js",
+    "api/_mastraAgent.js"
+   ],
+   "does": "Explain cold-chain, storage and buyer-hub results that fixed functions calculate.",
+   "risk": "medium",
+   "oversight": "Advice only; the numbers come from the engine.",
+   "dataLeaves": "The question and tool results go to the configured provider.",
+   "evidence": [
+    "api/_adkAgent.test.js",
+    "api/_mastraAgent.test.js"
+   ],
+   "limits": "Not measured on a benchmark."
+  },
+  {
+   "id": "cloud-doctor",
+   "name": "Crop doctor, cloud photo review",
+   "kind": "cloud vision LLM",
+   "files": [
+    "api/doctor.js",
+    "src/data/models/doctor_web_eval.json"
+   ],
+   "does": "Suggests what may be wrong in a leaf photo.",
+   "risk": "high",
+   "oversight": "The farmer agrees before the photo is sent; an unsure answer goes to an officer; no dose is given.",
+   "dataLeaves": "The resized photo and the field details shown on screen.",
+   "evidence": [
+    "api/doctor.test.js",
+    "src/engine/cropDoctor.test.js",
+    "src/data/models/doctor_web_eval.json"
+   ],
+   "limits": "A photo cannot confirm most diseases."
+  },
+  {
+   "id": "second-look",
+   "name": "Crop doctor, second look",
+   "kind": "cloud vision LLM",
+   "files": [
+    "api/_secondlook.js"
+   ],
+   "does": "Names the crop it sees and votes for one listed problem, without being told what the phone model said.",
+   "risk": "high",
+   "oversight": "The farmer taps to send each photo; src/engine/secondLook.js decides what may be said from the measured record; the case still goes to an officer and no spray is shown.",
+   "dataLeaves": "The photo, the crop the farmer chose and the list of problem names. Agros does not store the photo.",
+   "evidence": [
+    "src/engine/secondLook.test.js",
+    "api/secondlook.test.js",
+    "scripts/eval/second_look_eval.mjs"
+   ],
+   "limits": "Right on 56 of 75 test photos of 9 crops (23 Dec 2026); the diseases of the other 28 crops are not measured."
+  },
+  {
+   "id": "phone-doctor",
+   "name": "Crop doctor on the phone",
+   "kind": "on-device image models",
+   "files": [
+    "src/ai/phoneDoctor.js",
+    "src/ai/tomatoDoctor.js",
+    "src/ai/ort.js",
+    "public/models/doctor/",
+    "src/data/models/doctor_registry.json"
+   ],
+   "does": "Checks the photo, then the crop, then names a likely disease or pest.",
+   "risk": "high",
+   "oversight": "A name stands alone only past the class gate; everything else goes to the officer with the measured field record beside it.",
+   "dataLeaves": "Nothing.",
+   "evidence": [
+    "src/engine/doctorRegistry.test.js",
+    "src/engine/cropModels.test.js",
+    "src/engine/doctorModel.test.js",
+    "docs/TRAINING_DATA.md"
+   ],
+   "limits": "Held-back scores do not carry over to other farms; each model shows its own field record."
+  },
+  {
+   "id": "voice",
+   "name": "Voice and transcription",
+   "kind": "cloud speech models",
+   "files": [
+    "api/tts.js",
+    "api/transcribe.js"
+   ],
+   "does": "Reads answers aloud; turns a consented call into a transcript and note.",
+   "risk": "high",
+   "oversight": "No recording without logged consent; an amount is kept only when its words are in the transcript.",
+   "dataLeaves": "The text to speak, or the call audio (never stored, only its hash).",
+   "evidence": [
+    "src/engine/callnote.test.js",
+    "api/transcribe.test.js",
+    "api/tts.test.js"
+   ],
+   "limits": "Dialects are heard less well than standard Bangla."
+  },
+  {
+   "id": "yield-stats",
+   "name": "Yield, harvest and stress models",
+   "kind": "statistical models",
+   "files": [
+    "src/data/models/harvest_model.json",
+    "src/data/models/upazila_yield_model.json",
+    "src/data/models/rice_season_fit.json",
+    "src/data/models/stress_model.json",
+    "src/data/models/dg_eval.json"
+   ],
+   "does": "Estimate good and bad seasons and crop stress from public records.",
+   "risk": "low",
+   "oversight": "Shown as estimates with their leave-one-year-out scores.",
+   "dataLeaves": "Nothing.",
+   "evidence": [
+    "src/engine/harvestRecords.test.js",
+    "src/engine/upazilaYield.test.js",
+    "src/engine/riceSeasonFit.test.js",
+    "src/engine/dgEval.test.js"
+   ],
+   "limits": "Modest skill: national yields swing on more than weather."
+  },
+  {
+   "id": "photo-upscale",
+   "name": "Photo upscaling",
+   "kind": "on-device image model",
+   "files": [
+    "src/ai/superres.js",
+    "public/models/realesr-general-x4v3-dn50.onnx"
+   ],
+   "does": "Sharpens a picture for viewing.",
+   "risk": "low",
+   "oversight": "For looks only; never evidence.",
+   "dataLeaves": "Nothing.",
+   "evidence": [],
+   "limits": "It can invent fine detail."
+  },
+  {
+   "id": "telegram-bot",
+   "name": "Agros Bot on Telegram",
+   "kind": "fixed rules, with checked AI answers to questions",
+   "files": [
+    "scripts/bot/telegram_bot.mjs",
+    "src/engine/farmReport.js",
+    "src/engine/botAnswer.js",
+    "src/engine/botMedia.js",
+    "scripts/bot/own_model.mjs",
+    "api/_secondlook.js",
+    "src/data/models/bot_photo_eval.json",
+    "src/data/models/bot_crop_eval.json",
+    "src/data/models/bot_held_eval.json"
+   ],
+   "does": "Daily field report and risk warnings in fixed words; questions, typed or spoken, go to the Chakra agent; a crop photo is read by Agros's own crop models on the bot's computer, and at the same time by the cloud crop doctor and a third agent; none is told the others' answers.",
+   "risk": "high",
+   "oversight": "The farmer opts in and can stop, and agrees before a first photo is sent; no dose, spray or diagnosis; an answer that fails the check is not sent; problems and photos go to the office chat.",
+   "dataLeaves": "Messages go through Telegram. A question, voice note or photo goes to the AI providers without the name or number.",
+   "evidence": [
+    "src/engine/farmReport.test.js",
+    "src/engine/officeNotice.test.js",
+    "src/engine/botAnswer.test.js",
+    "src/engine/botMedia.test.js",
+    "src/data/models/bot_photo_eval.json",
+    "src/data/models/bot_crop_eval.json",
+    "src/data/models/bot_held_eval.json"
+   ],
+   "limits": "No farmer has used it in the field yet."
+  }
+ ]
+}

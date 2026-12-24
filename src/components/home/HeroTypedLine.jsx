@@ -24,140 +24,35 @@ const PHRASES = {
 };
 
 const BIRD_CSS = `
-.htl-bird{display:inline-flex;align-items:center;vertical-align:middle;margin-left:5px;transform-origin:center;flex-shrink:0;will-change:transform;backface-visibility:visible}
-.htl-bird--fwd{animation:htl-turn-fwd .38s cubic-bezier(.22,1,.36,1) forwards}
-.htl-bird--back{animation:htl-turn-back .38s cubic-bezier(.22,1,.36,1) forwards}
-@keyframes htl-turn-back{0%{transform:translate3d(0,0,0) rotate(0deg) scaleX(1)}30%{transform:translate3d(4px,-5px,0) rotate(-14deg) scaleX(.32)}60%{transform:translate3d(2px,-6px,0) rotate(10deg) scaleX(-.48)}100%{transform:translate3d(0,0,0) rotate(0deg) scaleX(-1)}}
-@keyframes htl-turn-fwd{0%{transform:translate3d(0,0,0) rotate(0deg) scaleX(-1)}30%{transform:translate3d(-4px,-5px,0) rotate(14deg) scaleX(-.32)}60%{transform:translate3d(-2px,-6px,0) rotate(-10deg) scaleX(.48)}100%{transform:translate3d(0,0,0) rotate(0deg) scaleX(1)}}
-.htl-text{transition:opacity .32s ease,color .32s ease}
+.htl-bird{display:inline-flex;align-items:center;vertical-align:middle;margin-left:6px;transform-origin:center;flex-shrink:0;will-change:transform;backface-visibility:visible}
+.htl-bird--fwd{animation:htl-turn-fwd .62s cubic-bezier(.37,0,.2,1) forwards}
+.htl-bird--back{animation:htl-turn-back .62s cubic-bezier(.37,0,.2,1) forwards}
+@keyframes htl-turn-back{0%{transform:translate3d(0,0,0) rotate(0deg) scaleX(1)}32%{transform:translate3d(3px,-3.5px,0) rotate(-9deg) scaleX(.35)}68%{transform:translate3d(1.5px,-4px,0) rotate(6deg) scaleX(-.52)}100%{transform:translate3d(0,0,0) rotate(0deg) scaleX(-1)}}
+@keyframes htl-turn-fwd{0%{transform:translate3d(0,0,0) rotate(0deg) scaleX(-1)}32%{transform:translate3d(-3px,-3.5px,0) rotate(9deg) scaleX(-.35)}68%{transform:translate3d(-1.5px,-4px,0) rotate(-6deg) scaleX(.52)}100%{transform:translate3d(0,0,0) rotate(0deg) scaleX(1)}}
+.htl-text{transition:opacity .48s cubic-bezier(.4,0,.2,1),color .48s ease}
 .htl-text--in{opacity:1}
-.htl-text--out{opacity:.68}
-.htl-bird-bob{animation:htl-bob .46s cubic-bezier(.42,0,.58,1) infinite}
-.htl-bird-bob--rest{animation:htl-rest 1.7s ease-in-out infinite}
-.htl-wing{transform-box:fill-box;transform-origin:80% 82%;animation:htl-flap .32s cubic-bezier(.37,0,.63,1) infinite}
-.htl-wing--rest{transform-box:fill-box;transform-origin:80% 82%;animation:htl-flap .48s cubic-bezier(.37,0,.63,1) infinite}
-.htl-wing-back{transform-box:fill-box;transform-origin:80% 82%;animation:htl-flap-back .32s cubic-bezier(.37,0,.63,1) infinite}
-.htl-wing-back--rest{transform-box:fill-box;transform-origin:80% 82%;animation:htl-flap-back .48s cubic-bezier(.37,0,.63,1) infinite;opacity:.72}
-.htl-tail{transform-box:fill-box;transform-origin:92% 48%;animation:htl-tail-flick .64s ease-in-out infinite}
-.htl-tail--rest{transform-box:fill-box;transform-origin:92% 48%;animation:htl-tail-rest 2.4s ease-in-out infinite}
-.htl-eye{transform-box:fill-box;transform-origin:center;animation:htl-blink 4.6s ease-in-out infinite}
-.htl-puff{animation:htl-puff .65s ease-out infinite}
-@keyframes htl-bob{0%,100%{transform:translateY(-1.8px) rotate(-5deg)}50%{transform:translateY(2px) rotate(4deg)}}
-@keyframes htl-rest{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-1.2px) rotate(-2.5deg)}}
-@keyframes htl-flap{0%,100%{transform:rotate(18deg) scaleY(1)}45%{transform:rotate(-38deg) scaleY(-.72)}70%{transform:rotate(-20deg) scaleY(-.35)}}
-@keyframes htl-flap-back{0%,100%{transform:rotate(8deg) scaleY(.9)}45%{transform:rotate(-30deg) scaleY(-.65)}70%{transform:rotate(-14deg) scaleY(-.28)}}
-@keyframes htl-flap-slow{0%,84%,100%{transform:rotate(0deg)}92%{transform:rotate(-22deg)}}
-@keyframes htl-tail-flick{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(12deg)}}
-@keyframes htl-tail-rest{0%,70%,100%{transform:rotate(-4deg)}82%{transform:rotate(14deg)}}
-@keyframes htl-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
-@keyframes htl-puff{0%{opacity:.55;transform:translateX(0) scale(.6)}100%{opacity:0;transform:translateX(-8px) scale(1.4)}}
-@media (prefers-reduced-motion:reduce){.htl-bird,.htl-bird-bob,.htl-bird-bob--rest,.htl-wing,.htl-wing--rest,.htl-wing-back,.htl-tail,.htl-tail--rest,.htl-eye,.htl-puff{animation:none!important;transition:none!important}}
+.htl-text--out{opacity:.78}
+.htl-bird-bob{animation:htl-bob 1.45s cubic-bezier(.45,0,.55,1) infinite}
+.htl-bird-bob--rest{animation:htl-rest 2.4s ease-in-out infinite}
+.htl-doyel{width:52px;height:26px;position:relative;display:block}
+.htl-doyel i{position:absolute;left:-6px;top:-22px;width:64px;height:62.6px;background-size:2400% 100%;filter:drop-shadow(0 1.5px 2.5px rgba(13,38,20,.24));animation:htl-beat .52s steps(24) infinite}
+.htl-doyel--rest i{animation-duration:.72s}
+@keyframes htl-beat{from{background-position:0 0}to{background-position:104.3478% 0}}
+@keyframes htl-bob{0%,100%{transform:translateY(-1.5px) rotate(-2.4deg)}50%{transform:translateY(1.5px) rotate(2.1deg)}}
+@keyframes htl-rest{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-1.4px) rotate(-1.8deg)}}
+@media (prefers-reduced-motion:reduce){.htl-bird,.htl-bird-bob,.htl-bird-bob--rest,.htl-doyel i{animation:none!important;transition:none!important}}
 `;
+
+// The doyel (দোয়েল) is a 3D bird built feather by feather and rendered to one wing beat of 24 frames in a row:
+// scripts/build/doyel.py, `npm run paddy:crew -- --only doyelfly`. The one in the footer landscape is the same bird.
+const BEAT = `url("${import.meta.env.BASE_URL}art/paddy/doyel-beat.webp")`;
 
 function DoyelCaret({ deleting, resting }) {
   return (
-    <span
-      aria-hidden="true"
-      className={`htl-bird ${deleting ? 'htl-bird--back' : 'htl-bird--fwd'}`}
-    >
-      <svg
-        viewBox="-17 -15 36 27"
-        width="32"
-        height="24"
-        className={`overflow-visible drop-shadow-[0_1.5px_3.5px_rgba(13,38,20,0.28)] ${resting ? 'htl-bird-bob--rest' : 'htl-bird-bob'}`}
-      >
-        <defs>
-          <linearGradient id="htl-doyel-back" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#061a12" />
-            <stop offset="48%" stopColor="#145339" />
-            <stop offset="100%" stopColor="#091f16" />
-          </linearGradient>
-          <linearGradient id="htl-doyel-wing" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#0a2419" />
-            <stop offset="65%" stopColor="#1b4332" />
-            <stop offset="100%" stopColor="#071710" />
-          </linearGradient>
-        </defs>
-
-        {/* Delicate trailing breeze puffs while flying */}
-        {!resting && (
-          <g>
-            <circle className="htl-puff" cx="-10" cy="0.5" r="2.2" fill={deleting ? '#e8593a' : '#2f855a'} opacity=".3" />
-            <circle className="htl-puff" style={{ animationDelay: '.28s' }} cx="-12.5" cy="2.5" r="1.5" fill={deleting ? '#f4a261' : '#52b788'} opacity=".25" />
-          </g>
-        )}
-
-        {/* Cocked expressive doyel tail with white outer feathers */}
-        <g className={resting ? 'htl-tail--rest' : 'htl-tail'}>
-          <path d="M-8.5 1.2 L-16.5 -1.6 L-15.2 0.8 L-17.2 2.4 L-9 2.6 Z" fill="#0b2016" />
-          <path d="M-9.5 1.9 L-16.6 1.8 L-15.6 3.1 L-9 2.8 Z" fill="#f8fafc" opacity=".92" />
-        </g>
-
-        {/* Far articulated wing */}
-        <path
-          className={resting ? 'htl-wing-back--rest' : 'htl-wing-back'}
-          d="M-0.5 -1 Q-4 -9.5 -11.5 -8.5 Q-9 -3.2 -4.2 -0.8 Q-2 0 -0.5 0.9 Z"
-          fill="#1f4d3a"
-          opacity=".78"
-        />
-
-        {/* Tucked tiny feet (visible slightly lower when resting) */}
-        <path
-          d={resting ? 'M-1.5 3.6 L-2.4 5.8 M-2.4 5.8 L-1 6.1 M1.2 3.5 L0.6 5.8 M0.6 5.8 L2 6.1' : 'M-2.2 3.4 L-4.5 4.8 M-0.5 3.5 L-2.5 5'}
-          stroke="#4a3728"
-          strokeWidth=".85"
-          strokeLinecap="round"
-          fill="none"
-        />
-
-        {/* Streamlined glossy body & rounded head */}
-        <path
-          d="M-9.8 1.5 Q-6.5 -2.2 -1 -2.2 Q3.5 -3.6 7.8 -2.8 Q10.8 -2.2 11.4 0.1 Q11.8 1.6 9.5 2.4 Q5 4.6 -2.2 3.4 Q-6.8 3.6 -9.8 1.5 Z"
-          fill="url(#htl-doyel-back)"
-        />
-        {/* Iridescent crown/neck sheen */}
-        <path d="M1.5 -2.6 Q5 -3.5 8.5 -2.2" fill="none" stroke="#52b788" strokeWidth=".65" opacity=".45" strokeLinecap="round" />
-
-        {/* Signature crisp white doyel belly & breast */}
-        <path
-          d="M-4.8 1.8 Q0.5 4.7 8.4 2.1 Q9.8 1.6 9.2 0.9 Q4.5 2.2 -1.2 1.8 Q-3.2 1.7 -4.8 1.8 Z"
-          fill="#ffffff"
-        />
-
-        {/* Delicate slightly curved beak */}
-        <path d="M10.4 -1.4 L15.2 -0.5 L10.2 0.35 Z" fill="#1e293b" />
-        <path d="M10.5 -1.1 L14.6 -0.5" stroke="#f59e0b" strokeWidth=".35" opacity=".7" />
-
-        {/* Bright blinking eye with white catchlight */}
-        <g className="htl-eye">
-          <circle cx="8.1" cy="-1.25" r="1.15" fill="#071710" />
-          <circle cx="8.45" cy="-1.55" r=".38" fill="#ffffff" />
-        </g>
-
-        {/* Near sculpted wing with primary feather notches & white doyel wing-bar */}
-        <g className={resting ? 'htl-wing--rest' : 'htl-wing'}>
-          <path
-            d="M1 0.5 Q-1.5 -8.5 -9.8 -12 Q-11.2 -9 -8.8 -6.6 Q-10.2 -5 -7.5 -3.8 Q-5.5 -1.4 -0.4 1.6 Z"
-            fill="url(#htl-doyel-wing)"
-          />
-          {/* White doyel wing-bar */}
-          <path
-            d="M-0.8 -0.1 Q-3.8 -3.6 -7.6 -5.5"
-            fill="none"
-            stroke="#ffffff"
-            strokeWidth="1.35"
-            strokeLinecap="round"
-          />
-          <path
-            d="M-2.2 0.6 Q-5.2 -1.6 -7.8 -2.8"
-            fill="none"
-            stroke="#6ee7b7"
-            strokeWidth=".55"
-            opacity=".72"
-            strokeLinecap="round"
-          />
-        </g>
-      </svg>
+    <span aria-hidden="true" className={`htl-bird ${deleting ? 'htl-bird--back' : 'htl-bird--fwd'}`}>
+      <span className={resting ? 'htl-bird-bob--rest' : 'htl-bird-bob'}>
+        <span className={`htl-doyel ${resting ? 'htl-doyel--rest' : ''}`}><i style={{ backgroundImage: BEAT }} /></span>
+      </span>
     </span>
   );
 }
@@ -187,9 +82,15 @@ export default function HeroTypedLine() {
       return undefined;
     }
     const target = list[idx % list.length];
-    let delay = deleting ? 20 : 42;
-    if (!deleting && text === target) delay = 650;
-    if (deleting && text === '') delay = 140;
+    const len = target.length || 1;
+    const progress = text.length / len;
+    // Gentle ease-in/out pacing: calmer at take-off and landing, steady moderate cruise in the middle.
+    const edgeSlow = progress < 0.14 || progress > 0.86 ? 1.28 : 1;
+    const lastCh = deleting ? target[text.length] : text[text.length - 1];
+    const punctPause = lastCh === ',' || lastCh === '—' || lastCh === ':' ? 85 : 0;
+    let delay = Math.round((deleting ? 40 : 66) * edgeSlow) + punctPause;
+    if (!deleting && text === target) delay = 1650;
+    if (deleting && text === '') delay = 520;
 
     const t = setTimeout(() => {
       if (!deleting && text === target) {

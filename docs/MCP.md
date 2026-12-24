@@ -6,8 +6,8 @@ claim.
 
 ## 1. Agros as an MCP server
 
-Ten read-only tools, all answered from data committed in this repository (no model, no network); the live
-server's `tools/list` was checked against this table on 17 Dec 2026:
+Eleven read-only tools, all answered from data committed in this repository (no model, no network); the live
+server's `tools/list` was checked against this table on 17 Dec 2026 (the local server again on 23 Dec 2026: 11):
 
 | Tool | Answers from | Notes |
 |---|---|---|
@@ -27,7 +27,7 @@ Every tool is annotated `readOnlyHint: true`, `destructiveHint: false`, and its 
 
 **Over HTTP** (`api/mcp.js`, Streamable HTTP, protocol `2025-06-18`, also `2025-03-26` and `2024-11-05`): `POST
 /api/mcp` with one JSON-RPC message. Notifications get `202`, batches `400`, `GET` `405`, bodies over 32 KB `413`.
-Rate-limited (scope `mcp`, 120 a minute) through `api/rateLimit.js`, which fails closed in production without Upstash.
+Rate-limited (scope `mcp`, 120 a minute) through `api/_rateLimit.js`, which fails closed in production without Upstash.
 In dev it is served by `npm run dev` like the other `api/*` routes.
 
 **Over stdio** (local clients):

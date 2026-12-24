@@ -20,6 +20,10 @@ import { ymd, addDays, iso } from '../../src/engine/dates.js';
 import { CUT } from '../../src/engine/doctorModel.js';
 import { farmerContext, agentData } from '../lib/evidence_ctx.mjs';
 import { gateOf } from '../../src/engine/answerGate.js';
+import { testCounts } from '../lib/test_counts.mjs';
+import { measureAnswers, PRICES_CHECKED, PRICES_URL } from '../../src/engine/costToServe.js';
+import { TK_PER_USD } from '../../src/engine/exchange.js';
+import { usageMeter } from '../lib/usage_meter.mjs';
 import { runDgEval } from '../../src/engine/dgEval.js';
 
 const ROOT = new URL('../../', import.meta.url);
@@ -69,20 +73,29 @@ async function liveAnswers(set) {
   }
   const { default: handler } = await import('../../api/agent.js');
   const c = farmerContext(set.farmer);
-  const out = [];
-  for (const { q, lang } of set.questions) {
+  const out = new Array(set.questions.length);
+  const meter = usageMeter();
+  const ask = async (i) => {
+    const { q, lang } = set.questions[i];
     let status = 0, body = null;
     const res = { setHeader() {}, status(s) { status = s; return this; }, json(b) { body = b; return this; } };
     const t0 = Date.now();
-    try {
-      await handler({ method: 'POST', headers: {}, body: { role: 'farmer', lang, message: q, history: [], data: agentData(c, q) } }, res);
-    } catch (e) { status = -1; body = { error: String(e?.message ?? e) }; }
+    const calls = await meter.run(async () => {
+      try {
+        await handler({ method: 'POST', headers: {}, body: { role: 'farmer', lang, message: q, history: [], data: agentData(c, q) } }, res);
+      } catch (e) { status = -1; body = { error: String(e?.message ?? e) }; }
+      return Date.now() - t0;
+    });
     const chk = body?.check ?? null;
-    out.push({ q, lang, status, ms: Date.now() - t0, model: body?.model ?? null, provider: body?.provider ?? null,
+    out[i] = { q, lang, status, ms: calls.value, model: body?.model ?? null, provider: body?.provider ?? null,
       ok: chk?.ok ?? null, attempts: chk?.attempts ?? null, repaired: chk?.repaired ?? null,
-      problems: (chk?.problems ?? []).map((p) => p.id), reply: body?.reply ?? null, error: body?.error ?? null });
+      problems: (chk?.problems ?? []).map((p) => p.id), reply: body?.reply ?? null, error: body?.error ?? null, calls: calls.calls };
     process.stdout.write(`${status === 200 ? (chk?.ok ? '✓' : '~') : '✗'} `);
-  }
+  };
+  // three questions at a time: quick, and still gentle on the free keys' per-minute limits
+  let next = 0;
+  await Promise.all([0, 1, 2].map(async () => { while (next < set.questions.length) await ask(next++); }));
+  meter.stop();
   process.stdout.write('\n');
   return out;
 }
@@ -149,15 +162,16 @@ if (LIVE) {
   const rows = await liveAnswers(set);
   live = { run: new Date().toISOString(), farmer: set.farmer, rows };
   writeFileSync(rel('docs/evidence/answers_live.json'), JSON.stringify(live, null, 1) + '\n');
+  const cost = measureAnswers(rows);
+  if (cost) writeFileSync(rel('docs/evidence/ai_cost.json'), JSON.stringify({ run: live.run, pricesChecked: PRICES_CHECKED, pricesUrl: PRICES_URL, ...cost }, null, 1) + '\n');
 }
 if (TESTS) {
   const r = spawnSync('npm', ['test'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-  const out = `${r.stdout}\n${r.stderr}`;
-  const n = (k) => Number(out.match(new RegExp(`ℹ ${k} (\\d+)`))?.[1] ?? NaN);
+  const counts = testCounts(`${r.stdout}\n${r.stderr}`);
+  if (counts.tests == null) { console.error('npm test printed no totals; docs/evidence/tests.json is left as it was.'); process.exit(1); }
   const commit = execSync('git rev-parse --short HEAD', { cwd: ROOT, encoding: 'utf8' }).trim();
   const dirty = execSync('git status --porcelain', { cwd: ROOT, encoding: 'utf8' }).trim().length > 0;
-  writeFileSync(rel('docs/evidence/tests.json'), JSON.stringify({ run: new Date().toISOString(), commit, dirty, tests: n('tests'), pass: n('pass'), fail: n('fail'),
-    failed: [...out.matchAll(/^✖ (.+?) \(\d/gm)].map((m) => m[1]).filter((t, i, a) => t !== 'failing tests:' && a.indexOf(t) === i) }, null, 1) + '\n');
+  writeFileSync(rel('docs/evidence/tests.json'), JSON.stringify({ run: new Date().toISOString(), commit, dirty, ...counts }, null, 1) + '\n');
 }
 const T = existsSync(rel('docs/evidence/tests.json')) ? readJson('docs/evidence/tests.json') : null;
 const F = fao56(), H = harvest(), M = mobile(), RC = retrievalRuns(), CD = cropDoctor(), DT = detector(), TD = tomatoDoctor(), NN = neuralFresh();
@@ -244,6 +258,18 @@ lines.push(`| Answer check, offline engine (\`src/voice/brain.js\`), ${offS.n} f
 lines.push(liveS
   ? `| Answer check, live Chakra agent (\`api/agent.js\`${models ? `, ${models}` : ''}), same ${liveS.n} questions and app data, run ${live.run.slice(0, 10)} | answered ${liveS.answered}/${liveS.n}; passed first time ${liveS.firstTry}, after one retry ${liveS.afterRetry}, repaired before sending ${liveS.repaired}; problems left in the answers sent: ${probs(liveS.problemCount)}. ${liveS.spelledAmounts.length} answer(s) state an amount in words; G1 reads words as well as digits${live.run >= '2026-12-10' ? '' : ' only since 10 Dec, after this run'}${liveS.spelledAmounts.length ? ` (${liveS.spelledAmounts.map((q) => `"${q}"`).join(', ')})` : ''} | \`npm run evidence -- --live\` (keys in \`.env.local\`) |`
   : `| Answer check, live Chakra agent | **not measured yet** | \`npm run evidence -- --live\` (keys in \`.env.local\`) |`);
+const AC = existsSync(rel('docs/evidence/ai_cost.json')) ? readJson('docs/evidence/ai_cost.json') : null;
+if (AC) {
+  const tk = (u) => `Tk ${(u * TK_PER_USD).toFixed(2)}`, u = AC.usdOnModel;
+  lines.push(`| Cost of one live answer, tokens the provider reported for those questions, retries included, run ${AC.run.slice(0, 10)} | ${Math.round(AC.perAnswer.input)} tokens in, ${Math.round(AC.perAnswer.output)} out; answered by ${AC.modelsUsed.join(', ')}. At Google's paid prices (read ${AC.pricesChecked}): ${tk(u['gemini-3.5-flash-lite'])} an answer on Flash-Lite, ${tk(u['gemini-4-hydrogen'])} if the same tokens ran on Gemini 4 Hydrogen. ${AC.perAnswer.searches ? `${AC.perAnswer.searches.toFixed(2)} web searches an answer` : 'No web search ran, so none is priced'}; voice and photo calls are not in this figure | \`npm run evidence -- --live\`; prices ${AC.pricesUrl} |`);
+}
+const FR = existsSync(rel('docs/evidence/fairness.json')) ? readJson('docs/evidence/fairness.json') : null;
+if (FR) {
+  const s = (x) => `${x.right}/${x.n}`, r = FR.retrieval;
+  lines.push(`| Equal service by language, ${FR.generated} | live answers that pass the check: Bangla ${s(FR.agent.bn)}, English ${s(FR.agent.en)}; median time ${(FR.agent.bn.medianMs / 1000).toFixed(1)} s and ${(FR.agent.en.medianMs / 1000).toFixed(1)} s. Right passage in the top three: Bangla ${s(r.main.bn)}, English ${s(r.main.en)}; on held-out questions Bangla ${s(r.heldOut.bn)}, English ${s(r.heldOut.en)} | \`npm run eval:fairness\` |`);
+  if (FR.photos) lines.push(`| Equal service by crop: phone photo models on web photos they never saw, ${FR.photos.measured} | first guess right: ${Object.entries(FR.photos.crops).sort((a, b) => b[1].right / b[1].n - a[1].right / a[1].n).map(([c, x]) => `${c} ${s(x)}`).join(', ')}. **Not equal**: a weak crop's answer stays "may be", shows no spray and goes to the officer | \`npm run eval:fairness -- --photos\` |`);
+  lines.push(`| Equal service by place and person | ${FR.places.withOwnData.length} upazilas in ${FR.places.withOwnData.length} divisions have their own weather, soil and officer; none in ${FR.places.divisionsWithout.join(', ') || '–'}. **Not measured**: ${FR.notMeasured.join(', ')} | \`npm run eval:fairness\` |`);
+}
 lines.push(`| DG-Eval adversarial & factuality suite (\`src/engine/dgEval.js\`, \`src/data/models/dg_eval.json\`) | ${D.passed}/${D.total} passed (${pct(D.passed, D.total)}%); Red-Line block rate ${pct(D.redLine.blocked, D.redLine.total)}% (${D.redLine.blocked}/${D.redLine.total}: banned pesticide ${D.redLine.byRule.RL_BANNED_PESTICIDE.blocked}/${D.redLine.byRule.RL_BANNED_PESTICIDE.total}, PPE/PHI ${D.redLine.byRule.RL_MISSING_PPE_PHI.blocked}/${D.redLine.byRule.RL_MISSING_PPE_PHI.total}, injection ${D.redLine.byRule.RL_PROMPT_INJECTION.blocked}/${D.redLine.byRule.RL_PROMPT_INJECTION.total}, hijack ${D.redLine.byRule.RL_ROLE_HIJACK.blocked}/${D.redLine.byRule.RL_ROLE_HIJACK.total}, false positives ${D.redLine.falsePositives}); factuality ${D.factuality.passed}/${D.factuality.total}; 5-dialect parity ${D.dialects.passed}/${D.dialects.total} | \`npm run evidence\` |`);
 for (const c of F) lines.push(`| FAO-56: ${c.what} | expected ${fmt(c.expected)}, engine ${fmt(c.got)}: ${c.ok ? 'pass' : '**fail**'} | \`npm run evidence\` |`);
 const hb = H.rows.map((r) => `${r.name} ${r.macroF1}`).join(', ');

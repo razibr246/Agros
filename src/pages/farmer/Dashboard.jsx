@@ -13,15 +13,18 @@ import { IRRIGATION } from '../../engine/crops';
 import { LEVEL_LOOK } from '../../components/fields/look';
 import { seriesNow } from '../../components/fields/useFieldWatch';
 import { readField } from '../../engine/fieldwatch';
+import { seasonNow, weakMatch } from '../../engine/seasonNow';
 import SimpleFarmerDashboard from '../../components/farmer/SimpleFarmerDashboard';
 import RiskLights from '../../components/farmer/RiskLights';
 import ActionCards from '../../components/farmer/ActionCards';
+import { useSignedInFarmer } from '../../accounts/useSignedInFarmer';
 import SellCropCard from '../../components/farmer/SellCropCard';
 import TriangleLoopCard from '../../components/triangle/TriangleLoopCard';
 import { SeasonCycleBotanical } from '../../components/art/AgrosArt';
 
 export default function Dashboard() {
-  const { s, dispatch, T, L, farmer, union, decision: d, chosen, rotation: r, water, weather, stage, today, myAdvisories, unreadAdvisories, confirmedPlan, landConfirmed, clim, myParcels } = useStore();
+  const { mine, name } = useSignedInFarmer();
+  const { s, dispatch, T, L, farmer, union, decision: d, chosen, rotation: r, water, plan, weather, stage, today, myAdvisories, unreadAdvisories, confirmedPlan, landConfirmed, clim, myParcels } = useStore();
   if (s.farmerMode === 'simple') {
     return <SimpleFarmerDashboard />;
   }
@@ -31,6 +34,9 @@ export default function Dashboard() {
   const st = LABEL_STYLE[d.label];
   const ws = WATER_STYLE[water.color];
   const daysTo = daysBetween(today, chosen.hw.start);
+  const weak = weakMatch(chosen, d.options);
+  const season = seasonNow(chosen, today); // never tells a farmer to sow on a day that has passed
+  const nextWater = plan?.first?.d ? Date.parse(plan.first.d) : null;
   const openReqs = s.requests.filter((q) => q.farmerId === farmer.id && q.status === 'open').length;
   const goStep = (n) => dispatch({ type: 'set', patch: { step: n } });
   const planStep = confirmedPlan ? 8 : landConfirmed ? Math.min(s.step + 1, 8) : 0;
@@ -56,18 +62,20 @@ export default function Dashboard() {
         <div className="absolute inset-0 -z-10"><Photo name="seedlings" fill sizes="(min-width: 1200px) 1200px, 100vw" priority /><div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(14,26,22,.94)_0%,rgba(14,26,22,.82)_50%,rgba(14,26,22,.38)_100%)]" /><div className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-mint-400/15 blur-3xl" /><div className="absolute -left-16 -bottom-16 h-64 w-64 rounded-full bg-coral-400/12 blur-3xl" /></div>
         <div className="grid gap-6 p-5 sm:p-8 lg:grid-cols-[1.2fr_.8fr] lg:items-end">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 font-mono text-[12px] font-semibold text-mint-300 backdrop-blur-md">{T(`আসসালামু আলাইকুম, ${farmer.name.bn}`, `Assalamu alaikum, ${farmer.name.en}`)}</p>
-            <h1 className="ag-chrome mt-3 text-[30px] font-bold leading-tight sm:text-[42px]">{L(st)}<span className="em-accent ag-em-grad-dark block">{T(`${chosen.crop.name.bn}, ${chosen.crop.action.bn} ${fmtBangla(chosen.t0, 'bn')}`, `${chosen.crop.name.en}, ${chosen.crop.action.en.toLowerCase()} ${fmtDate(chosen.t0, 'en')}`)}</span></h1>
+            <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 font-mono text-[12px] font-semibold text-mint-300 backdrop-blur-md">{T(`আসসালামু আলাইকুম, ${mine ? name : farmer.name.bn}`, `Assalamu alaikum, ${mine ? name : farmer.name.en}`)}</p>
+            <h1 className="ag-chrome mt-3 text-[30px] font-bold leading-tight sm:text-[42px]">{season.kicker ? L(season.kicker) : L(st)}<span className="em-accent ag-em-grad-dark block">{L(season.line)}</span></h1>
             <p className="mt-3.5 max-w-xl text-[15.5px] leading-7 text-white/85">{T(`${farmer.villageBn}, ${union.meta.full.bn}। আপনার জমির জায়গা, মাটি, সেচের উৎস, ২৫ মৌসুমের আবহাওয়া আর পাশের কৃষকদের পরিকল্পনা মিলিয়ে এই পরামর্শ।`, `${farmer.village}, ${union.meta.full.en}. Based on your field, soil, water source, 25 seasons of weather and your neighbours’ plans.`)}</p>
             <div className="mt-4 flex flex-wrap items-center gap-2.5">
               <Tags list={[climateTag(), 'RULE']} />
               {chosen?.score && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/20 px-2.5 py-0.5 text-[12px] font-semibold text-emerald-200 backdrop-blur-xs">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                  {T(`উপযুক্ততা স্কোর: ${num(chosen.score, 'bn')}/১০০`, `Suitability: ${num(chosen.score, 'en')}/100`)}
+                <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[12px] font-semibold backdrop-blur-xs ${weak ? 'border-amber-300/50 bg-amber-400/20 text-amber-100' : 'border-emerald-400/40 bg-emerald-500/20 text-emerald-200'}`}>
+                  <span className={`h-1.5 w-1.5 rounded-full ${weak ? 'bg-amber-300' : 'bg-emerald-400'}`} />
+                  {T(`এই জমিতে মানায়: ১০০-তে ${num(chosen.score, 'bn')}`, `Fit for this field: ${num(chosen.score, 'en')} of 100`)}
                 </span>
               )}
             </div>
+
+            {weak && <p className="mt-3 max-w-xl rounded-xl border border-amber-300/40 bg-amber-400/15 px-3 py-2 text-[14.5px] leading-6 text-amber-50">{L(weak)}</p>}
 
             {/* Real-time Agro-Climatic HUD Strip (mixed theme colors: coral/gold heat, emerald water, river-teal root moisture, paddy-gold harvest) */}
             <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4 max-w-xl">
@@ -78,8 +86,8 @@ export default function Dashboard() {
               </div>
               <div className="rounded-xl border border-mint-400/35 bg-[linear-gradient(145deg,rgba(77,219,153,.16),rgba(11,22,18,.78))] p-2.5 backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-mint-400/60">
                 <div className="text-[11px] font-medium text-mint-300">{T('সেচ সংকেত', 'Water Status')}</div>
-                <div className="mt-0.5 text-[14.5px] leading-snug font-bold text-emerald-200 break-words">{L(WATER_COLORS[water.color])}</div>
-                <div className="text-[10.5px] text-white/75">{L(stage)}</div>
+                <div className="mt-0.5 text-[14.5px] leading-snug font-bold text-emerald-200 break-words">{season.state === 'open' ? T('এখনো দরকার নেই', 'Not needed yet') : L(WATER_COLORS[water.color])}</div>
+                <div className="text-[10.5px] text-white/75">{season.state !== 'open' && nextWater ? T(`পরের সেচ ${fmtDate(nextWater, 'bn')}`, `next watering ${fmtDate(nextWater, 'en')}`) : L(stage)}</div>
               </div>
               <div className="rounded-xl border border-sky-300/35 bg-[linear-gradient(145deg,rgba(47,138,143,.22),rgba(11,22,18,.78))] p-2.5 backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-sky-300/60">
                 <div className="text-[11px] font-medium text-sky-200">{T('শিকড়ের মাটির পানি', 'Root-zone water')}</div>
@@ -87,9 +95,9 @@ export default function Dashboard() {
                 <div className="text-[10.5px] font-medium text-sky-200">{water.fw?.now ? T(`সর্বোচ্চ ${num(Math.round(water.fw.now.TAW), 'bn')} মিমি · FAO-56 মডেল`, `of ${Math.round(water.fw.now.TAW)} mm · FAO-56 model`) : T('হিসাব নেই', 'Not worked out')}</div>
               </div>
               <div className="rounded-xl border border-paddy-300/40 bg-[linear-gradient(145deg,rgba(237,192,103,.18),rgba(11,22,18,.78))] p-2.5 backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-paddy-300/65">
-                <div className="text-[11px] font-medium text-paddy-200">{T('ফসল তোলার বাকি', 'Days to Harvest')}</div>
-                <div className="mt-0.5 text-[16px] font-bold text-amber-200 tabular">{daysTo > 0 ? num(daysTo, lang) : num(0, lang)} {T('দিন', 'days')}</div>
-                <div className="text-[10.5px] text-white/75">{fmtDate(chosen.hw.start, lang)}</div>
+                <div className="text-[11px] font-medium text-paddy-200">{season.state === 'open' ? T(`${chosen.crop.action.bn}, বাকি`, `Days to ${chosen.crop.action.en.toLowerCase()}`) : T('ফসল তোলার বাকি', 'Days to harvest')}</div>
+                <div className="mt-0.5 text-[16px] font-bold text-amber-200 tabular">{num(Math.max(0, season.state === 'open' ? season.days : daysTo), lang)} {T('দিন', 'days')}</div>
+                <div className="text-[10.5px] text-white/75">{fmtDate(season.state === 'open' ? chosen.t0 : chosen.hw.start, lang)}</div>
               </div>
             </div>
           </div>

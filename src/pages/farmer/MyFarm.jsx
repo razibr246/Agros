@@ -10,6 +10,7 @@ import FieldBoundary from '../../components/fields/FieldBoundary';
 import FieldRisks from '../../components/fields/FieldRisks';
 import FieldRiskMap from '../../components/fields/FieldRiskMap';
 import LandsatThen from '../../components/fields/LandsatThen';
+import { OwnFieldForm, RemoveOwnField } from '../../components/farmer/OwnField';
 import SoilTestCard from '../../components/fields/SoilTestCard';
 import { seriesNow } from '../../components/fields/useFieldWatch';
 import { readField } from '../../engine/fieldwatch';
@@ -18,7 +19,8 @@ import { TEXTURE } from '../../engine/soil';
 
 
 export default function MyFarm() {
-  const { s, dispatch, T, L, toast, union, soil, chosen, confirmedPlan, landConfirmed, myParcels, activeParcel, upazila, activeFieldIot } = useStore();
+  const { s, dispatch, T, L, toast, union, soil, chosen, confirmedPlan, landConfirmed, myParcels, activeParcel, upazila, activeFieldIot, farmer } = useStore();
+  const own = !!farmer.own; // the signed-in farmer's own field, not a sample one from the office register
   const lang = s.lang;
   const [selectedId, setSelectedId] = useState(activeParcel?.id ?? null);
   const [focusAll, setFocusAll] = useState(true); // the map opens on every field at once
@@ -58,13 +60,15 @@ export default function MyFarm() {
             <MapPinned size={15} aria-hidden="true" />{T('আমার জমি', 'My fields')}
           </p>
           <h1 className="mt-2 text-[30px] font-bold leading-tight sm:text-[38px]">{myParcels.length > 1 ? T('আপনার সব জমি, এক মানচিত্রে', 'All your fields on one map') : T('মানচিত্রে আপনার জমি', 'Your field on the map')}</h1>
-          <p className="mt-3 max-w-xl text-[15.5px] leading-7 text-white/90">{myParcels.length
+          <p className="mt-3 max-w-xl text-[15.5px] leading-7 text-white/90">{own
+            ? T(`আপনার দেওয়া ${num(myParcels.length, 'bn')}টি জমি, মোট ${num(totalDec / 33, 'bn', { dp: 1 })} বিঘা। জমির এখনকার অবস্থা উপগ্রহের ছবি থেকে দেখুন।`, `${myParcels.length} field${myParcels.length > 1 ? 's' : ''} you entered, ${num(totalDec / 33, 'en', { dp: 1 })} bigha in all. See how it looks now from the satellite.`)
+            : myParcels.length
             ? T(`${upazila.name.bn} উপজেলা কৃষি অফিসে আপনার নামে ${num(myParcels.length, 'bn')}টি জমি আছে, মোট ${num(totalDec / 33, 'bn', { dp: 1 })} বিঘা, ${num(unionsCount, 'bn')}টি ইউনিয়নে। প্রতিটি জমির এখনকার অবস্থা উপগ্রহের ছবি থেকে দেখুন।`, `The ${upazila.name.en} upazila agriculture office has ${myParcels.length} fields in your name, ${num(totalDec / 33, 'en', { dp: 1 })} bigha in ${unionsCount} union${unionsCount > 1 ? 's' : ''}. See how each one looks now from satellite pictures.`)
             : T('গ্রামের নাম লিখে খুঁজুন, উপগ্রহের ছবিতে নিজের জমি চিনে পিন বসান, তারপর মাপ আর সেচের উৎস দিয়ে নিশ্চিত করুন।', 'Search your village, find your field on the satellite picture and drop the pin, then add the size and water source and confirm.')}</p>
           <div className="mt-4 flex flex-wrap items-center gap-2">
-            {landConfirmed ? <Badge tone="dark" className="!border-white/30 !bg-white/15"><CheckCircle2 size={13} />{T('অফিসে নিবন্ধিত', 'Registered with the office')}</Badge> : <Badge tone="amber">{T('জমি এখনো নিশ্চিত হয়নি', 'Field not confirmed yet')}</Badge>}
+            {own ? <Badge tone="dark" className="!border-white/30 !bg-white/15"><CheckCircle2 size={13} />{T('আপনার অ্যাকাউন্টের জমি', 'Saved with your account')}</Badge> : landConfirmed ? <Badge tone="dark" className="!border-white/30 !bg-white/15"><CheckCircle2 size={13} />{T('অফিসে নিবন্ধিত', 'Registered with the office')}</Badge> : <Badge tone="amber">{T('জমি এখনো নিশ্চিত হয়নি', 'Field not confirmed yet')}</Badge>}
             {needLook > 0 && <Badge tone="amber">{T(`${num(needLook, 'bn')}টি জমিতে নজর দরকার`, `${needLook} field${needLook > 1 ? 's' : ''} to look at`)}</Badge>}
-            <Tags list={['REAL', 'AI', 'DEMO']} />
+            <Tags list={['REAL', 'AI', own ? 'OWN' : 'DEMO']} />
           </div>
           </div>
           {myParcels.length > 0 && (
@@ -74,7 +78,7 @@ export default function MyFarm() {
                   <span className="grid h-10 w-10 place-items-center rounded-2xl bg-white/15 text-paddy-300 ring-1 ring-white/15"><Sprout size={19} aria-hidden="true" /></span>
                   <div>
                     <h2 className="text-[15px] font-bold">{T('জমির এক নজরে', 'Field overview')}</h2>
-                    <p className="text-[12px] text-white/70">{T('আপনার নিবন্ধিত জমি', 'Your registered fields')}</p>
+                    <p className="text-[12px] text-white/70">{own ? T('আপনার দেওয়া জমি', 'Fields you entered') : T('আপনার নিবন্ধিত জমি', 'Your registered fields')}</p>
                   </div>
                 </div>
                 <Satellite size={18} className="text-white/70" aria-hidden="true" />
@@ -102,6 +106,8 @@ export default function MyFarm() {
         </div>
       </section>
 
+      <OwnFieldForm />
+
       {myParcels.length > 0 ? (
         <>
           <Card className="p-4 sm:p-5" data-tour="farm-map">
@@ -115,7 +121,7 @@ export default function MyFarm() {
                   </div>
                   <span className="shrink-0 rounded-full bg-primary-50 px-2.5 py-1 text-[12px] font-semibold text-primary-800 ring-1 ring-primary-100">{T(`মোট ${num(totalDec, 'bn')} শতক`, `${totalDec} decimals`)}</span>
                 </div>
-                <ul className="my-farm-field-options space-y-2" aria-label={T('নিবন্ধিত জমির তালিকা', 'Registered fields')}>
+                <ul className="my-farm-field-options space-y-2" aria-label={own ? T('জমির তালিকা', 'Fields') : T('নিবন্ধিত জমির তালিকা', 'Registered fields')}>
                   {myParcels.map((p, i) => {
                     const r = readingOf(p.id), look = LEVEL_LOOK[levels[p.id]], on = p.id === selected?.id;
                     return (
@@ -139,7 +145,7 @@ export default function MyFarm() {
                   })}
                 </ul>
                 <Button variant="secondary" onClick={() => openEditor('add')} className="mt-3" data-tour="farm-add"><Plus size={16} />{T('আরেকটি জমি যোগ করুন', 'Add another field')}</Button>
-                <p className="mt-2 flex gap-1.5 text-[12.5px] leading-5 text-muted"><Satellite size={14} className="mt-0.5 shrink-0" />{T('জমির অবস্থান উপজেলা কৃষি অফিস দিয়েছে। কোনোটা ভুল হলে নিজে ঠিক করে দিন, অফিস যাচাই করবে।', 'The upazila agriculture office entered where each field is. If one is wrong, correct it and the office will check.')}</p>
+                <p className="mt-2 flex gap-1.5 text-[12.5px] leading-5 text-muted"><Satellite size={14} className="mt-0.5 shrink-0" />{own ? T('জমির জায়গা আপনি নিজে দিয়েছেন। ভুল হলে জমি বেছে অবস্থান ঠিক করুন।', 'You marked where the field is. If it is wrong, choose the field and correct it.') : T('জমির অবস্থান উপজেলা কৃষি অফিস দিয়েছে। কোনোটা ভুল হলে নিজে ঠিক করে দিন, অফিস যাচাই করবে।', 'The upazila agriculture office entered where each field is. If one is wrong, correct it and the office will check.')}</p>
               </div>
             </div>
           </Card>
@@ -149,6 +155,7 @@ export default function MyFarm() {
               onPlan={planThis} onEdit={() => openEditor('edit')} onReading={(id, r) => setLive((x) => (x[id] === r ? x : { ...x, [id]: r }))} /></div>
           )}
           {selected && editing !== 'add' && <FieldBoundary parcel={selected} />}
+          {selected?.own && editing !== 'add' && <RemoveOwnField parcel={selected} count={myParcels.length} />}
           {selected && editing !== 'add' && <FieldRisks parcel={selected} />}
           {selected && editing !== 'add' && <LandsatThen parcel={selected} />}
           {editing !== 'add' && <FieldRiskMap upazilaId={upazila.id} highlight={selected?.id} />}

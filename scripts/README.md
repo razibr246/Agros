@@ -64,6 +64,7 @@ The live forecast and the Sentinel-2 pictures on the Today page are fetched in t
 | `fetch:sedac` | `fetch/sedac.mjs` | NASA SEDAC density, low coast, cropland per upazila, `src/data/region/sedac.json` |
 | `fetch:giovanni` | `fetch/giovanni.mjs` | NASA Giovanni IMERG monthly rain check, `src/data/climate/giovanni.json` (needs `EARTHDATA_TOKEN` in `.env.local`) |
 | `fetch:hats` | `fetch/hat-bazars.mjs` | Every hat and bazar of the seven upazilas, union by union, from the upazila and union pages of the national portal (bangladesh.gov.bd), with lease, area and source URL: `src/data/market/hat_bazars.json`. Keeps an upazila's previous list when a portal returns under 70% of it. Weekly in `refresh-data.sh full` |
+| `fetch:national` | `fetch/national.py` | Yields 1981–2016 (GDHY) and monsoon rain and spring heat since 2001 (NASA POWER) for all 507 places, for the admin portal: `src/data/region/national_crops.json` |
 | `fetch:offices` | `fetch/dae-offices.mjs` | Every upazila agriculture office (507): the head officer, title and phones exactly as the DAE upazila page publishes them (email only if .gov.bd; no other staff, no photos), placed at the upazila headquarters: `src/data/region/agri_offices.json`. Keeps an office's earlier reading when its page fails. Weekly in `refresh-data.sh full` |
 | `fetch:dam-prices` | `fetch/dam-district-prices.mjs` | Daily farm-product retail prices (low–high, trend) from the price ticker on each district DAM office portal (dam.<district>.gov.bd): `src/data/market/dam_district_prices.json`. Keeps a district's last list, marked `stale`, when its portal fails |
 | `data:build` | `build/build_godagari_*.py`, `build/build_bangladesh_crops.py` | Boundaries, places, land use, national crop map, `src/data/geo/` |
@@ -71,6 +72,7 @@ The live forecast and the Sentinel-2 pictures on the Today page are fetched in t
 | `data:field-shapes` | `build/sample_field_shapes.mjs` | Sample outlines for the demo fields: a real field's edge in the Esri photo near each pin (found by `src/engine/fielddetect.js`, or hand-traced in `build/sample_field_traces.json`), `src/data/fields/sample_shapes.json`. `--debug <dir>` writes each photo with the outline and a pixel grid |
 | `data:srdi` | `build/build_srdi_frs.mjs` | SRDI fertilizer doses per union, `src/data/soil/srdi_frs.json` |
 | `data:fields` | `build/build_field_watch.py` | Sentinel-2 field watch, `src/data/fields/field_watch.json` |
+| `data:field-around` | `build/build_field_around.py` | Land cover and green cover 300 m round each field, `src/data/fields/field_around.json`; after `data:fields` |
 | `data:prices` | `build/build_market_prices.py` | DAM weekly prices, `src/data/market/market_dhaka.json` |
 | `data:seasons` | `build/build_price_seasons.py` | Price-dip months and FAOSTAT yields, `src/data/market/` |
 | `data:aman` | `build/build_aman_radar.mjs`, `build/build_aman_hazards.mjs` | Sentinel-1 Aman radar and hazards, `src/data/radar/`, `public/aman/` |
@@ -86,3 +88,9 @@ The live forecast and the Sentinel-2 pictures on the Today page are fetched in t
 | `sync:voice` | `sync-voice.mjs` | The voice brain, into `services/voice-agent/` |
 | — | `fetch/krishoker_janala.mjs`, `fetch/bari_handbook.mjs` | Check that every step in `src/data/knowledge/disease_remedies.js` is on its page in the government guide (`--check`) or BARI's handbook (needs the read text in `.cache/bari_handbook/`) |
 | `design:voice` | `design-bangla-voice.mjs` | Creates a reusable Gemini voice persona for conversational Bangladeshi female Bangla; saves a preview WAV to `.cache/voice/` and prints the voice ID to configure |
+| `films:home` | `build/home_films.mjs`, `build/film/` | The home page's 3D films (Blender and ffmpeg, hours): `public/film/`, `src/data/media/home_films.json` |
+| `paddy:crew` | `build/paddy_crew.mjs`, `build/paddy_crew.py`, `build/doyel.py`, `build/paddy_crew.json` | The people and the doyel in the home footer landscape (and the typed line's doyel), posed and rendered in Blender: `public/art/paddy/*.webp`, `src/components/art/paddy/crew.json` |
+| `paddy:land` | `build/paddy_land.mjs`, `build/paddy_land.py`, `build/film/world.py` | The country round them: far bank, palms, boats, egrets, rice hills, the bund and clouds: `public/art/paddy/land-*.webp`, `src/components/art/paddy/land.json` |
+| (run by hand) | `build/exchange_models.py` | The truck, sacks, racks and trees of the 3D maps, made in Blender: `public/models/exchange/exchange.glb` |
+| (run by hand) | `build/build_exchange_ground.mjs` | The country's satellite picture, night lights and outline: `public/geo/bd_ground.webp`, `bd_night.webp`, `bd_outline.json` |
+| (run by hand) | `fetch/osm_roads.mjs`, `build/build_roads_fine.mjs` | The fine lines of the main roads: `public/geo/roads_fine.bin` |

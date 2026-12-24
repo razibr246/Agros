@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { makeAccountsHandler, memoryStore } from './_accounts.js';
+import { makeAccountsHandler, memoryStore, passwordMark } from './_accounts.js';
 import { makeBazarHandler, memoryBazarStore } from './_bazar.js';
 import { accountId } from '../src/engine/accounts.js';
 
@@ -57,13 +57,15 @@ describe('api/bazar', () => {
     const officer = { headers: {} };
     await accts.insert({ id: 'AC-OFFICER01', role: 'officer', name: 'UAO Dhamrai', phone: '01711000399', upazila: 'dhaka-dhamrai', status: 'active', password_hash: 'x', created_at: new Date().toISOString() });
     const { SignJWT } = await import('jose');
-    officer.headers.cookie = `agros_session=${await new SignJWT({ role: 'officer', upz: 'dhaka-dhamrai' }).setProtectedHeader({ alg: 'HS256' }).setSubject('AC-OFFICER01').setIssuer('agros').setAudience('agros-accounts').setIssuedAt().setExpirationTime('1h').sign(new TextEncoder().encode(DEV.AGROS_SESSION_SECRET))}`;
+    officer.headers.cookie = `agros_session=${await new SignJWT({ role: 'officer', upz: 'dhaka-dhamrai', pv: passwordMark({ password_hash: 'x' }) }).setProtectedHeader({ alg: 'HS256' }).setSubject('AC-OFFICER01').setIssuer('agros').setAudience('agros-accounts').setIssuedAt().setExpirationTime('1h').sign(new TextEncoder().encode(DEV.AGROS_SESSION_SECRET))}`;
     const office = await call(B, { method: 'GET', headers: officer.headers, query: { op: 'office' } });
     assert.equal(office.body.posts.length, 1);
     assert.equal(office.body.offers.length, 1);
     assert.equal((await call(B, { method: 'GET', headers: buyer.headers, query: { op: 'office' } })).statusCode, 403);
     const all = JSON.stringify([post, board, off, fmine, acc, bmine, office].map((r) => r.body));
     assert.doesNotMatch(all, /AC-|ownerId|buyerId/, 'no account id leaves the server: it is a hash of the phone');
+    await accts.update(farmer.id, { password_hash: 'changed' });
+    assert.equal((await call(B, { method: 'GET', headers: farmer.headers, query: { op: 'mine' } })).statusCode, 401, 'a session from before a password change is nobody');
   });
 
   it('closing a post declines what was waiting; bad input is refused', async () => {

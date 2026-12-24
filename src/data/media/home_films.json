@@ -1,0 +1,38 @@
+{
+ "made": "Blender",
+ "films": {
+  "officer": {
+   "seconds": 18.33,
+   "small": true,
+   "shots": [
+    "report",
+    "orbit",
+    "fields",
+    "advice",
+    "alert"
+   ],
+   "starts": [
+    0,
+    3.75,
+    5.75,
+    8.75,
+    13.17
+   ]
+  },
+  "drought": {
+   "seconds": 12
+  },
+  "flood": {
+   "seconds": 6
+  },
+  "godagari": {
+   "seconds": 6
+  },
+  "gowainghat": {
+   "seconds": 6
+  },
+  "dacope": {
+   "seconds": 6
+  }
+ }
+}

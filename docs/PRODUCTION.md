@@ -9,7 +9,7 @@ claim only after the load test in step 5 passes.
 - The app is a static single-page build. Pages, scripts, maps and data files are served from Vercel's CDN with
   long-lived cache headers (`vercel.json`: `/assets/*` immutable for a year). The calculations run in each person's
   browser, so most traffic never reaches a server at all.
-- Server functions (`api/*`) are stateless and rate limited per IP through Upstash Redis (`api/rateLimit.js`,
+- Server functions (`api/*`) are stateless and rate limited per IP through Upstash Redis (`api/_rateLimit.js`,
   which fails closed in production).
 
 ## Land applications (SmartLand): demo vs live
@@ -22,8 +22,9 @@ In live mode:
 
 | Concern | How it is handled |
 | --- | --- |
-| Who someone is | Auth0 access token (RS256), with its signature, issuer and audience verified on every request (`jose`). The request body is never trusted for identity. |
-| Officers | Rows in `land_officers`, added by an administrator. Nobody can self-register as an officer. |
+| Who someone is | The Agros account's session cookie (the account row is read again on every request), or an Auth0 access token (RS256) with its signature, issuer and audience verified (`jose`). Needs `DATABASE_URL` and either `AGROS_SESSION_SECRET` or Auth0. The request body is never trusted for identity. |
+| Officers | An officer account appointed at `/admin/appoint` sees its own upazila; with Auth0, rows in `land_officers`. Nobody can self-register as an officer. |
+| Land agent | Fixed rules, not AI. Runs on the server when an application is sent, answered or witnessed, writes `agent_check` to the log, and never changes a status. |
 | Jurisdiction | An officer sees and acts only on their upazila (`office_upazila`); a farmer sees and acts only on their own applications. Tested in `api/land.test.js`. |
 | Input | The server re-runs `validateApplication` / `applyAction` from `src/engine/landApplication.js`. |
 | Abuse | 20 writes and 120 reads per minute per IP, and at most 10 applications per account per day. |
@@ -42,8 +43,9 @@ In live mode:
    - `psql "$DATABASE_URL" -f db/postgres/agros_platform.sql` (Farmers, Buyers, Officers, Harvest Lots, Direct Chat, Orders & Escrow, Krishi Chatal, Watchlist, Call Logs, and SHA-256 `agros_audit_log`)
    Use a pooled connection string, enable autoscaling and point-in-time restore, and revoke `UPDATE, DELETE` on `land_audit` and `agros_audit_log` from the app role.
    The platform APIs (`api/users.js`, `api/market.js`, `api/community.js`) use keyset cursor pagination, Upstash Redis read-through caching, and optimistic locking (`409 Conflict` on concurrent lot/order edits) for 1M–10M user scale.
+   The live truck map between two phones (`api/_track.js`) needs `agros_trips` and `agros_trip_fixes`, at the end of `db/postgres/accounts.sql`: apply that file again (`node scripts/db/migrate_neon.mjs`). Without them `/api/track` fails and the rest works.
 3. **Rate limiting**: connect Upstash Redis so that `KV_REST_API_URL` and `KV_REST_API_TOKEN` are set.
-4. **Officers**: insert each verified officer:
+4. **Officers**: appoint each at `/admin/appoint`. Only with Auth0, insert the verified officer instead:
    `insert into land_officers (sub, upazila, added_by) values ('auth0|…', 'godagari', '<admin>');`
 5. **Load test before any public claim**: run k6 or Artillery against a preview deployment, at expected peak (for
    example 500 requests per second on `GET /api/land`), with a separate test database. Record p95 latency and the
@@ -51,6 +53,14 @@ In live mode:
 6. **Legal and privacy**: Bangladesh data-protection rules, a privacy notice in Bangla, retention periods for
    applications, and a written agreement with the Department of Agricultural Extension before any office uses it.
    This needs people, not code.
+
+## Accounts: steps to go live
+
+1. Apply the schema to the live database first: `node scripts/db/migrate_neon.mjs --dry-run`, then without it.
+2. Set `AGROS_SESSION_SECRET` (32+ characters) and at least one way to send a code: `SMS_GATE_*` or `BULKSMSBD_*`, `TELEGRAM_BOT_USERNAME` with `AGROS_N8N_BOT_SECRET`, or `RESEND_API_KEY` with `OTP_EMAIL_FROM`.
+   Without SMS or Telegram an appointed officer cannot set a password.
+3. Make the first admin: `node --env-file=<live env> scripts/db/appoint_officer.mjs --phone 01… --role admin --name "…"`. That admin appoints officers at `/admin/appoint`.
+4. Run `npm run check:deploy`.
 
 ## Not built, on purpose
 
