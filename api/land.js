@@ -20,7 +20,7 @@ import { sqlClient, setSecurityHeaders, attachRequestId, verifyPlatformToken, sh
 import { validateAccount, validateApplication, buildApplication, applyAction, applicationId, addWitness } from '../src/engine/landApplication.js';
 import { UPAZILAS } from '../src/data/upazilas.js';
 import { UNIONS } from '../src/data/demo.js';
-import { withAgentCheck } from '../src/engine/landCase.js';
+import { withAgentCheck, farmerView } from '../src/engine/landCase.js';
 import { appUpazila } from '../src/engine/upazilaIds.js';
 import { readLiveSession, sessionSecret } from './_accounts.js';
 import { landPlace } from './_landPlaces.js';
@@ -40,6 +40,18 @@ export async function verifyToken(req, env = process.env, opts = {}) {
 const sha = (s) => sha256Hex(s);
 const err = (res, status, en, bn = en) => res.status(status).json({ error: { en, bn } });
 const UPZ = Object.keys(UPAZILAS);
+// A field needs far fewer corners than this, even walked with a phone; more would only make the overlap check slow for everyone.
+export const MAX_CORNERS = 1000;
+const eachCorner = (c, fn) => { if (Array.isArray(c)) { if (typeof c[0] === 'number') fn(c); else for (const x of c) eachCorner(x, fn); } };
+export function cornerCount(g) { let n = 0; eachCorner(g?.coordinates ?? g?.geometry?.coordinates, () => { n += 1; }); return n; }
+function boxOf(g) { const b = [Infinity, Infinity, -Infinity, -Infinity]; eachCorner(g?.coordinates ?? g?.geometry?.coordinates, ([x, y]) => { b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y); }); return b; }
+const touch = (a, b) => a[0] <= b[2] && b[0] <= a[2] && a[1] <= b[3] && b[1] <= a[3];
+/** Only applications that can clash are compared corner by corner: boxes that touch, or the same dag written in the claim. */
+export function mayClash(app, others) {
+  const box = boxOf(app.boundary), dag = String(app.claim?.dag ?? '').trim();
+  return others.filter((o) => (dag && String(o.claim?.dag ?? '').trim() === dag) || (o.boundary && touch(box, boxOf(o.boundary))));
+}
+const seenBy = (me, app) => (me.role === 'officer' ? app : farmerView(app));
 const docOf = (row) => (typeof row.doc === 'string' ? JSON.parse(row.doc) : row.doc);
 
 async function whoAmI(sql, sub) {
@@ -62,7 +74,7 @@ async function accountPerson(req, env, sql) {
 }
 const agentCheck = async (sql, app, at) => {
   const near = await sql('select doc from land_applications where office_upazila = $1 order by updated_at desc limit 500', [app.officeUpazila]);
-  return withAgentCheck(app, landPlace(app, near.map(docOf)), at);
+  return withAgentCheck(app, landPlace(app, mayClash(app, near.map(docOf))), at);
 };
 
 // Writes every log entry after the first `from` ones, each chained to the one before.
@@ -99,7 +111,7 @@ export function makeHandler({ env = process.env, sql: sqlIn, verify = verifyToke
         const rows = me.role === 'officer'
           ? await sql('select doc from land_applications where office_upazila = $1 order by updated_at desc limit 500', [me.upazila])
           : await sql('select doc from land_applications where applicant_sub = $1 order by updated_at desc limit 100', [sub]);
-        return res.status(200).json({ me, apps: rows.map(docOf) });
+        return res.status(200).json({ me, apps: rows.map((r) => seenBy(me, docOf(r))) });
       }
       const body = parseBody(req.body);
       if (!body.ok) return err(res, 400, 'Malformed JSON.');
@@ -117,6 +129,8 @@ export function makeHandler({ env = process.env, sql: sqlIn, verify = verifyToke
 
       if (op === 'submit') {
         if (me.role !== 'farmer') return err(res, 403, 'Only farmers file applications.', 'শুধু কৃষক আবেদন করেন।');
+        const drawn = body.value.form?.boundary; // measured before anything works on it
+        if (JSON.stringify(drawn ?? null).length > 200000 || cornerCount(drawn) > MAX_CORNERS) return err(res, 413, `The boundary has too many corners (at most ${MAX_CORNERS}).`, `সীমানায় কোণ অনেক বেশি (সর্বোচ্চ ${MAX_CORNERS}টি)।`);
         const v = validateApplication(body.value.form);
         if (!v.ok) return res.status(400).json({ error: Object.values(v.errors)[0], errors: v.errors });
         const upz = appUpazila(v.value.upazila) ?? (UPZ.includes(v.value.upazila) ? v.value.upazila : null);
@@ -124,7 +138,6 @@ export function makeHandler({ env = process.env, sql: sqlIn, verify = verifyToke
         v.value.upazila = upz;
         // an account's farmer gets their row here, from the account itself, never from the request
         if (person) await sql('insert into land_accounts (sub, name, email, phone, role, upazila, union_id) values ($1,$2,$3,$4,$5,$6,$7) on conflict (sub) do nothing', [sub, me.name, '', me.phone, 'farmer', me.upazila, me.union]);
-        if (JSON.stringify(v.value.boundary).length > 200000) return err(res, 413, 'Boundary too large.');
         const [{ n }] = await sql("select count(*)::int as n from land_applications where applicant_sub = $1 and created_at > now() - interval '1 day'", [sub]);
         if (n >= 10) return err(res, 429, 'At most 10 applications a day.', 'দিনে সর্বোচ্চ ১০টি আবেদন।');
         const [{ seq }] = await sql("select nextval('land_app_seq')::int as seq");
@@ -132,7 +145,7 @@ export function makeHandler({ env = process.env, sql: sqlIn, verify = verifyToke
         const app = await agentCheck(sql, buildApplication({ id: sub, name: me.name, phone: me.phone, link: me.link }, v.value, { id: applicationId(new Date().getUTCFullYear(), seq % 100000), at }), at);
         await sql('insert into land_applications (id, applicant_sub, office_upazila, status, doc) values ($1,$2,$3,$4,$5)', [app.id, sub, app.officeUpazila, app.status, JSON.stringify(app)]);
         await writeAudit(sql, app, 0, '0');
-        return res.status(201).json({ app });
+        return res.status(201).json({ app: seenBy(me, app) });
       }
 
       if (op === 'act') {
@@ -147,7 +160,7 @@ export function makeHandler({ env = process.env, sql: sqlIn, verify = verifyToke
         if (!done.length) return err(res, 409, 'Someone else changed this application; reload it.', 'অন্য কেউ আবেদনটি বদলেছেন; আবার খুলুন।');
         const [prev] = await sql('select sha256 from land_audit where app_id = $1 order by seq desc limit 1', [app.id]);
         await writeAudit(sql, r.app, app.audit.length, prev?.sha256 ?? '0');
-        return res.status(200).json({ app: r.app });
+        return res.status(200).json({ app: seenBy(me, r.app) });
       }
       // A neighbour's word on one side of the four boundaries, recorded by the office after a call or a visit. (Neighbours
       // answering from their own accounts need a way to find the field first; until then only the office records it.)

@@ -99,6 +99,16 @@ describe('api/accounts', () => {
     assert.equal(locked.statusCode, 423, 'even the right password waits out the lock');
   });
 
+  it('thirty guesses at the same moment still get five tries', async () => {
+    const store = memoryStore();
+    const h = makeAccountsHandler({ env: DEV, store, rateLimit: okLimit });
+    await call(h, { method: 'POST', body: { ...signup, role: 'farmer' } });
+    const bad = { op: 'login', role: 'farmer', phone: '01811223344', password: 'not the password!' };
+    const rs = await Promise.all(Array.from({ length: 30 }, () => call(h, { method: 'POST', body: bad })));
+    assert.equal(rs.filter((r) => r.statusCode === 401).length, 5);
+    assert.equal(rs.filter((r) => r.statusCode === 423).length, 25);
+  });
+
   it('the per-IP limit answers 429 with Retry-After', async () => {
     const h = makeAccountsHandler({ env: DEV, store: memoryStore(), rateLimit: async () => ({ ok: false, status: 429, retryAfter: 60 }) });
     const r = await call(h, { method: 'POST', body: signup });

@@ -95,6 +95,20 @@ export function withAgentCheck(app, ctx, at) {
   return { ...app, updatedAt: at, agent, audit: addAudit(app, { at, by: LAND_AGENT, role: 'agent', action: 'agent_check', from: app.status, to: app.status, reason: `${v.band} ${v.score ?? '-'}/100${next ? `; ${next}` : ''}` }) };
 }
 
+/**
+ * What the applicant may see of their own application: that the agent checked it and what they can put right themselves.
+ * Not that it clashes with someone else's (whose, how badly, or what the office was advised to do): that would tell a person
+ * filing guesses where other people's applications lie. The office sees everything and talks to both sides.
+ */
+const OTHERS = new Set(['V6_OVERLAP', 'V7_DUPLICATE_CLAIM']);
+export function farmerView(app) {
+  return {
+    ...app,
+    ...(app.agent ? { agent: { at: app.agent.at, look: (app.agent.look ?? []).filter((id) => !OTHERS.has(id)) } } : {}),
+    audit: (app.audit ?? []).map((e) => (e.action === 'agent_check' ? { ...e, reason: null } : e)),
+  };
+}
+
 const STATE = { pass: 'done', warn: 'attention', fail: 'attention', unavailable: 'not_available' };
 const worst = (list) => (list.includes('attention') ? 'attention' : list.includes('waiting') ? 'waiting' : list.every((s) => s === 'not_available') ? 'not_available' : 'done');
 

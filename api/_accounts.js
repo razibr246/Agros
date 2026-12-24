@@ -80,6 +80,13 @@ export function memoryStore() {
     async get(id) { return rows.get(id) ?? null; },
     async insert(row) { if (rows.has(row.id)) return false; rows.set(row.id, { public_id: `p-${randomBytes(16).toString('hex')}`, ...row }); return true; },
     async update(id, patch) { const r = rows.get(id); if (!r) return null; const n = { ...r, ...patch }; rows.set(id, n); return n; },
+    async takeTry(id, at, lockUntil, max) {
+      const r = rows.get(id);
+      if (!r || (r.locked_until && new Date(r.locked_until) > new Date(at))) return false;
+      const n = Number(r.failed_count ?? 0) + 1;
+      rows.set(id, { ...r, failed_count: n >= max ? 0 : n, locked_until: n >= max ? lockUntil : null });
+      return true;
+    },
     async all() { return [...rows.values()]; },
     async codes(upazila, role) { return [...rows.values()].filter((r) => r.upazila === upazila && r.role === role).map((r) => r.details?.memberCode); },
     async pending(upazila) { return [...rows.values()].filter((r) => needsOffice({ status: r.status, land: r.details?.land }) && (!upazila || r.upazila === upazila)).sort((a, b) => String(a.created_at).localeCompare(String(b.created_at))); },
@@ -122,6 +129,14 @@ export function sqlStore(sql) {
       const sets = cols.map((c, i) => `${c} = $${i + 2}${JSONB.has(c) ? '::jsonb' : ''}`).join(', ');
       const [r] = await sql(`UPDATE agros_accounts SET ${sets} WHERE id = $1 RETURNING *`, [id, ...cols.map((c) => (JSONB.has(c) && p[c] != null ? JSON.stringify(p[c]) : p[c]))]);
       return row(r);
+    },
+    // The try is counted before the password is looked at, in one statement, so a hundred requests at once still get five tries.
+    async takeTry(id, at, lockUntil, max) {
+      const rs = await sql(
+        `UPDATE agros_accounts SET failed_count = CASE WHEN failed_count + 1 >= $4 THEN 0 ELSE failed_count + 1 END,
+                locked_until = CASE WHEN failed_count + 1 >= $4 THEN $3::timestamptz ELSE NULL END
+          WHERE id = $1 AND (locked_until IS NULL OR locked_until <= $2::timestamptz) RETURNING id`, [id, at, lockUntil, max]);
+      return rs.length === 1;
     },
     async codes(upazila, role) {
       const rs = await sql("SELECT details->>'memberCode' AS code FROM agros_accounts WHERE upazila = $1 AND role = $2", [upazila, role]);
@@ -260,12 +275,10 @@ export function makeAccountsHandler({ env = process.env, store: storeIn, rateLim
   // One password try with the lockout: 'ok', 'wrong' or 'locked'.
   const tryPassword = async (store, row, pw) => {
     if (!row || (row.locked_until && new Date(row.locked_until) > now())) { await verifyPassword(pw, DUMMY_HASH); return row ? 'locked' : 'wrong'; }
-    if (!(await verifyPassword(pw, row.password_hash))) {
-      const n = Number(row.failed_count ?? 0) + 1;
-      await store.update(row.id, safePatch(n >= LOCK_AFTER ? { failed_count: 0, locked_until: new Date(now().getTime() + LOCK_MIN * 60e3).toISOString() } : { failed_count: n }));
-      return 'wrong';
-    }
-    if (row.failed_count || row.locked_until) await store.update(row.id, safePatch({ failed_count: 0, locked_until: null }));
+    const at = now();
+    if (!(await store.takeTry(row.id, at.toISOString(), new Date(at.getTime() + LOCK_MIN * 60e3).toISOString(), LOCK_AFTER))) { await verifyPassword(pw, DUMMY_HASH); return 'locked'; }
+    if (!(await verifyPassword(pw, row.password_hash))) return 'wrong';
+    await store.update(row.id, safePatch({ failed_count: 0, locked_until: null }));
     return 'ok';
   };
   const locked = (res) => res.status(423).json({ error: { en: `Locked after ${LOCK_AFTER} wrong passwords. Try again in ${LOCK_MIN} minutes.`, bn: `${LOCK_AFTER} বার ভুল পাসওয়ার্ডে আটকে গেছে। ${LOCK_MIN} মিনিট পরে চেষ্টা করুন।` } });
@@ -321,6 +334,8 @@ export function makeAccountsHandler({ env = process.env, store: storeIn, rateLim
     // number gets at most 3 codes in 10 minutes and 5 tries each (api/_otp.js).
     if (op === 'otp_start') {
       if (await limited(req, res, 'acct-otp', 60, 3600)) return;
+      // one address (a hall, a phone cell) may not use up everybody's codes for the day
+      if (await limited(req, res, 'acct-otp-day', 120, 86400)) return;
       const r = await otp.start({ kind: body.kind, value: body.value, channel: body.channel, purpose: body.purpose });
       if (!r.ok) return res.status(r.status).json({ error: r.error, why: r.why });
       return res.status(200).json(r);

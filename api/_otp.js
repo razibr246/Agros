@@ -10,8 +10,8 @@
 //             proves nothing, so the number stays "not confirmed" for the office. Never on a hosted server.
 //
 // Rules: 6 digits from crypto.randomInt; the server keeps only an HMAC of it; 5 minutes, 5 tries, one use; at most
-// 3 codes in 10 minutes and 8 a day for one number, and OTP_DAILY_MAX (300) a day in all, so nobody can run up the SMS
-// bill. The number is kept as an HMAC too. The answer to "send me a code" is the same whether or not the number has an
+// 3 codes in 10 minutes and 8 a day for one number, and OTP_DAILY_MAX (300) a day for each way of sending, so nobody can run up
+// the SMS bill and asking by Telegram, which costs nothing, does not use up the SMS codes. A fifth of them is kept for resets. The number is kept as an HMAC too. The answer to "send me a code" is the same whether or not the number has an
 // account. A right code gives a short-lived signed proof bound to the number and the purpose.
 import { createHmac, randomBytes, randomInt } from 'node:crypto';
 import { SignJWT, jwtVerify } from 'jose';
@@ -23,7 +23,8 @@ import { normaliseEmail, OTP_TTL_MS, OTP_TRIES } from '../src/engine/accounts.js
 import { normDigits } from '../src/engine/landIds.js';
 import { PROJECT_NAME } from '../src/config/brand.js';
 
-export const OTP_LIMITS = { per10min: 3, perDay: 8, allPerDay: 300 };
+export const OTP_LIMITS = { per10min: 3, perDay: 8, allPerDay: 300, telegramPerDay: 3000 };
+const FOR_RESET = 0.2; // this share of the day's codes is kept for people who forgot their password
 const PURPOSES = new Set(['signup', 'reset']);
 const PROOF_MIN = { signup: 45, reset: 10 };
 
@@ -43,7 +44,7 @@ export function memoryOtpStore() {
   const rows = new Map();
   return {
     async put(r) { rows.set(r.id, { ...r }); },
-    async count(target, since) { return [...rows.values()].filter((r) => (!target || r.target_hash === target) && r.created_at >= since).length; },
+    async count(target, since, channel = null) { return [...rows.values()].filter((r) => (!target || r.target_hash === target) && (!channel || r.channel === channel) && r.created_at >= since).length; },
     async get(id) { return rows.get(id) ?? null; },
     async setCode(id, code_hash) { const r = rows.get(id); if (r) r.code_hash = code_hash; },
     async drop(id) { rows.delete(id); },
@@ -58,8 +59,8 @@ export function sqlOtpStore(sql) {
       await sql("DELETE FROM agros_otp WHERE created_at < now() - interval '2 days'");
       await sql('INSERT INTO agros_otp (id, target_hash, kind, channel, purpose, code_hash, tries, expires_at, created_at) VALUES ($1,$2,$3,$4,$5,$6,0,$7,$8)', [r.id, r.target_hash, r.kind, r.channel, r.purpose, r.code_hash, r.expires_at, r.created_at]);
     },
-    async count(target, since) {
-      const [r] = target ? await sql('SELECT count(*)::int AS n FROM agros_otp WHERE target_hash = $1 AND created_at >= $2', [target, since]) : await sql('SELECT count(*)::int AS n FROM agros_otp WHERE created_at >= $1', [since]);
+    async count(target, since, channel = null) {
+      const [r] = target ? await sql('SELECT count(*)::int AS n FROM agros_otp WHERE target_hash = $1 AND created_at >= $2', [target, since]) : await sql('SELECT count(*)::int AS n FROM agros_otp WHERE created_at >= $1 AND ($2::text IS NULL OR channel = $2)', [since, channel]);
       return Number(r?.n ?? 0);
     },
     async get(id) { return (await sql('SELECT * FROM agros_otp WHERE id = $1', [id]))[0] ?? null; },
@@ -114,7 +115,8 @@ export function makeOtp({ env = process.env, store, secret, now = () => new Date
     if (purpose === 'reset' && (kind !== 'phone' || channel === 'screen')) return no('channel');
     const target = targetHash(kind, value);
     if (await store.count(target, ago(10 * 60e3)) >= OTP_LIMITS.per10min || await store.count(target, ago(864e5)) >= OTP_LIMITS.perDay) return no('often');
-    if (await store.count(null, ago(864e5)) >= (Number(env.OTP_DAILY_MAX) || OTP_LIMITS.allPerDay)) return no('full');
+    const max = channel === 'telegram' ? OTP_LIMITS.telegramPerDay : Number(env.OTP_DAILY_MAX) || OTP_LIMITS.allPerDay;
+    if (await store.count(null, ago(864e5), channel) >= (purpose === 'reset' ? max : max - Math.floor(max * FOR_RESET))) return no('full');
     const id = randomBytes(16).toString('base64url'), code = newCode(), at = now();
     await store.put({ id, target_hash: target, kind, channel, purpose, code_hash: channel === 'telegram' ? null : codeHash(id, code), tries: 0, used_at: null, spent_at: null, expires_at: new Date(at.getTime() + OTP_TTL_MS).toISOString(), created_at: at.toISOString() });
     const out = { ok: true, id, channel, expiresIn: OTP_TTL_MS / 1000 };

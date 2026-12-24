@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { generateKeyPair, SignJWT, createLocalJWKSet, exportJWK } from 'jose';
-import { makeHandler, missingConfig, verifyToken } from './land.js';
+import { makeHandler, missingConfig, verifyToken, mayClash, cornerCount, MAX_CORNERS } from './land.js';
 import { makeAccountsHandler, memoryStore, hashPassword } from './_accounts.js';
 import { accountId } from '../src/engine/accounts.js';
 
@@ -115,9 +115,35 @@ test('an Agros account is enough: the farmer files, the agent compares the accou
   assert.equal((await as('nobody')).status, 401); assert.equal((await as('buyer')).status, 401);
   assert.equal((await as('farmer')).json.me.upazila, 'godagari');
   const sent = await as('farmer', 'POST', { op: 'submit', form }); assert.equal(sent.status, 201);
-  const a = sent.json.app; assert.equal(a.account.memberCode, 'FR-1'); assert.equal(a.agent.band, 'consistent'); assert.ok(!a.agent.look.includes('V12_ACCOUNT'));
-  assert.equal((await as('mine')).json.apps.length, 1); assert.equal((await as('other')).json.apps.length, 0);
+  const a = sent.json.app; assert.equal(a.account.memberCode, 'FR-1'); assert.equal(a.agent.band, undefined, 'the farmer is not told the agent’s verdict'); assert.ok(!a.agent.look.includes('V12_ACCOUNT'));
+  const seen = (await as('mine')).json.apps; assert.equal(seen.length, 1); assert.equal(seen[0].agent.band, 'consistent'); assert.equal((await as('other')).json.apps.length, 0);
   assert.equal((await as('other', 'POST', { op: 'act', id: a.id, action: 'start_review' })).status, 403);
   people.get(accountId('01811000002', 'officer')).status = 'suspended';
   assert.equal((await as('mine')).status, 401, 'a suspended officer sees nothing at once');
+});
+
+test('a farmer is never told about another person’s application; the office is', async () => {
+  const db = fakeDb(); const h = handler(db), ids = [];
+  for (const sub of ['farmer|1', 'farmer|2']) {
+    await run(h, { method: 'POST', sub, body: { op: 'account', account: { name: 'Rahim', email: 'r@x.org', upazila: 'godagari', union: 'Deopara', consent: true } } });
+    const r = await run(h, { method: 'POST', sub, body: { op: 'submit', form } }); assert.equal(r.status, 201); ids.push(r.json.app.id);
+    assert.ok(!sub.endsWith('2') || !JSON.stringify(r.json).includes(ids[0]), 'not in the answer to sending');
+  }
+  const mine = (await run(h, { sub: 'farmer|2' })).json.apps; assert.equal(mine.length, 1);
+  const text = JSON.stringify(mine);
+  assert.ok(!text.includes(ids[0])); assert.doesNotMatch(text, /V6_OVERLAP|V7_DUPLICATE_CLAIM|"clashes"|"band"/);
+  const office = (await run(h, { sub: 'officer|1' })).json.apps.find((a) => a.id === ids[1]);
+  assert.ok(JSON.stringify(office.agent.clashes).includes(ids[0]), 'the office still sees the clash');
+});
+
+test('a boundary with too many corners is refused before any work; far fields are not compared', async () => {
+  const db = fakeDb(); const h = handler(db);
+  await run(h, { method: 'POST', sub: 'f', body: { op: 'account', account: { name: 'Rahim', email: 'r@x.org', upazila: 'godagari', union: 'Deopara', consent: true } } });
+  const ring = Array.from({ length: MAX_CORNERS + 1 }, (_, i) => [88.49 + i / 1e7, 24.41]);
+  assert.equal(cornerCount({ type: 'Polygon', coordinates: [ring] }), MAX_CORNERS + 1);
+  const t = Date.now();
+  assert.equal((await run(h, { method: 'POST', sub: 'f', body: { op: 'submit', form: { ...form, boundary: { type: 'Polygon', coordinates: [ring] } } } })).status, 413);
+  assert.ok(Date.now() - t < 500); assert.equal(db.t.apps.size, 0);
+  const at = (dx, dag) => ({ claim: { dag }, boundary: { type: 'Polygon', coordinates: [field.coordinates[0].map(([x, y]) => [x + dx, y])] } });
+  assert.deepEqual(mayClash(at(0, '1'), [at(0.0001, '2'), at(1, '3'), at(1, '1')]).map((o) => o.claim.dag), ['2', '1'], 'touching, or the same dag');
 });

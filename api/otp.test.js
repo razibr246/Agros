@@ -66,6 +66,15 @@ describe('one-time codes', () => {
     assert.equal(x.sent.length, 4);
   });
 
+  it('Telegram requests do not use up the SMS codes, and some are kept for a forgotten password', async () => {
+    const x = setup({ ...SMS, ...TG, OTP_DAILY_MAX: '5' });
+    const ask = (n, channel, purpose = 'signup') => x.post({ op: 'otp_start', value: `018112234${n}`, channel, purpose });
+    for (let i = 10; i < 20; i++) assert.equal((await ask(i, 'telegram')).status, 200);
+    for (let i = 20; i < 24; i++) assert.equal((await ask(i, 'sms')).status, 200);
+    assert.equal((await ask(24, 'sms')).body.why, 'full', 'the fifth is kept');
+    assert.notEqual((await ask(25, 'sms', 'reset')).body.why, 'full');
+  });
+
   it('by Telegram: only the bot, only for the number that was typed', async () => {
     const x = setup(TG), bot = { 'x-agros-n8n-secret': BOT };
     const s = await x.post({ op: 'otp_start', value: PHONE, channel: 'telegram', purpose: 'signup' });
