@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-23",
+ "generated": "2026-12-24",
  "retrieval": {
   "n": 65,
   "passages": 360,
@@ -248,7 +248,7 @@
   }
  ],
  "harvest": {
-  "trained": "2026-12-23",
+  "trained": "2026-12-24",
   "n": {
    "rows": 617,
    "crops": 26,
