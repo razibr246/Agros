@@ -11,11 +11,13 @@ import { signsOf } from '../data/knowledge/disease_signs.js';
 export const MAX_OPTIONS = 4;
 
 // Mix-ups seen when the shipped models read web photos whose problem is known (scripts/eval/doctor_web_score.mjs). The first of
-// each pair is what the model said, the second what it was. Measured with `--compare` (23 Dec 2026, 8 crops): the real problem
-// was the first guess on 66 of the 100 'held' photos, in the model's three guesses on 88 and among the options shown on 96.
-// The pairs were written after the totals of both halves had been seen, so read 96 as a little generous. After a model changes,
+// each pair is what the model said, the second what it was. Measured with `--compare` (24 Dec 2026, 9 crops): the real problem
+// was the first guess on 80 of the 123 'held' photos, in the model's three guesses on 106 and among the options shown on 119.
+// The pairs were written after the totals of both halves had been seen, so read 119 as a little generous. After a model changes,
 // measure again and update the sentence in components/doctor/CompareCard.jsx.
 export const LOOK_ALIKES = {
+  // the tomato model almost never says leaf mould: all ten misses of the 24 'tune' photos were leaf mould (24 Dec 2026)
+  tomato: { late_blight: ['leaf_mold'], bacterial_spot: ['leaf_mold'], septoria_leaf_spot: ['leaf_mold'], mosaic_virus: ['leaf_mold'] },
   mango: { gall_midge: ['anthracnose', 'powdery_mildew'], anthracnose: ['gall_midge', 'powdery_mildew'], bacterial_canker: ['gall_midge'], die_back: ['anthracnose'], cutting_weevil: ['gall_midge'] },
   wheat: { brown_rust: ['yellow_rust', 'black_rust'], black_rust: ['brown_rust', 'yellow_rust'], tan_spot: ['septoria'], blast: ['fusarium_head_blight'] },
   banana: { panama_wilt: ['sigatoka'], pestalotiopsis: ['sigatoka'] },

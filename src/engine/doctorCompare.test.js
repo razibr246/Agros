@@ -21,6 +21,12 @@ test('an unsure answer offers the guesses and the known mix-ups, never healthy, 
   }
 });
 
+test('an unsure tomato answer offers leaf mould, which its model almost never says, with signs or a photo for each option', () => {
+  const o = compareOptions('tomato', guess('late_blight', 'bacterial_spot', 'early_blight'));
+  assert.ok(o.some((x) => x.id === 'leaf_mold')); assert.equal(o.length, 4); assert.ok(o.every((x) => x.photo || x.signs));
+  assert.deepEqual(compareOptions('tomato', guess('leaf_curl', 'mosaic_virus')).map((x) => x.id).sort(), ['leaf_curl', 'leaf_mold', 'mosaic_virus']);
+});
+
 test('nothing to compare when the model may name it, its guesses are withheld, or one problem is left', () => {
   assert.deepEqual(compareOptions('mango', { ...guess('anthracnose', 'die_back'), sure: true }), []);
   assert.deepEqual(compareOptions('eggplant', { sure: false, withheld: true, ranked: [] }), []);

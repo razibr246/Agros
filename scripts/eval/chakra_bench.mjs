@@ -25,7 +25,8 @@ const has = {
   gemini: Boolean(process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEYS),
   gemma: Boolean(process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEYS), // the open model on the same keys
   qwen: Boolean(openHost()),
-  llama: Boolean(openHost()),
+  glm: Boolean(openHost()?.models.glm),
+  llama: Boolean(openHost()?.models.llama),
   gptoss: Boolean(openHost()?.models.gptoss),
   claude: Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN),
   hf: Boolean(process.env.HF_TOKEN),

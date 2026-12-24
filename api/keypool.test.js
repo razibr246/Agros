@@ -54,3 +54,33 @@ test('three failures in a row rest a key (the circuit breaker); a timeout moves 
   const r = await poolCall('m8', async (k, i, signal) => { if (i === 0) { await new Promise((res) => signal.addEventListener('abort', res)); throw signal.reason; } return { status: 200, value: 'next' }; }, { keys, timeoutMs: 50 });
   assert.equal(r.value, 'next');
 });
+
+test('deadlineMs covers all the keys together, so a model that hangs gives way in time', async () => {
+  resetPool();
+  let calls = 0;
+  const t = Date.now();
+  const r = await poolCall('m-dead', async (k, i, signal) => { calls++; await new Promise((res) => signal.addEventListener('abort', res)); throw signal.reason; }, { keys, timeoutMs: 250, deadlineMs: 450 });
+  assert.equal(r.ok, false);
+  assert.equal(r.status, 504);
+  assert.equal(calls, 2);
+  assert.ok(Date.now() - t < 1500);
+});
+
+test('three keys out for the day end this call at once; the next call goes on from the untouched keys', async () => {
+  const many = ['a1', 'a2', 'a3', 'a4', 'a5'], seen = [];
+  const spent = { status: 429, body: '"quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier"' };
+  const first = await poolCall('m-spent', async (k) => { seen.push(k); return spent; }, { keys: many });
+  assert.deepEqual([first.ok, first.status, seen], [false, 429, ['a1', 'a2', 'a3']]);
+  const second = await poolCall('m-spent', async (k) => ({ status: 200, value: k }), { keys: many });
+  assert.equal(second.value, 'a4');
+});
+
+test('a caller may pass its own limit of spent keys: the voice goes on to the fourth key instead of a slower model', async () => {
+  const keys = ['spent-a', 'spent-b', 'spent-c', 'fresh-d'];
+  const attempt = async (key) => (key === 'fresh-d' ? { status: 200, value: 'spoken' } : { status: 429, body: 'limit: 10 requests per day' });
+  resetPool();
+  assert.equal((await poolCall('tts:x', attempt, { keys })).ok, false);
+  resetPool();
+  assert.equal((await poolCall('tts:x', attempt, { keys, spentLimit: Infinity })).value, 'spoken');
+  resetPool();
+});

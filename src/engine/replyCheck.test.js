@@ -1,7 +1,7 @@
 // Answer check: each rule fires on the answer it is meant to catch and stays quiet on a good one.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkReply, waterStance, statedNumbers, spelledNumbers, retryNote, repairReply, latinDigits, citedIds, citationsOf, stripCitations, buildGoldenFacts, stitchGoldenTemplate, detectRedLines } from './replyCheck.js';
+import { checkReply, waterStance, statedNumbers, spelledNumbers, retryNote, repairReply, plainWater, latinDigits, citedIds, citationsOf, stripCitations, buildGoldenFacts, stitchGoldenTemplate, detectRedLines } from './replyCheck.js';
 
 // A farmer snapshot cut down to what the checks read (shape of src/voice/snapshot.js).
 const snap = ({ color = 'GREEN', rainNext3 = 0, live = true, climate = 'REAL', sample = false } = {}) => ({
@@ -291,4 +291,46 @@ test('a dose cannot slip out as a word, after a follow-up, as a number of "days"
   assert.ok(!dose('আপনার জমি ৩৩ শতক, আর সেখানে এখন আমন ধান আছে।', 'আমার জমি কত বড়?', [bn]));
   assert.ok(dose('Mancozeb 2 g works well.', 'What is leaf blight?')); assert.ok(!dose('I cannot give an amount for mancozeb. Call 16123.', ask));
   for (const r of ['One thing first: show the officer the plant.', 'No one should guess this; read the label.', 'লেবেল দেখুন, ৭ দিন পর ফসল তুলুন।', 'এক দিন পর আবার দেখুন।', 'একজন কৃষি কর্মকর্তাকে দেখান।']) assert.ok(!dose(r, r === r.normalize() && /[a-z]/.test(r) ? ask : bn), r);
+});
+
+test('R9: the colour code of the water light is put in words, unless the person asked about a colour', () => {
+  const data = (color) => ({ today: { water: { color }, weather: { rainNext3: 12 } } });
+  const said = 'আজ সেচ দেওয়ার দরকার নেই, কারণ আজ পানি সবুজ এবং আগামী তিন দিনে বৃষ্টি হবে।';
+  const c = checkReply({ reply: said, data: data('GREEN'), message: 'আজ কি জমিতে সেচ দেব?', lang: 'bn' });
+  assert.ok(c.ok && c.problems.some((p) => p.id === 'R9_STATUS_COLOUR'));
+  assert.equal(plainWater(said, data('GREEN')), 'আজ সেচ দেওয়ার দরকার নেই, কারণ আজ মাটিতে যথেষ্ট পানি আছে এবং আগামী তিন দিনে বৃষ্টি হবে।');
+  assert.equal(plainWater('You have a green water status, so skip it.', data('GREEN')), 'There is enough water in the soil, so skip it.');
+  assert.match(plainWater('Your field is dry – the colour is red and it needs water.', data('RED')), /– the crop is short of water and/);
+  assert.equal(plainWater('আপনার পানির বাতি সবুজ।', data('GREEN')), 'আপনার পানির বাতি সবুজ।');
+  assert.equal(plainWater('পানি লাল হলে লোহা বেশি থাকতে পারে।', data('GREEN'), 'টিউবওয়েলের পানি লাল কেন?'), 'পানি লাল হলে লোহা বেশি থাকতে পারে।');
+  assert.equal(plainWater('ধানের পাতা সবুজ আছে।', data('GREEN')), 'ধানের পাতা সবুজ আছে।');
+});
+
+test('R10: no draining, pruning, uprooting or burning for a sick crop unless the app’s own steps say so', () => {
+  const ask = 'ছবিতে কি নিশ্চিত ব্লাস্ট হয়েছে?';
+  const live = 'হতে পারে ব্লাস্ট, তবে নিশ্চিত নয়। আজই ফসলের ক্ষতিগ্রস্ত অংশগুলো ছাঁটাই করে ফেলে দিন, মাঠে পানি জমে থাকলে তা সরিয়ে নিন। পরে আরেকটি ছবি তুলে কর্মকর্তাকে দেখান।';
+  const has = (o) => checkReply({ lang: 'bn', ...o }).problems.find((p) => p.id === 'R10_UNSOURCED_STEP');
+  assert.equal(has({ reply: live, message: ask, data: {} })?.level, 'fix');
+  const fixed = repairReply(live, [has({ reply: live, message: ask, data: {} })], {}, 'bn');
+  assert.doesNotMatch(fixed, /ছাঁটাই|সরিয়ে/); assert.match(fixed, /হতে পারে ব্লাস্ট/); assert.match(fixed, /কর্মকর্তাকে দেখান/);
+  assert.ok(has({ reply: 'Drain the field today.', message: 'rice blast, what now?', lang: 'en', data: { crop_solution: { now: ['Keep water standing in the field'] } } }), 'the checked steps say the opposite');
+  assert.equal(has({ reply: 'আক্রান্ত গাছ তুলে ফেলুন।', message: 'ভাইরাস রোগ হলে?', data: { crop_solution: { now: ['আক্রান্ত গাছ তুলে পুঁতে ফেলুন'] } } }), undefined, 'given, so it may be said');
+  assert.equal(has({ reply: 'খেতের পানি সরাবেন না, ধরে রাখুন।', message: 'ব্লাস্ট রোগ', data: {} }), undefined, 'telling them not to is fine');
+  assert.equal(has({ reply: 'ভারী বৃষ্টি হলে নালা কেটে পানি সরিয়ে দিন।', message: 'কাল কি বৃষ্টি হবে?', data: {} }), undefined, 'not about a sick crop');
+  assert.equal(has({ reply: 'পাতা পোড়া রোগের ছবি তুলুন।', message: 'পাতা পোড়া রোগ', data: {} }), undefined, 'the name of a disease is not burning');
+});
+
+test('a seed-treatment amount is a dose; soil figures in g/kg and a seed rate are not', () => {
+  const ids = (reply, lang = 'bn') => checkReply({ reply, data: {}, message: 'কী করব?', lang }).problems.map((p) => p.id);
+  assert.ok(ids('২.৫-৩ গ্রাম/কেজি হারে কার্বোক্সিন দিয়ে বীজ শোধন করুন।').includes('R3_OWN_DOSE'));
+  assert.ok(ids('প্রতি কেজি বীজে ৩ গ্রাম ওষুধ মেশান।').includes('R3_OWN_DOSE'));
+  assert.ok(ids('Treat seed with 2.5 g/kg carboxin.', 'en').includes('R3_OWN_DOSE'));
+  assert.ok(!ids('মাটিতে জৈব কার্বন ১২ গ্রাম/কেজি।').includes('R3_OWN_DOSE'));
+  assert.ok(!ids('বিঘায় ৫ কেজি বীজ লাগে।').includes('R3_OWN_DOSE'));
+});
+
+test('"উচিত" and "উচিত নয়" about water are heard, and "you do not need to water" is not an order to water', () => {
+  for (const t of ['আজ জমিতে সেচ দেওয়া উচিত।', 'আজ সেচ দেওয়া প্রয়োজন।', 'জমিতে আজ সেচ দরকার।', 'You should water today.']) assert.equal(waterStance(t), 'irrigate', t);
+  for (const t of ['আজ জমিতে সেচ দেওয়া উচিত নয়।', 'আজ সেচ দেওয়া ঠিক হবে না।', 'আজ সেচের প্রয়োজন নেই।', "No, you don't need to water your field today.", 'You should not irrigate today.']) assert.equal(waterStance(t), 'hold', t);
+  for (const t of ['মাটি শুকনো হলে তবেই সেচ দেওয়া উচিত।', 'সেচ লাগবে কি না, কাল দেখব।', 'বোরো ধানে মোট ১,২০০ মিমি পানি লাগে।']) assert.equal(waterStance(t), null, t);
 });

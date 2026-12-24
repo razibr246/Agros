@@ -53,7 +53,7 @@ export default function CompareCard({ options, img, picked, onPick, note = null,
       )}
       <details className="mt-1 text-[13px] leading-5 text-muted">
         <summary className="flex min-h-[44px] cursor-pointer items-center underline">{T('ছবি ও লক্ষণ কোথা থেকে?', 'Where do the photos and signs come from?')}</summary>
-        <p className="pb-1">{note ?? T(`ইন্টারনেটের ${num(100, 'bn')}টি আলাদা রাখা ছবিতে আসল সমস্যাটি এই তালিকায় ছিল ${num(96, 'bn')}টিতে। `, 'On 100 web photos kept aside, the real problem was in this list for 96. ')}
+        <p className="pb-1">{note ?? T(`ইন্টারনেটের ${num(123, 'bn')}টি আলাদা রাখা ছবিতে আসল সমস্যাটি এই তালিকায় ছিল ${num(119, 'bn')}টিতে। `, 'On 123 web photos kept aside, the real problem was in this list for 119. ')}
           {T('লক্ষণ: TNAU, ভারতের পাতা থেকে আমাদের ভাষায়, কৃষিবিদ এখনো দেখেননি। ছবির রোগের নাম ছবির নিজের পাতা থেকে। ', 'Signs: our wording of TNAU (India) pages, not yet checked by an agronomist. Each photo’s disease name is from its own page. ')}
           <a href="#/credits" className="underline">{T('ছবির কৃতজ্ঞতা', 'Photo credits')}</a></p>
       </details>

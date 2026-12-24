@@ -51,3 +51,17 @@ test('TNAU steps are on their page, and no step anywhere names a spray or a dose
   for (const id of Object.keys(TNAU_STEPS.wheat)) assert.ok(stepsFor('wheat', id).now.length, id);
   assert.ok(ALWAYS.length >= 2);
 });
+
+test('two strong opinions name neither, and the cause never comes from the other name', () => {
+  // the rice sample of 23 December 2026: the phone said bacterial leaf blight (95%, right), the online look leaf scald
+  const probs = { bacterial_leaf_blight: 0.95, blast: 0.02 }, ids = Object.keys(CROP_CLASS_NAMES.rice), healthy = ids.find((k) => /healthy|normal/.test(k));
+  const out = (p) => ({ phone: { ...phone('rice', [['bacterial_leaf_blight', p], ['blast', 0.02]], { gated: true }), probs: { ...probs, bacterial_leaf_blight: p, [healthy]: 0.01 } }, gate: { ok: true, checked: true, seen: 'rice' } });
+  const vote = { pick: 'leaf_scald', clear: true, crop_ok: true, crop_seen: 'rice' };
+  const a = doctorAnswer('rice', out(0.95), vote);
+  assert.equal(a.state, 'unsure'); assert.equal(a.problem, null);
+  assert.deepEqual([a.note.rival.id, a.note.maybe.id], ['bacterial_leaf_blight', 'leaf_scald']);
+  assert.equal(a.kind, null, 'one is a bacterium, the other a fungus: no cause is said');
+  const b = doctorAnswer('rice', out(0.55), vote);
+  assert.equal(b.state, 'named'); assert.equal(b.problem.id, 'leaf_scald'); assert.equal(b.kind, null);
+  assert.equal(b.shared, false, 'the phone’s bacterial steps are not shown under a fungus');
+});

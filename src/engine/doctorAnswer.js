@@ -5,7 +5,8 @@
 import { GATE_NAMES, HARVEST, MODEL_FOR, baseCrop, isHarvest } from './cropModels.js';
 import { NEW_CROP_LIST } from './newCropNames.js';
 import { diseaseCard } from './diseaseCard.js';
-import { ladder, KINDS } from './cropLadder.js';
+import { isHealthyClass } from './doctorModel.js';
+import { ladder, KINDS, kindOfClass } from './cropLadder.js';
 import { combine, cropSeen } from './secondLook.js';
 import { TNAU_STEPS } from '../data/knowledge/tnau_steps.js';
 
@@ -46,11 +47,18 @@ export function doctorAnswer(farmCrop, out, vote = null) {
   const pick = second?.named ? { p: second.named, sure: second.level === 'agree' ? 'both' : 'possible', by: second.level === 'agree' ? 'both' : 'online', record: second.record }
     : phoneNames && !second?.conflict ? { p: top, sure: phone.sure ? 'likely' : 'possible', by: 'phone', record: null } : null;
   const steps = isHarvest(farmCrop) ? null : ladder(farmCrop, phone);
-  const more = { sick: steps?.sick ?? null, kind: steps?.kind ? KINDS[steps.kind.id] : null };
-  if (!pick) return { ...base, ...more, state: 'unsure', steps: { now: steps?.steps ?? [], next: [], from: [] }, shared: Boolean(steps?.steps?.length),
-    note: second?.maybe ? { conflict: Boolean(second.conflict), maybe: second.maybe } : null };
+  // the sort of problem and the shared steps come from the phone model's own names: they are said only of a name that fits them
+  const fits = (id) => !steps?.kind || kindOfClass(farmCrop, id) === steps.kind.id;
+  const said = pick?.p.id ?? (second?.conflict ? second.maybe.id : null);
+  const more = { sick: steps?.sick ?? null, kind: steps?.kind && (!said || fits(said)) ? KINDS[steps.kind.id] : null };
+  if (!pick) {
+    const rival = second?.conflict && top && !phone.healthy && !isHealthyClass(top.id) ? { id: top.id, bn: top.bn, en: top.en } : null;
+    const now = rival && !fits(second.maybe.id) ? [] : steps?.steps ?? [];
+    return { ...base, ...more, state: 'unsure', steps: { now, next: [], from: [] }, shared: now.length > 0,
+      note: second?.maybe ? { conflict: Boolean(second.conflict), maybe: second.maybe, ...(rival ? { rival } : {}) } : null };
+  }
   const st = stepsFor(farmCrop, pick.p.id), problem = { id: pick.p.id, bn: pick.p.bn, en: pick.p.en };
-  const shared = !st.now.length && Boolean(steps?.steps?.length);
+  const shared = !st.now.length && Boolean(steps?.steps?.length) && fits(pick.p.id);
   return { ...base, ...more, state: 'named', problem, sure: pick.sure, by: pick.by, record: pick.record, card: diseaseCard(farmCrop, pick.p.id), steps: shared ? { ...st, now: steps.steps } : st, shared,
     // two names on one screen are explained, never left for the farmer to puzzle out
     note: pick.by === 'online' && phoneNames && top.id !== pick.p.id ? { conflict: true, maybe: { id: top.id, bn: top.bn, en: top.en }, phone: true } : null };

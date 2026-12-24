@@ -1,6 +1,7 @@
 import { parseBody } from './_body.js';
 import { rateLimitResponse } from './_rateLimit.js';
 import { poolCall, geminiKeys } from './_keypool.js';
+import { sayNumbers, sentenceLines } from '../src/engine/spokenText.js';
 
 // The voice of চক্র এজেন্ট: natural speech from Google Gemini's text-to-speech model, a young Bangladeshi woman's Bangla
 // or fluent British English. Vercel serverless function; needs GEMINI_API_KEY. GEMINI_TTS_VOICE_BN / _EN / GEMINI_TTS_VOICE
@@ -198,10 +199,8 @@ export function normalizeBangladeshiBangla(text) {
 }
 
 export function spokenTranscript(text, lang) {
-  let clean = String(text ?? '')
-    .replace(/\[(?:cite|f):[^\]]+\]/gi, '')
+  const clean = sayNumbers(sentenceLines(String(text ?? '').replace(/\[(?:cite|f):[^\]]+\]/gi, ''), lang === 'bn' ? 'bn' : 'en'), lang === 'bn' ? 'bn' : 'en')
     .replace(/[*_`~]+/g, '')
-    .replace(/^\s{0,3}#+\s+/gm, '')
     .replace(/\s+([।.?!,])/g, '$1')
     .replace(/\s+/g, ' ')
     .trim();
@@ -396,11 +395,13 @@ export async function* pcmOf(body) {
 }
 
 /** The keys in the order to try for this voice: the one that spoke last first, and only keys that have the voice. */
-export function keyOrder(keys, { speaker = 'agent', lang = 'bn', last = 0 } = {}) {
+export function keyOrder(keys, { speaker = 'agent', lang = 'bn', last = 0, from = 0 } = {}) {
   const able = keys.filter((_, i) => voiceOf(speaker, lang, i));
-  const at = able.indexOf(keys[last - 1]);
+  // a new listener starts anywhere in the row: always starting at the first key used the first ones up by noon, and every
+  // later line then waited for their refusals
+  const at = keys[last - 1] && able.includes(keys[last - 1]) ? able.indexOf(keys[last - 1]) : from % (able.length || 1);
   // no key has a copy of the Bangladeshi voice at all: the prebuilt one, steered to Bangladeshi Bangla, on any key
-  return !able.length ? keys : at > 0 ? [able[at], ...able.slice(0, at), ...able.slice(at + 1)] : able;
+  return !able.length ? keys : at > 0 ? [...able.slice(at), ...able.slice(0, at)] : able;
 }
 
 export default async function handler(req, res) {
@@ -414,13 +415,13 @@ export default async function handler(req, res) {
   const asked = body?.speaker === 'child' ? 'girl' : body?.speaker; // 'child' was the old name, before boys had their own voice
   const speaker = Object.hasOwn(SPEAKERS, asked ?? '') ? asked : 'agent';
   const profile = ttsBandwidthProfile(body);
-  const text = String(body?.text ?? '').replace(/\s+/g, ' ').trim().slice(0, profile.maxText);
+  const text = String(body?.text ?? '').replace(/[^\S\n]+/g, ' ').trim().slice(0, profile.maxText);
   if (!text) return res.status(400).json({ error: 'empty text' });
   const blocked = await rateLimitResponse(req, res, { scope: 'tts', limit: 240, windowSeconds: 3600 });
   if (blocked) return blocked;
   const fast = body?.fast === true || profile.lowBandwidth;
   const all = geminiKeys();
-  const keys = keyOrder(all, { speaker, lang, last: Number(body?.key) || 0 });
+  const keys = keyOrder(all, { speaker, lang, last: Number(body?.key) || 0, from: Math.floor(Math.random() * 1000) });
   try {
     const transcript = spokenTranscript(text, lang);
     let last = 502;
@@ -430,7 +431,7 @@ export default async function handler(req, res) {
           const v = voiceOf(speaker, lang, all.indexOf(key));
           if (!v) return { status: 404 };
           return openStream({ key, signal, model, voice: v.name, transcript, style: v.style }).then((o) => (o.status === 400 && v.designed ? { ...o, status: 404 } : o));
-        }, { keys, ...FIRST_SOUND });
+        }, { keys, ...FIRST_SOUND, spentLimit: Infinity });
         if (r.ok) {
           res.statusCode = 200;
           res.setHeader('Content-Type', 'audio/l16; rate=24000; channels=1');
@@ -457,7 +458,7 @@ export default async function handler(req, res) {
           if (out.status === 200) out.voice = lang === 'bn' ? BN_FALLBACK : DEFAULT_VOICE;
         }
         return out.status === 200 ? { status: 200, value: { ...out, voice: out.voice ?? v.name } } : { status: out.status, body: out.body };
-      }, { keys, hedgeMs: HEDGE_MS, timeoutMs: 25_000 });
+      }, { keys, hedgeMs: HEDGE_MS, timeoutMs: 25_000, spentLimit: Infinity });
       if (r.ok) {
         const originalBytes = r.value.audio.length;
         const isOpus = /opus|ogg/i.test(r.value.mime ?? '');

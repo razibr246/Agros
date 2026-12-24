@@ -6,6 +6,7 @@
 import { parseBody } from './_body.js';
 import { rateLimitResponse } from './_rateLimit.js';
 import { poolCall, geminiKeys } from './_keypool.js';
+import { openHost, hostRest, firstAnswer } from './_openHost.js';
 
 const MODELS = [process.env.GEMINI_MODEL || 'gemini-4-hydrogen', 'gemini-3.5-flash-lite']; // the second only when the first is busy
 // Gemma (Google's open model, same keys, a quota of its own) looks at the same time and is used when Gemini fails or is slow. Measured
@@ -32,7 +33,7 @@ const rice = (c) => (['boro', 'aman', 'aus'].includes(c) ? 'rice' : c);
 export async function secondLook({ image, crop, known, models = null, mainMs = MAIN_MS }) {
   const ask = (list) => lookWith(list, { image, crop, known }).catch(() => null);
   if (models) return ask(models); // the evaluation asks one model alone
-  const t0 = Date.now(), main = ask(MODELS), helper = ask(HELPERS).then(asHelper);
+  const t0 = Date.now(), main = ask(MODELS), helper = firstAnswer([ask(HELPERS), gemmaOnHost({ image, crop, known }).catch(() => null)], Boolean).then(asHelper);
   const first = await Promise.race([main.then((v) => v ?? helper), helper.then((v) => (v ? new Promise((r) => { setTimeout(() => r(v), Math.max(0, mainMs - (Date.now() - t0))).unref?.(); }) : main))]);
   return first ?? null;
 }
@@ -42,18 +43,37 @@ async function lookWith(models, { image, crop, known }) {
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: 'POST', signal, headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
         body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM }] },
-          contents: [{ role: 'user', parts: [{ inlineData: { mimeType: 'image/jpeg', data: image } }, { text: `The farmer chose: ${rice(crop)}. Problems (key = name): ${known.map((k) => `${k.key} = ${k.en}`).join('; ')}.` }] }],
+          contents: [{ role: 'user', parts: [{ inlineData: { mimeType: 'image/jpeg', data: image } }, { text: question(crop, known) }] }],
           generationConfig: { responseMimeType: 'application/json', responseJsonSchema: SCHEMA, temperature: 0, thinkingConfig: { thinkingLevel: model.startsWith('gemma') ? 'high' : 'medium' } } }) });
       const js = await res.json().catch(() => ({}));
       if (!res.ok) return { status: res.status, body: JSON.stringify(js) };
       try { return { status: 200, value: JSON.parse((js.candidates?.[0]?.content?.parts ?? []).filter((p) => p.text && !p.thought).map((p) => p.text).join('')) }; } catch { return { status: 502, body: 'no answer' }; }
     }, { timeoutMs: 40_000, hedgeMs: 20_000 });
     if (!r.ok) continue;
-    const v = r.value ?? {}, seen = CROPS.includes(v.crop_seen) || ['other_plant', 'not_plant'].includes(v.crop_seen) ? v.crop_seen : null;
-    const pick = v.pick === 'healthy' || v.pick === 'other' || known.some((k) => k.key === v.pick) ? v.pick : null;
-    return { crop_seen: seen, crop_ok: seen === null ? null : seen === rice(crop), pick, clear: v.clear === true };
+    return voteOf(r.value, { crop, known });
   }
   return null;
+}
+const question = (crop, known) => `The farmer chose: ${rice(crop)}. Problems (key = name): ${known.map((k) => `${k.key} = ${k.en}`).join('; ')}.`;
+function voteOf(value, { crop, known }) {
+    const v = value ?? {}, seen = CROPS.includes(v.crop_seen) || ['other_plant', 'not_plant'].includes(v.crop_seen) ? v.crop_seen : null;
+    const pick = v.pick === 'healthy' || v.pick === 'other' || known.some((k) => k.key === v.pick) ? v.pick : null;
+    return { crop_seen: seen, crop_ok: seen === null ? null : seen === rice(crop), pick, clear: v.clear === true };
+}
+// The same Gemma on the free Cloudflare host, asked at the same moment as Google's: whichever answers first is the one helper vote.
+async function gemmaOnHost({ image, crop, known }) {
+  const host = openHost();
+  if (!host?.gemma) return null;
+  const r = await poolCall(`${host.id}:second`, async (key, index, signal) => {
+    const res = await fetch(host.url, { method: 'POST', signal, headers: { authorization: `Bearer ${host.token}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ model: host.gemma, temperature: 0, max_tokens: 6_000, chat_template_kwargs: { enable_thinking: true }, /* as measured: Gemma thought before it voted */ messages: [
+        { role: 'system', content: `${SYSTEM}\nAnswer with one JSON object and nothing else, with these keys: ${JSON.stringify(SCHEMA.properties)}` },
+        { role: 'user', content: [{ type: 'image_url', image_url: { url: `data:image/jpeg;base64,${image}` } }, { type: 'text', text: question(crop, known) }] }] }) });
+    if (!res.ok) { const body = await res.text().catch(() => ''); return { status: res.status, body, ...hostRest(res.status, body) }; }
+    const said = String((await res.json().catch(() => ({}))).choices?.[0]?.message?.content ?? '').replace(/<think>[\s\S]*?<\/think>/g, '');
+    try { return { status: 200, value: JSON.parse(said.slice(said.indexOf('{'), said.lastIndexOf('}') + 1)) }; } catch { return { status: 502, body: 'no answer' }; }
+  }, { keys: [host.id], timeoutMs: 30_000 });
+  return r.ok ? voteOf(r.value, { crop, known }) : null;
 }
 
 export default async function handler(req, res) {

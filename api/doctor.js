@@ -1,5 +1,6 @@
 import { parseBody } from './_body.js';
 import { rateLimitResponse } from './_rateLimit.js';
+import { NEW_CROP_LIST } from '../src/engine/newCropNames.js';
 import { isolateDoctorNote, enforceDoctorSafety } from '../src/engine/cropDoctor.js';
 
 // Crop doctor: a first look at a farmer's crop photo by Google Gemini (vision), with the field's live context and
@@ -19,6 +20,7 @@ export const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-4-hydrogen';
 const GEMINI_API = 'https://generativelanguage.googleapis.com/v1beta/models';
 const MAX_IMAGE_B64 = 3_000_000; // ~2.2 MB JPEG; the browser sends ~1568 px, usually 200–500 KB
 const CROPS = new Set(['boro', 'tomato', 'wheat', 'lentil', 'mustard', 'mungbean', 'sesame', 'jute', 'aus', 'aman', 'potato', 'maize', 'mango', 'banana', 'eggplant', 'chili']);
+const MORE_CROPS = new Set(NEW_CROP_LIST.map((c) => c.id)); // photo crops outside the app chat's list; Agros Bot on Telegram asks about them
 // Where the doctor may look things up: Bangladesh's agriculture institutes and extension, FAO, CABI.
 const SOURCES = ['dae.gov.bd', 'bari.gov.bd', 'brri.gov.bd', 'bjri.gov.bd', 'ais.gov.bd', 'krishi.gov.bd', 'fao.org', 'plantwiseplus.cabi.org', 'cabidigitallibrary.org', 'plantvillage.psu.edu'];
 
@@ -90,8 +92,10 @@ Finish by calling the report_crop_check tool exactly once with your answer.`;
 async function geminiReport(args) {
   let last = { status: 502, error: 'AI service unreachable' };
   // Each model tries the keys in turn (api/_keypool.js); 3.5 Flash-Lite, which also reads photos, answers if the first is out.
-  for (const model of [...new Set([GEMINI_MODEL, 'gemini-4-neon', 'gemini-3.5-flash-lite'])]) {
-    const r = await poolCall(`doctor:${model}`, (key, index, signal) => doctorOnce({ ...args, key, signal, model }), { timeoutMs: 120_000 });
+  // Each model gets a share of the time, so one that hangs leaves room for the next (seen 23 Dec 2026: no answer in 50 s).
+  for (const [i, model] of [...new Set([GEMINI_MODEL, 'gemini-4-neon', 'gemini-3.5-flash-lite'])].entries()) {
+    const share = i ? 32_000 : 75_000; // 139 s in all, under the Telegram bot's 150 s
+    const r = await poolCall(`doctor:${model}`, (key, index, signal) => doctorOnce({ ...args, key, signal, model }), { timeoutMs: share, deadlineMs: share, hedgeMs: 25_000 });
     if (r.ok) return r.value;
     last = r.status === 429 ? { status: 429, error: 'busy, try again in a minute' } : r.status === 400 ? { status: 400, error: 'request rejected' } : { status: 502, error: `AI service error ${r.status}` };
     if (r.status === 400) break;
@@ -166,8 +170,8 @@ export default async function handler(req, res) {
   const crop = String(body?.crop ?? '');
   const lang = body?.lang === 'en' ? 'en' : 'bn';
   if (!/^[A-Za-z0-9+/=]+$/.test(image) || image.length < 1000 || image.length > MAX_IMAGE_B64) return res.status(400).json({ error: 'image missing or too large' });
-  if (!CROPS.has(crop)) return res.status(400).json({ error: 'unknown crop' });
-  const known = Array.isArray(body?.known) ? body.known.slice(0, 12).map((k) => ({ key: String(k.key).slice(0, 30), en: String(k.en).slice(0, 60) })) : [];
+  if (!CROPS.has(crop) && !MORE_CROPS.has(crop)) return res.status(400).json({ error: 'unknown crop' });
+  const known = Array.isArray(body?.known) ? body.known.slice(0, 20).map((k) => ({ key: String(k.key).slice(0, 30), en: String(k.en).slice(0, 60) })) : [];
   const context = typeof body?.context === 'object' && body.context ? body.context : {};
   if (context.note) context.note = String(context.note).slice(0, 500);
 

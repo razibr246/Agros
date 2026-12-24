@@ -27,6 +27,7 @@ export function shortAnswer(a, T) {
   if (a.state === 'other_crop') return T(`ছবিটি ${a.crop.name.bn} মনে হচ্ছে`, `Looks like ${a.crop.name.en}`);
   const crop = T(a.crop.name.bn, cap(a.crop.name.en));
   if (a.state === 'healthy') return `${crop}: ${T('সুস্থ মনে হচ্ছে', 'looks healthy')}`;
+  if (a.note?.rival) return `${crop}: ${T(`${a.note.rival.bn}, না ${a.note.maybe.bn}?`, `${a.note.rival.en} or ${a.note.maybe.en}?`)}`;
   if (a.state === 'unsure') return `${crop}: ${T('রোগ নিশ্চিত নয়', 'problem not certain')}`;
   return `${crop}: ${a.sure === 'possible' ? T('হতে পারে ', 'possibly ') : T('সম্ভবত ', 'probably ')}${T(a.problem.bn, a.problem.en)}`;
 }
@@ -34,7 +35,7 @@ export function shortAnswer(a, T) {
 /** Why it happens: the sort of organism, and the weather it likes, only as a checked page says. */
 export function Cause({ card, kind = null }) {
   const { s, T } = useStore();
-  const weather = card?.weather && (s.lang === 'en' || /[\u0980-\u09ff]/.test(card.weather)) ? card.weather : null; // no English quote in a Bangla answer
+  const weather = card?.weather && (s.lang === 'bn') === /[\u0980-\u09ff]/.test(card.weather) ? card.weather : null; // the source's own words, only in the language on screen
   return (
     <>
       <p>{card?.kind ? <>{T(`${KIND_BN[card.kind] ?? card.kindName.bn} কারণে হয়।`, `It is caused by ${card.kindName.en}.`)}{card.agent && <span className="text-[13px] text-muted"> <i>{card.agent}</i> · TNAU</span>}</>
@@ -114,11 +115,13 @@ export default function AnswerCard({ a, quality = null, harvestMiss = null, with
         <Part title={T('রোগ বা সমস্যা', 'Problem')}>
           <p className="text-[22px] font-bold leading-8">{a.state === 'healthy' ? T('সুস্থ মনে হচ্ছে', 'Looks healthy')
             : a.problem ? <>{T(a.problem.bn, a.problem.en)}{s.lang === 'bn' && <span className="text-[14px] font-normal text-muted"> ({a.problem.en})</span>}</>
+            : a.note?.rival ? T(`${a.note.rival.bn}, না ${a.note.maybe.bn}? নিশ্চিত নয়`, `${a.note.rival.en} or ${a.note.maybe.en}? Not certain`)
             : a.sick?.verdict === 'sick' ? T('গাছটি অসুস্থ, তবে রোগের নাম নিশ্চিত নয়', 'The plant looks sick, but which problem is not certain') : T('রোগের নাম নিশ্চিত নয়', 'The problem is not certain')}</p>
           {a.state === 'healthy' && <p className="mt-1">{T('আরও কয়েকটি গাছ দেখুন। দাগ বা পোকা পেলে কাছ থেকে আবার ছবি দিন।', 'Look at a few more plants. If you find spots or insects, take another close photo.')}</p>}
           {a.problem && <p className="mt-1">{sureLine}{rec && ` ${T(`পরীক্ষায় এমন উত্তর ${n(rec.n)}টির মধ্যে ${n(rec.right)}টিতে ঠিক ছিল।`, `In our test, answers like this were right ${rec.right} times out of ${rec.n}.`)}`}</p>}
           {a.problem && a.second?.named && !a.second.measured && <p className="mt-1 text-[14px] text-muted">{T('এই ফসলে কতবার ঠিক হয়, তা এখনো মাপা হয়নি।', 'How often this is right on this crop has not been measured yet.')}</p>}
-          {a.note?.maybe && <p className="mt-1">{a.note.phone ? T(`ফোনের মডেল অন্য নাম বলছে: ${a.note.maybe.bn}। তাই ওষুধের আগে মিলিয়ে নিন।`, `The phone model says something else: ${a.note.maybe.en}. Compare before any spray.`)
+          {a.note?.maybe && <p className="mt-1">{a.note.rival ? T(`ফোনের মডেল বলছে ${a.note.rival.bn}, অনলাইন AI বলছে ${a.note.maybe.bn}। দুই মত দুই রকম হলে কোনটি ঠিক আগে থেকে বলা যায় না, তাই নিচের ছবির সঙ্গে মিলিয়ে দেখুন আর কর্মকর্তাকে পাঠান।`, `The phone model says ${a.note.rival.en}; the online AI says ${a.note.maybe.en}. When they differ like this, neither can be trusted alone: compare the pictures below and send it to your officer.`)
+            : a.note.phone ? T(`ফোনের মডেল অন্য নাম বলছে: ${a.note.maybe.bn}। তাই ওষুধের আগে মিলিয়ে নিন।`, `The phone model says something else: ${a.note.maybe.en}. Compare before any spray.`)
             : T(`অনলাইন AI-এর ধারণা: ${a.note.maybe.bn}${a.note.conflict ? ', কিন্তু ফোনের মডেল তা মনে করে না' : ''}।`, `The online AI’s idea: ${a.note.maybe.en}${a.note.conflict ? ', but the phone model does not agree' : ''}.`)}</p>}
           {withheld && <p className="mt-1">{T(`এই ফসলের ফোনের মডেল অন্য খামারের ছবিতে ${n(withheld.sure)}টি নিশ্চিত উত্তরের মাত্র ${n(withheld.right)}টিতে ঠিক ছিল, তাই তার অনুমান দেখানো হয় না।`, `On other farms’ photos only ${withheld.right} of this crop model’s ${withheld.sure} sure answers were right, so its guesses are not shown.`)}</p>}
           {sick && a.bars.length > 0 && (

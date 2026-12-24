@@ -49,6 +49,17 @@ ask the person to confirm before any action.
   `src/voice/speech.js`). Measured on 17 free keys: first sound after 2.7–5.3 s, against 5.4–8.1 s for the whole clip.
   The opening words are made while the page is idle, so they start about 0.1 s after Chakra is opened. A key that
   has made no sound gets a second one beside it at 4.5 s and is dropped at 7.5 s.
+- **What is said, not what is written** (`src/engine/spokenText.js`, tested; 24 Dec 2026). Six lines were spoken by the real voice and
+  written down again by a listening model: percentages, units and "৪–৬" were already read properly; a date (২৪/১২/২০২৬),
+  the helpline 16123, "টাকা/মণ" and "টন/হেক্টর" were not, and are now. Lists get a stop after each line. Change a form only
+  after hearing it go wrong.
+- **Key order.** A new listener starts at a random key (always starting at key 1 used the first keys up early), then stays on
+  the key that spoke last. The voice passes `spentLimit: Infinity` to `poolCall`: one more refusal takes 0.3 s, the full
+  model's first sound took 3–12 s that day against 3.4–4.7 s for Lite.
+- **A word while thinking.** When an answer has to be fetched, Chakra says "আচ্ছা, দেখে বলছি" from a clip kept on the device
+  (`playKept`); it never waits for the network and the answer's voice cuts it off.
+- On the live site the first sound of three short lines came after 1.8–2.9 s (24 Dec 2026, before these changes). A
+  local run is slower: the rate limiter's local database took 1.5–3.7 s of it on a busy computer.
 - **One Bangladeshi woman on every key.** A designed voice exists only in the project of the key that made it, and the same
   description gives a different speaker each time. `npm run design:voice` designs some on each key and
   `scripts/build/voice_match.py` compares each with the original by speaker embedding (WavLM); two recordings of the

@@ -5,8 +5,8 @@
 
 const BN = '০১২৩৪৫৬৭৮৯';
 const latin = (s) => String(s ?? '').replace(/[০-৯]/g, (d) => String(BN.indexOf(d)));
-const UNIT = '(?:ml|mL|cc|মিলি(?:লিটার)?|এমএল|g|gm|grams?|গ্রাম|kg|কেজি|চা[-\\s]?চামচ|teaspoons?|tsp)';
-const PER = '(?:litre|liter|লিটার|l\\b|L\\b|bigha|বিঘা|decimal|শতক|acre|একর|hectare|হেক্টর|ha\\b|tank|ট্যাংক|ট্যাঙ্ক|কলস)';
+const UNIT = '(?:ml|mL|cc|মিলি(?:লিটার)?|এমএল|g|gm|grams?|গ্রাম|kg|কেজি|চা[-\\s]?চামচ|teaspoons?|tsp)\\.?';
+const PER = '(?:litre|liter|লিটার|l\\b|L\\b|bigha|বিঘা|decimal|শতক|acre|একর|kg\\s*(?:of\\s*)?seed|কেজি\\s*(?:হারে|বীজ)|hectare|হেক্টর|ha\\b|tank|ট্যাংক|ট্যাঙ্ক|কলস)';
 
 /** A chemical amount for a sprayer or a piece of land: "2 ml per litre", "প্রতি লিটারে ২ মিলি", "1.5 g/L". */
 export function hasDose(text) {

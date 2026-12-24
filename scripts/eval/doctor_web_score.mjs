@@ -3,7 +3,7 @@
 // instead of a browser canvas, so a probability can differ a little from the phone's.
 // Usage: node scripts/eval/doctor_web_score.mjs [--json out.json] [--crop rice]      (photos: run doctor_web_photos.mjs first)
 //        --fast: only the centre view, the one the app uses (about a sixth of the time)
-//        --compare: also how often the real problem is among the options of "Which one looks like yours?" (not tomato)
+//        --compare: also how often the real problem is among the options of "Which one looks like yours?"
 //        --ladder: also steps 1 and 2 of engine/cropLadder.js (is it sick, what sort of problem)
 //        DOCTOR_MODEL_DIR=<folder> scores other weights (a candidate) on the same photos
 // It prints four ways of looking at one photo, so a change is judged by measurement:

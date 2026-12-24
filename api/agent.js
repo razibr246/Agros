@@ -12,11 +12,14 @@
 // point nowhere). A failed answer is asked for once more with the problems listed; what is still wrong is repaired,
 // and the result carries `check` { ok, attempts, problems, ceiling, limits }.
 import Anthropic from '@anthropic-ai/sdk';
-import { poolCall, geminiKeys, restFor, markRest, available } from './_keypool.js';
+import { poolCall, geminiKeys, restFor, markRest, available, spentForToday } from './_keypool.js';
 import { ollamaConfig, ollamaChat } from './_ollama.js';
+import { openHost, thinkLess, copyChars, hostRest, firstAnswer } from './_openHost.js';
+import { AGROS_SYSTEM } from '../src/engine/agrosModel.js';
+export { openHost };
 import { parseBody } from './_body.js';
 import { rateLimitResponse } from './_rateLimit.js';
-import { checkReply, retryNote, repairReply, stripCitations, citationsOf, buildGoldenFacts, detectRedLines, GOLDEN_TEMPLATES } from '../src/engine/replyCheck.js';
+import { checkReply, retryNote, repairReply, plainWater, stripCitations, citationsOf, buildGoldenFacts, detectRedLines, GOLDEN_TEMPLATES } from '../src/engine/replyCheck.js';
 import { sandboxUntrustedText, validateToolCall, appendExecutionTrace } from '../src/engine/chakra.js';
 import { DIALECTS, detectDialect, normalizeDialect } from '../src/voice/bn.js';
 import { normalizeBritishEnglish, normalizeBangladeshiBangla } from './tts.js';
@@ -63,6 +66,7 @@ const META_API = 'https://api.meta.ai/v1/chat/completions';
 const META_MODEL = () => process.env.META_AGENT_MODEL || 'muse-spark-1.3';
 const metaKeys = () => String(process.env.META_API_KEYS ?? '').split(',').map((k) => k.trim()).filter((k) => /^[\w.|-]{8,200}$/.test(k));
 const TOGETHER_GRACE = 2_500; // after the first clean answer the others get this long to give a better one
+const MAIN_WAIT = 7_000, MAIN_WAIT_DEEP = 32_000; // a helper's clean answer waits this long for a main model still at work
 const HELP_AFTER = () => Number(process.env.CHAKRA_HELP_AFTER_MS) || 3_000;
 const providerHedge = (deep) => Number(process.env.AGENT_PROVIDER_HEDGE_MS) || (deep ? 8_000 : 2_000);
 export const DEEP_MODEL = process.env.ANTHROPIC_DEEP_MODEL || 'claude-fable-5-1'; // Anthropic's most capable model
@@ -108,6 +112,8 @@ How you work:
 - Use web search only for what the app cannot know: a current DAE/BARI/BRRI recommendation, a BMD weather or FFWC flood warning, a current market price. Keep to the official sources the search allows.
 - When you compare crops or answer why, quote the figures from season_options: profit per bigha (profitTkPerBigha), how many past seasons the weather suited it (weatherSafe), irrigation (irrigationMm) and price-drop risk; use price_seasons for when to sell, crop_problems for names of pests and diseases, government_support for help the farmer can ask for (say "may" when fit is maybe), and soil_detail (say it is an estimate unless measured is true). One or two numbers per sentence, in words a farmer follows.
 - data.rag_context may hold passages of type "cited": a published source's own words, with a cite id (cite.id) and where they are (cite.label). When you use one, put [cite:<that id>] right after the sentence, and say who says it by the name in its cite.label. Never name BRRI, BARI, BMD, FAO or any other body as the source of a claim unless a passage or source given this turn is theirs. Cite only ids given in rag_context, never a source you were not given, and never change the passage's numbers.
+- today.water.color (GREEN, ORANGE, RED) is the app's own code for the soil water. Never say a colour: say what it means (enough water in the soil, the crop is getting short of water, the crop is short of water).
+- For a disease or pest, say only field steps that stand in crop_solution, crop_doctor_last, crop_problems, problem_cases or a rag_context passage. Never add draining, pruning, uprooting or burning yourself: for some diseases it is the wrong thing to do. When no step is given, say to mark the plants, take a close photo and show the officer.
 - data.rag_grade, when present, is how well the app's own search found passages for this question: "ambiguous" means two passages fit about equally, so use the one about the person's crop and place; "not_found" means the knowledge base probably has no passage for it, so do not answer from an unrelated passage: say the app's knowledge does not cover it, or use web search on the allowed official sources.
 - When something should be done, call propose_action. You cannot send anything yourself, and you must not claim you did: say you have prepared it and that it goes once allowed or approved. Propose at most two actions per turn.
 - Farmer problems (pests such as পোকা, disease, water, cold): give two or three things to do today without chemicals, and propose report_problem so the upazila officer sees it. Chemicals only as DAE/BARI recommend, by active ingredient group, with "follow the label and ask your officer first"; never a dose of your own, never a banned pesticide. When recommending any chemical spray, always include PPE (mask/gloves) and Pre-Harvest Interval (PHI) waiting days.
@@ -244,7 +250,10 @@ async function hfAnswer({ role, contents, dialect = null }) {
   return null;
 }
 
-async function gemmaAnswer({ role, contents, dialect = null }) {
+// Gemma runs at two places at the same moment, Google and Cloudflare, and the first good answer is kept: on Google alone it was too
+// late on 3 of 4 live questions (24 Dec 2026).
+const gemmaAnswer = (q) => { const host = openHost(); return firstAnswer([googleGemma(q), ...(host?.gemma ? [openAnswer('gemma', host, q)] : [])]); };
+async function googleGemma({ role, contents, dialect = null }) {
   let last = { status: 502, error: 'Gemma unavailable' };
   for (const model of gemmaModels()) {
     const r = await poolCall(model, (key, index, signal) => geminiOnce({ key, signal, role, contents, model, thinking: 'minimal', dialect, search: false }), { timeoutMs: GEMMA_TIMEOUT, hedgeMs: 6_000 });
@@ -254,35 +263,21 @@ async function gemmaAnswer({ role, contents, dialect = null }) {
   return last;
 }
 
-// Qwen, Llama and GPT-OSS, open models on someone else's server, so nothing is installed. The first host that is set up is used:
-//   Cloudflare Workers AI (CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_AI_TOKEN): 10,000 units a day free, no card (checked 23 Dec 2026);
-//   Vercel's AI Gateway: only with AI_GATEWAY_API_KEY, because it needs a payment card; never turned on by itself.
-// Refused (no credit, bad token) or the day's free units are spent: that model rests, so it costs no time. QWEN_MODEL and LLAMA_MODEL
-// name other models. These read a shorter copy of the app data (openModelChars) and think little: the free units are few.
-export function openHost(env = process.env) {
-  if (/^[0-9a-f]{32}$/i.test(env.CLOUDFLARE_ACCOUNT_ID ?? '') && env.CLOUDFLARE_AI_TOKEN) {
-    return { id: 'cloudflare', url: `https://api.cloudflare.com/client/v4/accounts/${env.CLOUDFLARE_ACCOUNT_ID}/ai/v1/chat/completions`, token: env.CLOUDFLARE_AI_TOKEN,
-      models: { qwen: env.QWEN_MODEL || '@cf/qwen/qwen3.8-27b', llama: env.LLAMA_MODEL || '@cf/meta/llama-4-scout-17b-16e-instruct', gptoss: '@cf/openai/gpt-oss-20b' } };
-  }
-  const token = env.AI_GATEWAY_API_KEY;
-  return token ? { id: 'vercel', url: 'https://ai-gateway.vercel.sh/v1/chat/completions', token, models: { qwen: env.QWEN_MODEL || 'alibaba/qwen4-35b-a3b', llama: env.LLAMA_MODEL || 'meta/llama-4-scout' } } : null;
-}
+// Qwen, GLM and GPT-OSS on their free host (api/_openHost.js), beside Gemini, Gemma and Agros's own model.
 // Gemini gets the answer's shape as a schema; these models must be told it, or they pick key names of their own and the answer is lost.
 export const JSON_SHAPE = '\n\nThe JSON is one object with exactly these keys: {"reply": "<your whole answer to the person>", "proposals": [{"action": "<one of the possible actions>", "text": "", "target": ""}], "follow_ups": ["<a short next question>"]}. Use [] for proposals when none fits.';
-// How much an open model thinks first. Qwen can skip it (it came too late to be used); GPT-OSS cannot, so it thinks little.
-const thinkLess = (model) => (/qwen3\.8/.test(model) ? { chat_template_kwargs: { enable_thinking: false } } : /gpt-oss/.test(model) ? { reasoning_effort: 'low' } : {});
 async function openAnswer(name, host, { role, contents, dialect = null, deep = false }) {
-  const model = host.models[name];
+  const model = host.models[name] ?? host[name];
   const messages = [{ role: 'system', content: geminiSystem(role, dialect) + JSON_SHAPE }, ...contents.map((c) => ({ role: c.role === 'model' ? 'assistant' : 'user', content: c.parts.map((p) => p.text).join('') }))];
   const r = await poolCall(`${host.id}:${model}`, async (key, index, signal) => {
     const resp = await fetch(host.url, {
       method: 'POST', headers: { authorization: `Bearer ${host.token}`, 'content-type': 'application/json' }, signal,
-      body: JSON.stringify({ model, messages: fitMessages(messages, CHAKRA_LIMITS.openModelChars), max_tokens: 3_000, temperature: 0.3, ...thinkLess(model) }),
+      body: JSON.stringify({ model, messages: fitMessages(messages, copyChars(model, CHAKRA_LIMITS.openModelChars)), max_tokens: 3_000, temperature: 0.3, ...thinkLess(model) }),
     });
     if (!resp.ok) {
       const body = await resp.text().catch(() => '');
       console.warn(`open model ${name} on ${host.id}: ${resp.status} ${body.replaceAll(host.token, '***').slice(0, 200)}`); // the host's own reason, for the log; never the token
-      return { status: resp.status, body, ...([401, 402, 403, 410].includes(resp.status) || (resp.status === 429 && /neurons|allocation/i.test(body)) ? { restMs: 30 * 60_000 } : {}) };
+      return { status: resp.status, body, ...hostRest(resp.status, body) };
     }
     const choice = (await resp.json().catch(() => ({}))).choices?.[0];
     const said = String(choice?.message?.content ?? '').replace(/<think>[\s\S]*?<\/think>/g, '').trim(); // a thinking model's notes are not the answer
@@ -299,6 +294,19 @@ async function openAnswer(name, host, { role, contents, dialect = null, deep = f
 // Agros's own model (the Gemma fine-tuned on Agros's checked answers, docs/AGROS_LLM.md) on any OpenAI-compatible
 // server: Ollama (http://localhost:11434/v1), vLLM or a Hugging Face Inference Endpoint. AGROS_LLM_URL turns it on;
 // AGROS_LLM_MODEL names it (default agros-chakra); AGROS_LLM_KEY is sent as a bearer token when the server needs one.
+// Agros's own Llama on Cloudflare (AGROS_CF_LORA). It is told what it was taught with (engine/agrosModel.js), not Chakra's long prompt.
+async function agrosLlama(host, { contents, lang }) {
+  const messages = [{ role: 'system', content: AGROS_SYSTEM[lang === 'en' ? 'en' : 'bn'] }, ...contents.map((c) => ({ role: c.role === 'model' ? 'assistant' : 'user', content: c.parts.map((p) => p.text).join('') }))];
+  const r = await poolCall(`${host.id}:agros`, async (key, index, signal) => {
+    const resp = await fetch(host.agros.url, { method: 'POST', signal, headers: { authorization: `Bearer ${host.token}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ messages: fitMessages(messages, 12_000), lora: host.agros.lora, max_tokens: 700, temperature: 0.2 }) });
+    if (!resp.ok) { const body = await resp.text().catch(() => ''); return { status: resp.status, body, ...hostRest(resp.status, body) }; }
+    const said = (await resp.json().catch(() => ({}))).result?.response ?? '';
+    const value = parseAnswer(typeof said === 'string' ? said : JSON.stringify(said), null, 'agros-llama');
+    return value.error || !value.reply ? { status: 502, body: 'no reply' } : { status: 200, value: { ...value, provider: 'agros' } };
+  }, { keys: [host.id], timeoutMs: GEMINI_TIMEOUT });
+  return r.ok ? r.value : { status: r.status, error: 'Agros model unavailable' };
+}
 export function agrosLlm() {
   const url = String(process.env.AGROS_LLM_URL ?? '').trim().replace(/\/+$/, '');
   if (!/^https?:\/\/[^\s]+$/.test(url)) return null;
@@ -343,6 +351,10 @@ async function geminiOnce({ key, signal, role, contents, model: name, thinking =
     signal,
   });
   let r = await ask(maySearch);
+  if (r.status === 429) { // the day's quota is gone: the same request without search would be refused too
+    const body = typeof r.clone === 'function' ? await r.clone().text().catch(() => '') : '';
+    if (/PerDayPerProjectPerModel/.test(body) && spentForToday(429, body)) return { status: 429, body };
+  }
   if (maySearch && (r.status === 429 || r.status === 400)) r = await ask(false); // keys without a search quota or search+schema support
   if (!r.ok) return { status: r.status, body: typeof r.text === 'function' ? await r.text().catch(() => '') : '' };
   let text = '', grounding = null, model = name, blocked = null;
@@ -465,7 +477,7 @@ export default async function handler(req, res) {
     ? 'Reply only in English. Do not write any Bangla words or Bangla script, even though the app data contains Bangla; use the English names and texts in the data, in pure British English (UK spelling and phrasing, e.g. fertiliser, litre, metre, neighbour, programme).'
     : 'শুধু প্রমিত বাংলাদেশি বাংলায় উত্তর দিন (Reply only in pure Bangladeshi Bangla — use পানি, গোসল, দাওয়াত, নাস্তা, never Kolkata wording). Do not write English sentences; only names such as Agros may stay in English.';
   // The answer as sent: repaired if it still fails, proposals validated against typed contracts and bad targets dropped, and the trace span attached.
-  const finish = (out, c, attempts, said = c.ok ? out.reply : repairReply(out.reply, c.problems, data, lang)) => {
+  const finish = (out, c, attempts, said = plainWater(c.ok ? out.reply : repairReply(out.reply, c.problems, data, lang), data, message)) => {
     const validProposals = (c.proposals ?? []).filter((p) => validateToolCall('propose_action', p).ok);
     const redLines = c.problems.filter((p) => p.redLine).map((p) => p.id);
     const [traceSpan] = appendExecutionTrace([], {
@@ -563,7 +575,7 @@ export default async function handler(req, res) {
   // least two models. The winner alone gets the one retry, with the problems the check found.
   // `help` spends less of the free quota: it keeps the open models on call for every ordinary question: Agros's own model and Gemini answer first, and
   // the helpers start after HELP_AFTER, or at once when the first answer fails or does not pass the check. The first clean answer wins.
-  // CHAKRA_MEMBERS (comma-separated: gemini, claude, gemma, qwen, llama, gptoss, hf, meta, agros) limits who sits; the benchmark uses it to ask one
+  // CHAKRA_MEMBERS (comma-separated: gemini, claude, gemma, qwen, glm, llama, gptoss, hf, meta, agros) limits who sits; the benchmark uses it to ask one
   // model alone (scripts/eval/chakra_bench.mjs).
   const only = String(process.env.CHAKRA_MEMBERS ?? '').split(',').map((x) => x.trim()).filter(Boolean);
   const councilMode = ['help', 'off', 'deep'].includes(process.env.CHAKRA_COUNCIL) ? process.env.CHAKRA_COUNCIL : 'all';
@@ -575,11 +587,13 @@ export default async function handler(req, res) {
   const members = [
     gemini && { name: 'gemini', run: () => geminiChain({ role, contents, deep, dialect }), again: (prev, failed) => geminiChain({ role, dialect, contents: withRetry(prev, failed) }) },
     hasClaude && { name: 'claude', run: claudeAnswer, again: (prev) => { messages.push({ role: 'assistant', content: prev.content }, { role: 'user', content: retryNote(check(prev).problems) }); return claudeAnswer(); } },
-    gemini && gemmaModels().length && { name: 'gemma', helper: true, run: () => gemmaAnswer({ role, contents, dialect }), again: (prev, failed) => gemmaAnswer({ role, dialect, contents: withRetry(prev, failed) }) },
+    gemmaModels().length && (gemini || open?.gemma) && { name: 'gemma', helper: true, run: () => gemmaAnswer({ role, contents, dialect }), again: (prev, failed) => gemmaAnswer({ role, dialect, contents: withRetry(prev, failed) }) },
     ...(open ? Object.keys(open.models).map((name) => ({ name, helper: true, run: () => openAnswer(name, open, { role, contents, dialect, deep }),
       again: (prev, failed) => openAnswer(name, open, { role, dialect, contents: withRetry(prev, failed) }) })) : []),
     process.env.HF_TOKEN && { name: 'hf', helper: true, run: async () => (await hfAnswer({ role, contents, dialect })) ?? { error: 'no open model answered' }, again: async (prev, failed) => (await hfAnswer({ role, dialect, contents: withRetry(prev, failed) })) ?? { error: 'no open model answered' } },
     metaKeys().length && { name: 'meta', helper: true, run: () => metaAnswer({ role, contents, dialect }), again: (prev, failed) => metaAnswer({ role, dialect, contents: withRetry(prev, failed) }) },
+    // a helper until npm run eval:chakra shows it as good as the main models: a helper's answer never ends the wait for theirs
+    !agrosLlm() && open?.agros && { name: 'agros', helper: true, run: () => agrosLlama(open, { contents, lang }), again: (prev, failed) => agrosLlama(open, { lang, contents: withRetry(prev, failed) }) },
     agrosLlm() && { name: 'agros', run: () => agrosAnswer({ role, contents, dialect }), again: (prev, failed) => agrosAnswer({ role, dialect, contents: withRetry(prev, failed) }) },
   ].filter(Boolean).filter((m) => !only.length || only.includes(m.name)).map((m) => ({ ...m, after: helping && m.helper ? HELP_AFTER() : 0 }));
   // with no Gemini, Claude or Ollama the other models answer through the council, even alone
@@ -589,7 +603,7 @@ export default async function handler(req, res) {
     try {
       const { out: g, c, attempts, stopped } = await runAnswerGraph({
         first: async () => {
-          const { ranked, missed: failed, late: slow } = await runCouncil(members, { check, cites: (a) => citationsOf(a.reply, data), budgetMs: deep ? 55_000 : 20_000, graceMs: deep ? 6_000 : helping ? 0 : TOGETHER_GRACE });
+          const { ranked, missed: failed, late: slow } = await runCouncil(members, { check, cites: (a) => citationsOf(a.reply, data), budgetMs: deep ? 55_000 : 20_000, graceMs: deep ? 6_000 : helping ? 0 : TOGETHER_GRACE, mainMs: helping ? null : deep ? MAIN_WAIT_DEEP : MAIN_WAIT });
           council = councilSummary(ranked); missed = failed; late = slow;
           return ranked[0] ?? { stop: true, status: 502, error: 'AI service unreachable' };
         },

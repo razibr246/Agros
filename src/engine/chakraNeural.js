@@ -140,7 +140,9 @@ export async function answerNeural({ question, data = {}, lang = 'bn', role = 'f
   }
   const repaired = repairReply(last.reply, last.check.problems, data, lang);
   const again = checkReply({ reply: repaired, data, role, message: question, lang });
-  if (repaired && again.problems.every((p) => p.level !== 'fix')) return { reply: repaired, source: 'neural-repaired', attempts: 2, problems: again.problems };
+  // a figure or a day made up twice: the rule engine's full answer beats the model's answer with a hole in it
+  const madeUp = rules && last.check.problems.some((p) => p.id === 'G1_UNGROUNDED_NUMBER' || p.id === 'G2_UNGROUNDED_DATE');
+  if (!madeUp && repaired && again.problems.every((p) => p.level !== 'fix')) return { reply: repaired, source: 'neural-repaired', attempts: 2, problems: again.problems };
   const fallback = rules ? rules(question) : null;
   return { reply: fallback ?? '', source: 'rules', attempts: 2, problems: last.check.problems, rejected: stripCitations(last.reply) };
 }

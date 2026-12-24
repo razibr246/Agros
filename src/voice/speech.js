@@ -2,6 +2,7 @@
 // voices. The Soniox pipeline in services/voice-agent remains the production phone-line path.
 
 import { segmentsByLanguage, mainLanguage, speechPieces } from '../engine/langseg.js';
+import { sentenceLines } from '../engine/spokenText.js';
 
 const w = typeof window !== 'undefined' ? window : {};
 export const sttSupported = () => !!(w.SpeechRecognition || w.webkitSpeechRecognition);
@@ -256,8 +257,8 @@ export const naturalVoiceState = () => {
   return ttsOff;
 };
 export const resetNaturalVoice = () => { ttsOff = null; ttsCooldownUntil = 0; };
-const VOICE_CACHE = 'fs360-voice-v4'; // v4: one Bangladeshi and one British voice; older clips may hold the stand-in voice
-const cleanForSpeech = (t) => String(t ?? '').replace(/\[(?:cite|f):[^\]]+\]/gi, '').replace(/[*_`~]+/g, '').replace(/\s+/g, ' ').trim();
+const VOICE_CACHE = 'fs360-voice-v5'; // v5: dates, phone numbers and lists are said properly; older clips say them wrongly
+const cleanForSpeech = (t) => sentenceLines(t, /[\u0980-\u09FF]{2,}/.test(String(t ?? '')) ? 'bn' : 'en').replace(/\[(?:cite|f):[^\]]+\]/gi, '').replace(/[*_`~]+/g, '').replace(/\s+/g, ' ').trim();
 // Replays (the children's "Dream again", a repeated briefing) should not wait for the network again: up to 64 clips,
 // and at most ~16 MB of audio text in memory, the oldest dropped first.
 const clips = new Map();
@@ -499,6 +500,16 @@ export async function speakNatural(text, lang, opts = {}) {
     if (me === chain) opts.onEnd?.();
   })();
   return { ok: true, voice: 'gemini', natural: true };
+}
+
+// A short "let me look" while an answer is on its way, so a spoken question is not met with silence. It plays only from a clip
+// already kept, never waits for the network, and the answer's own first words (or a stop) cut it off.
+export async function playKept(text, lang) {
+  const t = cleanForSpeech(text), key = `${lang}|agent|std|${t}`, me = ++chain;
+  const src = clips.get(key) ?? await storedClip(key);
+  if (!src) return false;
+  keepClip(key, src);
+  return (await play(src, me)).ok;
 }
 
 export const stopSpeaking = () => {

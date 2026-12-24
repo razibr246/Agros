@@ -25,7 +25,7 @@ import { replyTemplate, advisoryText } from '../../engine/advice';
 import { unionsOf } from '../../data/demo';
 import { createSession, greeting, respond } from '../../voice/brain';
 import { farmerSnapshot, officerSnapshot } from '../../voice/snapshot';
-import { createRecognizer, sttSupported, recorderSupported, createAudioRecorder, transcribeVoiceTurn, speakNatural, prefetchNatural, stopSpeaking } from '../../voice/speech';
+import { createRecognizer, sttSupported, recorderSupported, createAudioRecorder, transcribeVoiceTurn, speakNatural, prefetchNatural, playKept, stopSpeaking } from '../../voice/speech';
 import { searchRAG, correctiveSearch } from '../../engine/chakraLLM';
 import knowledgeBase from '../../data/models/chakra_knowledge_base.json';
 import { hybridHits } from '../../engine/semanticSearch';
@@ -52,6 +52,8 @@ const adviceFn = (r) => (PRACTICE.has(r.symptom) ? { bn: replyTemplate(r, (b) =>
 /** p's result, or `other` when it takes longer than ms or fails: a slow helper must not hold up an answer. */
 const within = (p, ms, other) => Promise.race([Promise.resolve(p).catch(() => other), new Promise((r) => setTimeout(() => r(other), ms))]);
 
+// Said while an answer is being found. It promises nothing about the answer, and its clip is made once and kept on the device.
+const LOOKING = { bn: 'আচ্ছা, দেখে বলছি।', en: 'Right, let me have a look.' };
 export function useChakra(role) {
   const store = useStore();
   const { s, dispatch, T, toast } = store;
@@ -474,6 +476,7 @@ export function useChakra(role) {
     // Gemini (or Claude) when api/agent.js is on; the app's own brain otherwise (and whenever the network, failover, or key fails).
     if (ai !== 'off' && navigator.onLine !== false && !c.s.offlineFailover) {
       setPhase('thinking');
+      if (flags.current.voiceOn && !hushed.current) playKept(LOOKING[lang], lang); // a word at once; the answer's voice takes over
       try {
         const sn = snap();
         const data = role === 'farmer'
@@ -665,7 +668,8 @@ export function useChakra(role) {
   useEffect(() => {
     if (!voiceOn) return undefined;
     // a throwaway session: the real greeting, when the panel opens, starts the conversation
-    const timer = setTimeout(() => prefetchNatural(brief ?? greeting(snapRef.current(), createSession({ role: brainRole, lang: s.lang })).say, s.lang, 'agent', { fast: true, wholeVoice: true }), 2500);
+    const timer = setTimeout(() => prefetchNatural(brief ?? greeting(snapRef.current(), createSession({ role: brainRole, lang: s.lang })).say, s.lang, 'agent', { fast: true, wholeVoice: true })
+      .then((ok) => ok && prefetchNatural(LOOKING[s.lang] ?? LOOKING.bn, s.lang, 'agent', { fast: true, wholeVoice: true })), 2500);
     return () => clearTimeout(timer);
   }, [brief, voiceOn, brainRole, s.lang]);
 

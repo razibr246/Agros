@@ -18,6 +18,8 @@ const TNAU_FOR = {
   wheat: { brown_rust: /^Leaf Rust/, black_rust: /^Stem Rust/, yellow_rust: /Stripe Rust/, smut: /Loose Smut/, mildew: /Powdery/ },
   maize: { leaf_blight: /^Leaf Blight/, common_rust: /^Common Rust/ },
   potato: { late_blight: /^Late blight/ },
+  tomato: { early_blight: /^Early Blight/, late_blight: /^Late blight/, leaf_curl: /^Leaf curl/,
+            septoria_leaf_spot: /^Septoria/, bacterial_spot: /^Bacterial leaf spot/, mosaic_virus: /^Mosaic/ }, // wilt may be Fusarium or bacterial
   eggplant: { leaf_spot: /^Cercospora Leaf Spot/ },
   mango: { anthracnose: /^Anthracnose/, powdery_mildew: /^Powdery/, sooty_mould: /^Sooty/ },
   banana: { sigatoka: /sigatoka/i, panama_wilt: /^Panama/, bract_mosaic_virus: /Bract/ },
@@ -27,7 +29,7 @@ const PESTS = new Set(['aphid', 'fruit_shoot_borer', 'mite', 'stem_fly', 'hispa'
   'insect_pest', 'whitefly', 'pest']);
 
 export const KIND_NAMES = {
-  fungus: { bn: 'ছত্রাক', en: 'a fungus' }, bacterium: { bn: 'ব্যাকটেরিয়া', en: 'a bacterium' }, virus: { bn: 'ভাইরাস', en: 'a virus' },
+  fungus: { bn: 'ছত্রাক', en: 'a fungus' }, oomycete: { bn: 'ছত্রাকের মতো জীবাণু', en: 'a fungus-like organism (water mould)' }, bacterium: { bn: 'ব্যাকটেরিয়া', en: 'a bacterium' }, virus: { bn: 'ভাইরাস', en: 'a virus' },
   phytoplasma: { bn: 'ফাইটোপ্লাজমা', en: 'a phytoplasma' }, alga: { bn: 'শৈবাল', en: 'an alga' },
   pest: { bn: 'পোকা বা মাকড়', en: 'an insect or mite pest' },
 };
@@ -36,6 +38,7 @@ export const KIND_NAMES = {
 export function kindOf(e) {
   const all = [e.name, e.pathogen, e.pathogenNote, e.symptoms, e.spread].filter(Boolean).join(' ');
   if (/virus/i.test(`${e.name} ${e.pathogen ?? ''}`)) return 'virus';
+  if (/^phyto(phth|pth)ora|^pythium/i.test(e.pathogen ?? '')) return 'oomycete'; // the genus the page names; TNAU misspells one
   if (/phytoplasma/i.test(all)) return 'phytoplasma';
   if (/bacteri/i.test(all)) return 'bacterium';
   if (/\balga/i.test(all)) return 'alga';
@@ -50,7 +53,7 @@ const sentences = (t) => String(t ?? '').replace(/\s+/g, ' ').split(/(?<=[.;])\s
 /** TNAU's management lines without any spray, dose or variety: the farming steps anyone may take. */
 export function safeSteps(text) {
   const all = sentences(text);
-  const keep = all.filter((s) => !SPRAY.test(s)).map((s) => s.replace(/^(Cultural methods?|Preventive methods?|Management)\s*:?\s*/i, ''));
+  const keep = all.filter((s) => !SPRAY.test(s) && !/\b(of|or|and|with|as)$/i.test(s)).map((s) => s.replace(/^(Cultural methods?|Preventive methods?|Management)\s*:?\s*/i, ''));
   return { steps: keep.slice(0, 5), sprayLeftOut: all.some((s) => SPRAY.test(s)) };
 }
 

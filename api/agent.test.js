@@ -358,7 +358,7 @@ async function helped(replies, { host = false, mode = 'help' } = {}) {
   globalThis.fetch = async (url, init) => {
     const who = String(url).includes('api.cloudflare.com') ? 'host' : String(url).includes('gemma-test') ? 'gemma' : 'gemini';
     asked.push(who);
-    if (who === 'host') { const sent = JSON.parse(init.body); asked.system = sent.messages[0].content; (asked.host ??= {})[sent.model] = sent; }
+    if (who === 'host') { const sent = JSON.parse(init.body); asked.system = sent.messages[0].content; if (sent.lora) { asked.lora = sent; return Response.json({ result: { response: JSON.stringify({ reply: GOOD, proposals: [] }) } }); } (asked.host ??= {})[sent.model] = sent; }
     const reply = replies[who];
     if (typeof reply !== 'string') return new Response('busy', { status: reply ?? 503 });
     const text = JSON.stringify({ [who === 'host' ? replies.key ?? 'reply' : 'reply']: reply, proposals: [] });
@@ -384,7 +384,7 @@ test('a clean first answer is sent at once and the helpers are never asked', asy
 test('by default every model is asked at the same time, and the main one is sent when it is as good', async () => {
   const { res, asked } = await helped({ gemini: GOOD, gemma: GOOD, host: GOOD }, { host: true, mode: null });
   assert.equal(res.statusCode, 200); assert.equal(res.body.provider, 'gemini');
-  assert.deepEqual([...new Set(asked)].sort(), ['gemini', 'gemma', 'host']); assert.equal(Object.keys(asked.host).length, 3);
+  assert.deepEqual([...new Set(asked)].sort(), ['gemini', 'gemma', 'host']); assert.deepEqual(Object.keys(asked.host).sort(), ['@cf/google/gemma-4-26b-a4b-it', '@cf/openai/gpt-oss-20b', '@cf/qwen/qwen3.8-27b', '@cf/zai-org/glm-4.7-flash']); // Gemma at both hosts
 });
 
 test('Gemma answers when Gemini is out', async () => {
@@ -392,9 +392,9 @@ test('Gemma answers when Gemini is out', async () => {
   assert.equal(res.statusCode, 200); assert.equal(res.body.provider, 'gemma'); assert.equal(res.body.reply, GOOD);
 });
 
-test('Qwen, Llama and GPT-OSS help once their free host is set up, and are never asked without it', async () => {
+test('Qwen, GLM and GPT-OSS help once their free host is set up, and are never asked without it', async () => {
   const on = await helped({ gemini: 503, gemma: 503, host: GOOD }, { host: true });
-  assert.equal(on.res.statusCode, 200); assert.ok(['qwen', 'llama', 'gptoss'].includes(on.res.body.provider));
+  assert.equal(on.res.statusCode, 200); assert.ok(['qwen', 'glm', 'gptoss', 'gemma'].includes(on.res.body.provider));
   const none = await helped({ gemini: 503, gemma: 503, host: GOOD });
   assert.ok(!none.asked.includes('host')); assert.notEqual(none.res.statusCode, 200);
 });
@@ -410,9 +410,23 @@ test('an open model is told the shape of the answer, and one that names it diffe
 test('the free Cloudflare host comes first, and nothing that needs a card starts by itself', () => {
   const cf = { CLOUDFLARE_ACCOUNT_ID: 'a'.repeat(32), CLOUDFLARE_AI_TOKEN: 't' };
   assert.equal(openHost({ ...cf, AI_GATEWAY_API_KEY: 'k' }).id, 'cloudflare');
+  assert.deepEqual(Object.keys(openHost(cf).models), ['qwen', 'glm', 'gptoss']); // all start together: the dear, late Llama 4 Scout gave way
+  assert.equal(openHost({ ...cf, LLAMA_MODEL: '@cf/meta/llama-x' }).models.llama, '@cf/meta/llama-x');
+  assert.equal(openHost(cf).agros, null); assert.equal(openHost({ ...cf, AGROS_CF_LORA: '../x' }).agros, null); assert.equal(openHost({ ...cf, AGROS_CF_LORA: 'llama-agros-chakra' }).agros.lora, 'llama-agros-chakra');
   assert.doesNotMatch(Object.values(openHost(cf).models).join(' '), /qwen3-30b-a3b/, 'Cloudflare retired it (410)');
   assert.equal(openHost({ VERCEL: '1', VERCEL_OIDC_TOKEN: 'tok' }), null);
   assert.equal(openHost({ CLOUDFLARE_ACCOUNT_ID: '../x', CLOUDFLARE_AI_TOKEN: 't' }), null);
+});
+
+test('the free host stands in when Google\'s Gemma is busy, and Agros\'s own Llama is asked in the words it was taught with', async () => {
+  process.env.AGROS_CF_LORA = 'llama-agros-chakra';
+  try {
+    const { res, asked } = await helped({ gemini: 503, gemma: 503, host: GOOD }, { host: true, mode: null });
+    assert.equal(res.statusCode, 200);
+    assert.ok(asked.lora, 'the adapter was named'); assert.equal(asked.lora.lora, 'llama-agros-chakra');
+    assert.match(asked.lora.messages[0].content, /^You are Chakra Agent inside Agros/);
+    assert.ok(asked.host['@cf/qwen/qwen3.8-27b'].messages.reduce((n, m) => n + m.content.length, 0) <= 12_000);
+  } finally { delete process.env.AGROS_CF_LORA; }
 });
 
 test('an answer cut off in the middle keeps only whole sentences, and a fragment is no answer', () => {

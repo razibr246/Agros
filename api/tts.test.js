@@ -195,7 +195,7 @@ test('each character has its own voice in both languages; when key 1 is out, key
     await handler({ method: 'POST', body: { text: 'Good night', lang: 'en', speaker: 'father' } }, dadEn);
     assert.match(calls.at(-1).style, /British English/);
     const agent = response();
-    await handler({ method: 'POST', body: { text: 'আসসালামু আলাইকুম', lang: 'bn' } }, agent);
+    await handler({ method: 'POST', body: { text: 'আসসালামু আলাইকুম', lang: 'bn', key: 1 } }, agent);
     assert.equal(agent.statusCode, 200);
     assert.equal(agent.body.voice, 'voice_two'); // key one was out for the day; key two used its own copy
     assert.equal(agent.body.key, 2);
@@ -335,13 +335,15 @@ test('streams the voice as it is made; a used-up key hands over at once, and a k
       return { ok: true, status: 200, body: (async function* () { yield Buffer.from(sse.slice(0, 50)); yield Buffer.from(sse.slice(50)); })() };
     };
     const res = { ...response(), chunks: [], headers: {}, setHeader(k, v) { this.headers[k] = v; }, write(b) { this.chunks.push(b); }, end() { this.ended = true; } };
-    await handler({ method: 'POST', body: { text: 'শুভ সকাল', lang: 'bn', fast: true, stream: true } }, res);
+    await handler({ method: 'POST', body: { text: 'শুভ সকাল', lang: 'bn', fast: true, stream: true, key: 1 } }, res);
     assert.deepEqual(calls, ['voice_s1', 'voice_s3']);
     assert.deepEqual([...Buffer.concat(res.chunks)], [1, 2, 3, 4]);
     assert.equal(res.headers['X-Voice-Key'], '3');
     assert.ok(res.ended);
     const keys = ['stream-key-1', 'stream-key-2', 'stream-key-3'];
     assert.deepEqual(keyOrder(keys, { lang: 'bn', last: 3 }), ['stream-key-3', 'stream-key-1']); // the key that spoke last goes first
+    assert.deepEqual(keyOrder(keys, { lang: 'bn', last: 2 }), ['stream-key-1', 'stream-key-3']); // a key without the voice is no hint
+    assert.deepEqual(keyOrder(keys, { lang: 'bn', from: 5 }), ['stream-key-3', 'stream-key-1']); // a new listener starts anywhere in the row
     assert.equal(keyOrder(keys, { lang: 'en', last: 2 }).length, 3); // the British voice is the same on every key
   });
   const got = [];

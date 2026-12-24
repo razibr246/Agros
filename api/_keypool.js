@@ -15,6 +15,8 @@
 const cool = new Map(); // `${key}|${scope}` -> time the key may be tried again
 const fails = new Map(); // `${key}|${scope}` -> consecutive failures (the circuit breaker)
 const MINUTE = 60_000, HOUR = 3_600_000;
+const SPENT_LIMIT = 3;
+export const spentForToday = (status, body = '') => status === 429 && restFor(429, body) >= 6 * HOUR;
 
 export function geminiKeys(env = process.env) {
   const list = [...String(env.GEMINI_API_KEYS ?? '').split(','), env.GEMINI_API_KEY ?? ''].map((k) => k.trim()).filter((k) => /^[\w.-]{1,200}$/.test(k));
@@ -46,7 +48,8 @@ function failed(key, scope) {
   if (n >= 3) { markRest(key, scope, 5 * MINUTE); fails.set(k, 0); } // three failures in a row: rest it a while
 }
 
-export async function poolCall(scope, attempt, { keys = geminiKeys(), hedgeMs = 0, timeoutMs = 25_000 } = {}) {
+export async function poolCall(scope, attempt, { keys = geminiKeys(), hedgeMs = 0, timeoutMs = 25_000, deadlineMs = Infinity, spentLimit = SPENT_LIMIT } = {}) {
+  const until = Date.now() + deadlineMs; // for all keys together: a model that hangs must not use up the caller's time
   const queue = available(keys, scope);
   if (!keys.length) return { ok: false, status: 503, error: 'no key' };
   if (!queue.length) return { ok: false, status: 429, error: 'every key is resting' };
@@ -54,7 +57,7 @@ export async function poolCall(scope, attempt, { keys = geminiKeys(), hedgeMs = 
   const running = new Set();
   const start = ({ key, index }) => {
     const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(new DOMException('timeout', 'TimeoutError')), timeoutMs);
+    const timer = setTimeout(() => ctl.abort(new DOMException('timeout', 'TimeoutError')), Math.max(1, Math.min(timeoutMs, until - Date.now())));
     const p = Promise.resolve().then(() => attempt(key, index, ctl.signal))
       .then((r) => ({ r, key, index }), (e) => ({ r: { status: e?.name === 'TimeoutError' || ctl.signal.aborted ? 504 : 502, error: String(e?.message ?? e) }, key, index }))
       .finally(() => clearTimeout(timer));
@@ -67,14 +70,19 @@ export async function poolCall(scope, attempt, { keys = geminiKeys(), hedgeMs = 
     if (r.status === 200) { fails.set(`${key}|${scope}`, 0); return { ok: true, value: r.value, key, index }; }
     const rest = r.restMs ?? restFor(r.status, r.body ?? r.error); // a provider may say how long to rest
     if (rest) markRest(key, scope, rest); else failed(key, scope);
+    if (r.status === 429 && rest >= 6 * HOUR) spent++;
     last = { ok: false, status: r.status, error: r.error ?? `status ${r.status}` };
     // A request the provider rejects as malformed fails the same on every key: stop rather than spend them all.
     if (r.status === 400) return { stop: true };
     return null;
   };
-  let next = 0;
+  let next = 0, spent = 0; // spent: keys of this call whose daily quota is gone
   while (next < queue.length || running.size) {
-    if (!running.size) start(queue[next++]);
+    // Three keys in a row out for the day: let the caller try its next model now. The other keys are not marked, so the
+    // next request goes on from them (23 Dec 2026: 17 spent keys, tried one by one, held the first answer for 9-12 s).
+    // The voice passes its own limit: its next model is much slower than one more refusal (0.3 s).
+    if (spent >= spentLimit && !running.size) return last;
+    if (!running.size) { if (Date.now() >= until) return last; start(queue[next++]); }
     const race = [...running].map((e) => e.p.then((x) => ({ e, x })));
     const hedge = hedgeMs && next < queue.length && running.size < 2 ? new Promise((res) => setTimeout(() => res({ hedge: true }), hedgeMs)) : null;
     const won = await Promise.race(hedge ? [...race, hedge] : race);

@@ -11,7 +11,8 @@ the water balance and the forecast, a dose of its own, invented sources, wrong l
 | `gemini` | `GEMINI_API_KEYS` | Gemini 4 (`GEMINI_AGENT_MODEL`, deep: `GEMINI_DEEP_MODEL`) |
 | `claude` | `ANTHROPIC_API_KEY` | Claude (`claude-opus-5-5`, deep: `ANTHROPIC_DEEP_MODEL`) |
 | `gemma` | the Gemini keys, always on | Gemma 4 26B and 31B, Google's open models, served by Google (`GEMMA_MODELS`, `off` to stop) |
-| `qwen`, `llama`, `gptoss` | `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_AI_TOKEN` | open models on Cloudflare Workers AI: 10,000 units a day free for all three together, no card (`QWEN_MODEL`, `LLAMA_MODEL`) |
+| `qwen`, `glm`, `gptoss` | `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_AI_TOKEN` | open models on Cloudflare Workers AI: 10,000 units a day free for all together, no card (`QWEN_MODEL`, `GLM_MODEL`; `LLAMA_MODEL` adds a Llama). Gemma runs there too, beside Google's. |
+| `agros` | `AGROS_CF_LORA` | Agros's own fine-tuned Llama 3.2 11B on the same Cloudflare account, a helper until the benchmark says more |
 | `hf` | `HF_TOKEN` | open models in turn: Qwen, Llama, DeepSeek, Kimi, OpenAI gpt-oss, Mistral (`HF_AGENT_MODELS`) |
 | `meta` | `META_API_KEYS` | Meta AI (`META_AGENT_MODEL`) |
 | `agros` | `AGROS_LLM_URL` | Agros's own fine-tuned Gemma, on Ollama, vLLM or a Hugging Face endpoint |
@@ -43,6 +44,21 @@ the water balance and the forecast, a dose of its own, invented sources, wrong l
 3. `ollama create agros-chakra -f Modelfile`, then set `AGROS_LLM_URL=http://localhost:11434/v1` and
    `AGROS_LLM_MODEL=agros-chakra`.
 4. `npm run eval:chakra` scores it beside the others.
+
+## Agros's own Llama on Cloudflare (24 Dec 2026)
+
+Cloudflare serves a person's own LoRA adapter on a few models; Llama 3.2 11B is the one of them fit for a chat in Bangla. So the model
+runs on a server at all times, with nothing to install and no server of our own.
+
+1. `npm run data:chakra-sft`: questions with the passages given as app data, the form Chakra uses. One in eight has no passage and
+   teaches "it is not there". The first version of this data held 28 answers with a pesticide amount ("১.৫ মিলি./লিটার", missed
+   because of the full stop); they are out, and the live check now also stops a seed-treatment amount.
+2. `node scripts/ml/make_llama_job.mjs`, then push `notebooks/kaggle/job_llama_agros` (Kaggle T4). It answers the benchmark before and
+   after training.
+3. `node scripts/eval/llama_score.mjs results.json` scores both. Put it live only when "after" is better than "before".
+4. Upload: `npx wrangler ai finetune create @cf/meta/llama-3.2-11b-vision-instruct llama-agros-chakra <adapter folder>`, then set
+   `AGROS_CF_LORA=llama-agros-chakra`. The account's owner must first accept Meta's Llama 3.2 licence, and a public page that
+   uses it must say "Built with Llama".
 
 ## What may be claimed
 

@@ -40,17 +40,28 @@ export const councilSummary = (ranked) => ranked.map((c) => ({
 
 // Run every provider at once. Resolves when all have answered, when budgetMs runs out, or graceMs after the first
 // clean answer (a slower model gets that long to beat it). A provider that throws or returns an error just drops out.
+// mainMs: a helper's clean answer is kept in hand that long while a main model is still working, and a main model's clean answer
+// ends the wait at once, unless another main model is still working (then graceMs). (24 Dec 2026, live: a small model answered in 1.2 s and its weaker words were sent on 5 of 14 questions,
+// because the main model needed a moment longer.)
 //   entries: [{ name, run: () => Promise<answer | { error }>, after: ms }]   `after`: a helper that starts then, or at once when an
 //            earlier model fails or its answer does not pass clean; a clean answer before that means it is never asked
 //   check:   (answer) => checkReply result
 // → { ranked: [best first], tried: [names], late: [names still running], missed: [{ name, status }] that failed, so a dead model is seen }
-export function runCouncil(entries, { check, cites = () => [], budgetMs = 20_000, graceMs = 3_000, now = () => Date.now() } = {}) {
+export function runCouncil(entries, { check, cites = () => [], budgetMs = 20_000, graceMs = 3_000, mainMs = null, now = () => Date.now() } = {}) {
   const t0 = now();
   return new Promise((resolve) => {
     const got = [], missed = [];
     const running = new Set(entries.map((e) => e.name));
     const waiting = new Map(); // helpers not started yet: entry -> timer
-    let done = false, grace = null, budget = null;
+    let done = false, grace = null, budget = null, cleanAt = null;
+    const mainBusy = () => entries.some((e) => !e.helper && running.has(e.name));
+    // called when a model has finished: how much longer is it worth waiting?
+    const settle = () => {
+      if (done || cleanAt === null) return;
+      clearTimeout(grace);
+      const left = got.some((c) => !c.helper && isClean(c)) ? (mainBusy() ? cleanAt + graceMs - now() : 0) : cleanAt + (mainBusy() ? Math.max(mainMs, graceMs) : graceMs) - now();
+      if (left <= 0) end(); else grace = setTimeout(end, left);
+    };
     const end = () => {
       if (done) return;
       done = true;
@@ -70,12 +81,14 @@ export function runCouncil(entries, { check, cites = () => [], budgetMs = 20_000
           c.check = check(c);
           c.cites = cites(c);
           got.push(c);
-          if (!grace && isClean(c)) { if (graceMs <= 0) { end(); return; } grace = setTimeout(end, graceMs); }
+          if (mainMs !== null) { if (cleanAt === null && isClean(c)) cleanAt = now(); }
+          else if (!grace && isClean(c)) { if (graceMs <= 0) { end(); return; } grace = setTimeout(end, graceMs); }
         }
         else missed.push({ name: e.name, status: out?.status ?? null });
-        if (!grace) helpNow();
+        if (!grace && cleanAt === null) helpNow();
+        settle();
         if (!running.size) end();
-      }, () => { running.delete(e.name); missed.push({ name: e.name, status: null }); if (!done && !running.size) end(); else helpNow(); });
+      }, () => { running.delete(e.name); missed.push({ name: e.name, status: null }); settle(); if (!done && !running.size) end(); else if (cleanAt === null) helpNow(); });
     };
     for (const e of entries) if (e.after > 0) waiting.set(e, setTimeout(() => { waiting.delete(e); start(e); }, e.after)); else start(e);
   });

@@ -95,3 +95,19 @@ test('all start together, and a helper wins only when the main models have no eq
   assert.ok(Math.abs(started[0] - started[1]) < 50);
   assert.equal((await run('bad')).ranked[0].name, 'h');
 });
+
+test('a helper’s quick answer waits for the main model; a clean main answer ends the wait at once', async () => {
+  const check = (c) => (c.reply.includes('bad') ? fixOne : pass), opt = { check, budgetMs: 3000, graceMs: 30, mainMs: 400 };
+  const helper = { name: 'small', helper: true, run: () => wait(5, { reply: 'quick' }) }, slow = { name: 'other', helper: true, run: () => wait(2500, { reply: 'late' }) };
+  const time = async (list, o = opt) => { const t = Date.now(), r = await runCouncil(list, o); return { r, ms: Date.now() - t }; };
+  let x = await time([helper, slow, { name: 'main', run: () => wait(150, { reply: 'better' }) }]);
+  assert.equal(x.r.ranked[0].name, 'main'); assert.ok(x.ms < 380, 'nobody is waited for after a clean main answer');
+  x = await time([helper, slow, { name: 'main', run: () => wait(2500, { reply: 'better' }) }]);
+  assert.equal(x.r.ranked[0].name, 'small'); assert.ok(x.ms >= 380 && x.ms < 1500, 'a main model that hangs does not hold the answer for ever');
+  x = await time([helper, slow, { name: 'main', run: () => wait(60, { error: 'busy' }) }]);
+  assert.equal(x.r.ranked[0].name, 'small'); assert.ok(x.ms < 380, 'no main model left to wait for');
+  x = await time([helper, slow, { name: 'main', run: () => wait(60, { reply: 'bad' }) }]);
+  assert.equal(x.r.ranked[0].name, 'small');
+  x = await time([{ name: 'main', run: () => Promise.reject(new Error('down')) }, helper]);
+  assert.equal(x.r.ranked[0].name, 'small');
+});

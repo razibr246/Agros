@@ -7,9 +7,18 @@ import PHOTOS from '../media/doctor_examples.json' with { type: 'json' };
 
 const s = (tnau, bn, en, ...quote) => ({ tnau, bn, en, quote, reviewedBy: null });
 export const SIGNS = {
+  tomato: {
+    early_blight: s('tnau-tomato-2', 'বাদামি দাগে গোল গোল বলয়, নিশানার মতো; কিনারা হলুদ', 'Brown spots with rings inside, like a target, and a yellow edge', 'Brown spots with concentric rings in a bull\'s eye pattern with yellow margin'),
+    late_blight: s('tnau-tomato-5', 'পাতা ও কাণ্ডে পানিভেজা কালো দাগ, দ্রুত বড় হয়; পাতায় সাদা ছাতা', 'Water-soaked black patches on leaf and stem that grow fast; white growth on the leaf', 'Water-soaked black lesions on leaves and stems', 'Lesions expand rapidly', 'White sporulation'),
+    septoria_leaf_spot: s('tnau-tomato-4', 'ছোট গোল দাগ: মাঝখান ছাই, কিনারা গাঢ়', 'Small round spots: grey centre, dark edge', 'Small, round to irregular spots with grey centre and dark margin on leaves'),
+    bacterial_spot: s('tnau-tomato-11', 'ছোট বাদামি পানিভেজা গোল দাগ, চারপাশে হলুদ আভা', 'Small brown water-soaked round spots with a yellow halo', 'Small, brown, water soaked, circular spots with yellow halo on leaves'),
+    leaf_curl: s('tnau-tomato-9', 'গাছ খুব খাটো; পাতা নিচের দিকে মুড়ে কুঁচকে যায়', 'Very short plants; leaves roll down and crinkle', 'Severe stunting of plants', 'Downward rolling and crinkling of the leaves'),
+    mosaic_virus: s('tnau-tomato-12', 'পাতায় হালকা ও গাঢ় সবুজ ছোপ; পাতা বিকৃত ও কুঁচকানো', 'Light and dark green patches; leaflets twisted and puckered', 'Light and dark green mottling on leaves', 'Leaflets distorted and puckered'),
+  },
   rice: {
     blast: s('tnau-rice-1', 'মাকু আকৃতির দাগ: মাঝখানে ছাই রং, কিনারা গাঢ় বাদামি', 'Spindle-shaped spots: grey centre, dark brown edge', 'spindle shaped spots with grey centre and dark brown margin'),
     brown_spot: s('tnau-rice-2', 'ডিম্বাকার গাঢ় বাদামি দাগ, চারপাশে হলুদ আভা', 'Oval dark brown spots with a yellow halo', 'cylindrical or oval, dark brown with yellow halo'),
+    bacterial_leaf_blight: s('tnau-rice-3', 'পাতার কিনারার কাছে পানিভেজা আধা-স্বচ্ছ দাগ', 'Water-soaked, see-through patches near the leaf edge', 'water soaked, translucent lesions appear near the leaf margin'),
     tungro: s('tnau-rice-4', 'গাছ খাটো, কুশি কম; পাতা আগা থেকে হলুদ বা কমলা-হলুদ', 'Short plants, few tillers; leaves turn yellow or orange-yellow from the tip', 'exhibit stunting and reduced tillering', 'Leaves become yellow or orange-yellow', 'Yellowing starts from the tip of the leaf'),
     sheath_blight: s('tnau-rice-6', 'পানির কাছের খোলে সবুজাভ ছাই রঙের দাগ, পরে মাঝখান সাদাটে, কিনারা বাদামি', 'Greenish grey spots on sheaths near the water; later a whitish centre with a brown border', 'leaf sheaths near water level', 'irregular greenish grey spots', 'the centre becomes greyish white'),
     bacterial_leaf_streak: s('tnau-rice-8', 'শিরা বরাবর সরু আধা-স্বচ্ছ রেখা, পরে বাদামি', 'Fine see-through streaks along the veins, later brown', 'Fine translucent streaks are formed on the veins', 'turn brown'),
@@ -38,7 +47,11 @@ export const SIGNS = {
     panama_wilt: s('tnau-banana-7', 'নিচের পাতা কিনারা থেকে হলুদ হয়ে নেতিয়ে পড়ে; গোড়ার খোল ফাটে', 'Lower leaves yellow from the edges and wilt; the base of the stem splits', 'light yellow colouring of the lower leaves, most prominent around the margins', 'Splitting of pseudostem base'),
     bract_mosaic_virus: s('tnau-banana-2', 'কাণ্ডে ও মধ্যশিরায় গোলাপি থেকে লালচে লম্বা দাগ', 'Pinkish to reddish streaks on the stem and midrib', 'pinkish to reddish streaks on pseudostem, midrib and peduncle'),
   },
+  mustard: {
+    white_rust: s('tnau-mustard-3', 'পাতার নিচে সাদা থেকে ঘিয়ে ফোসকা; উপর পিঠে তার উল্টো দিকে তামাটে-হলুদ দাগ', 'White to cream blisters under the leaf, with tan-yellow spots above them on the upper side', 'White to creamy yellow pustules develop on the lower leaf surface', 'Tan-yellow spots develop on the upper leaf surface opposite the pustules'),
+  },
   eggplant: {
+    wilt: s('tnau-eggplant-1', 'নিচের পাতা আগে ঝোলে; গাছ হলুদ হয়ে নেতিয়ে পড়ে, দুপুরে বেশি, রাতে কিছুটা সারে', 'Lower leaves droop first; the plant yellows and wilts, worse at noon, a little better at night', 'Wilting, stunting, yellowing of the foliage', 'Lower leaves may droop first', 'Plant show wilting symptoms at noontime will recover at nights'),
     leaf_spot: s('tnau-eggplant-2', 'হলদে কোনাচে দাগ, পরে ছাই-বাদামি', 'Yellowish angular spots that later turn greyish brown', 'chlorotic lesions, angular to irregular in shape, later turn grayish-brown'),
     mosaic_virus: s('tnau-eggplant-5', 'পাতায় হালকা-গাঢ় ছোপ; পাতা ছোট ও বিকৃত', 'Mottled leaves; leaves small and deformed', 'conspicuous mottling of leaves', 'Infected leaves are deformed, small and leathery'),
   },

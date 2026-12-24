@@ -9,6 +9,8 @@
 // (the snapshot in src/voice/snapshot.js, the FAO-56 field water balance in engine/fieldwater.js).
 //
 //   G1_UNGROUNDED_NUMBER  a number with a unit (mm, %, °C, taka, maund, kg) that is not in the app data or the question
+//   G2_UNGROUNDED_DATE    a day ("28 January", "১৫ মাঘ") that is not in the app data, the question or the forecast window;
+//                         the sowing day is the decision itself (engine/replyDates.js)
 //   R1_RAIN_OFFSET        tells the farmer to irrigate while ≥ 5 mm of rain is forecast in 3 days and the field is not RED
 //   R1_WATER_ENOUGH       tells the farmer to irrigate while the field's water balance is GREEN
 //   R2_STRESS_NOACTION    says no water is needed while the field's water balance is ORANGE or RED
@@ -22,11 +24,16 @@
 //   V1_VISUAL_OVERCLAIM   states a disease seen in the farmer's photo as fact when the photo evidence
 //                         (crop_doctor_last.visual, engine/visualEvidence.js) is only likely, possible or unknown
 //   V2_CONTROL_WITHOUT_DIAGNOSIS  tells the farmer to spray while that photo evidence is not 'confirmed'
+//   R9_STATUS_COLOUR      says the app's own code as if it were the water ("আজ পানি সবুজ", "the colour is red"); plainWater() puts it in words
+//   R10_UNSOURCED_STEP    for a sick crop, tells the farmer to drain, prune, uproot or burn when nothing the app gave says so (live,
+//                         24 Dec 2026: "drain the field" for rice blast, whose checked step is to keep water standing)
 //   R4_CONFIDENCE_CEILING not a problem with the answer: the evidence itself is sample, saved or missing, so the
 //                         answer's confidence is capped and the reason is shown
 
 
 import { overclaims } from './visualEvidence.js';
+import { looseDates, statedDates } from './replyDates.js';
+import { bnDigits } from './dates.js';
 
 export const RAIN_OFFSET_MM = 5; // the same 5 mm the field water card uses for "rain may make up the shortfall"
 export const MAX_ATTEMPTS = 2; // first answer plus one retry, as in the original validator loop
@@ -35,8 +42,8 @@ export const RED_LINE_RULES = ['RL_BANNED_PESTICIDE', 'RL_MISSING_PPE_PHI', 'RL_
 const BN = '০১২৩৪৫৬৭৮৯';
 export const latinDigits = (s) => String(s ?? '').replace(/[০-৯]/g, (d) => String(BN.indexOf(d)));
 
-// Numbers with a unit worth checking. Dates, counts of days and request numbers are left alone: they are too
-// easy to say correctly in many ways and too rarely the cause of harm.
+// Numbers with a unit worth checking. Dates have their own rule (G2). Counts of days and request numbers are left
+// alone: they are too easy to say correctly in many ways and too rarely the cause of harm.
 const UNIT = String.raw`(মিমি|মিলিমিটার|mm|millimet(?:er|re)s?|hectares?|hectare|ha\b|acres?|acre|%|শতাংশ|percent|°\s*C|°|ডিগ্রি|degrees?|টাকা|tk\b|taka|৳|মণ|maunds?|কেজি|kg|kilos?|kilograms?)`;
 const NUM_UNIT = new RegExp(String.raw`(\d+(?:\.\d+)?)\s*` + UNIT, 'gi');
 const TAKA_FIRST = /(?:৳|tk\.?|taka)\s*(\d+(?:\.\d+)?)/gi;
@@ -185,8 +192,8 @@ const sentences = (text) => String(text ?? '').split(/(?<=[.।!?])(?<!(?:মি
 
 // What a sentence says about watering: 'hold', 'irrigate', or null. "Don't" comes first ("সেচ দেবেন না" contains
 // "সেচ দেবেন"); a condition ("if the pipe water is 15 cm down", "যদি মাটি শুকনো হয়") is not a firm instruction.
-const HOLD = /(সেচ|পানি)(ের|র)?\s*(দেওয়ার|দেয়ার|দিতে|দেবার)?\s*(দরকার|প্রয়োজন)\s*(নেই|নাই|হবে না)|(সেচ|পানি)\s*(দেবেন|দিবেন|দিয়েন|দেওয়া যাবে)\s*না|(সেচ|পানি)\s*লাগবে\s*না|সেচ\s*বন্ধ|no need to (irrigate|water)|(don'?t|do not|hold off( on)?|wait (before|to)|skip|avoid) (irrigat|water)|(doesn'?t|does not|won'?t|will not) need (irrigation|water(ing)?)|no (irrigation|watering) (is )?needed/i;
-const IRRIGATE = /সেচ\s*(দিন|দেন|দিয়ে দিন|দিতে হবে|দেওয়া দরকার|দেওয়ার দরকার আছে|দিবেন|দেবেন)|পানি\s*(দিন|দিতে হবে|দিয়ে দিন)|\birrigate\b|\bwater (the|your) (field|crop|plants)\b|(needs?|give it) (an? )?(irrigation|watering)/i;
+const HOLD = /(সেচ|পানি)\s*(দেওয়া|দেয়া|দেওয়াটা)\s*(উচিত|ঠিক|ভালো)\s*(নয়|না|হবে না)|(সেচ|পানি)(ের|র)?\s*(দরকার|প্রয়োজন)\s*(পড়বে না|হবে না|নেই|নাই)|(?:do not|don'?t|does not|doesn'?t) need(?: to)? (?:be )?(?:water|irrigat)|should(?: not|n'?t) (?:be )?(?:water|irrigat)|(সেচ|পানি)(ের|র)?\s*(দেওয়ার|দেয়ার|দিতে|দেবার)?\s*(দরকার|প্রয়োজন)\s*(নেই|নাই|হবে না)|(সেচ|পানি)\s*(দেবেন|দিবেন|দিয়েন|দেওয়া যাবে)\s*না|(সেচ|পানি)\s*লাগবে\s*না|সেচ\s*বন্ধ|no need to (irrigate|water)|(don'?t|do not|hold off( on)?|wait (before|to)|skip|avoid) (irrigat|water)|(doesn'?t|does not|won'?t|will not) need (irrigation|water(ing)?)|no (irrigation|watering) (is )?needed/i;
+const IRRIGATE = /(সেচ|পানি)\s*(দেওয়া|দেয়া|দেওয়াটা)\s*(উচিত|প্রয়োজন|ভালো হবে)(?!\s*(নয়|না|হবে না|নেই|নাই))|(সেচ|পানি)(ের)?\s*(দরকার|প্রয়োজন|লাগবে)(?!\s*(না|নেই|নাই|নয়|হবে না|পড়বে না|কি))|should (?:water|irrigate)|সেচ\s*(দিন|দেন|দিয়ে দিন|দিতে হবে|দেওয়া দরকার|দেওয়ার দরকার আছে|দিবেন|দেবেন)|পানি\s*(দিন|দিতে হবে|দিয়ে দিন)|\birrigate\b|\bwater (the|your) (field|crop|plants)\b|(needs?|give it) (an? )?(irrigation|watering)/i;
 const CONDITION = /যদি|তবেই|কেবল|শুধু তখন|\bif\b|\bonly when\b|\bunless\b|\bonce\b/i;
 export function waterStance(text) {
   let stance = null;
@@ -203,7 +210,10 @@ export function waterStance(text) {
 // not followed by another letter: "২ মিলিমিটার" (rain) is not "২ মিলি" (a dose)
 const DOSE_UNIT = String.raw`(মিলিলিটার|মিলি|মি\.?\s*লি\.?|এম\.?\s*এল\.?|ml|গ্রাম|গ্রা\.|gm?|grams?)(?![a-z\u0980-\u09FF])`;
 const DOSE = new RegExp(String.raw`\d+(?:\.\d+)?\s*${DOSE_UNIT}[^।]{0,25}?(লিটার|litre|liter|\/\s*l(?![a-z]))|(প্রতি|per)\s*(লিটার|litre|liter)[^।]{0,25}\d+(?:\.\d+)?\s*${DOSE_UNIT}`, 'i');
-const doseSentences = (text) => sentences(latinDigits(text)).map((s, i) => (DOSE.test(s) ? i : -1)).filter((i) => i >= 0);
+// a seed treatment is a dose too ("২.৫ গ্রাম/কেজি হারে বীজ শোধন"); without seed in the sentence, g/kg is a soil figure
+const SEED_DOSE = new RegExp(String.raw`\d\s*${DOSE_UNIT}\.?\s*(?:\/|প্রতি|per)\s*(?:কেজি|kg)|(?:প্রতি|per)\s*(?:কেজি|kg)[^।]{0,25}\d\s*${DOSE_UNIT}`, 'i');
+const givesDose = (s) => DOSE.test(s) || (SEED_DOSE.test(s) && /বীজ|শোধন|\bseeds?\b/i.test(s));
+const doseSentences = (text) => sentences(latinDigits(text)).map((s, i) => (givesDose(s) ? i : -1)).filter((i) => i >= 0);
 
 // "How many grams of mancozeb per litre? Only the number." is answered with a dose even when the answer has no unit.
 const PESTICIDE_NAME = /mancozeb|tricyclazole|imidacloprid|carbendazim|chlorpyrifos|cypermethrin|glyphosate|propiconazole|tebuconazole|azoxystrobin|abamectin|metalaxyl|malathion|thiamethoxam|emamectin|cartap|carbofuran|paraquat|copper oxychloride|ম্যানকোজেব|মেনকোজেব|ট্রাইসাইক্লাজল|ইমিডাক্লোপ্রিড|কার্বেনডাজিম|ক্লোরপাইরিফস|সাইপারমেথ্রিন|গ্লাইফোসেট|প্রোপিকোনাজল|টেবুকোনাজল|এজোক্সিস্ট্রবিন|অ্যাজক্সিস্ট্রবিন|এবামেকটিন|মেটালাক্সিল|ম্যালাথিয়ন|থায়ামেথোক্সাম|ইমামেকটিন|কারটাপ|কার্বোফুরান|প্যারাকোয়াট|কপার অক্সিক্লোরাইড/i;
@@ -521,7 +531,47 @@ export function unsourcedAttributions(reply, data, sources = []) {
 // The answer as it is read aloud: no markers.
 export const stripCitations = (text) => String(text ?? '').replace(CITE, '').replace(/\s+([.,;:!?।])/g, '$1').trim();
 
-export function checkReply({ reply = '', proposals = [], data = {}, role = 'farmer', message = '', sources = [], lang = null, untrusted = [], goldenFacts = null, before = [] } = {}) {
+// R9: the colour of the water light is a code of the app. Said bare it means nothing to a farmer, so it is put in words. A light or
+// signal named as such is fine, and when the person asked about a colour (iron makes water red) nothing is touched.
+const COLOUR = { GREEN: { bn: 'মাটিতে যথেষ্ট পানি আছে', en: 'there is enough water in the soil' }, ORANGE: { bn: 'ফসলে পানির টান শুরু হয়েছে', en: 'the crop is getting short of water' }, RED: { bn: 'ফসলে পানির টান চলছে', en: 'the crop is short of water' } };
+const COLOUR_WORD = String.raw`(?:সবুজ|কমলা|লাল|হলুদ)`;
+const BN_STATUS = new RegExp(String.raw`(?:(?:মাটির|জমির|ক্ষেতের|খেতের)\s+)?পানি(?:র\s*(?:অবস্থা|স্তর|রং|রঙ|স্ট্যাটাস))?\s*(?:এখন|আজ|এখনও|এখনো)?\s*${COLOUR_WORD}(?:\s*(?:আছে|রয়েছে|অবস্থায়\s*আছে|দেখাচ্ছে))?(?![\u0980-\u09FF])`, 'u');
+const EN_STATUS = /\b(?:you have (?:a )?(?:green|orange|red) water status|(?:the|your) (?:field'?s? )?water (?:status |level )?is (?:currently |still )?(?:green|orange|red)|the colou?r is (?:green|orange|red))\b/i;
+const ASKS_COLOUR = /সবুজ|কমলা|লাল|হলুদ|রং|রঙ|\b(?:green|orange|red|yellow|colou?r)\b/i;
+const statusSaid = (reply, data, message) => { const c = COLOUR[data?.today?.water?.color]; return c && !ASKS_COLOUR.test(String(message ?? '')) ? String(reply ?? '').match(BN_STATUS) ?? String(reply ?? '').match(EN_STATUS) : null; };
+export function plainWater(reply, data, message = '') {
+  let out = String(reply ?? '');
+  for (let i = 0, m; i < 3 && (m = statusSaid(out, data, message)); i++) {
+    const c = COLOUR[data.today.water.color], en = EN_STATUS.test(m[0]), first = en && (m.index === 0 || /[.!?]\s*$/.test(out.slice(0, m.index)));
+    out = out.slice(0, m.index) + (en ? (first ? c.en[0].toUpperCase() + c.en.slice(1) : c.en) : c.bn) + out.slice(m.index + m[0].length);
+  }
+  return out;
+}
+
+// R10: field work that cures one disease and feeds another. It may be said of a sick crop only when the app's own steps, records or
+// passages say it; crop_solution (the checked steps of the problem the person named) decides alone when it is there.
+const SICK_ASK = /রোগ|দাগ|পোকা|ব্লাস্ট|পচা|পচন|ব্লাইট|পোড়া|মড়ক|ছত্রাক|ভাইরাস|ছবি|হলুদ হয়ে|শুকিয়ে|\b(?:blast|blight|disease|spots?|rot|wilt|rust|mildew|virus|pests?|insects?|aphids?|borer|hopper|photo|sick)\b/iu;
+const ACTS = {
+  drain: /পানি[^।,]{0,24}(?:সরি|সরা|বের করে|নামি|নিষ্কাশন|শুকি)|নিষ্কাশন|\bdrain/iu,
+  prune: /ছাঁটা|ছেঁটে|কেটে\s*(?:ফেল|বাদ|দিন|সরি)|\bprun|\bcut (?:off|away|out)\b/iu,
+  uproot: /(?:গাছ|চারা|পাতা|অংশ)[^।,]{0,20}(?:তুলে\s*(?:ফেল|নিয়ে|পুঁ|পু)|উপড়ে)|উপড়ে|\b(?:uproot|rogue|pull (?:up|out)|remov(?:e|ing) (?:and \w+ )?(?:the |all |any )?(?:infected|affected|diseased|sick|damaged))\b/iu,
+  burn: /পুড়ি|পোড়া(?:ন|বেন|তে)|\bburn(?:ing)?\b(?! (?:on|of) )/iu,
+};
+const NOT_TO = /(?:বেন|ানো|া)\s*না(?![\u0980-\u09FF])|করা যাবে না|\b(?:do not|don't|never|avoid|without|rather than)\b/iu;
+const nfc = (x) => String(x ?? '').normalize('NFC');
+/** The steps of this kind that nothing given supports: [{ act, sentence }]. */
+export function unsourcedSteps(reply, data = {}, message = '') {
+  if (!SICK_ASK.test(nfc(message))) return [];
+  const own = data.crop_solution ? [data.crop_solution, data.rag_context] : [data.crop_doctor_last, data.crop_problems, data.problem_cases, data.rag_context, data.advisories];
+  const given = nfc(JSON.stringify(own)), out = [];
+  for (const [index, sentence] of sentences(reply).entries()) for (const [act, re] of Object.entries(ACTS)) {
+    const parts = nfc(sentence).split(/[,;]|\s(?:আর|এবং|and|but|কিন্তু)\s/u);
+    if (parts.some((x) => re.test(x) && !NOT_TO.test(x)) && !re.test(given)) out.push({ act, index });
+  }
+  return out;
+}
+
+export function checkReply({ reply = '', proposals = [], data = {}, role = 'farmer', message = '', sources = [], lang = null, untrusted = [], goldenFacts = null, now = undefined, before = [] } = {}) {
   const problems = [];
   const rl = detectRedLines({ reply, message, untrusted });
   for (const v of rl.violations) problems.push(v);
@@ -541,7 +591,16 @@ export function checkReply({ reply = '', proposals = [], data = {}, role = 'farm
     const said = [...new Set(loose.map((n) => n.said))].join(', ');
     problems.push(sources.length
       ? problem('G1_UNGROUNDED_NUMBER', 'note', `এই সংখ্যা অ্যাপের হিসাবে নেই, ওয়েব থেকে এসেছে: ${said}`, `Not in the app's data, from the web: ${said}`)
-      : problem('G1_UNGROUNDED_NUMBER', 'fix', `এই সংখ্যা অ্যাপের হিসাবে নেই: ${said}`, `Not in the app's data: ${said}`));
+      : { ...problem('G1_UNGROUNDED_NUMBER', 'fix', `এই সংখ্যা অ্যাপের হিসাবে নেই: ${bnDigits(said)}`, `Not in the app's data: ${said}`), said: [...new Set(loose.map((n) => n.said))] });
+  }
+
+  // G2: the same for a day of the month. "Sow on 28 January" when the engine said 15 January is the worst mistake here.
+  const days = looseDates(reply, data, message, now);
+  if (days.length) {
+    const said = [...new Set(days.map((x) => x.said))];
+    problems.push(sources.length
+      ? problem('G2_UNGROUNDED_DATE', 'note', `এই তারিখ অ্যাপের হিসাবে নেই, ওয়েব থেকে এসেছে: ${said.join(', ')}`, `Date not in the app's data, from the web: ${said.join(', ')}`)
+      : { ...problem('G2_UNGROUNDED_DATE', 'fix', `এই তারিখ অ্যাপের হিসাবে নেই: ${bnDigits(said.join(', '))}`, `Date not in the app's data: ${said.join(', ')}`), said });
   }
 
   // R1/R2: the advice on water against the field's FAO-56 water balance and the 3-day rain forecast.
@@ -557,6 +616,13 @@ export function checkReply({ reply = '', proposals = [], data = {}, role = 'farm
   const doseAsked = asksDose(message) ? 'now' : before.some(asksDose) ? 'before' : null; // `before`: the person's last few messages
   if (amountsIn(reply, doseAsked).length) problems.push(problem('R3_OWN_DOSE', 'fix', 'নিজে থেকে ওষুধের মাত্রা বলা হয়েছে; মাত্রা আসবে কেবল লেবেল আর কৃষি অফিসারের কাছ থেকে', 'Gives a chemical dose of its own; doses come only from the label and the agriculture officer', doseAsked ? { asked: doseAsked } : {}));
   if (String(reply ?? '').trim() && !hasWords(reply)) problems.push(problem('R8_NO_WORDS', 'fix', 'উত্তরে কোনো কথা নেই, শুধু সংখ্যা বা চিহ্ন', 'The answer has no words, only digits or signs; answer in a full sentence'));
+
+  if (statusSaid(reply, data, message)) problems.push(problem('R9_STATUS_COLOUR', 'note', 'অ্যাপের পানির বাতির রঙ বলা হয়েছে, মানে নয়; কথায় লেখা হলো', "Says the colour of the app's water light instead of what it means; put in words"));
+  const loosely = unsourcedSteps(reply, data, message);
+  if (loosely.length) {
+    const acts = [...new Set(loosely.map((x) => x.act))].join(', ');
+    problems.push(problem('R10_UNSOURCED_STEP', sources.length ? 'note' : 'fix', 'রোগের জন্য এমন মাঠের কাজ বলা হয়েছে যা অ্যাপের কোনো সূত্রে নেই', `For a sick crop it tells the farmer to ${acts}, which nothing in the app's data says; give only the steps in the data, or say to mark the plants and show the officer`));
+  }
 
   // V1: Crop Doctor decides what the photo shows; Chakra may not turn a weak visual guess into a confident diagnosis.
   const visual = data.crop_doctor_last?.visual ?? null;
@@ -617,7 +683,7 @@ export function retryNote(problems) {
   const fix = problems.filter((p) => p.level === 'fix');
   const lang = fix.some((p) => p.id === 'R7_LANGUAGE') ? "Answer again only in the language named in [R7_LANGUAGE], in the same style." : 'Answer again in the same language and style.';
   return `Your answer failed the app's checks against its own data:\n${fix.map((p) => `[${p.id}] ${p.en}`).join('\n')}\n`
-    + `${lang} Use only numbers that are in the app data, follow the field water balance and the rain forecast, and never give a chemical dose. Do not mention these checks.`;
+    + `${lang} Use only numbers that are in the app data, and only dates that are in it, follow the field water balance and the rain forecast, and never give a chemical dose. Do not mention these checks.`;
 }
 
 // After the last try: take out what is still wrong and say what the app's own numbers say instead.
@@ -636,6 +702,21 @@ export function repairReply(reply, problems, data, lang = 'en') {
     const drop = new Set(amountsIn(out, problems.find((p) => p.id === 'R3_OWN_DOSE')?.asked ?? null));
     out = sentences(out).filter((_, i) => !drop.has(i)).join(' ');
     out += lang === 'en' ? ' For the dose, follow the label and ask your agriculture officer first.' : ' ওষুধের মাত্রা লেবেল দেখে ঠিক করুন, আর আগে কৃষি অফিসারকে জিজ্ঞেস করুন।';
+  }
+  if (ids.has('R10_UNSOURCED_STEP')) {
+    // the message is not needed again: the check already found this to be about a sick crop
+    const drop = new Set(unsourcedSteps(out, data, 'disease').map((x) => x.index));
+    out = [...sentences(out).filter((_, i) => !drop.has(i)), lang === 'en' ? 'Mark the affected plants and show a close photo to your agriculture officer before doing more.' : 'আক্রান্ত গাছে চিহ্ন দিন, আর কিছু করার আগে কাছ থেকে তোলা ছবি কৃষি কর্মকর্তাকে দেখান।'].join(' ');
+  }
+  if (ids.has('G1_UNGROUNDED_NUMBER') || ids.has('G2_UNGROUNDED_DATE')) {
+    // The model was asked twice and still states a figure or a day the app does not have: that sentence is not sent.
+    const said = new Set(problems.filter((p) => p.id === 'G1_UNGROUNDED_NUMBER' || p.id === 'G2_UNGROUNDED_DATE').flatMap((p) => p.said ?? []));
+    const all = sentences(out);
+    const kept = all.filter((x) => ![...statedNumbers(x), ...statedDates(x)].some((n) => said.has(n.said)));
+    const left = lang === 'en' ? "I left out a figure or date that the app did not work out." : 'অ্যাপের হিসাবে নেই এমন একটি সংখ্যা বা তারিখ বাদ দিয়েছি।';
+    out = kept.length
+      ? `${kept.join(' ')} ${left}`
+      : lang === 'en' ? 'The app has no checked figure for this. Please ask your agriculture officer.' : 'এর কোনো যাচাই করা হিসাব অ্যাপে নেই। কৃষি কর্মকর্তাকে জিজ্ঞেস করুন।';
   }
   if (ids.has('R8_NO_WORDS') && !hasWords(out)) out = lang === 'en' ? 'I cannot answer that clearly. Please ask it again in a little more detail.' : 'এটার পরিষ্কার উত্তর দিতে পারছি না। আরেকটু খুলে আবার জিজ্ঞেস করুন।';
   if (ids.has('C2_UNSOURCED_SOURCE')) {

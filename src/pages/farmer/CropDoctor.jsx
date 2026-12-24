@@ -58,8 +58,8 @@ export default function CropDoctor() {
   const [dragOver, setDragOver] = useState(false);
   const fileRef = useRef(), camRef = useRef(), photoRef = useRef(null), workRef = useRef(0);
   const [liveFc, setLiveFc] = useState(null);
-  const [lwMm, setLwMm] = useState('14');
-  const [lnMm, setLnMm] = useState('11.2');
+  const [lwMm, setLwMm] = useState('');
+  const [lnMm, setLnMm] = useState('');
 
   const crops = [...(amanNow ? [AMAN] : []), ...Object.values(RABI_CROPS), ...PHOTO_MODEL_CROPS.filter((c) => hasPhoneModel(c.id))];
   const cropById = (id) => (id === 'aman' ? AMAN : RABI_CROPS[id] ?? PHOTO_MODEL_CROPS.find((c) => c.id === id));
@@ -89,11 +89,11 @@ export default function CropDoctor() {
     return Number.isFinite(v) ? Math.round(v * 100) / 100 : computeVpdKpa(w?.tmax ?? 33, 52);
   }, [liveFc, w?.tmax]);
   const liveTempC = liveFc?.current?.temp ?? w?.tmax ?? 33, isDayNow = liveFc?.current?.day ?? true;
-  const preWilt = useMemo(() => assessPreWilting({ lwMm: Number(lwMm), lnMm: Number(lnMm), vpdKpa: liveVpdKpa, daytimeTempC: liveTempC, isDay: isDayNow }), [lwMm, lnMm, liveVpdKpa, liveTempC, isDayNow]);
+  const preWilt = useMemo(() => assessPreWilting({ lwMm: parseFloat(lwMm), lnMm: parseFloat(lnMm), vpdKpa: liveVpdKpa, daytimeTempC: liveTempC, isDay: isDayNow }), [lwMm, lnMm, liveVpdKpa, liveTempC, isDayNow]);
   const context = {
     place: `${farmer.village}, ${union.meta.en} union, ${upazila.name.en} upazila, Bangladesh`,
     daysAfter: crop === chosen.crop.id ? daysAfter : null, stage: crop === chosen.crop.id ? stage.en : null,
-    preWilt: { level: preWilt.level, lriPct: preWilt.lriPct, vpdKpa: liveVpdKpa },
+    preWilt: preWilt.valid ? { level: preWilt.severity, lriPct: preWilt.lri, vpdKpa: liveVpdKpa } : null, // only what the farmer measured
   };
 
   const chooseCrop = (id) => { if (id !== crop) { setCrop(id); if (selectedSample) { setSelectedSample(null); setImg(null); } } };
@@ -242,7 +242,7 @@ export default function CropDoctor() {
       </div>
 
       <div className="mt-5 grid gap-5">
-        <LeafRoll preWilt={preWilt} lw={lwMm} ln={lnMm} onLw={setLwMm} onLn={setLnMm} tempC={liveTempC} live={Boolean(liveFc)} />
+        <LeafRoll preWilt={preWilt} lw={lwMm} ln={lnMm} onLw={setLwMm} onLn={setLnMm} tempC={liveTempC} />
       <section className="rounded-2xl border border-border bg-white p-4 sm:p-5">
         <details>
           <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2">
