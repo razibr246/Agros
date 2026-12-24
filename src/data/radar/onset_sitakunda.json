@@ -55,8 +55,8 @@
   "climateFile": "src/data/climate/climate_sitakunda.json",
   "lat": 22.6167,
   "lon": 91.6667,
-  "rainThrough": "2026-12-19",
-  "generated": "2026-12-23"
+  "rainThrough": "2026-12-20",
+  "generated": "2026-12-24"
  },
  "years": [
   {

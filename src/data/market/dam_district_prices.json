@@ -3,7 +3,7 @@
   "status": "REAL",
   "dataset": "Daily district retail prices posted by each DAM district office (dam.<district>.gov.bd)",
   "note": "District prices, not a single hat’s; items and numbers as the office wrote them.",
-  "retrieved": "2026-12-23"
+  "retrieved": "2026-12-24"
  },
  "districts": {
   "dhaka": {
@@ -998,8 +998,8 @@
   "chattogram": {
    "office": "dam.chittagong.gov.bd",
    "url": "https://dam.chittagong.gov.bd/",
-   "heading": "চট্রগ্রাম জেলার ২২.১২.২০২৬ খ্রি. তারিখের দৈনিক বাজারদর (খুচরা)।",
-   "date": "2026-12-22",
+   "heading": "চট্রগ্রাম জেলার ২৩.১২.২০২৬ খ্রি. তারিখের দৈনিক বাজারদর (খুচরা)।",
+   "date": "2026-12-23",
    "items": [
     {
      "name": "চাল-বোরো উফশি-মাঝারি (প্রতি কেজি)",
@@ -2066,8 +2066,8 @@
   "rangpur": {
    "office": "dam.rangpur.gov.bd",
    "url": "https://dam.rangpur.gov.bd/",
-   "heading": "রংপুর জেলার আজকের (২২/১২/২০২৬) খ্রি. তারিখের বাজারদর",
-   "date": "2026-12-22",
+   "heading": "রংপুর জেলার আজকের (২৩/১২/২০২৬) খ্রি. তারিখের বাজারদর",
+   "date": "2026-12-23",
    "items": [
     {
      "name": "চাল গুটি স্বর্না-মোটা (প্রতি কেজি)",
