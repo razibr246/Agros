@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { generateKeyPair, SignJWT, createLocalJWKSet, exportJWK } from 'jose';
-import { makeHandler, missingConfig, verifyToken, mayClash, cornerCount, MAX_CORNERS } from './land.js';
+import { makeHandler, missingConfig, verifyToken, mayClash, readBoundary, MAX_CORNERS } from './land.js';
 import { makeAccountsHandler, memoryStore, hashPassword } from './_accounts.js';
 import { accountId } from '../src/engine/accounts.js';
 
@@ -131,7 +131,7 @@ test('a farmer is never told about another person’s application; the office is
   }
   const mine = (await run(h, { sub: 'farmer|2' })).json.apps; assert.equal(mine.length, 1);
   const text = JSON.stringify(mine);
-  assert.ok(!text.includes(ids[0])); assert.doesNotMatch(text, /V6_OVERLAP|V7_DUPLICATE_CLAIM|"clashes"|"band"/);
+  assert.ok(!text.includes(ids[0])); assert.doesNotMatch(text, /V6_OVERLAP|V7_DUPLICATE_CLAIM|"clashes"|"band"|"sum"/);
   const office = (await run(h, { sub: 'officer|1' })).json.apps.find((a) => a.id === ids[1]);
   assert.ok(JSON.stringify(office.agent.clashes).includes(ids[0]), 'the office still sees the clash');
 });
@@ -140,10 +140,27 @@ test('a boundary with too many corners is refused before any work; far fields ar
   const db = fakeDb(); const h = handler(db);
   await run(h, { method: 'POST', sub: 'f', body: { op: 'account', account: { name: 'Rahim', email: 'r@x.org', upazila: 'godagari', union: 'Deopara', consent: true } } });
   const ring = Array.from({ length: MAX_CORNERS + 1 }, (_, i) => [88.49 + i / 1e7, 24.41]);
-  assert.equal(cornerCount({ type: 'Polygon', coordinates: [ring] }), MAX_CORNERS + 1);
+  assert.equal(readBoundary({ type: 'Polygon', coordinates: [ring] }).tooMany, true);
   const t = Date.now();
   assert.equal((await run(h, { method: 'POST', sub: 'f', body: { op: 'submit', form: { ...form, boundary: { type: 'Polygon', coordinates: [ring] } } } })).status, 413);
   assert.ok(Date.now() - t < 500); assert.equal(db.t.apps.size, 0);
   const at = (dx, dag) => ({ claim: { dag }, boundary: { type: 'Polygon', coordinates: [field.coordinates[0].map(([x, y]) => [x + dx, y])] } });
   assert.deepEqual(mayClash(at(0, '1'), [at(0.0001, '2'), at(1, '3'), at(1, '1')]).map((o) => o.claim.dag), ['2', '1'], 'touching, or the same dag');
+});
+
+test('a boundary is read one way only: decoy coordinates and odd shapes cannot hide a clash or slip past the limit', async () => {
+  const db = fakeDb(); const h = handler(db), far = [[[10, 10], [11, 10], [11, 11], [10, 10]]];
+  const send = async (sub, boundary, dag) => {
+    await run(h, { method: 'POST', sub, body: { op: 'account', account: { name: 'Rahim', email: 'r@x.org', upazila: 'godagari', union: 'Deopara', consent: true } } });
+    return run(h, { method: 'POST', sub, body: { op: 'submit', form: { ...form, dag, boundary } } });
+  };
+  const first = await send('farmer|1', field, '1'); assert.equal(first.status, 201);
+  const second = await send('farmer|2', { type: 'Feature', coordinates: far, geometry: { ...field, geometry: { coordinates: far } } }, '2'); assert.equal(second.status, 201);
+  assert.deepEqual(Object.keys(second.json.app.boundary).sort(), ['coordinates', 'type'], 'only the clean geometry is kept');
+  const office = (await run(h, { sub: 'officer|1' })).json.apps.find((a) => a.id === second.json.app.id);
+  assert.ok(JSON.stringify(office.agent.clashes).includes(first.json.app.id), 'the clash is still found');
+  const many = Array.from({ length: MAX_CORNERS + 1 }, (_, i) => [88.49 + i / 1e7, 24.41]);
+  assert.equal((await send('farmer|2', { type: 'Polygon', coordinates: [[1, ...many]] }, '3')).status, 413);
+  for (const bad of [{ type: 'Polygon', coordinates: [[1, [88, 24], [88.1, 24], [88.1, 24.1]]] }, { type: 'Polygon', coordinates: [[['88', 24], [88.1, 24], [88.1, 24.1]]] }, { type: 'Polygon', coordinates: 'x' }, { type: 'Point', coordinates: [88, 24] }, { type: 'MultiPolygon', coordinates: [[]] }, 7]) assert.equal((await send('farmer|2', bad, '3')).status, 400);
+  assert.deepEqual(mayClash({ claim: {}, boundary: field }, [{ claim: {}, boundary: { type: 'Polygon', coordinates: 'x' } }]).length, 1, 'unreadable is compared, not skipped');
 });

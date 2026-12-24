@@ -98,14 +98,14 @@ export function withAgentCheck(app, ctx, at) {
 /**
  * What the applicant may see of their own application: that the agent checked it and what they can put right themselves.
  * Not that it clashes with someone else's (whose, how badly, or what the office was advised to do): that would tell a person
- * filing guesses where other people's applications lie. The office sees everything and talks to both sides.
+ * filing guesses where other people's applications lie. The log's checksums go too: a short one lets the hidden words be guessed. The office sees everything and talks to both sides.
  */
 const OTHERS = new Set(['V6_OVERLAP', 'V7_DUPLICATE_CLAIM']);
 export function farmerView(app) {
   return {
     ...app,
     ...(app.agent ? { agent: { at: app.agent.at, look: (app.agent.look ?? []).filter((id) => !OTHERS.has(id)) } } : {}),
-    audit: (app.audit ?? []).map((e) => (e.action === 'agent_check' ? { ...e, reason: null } : e)),
+    audit: (app.audit ?? []).map(({ sum: _, ...e }) => (e.action === 'agent_check' ? { ...e, reason: null } : e)),
   };
 }
 

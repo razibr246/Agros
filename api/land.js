@@ -20,6 +20,7 @@ import { sqlClient, setSecurityHeaders, attachRequestId, verifyPlatformToken, sh
 import { validateAccount, validateApplication, buildApplication, applyAction, applicationId, addWitness } from '../src/engine/landApplication.js';
 import { UPAZILAS } from '../src/data/upazilas.js';
 import { UNIONS } from '../src/data/demo.js';
+import { cleanGeometry, polygonsOf } from '../src/engine/landgeom.js';
 import { withAgentCheck, farmerView } from '../src/engine/landCase.js';
 import { appUpazila } from '../src/engine/upazilaIds.js';
 import { readLiveSession, sessionSecret } from './_accounts.js';
@@ -42,10 +43,39 @@ const err = (res, status, en, bn = en) => res.status(status).json({ error: { en,
 const UPZ = Object.keys(UPAZILAS);
 // A field needs far fewer corners than this, even walked with a phone; more would only make the overlap check slow for everyone.
 export const MAX_CORNERS = 1000;
-const eachCorner = (c, fn) => { if (Array.isArray(c)) { if (typeof c[0] === 'number') fn(c); else for (const x of c) eachCorner(x, fn); } };
-export function cornerCount(g) { let n = 0; eachCorner(g?.coordinates ?? g?.geometry?.coordinates, () => { n += 1; }); return n; }
-function boxOf(g) { const b = [Infinity, Infinity, -Infinity, -Infinity]; eachCorner(g?.coordinates ?? g?.geometry?.coordinates, ([x, y]) => { b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y); }); return b; }
-const touch = (a, b) => a[0] <= b[2] && b[0] <= a[2] && a[1] <= b[3] && b[1] <= a[3];
+/**
+ * The one reading of a sent boundary: a Polygon or MultiPolygon (or a Feature holding one) of plain [lon, lat] numbers, and
+ * nothing else. What comes back is what is checked, compared and stored, so no two steps can read the same request differently.
+ */
+export function readBoundary(b) {
+  const g = b?.type === 'Feature' ? b.geometry : b;
+  const polys = g?.type === 'Polygon' ? [g.coordinates] : g?.type === 'MultiPolygon' ? g.coordinates : null;
+  if (!Array.isArray(polys) || !polys.length) return { ok: false };
+  let left = MAX_CORNERS;
+  const out = [];
+  for (const poly of polys) {
+    if (!Array.isArray(poly) || !poly.length) return { ok: false };
+    const rings = [];
+    for (const ring of poly) {
+      if (!Array.isArray(ring) || ring.length < 3) return { ok: false };
+      if ((left -= ring.length) < 0) return { ok: false, tooMany: true };
+      if (!ring.every((p) => Array.isArray(p) && p.length >= 2 && p.length <= 4 && Number.isFinite(p[0]) && Number.isFinite(p[1]) && Math.abs(p[0]) <= 180 && Math.abs(p[1]) <= 90)) return { ok: false };
+      rings.push(ring.map((p) => [p[0], p[1]]));
+    }
+    out.push(rings);
+  }
+  return { ok: true, geometry: cleanGeometry({ type: 'MultiPolygon', coordinates: out }) };
+}
+/** The box round a boundary, read by the same parser as the overlap check; null when it cannot be read. */
+function boxOf(g) {
+  try {
+    const b = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const [x, y] of polygonsOf(g).flat(2)) { b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y); }
+    return b.every(Number.isFinite) ? b : null;
+  } catch { return null; }
+}
+// A box that cannot be read keeps the application in the comparison: a clash must never be skipped by odd data.
+const touch = (a, b) => !a || !b || (a[0] <= b[2] && b[0] <= a[2] && a[1] <= b[3] && b[1] <= a[3]);
 /** Only applications that can clash are compared corner by corner: boxes that touch, or the same dag written in the claim. */
 export function mayClash(app, others) {
   const box = boxOf(app.boundary), dag = String(app.claim?.dag ?? '').trim();
@@ -129,9 +159,10 @@ export function makeHandler({ env = process.env, sql: sqlIn, verify = verifyToke
 
       if (op === 'submit') {
         if (me.role !== 'farmer') return err(res, 403, 'Only farmers file applications.', 'শুধু কৃষক আবেদন করেন।');
-        const drawn = body.value.form?.boundary; // measured before anything works on it
-        if (JSON.stringify(drawn ?? null).length > 200000 || cornerCount(drawn) > MAX_CORNERS) return err(res, 413, `The boundary has too many corners (at most ${MAX_CORNERS}).`, `সীমানায় কোণ অনেক বেশি (সর্বোচ্চ ${MAX_CORNERS}টি)।`);
-        const v = validateApplication(body.value.form);
+        const drawn = body.value.form?.boundary == null ? null : readBoundary(body.value.form.boundary); // before anything works on it
+        if (drawn?.tooMany) return err(res, 413, `The boundary has too many corners (at most ${MAX_CORNERS}).`, `সীমানায় কোণ অনেক বেশি (সর্বোচ্চ ${MAX_CORNERS}টি)।`);
+        if (drawn && !drawn.ok) return err(res, 400, 'The boundary is not valid; draw it again.', 'সীমানাটি ঠিক নয়; আবার আঁকুন।');
+        const v = validateApplication({ ...body.value.form, boundary: drawn?.geometry ?? null });
         if (!v.ok) return res.status(400).json({ error: Object.values(v.errors)[0], errors: v.errors });
         const upz = appUpazila(v.value.upazila) ?? (UPZ.includes(v.value.upazila) ? v.value.upazila : null);
         if (!upz) return err(res, 400, 'Unknown upazila.');
