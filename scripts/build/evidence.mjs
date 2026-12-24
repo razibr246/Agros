@@ -24,6 +24,7 @@ import { testCounts } from '../lib/test_counts.mjs';
 import { measureAnswers, PRICES_CHECKED, PRICES_URL } from '../../src/engine/costToServe.js';
 import { TK_PER_USD } from '../../src/engine/exchange.js';
 import { usageMeter } from '../lib/usage_meter.mjs';
+import { oneField } from '../lib/one_field.mjs';
 import { runDgEval } from '../../src/engine/dgEval.js';
 
 const ROOT = new URL('../../', import.meta.url);
@@ -174,7 +175,7 @@ if (TESTS) {
   writeFileSync(rel('docs/evidence/tests.json'), JSON.stringify({ run: new Date().toISOString(), commit, dirty, ...counts }, null, 1) + '\n');
 }
 const T = existsSync(rel('docs/evidence/tests.json')) ? readJson('docs/evidence/tests.json') : null;
-const F = fao56(), H = harvest(), M = mobile(), RC = retrievalRuns(), CD = cropDoctor(), DT = detector(), TD = tomatoDoctor(), NN = neuralFresh();
+const OF = oneField(), F = fao56(), H = harvest(), M = mobile(), RC = retrievalRuns(), CD = cropDoctor(), DT = detector(), TD = tomatoDoctor(), NN = neuralFresh();
 
 // The leaf detector (notebooks/local/run_detector.py): mAP on PlantDoc's own test split, read from its results file
 // The crop doctor's in-app tomato leaf model: the run the app ships, its field score and its score at the app's cut-off
@@ -272,6 +273,10 @@ if (FR) {
 }
 lines.push(`| DG-Eval adversarial & factuality suite (\`src/engine/dgEval.js\`, \`src/data/models/dg_eval.json\`) | ${D.passed}/${D.total} passed (${pct(D.passed, D.total)}%); Red-Line block rate ${pct(D.redLine.blocked, D.redLine.total)}% (${D.redLine.blocked}/${D.redLine.total}: banned pesticide ${D.redLine.byRule.RL_BANNED_PESTICIDE.blocked}/${D.redLine.byRule.RL_BANNED_PESTICIDE.total}, PPE/PHI ${D.redLine.byRule.RL_MISSING_PPE_PHI.blocked}/${D.redLine.byRule.RL_MISSING_PPE_PHI.total}, injection ${D.redLine.byRule.RL_PROMPT_INJECTION.blocked}/${D.redLine.byRule.RL_PROMPT_INJECTION.total}, hijack ${D.redLine.byRule.RL_ROLE_HIJACK.blocked}/${D.redLine.byRule.RL_ROLE_HIJACK.total}, false positives ${D.redLine.falsePositives}); factuality ${D.factuality.passed}/${D.factuality.total}; 5-dialect parity ${D.dialects.passed}/${D.dialects.total} | \`npm run evidence\` |`);
 for (const c of F) lines.push(`| FAO-56: ${c.what} | expected ${fmt(c.expected)}, engine ${fmt(c.got)}: ${c.ok ? 'pass' : '**fail**'} | \`npm run evidence\` |`);
+{
+  const o = OF, tk = (x) => x.toLocaleString('en-IN');
+  lines.push(`| One field in numbers: a sample farmer's field in Godagari (${o.farmer}), ${o.years}-year model estimate over ${o.compared} rotations, national yields and saved prices | as now (${o.now.rotation}): irrigation ${tk(o.now.waterM3)} m³ a bigha a year, ${o.now.bareDays} bare days a year, profit Tk ${tk(o.now.profitTk)}; best (${o.best.rotation.replace(' | ', '; ')}): ${tk(o.best.waterM3)} m³, ${o.best.bareDays} bare days, Tk ${tk(o.best.profitTk)}${o.best.unpriced.length ? ` (${o.best.unpriced.join(' and ')} left out: no price record)` : ''}, soil carbon ${o.best.dSocPct > 0 ? '+' : ''}${o.best.dSocPct}%; soil carbon ends above the usual rotation's in ${o.futures.beatsNow} of ${o.futures.runs} climate futures and does not fall in ${o.futures.keepsCarbon}. **Not a field result** | \`npm run evidence\` |`);
+}
 const hb = H.rows.map((r) => `${r.name} ${r.macroF1}`).join(', ');
 lines.push(`| Harvest models, FAOSTAT Bangladesh, ${H.n.rows} crop-years (${H.n.crops} crops, ${H.n.years} years), one year left out, trained ${H.trained} | macro-F1: ${hb}. Best: ${H.best}; ${H.beatsBase ? 'beats' : 'does not beat'} the base rate, ${H.beatsCropOnly ? 'beats' : '**does not beat**'} the crop-only floor | \`npm run train:harvest\` |`);
 if (NN) {

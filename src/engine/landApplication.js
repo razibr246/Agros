@@ -10,7 +10,7 @@
 //   are left out of the score, never guessed. The score is over the checks that could run, with their coverage shown.
 // - The verifier is a fixed set of rules with evidence for each result, not a language model's opinion.
 
-import { measure, checkBoundary, selfIntersects, polygonsOf, UNIT_M2, distanceM, inverse, openRing } from './landgeom.js';
+import { measure, checkBoundary, selfIntersects, polygonsOf, labelPoint, UNIT_M2, distanceM, inverse, openRing } from './landgeom.js';
 import { normDigits, SURVEY_TYPES, LAND_ID_RULES } from './landIds.js';
 
 // ---------------------------------------------------------------- text and numbers
@@ -200,11 +200,35 @@ export function insideLatLonRing(lat, lon, ring) {
   return inside;
 }
 const corners = (g) => polygonsOf(g).flatMap((p) => p[0] ?? []).map(([lon, lat]) => [lat, lon]);
+const boxOf = (r) => r.reduce((b, [x, y]) => [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)], [Infinity, Infinity, -Infinity, -Infinity]);
+const boxesMeet = (a, b) => a[0] <= b[2] && b[0] <= a[2] && a[1] <= b[3] && b[1] <= a[3];
+const side = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+/** Two edges that truly cross; sharing a corner or running along the same bund is not crossing. */
+const crosses = (p, q, r, s) => side(p, q, r) * side(p, q, s) < 0 && side(r, s, p) * side(r, s, q) < 0;
+/** On the bund itself (within about a centimetre): two fields that share a bund do not overlap. */
+const onEdge = ([x, y], r) => r.some(([ax, ay], i) => {
+  const [bx, by] = r[(i + 1) % r.length], dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(x - ax - t * dx, y - ay - t * dy) < 1e-7;
+});
+const latLon = (r) => r.map(([lon, lat]) => [lat, lon]);
+/** One part of a field against one part of another: rings[0] is the edge, the rest are holes, which belong to nobody here. */
+function partsOverlap(A, B) {
+  if (!(A[0]?.length >= 3) || !(B[0]?.length >= 3)) return false;
+  const ba = boxOf(A[0]), bb = boxOf(B[0]);
+  if (!boxesMeet(ba, bb)) return false;
+  const [ra, rb] = [A, B].map((x) => x.map(latLon));
+  const within = (c, rings) => insideLatLonRing(c[0], c[1], rings[0]) && !rings.slice(1).some((h) => insideLatLonRing(c[0], c[1], h)) && !rings.some((r) => onEdge(c, r));
+  const heart = (part, rings) => { const c = labelPoint({ type: 'Polygon', coordinates: [part[0]] }); return c && within(c, rings) ? [c] : []; }; // not when it falls in the part's own hole
+  const points = (r, part, rings) => [...r, ...r.map((c, i) => { const n = r[(i + 1) % r.length]; return [(c[0] + n[0]) / 2, (c[1] + n[1]) / 2]; }), ...heart(part, rings)];
+  if (points(ra[0], A, ra).some((c) => within(c, rb)) || points(rb[0], B, rb).some((c) => within(c, ra))) return true;
+  const edges = (r, box) => r.map((p, i) => [p, r[(i + 1) % r.length]]).filter((e) => boxesMeet(boxOf(e), box));
+  const ea = edges(A[0], bb), eb = edges(B[0], ba);
+  return ea.some(([p, q]) => eb.some(([r, s]) => crosses(p, q, r, s)));
+}
+/** Every part of one field against every part of the other, so a stray first part cannot hide the rest. */
 function overlaps(a, b) {
-  const pa = polygonsOf(a)[0]?.[0], pb = polygonsOf(b)[0]?.[0];
-  if (!pa || !pb) return false;
-  const ringA = pa.map(([lon, lat]) => [lat, lon]), ringB = pb.map(([lon, lat]) => [lat, lon]);
-  return ringA.some(([la, lo]) => insideLatLonRing(la, lo, ringB)) || ringB.some(([la, lo]) => insideLatLonRing(la, lo, ringA));
+  const pb = polygonsOf(b);
+  return polygonsOf(a).some((x) => pb.some((y) => partsOverlap(x, y)));
 }
 
 const check = (id, weight, status, bn, en, value = null) => ({ id, weight, status, evidence: { bn, en }, value });

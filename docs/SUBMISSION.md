@@ -67,20 +67,17 @@ risks and what needs local review, and the app says plainly that the farmer and 
 ## One field, in numbers (impact)
 
 Rahim's field in Godagari (a sample farmer on a real Barind location), Aman–Boro now against the best rotation
-Field Future finds (mustard → mungbean → T. Aman one year, tomato → jute → T. Aman the next, straw kept). Model
-estimates at national yields and today's prices, read from the live app on 12 November 2026:
-
-> **Not yet reproduced by a script.** These figures were read from the Field Future page on 12 November 2026; that
-> page has since been removed and `npm run evidence` does not recompute them yet, so they do not appear in
-> `docs/EVIDENCE.md`. Re-measure them from `src/engine/soilfuture.js` by script, or drop the table, before submitting.
+the app finds (mustard → mungbean → T. Aman one year, tomato → jute → T. Aman the next, straw kept). Model
+estimates at national yields and saved prices, worked out by `npm run evidence` (`scripts/lib/one_field.mjs`) and
+kept in `docs/EVIDENCE.md`; not a field result:
 
 | | As now | Best rotation |
 | --- | --- | --- |
 | Irrigation a bigha a year | 1,053 m³ | **783 m³ (−26%)** |
-| Days a year the field lies bare | 130 | **20** |
-| Profit a bigha a year | ৳3,111 | ৳15,247 |
+| Days a year the field lies bare | 130 | **75** |
+| Profit a bigha a year | ৳3,111 | ৳15,247 (mungbean and jute not counted: no price record) |
 | Soil carbon after ten years | as now | +0.9% |
-| 40 climate futures (8 models × 5 yield years) | | the soil ends better than as now in **all 40**; carbon does not fall at all in 38% of them |
+| 40 climate futures (8 models × 5 yield years) | | the soil ends better than as now in **all 40**; carbon does not fall at all in 15 of them |
 
 The best rotation needs labour for tomato and jute; with "labour: short" entered, the app picks another.
 

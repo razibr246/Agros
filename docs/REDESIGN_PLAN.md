@@ -156,7 +156,9 @@ Dates are targets. MVP freeze 10 Dec; feature freeze 18 Dec; after that only evi
       `/farmer` and the next three passed (later runs kept in `docs/evidence/mobile.json`).
 - [x] Write them into `docs/EVIDENCE.md` with the command that produced each number. Real users or reviewers only in
       `docs/USER_TESTING.md` / `docs/REVIEW_LOG.md`.
-- [ ] Check: every number in the deck traces to `docs/EVIDENCE.md`.
+- [x] Check: every number in the deck traces to `docs/EVIDENCE.md`.
+      25 Dec: the "one field, in numbers" table is now worked out by `npm run evidence` (`scripts/lib/one_field.mjs`). It gave the same
+      figures except the bare days, which are 75 a year, not 20; the submission is corrected and says which crops have no price.
       3 Dec: the test count in `docs/SUBMISSION.md` now comes from `docs/EVIDENCE.md`; "AgroVision" renamed to Agros in
       the submission, video and demo scripts. **Open:** the "one field, in numbers" table was read from the removed
       Field Future page and no script reproduces it (marked in `docs/SUBMISSION.md`); the dataset, census and
@@ -168,7 +170,7 @@ Dates are targets. MVP freeze 10 Dec; feature freeze 18 Dec; after that only evi
 ### Step 7 — Deploy and rehearse (22–26 Dec)
 - [ ] Production deploy on Vercel with the keys set there; health check of each AI endpoint.
 - [ ] Local build ready as a backup (`npm run build && npm run preview`), plus a recorded demo video.
-- [ ] Update `docs/DEMO_SCRIPT.md` to the new pages; rehearse the 2- and 5-minute versions.
+- [ ] (script updated; the rehearsal needs a person) Update `docs/DEMO_SCRIPT.md` to the new pages; rehearse the 2- and 5-minute versions.
 - Check: a full demo run on the deployed site and one offline.
 
 Notes (3 Dec): production is https://agroscongress.vercel.app (Vercel project `agroscongress`, deployed from `main` on

@@ -151,3 +151,19 @@ test('a failed check never ends as "everything is consistent", however high the 
   assert.equal(r.checks.find((c) => c.id === 'V2_AREA').status, 'fail');
   assert.notEqual(r.band, 'consistent');
 });
+
+test('V6: every part of a field is compared, crossing fields count, neighbours and islands do not', () => {
+  const box = (x, y, w = 1, h = 1) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]].map(([a, b]) => [88.49 + a / 1000, 24.41 + b / 1000]);
+  const poly = (...rings) => ({ type: 'Polygon', coordinates: rings }), multi = (...p) => ({ type: 'MultiPolygon', coordinates: p.map((r) => [r]) });
+  const app = (id, boundary, dag) => buildApplication(farmer, validateApplication({ ...form, dag, boundary }).value, { id, at: '2026-12-25T00:00:00Z' });
+  const clash = (a, b) => verifyApplication(app('A', a, '1'), { others: [app('B', b, '2')] }).checks.find((c) => c.id === 'V6_OVERLAP').status === 'fail';
+  const field = poly(box(0, 0));
+  assert.ok(clash(multi(box(50, 50, 0.01, 0.01), box(0.2, 0.2)), field), 'a decoy first part hides nothing');
+  assert.ok(clash(field, multi(box(50, 50, 0.01, 0.01), box(0.2, 0.2))), 'nor in the other application');
+  assert.ok(clash(poly(box(-1, 0.4, 3, 0.2)), field), 'a strip across it, with no corner inside');
+  assert.ok(clash(poly(box(0, 0)), field), 'the same field twice');
+  assert.ok(clash(poly(box(0.5, 0)), field), 'half over the next one, along the same bund');
+  assert.ok(!clash(poly(box(1, 0)), field) && !clash(poly(box(0, 1)), field), 'fields that share a bund do not clash');
+  assert.ok(!clash(poly(box(5, 5)), field));
+  assert.ok(!clash(poly(box(-2, -2, 5, 5), box(-1, -1, 3, 3)), field), 'a field inside the hole of another');
+});
