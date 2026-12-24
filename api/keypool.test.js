@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { poolCall, geminiKeys, restFor, resetPool, available } from './_keypool.js';
+import { poolCall, geminiKeys, restFor, resetPool, available, soonest, markRest } from './_keypool.js';
 
 const keys = ['key-aaaaaaaaaaaaaaaaaaaa1', 'key-bbbbbbbbbbbbbbbbbbbb2', 'key-cccccccccccccccccccc3'];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -82,5 +82,19 @@ test('a caller may pass its own limit of spent keys: the voice goes on to the fo
   assert.equal((await poolCall('tts:x', attempt, { keys })).ok, false);
   resetPool();
   assert.equal((await poolCall('tts:x', attempt, { keys, spentLimit: Infinity })).value, 'spoken');
+  resetPool();
+});
+
+test('a key refused for the minute comes back when Google says, not a minute later', () => {
+  const body = (id, delay) => JSON.stringify({ error: { details: [{ violations: [{ quotaId: id }] }, { retryDelay: delay }] } }, null, 2);
+  assert.equal(restFor(429, body('GenerateRequestsPerMinutePerProjectPerModel-FreeTier', '5s')), 5_500);
+  assert.equal(restFor(429, body('GenerateRequestsPerMinutePerProjectPerModel-FreeTier', '900s')), 65_000, 'never longer than the minute');
+  assert.ok(restFor(429, body('GenerateRequestsPerDayPerProjectPerModel-FreeTier', '5s')) >= 6 * 3_600_000, 'a spent day stays spent');
+  resetPool();
+  const now = Date.now();
+  assert.equal(soonest([], ['m'], now), Infinity);
+  markRest('a', 'm', 5_000, now); markRest('b', 'm', 9_000, now);
+  assert.equal(soonest(['a', 'b'], ['m'], now), 5_000);
+  assert.equal(soonest(['a', 'b'], ['m', 'n'], now), 0, 'another model still has room');
   resetPool();
 });

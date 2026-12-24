@@ -23,10 +23,12 @@ export function geminiKeys(env = process.env) {
   return [...new Set(list)];
 }
 
-// How long a refused key rests: Google's 429 says whether the per-minute or the per-day limit was hit.
+// How long a refused key rests: Google's 429 says whether the per-minute or the per-day limit was hit, and for the minute how soon to
+// come back ("retryDelay": "5s"). A key rested 65 s for that until 24 Dec 2026, so with two keys 14 quick questions left five unanswered.
+const toldToWait = (b) => { const s = Number(b.match(/"retryDelay":\s*"(\d+(?:\.\d+)?)s"/)?.[1]); return s >= 0 ? Math.min(MINUTE + 5_000, Math.ceil(s * 1000) + 500) : MINUTE + 5_000; };
 export function restFor(status, body = '') {
   const b = String(body);
-  if (status === 429) return /per\s*day|daily|PerDay/i.test(b) ? 6 * HOUR : /per\s*minute|PerMinute/i.test(b) ? MINUTE + 5_000 : /limit:\s*0\b/.test(b) ? 24 * HOUR : 10 * MINUTE;
+  if (status === 429) return /per\s*day|daily|PerDay/i.test(b) ? 6 * HOUR : /per\s*minute|PerMinute/i.test(b) ? toldToWait(b) : /limit:\s*0\b/.test(b) ? 24 * HOUR : 10 * MINUTE;
   if (status === 401 || status === 403) return 24 * HOUR; // a dead or unauthorised key
   if (status === 402) return 24 * HOUR; // no credits
   return 0;
@@ -38,6 +40,10 @@ export function markRest(key, scope, ms, now = Date.now()) {
 const resting = (key, scope, now) => (cool.get(`${key}|${scope}`) ?? 0) > now;
 export function available(keys, scope, now = Date.now()) {
   return keys.map((key, index) => ({ key, index })).filter(({ key }) => !resting(key, scope, now));
+}
+/** ms until some key may be asked again for one of these scopes: 0 when one is free now, Infinity without keys. */
+export function soonest(keys, scopes, now = Date.now()) {
+  return Math.min(Infinity, ...keys.flatMap((k) => scopes.map((s) => Math.max(0, (cool.get(`${k}|${s}`) ?? 0) - now))));
 }
 export function resetPool() { cool.clear(); fails.clear(); }
 

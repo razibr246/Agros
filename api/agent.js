@@ -12,7 +12,7 @@
 // point nowhere). A failed answer is asked for once more with the problems listed; what is still wrong is repaired,
 // and the result carries `check` { ok, attempts, problems, ceiling, limits }.
 import Anthropic from '@anthropic-ai/sdk';
-import { poolCall, geminiKeys, restFor, markRest, available, spentForToday } from './_keypool.js';
+import { poolCall, geminiKeys, restFor, markRest, available, soonest, spentForToday } from './_keypool.js';
 import { ollamaConfig, ollamaChat } from './_ollama.js';
 import { openHost, thinkLess, copyChars, hostRest, firstAnswer } from './_openHost.js';
 import { AGROS_SYSTEM } from '../src/engine/agrosModel.js';
@@ -32,7 +32,10 @@ const RETRY_BEFORE = 9_000; // ms: a second try only if the first answer came qu
 export const MODEL = 'claude-opus-5-5';
 // Fast answers: Flash-Lite answered in 1.6–1.9 s on a fresh key (Nov 2026), where 3.8 Flash hung for 90 s and is left
 // out. Every model tries the keys in turn (api/_keypool.js); a slow key gets a second one alongside after HEDGE_MS.
-export const GEMINI_MODELS = [...new Set([process.env.GEMINI_AGENT_MODEL || 'gemini-4-hydrogen', 'gemini-3.5-flash-lite'])];
+// Each model has a free allowance of its own (Flash-Lite: 15 questions a minute for each key, measured 24 Dec 2026), so 3.1 Flash-Lite, the
+// last one, doubles what a busy minute can take. Its answers pass the same check.
+export const GEMINI_MODELS = [...new Set([process.env.GEMINI_AGENT_MODEL || 'gemini-4-hydrogen', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'])];
+const BUSY_WAIT = 6_000; // every key refused for this minute: wait this long at most for the first one back, once
 // Deep thinking (a "why", a comparison, a plan, a goal, or the farmer's own tap on "গভীর ভাবনা"): the largest models
 // first. On the free tier Google refuses them at once (quota 0), so they cost no time there; a paid key unlocks them.
 // After them the fast models answer with high thinking, so there is always an answer.
@@ -198,7 +201,7 @@ async function metaAnswer({ role, contents, dialect = null }) {
 
 // Gemini's models in turn, each with its keys in turn. Streamed (Server-Sent Events): the stream starts answering
 // where a plain request can sit silent for a long time.
-async function geminiChain({ role, contents, deep = false, dialect = null }) {
+async function geminiChain({ role, contents, deep = false, dialect = null, waited = false }) {
   let last = { status: 502, error: 'AI service unreachable' };
   const start = Date.now();
   const models = deep ? [...new Set([...GEMINI_DEEP_MODELS, ...GEMINI_MODELS])] : GEMINI_MODELS;
@@ -213,6 +216,11 @@ async function geminiChain({ role, contents, deep = false, dialect = null }) {
       return g;
     }
     last = r.status === 504 ? { status: 504, error: 'AI service too slow' } : r.status === 429 ? { status: 429, error: 'busy, try again in a minute' } : { status: 502, error: 'AI service unreachable' };
+  }
+  const back = waited || deep ? Infinity : soonest(geminiKeys(), GEMINI_MODELS);
+  if (last.status === 429 && back <= BUSY_WAIT && Date.now() - start < 6_000) { // a crowded minute: a short wait beats "no answer"
+    await new Promise((r) => setTimeout(r, back + Math.random() * 400)); // not everyone at the same instant
+    return geminiChain({ role, contents, dialect, waited: true });
   }
   return last;
 }
