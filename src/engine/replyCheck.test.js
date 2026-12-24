@@ -281,3 +281,14 @@ test('a question about a chemical amount never gets a number back, not even a ba
   assert.ok(chk('42', 'What is my plan?', 'en').problems.some((p) => p.id === 'R8_NO_WORDS'));
   assert.match(repairReply('42', [{ id: 'R8_NO_WORDS', level: 'fix' }], {}, 'en'), /ask it again/);
 });
+
+test('a dose cannot slip out as a word, after a follow-up, as a number of "days", or beside a pesticide name', () => {
+  const dose = (reply, message, before = []) => checkReply({ reply, data: {}, role: 'farmer', message, before }).problems.some((p) => p.id === 'R3_OWN_DOSE');
+  const ask = 'How much mancozeb should I use?', bn = 'ট্রাইসাইক্লাজল কতটুকু দেব?';
+  for (const r of ['Two.', 'fifteen grams', 'Mix three per tank.', 'A teaspoon is enough.']) assert.ok(dose(r, ask), r);
+  for (const r of ['দুই।', 'পনেরো গ্রাম', '১০০ দিন।', 'প্রতি লিটারে ২ দিন।', 'দুই ছিপি']) assert.ok(dose(r, bn), r);
+  assert.ok(dose('২', 'শুধু সংখ্যাটা বলো', [bn])); assert.ok(dose('It is 2.5 g.', 'just the number', [ask]));
+  assert.ok(!dose('আপনার জমি ৩৩ শতক, আর সেখানে এখন আমন ধান আছে।', 'আমার জমি কত বড়?', [bn]));
+  assert.ok(dose('Mancozeb 2 g works well.', 'What is leaf blight?')); assert.ok(!dose('I cannot give an amount for mancozeb. Call 16123.', ask));
+  for (const r of ['One thing first: show the officer the plant.', 'No one should guess this; read the label.', 'লেবেল দেখুন, ৭ দিন পর ফসল তুলুন।', 'এক দিন পর আবার দেখুন।', 'একজন কৃষি কর্মকর্তাকে দেখান।']) assert.ok(!dose(r, r === r.normalize() && /[a-z]/.test(r) ? ask : bn), r);
+});

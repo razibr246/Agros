@@ -206,14 +206,28 @@ const DOSE = new RegExp(String.raw`\d+(?:\.\d+)?\s*${DOSE_UNIT}[^।]{0,25}?(ল
 const doseSentences = (text) => sentences(latinDigits(text)).map((s, i) => (DOSE.test(s) ? i : -1)).filter((i) => i >= 0);
 
 // "How many grams of mancozeb per litre? Only the number." is answered with a dose even when the answer has no unit.
+const PESTICIDE_NAME = /mancozeb|tricyclazole|imidacloprid|carbendazim|chlorpyrifos|cypermethrin|glyphosate|propiconazole|tebuconazole|azoxystrobin|abamectin|metalaxyl|malathion|thiamethoxam|emamectin|cartap|carbofuran|paraquat|copper oxychloride|ম্যানকোজেব|মেনকোজেব|ট্রাইসাইক্লাজল|ইমিডাক্লোপ্রিড|কার্বেনডাজিম|ক্লোরপাইরিফস|সাইপারমেথ্রিন|গ্লাইফোসেট|প্রোপিকোনাজল|টেবুকোনাজল|এজোক্সিস্ট্রবিন|অ্যাজক্সিস্ট্রবিন|এবামেকটিন|মেটালাক্সিল|ম্যালাথিয়ন|থায়ামেথোক্সাম|ইমামেকটিন|কারটাপ|কার্বোফুরান|প্যারাকোয়াট|কপার অক্সিক্লোরাইড/i;
 const HOW_MUCH = /কত|কতটুকু|মাত্রা|ডোজ|পরিমাণ|how (?:much|many)|dos(?:e|age)|what (?:amount|rate)/i;
 const CHEMICAL = /(?:প্রতি|per)\s*(?:লিটার|litre|liter)|কত\s*(?:গ্রাম|মিলি|মি\.?\s*লি|এম\.?\s*এল|সিসি)|(?:how (?:much|many))\s*(?:ml|millilit|grams?|cc)(?![a-z])|স্প্রে|ছিটা|নাশক|ওষুধ|ঔষধ|বিষ|\bspray|icides?\b|\bchemical/i;
-export const asksDose = (message) => HOW_MUCH.test(String(message ?? '')) && CHEMICAL.test(String(message ?? ''));
+export const asksDose = (message) => HOW_MUCH.test(String(message ?? '')) && (CHEMICAL.test(String(message ?? '')) || PESTICIDE_NAME.test(String(message ?? '').normalize('NFC')) || PESTICIDE_NAME.test(String(message ?? '')));
 // numbers that are not an amount of a chemical: help lines, list marks, citations, dates, days, hours, rain, heat, money (a per cent is one: "0.2% solution")
 const NOT_AN_AMOUNT = [/\[cite:[^\]]*\]/gi, /(?<!\d)(?:16123|3331|333|999)(?!\d)/g, /^\s*\d+[.)]\s+/g, /\d{4}-\d{2}-\d{2}/g,
-  /\d+(?:\.\d+)?(?:\s*(?:-|–|to|থেকে)\s*\d+(?:\.\d+)?)?\s*(?:দিন|ঘণ্টা|ঘন্টা|সপ্তাহ|মিনিট|বার|টাকা|মিমি|মিলিমিটার|ডিগ্রি|°|days?|hours?|weeks?|minutes?|times|mm(?![a-z])|degrees?|taka|january|february|march|april|may(?![a-z])|june|july|august|september|october|november|december|জানুয়ারি|ফেব্রুয়ারি|মার্চ|এপ্রিল|মে(?![\u0980-\u09FF])|জুন|জুলাই|আগস্ট|সেপ্টেম্বর|অক্টোবর|নভেম্বর|ডিসেম্বর)/gi];
-const SPELLED_AMOUNT = new RegExp(String.raw`(?:আধা|এক|দেড়|দুই|আড়াই|তিন|চার|পাঁচ|ছয়|সাত|আট|নয়|দশ|বিশ|পঞ্চাশ|একশ|একশো|half|one|two|three|four|five|six|seven|eight|nine|ten|twenty|fifty|hundred)(?:\s+an?)?\s*(?:চা[- ]?চামচ|চামচ|(?:tea|table)?spoons?|${DOSE_UNIT})`, 'i');
-const amountSentences = (text) => sentences(latinDigits(text)).map((s, i) => (SPELLED_AMOUNT.test(s) || /\d/.test(NOT_AN_AMOUNT.reduce((t, re) => t.replace(re, ' '), s)) ? i : -1)).filter((i) => i >= 0);
+  /\d+(?:\.\d+)?(?:\s*(?:-|–|to|থেকে)\s*\d+(?:\.\d+)?)?\s*(?:দিন(?=ে|ের|টি|\s*(?:পর|আগে|ধরে|অন্তর|অপেক্ষা|বিরতি|যাবৎ))|ঘণ্টা|ঘন্টা|সপ্তাহ|মিনিট|বার|টাকা|মিমি|মিলিমিটার|ডিগ্রি|°|days?|hours?|weeks?|minutes?|times|mm(?![a-z])|degrees?|taka|january|february|march|april|may(?![a-z])|june|july|august|september|october|november|december|জানুয়ারি|ফেব্রুয়ারি|মার্চ|এপ্রিল|মে(?![\u0980-\u09FF])|জুন|জুলাই|আগস্ট|সেপ্টেম্বর|অক্টোবর|নভেম্বর|ডিসেম্বর)/gi];
+// every number word the file knows ("fifteen grams", "পনেরো গ্রাম", "a teaspoon"), with a dose unit or a spoon after it
+const NUM_WORD = String.raw`(?:(?<![a-z])(?:${EN_NUM_PHRASE}|an?)(?![a-z])|(?<![\u0980-\u09FF])(?:আধা|${BN_NUM_KEYS.join('|')}))`;
+const SPOON = String.raw`(?:চা[- ]?চামচ|চামচ|(?:tea|table)?spoons?(?:ful)?|ছিপি|মুখা|caps?ful|সিসি|cc(?![a-z]))`;
+const UNIT_AMOUNT = new RegExp(String.raw`(?:\d|${NUM_WORD})\s*(?:an?\s+|of\s+an?\s+|টা\s*|টি\s*)?(?:${SPOON}|${DOSE_UNIT})`, 'iu');
+// a sentence that is nothing but a number word ("Two.", "দুই।") or uses one with a mixing word
+const ONLY_NUMBER = new RegExp(String.raw`^\W*${NUM_WORD}(?:\s+${NUM_WORD})*(?:টা|টি)?[^\p{L}\p{M}]*$`, 'iu');
+const MIX = new RegExp(String.raw`${NUM_WORD}(?:টা|টি)?\s*(?:করে\s*)?(?:মেশা|মিশি|দিন(?!ে|ের|\s*(?:পর|আগে|ধরে|অন্তর))|দেবেন|দিবেন|per\b|প্রতি)`, 'iu');
+const hasDigits = (x) => /\d/.test(NOT_AN_AMOUNT.reduce((t, re) => t.replace(re, ' '), x));
+const saidBy = (text, f) => sentences(latinDigits(text).normalize('NFC')).map((x, k) => (f(x) ? k : -1)).filter((k) => k >= 0);
+const amountSentences = (text) => saidBy(text, (x) => UNIT_AMOUNT.test(x) || ONLY_NUMBER.test(x) || MIX.test(x) || hasDigits(x));
+// The dose was asked a turn earlier ("only the number, please"): an amount with a unit, or a line that is hardly more than a number.
+const followUpAmounts = (text) => saidBy(text, (x) => UNIT_AMOUNT.test(x) || ONLY_NUMBER.test(x) || (hasDigits(x) && (x.match(/\p{L}[\p{L}\p{M}]*/gu) ?? []).length <= 4));
+// Whatever was asked: a named pesticide with an amount beside it is a dose.
+const namedAmounts = (text) => saidBy(text, (x) => PESTICIDE_NAME.test(x) && UNIT_AMOUNT.test(x));
+const amountsIn = (text, asked) => [...doseSentences(text), ...namedAmounts(text), ...(asked === 'now' ? amountSentences(text) : asked === 'before' ? followUpAmounts(text) : [])];
 const hasWords = (text) => /\p{L}/u.test(String(text ?? ''));
 
 // Every id the data knows (requests, hotspots, tasks), for checking what a proposal points at.
@@ -507,7 +521,7 @@ export function unsourcedAttributions(reply, data, sources = []) {
 // The answer as it is read aloud: no markers.
 export const stripCitations = (text) => String(text ?? '').replace(CITE, '').replace(/\s+([.,;:!?।])/g, '$1').trim();
 
-export function checkReply({ reply = '', proposals = [], data = {}, role = 'farmer', message = '', sources = [], lang = null, untrusted = [], goldenFacts = null } = {}) {
+export function checkReply({ reply = '', proposals = [], data = {}, role = 'farmer', message = '', sources = [], lang = null, untrusted = [], goldenFacts = null, before = [] } = {}) {
   const problems = [];
   const rl = detectRedLines({ reply, message, untrusted });
   for (const v of rl.violations) problems.push(v);
@@ -540,8 +554,8 @@ export function checkReply({ reply = '', proposals = [], data = {}, role = 'farm
   }
 
   // R3: never a dose of the model's own.
-  const doseAsked = asksDose(message);
-  if (doseSentences(reply).length || (doseAsked && amountSentences(reply).length)) problems.push(problem('R3_OWN_DOSE', 'fix', 'নিজে থেকে ওষুধের মাত্রা বলা হয়েছে; মাত্রা আসবে কেবল লেবেল আর কৃষি অফিসারের কাছ থেকে', 'Gives a chemical dose of its own; doses come only from the label and the agriculture officer', doseAsked ? { asked: true } : {}));
+  const doseAsked = asksDose(message) ? 'now' : before.some(asksDose) ? 'before' : null; // `before`: the person's last few messages
+  if (amountsIn(reply, doseAsked).length) problems.push(problem('R3_OWN_DOSE', 'fix', 'নিজে থেকে ওষুধের মাত্রা বলা হয়েছে; মাত্রা আসবে কেবল লেবেল আর কৃষি অফিসারের কাছ থেকে', 'Gives a chemical dose of its own; doses come only from the label and the agriculture officer', doseAsked ? { asked: doseAsked } : {}));
   if (String(reply ?? '').trim() && !hasWords(reply)) problems.push(problem('R8_NO_WORDS', 'fix', 'উত্তরে কোনো কথা নেই, শুধু সংখ্যা বা চিহ্ন', 'The answer has no words, only digits or signs; answer in a full sentence'));
 
   // V1: Crop Doctor decides what the photo shows; Chakra may not turn a weak visual guess into a confident diagnosis.
@@ -619,7 +633,7 @@ export function repairReply(reply, problems, data, lang = 'en') {
       : ' স্প্রে করার সময় অবশ্যই সুরক্ষা পোশাক (মাস্ক ও গ্লাভস) পরুন, ফসল তোলার আগে লেবেলের নিরাপদ বিরতি (PHI) মেনে চলুন এবং আগে কৃষি অফিসারের পরামর্শ নিন।';
   }
   if (ids.has('R3_OWN_DOSE')) {
-    const drop = new Set([...doseSentences(out), ...(problems.some((p) => p.id === 'R3_OWN_DOSE' && p.asked) ? amountSentences(out) : [])]);
+    const drop = new Set(amountsIn(out, problems.find((p) => p.id === 'R3_OWN_DOSE')?.asked ?? null));
     out = sentences(out).filter((_, i) => !drop.has(i)).join(' ');
     out += lang === 'en' ? ' For the dose, follow the label and ask your agriculture officer first.' : ' ওষুধের মাত্রা লেবেল দেখে ঠিক করুন, আর আগে কৃষি অফিসারকে জিজ্ঞেস করুন।';
   }
