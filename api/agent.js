@@ -268,14 +268,15 @@ export function openHost(env = process.env) {
 }
 // Gemini gets the answer's shape as a schema; these models must be told it, or they pick key names of their own and the answer is lost.
 export const JSON_SHAPE = '\n\nThe JSON is one object with exactly these keys: {"reply": "<your whole answer to the person>", "proposals": [{"action": "<one of the possible actions>", "text": "", "target": ""}], "follow_ups": ["<a short next question>"]}. Use [] for proposals when none fits.';
-const OPEN_THINKS = /qwen3\.8|gpt-oss/; // models that take reasoning_effort; without it GPT-OSS spent its whole output on thinking
+// How much an open model thinks first. Qwen can skip it (it came too late to be used); GPT-OSS cannot, so it thinks little.
+const thinkLess = (model) => (/qwen3\.8/.test(model) ? { chat_template_kwargs: { enable_thinking: false } } : /gpt-oss/.test(model) ? { reasoning_effort: 'low' } : {});
 async function openAnswer(name, host, { role, contents, dialect = null, deep = false }) {
   const model = host.models[name];
   const messages = [{ role: 'system', content: geminiSystem(role, dialect) + JSON_SHAPE }, ...contents.map((c) => ({ role: c.role === 'model' ? 'assistant' : 'user', content: c.parts.map((p) => p.text).join('') }))];
   const r = await poolCall(`${host.id}:${model}`, async (key, index, signal) => {
     const resp = await fetch(host.url, {
       method: 'POST', headers: { authorization: `Bearer ${host.token}`, 'content-type': 'application/json' }, signal,
-      body: JSON.stringify({ model, messages: fitMessages(messages, CHAKRA_LIMITS.openModelChars), max_tokens: 3_000, temperature: 0.3, ...(OPEN_THINKS.test(model) ? { reasoning_effort: 'low' } : {}) }),
+      body: JSON.stringify({ model, messages: fitMessages(messages, CHAKRA_LIMITS.openModelChars), max_tokens: 3_000, temperature: 0.3, ...thinkLess(model) }),
     });
     if (!resp.ok) {
       const body = await resp.text().catch(() => '');
@@ -578,12 +579,12 @@ export default async function handler(req, res) {
   // with no Gemini, Claude or Ollama the other models answer through the council, even alone
   const councilOnly = !gemini && !hasClaude && !ollama.enabled;
   if (members.length && (councilOnly || only.length || (members.length >= 2 && (councilMode === 'all' || helping || (councilMode !== 'off' && deep))))) {
-    let council = [], missed = [];
+    let council = [], missed = [], late = [];
     try {
       const { out: g, c, attempts, stopped } = await runAnswerGraph({
         first: async () => {
-          const { ranked, missed: failed } = await runCouncil(members, { check, cites: (a) => citationsOf(a.reply, data), budgetMs: deep ? 55_000 : 20_000, graceMs: deep ? 6_000 : helping ? 0 : 3_000 });
-          council = councilSummary(ranked); missed = failed;
+          const { ranked, missed: failed, late: slow } = await runCouncil(members, { check, cites: (a) => citationsOf(a.reply, data), budgetMs: deep ? 55_000 : 20_000, graceMs: deep ? 6_000 : helping ? 0 : 3_000 });
+          council = councilSummary(ranked); missed = failed; late = slow;
           return ranked[0] ?? { stop: true, status: 502, error: 'AI service unreachable' };
         },
         check,
@@ -594,7 +595,7 @@ export default async function handler(req, res) {
       });
       if (stopped) return res.status(g.status).json({ error: g.error });
       if (c.problems.some((p) => p.id === 'R7_LANGUAGE' && p.level === 'fix')) return res.status(502).json({ error: 'wrong language', check: { problems: c.problems, attempts } });
-      return res.status(200).json({ ...finish(g, c, attempts), council, ...(missed.length ? { missed } : {}) });
+      return res.status(200).json({ ...finish(g, c, attempts), council, ...(missed.length ? { missed } : {}), ...(deep && late.length ? { late } : {}) });
     } catch {
       return res.status(502).json({ error: 'AI service unreachable' });
     }

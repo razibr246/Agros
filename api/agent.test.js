@@ -358,7 +358,7 @@ async function helped(replies, { host = false } = {}) {
   globalThis.fetch = async (url, init) => {
     const who = String(url).includes('api.cloudflare.com') ? 'host' : String(url).includes('gemma-test') ? 'gemma' : 'gemini';
     asked.push(who);
-    if (who === 'host') asked.system = JSON.parse(init.body).messages[0].content;
+    if (who === 'host') { const sent = JSON.parse(init.body); asked.system = sent.messages[0].content; (asked.host ??= {})[sent.model] = sent; }
     const reply = replies[who];
     if (typeof reply !== 'string') return new Response('busy', { status: reply ?? 503 });
     const text = JSON.stringify({ [who === 'host' ? replies.key ?? 'reply' : 'reply']: reply, proposals: [] });
@@ -396,6 +396,8 @@ test('Qwen, Llama and GPT-OSS help once their free host is set up, and are never
 test('an open model is told the shape of the answer, and one that names it differently is still heard', async () => {
   const { res, asked } = await helped({ gemini: 503, gemma: 503, host: GOOD, key: 'answer' }, { host: true });
   assert.match(asked.system, /exactly these keys: \{"reply"/);
+  assert.equal(asked.host['@cf/qwen/qwen3.8-27b'].chat_template_kwargs.enable_thinking, false);
+  assert.equal(asked.host['@cf/openai/gpt-oss-20b'].reasoning_effort, 'low');
   assert.equal(res.statusCode, 200); assert.equal(res.body.reply, GOOD);
 });
 
