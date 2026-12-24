@@ -77,6 +77,8 @@ test('the crop check stops a crop model on a photo of something else, never when
   assert.equal(gateVerdict('wheat', r('rice')).ok, false);
   assert.equal(gateVerdict('wheat', r('not_plant')).ok, false);
   assert.equal(gateVerdict('wheat', r('insect')).insect, true);
+  assert.deepEqual(gateVerdict('mustard', r('insect')), { ok: true, checked: true, unsure: true, seen: 'insect' }); // its model names aphids
+  assert.equal(gateVerdict('mustard', r('rice')).ok, false);
   assert.deepEqual(gateVerdict('wheat', r('rice', false)), { ok: true, checked: true, unsure: true, seen: 'rice' });
   assert.equal(gateVerdict('pest', r('wheat')).ok, true);       // insects sit on every crop
   assert.equal(gateVerdict('pest', r('not_plant')).ok, false);

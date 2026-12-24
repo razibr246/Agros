@@ -353,6 +353,9 @@ export const GATE_STOP = 0.85;
 // On photos it never learned from (scripts/eval/gate_compare.mjs) it named the crop on 338 of 422 whole plants, 102 of 130 of the main
 // crops (the check before it: 23), and 147 of 265 sick leaves (102); at GATE_STOP it wrongly stopped 12 of the 265 (25).
 export const GATE_BLIND = ['chili'];
+// Crops whose own model names insects: a photo full of them is what that model learned, so "an insect" does not stop it. Mustard
+// (aphid, flea beetle): the check turned away 8 of 34 web photos, and the mustard model is right on 33 of the 34 (24 Dec 2026).
+export const INSECT_IS_THE_PROBLEM = ['mustard'];
 
 export function gateVerdict(modelCrop, res) {
   if (!res?.ranked?.length) return { ok: true, checked: false };
@@ -360,6 +363,7 @@ export function gateVerdict(modelCrop, res) {
   if (!res.sure || !(res.ranked[0].prob >= GATE_STOP)) return { ok: true, checked: true, unsure: true, seen };
   // sick leaves of the newer crops have no independent photo test yet: the check may recognise one, but it never turns one away
   if ((isNewCrop(modelCrop) || GATE_BLIND.includes(modelCrop)) && seen !== modelCrop) return { ok: true, checked: true, unsure: true, seen };
+  if (seen === 'insect' && INSECT_IS_THE_PROBLEM.includes(modelCrop)) return { ok: true, checked: true, unsure: true, seen };
   if (modelCrop === 'pest') return { ok: seen !== 'not_plant', checked: true, seen };
   return { ok: seen === modelCrop, checked: true, seen, insect: seen === 'insect' };
 }
