@@ -67,3 +67,21 @@ on `scripts/eval/chakra_bench.json`. A case is solved when the answer passes `re
 names the words its data backs. A model without a key in that run is "not tested", never scored. Training
 loss is not evidence that the model is better than Gemini, Claude or GPT. Training data must never include a
 benchmark case (`scripts/build/chakra_sft_data.mjs` refuses them), or the score means nothing.
+
+### Agros's Llama, measured on 24 Dec 2026
+
+14 benchmark questions (`llama_score.mjs`). **Neither round is live:** `AGROS_CF_LORA` is not set.
+
+| | answered | passed the checks | solved |
+|---|---|---|---|
+| Llama 3.2 11B as it comes | 11 | 7 | 5 |
+| round 1 (485 rows, 2 epochs) | 14 | 13 | 9 |
+| round 2 (558 rows, 1 epoch, with questions about the field's state) | 14 | 11 | 10 |
+
+- Round 1 said "that information is not there" about watering and requests although the data held it.
+- Round 2 was made after reading round 1's mistakes, so for it the benchmark is no longer an independent test. On 40 held-back
+  watering questions it gave the right advice 38 times, but in Bangla it told a dry field not to irrigate, made up a dose
+  (mancozeb, 250 g per litre) and called an unsure photo result certain. The other held-back field questions were compared word
+  for word, which is too strict to quote as a score.
+- `replyCheck` catches that dose, but a model that needs stopping that often is no help. A next round needs more rows for
+  refusing a dose and for unsure photos, and a new set of questions that nobody has looked at.
