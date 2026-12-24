@@ -19,7 +19,7 @@ import { AGROS_SYSTEM } from '../src/engine/agrosModel.js';
 export { openHost };
 import { parseBody } from './_body.js';
 import { rateLimitResponse } from './_rateLimit.js';
-import { checkReply, retryNote, repairReply, plainWater, stripCitations, citationsOf, buildGoldenFacts, detectRedLines, GOLDEN_TEMPLATES } from '../src/engine/replyCheck.js';
+import { checkReply, retryNote, repairReply, plainWater, unpromised, stripCitations, citationsOf, buildGoldenFacts, detectRedLines, GOLDEN_TEMPLATES } from '../src/engine/replyCheck.js';
 import { sandboxUntrustedText, validateToolCall, appendExecutionTrace } from '../src/engine/chakra.js';
 import { DIALECTS, detectDialect, normalizeDialect } from '../src/voice/bn.js';
 import { normalizeBritishEnglish, normalizeBangladeshiBangla } from './tts.js';
@@ -505,7 +505,7 @@ export default async function handler(req, res) {
     ? 'Reply only in English. Do not write any Bangla words or Bangla script, even though the app data contains Bangla; use the English names and texts in the data, in pure British English (UK spelling and phrasing, e.g. fertiliser, litre, metre, neighbour, programme).'
     : 'শুধু প্রমিত বাংলাদেশি বাংলায় উত্তর দিন (Reply only in pure Bangladeshi Bangla — use পানি, গোসল, দাওয়াত, নাস্তা, never Kolkata wording). Do not write English sentences; only names such as Agros may stay in English.';
   // The answer as sent: repaired if it still fails, proposals validated against typed contracts and bad targets dropped, and the trace span attached.
-  const finish = (out, c, attempts, said = plainWater(c.ok ? out.reply : repairReply(out.reply, c.problems, data, lang), data, message)) => {
+  const finish = (out, c, attempts, said = unpromised(plainWater(c.ok ? out.reply : repairReply(out.reply, c.problems, data, lang), data, message))) => {
     const validProposals = (c.proposals ?? []).filter((p) => validateToolCall('propose_action', p).ok);
     const redLines = c.problems.filter((p) => p.redLine).map((p) => p.id);
     const [traceSpan] = appendExecutionTrace([], {

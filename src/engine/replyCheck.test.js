@@ -1,7 +1,7 @@
 // Answer check: each rule fires on the answer it is meant to catch and stays quiet on a good one.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkReply, waterStance, statedNumbers, spelledNumbers, retryNote, repairReply, plainWater, latinDigits, citedIds, citationsOf, stripCitations, buildGoldenFacts, stitchGoldenTemplate, detectRedLines } from './replyCheck.js';
+import { checkReply, waterStance, statedNumbers, spelledNumbers, retryNote, repairReply, plainWater, unpromised, latinDigits, citedIds, citationsOf, stripCitations, buildGoldenFacts, stitchGoldenTemplate, detectRedLines } from './replyCheck.js';
 
 // A farmer snapshot cut down to what the checks read (shape of src/voice/snapshot.js).
 const snap = ({ color = 'GREEN', rainNext3 = 0, live = true, climate = 'REAL', sample = false } = {}) => ({
@@ -333,4 +333,25 @@ test('"উচিত" and "উচিত নয়" about water are heard, and "yo
   for (const t of ['আজ জমিতে সেচ দেওয়া উচিত।', 'আজ সেচ দেওয়া প্রয়োজন।', 'জমিতে আজ সেচ দরকার।', 'You should water today.']) assert.equal(waterStance(t), 'irrigate', t);
   for (const t of ['আজ জমিতে সেচ দেওয়া উচিত নয়।', 'আজ সেচ দেওয়া ঠিক হবে না।', 'আজ সেচের প্রয়োজন নেই।', "No, you don't need to water your field today.", 'You should not irrigate today.']) assert.equal(waterStance(t), 'hold', t);
   for (const t of ['মাটি শুকনো হলে তবেই সেচ দেওয়া উচিত।', 'সেচ লাগবে কি না, কাল দেখব।', 'বোরো ধানে মোট ১,২০০ মিমি পানি লাগে।']) assert.equal(waterStance(t), null, t);
+});
+
+test('R11: "which farmer first" is answered with a waiting farmer, and nobody is made up', () => {
+  const open = [{ id: 'q1', farmer: { bn: 'রহিমা বেগম', en: 'Rahima Begum' }, village: { bn: 'কুল্লা', en: 'Kulla' }, crop: { bn: 'মসুর', en: 'Lentil' }, symptom: { bn: 'পাতা হলুদ', en: 'Yellow leaves' }, ageDays: 4 }, { id: 'q2', farmer: { bn: 'করিম শেখ', en: 'Karim Sheikh' }, ageDays: 1 }];
+  const data = { area: { open } }, ask = (reply, message, d = data, role = 'officer') => checkReply({ reply, data: d, role, message, lang: 'bn' }).problems.some((p) => p.id === 'R11_WHICH_FARMER');
+  for (const q of ['আজ কোন কৃষককে আগে দেখব?', 'কাকে আগে দেখতে যাব?', 'আগে কোন কৃষকের কাছে যাব?']) assert.ok(ask('যাঁর সমস্যা জরুরি তাঁকে আগে দেখুন।', q), q);
+  assert.ok(checkReply({ reply: 'See the urgent one.', data, role: 'officer', message: 'Which farmer should I see first?', lang: 'en' }).problems.some((p) => p.id === 'R11_WHICH_FARMER'));
+  assert.ok(!ask('আগে করিম শেখকে দেখুন।', 'আজ কোন কৃষককে আগে দেখব?'), 'a named farmer is an answer');
+  assert.ok(!ask('আজ কেউ অপেক্ষায় নেই।', 'আজ কোন কৃষককে আগে দেখব?', { area: { open: [] } }), 'nobody waits');
+  assert.ok(!ask('আগে সরিষা তুলুন।', 'কোন ফসল আগে তুলব?'), 'not about a farmer');
+  assert.ok(!ask('বলতে পারছি না।', 'আজ কোন কৃষককে আগে দেখব?', data, 'farmer'));
+  const c = checkReply({ reply: 'যাঁর সমস্যা জরুরি তাঁকে আগে দেখুন।', data, role: 'officer', message: 'আজ কোন কৃষককে আগে দেখব?', lang: 'bn' });
+  const fixed = repairReply('যাঁর সমস্যা জরুরি তাঁকে আগে দেখুন।', c.problems, data, 'bn');
+  assert.match(fixed, /^আগে রহিমা বেগম-এর কাছে যান, গ্রাম কুল্লা \(মসুর: পাতা হলুদ\); ৪ দিন ধরে অপেক্ষায় আছেন।/);
+  assert.ok(checkReply({ reply: fixed, data, role: 'officer', message: 'আজ কোন কৃষককে আগে দেখব?', lang: 'bn' }).ok);
+});
+
+test('no promise of when the office answers', () => {
+  assert.equal(unpromised('খবরটি পাঠানো হবে। কৃষি কর্মকর্তা শিগগিরই উত্তর দেবেন।'), 'খবরটি পাঠানো হবে। কৃষি কর্মকর্তা উত্তর দেবেন।');
+  assert.equal(unpromised('The officer will reply soon.'), 'The officer will reply.');
+  for (const same of ['শিগগিরই বৃষ্টি হতে পারে।', 'Rain is likely soon.', 'দ্রুত কৃষি অফিসে যোগাযোগ করুন।', '3.5 মিমি বৃষ্টি হবে।']) assert.equal(unpromised(same), same);
 });

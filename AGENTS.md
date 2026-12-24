@@ -100,7 +100,7 @@ production dependencies, a container that does not start, or invalid `deploy/k8s
   (the model may only propose actions), and `src/voice/brain.js` + `src/engine/chakraLLM.js` as the offline fallback and
   RAG over `src/data/models/chakra_knowledge_base.json` (`npm run train:chakra`; regenerate when app data changes). Every
   AI answer is checked against the app data it was sent by `src/engine/replyCheck.js` (rule ids such as `R1_RAIN_OFFSET`,
-  `R3_OWN_DOSE`), asked for once more if it fails, then repaired; new rules go there with a test. For a sick crop, draining, pruning, uprooting or burning may be said only when the app's own steps say it (`R10_UNSOURCED_STEP`), and `plainWater()` puts the water light's colour in words. Dates are checked too (`G2_UNGROUNDED_DATE`, `engine/replyDates.js`: a day must be in the data, the question, a from–to pair or the 16 forecast days), and a sentence whose
+  `R3_OWN_DOSE`), asked for once more if it fails, then repaired; new rules go there with a test. For a sick crop, draining, pruning, uprooting or burning may be said only when the app's own steps say it (`R10_UNSOURCED_STEP`), and `plainWater()` puts the water light's colour in words. An officer who asks which farmer to see first is always given a name from `area.open` (`R11_WHICH_FARMER`), and `unpromised()` takes "soon" out of "the office will answer soon". Dates are checked too (`G2_UNGROUNDED_DATE`, `engine/replyDates.js`: a day must be in the data, the question, a from–to pair or the 16 forecast days), and a sentence whose
   figure or date is still wrong after the retry is dropped by `repairReply`, never sent. `components/docs/AnswerCheck.jsx` on `/docs` runs this same check on text a visitor spoils. That answer -> check -> one retry -> check order is a LangGraph state graph, `api/_answerGraph.js`
   (`@langchain/langgraph`, tested in `api/_answerGraph.test.js`), shared by every provider; change it there, not in
   `api/agent.js`. LangChain packages need Node 20+ and stay in `api/` and `scripts/`: nothing in `src/` may import them
@@ -270,6 +270,7 @@ production dependencies, a container that does not start, or invalid `deploy/k8s
   `src/land/landStore.js` (browser demo, or live through `api/land.js` once Auth0, Postgres and Upstash are set; see
   `docs/PRODUCTION.md`, schema `db/postgres/land.sql`). No status may imply ownership ("confirmed" = farming details);
   officers are added in `land_officers`, never self-registered; identity comes only from the verified token.
+  The server reads a sent boundary once, with `readBoundary` (`api/land.js`), and only that clean copy is checked, compared and stored; a farmer gets `farmerView` (no clash, no verdict, no log checksum), never the raw document.
   The four boundaries (চৌহদ্দি, `fieldSides` / `addWitness`, UI in `components/land/Chauhaddi.jsx`): sides come from the
   drawn boundary, the farmer names what is on each, and a neighbour's agree/dispute is evidence about the shared bund
   only (V11_NEIGHBOURS), never ownership; a dispute suggests a field visit, not a clash. Since 24 Dec 2026 an Agros account is enough:

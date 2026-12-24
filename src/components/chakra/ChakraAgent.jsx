@@ -552,7 +552,7 @@ function Panel({ c, onClose, onMinimize }) {
                       <Tags list={m.tags} />
                       {m.model && <span className="font-mono text-white/55">{m.deep ? T('গভীর ভাবনা · ', 'Deep · ') : ''}{m.model}{m.latencyMs ? ` · ${num(m.latencyMs, s.lang)} ms` : ''}</span>}
                       {m.redLineBlocked && <span className="rounded-full bg-red-400/20 px-2 py-0.5 font-bold text-red-200">{T('রেড-লাইন সুরক্ষা', 'Red-Line Guard')}</span>}
-                      {!m.redLineBlocked && m.checkOk && <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 font-semibold text-emerald-200">{T('তথ্য যাচাইকৃত', 'Field-verified')}</span>}
+                      {!m.redLineBlocked && m.checkOk && <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 font-semibold text-emerald-200">{T('অ্যাপের তথ্যে মিলিয়ে দেখা', 'Checked against app data')}</span>}
                     </span>
                   )}
                   <CiteChips cites={m.cites} />

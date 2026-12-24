@@ -24,6 +24,8 @@
 //   V1_VISUAL_OVERCLAIM   states a disease seen in the farmer's photo as fact when the photo evidence
 //                         (crop_doctor_last.visual, engine/visualEvidence.js) is only likely, possible or unknown
 //   V2_CONTROL_WITHOUT_DIAGNOSIS  tells the farmer to spray while that photo evidence is not 'confirmed'
+//   R11_WHICH_FARMER     the officer asked which farmer to see first and the answer names none of the waiting ones
+//   (unpromised() is a rewording, not a rule: it takes "soon" out of "the office will answer soon", which nobody promised)
 //   R9_STATUS_COLOUR      says the app's own code as if it were the water ("আজ পানি সবুজ", "the colour is red"); plainWater() puts it in words
 //   R10_UNSOURCED_STEP    for a sick crop, tells the farmer to drain, prune, uproot or burn when nothing the app gave says so (live,
 //                         24 Dec 2026: "drain the field" for rice blast, whose checked step is to keep water standing)
@@ -539,6 +541,33 @@ const BN_STATUS = new RegExp(String.raw`(?:(?:মাটির|জমির|ক�
 const EN_STATUS = /\b(?:you have (?:a )?(?:green|orange|red) water status|(?:the|your) (?:field'?s? )?water (?:status |level )?is (?:currently |still )?(?:green|orange|red)|the colou?r is (?:green|orange|red))\b/i;
 const ASKS_COLOUR = /সবুজ|কমলা|লাল|হলুদ|রং|রঙ|\b(?:green|orange|red|yellow|colou?r)\b/i;
 const statusSaid = (reply, data, message) => { const c = COLOUR[data?.today?.water?.color]; return c && !ASKS_COLOUR.test(String(message ?? '')) ? String(reply ?? '').match(BN_STATUS) ?? String(reply ?? '').match(EN_STATUS) : null; };
+// R11: "which farmer first?" is answered with a farmer. area.open is already in order: urgent first, then who has waited longest.
+const ASKS_WHO = /(?:কোন|কার|কাকে|কোনজন|কে)[^।?]{0,25}(?:আগে|প্রথমে|জরুরি|সবার আগে)|(?:আগে|প্রথমে)[^।?]{0,20}(?:কোন (?:কৃষক|চাষি|চাষী)|কাকে|কার (?:কাছে|জমি))|\b(?:which|what) farmer|\bwho(?:m)?\b[^.?]{0,30}\b(?:first|urgent|priority)\b/iu;
+const ABOUT_FARMER = /কৃষক|চাষি|চাষী|কাকে|কার (?:কাছে|জমি|বাড়ি)|farmer|\bwho(?:m)?\b/iu;
+const waiting = (data) => (Array.isArray(data?.area?.open) ? data.area.open : []).filter((r) => r?.farmer?.bn || r?.farmer?.en);
+function namesNoFarmer(reply, data, message) {
+  const q = nfc(String(message ?? ''));
+  if (!ASKS_WHO.test(q) || !ABOUT_FARMER.test(q)) return false;
+  const list = waiting(data), said = nfc(String(reply ?? '')).toLowerCase();
+  return list.length > 0 && !list.some((r) => [r.farmer.bn, r.farmer.en].some((n) => n && said.includes(nfc(n).toLowerCase())));
+}
+function firstFarmer(data, lang) {
+  const r = waiting(data)[0], l = lang === 'en' ? 'en' : 'bn', t = (x) => x?.[l] ?? x?.bn ?? x?.en ?? '';
+  if (!r) return '';
+  const days = Number.isFinite(r.ageDays) && r.ageDays > 0 ? r.ageDays : null, what = [t(r.crop), t(r.symptom)].filter(Boolean).join(': ');
+  return l === 'en'
+    ? `See ${t(r.farmer)} first${t(r.village) ? `, in ${t(r.village)}` : ''}${what ? ` (${what})` : ''}${days ? `; the request has waited ${days} day${days > 1 ? 's' : ''}` : ''}.`
+    : `আগে ${t(r.farmer)}-এর কাছে যান${t(r.village) ? `, গ্রাম ${t(r.village)}` : ''}${what ? ` (${what})` : ''}${days ? `; ${bnDigits(String(days))} দিন ধরে অপেক্ষায় আছেন` : ''}।`;
+}
+
+// Nobody has promised when the office answers, so "soon" is taken out of such a sentence.
+const OFFICE = /কর্মকর্তা|অফিসার|অফিস|officer|office/iu, ANSWERS = /উত্তর|জানাবে|যোগাযোগ|দেখবে|আসবে|সাড়া|reply|answer|respond|contact|get back|be in touch|visit/iu;
+const SOON = /\s*(?:খুব\s+)?(?:শিগগিরই|শিগগির|শীঘ্রই|শীঘ্র|তাড়াতাড়িই?|দ্রুতই?)(?![\u0980-\u09FF])|\s*\b(?:very\s+)?(?:soon|shortly)\b/giu;
+const WILL = /(?:বেন|বে)(?![\u0980-\u09FF])|\bwill\b|'ll\b/iu;
+export function unpromised(reply) {
+  return String(reply ?? '').replace(/[^।.!?\n]+[।.!?]?/gu, (x) => { const n = nfc(x); return OFFICE.test(n) && ANSWERS.test(n) && WILL.test(n) ? n.replace(SOON, '') : x; });
+}
+
 export function plainWater(reply, data, message = '') {
   let out = String(reply ?? '');
   for (let i = 0, m; i < 3 && (m = statusSaid(out, data, message)); i++) {
@@ -640,6 +669,8 @@ export function checkReply({ reply = '', proposals = [], data = {}, role = 'farm
   const unknown = citedIds(reply).filter((id) => !given.has(id));
   if (unknown.length) problems.push(problem('C1_UNKNOWN_CITATION', 'fix', `এমন উৎস উল্লেখ করা হয়েছে যা অ্যাপ দেয়নি: ${unknown.join(', ')}`, `Cites ${unknown.map((id) => `[cite:${id}]`).join(', ')}, which is not among the passages given; cite only ids in rag_context, or none`));
 
+  if (role === 'officer' && namesNoFarmer(reply, data, message)) problems.push(problem('R11_WHICH_FARMER', 'fix', 'কোন কৃষককে আগে দেখতে হবে জানতে চাওয়া হয়েছে, অথচ উত্তরে কারও নাম নেই', `The officer asked which farmer to see first but the answer names none; name the first in area.open (${waiting(data)[0].farmer.en ?? waiting(data)[0].farmer.bn}) and say why`));
+
   // C2: no research body named as a source unless the app gave its passage or source this turn.
   const unsourced = unsourcedAttributions(reply, data, sources);
   if (unsourced.length) {
@@ -735,6 +766,7 @@ export function repairReply(reply, problems, data, lang = 'en') {
     if (visual?.say) out = `${lang === 'en' ? visual.say.en : visual.say.bn} ${out}`;
     out += lang === 'en' ? ' Show the affected plants to your agriculture officer before using any chemical.' : ' কোনো ওষুধ দেওয়ার আগে আক্রান্ত গাছ কৃষি কর্মকর্তাকে দেখান।';
   }
+  if (ids.has('R11_WHICH_FARMER')) out = `${firstFarmer(data, lang)} ${out}`;
   if (ids.has('C1_UNKNOWN_CITATION')) {
     const given = givenCitations(data);
     out = out.replace(CITE, (m, id) => (given.has(id.toLowerCase()) ? m : ''));
