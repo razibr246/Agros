@@ -208,7 +208,7 @@ export function waterStance(text) {
 // Units as DAE BAMIS pages write them too: "২এমএল/লিটার" (43 times in the knowledge base), "২মি.লি./লিটার", "১ মিলি./লিটার";
 // "মি.লি." and "এমএল" slipped past this rule until 10 Dec 2026 (the fresh neural eval quoted a lentil dose that way).
 // not followed by another letter: "২ মিলিমিটার" (rain) is not "২ মিলি" (a dose)
-const DOSE_UNIT = String.raw`(মিলিলিটার|মিলি|মি\.?\s*লি\.?|এম\.?\s*এল\.?|ml|গ্রাম|গ্রা\.|gm?|grams?)(?![a-z\u0980-\u09FF])`;
+const DOSE_UNIT = String.raw`(মিলিলিটার|মিলি|মি\.?\s*লি\.?|এম\.?\s*এল\.?|m\.?l\.?|গ্রাম|গ্রা\.|gm?|grams?)(?![a-z\u0980-\u09FF])`;
 const DOSE = new RegExp(String.raw`\d+(?:\.\d+)?\s*${DOSE_UNIT}[^।]{0,25}?(লিটার|litre|liter|\/\s*l(?![a-z]))|(প্রতি|per)\s*(লিটার|litre|liter)[^।]{0,25}\d+(?:\.\d+)?\s*${DOSE_UNIT}`, 'i');
 // a seed treatment is a dose too ("২.৫ গ্রাম/কেজি হারে বীজ শোধন"); without seed in the sentence, g/kg is a soil figure
 const SEED_DOSE = new RegExp(String.raw`\d\s*${DOSE_UNIT}\.?\s*(?:\/|প্রতি|per)\s*(?:কেজি|kg)|(?:প্রতি|per)\s*(?:কেজি|kg)[^।]{0,25}\d\s*${DOSE_UNIT}`, 'i');

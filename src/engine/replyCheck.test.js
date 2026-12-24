@@ -196,7 +196,7 @@ test('G1: an amount spelled out is checked against the app data like one in digi
 test('R3_OWN_DOSE reads doses as DAE BAMIS writes them, and not rain in millimetres', () => {
   const dose = (t) => checkReply({ reply: t, data: {}, role: 'farmer', message: 'x', lang: 'bn' }).problems.some((p) => p.id === 'R3_OWN_DOSE');
   for (const t of ['মেলাথিয়ন ২মি.লি./লিটার পানিতে মিশিয়ে দিন।', '২এমএল/লিটার পানিতে মিশিয়ে স্প্রে করুন।', '১ মিলি./ লিটার পানিতে।',
-    '০.৫ মি.লি. /১ লিটার পানিতে।', 'Mix 2 ml per litre.', 'প্রতি লিটারে ২ গ্রাম দিন।']) assert.equal(dose(t), true, t);
+    '০.৫ মি.লি. /১ লিটার পানিতে।', 'Mix 2 ml per litre.', 'Spray 2 m.l./litre.', 'প্রতি লিটারে ২ গ্রাম দিন।']) assert.equal(dose(t), true, t);
   for (const t of ['বৃষ্টি ২ মিলিমিটার হয়েছে, এক লিটার পানি।', 'Rain was 2 mm. One litre of water.', 'সার ২ কেজি দিন।']) assert.equal(dose(t), false, t);
 });
 

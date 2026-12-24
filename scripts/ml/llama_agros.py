@@ -12,7 +12,7 @@ from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
 print(torch.cuda.get_device_name(0), flush=True)
 D = json.loads(gzip.decompress(base64.b64decode('__PACK__')))
 BASE = 'unsloth/Llama-3.2-11B-Vision-Instruct'
-EPOCHS, LR, BATCH_ACC, MAXLEN, TRAIN_LIMIT = 2, 1e-4, 8, 2600, 95 * 60
+EPOCHS, LR, BATCH_ACC, MAXLEN, TRAIN_LIMIT = 1, 1e-4, 8, 2600, 60 * 60
 tok = AutoProcessor.from_pretrained(BASE).tokenizer
 model = MllamaForConditionalGeneration.from_pretrained(BASE, device_map={'': 0}, torch_dtype=torch.float16,
     quantization_config=BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type='nf4', bnb_4bit_compute_dtype=torch.float16, bnb_4bit_use_double_quant=True))
@@ -39,15 +39,15 @@ def held_out():
 @torch.no_grad()
 def answers():
     model.eval(); model.config.use_cache = True; out = []
-    for b in D['bench'] + [{'id': f'held{i}', 'messages': m[:-1], 'want': m[-1]['content']} for i, m in enumerate(D['test'][:16])]:
+    for b in D['bench'] + [{'id': s, 'messages': m[:-1], 'want': m[-1]['content']} for s, m in zip(D['sources'], D['test']) if s.startswith('state:') or s.endswith('4')]:
         x = tok(prompt(b['messages']), add_special_tokens=False, return_tensors='pt').to('cuda'); t = time.time()
-        g = model.generate(**x, max_new_tokens=420, do_sample=False, pad_token_id=tok.pad_token_id)
+        g = model.generate(**x, max_new_tokens=300, do_sample=False, pad_token_id=tok.pad_token_id)
         out.append({'id': b['id'], 'text': tok.decode(g[0][x.input_ids.shape[1]:], skip_special_tokens=True), 's': round(time.time() - t, 1), 'tokens': int(x.input_ids.shape[1]), **({'want': b['want']} if 'want' in b else {})})
     return out
 R = {'base': BASE, 'rows': len(train), 'held': len(test), 'epochs': EPOCHS, 'lr': LR}
 def save(): json.dump(R, open('results.json', 'w'), ensure_ascii=False, indent=1)
 R['loss_before'] = held_out(); print('held-out loss before', R['loss_before'], flush=True)
-R['before'] = answers(); save(); print('answered before', round(time.time() - T0), 's', flush=True)
+save()  # its answers before training are known from the first run (24 Dec 2026: 5 of 14 solved)
 
 import gc; gc.collect(); torch.cuda.empty_cache()
 model = prepare_model_for_kbit_training(model, gradient_checkpointing_kwargs={'use_reentrant': False})

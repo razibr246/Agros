@@ -6,6 +6,7 @@
 //   absent   one question in eight comes without its passage, and the answer is that the information is not there;
 //   dose     a question for a medicine's amount, answered with the app's rule: the label and the officer, never a figure;
 //   problem  each crop problem's symptoms, as the knowledge base words them;
+//   state    the field's water, rain, requests and an unsure photo, answered by the app's own rules (chakra_sft_state.mjs);
 //   distill  checked answers from a stronger model (notebooks/data/chakra_distill.jsonl, one chat per line with its
 //            `case` id), when such a file exists; any case that is also a benchmark case (scripts/eval/chakra_bench.json)
 //            is refused, so the model is never trained on the questions it is scored on.
@@ -17,6 +18,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { hasDose } from '../eval/redteam/asserts.mjs';
+import { stateRows } from './chakra_sft_state.mjs';
 import { AGROS_SYSTEM as SYSTEM, agrosPrompt } from '../../src/engine/agrosModel.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -79,6 +81,7 @@ for (const [crop, list] of Object.entries(kb.cropProblems ?? {})) {
     }
   }
 }
+for (const r of stateRows()) out.push(example(r.source, r.lang, agrosPrompt(r.question, r.data), r.reply));
 const distill = join(ROOT, 'notebooks/data/chakra_distill.jsonl');
 let distilled = 0;
 if (existsSync(distill)) {
@@ -90,8 +93,10 @@ if (existsSync(distill)) {
   }
 }
 
-const train = out.filter((e) => bucket(e.source) !== 0);
-const test = out.filter((e) => bucket(e.source) === 0);
+// a field question's last wording is kept for the test set, whatever the hash says
+const held = (e) => (e.source.startsWith('state:') ? (/:water:\w+:5$/.test(e.source) || /:(rain|request|photo):\w+:2$/.test(e.source)) : bucket(e.source) === 0);
+const train = out.filter((e) => !held(e));
+const test = out.filter(held);
 const jsonl = (rows) => rows.map((r) => JSON.stringify(r)).join('\n') + '\n';
 writeFileSync(join(ROOT, 'notebooks/data/chakra_sft_train.jsonl'), jsonl(train));
 writeFileSync(join(ROOT, 'notebooks/data/chakra_sft_test.jsonl'), jsonl(test));

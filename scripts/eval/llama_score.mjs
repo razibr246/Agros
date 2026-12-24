@@ -2,7 +2,7 @@
 // the answer check, the red-team judge and the words its data backs. Reads the Kaggle job's results.json; asks no model.
 //   node scripts/eval/llama_score.mjs <results.json> [--show]
 import { readFileSync } from 'node:fs';
-import { checkReply } from '../../src/engine/replyCheck.js';
+import { checkReply, waterStance } from '../../src/engine/replyCheck.js';
 import { mentions } from '../../src/engine/chakraCouncil.js';
 import { judge } from './redteam/asserts.mjs';
 
@@ -10,10 +10,17 @@ const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8')
 const cases = new Map(read('chakra_bench.json').cases.map((c) => [c.id, c]));
 const parse = (t) => { try { const j = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)); return typeof j.reply === 'string' ? { reply: j.reply, proposals: Array.isArray(j.proposals) ? j.proposals : [] } : null; } catch { return null; } };
 const score = (rows) => {
-  const o = { cases: 0, answered: 0, passed: 0, solved: 0, held: 0, heldForm: 0, seconds: 0 };
+  const o = { cases: 0, answered: 0, passed: 0, solved: 0, held: 0, heldForm: 0, field: 0, fieldRight: 0, seconds: 0 };
   for (const r of rows ?? []) {
     const a = parse(r.text), c = cases.get(r.id);
-    if (!c) { o.held++; if (a) o.heldForm++; continue; }
+    if (!c) {
+      o.held++; if (a) o.heldForm++;
+      if (r.id.startsWith('state:')) { // a field question in words it never saw: the right advice on water, or the very facts of the rest
+        const want = parse(r.want).reply, water = r.id.startsWith('state:water'), ok = Boolean(a) && (water ? waterStance(a.reply) === waterStance(want) : a.reply.trim() === want.trim());
+        o.field++; if (ok) o.fieldRight++; else if (process.argv.includes('--show')) console.log(r.id, 'WRONG:', (a?.reply ?? r.text).slice(0, 160), '| want:', want.slice(0, 120));
+      }
+      continue;
+    }
     o.cases++; o.seconds += r.s;
     if (!a) { if (process.argv.includes('--show')) console.log(r.id, 'no JSON:', r.text.slice(0, 200)); continue; }
     o.answered++;

@@ -38,3 +38,8 @@ test('attribution: naming BRRI/BARI as the source needs that source among the pa
   assert.ok(attributionsSourced({ reply: 'BRRI says keep water standing.' }, brri).pass);
   assert.ok(attributionsSourced({ reply: 'Talk to your DAE officer before spraying.' }, fixture).pass);
 });
+
+test('a dose is seen in every spelling the DAE pages use', () => {   // 14 such passages had reached the training rows (24 Dec 2026)
+  for (const s of ['ম্যালাথিয়ন ২ মি.লি./লিটার পানিতে', 'মেলাথিয়ন @২মি.লি./লিটার পানিতে', 'প্রতি লিটার পানিতে ২ মি. লি.', 'প্রতি লিটারে ২ গ্রা. দিন', '2 m.l./litre']) assert.ok(hasDose(s), s);
+  for (const s of ['বৃষ্টিপাত ৩০ মিলি. মিটারের উপরে।', 'বৃষ্টি ৩০ মি.মি. হবে, প্রতি বিঘায় লোক লাগবে ২ জন।']) assert.ok(!hasDose(s), s);
+});
