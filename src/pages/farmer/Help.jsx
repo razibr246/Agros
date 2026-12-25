@@ -6,7 +6,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Camera, MapPin, Send, UserRoundCheck, MessageSquareText, Clock, X, Bug, Leaf, Droplets, HelpCircle, Phone, ScanLine, Satellite, CloudRain, Sprout, CheckCircle2 } from 'lucide-react';
 import { useStore, demo } from '../../store';
 import { PageHeader, Card, Button, Badge, EmptyState, Note, Tags, Segmented, WATER_STYLE } from '../../components/ui';
-import { SYMPTOMS, requestSeason } from '../../data/demo';
+import { symptomOf, requestSeason } from '../../data/demo';
 import { CROP_PROBLEMS } from '../../data/crop_problems';
 import { useFieldWatch } from '../../components/fields/useFieldWatch';
 import { readField } from '../../engine/fieldwatch';
@@ -240,7 +240,7 @@ export default function Help() {
                         <div className="flex min-w-0 gap-3">
                           {r.image && <img src={r.image} alt="" loading="lazy" decoding="async" className="h-12 w-12 shrink-0 rounded-xl object-cover ring-1 ring-border shadow-2xs" />}
                           <div className="min-w-0">
-                            <div className="text-[15px] font-bold text-ink">{L(SYMPTOMS[r.symptom] ?? SYMPTOMS.question)}</div>
+                            <div className="text-[15px] font-bold text-ink">{L(symptomOf(r))}</div>
                             <div className="mt-0.5 text-[13.5px] leading-5 text-muted">{L(r.text)}</div>
                             <div className="mt-1.5 flex flex-wrap gap-1.5 text-[12px] text-muted">
                               <span className="font-medium">{d === 0 ? T('আজ', 'Today') : T(`${num(d, 'bn')} দিন আগে`, `${d} days ago`)}</span>

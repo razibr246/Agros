@@ -4,7 +4,7 @@ import { ArrowLeft, Bot, Camera, CheckCircle2, MapPin, Send, UserRound, Footprin
 import { useStore, soilData, demo } from '../../store';
 import { PageHeader, Card, Badge, Button, Tags, Note, EmptyState, SmsMeter } from '../../components/ui';
 import MapView from '../../components/map/MapView';
-import { SYMPTOMS, DISEASES, aiLabel, DEMO_TODAY, upazilaOfUnion } from '../../data/demo';
+import { symptomOf, DISEASES, aiLabel, DEMO_TODAY, upazilaOfUnion } from '../../data/demo';
 import { cropName, IRRIGATION } from '../../engine/crops';
 import { num, fmtDate, bnDigits, daysBetween, todayDhaka, parseISO } from '../../engine/dates';
 import { haversineKm } from '../../engine/cluster';
@@ -81,14 +81,14 @@ function RequestDetailInner({ id }) {
   const wetSoon = days3.slice(0, 2).some((d) => d.pop >= 60);
   const place = T(`গ্রাম ${r.villageBn}, ${unionMeta?.full.bn ?? ''}, ${upz.name.bn} উপজেলা`, `${r.village} village, ${unionMeta?.full.en ?? ''}, ${upz.name.en} upazila`);
   const points = [
-    ...nearby.map((x) => ({ id: x.id, lat: x.lat, lon: x.lon, color: '#b42318', r: 6, ring: '#ffffff', label: `${L(farmerOf(x.farmerId)?.name)}: ${L(SYMPTOMS[x.symptom])}`, onClick: () => navigate(`/officer/requests/${x.id}`) })),
+    ...nearby.map((x) => ({ id: x.id, lat: x.lat, lon: x.lon, color: '#b42318', r: 6, ring: '#ffffff', label: `${L(farmerOf(x.farmerId)?.name)}: ${L(symptomOf(x))}`, onClick: () => navigate(`/officer/requests/${x.id}`) })),
     { id: f.id, lat: f.lat, lon: f.lon, color: '#d08f26', r: 10, ring: '#ffffff', label: L(f.name) },
   ];
 
   return (
     <div>
       <Link to="/officer/requests" className="mb-4 inline-flex items-center gap-2 text-[14.5px] font-semibold text-muted hover:text-primary-700"><ArrowLeft size={16} />{T('সব অনুরোধ', 'All requests')}</Link>
-      <PageHeader eyebrow={T(`অনুরোধ নম্বর ${r.id}`, `Request ${r.id}`)} title={`${L(f.name)}: ${L(SYMPTOMS[r.symptom])}`}
+      <PageHeader eyebrow={T(`অনুরোধ নম্বর ${r.id}`, `Request ${r.id}`)} title={`${L(f.name)}: ${L(symptomOf(r))}`}
         subtitle={`${place} · ${cropName(r.crop, lang)} · ${ageLabel(r.created, T)}`}
         action={<><Badge tone={PRIORITY[r.priority].tone}>{L(PRIORITY[r.priority])}</Badge><Badge tone={REQ_STATUS[r.status].tone}>{L(REQ_STATUS[r.status])}</Badge></>} />
 
@@ -167,7 +167,7 @@ function RequestDetailInner({ id }) {
                 <div className="mt-2 divide-y divide-border rounded-xl border border-border">
                   {others.map((x) => (
                     <Link key={x.id} to={`/officer/requests/${x.id}`} className="flex items-center gap-3 px-3 py-2.5 text-[13.5px] hover:bg-primary-50/60">
-                      <span className="min-w-0 flex-1"><span className="font-semibold">{L(SYMPTOMS[x.symptom])}</span><span className="text-muted"> · {cropName(x.crop, lang)} · {ageLabel(x.created, T)}</span></span>
+                      <span className="min-w-0 flex-1"><span className="font-semibold">{L(symptomOf(x))}</span><span className="text-muted"> · {cropName(x.crop, lang)} · {ageLabel(x.created, T)}</span></span>
                       <Badge tone={REQ_STATUS[x.status].tone}>{L(REQ_STATUS[x.status])}</Badge><ChevronRight size={15} className="text-muted" />
                     </Link>
                   ))}

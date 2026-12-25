@@ -6,7 +6,7 @@ import { PageHeader, Card, Tags, Note } from '../../components/ui';
 import MapView from '../../components/map/MapView';
 import { upazilaBoundary, upazilaBounds } from '../../components/map/UpazilaBoundary';
 import { LandCoverLayer, UnionLayer, VillageLayer, landcoverOf, placesOf, areaInfo } from '../../components/map/UpazilaLayers';
-import { SYMPTOMS } from '../../data/demo';
+import { symptomOf } from '../../data/demo';
 import { cropName, RABI_CROPS } from '../../engine/crops';
 import { num } from '../../engine/dates';
 import { useOfficerUnion, CROP_COLOR } from './shared';
@@ -42,7 +42,7 @@ export default function AreaMap() {
       const f = farmerOf(p.plot_id); if (!f) return;
       pts.push({ id: p.plot_id, lat: f.lat, lon: f.lon, color: CROP_COLOR[p.crop], r: 5, label: `${L(f.name)}: ${cropName(p.crop, lang)}, ${num(p.area_dec, lang)} ${T('শতক', 'dec')}`, onClick: () => navigate(`/officer/farmers/${f.id}`) });
     });
-    if (layers.requests) open.forEach((r) => pts.push({ id: `q${r.id}`, lat: r.lat, lon: r.lon, color: r.priority === 'High' ? '#b42318' : '#e3a33a', r: 9, ring: '#13261b', label: `${L(farmerOf(r.farmerId)?.name)}: ${L(SYMPTOMS[r.symptom])}`, onClick: () => navigate(`/officer/requests/${r.id}`) }));
+    if (layers.requests) open.forEach((r) => pts.push({ id: `q${r.id}`, lat: r.lat, lon: r.lon, color: r.priority === 'High' ? '#b42318' : '#e3a33a', r: 9, ring: '#13261b', label: `${L(farmerOf(r.farmerId)?.name)}: ${L(symptomOf(r))}`, onClick: () => navigate(`/officer/requests/${r.id}`) }));
     return pts;
   }, [layers, crop, union, open, lang]); // eslint-disable-line react-hooks/exhaustive-deps
   const toggle = (k) => setLayers((x) => ({ ...x, [k]: !x[k] }));

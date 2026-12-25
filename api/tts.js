@@ -10,9 +10,8 @@ import { sayNumbers, sentenceLines } from '../src/engine/spokenText.js';
 //   POST /api/tts  { text, lang: 'bn'|'en', speaker? }  → { audio: <base64 WAV>, mime: 'audio/wav', voice, model }
 //   POST /api/tts  { ..., stream: true, key? }  → raw 16-bit 24 kHz mono PCM as it is made, so speech starts in about half
 //     the time; X-Voice-Key says which key spoke, and sending it back as `key` keeps the same voice for the next line.
-// Every key in GEMINI_API_KEYS is tried in turn (api/_keypool.js); each key's project has its own copy of the designed
-// Bangladeshi voice, listed in GEMINI_TTS_VOICES_BN in the same order. The agent never changes to another voice when a
-// key is used up: keys without a copy are passed over in Bangla, and English uses one catalogue voice on every key.
+// Every key in GEMINI_API_KEYS is tried in turn (api/_keypool.js), and every key speaks with the same one woman in Bangla (BN_VOICE)
+// and the same one British woman in English (EN_VOICE): when a key is used up the next one carries on in the same voice.
 const API = 'https://generativelanguage.googleapis.com/v1beta/models';
 const MAX_TEXT = 900;
 export const OPUS_2G_PROFILE = {
@@ -77,15 +76,12 @@ const DEFAULT_VOICE = 'Aoede';
 // assistant persona). Named here, not looked up, because a look-up that failed used to change the voice.
 export const EN_VOICE = 'en-gb-assistant-1';
 
-// The Bangla voice was designed for this app with Gemini voice design (language bn-BD), because Google's catalogue has
-// only West Bengal (Kolkata) Bangla voices. Its description: "A cheerful, expressive young Bangladeshi woman of
-// twenty-four, a university graduate from Dhaka, speaking natural modern Bangladeshi Bangla with a gentle smile in her
-// voice and lively, flowing rhythm." Six Bangladeshi women's voices were designed and read the same farmer message; a
-// panel of Gemini audio judges asked to listen as native Dhaka listeners rated this one most Bangladeshi and most human
-// (9–10 of 10 in every round, no Kolkata or robotic features heard) (Oct 2026). A designed voice lives in the API key's
-// Google project and expires on 2027-10-30; with another key, or after that, the prebuilt fallback speaks instead.
-const BN_DESIGNED = 'voice_zajpkutxwrdt';
-const BN_FALLBACK = 'Sulafat'; // a warm prebuilt voice, steered towards Bangladeshi Bangla by the style line
+// The Bangla voice: one woman on every key. Google has no Bangladeshi voice in its catalogue, so this app first used a voice designed
+// for it; but a designed voice lives in one key's project, the copies on the other keys were 15 slightly different women, and people
+// heard Chakra change (25 Dec 2026). A prebuilt voice is the very same speaker for every key. Nine prebuilt women read one farmer
+// message with the style line below; four blind listening-model rounds put this one level with the designed voice (Bangladeshi 9.1
+// against 9.0, human 8.9 against 9.3, sweet 8.3 against 8.5, clear 9.3 against 8.6). Models are not people: ask listeners too.
+export const BN_VOICE = 'Achernar';
 // Streaming: the first sound came in 2.7 to 5.3 s on every key measured (23 Dec 2026), but now and then a key never answers
 // (one line took 24 s). A second key starts at 4.5 s and a silent one is dropped at 7.5 s.
 const FIRST_SOUND = { hedgeMs: 4_500, timeoutMs: 7_500 };
@@ -96,7 +92,7 @@ const HEDGE_MS = 5_000; // a key that has not answered by then gets a second key
 export const SPEAKER_GENDER = { agent: 'female', tara: 'female', father: 'male', mother: 'female', boy: 'male', girl: 'female', frog: 'male', youngman: 'male', cousin: 'male', oldman: 'male', oldwoman: 'female', teengirl: 'female', youngwoman: 'female' };
 export const VOICE_GENDER = { Iapetus: 'male', Achernar: 'female', Leda: 'female', Puck: 'male', Rasalgethi: 'male', Achird: 'male', Zubenelgenubi: 'male', Algenib: 'male', Gacrux: 'female', Laomedeia: 'female', Sulafat: 'female', Aoede: 'female', 'en-gb-assistant-1': 'female' };
 
-// Who is speaking. The agent and Tara (the satellite in the children's dream) use the designed Bangladeshi woman's voice
+// Who is speaking. The agent and Tara (the satellite in the children's dream) use the one Bangla voice, BN_VOICE,
 // in Bangla; the other characters have their own prebuilt voices, steered by a short style line, and everyone speaks
 // British English in English. null = the default voice for that language.
 export const SPEAKERS = {
@@ -107,7 +103,7 @@ export const SPEAKERS = {
     en: { voice: 'Iapetus', style: 'A warm, slightly weary farmer in his forties, speaking authentic British English (UK accent).' },
   },
   mother: {
-    bn: { voice: 'Achernar', style: 'A Bangladeshi farming mother in her late thirties, soft and caring, speaking pure everyday Bangladeshi Bangla (never Kolkata accent).' },
+    bn: { voice: 'Sulafat', style: 'A Bangladeshi farming mother in her late thirties, soft and caring, speaking pure everyday Bangladeshi Bangla (never Kolkata accent).' },
     en: { voice: 'Achernar', style: 'A soft, caring mother in her late thirties, speaking pure British English (UK accent).' },
   },
   // Google has no child voices: a boy speaks with a male voice of medium pitch, a girl with a female voice of high pitch,
@@ -311,16 +307,12 @@ async function synthesize({ key, signal, model, voice, designed, transcript, sty
   return { status: 200, audio: out, mime: outMime, model: j.modelVersion || j.model || model };
 }
 
-// The voice for this speaker, language and key: the Bangladeshi designed voice of that key's project for the agent and
-// Tara in Bangla, the British catalogue voice for the agent in English, a character's own voice otherwise. null when this
-// key's project has no copy of the Bangladeshi voice.
-function voiceOf(speaker, lang, index) {
+// The voice for this speaker and language, the same on every key: Chakra's own Bangla or British woman, or a character's own voice.
+function voiceOf(speaker, lang) {
   const role = SPEAKERS[speaker]?.[lang];
   if (role) return { name: role.voice, designed: false, style: role.style };
-  const any = lang === 'bn' ? process.env.GEMINI_TTS_VOICE_BN : process.env.GEMINI_TTS_VOICE_EN;
-  const own = lang === 'bn' ? String(process.env.GEMINI_TTS_VOICES_BN ?? '').split(',').map((v) => v.trim())[index] : '';
-  const id = own || any || process.env.GEMINI_TTS_VOICE || (lang === 'en' ? EN_VOICE : index === 0 ? BN_DESIGNED : '');
-  if (!id) return null;
+  // one name for every key: GEMINI_TTS_VOICES_BN (a voice for each key) is not read any more
+  const id = (lang === 'bn' ? process.env.GEMINI_TTS_VOICE_BN : process.env.GEMINI_TTS_VOICE_EN) || process.env.GEMINI_TTS_VOICE || (lang === 'en' ? EN_VOICE : BN_VOICE);
   const designed = /^voice_[\w-]+$/i.test(id);
   return { name: id, designed, style: designed ? DESIGNED_VOICE_STYLE[lang] : FALLBACK_STYLE[lang] };
 }
@@ -394,14 +386,12 @@ export async function* pcmOf(body) {
   }
 }
 
-/** The keys in the order to try for this voice: the one that spoke last first, and only keys that have the voice. */
-export function keyOrder(keys, { speaker = 'agent', lang = 'bn', last = 0, from = 0 } = {}) {
-  const able = keys.filter((_, i) => voiceOf(speaker, lang, i));
+/** The keys in the order to try for this voice: the one that spoke last first. */
+export function keyOrder(keys, { last = 0, from = 0 } = {}) {
   // a new listener starts anywhere in the row: always starting at the first key used the first ones up by noon, and every
-  // later line then waited for their refusals
-  const at = keys[last - 1] && able.includes(keys[last - 1]) ? able.indexOf(keys[last - 1]) : from % (able.length || 1);
-  // no key has a copy of the Bangladeshi voice at all: the prebuilt one, steered to Bangladeshi Bangla, on any key
-  return !able.length ? keys : at > 0 ? [...able.slice(at), ...able.slice(0, at)] : able;
+  // later line then waited for their refusals. Every key has the same voice, so which one speaks cannot be heard.
+  const at = keys[last - 1] ? last - 1 : from % (keys.length || 1);
+  return at > 0 ? [...keys.slice(at), ...keys.slice(0, at)] : keys;
 }
 
 export default async function handler(req, res) {
@@ -421,15 +411,14 @@ export default async function handler(req, res) {
   if (blocked) return blocked;
   const fast = body?.fast === true || profile.lowBandwidth;
   const all = geminiKeys();
-  const keys = keyOrder(all, { speaker, lang, last: Number(body?.key) || 0, from: Math.floor(Math.random() * 1000) });
+  const keys = keyOrder(all, { last: Number(body?.key) || 0, from: Math.floor(Math.random() * 1000) });
   try {
     const transcript = spokenTranscript(text, lang);
     let last = 502;
     if (body?.stream === true && !profile.lowBandwidth && typeof res.write === 'function') {
       for (const model of models(fast)) {
         const r = await poolCall(`tts:${model}`, (key, _, signal) => {
-          const v = voiceOf(speaker, lang, all.indexOf(key));
-          if (!v) return { status: 404 };
+          const v = voiceOf(speaker, lang);
           return openStream({ key, signal, model, voice: v.name, transcript, style: v.style }).then((o) => (o.status === 400 && v.designed ? { ...o, status: 404 } : o));
         }, { keys, ...FIRST_SOUND, spentLimit: Infinity });
         if (r.ok) {
@@ -450,12 +439,12 @@ export default async function handler(req, res) {
     // or expired) is replaced by the prebuilt one on the same key, so the line is still spoken.
     for (const model of models(fast)) {
       const r = await poolCall(`tts:${model}`, async (key, _, signal) => {
-        const v = voiceOf(speaker, lang, all.indexOf(key)) ?? { name: BN_FALLBACK, designed: false, style: FALLBACK_STYLE.bn };
+        const v = voiceOf(speaker, lang);
         let out = await synthesize({ key, signal, model, voice: v.name, designed: v.designed, transcript, style: v.style });
         if (out.status === 400 && v.designed && keys.length > 1) out.status = 404; // this copy is gone: the next key has its own
         if ((out.status === 400 || out.status === 404) && v.designed && keys.length === 1) {
-          out = await synthesize({ key, signal, model, voice: lang === 'bn' ? BN_FALLBACK : DEFAULT_VOICE, designed: false, transcript, style: FALLBACK_STYLE[lang] });
-          if (out.status === 200) out.voice = lang === 'bn' ? BN_FALLBACK : DEFAULT_VOICE;
+          out = await synthesize({ key, signal, model, voice: lang === 'bn' ? BN_VOICE : DEFAULT_VOICE, designed: false, transcript, style: FALLBACK_STYLE[lang] });
+          if (out.status === 200) out.voice = lang === 'bn' ? BN_VOICE : DEFAULT_VOICE;
         }
         return out.status === 200 ? { status: 200, value: { ...out, voice: out.voice ?? v.name } } : { status: out.status, body: out.body };
       }, { keys, hedgeMs: HEDGE_MS, timeoutMs: 25_000, spentLimit: Infinity });

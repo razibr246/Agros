@@ -444,6 +444,9 @@ export const SYMPTOMS = {
   waste: { bn: 'কারখানার বর্জ্য পানি', en: 'Factory waste water' },
   satellite: { bn: 'উপগ্রহে জমি দুর্বল দেখাচ্ছে', en: 'Field looks weak from the satellite' },
 };
+// A request's problem in words. A photo report carries the Crop Doctor's own disease id, which is not in the list above, and an old
+// saved request may carry anything: a page must never fall over because of it (it took the whole officer portal down, 25 Dec 2026).
+export const symptomOf = (r) => SYMPTOMS[r?.symptom] ?? (r?.type === 'crop_doctor' || r?.kind === 'photo' ? { bn: 'ফসলের ছবি পাঠিয়েছেন', en: 'Sent a crop photo' } : SYMPTOMS.question);
 export const DISEASES = {
   early_blight: { bn: 'আগাম ধসা (আর্লি ব্লাইট) হতে পারে', en: 'Could be early blight' },
   septoria: { bn: 'পাতার ছোট দাগ রোগ (সেপটোরিয়া) হতে পারে', en: 'Could be Septoria leaf spot' },

@@ -301,3 +301,13 @@ test('omitted lang defaults voice session to English with English helpline, whil
   assert.equal(auto.lang, 'bn');
   assert.ok(bnReply.say.includes('১৬১২৩'));
 });
+
+test('a request with a problem the list does not know never stops the officer\'s Chakra', () => {
+  const ctx = ctxFor('RAHIM', 'Deopara'), one = ctx.s.requests.find((r) => r.union === 'Deopara' && r.status === 'open');
+  const odd = [{ ...one, id: 'CD-1', symptom: 'late_blight_xyz', type: 'crop_doctor' }, { ...one, id: 'OLD-2', symptom: undefined, type: undefined }];
+  const sn = officerSnapshot({ ...ctx, s: { ...ctx.s, requests: [...ctx.s.requests, ...odd] } }, 'uao', { clim, soilData, templateFn: template, advisoryFn: advisoryText, radar: null });
+  const seen = Object.fromEntries(sn.area.open.map((r) => [r.id, r]));
+  assert.equal(seen['CD-1'].symptom.en, 'Sent a crop photo');
+  assert.ok(seen['OLD-2'].symptom.bn);
+  assert.doesNotMatch(JSON.stringify([seen['CD-1'], seen['OLD-2']]), /undefined/);
+});

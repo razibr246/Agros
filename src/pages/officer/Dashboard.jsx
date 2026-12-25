@@ -7,7 +7,7 @@ import MapView from '../../components/map/MapView';
 import { LazyMount } from '../../components/SectionNav';
 import { areaInfo } from '../../components/map/UpazilaLayers';
 import SupplyChart from '../../components/charts/SupplyChart';
-import { SYMPTOMS, DISEASES, aiLabel } from '../../data/demo';
+import { symptomOf, DISEASES, aiLabel } from '../../data/demo';
 import { cropName } from '../../engine/crops';
 import { PRICE_DIP } from '../../engine/glut';
 import { num, fmtDate, fmtBangla, todayDhaka } from '../../engine/dates';
@@ -47,7 +47,7 @@ export default function OfficerDashboard() {
   const points = useMemo(() => {
     // A shared plan can come from a field this app has no farmer record for: count it, but it has no pin.
     const pts = union.plans.flatMap((p) => { const f = farmerOf(p.plot_id); if (!f) return []; return { id: p.plot_id, lat: f.lat, lon: f.lon, color: CROP_COLOR[p.crop], r: 4, label: `${L(f.name)}: ${cropName(p.crop, lang)}` }; });
-    for (const r of open) pts.push({ id: `q${r.id}`, lat: r.lat, lon: r.lon, color: r.priority === 'High' ? '#b42318' : '#e3a33a', r: 8, ring: '#13261b', label: `${L(farmerOf(r.farmerId)?.name)}: ${L(SYMPTOMS[r.symptom])}`, onClick: () => navigate(`/officer/requests/${r.id}`) });
+    for (const r of open) pts.push({ id: `q${r.id}`, lat: r.lat, lon: r.lon, color: r.priority === 'High' ? '#b42318' : '#e3a33a', r: 8, ring: '#13261b', label: `${L(farmerOf(r.farmerId)?.name)}: ${L(symptomOf(r))}`, onClick: () => navigate(`/officer/requests/${r.id}`) });
     return pts;
   }, [union, open, lang]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -111,7 +111,7 @@ export default function OfficerDashboard() {
                     <div className="min-w-0"><div className="flex items-center gap-1.5"><span className="truncate text-[15px] font-bold text-ink group-hover:text-primary-950 transition-colors">{L(f?.name)}</span>{r.mine && <Badge tone="blue">{T('নতুন', 'New')}</Badge>}</div><div className="mt-0.5 text-[13px] text-muted">{cropName(r.crop, lang)}, {lang === 'bn' ? r.villageBn : r.village}, {ageLabel(r.created, T)}</div></div>
                     <Badge tone={r.status === 'open' ? PRIORITY[r.priority].tone : 'green'}>{r.status === 'open' ? L(PRIORITY[r.priority]) : T('উত্তর দেওয়া', 'Answered')}</Badge>
                   </div>
-                  <p className="mt-2 text-[14px] leading-6 text-ink/75">{L(SYMPTOMS[r.symptom])}{r.ai ? T(`। ছবি দেখে মনে হচ্ছে: ${aiLabel(r.ai[0]).bn} (${num(r.ai[0].p * 100, 'bn')}%)${r.doctor ? '' : ' — নমুনা অনুমান'}`, `. Photo suggests: ${aiLabel(r.ai[0]).en.toLowerCase()} (${num(r.ai[0].p * 100, 'en')}%)${r.doctor ? '' : ' — sample guess'}`) : ''}</p>
+                  <p className="mt-2 text-[14px] leading-6 text-ink/75">{L(symptomOf(r))}{r.ai ? T(`। ছবি দেখে মনে হচ্ছে: ${aiLabel(r.ai[0]).bn} (${num(r.ai[0].p * 100, 'bn')}%)${r.doctor ? '' : ' — নমুনা অনুমান'}`, `. Photo suggests: ${aiLabel(r.ai[0]).en.toLowerCase()} (${num(r.ai[0].p * 100, 'en')}%)${r.doctor ? '' : ' — sample guess'}`) : ''}</p>
                 </Link>
               );
             })}

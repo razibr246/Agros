@@ -10,6 +10,8 @@ import handler, {
   normalizeBangladeshiBangla,
   STYLE,
   FALLBACK_STYLE,
+  BN_VOICE,
+  EN_VOICE,
 } from './tts.js';
 import { sendPcm } from './tts.js';
 import { resetPool } from './_keypool.js';
@@ -61,7 +63,7 @@ test('returns a clear unavailable response when no Gemini key is configured', as
   });
 });
 
-test('speaks Bangla in the designed Bangladeshi voice, English through generateContent, and keeps model WAV output', async () => {
+test('speaks Bangla in the one Bangla voice with its Bangladeshi style, English in the British one, and keeps model WAV output', async () => {
   const modelWav = wav(Buffer.from([9, 8, 7, 6]));
   await withEnv({ GEMINI_API_KEY: 'test-key', GEMINI_TTS_MODEL: undefined, GEMINI_TTS_VOICE: undefined, GEMINI_TTS_VOICE_BN: undefined }, async () => {
     let request;
@@ -76,11 +78,10 @@ test('speaks Bangla in the designed Bangladeshi voice, English through generateC
     const res = response();
     await handler({ method: 'POST', body: { text: '  শুভ   সকাল। ', lang: 'bn' } }, res);
     const sent = JSON.parse(request.options.body);
-    const content = sent.input[0].content[0];
-    assert.equal(request.url, 'https://generativelanguage.googleapis.com/v1beta/interactions');
-    assert.match(sent.generation_config.speech_config[0].voice, /^voice_/);
-    assert.equal(content.text, 'শুভ সকাল।');
-    assert.equal(content.annotations, undefined); // the designed voice carries its own accent: no style line
+    const part = sent.contents[0].parts[0];
+    assert.equal(sent.generationConfig.speechConfig.voiceConfig.voice, BN_VOICE);
+    assert.equal(part.text, 'শুভ সকাল।');
+    assert.match(part.speech_metadata.style, /Bangladeshi/);
     assert.equal(res.statusCode, 200);
     assert.equal(res.body.mime, 'audio/wav');
     assert.deepEqual(Buffer.from(res.body.audio, 'base64'), modelWav);
@@ -145,27 +146,19 @@ test('uses the designed Bangladeshi female voice through the Interactions API', 
   });
 });
 
-test('moves to the Lite model when the day\'s quota is used, and to the prebuilt voice when the designed one is missing', async () => {
+test('moves to the Lite model when the day\'s quota is used, in the same voice', async () => {
   await withEnv({ GEMINI_API_KEY: 'test-key', GEMINI_TTS_MODEL: undefined, GEMINI_TTS_VOICE: undefined, GEMINI_TTS_VOICE_BN: undefined }, async () => {
-    const calls = [];
-    const ok = (data) => ({ ok: true, status: 200, json: async () => data });
-    const wavB64 = wav(Buffer.from([1, 2])).toString('base64');
-    // the full model is out of quota; on Lite the designed voice is unknown to this key, the prebuilt one answers
+    const calls = [], wavB64 = wav(Buffer.from([1, 2])).toString('base64');
     globalThis.fetch = async (url, options) => {
-      const body = JSON.parse(options.body);
-      const model = body.model ?? /models\/([^:]+):/.exec(url)?.[1];
-      const voice = body.generation_config?.speech_config?.[0]?.voice ?? body.generationConfig?.speechConfig?.voiceConfig?.voice;
-      calls.push(`${model}|${voice}`);
+      const model = /models\/([^:]+):/.exec(url)[1];
+      calls.push(`${model}|${JSON.parse(options.body).generationConfig.speechConfig.voiceConfig.voice}`);
       if (model === 'gemini-3.8-flash-tts') return { ok: false, status: 429, json: async () => ({}) };
-      if (/^voice_/.test(voice)) return { ok: false, status: 404, json: async () => ({}) };
-      return ok({ candidates: [{ content: { parts: [{ inlineData: { mimeType: 'audio/wav', data: wavB64 } }] } }] });
+      return { ok: true, status: 200, json: async () => ({ candidates: [{ content: { parts: [{ inlineData: { mimeType: 'audio/wav', data: wavB64 } }] } }] }) };
     };
     const res = response();
     await handler({ method: 'POST', body: { text: 'শুভ সকাল', lang: 'bn' } }, res);
     assert.equal(res.statusCode, 200);
-    assert.equal(res.body.voice, 'Sulafat');
-    // the full model is out of quota; on Lite the designed voice is missing and the prebuilt one answers on the same key
-    assert.deepEqual(calls, ['gemini-3.8-flash-tts|voice_zajpkutxwrdt', 'gemini-3.8-flash-lite-tts|voice_zajpkutxwrdt', 'gemini-3.8-flash-lite-tts|Sulafat']);
+    assert.deepEqual(calls, [`gemini-3.8-flash-tts|${BN_VOICE}`, `gemini-3.8-flash-lite-tts|${BN_VOICE}`]);
 
     globalThis.fetch = async () => ({ ok: false, status: 429, json: async () => ({}) });
     const out = response();
@@ -174,7 +167,7 @@ test('moves to the Lite model when the day\'s quota is used, and to the prebuilt
   });
 });
 
-test('each character has its own voice in both languages; when key 1 is out, key 2 speaks with its own copy of the Bangladeshi voice', async () => {
+test('each character has its own voice in both languages; when key 1 is out, key 2 carries on in the very same voice', async () => {
   await withEnv({ GEMINI_API_KEY: undefined, GEMINI_API_KEYS: 'key-one-aaaa,key-two-bbbb', GEMINI_TTS_VOICES_BN: 'voice_one,voice_two', GEMINI_TTS_MODEL: undefined, GEMINI_TTS_VOICE: undefined, GEMINI_TTS_VOICE_BN: undefined }, async () => {
     const wavB64 = wav(Buffer.from([1, 2])).toString('base64');
     const calls = [];
@@ -184,7 +177,7 @@ test('each character has its own voice in both languages; when key 1 is out, key
       const style = body.input?.[0]?.content?.[0]?.annotations?.[0]?.style ?? body.contents?.[0]?.parts?.[0]?.speech_metadata?.style ?? '';
       const key = options.headers['x-goog-api-key'];
       calls.push({ key, voice, style });
-      if (key === 'key-one-aaaa' && /^voice_/.test(voice)) return { ok: false, status: 429, json: async () => ({}), text: async () => 'limit: 10 requests per day' };
+      if (key === 'key-one-aaaa' && voice === BN_VOICE) return { ok: false, status: 429, json: async () => ({}), text: async () => 'limit: 10 requests per day' };
       return { ok: true, status: 200, json: async () => ({ output_audio: { mime_type: 'audio/wav', data: wavB64 }, candidates: [{ content: { parts: [{ inlineData: { mimeType: 'audio/wav', data: wavB64 } }] } }] }) };
     };
     const dad = response();
@@ -197,9 +190,9 @@ test('each character has its own voice in both languages; when key 1 is out, key
     const agent = response();
     await handler({ method: 'POST', body: { text: 'আসসালামু আলাইকুম', lang: 'bn', key: 1 } }, agent);
     assert.equal(agent.statusCode, 200);
-    assert.equal(agent.body.voice, 'voice_two'); // key one was out for the day; key two used its own copy
+    assert.equal(agent.body.voice, BN_VOICE); // key one was out for the day; the old per-key list is not read
     assert.equal(agent.body.key, 2);
-    assert.equal(calls.at(-1).style, ''); // the designed voice carries its accent itself
+    assert.match(calls.at(-1).style, /Bangladeshi/);
     const odd = response();
     await handler({ method: 'POST', body: { text: 'hello', lang: 'en', speaker: '__proto__' } }, odd);
     assert.equal(odd.body.speaker, 'agent');
@@ -217,7 +210,8 @@ test('a man speaks with a male voice and a woman or girl with a female one, in b
     }
   }
   // the default English agent voice and the Bangla fallback are women's voices too
-  assert.equal(VOICE_GENDER.Sulafat, 'female');
+  assert.equal(VOICE_GENDER[BN_VOICE], 'female');
+  assert.equal(VOICE_GENDER[EN_VOICE], 'female');
   assert.equal(VOICE_GENDER.Aoede, 'female');
 });
 
@@ -277,7 +271,7 @@ test('fast voice-agent mode prefers gemini-3.8-flash-lite-tts first', async () =
   await withEnv({ GEMINI_API_KEY: 'test-key' }, async () => {
     globalThis.fetch = async (url, init) => {
       const payload = JSON.parse(init.body);
-      calls.push(payload.model);
+      calls.push(payload.model ?? /models\/([^:]+):/.exec(url)?.[1]);
       return {
         ok: true,
         status: 200,
@@ -322,7 +316,7 @@ test('enforces pure British English (UK RP) and pure Bangladeshi Bangla lexicon 
   assert.ok(bnSpoken.includes('কিলোমিটার প্রতি ঘণ্টা'));
 });
 
-test('streams the voice as it is made; a used-up key hands over at once, and a key without the Bangladeshi voice is never used', async () => {
+test('streams the voice as it is made; a used-up key hands over at once, in the same voice', async () => {
   const { keyOrder, pcmOf } = await import('./tts.js');
   await withEnv({ GEMINI_API_KEY: undefined, GEMINI_API_KEYS: 'stream-key-1,stream-key-2,stream-key-3', GEMINI_TTS_VOICES_BN: 'voice_s1,,voice_s3', GEMINI_TTS_MODEL: undefined, GEMINI_TTS_VOICE: undefined, GEMINI_TTS_VOICE_BN: undefined }, async () => {
     const calls = [];
@@ -330,21 +324,21 @@ test('streams the voice as it is made; a used-up key hands over at once, and a k
     globalThis.fetch = async (_u, o) => {
       const voice = JSON.parse(o.body).generation_config.speech_config[0].voice;
       calls.push(voice);
-      if (voice === 'voice_s1') return { ok: false, status: 429, text: async () => 'requests per day' };
+      if (o.headers['x-goog-api-key'] === 'stream-key-1') return { ok: false, status: 429, text: async () => 'requests per day' };
       const sse = event([1, 2]) + event([3, 4]);
       return { ok: true, status: 200, body: (async function* () { yield Buffer.from(sse.slice(0, 50)); yield Buffer.from(sse.slice(50)); })() };
     };
     const res = { ...response(), chunks: [], headers: {}, setHeader(k, v) { this.headers[k] = v; }, write(b) { this.chunks.push(b); }, end() { this.ended = true; } };
     await handler({ method: 'POST', body: { text: 'শুভ সকাল', lang: 'bn', fast: true, stream: true, key: 1 } }, res);
-    assert.deepEqual(calls, ['voice_s1', 'voice_s3']);
+    assert.deepEqual(calls, [BN_VOICE, BN_VOICE]);
     assert.deepEqual([...Buffer.concat(res.chunks)], [1, 2, 3, 4]);
-    assert.equal(res.headers['X-Voice-Key'], '3');
+    assert.equal(res.headers['X-Voice-Key'], '2');
+    assert.equal(res.headers['X-Voice'], BN_VOICE);
     assert.ok(res.ended);
     const keys = ['stream-key-1', 'stream-key-2', 'stream-key-3'];
-    assert.deepEqual(keyOrder(keys, { lang: 'bn', last: 3 }), ['stream-key-3', 'stream-key-1']); // the key that spoke last goes first
-    assert.deepEqual(keyOrder(keys, { lang: 'bn', last: 2 }), ['stream-key-1', 'stream-key-3']); // a key without the voice is no hint
-    assert.deepEqual(keyOrder(keys, { lang: 'bn', from: 5 }), ['stream-key-3', 'stream-key-1']); // a new listener starts anywhere in the row
-    assert.equal(keyOrder(keys, { lang: 'en', last: 2 }).length, 3); // the British voice is the same on every key
+    assert.deepEqual(keyOrder(keys, { last: 3 }), ['stream-key-3', 'stream-key-1', 'stream-key-2']); // the key that spoke last goes first
+    assert.deepEqual(keyOrder(keys, { from: 4 }), ['stream-key-2', 'stream-key-3', 'stream-key-1']); // a new listener starts anywhere in the row
+    assert.deepEqual(keyOrder(keys, {}), keys);
   });
   const got = [];
   for await (const b of pcmOf((async function* () { yield Buffer.from('data: not json\n'); })())) got.push(b);

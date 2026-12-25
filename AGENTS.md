@@ -355,13 +355,15 @@ production dependencies, a container that does not start, or invalid `deploy/k8s
   on PlantDoc field photos) and BM25 against multilingual embeddings on `scripts/build/chakra_retrieval_eval.json`.
   `npm run colab:data` writes its inputs to `notebooks/data/`; rerun it after retraining. Its results go to
   `src/data/models/colab/` as measured; the retrieval floor is tested in `src/engine/chakraRetrieval.test.js`.
-- Chakra's voice and turns (`docs/VOICE.md`): one Bangladeshi and one British voice on every key, streamed; never fall back to
+- Chakra's voice and turns (`docs/VOICE.md`): one Bangla woman (`BN_VOICE`, a prebuilt voice, so she is the same on every key; designed voices differ by key) and one British woman (`EN_VOICE`), streamed; never fall back to
   an Indian Bangla or robotic voice, and never clone a real person's. In `useChakra.js` only the newest `turn` may set the
   phase, `quiet()` (mute, minimise, close, another chat) never cancels a question, only `stopAll()` does, and every question
   ends in an answer or a message with a one-tap retry. Deep thinking runs only when the person turns it on.
 - What Chakra knows of a farmer's fields, and what it does for them (25 Dec 2026): `engine/myFields.js` finds the field a question is about and
   `components/chakra/fieldBook.js` gives every field's reading (`my_fields`, `asked_field` in `api/agent.js`); a wrong name is said, never guessed. `engine/smallTalk.js` answers
-  ordinary talk. A chat photo gets the Crop Doctor's own joint answer (`ai/askDoctor.js` → `engine/photoReply.js`), shared with the page. The chat never waits for a model download (34 MB each): `engine/firstUseful.js` gives the first useful opinion and
+  ordinary talk. An officer's Chakra also gets the farmer a question names, farms at risk, the week's forecast, district prices and markets
+  (`engine/officeBook.js`, `components/chakra/officeSource.js`; never a phone number). Name a request's problem only with `symptomOf(r)` (`data/demo.js`): a photo report's disease id is not in
+  `SYMPTOMS`, and one such request took the whole officer portal down. The chat shows "Agros AI" for every model; the Traces tab keeps the real model names. A chat photo gets the Crop Doctor's own joint answer (`ai/askDoctor.js` → `engine/photoReply.js`), shared with the page. The chat never waits for a model download (34 MB each): `engine/firstUseful.js` gives the first useful opinion and
   the card is put right in place when the other comes (`late`). Before the phone's crop check is in, an online look on an unnamed crop only hints (`earlyVote`): asked with the field's crop, it called a tomato leaf rice. "Tell the officer …" is `officerMessage` / `messageTask` in
   `engine/chakra.js`. `engine/watchman.js` opens a case for a problem, waits for "done", and tells the office when time is up: by the Telegram bot only for a farmer who agreed
   (`officeOk`, `phoneOnly`), in the app by itself only in agent mode. The floating button is the plain green glass ball: no logo on it (owner's wish).

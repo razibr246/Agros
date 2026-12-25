@@ -18,7 +18,7 @@ import { num, fmtDate, todayDhaka, iso } from '../../engine/dates';
 import { boundaryOf, measure } from '../../engine/landgeom';
 import { BoundaryBadge } from '../../components/map/FieldShape';
 import { CROP_COLOR, REQ_STATUS, ageLabel } from './shared';
-import { SYMPTOMS, upazilaOfUnion } from '../../data/demo';
+import { symptomOf, upazilaOfUnion } from '../../data/demo';
 import FieldsMap, { LEVEL_LOOK } from '../../components/fields/FieldsMap';
 import { seriesNow } from '../../components/fields/useFieldWatch';
 import { readField } from '../../engine/fieldwatch';
@@ -238,7 +238,7 @@ export function FarmDetail() {
           <Card className="p-5">
             <h2 className="flex items-center gap-2 text-[19px] font-bold"><LifeBuoy size={18} className="text-primary-600" />{T('আগের অনুরোধ', 'Past requests')}</h2>
             {reqs.length === 0 ? <p className="mt-2 text-[14px] text-muted">{T('এই কৃষক এখনো কিছু জানাননি।', 'This farmer has not sent any requests.')}</p> : (
-              <ul className="mt-2 divide-y divide-border">{reqs.map((r) => <li key={r.id}><Link to={`/officer/requests/${r.id}`} className="flex items-center justify-between gap-3 py-2.5 hover:text-primary-700"><span className="text-[14.5px] font-semibold">{L(SYMPTOMS[r.symptom])} <span className="font-normal text-muted">{ageLabel(r.created, T)}</span></span><Badge tone={REQ_STATUS[r.status].tone}>{L(REQ_STATUS[r.status])}</Badge></Link></li>)}</ul>
+              <ul className="mt-2 divide-y divide-border">{reqs.map((r) => <li key={r.id}><Link to={`/officer/requests/${r.id}`} className="flex items-center justify-between gap-3 py-2.5 hover:text-primary-700"><span className="text-[14.5px] font-semibold">{L(symptomOf(r))} <span className="font-normal text-muted">{ageLabel(r.created, T)}</span></span><Badge tone={REQ_STATUS[r.status].tone}>{L(REQ_STATUS[r.status])}</Badge></Link></li>)}</ul>
             )}
             <p className="mt-3 flex items-center gap-1.5 text-[13px] text-muted"><MapPin size={13} />{T('অবস্থান আনুমানিক (নমুনা)', 'Approximate position (demo)')}</p>
           </Card>

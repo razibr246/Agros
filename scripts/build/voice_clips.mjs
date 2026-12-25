@@ -1,13 +1,13 @@
 // Records the lines Chakra says word for word every time (engine/smallTalk.js) in its own voice, once, so they are spoken at
 // once, offline too, and use none of the day's voice quota.
 //   node --env-file=.env.local scripts/build/voice_clips.mjs     makes what is missing, removes what is no longer said
-// Writes public/voice/<key>.mp3 and src/voice/kept_clips.js. Bangla is kept only from the designed Bangladeshi voice, never from
+// Writes public/voice/<key>.mp3 and src/voice/kept_clips.js. Bangla is kept only from Chakra's own voice (BN_VOICE), never from
 // a stand-in. Needs ffmpeg and the Gemini keys (api/tts.js, about 24 requests for all of them).
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import tts from '../../api/tts.js';
+import tts, { BN_VOICE } from '../../api/tts.js';
 import { TALK, LOOKING } from '../../src/engine/smallTalk.js';
 import { clipKeys } from '../../src/voice/speech.js';
 
@@ -24,7 +24,7 @@ const todo = jobs.filter((j) => !existsSync(join(OUT, `${j.file}.mp3`)));
 const work = async () => {
   for (let j; (j = todo.shift());) {
     const r = await make({ text: j.text, lang: j.lang, speaker: 'agent' }).catch((e) => ({ error: e.message }));
-    if (!r.audio || (j.lang === 'bn' && !/^voice_/.test(r.voice ?? ''))) { console.log('not made', j.lang, r.error ?? r.voice, j.text.slice(0, 40)); continue; }
+    if (!r.audio || (j.lang === 'bn' && r.voice !== BN_VOICE)) { console.log('not made', j.lang, r.error ?? r.voice, j.text.slice(0, 40)); continue; }
     const mp3 = spawnSync(ffmpeg, ['-loglevel', 'error', '-i', 'pipe:0', '-c:a', 'libmp3lame', '-b:a', '48k', '-ar', '24000', '-ac', '1', '-f', 'mp3', 'pipe:1'], { input: Buffer.from(r.audio, 'base64') }).stdout;
     if (mp3?.length > 1000) { writeFileSync(join(OUT, `${j.file}.mp3`), mp3); console.log('made', j.lang, Math.round(mp3.length / 1024), 'KB', j.text.slice(0, 40)); }
   }

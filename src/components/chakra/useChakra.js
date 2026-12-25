@@ -535,6 +535,8 @@ export function useChakra(role) {
           ? { farmer: sn.farmer, plan: sn.plan, today: sn.today, soil: sn.soil, rotation: sn.rotation, requests: sn.requests, advisories: sn.advisories, compare: sn.compare, crew_findings: crew.top.map((n) => ({ by: n.member, text: n.text })), agent_tasks: tasks.map((t) => ({ id: t.id, kind: t.kind, title: t.title, body: t.body })) }
           : { area: sn.area, upazila: sn.upazila, crew_findings: crew.top.map((n) => ({ by: n.member, text: n.text })), agent_tasks: tasks.map((t) => ({ id: t.id, kind: t.kind, request: t.request, title: t.title, body: t.body })) };
         Object.assign(data, fieldsForChat(found, fields, lang));
+        // the officer's own pages: the farmer named, farms at risk, the forecast, the district's prices and the markets
+        if (role === 'officer') Object.assign(data, await import('./officeSource').then((m) => m.officeData(text, c, lang)).catch((e) => { console.warn('Chakra office', e); return {}; }));
         if (lastDoctorRef.current) data.crop_doctor_last = lastDoctorRef.current;
         const cure = solutionForChat(text, sn.farmer?.last_crop ?? null); // a problem named in the question: its checked steps
         if (cure) data.crop_solution = cure;
@@ -744,6 +746,7 @@ export function useChakra(role) {
   // browser play sound).
   const start = useCallback(() => {
     hushed.current = false;
+    if (role === 'officer') import('./officeSource').then((m) => m.warmOffice(ref.current)).catch(() => {});
     if (messages.length) return;
     if (session.current) session.current.lang = ref.current.s.lang;
     const g = greeting(snap(), session.current);

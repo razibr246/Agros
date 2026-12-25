@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Mic, Square, Upload, Volume2, ShieldCheck, ShieldAlert, Trash2, Send, CheckCircle2, XCircle, RotateCcw, Save } from 'lucide-react';
 import { useStore } from '../../store';
 import { PageHeader, Card, Badge, Button, Tags, Note, Select, Textarea, EmptyState } from '../../components/ui';
-import { SYMPTOMS } from '../../data/demo';
+import { symptomOf } from '../../data/demo';
 import { cropName } from '../../engine/crops';
 import { num, todayDhaka, bnDigits } from '../../engine/dates';
 import { speakNatural, stopSpeaking } from '../../voice/speech';
@@ -244,7 +244,7 @@ function Review({ result, keep, setKeep, summary, setSummary, lang, T, L, onSave
       <Textarea className="mt-1 w-full" rows={3} value={summary} onChange={(e) => setSummary(e.target.value)} />
       <div className="mt-2 flex flex-wrap gap-2 text-[13px]">
         {note.crop && <Badge>{cropName(note.crop, lang)}</Badge>}
-        <Badge tone="blue">{L(SYMPTOMS[note.symptom] ?? SYMPTOMS.question)}</Badge>
+        <Badge tone="blue">{L(symptomOf(note))}</Badge>
         <Badge tone={note.urgency === 'high' ? 'red' : note.urgency === 'low' ? 'green' : 'amber'}>{T({ high: 'জরুরি', medium: 'মাঝারি', low: 'সাধারণ' }[note.urgency], { high: 'Urgent', medium: 'Medium', low: 'Low' }[note.urgency])}</Badge>
         {note.area && <Badge tone="green">{num(note.area.value, lang)} {UNIT[note.area.unit][lang === 'bn' ? 0 : 1]}</Badge>}
       </div>

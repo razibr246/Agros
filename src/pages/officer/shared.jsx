@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { AlertTriangle, Send, CheckCircle2 } from 'lucide-react';
 import { useStore } from '../../store';
 import { Card, Tags, Button, Note, SmsMeter } from '../../components/ui';
-import { SYMPTOMS, DEMO_TODAY } from '../../data/demo';
+import { symptomOf, DEMO_TODAY } from '../../data/demo';
 import { cropName } from '../../engine/crops';
 import { num, daysBetween, todayDhaka } from '../../engine/dates';
 import { supplyCurve, normalWeekly, riskForWeeks } from '../../engine/glut';
@@ -79,7 +79,7 @@ export function ClusterCard({ h, union, compact = false }) {
         <h2 className="text-[18px] font-bold">{T(`কাছাকাছি ${num(members.length, 'bn')}টি জমি থেকে একই সমস্যা`, `${num(members.length, 'en')} nearby fields report the same problem`)}</h2>
         <Tags list={['AI', 'DEMO']} />
       </div>
-      <p className="mt-1 text-[14px] text-muted">{T(`${bnOf(cropName(h.crop, 'bn'))} ${SYMPTOMS[h.symptom].bn}, ${villageNames}। সাত দিনের মধ্যে, দেড় কিলোমিটারের ভেতরে।`, `${SYMPTOMS[h.symptom].en} on ${cropName(h.crop, 'en').toLowerCase()} in ${villageNames}, within seven days and 1.5 km.`)}</p>
+      <p className="mt-1 text-[14px] text-muted">{T(`${bnOf(cropName(h.crop, 'bn'))} ${symptomOf(h).bn}, ${villageNames}। সাত দিনের মধ্যে, দেড় কিলোমিটারের ভেতরে।`, `${symptomOf(h).en} on ${cropName(h.crop, 'en').toLowerCase()} in ${villageNames}, within seven days and 1.5 km.`)}</p>
       {!compact && <p className="mt-1 text-[13px] text-muted">{T('একই ফসলে একই লক্ষণ, কাছাকাছি জায়গা আর সময়ে অন্তত পাঁচটি খবর এলে AI (DBSCAN পদ্ধতি) সেগুলো এক গুচ্ছে ধরে।', 'AI (DBSCAN clustering) groups at least five reports with the same crop and symptom that are close in place and time.')}</p>}
       {compact ? (
         <div className="mt-3"><Button to="/officer/alerts" className="!py-2">{sent ? T('ডেমো পরামর্শ দেখুন', 'View demo advice') : T('ডেমো পরামর্শ লিখুন', 'Draft demo advice')}</Button></div>

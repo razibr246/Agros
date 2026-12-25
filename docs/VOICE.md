@@ -10,6 +10,23 @@ Run it again after changing a line, or on another day for lines the day's voice 
 
 Spoken replies first try `api/tts.js` (Gemini 3.8 Flash TTS). Bangla uses a designed Bangladeshi woman's voice (below; `GEMINI_TTS_VOICE_BN` overrides it); British English filters the catalogue for a female `en-GB` voice. Replies use Bengali digits and localize “NASA POWER” pronunciation while leaving the on-screen transcript unchanged. Set the server-side `GEMINI_API_KEY` to enable it; optional model and voice overrides are in `.env.example`. Spoken reply text is sent to Gemini for audio generation. If the service is unavailable, unconfigured or playback fails, replies fall back to the best matching installed device voice; where the device labels a feminine voice, it is preferred, with a small pause between sentences. The same service is used by the narrated field story.
 
+## One woman for Bangla, one for English, on every key (25 Dec 2026)
+
+People heard Chakra change from one woman to another. The Bangla voice had been designed for the app, and a designed voice lives in one
+key's Google project: the copies on the other keys were 14 more women who only sounded alike. Google has no way to move a designed voice
+to another project, and making one from a recording needs a paid project and a real speaker's consent. A prebuilt voice is the same
+speaker for every key, so Chakra now speaks Bangla as **Achernar** (`BN_VOICE` in `api/tts.js`) with a Bangladeshi style line, and
+English as `en-gb-assistant-1` (`EN_VOICE`). `GEMINI_TTS_VOICES_BN` is no longer read.
+
+How it was chosen: nine prebuilt women's voices and the old designed voice read one farmer message; four rounds of listening models
+scored them without knowing the names. Bangladeshi / human / sweet / clear: Achernar 9.1 / 8.9 / 8.3 / 9.3, the designed voice
+9.0 / 9.3 / 8.5 / 8.6, the others 8.8–9.3 / 8.5–8.9 / 7.0–8.0 / 8.0–9.3. The differences are small and a model is not a person: ask
+Bangladeshi listeners. The speaker-likeness model could not tell some of these voices apart, so it is not used as proof here.
+
+Playback keeps 0.45 s of sound in hand before the first word and gathers 0.6 s again if the network falls behind (`IN_HAND`, `REFILL` in
+`src/voice/speech.js`), so a slow connection gives one short wait, not a stutter. The free tier allows 10 lines a day for each model on
+each key; when all are used the answer stays on the screen, unread. The sections below are the history of the designed voice.
+
 ## Natural Bangladeshi female voice
 
 Google's voice catalogue has only West Bengal (Kolkata) Bangla voices, so the Bangla voice is designed with Gemini voice

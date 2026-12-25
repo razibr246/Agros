@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Search, LifeBuoy, ChevronRight, Inbox } from 'lucide-react';
 import { useStore } from '../../store';
 import { PageHeader, Card, Badge, Segmented, Tags, EmptyState } from '../../components/ui';
-import { SYMPTOMS, DISEASES, aiLabel } from '../../data/demo';
+import { symptomOf, DISEASES, aiLabel } from '../../data/demo';
 import { cropName } from '../../engine/crops';
 import { num } from '../../engine/dates';
 import { sortRequests, PRIORITY, REQ_STATUS, ageLabel } from './shared';
@@ -16,7 +16,7 @@ export default function Requests() {
   const all = sortRequests(s.requests.filter((r) => r.union === s.officerUnion));
   const isOpen = (r) => r.status === 'open' || r.status === 'need_info';
   const list = all.filter((r) => (tab === 'all' ? true : tab === 'open' ? isOpen(r) : !isOpen(r)))
-    .filter((r) => { if (!q.trim()) return true; const f = farmerOf(r.farmerId); const hay = `${f?.name.bn} ${f?.name.en} ${r.village} ${r.villageBn} ${SYMPTOMS[r.symptom].bn} ${SYMPTOMS[r.symptom].en}`.toLowerCase(); return hay.includes(q.trim().toLowerCase()); });
+    .filter((r) => { if (!q.trim()) return true; const f = farmerOf(r.farmerId); const hay = `${f?.name.bn} ${f?.name.en} ${r.village} ${r.villageBn} ${symptomOf(r).bn} ${symptomOf(r).en}`.toLowerCase(); return hay.includes(q.trim().toLowerCase()); });
   const count = (fn) => num(all.filter(fn).length, lang);
   return (
     <div>
@@ -65,7 +65,7 @@ export default function Requests() {
                     {r.visit && <Badge tone="violet">{T('জমিতে যাবেন', 'Visit')}</Badge>}
                   </div>
                   <p className="mt-0.5 text-[13px] text-muted">{cropName(r.crop, lang)}, {lang === 'bn' ? r.villageBn : r.village}, {ageLabel(r.created, T)}</p>
-                  <p className="mt-1 truncate text-[14.5px] text-ink/80">{SYMPTOMS[r.symptom] ? `${L(SYMPTOMS[r.symptom])}: ` : ''}{L(r.text)}</p>
+                  <p className="mt-1 truncate text-[14.5px] text-ink/80">{symptomOf(r) ? `${L(symptomOf(r))}: ` : ''}{L(r.text)}</p>
                   {r.ai && <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[13px] font-semibold text-violet-700">{T(`ছবি দেখে: ${aiLabel(r.ai[0]).bn}, ${num(r.ai[0].p * 100, 'bn')}%`, `Photo suggests: ${aiLabel(r.ai[0]).en.toLowerCase()}, ${num(r.ai[0].p * 100, 'en')}%`)} <Tags list={[r.doctor ? 'AI' : 'DEMO']} /></p>}
                 </div>
                 <ChevronRight size={18} className="shrink-0 text-muted transition-transform duration-200 group-hover:translate-x-1 group-hover:text-primary-700" />

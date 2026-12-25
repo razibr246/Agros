@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { farmersNamed, officeFacts } from './officeBook.js';
+import { buildDemo, unionsOf } from '../data/demo.js';
+import { farmPrices, hatBazarsOf } from './hatBazar.js';
+import { triageFarms } from './triage.js';
+
+const demo = buildDemo(), ids = new Set(unionsOf('dhamrai').map((u) => u.id)), farmers = demo.farmers.filter((f) => ids.has(f.union)), today = Date.UTC(2026, 11, 25);
+const x = { farmers, plans: demo.plans, requests: demo.requests, unionName: (id) => unionsOf('dhamrai').find((u) => u.id === id), rows: triageFarms({ farms: farmers, plans: demo.plans, today }), prices: farmPrices('dhamrai'), hats: hatBazarsOf('dhamrai'), days: [{ date: '2026-12-25', high_c: 24, low_c: 12, rain_mm: 0 }], today };
+
+test('a farmer is found by name, with a case ending too, and the phone number never goes with it', () => {
+  assert.deepEqual(farmersNamed('রাজিব মিয়ার জমির কী অবস্থা?', farmers).farmers.map((f) => f.id), ['RAZIB']);
+  assert.equal(farmersNamed('How is Razib Miah doing?', farmers).how, 'name');
+  assert.deepEqual(farmersNamed('আজকের সারাংশ দিন', farmers).farmers, []);
+  const a = officeFacts('রাজিব মিয়ার জমির কী অবস্থা?', x, 'bn').asked_farmer;
+  assert.equal(a.farmers[0].name, 'রাজিব মিয়া');
+  assert.equal(a.farmers[0].field_decimal, 54);
+  assert.doesNotMatch(JSON.stringify(officeFacts('রাজিব মিয়া', x)), /01\d{9}|mobile|undefined/);
+});
+test('several farmers with one name are all named, never picked', () => {
+  const count = {}; for (const f of farmers) { const w = f.name.bn.split(' ').at(-1); count[w] = (count[w] ?? 0) + 1; }
+  const common = Object.entries(count).sort((p, q) => q[1] - p[1])[0][0], r = farmersNamed(`${common} কেমন আছে`, farmers);
+  assert.equal(r.how, 'several');
+  assert.ok(r.farmers.length > 1 && r.farmers.length <= 6);
+});
+test('prices keep their date and district, markets their unions, and an unchecked farm is never called safe', () => {
+  const f = officeFacts('বাজারদর কত', x, 'bn');
+  assert.ok(f.district_prices.date && f.district_prices.items.length > 5 && Number.isFinite(f.district_prices.days_old));
+  assert.ok(f.markets.total > 0);
+  assert.match(f.farms_at_risk.note, /not checked, never safe/);
+  assert.ok(f.farms_at_risk.checked <= f.farms_at_risk.farms);
+  assert.equal(f.office_forecast.days[0].high_c, 24);
+  assert.ok(JSON.stringify(f).length < 30_000);
+});

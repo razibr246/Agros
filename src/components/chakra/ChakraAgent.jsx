@@ -1,6 +1,6 @@
 // চক্র এজেন্ট in the farmer and officer headers: the button, the floating orb, the assistant panel (talk, tasks,
 // security) and, for the officer, the pop-up where a person approves what the agent drafted before it goes out.
-import { useEffect, useRef, useState } from 'react';
+import { Component, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
 import { Volume2, VolumeX, Keyboard, SendHorizontal, ShieldCheck, ShieldAlert, ListChecks, MessageCircle, CheckCircle2, ChevronLeft, ChevronRight, ChevronDown, Smartphone, Gavel, UsersRound, Route, Target, Brain, Layers, Search, Cpu, Activity, Lock, Copy, Check, RotateCcw, ThumbsUp, ThumbsDown, SquarePen, Square, Sparkles, PanelLeft, Settings, Camera, Stethoscope } from 'lucide-react';
@@ -25,7 +25,7 @@ import ChakraMemory from './ChakraMemory';
 import ChakraWatches from './ChakraWatches';
 import ChakraHistory from './ChakraHistory';
 import ChakraSettings from './ChakraSettings';
-import { STORAGE_PREFIX } from '../../config/brand.js';
+import { STORAGE_PREFIX, PROJECT_NAME } from '../../config/brand.js';
 import { CHAKRA_LIMITS } from '../../engine/chakraLimits';
 import { MacTrafficLights, MinimizedWindowPill, publishChakraDockState } from '../MacOSPortalChrome';
 import { recordLine } from '../../engine/photoReply';
@@ -581,7 +581,7 @@ function Panel({ c, onClose, onMinimize }) {
                   {m.tags && (
                     <span className="mt-1 inline-flex flex-wrap items-center gap-1.5 [&_*]:!text-[11px]">
                       <Tags list={m.tags} />
-                      {m.model && <span className="font-mono text-white/55">{m.deep ? T('গভীর ভাবনা · ', 'Deep · ') : ''}{m.model}{m.latencyMs ? ` · ${num(m.latencyMs, s.lang)} ms` : ''}</span>}
+                      {m.model && <span className="font-semibold text-white/60">{m.deep ? T('গভীর ভাবনা · ', 'Deep · ') : ''}{`${PROJECT_NAME} AI`}{m.latencyMs ? ` · ${num(m.latencyMs, s.lang)} ms` : ''}</span>}
                       {m.redLineBlocked && <span className="rounded-full bg-red-400/20 px-2 py-0.5 font-bold text-red-200">{T('রেড-লাইন সুরক্ষা', 'Red-Line Guard')}</span>}
                       {!m.redLineBlocked && m.checkOk && <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 font-semibold text-emerald-200">{T('অ্যাপের তথ্যে মিলিয়ে দেখা', 'Checked against app data')}</span>}
                     </span>
@@ -1166,6 +1166,18 @@ function BangladeshChakraAgent({ role }) {
   );
 }
 
+// A fault inside Chakra closes Chakra, never the page around it: one odd saved request once took the whole officer portal down
+// (25 Dec 2026). A tap on the button that is left starts it again.
+class ChakraGuard extends Component {
+  constructor(p) { super(p); this.state = { failed: false }; }
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch(error, info) { console.error('Chakra error:', error, info?.componentStack); }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    const bn = document.documentElement.lang === 'bn';
+    return <button type="button" onClick={() => this.setState({ failed: false })} className="chakra-orb" style={{ position: 'fixed', right: 16, bottom: 16, zIndex: 1600, width: 58, height: 58 }} aria-label={bn ? 'চক্র আবার চালু করুন' : 'Start Chakra again'} title={bn ? 'চক্র আবার চালু করুন' : 'Start Chakra again'} />;
+  }
+}
 export default function ChakraAgent(props) {
-  return <BangladeshChakraAgent role={props.role} />;
+  return <ChakraGuard><BangladeshChakraAgent role={props.role} /></ChakraGuard>;
 }

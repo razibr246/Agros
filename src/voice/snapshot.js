@@ -5,7 +5,7 @@ import { yieldRange } from '../engine/harvest.js';
 import { weatherAlerts } from '../engine/water.js';
 import { supplyCurve, normalWeekly, riskForWeeks, slotLoad, weekStart } from '../engine/glut.js';
 import { fmtDate, fmtDateBoth, daysBetween } from '../engine/dates.js';
-import { SYMPTOMS, DISEASES, aiLabel, upazilaOfUnion } from '../data/demo.js';
+import { SYMPTOMS, symptomOf, DISEASES, aiLabel, upazilaOfUnion } from '../data/demo.js';
 import { UPAZILA_DEFAULT_ADVICE } from '../data/advice.js';
 import { seasonColumns, margin } from '../engine/explain.js';
 
@@ -89,7 +89,7 @@ export function farmerSnapshot(ctx, { clim, soilData, unions }) {
       weather: { rain7: weather.rain7, rainNext3: weather.rainNext3, tmax: weather.tmax, live: !!ctx.liveWeather },
       stage, daysAfter: ctx.daysAfter, alerts: weatherAlerts({ tmax: weather.tmax, rainNext3: weather.rainNext3 }),
     },
-    requests: s.requests.filter((r) => r.farmerId === f.id).sort((a, b) => b.created - a.created).map((r) => ({ id: r.id, status: r.status, symptom: SYMPTOMS[r.symptom], text: r.text, ageDays: daysBetween(r.created, today) })),
+    requests: s.requests.filter((r) => r.farmerId === f.id).sort((a, b) => b.created - a.created).map((r) => ({ id: r.id, status: r.status, symptom: symptomOf(r), text: r.text, ageDays: daysBetween(r.created, today) })),
     advisories: myAdvisories.slice(0, 5).map((a) => ({ text: { bn: a.text, en: a.text }, kind: a.upazila ? 'upazila' : a.cluster ? 'area' : 'reply', ageDays: daysBetween(a.at, today) })),
   };
 }
@@ -122,7 +122,7 @@ export function officerSnapshot(ctx, role, { clim, soilData, templateFn, advisor
   const open = s.requests.filter((r) => r.union === union.id && r.status === 'open').sort((a, b) => PR[a.priority] - PR[b.priority] || a.created - b.created);
   const mapReq = (r) => {
     const fm = farmerOf(r.farmerId);
-    const sy = SYMPTOMS[r.symptom];
+    const sy = symptomOf(r);
     return {
       id: r.id, farmerId: r.farmerId, farmer: fm?.name ?? { bn: r.farmerId, en: r.farmerId }, village: { bn: r.villageBn, en: r.village }, crop: { bn: cropName(r.crop, 'bn'), en: cropName(r.crop, 'en') },
       symptom: sy, priority: r.priority, status: r.status, ageDays: daysBetween(r.created, today), text: r.text, mine: !!r.mine,
@@ -137,7 +137,7 @@ export function officerSnapshot(ctx, role, { clim, soilData, templateFn, advisor
     const recipients = union.plans.filter((p) => p.crop === h.crop && villages.includes(farmerOf(p.plot_id)?.village)).map((p) => p.plot_id);
     const to = [...new Set([...recipients, ...h.members.map((m) => m.farmerId)])];
     const vBn = villages.map((v) => h.members.find((m) => m.village === v).villageBn).join(' ও ');
-    const sy = SYMPTOMS[h.symptom];
+    const sy = symptomOf(h);
     return {
       id: h.id, size: h.members.length, crop: { bn: cropName(h.crop, 'bn'), en: cropName(h.crop, 'en') }, symptom: sy, villages: { bn: vBn, en: villages.join(' and ') },
       memberIds: h.members.map((m) => m.id), recipients: to, draft: { bn: advisoryFn(h, meta, 'bn'), en: advisoryFn(h, meta, 'en') },

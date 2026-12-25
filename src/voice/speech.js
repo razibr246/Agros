@@ -258,7 +258,7 @@ export const naturalVoiceState = () => {
   return ttsOff;
 };
 export const resetNaturalVoice = () => { ttsOff = null; ttsCooldownUntil = 0; };
-const VOICE_CACHE = 'fs360-voice-v5'; // v5: dates, phone numbers and lists are said properly; older clips say them wrongly
+const VOICE_CACHE = 'fs360-voice-v6'; // v6: one Bangla voice on every key; older clips are of other women
 const cleanForSpeech = (t) => sentenceLines(t, /[\u0980-\u09FF]{2,}/.test(String(t ?? '')) ? 'bn' : 'en').replace(/\[(?:cite|f):[^\]]+\]/gi, '').replace(/[*_`~]+/g, '').replace(/\s+/g, ' ').trim();
 // Replays (the children's "Dream again", a repeated briefing) should not wait for the network again: up to 64 clips,
 // and at most ~16 MB of audio text in memory, the oldest dropped first.
@@ -355,7 +355,10 @@ const audioCtx = () => {
 export function warmAudio() {
   (w.requestIdleCallback ?? ((f) => setTimeout(f, 1)))(() => { try { audioCtx(); } catch { /* tried again when it speaks */ } });
 }
-const RATE = 24000, LEAD = 0.12; // seconds kept in hand before the first sound, against a slow packet
+const RATE = 24000, LEAD = 0.12;
+// Sound kept in hand before the first word, and gathered again if the network falls behind: one short wait between words, never a
+// stutter through a sentence.
+const IN_HAND = 0.45, REFILL = 0.6;
 let asking = []; // requests still open, dropped at once on a stop
 let playing = []; // sound pieces waiting or playing, so a stop is immediate
 
@@ -433,13 +436,13 @@ async function speakAgent(t, uiLang, opts, me) {
     return { ok: false, fallback: why, silent: true };
   }
   if (ac.state !== 'running') { parts[0].cancel(); opts.onEnd?.(); return { ok: false, reason: 'autoplay' }; }
-  let at = ac.currentTime + LEAD;
+  let at = 0; // when the sound already handed over ends
   const put = (b) => {
     const n = b.length >> 1, v = new DataView(b.buffer, b.byteOffset, b.length), buf = ac.createBuffer(1, n, RATE), out = buf.getChannelData(0);
     for (let i = 0; i < n; i++) out[i] = v.getInt16(i * 2, true) / 32768;
     const node = ac.createBufferSource();
     node.buffer = buf; node.connect(ac.destination);
-    at = Math.max(at, ac.currentTime + 0.02);
+    at = Math.max(at, ac.currentTime + LEAD);
     node.start(at); at += buf.duration;
     playing.push(node); node.onended = () => { playing = playing.filter((x) => x !== node); };
   };
@@ -448,8 +451,9 @@ async function speakAgent(t, uiLang, opts, me) {
       const p = parts[i] ??= openVoice(texts[i], lang);
       for (let k = 0; ;) {
         if (me !== chain) { parts.forEach((x) => x.cancel()); return; }
-        if (k < p.chunks.length) { put(p.chunks[k++]); continue; }
-        if (p.end) break;
+        const waiting = p.chunks.slice(k).reduce((n, b) => n + b.length, 0) / 2 / RATE, dry = at <= ac.currentTime;
+        if (k < p.chunks.length && (p.end || !dry || waiting >= (at ? REFILL : IN_HAND))) { put(p.chunks[k++]); continue; }
+        if (p.end && k >= p.chunks.length) break;
         await p.next();
       }
       if (p.end !== 'done') break; // the rest is on the screen; another voice would not finish the sentence
@@ -497,14 +501,17 @@ export async function speakNatural(text, lang, opts = {}) {
   stopSpeaking();
   const me = ++chain;
   if (streamable(opts)) return speakAgent(t, lang, opts, me);
-  const lowBw = isLowBandwidth(opts);
-  const parts = speechParts(t, lang, lowBw);
-  const speaker = opts.speaker ?? 'agent';
+  const lowBw = isLowBandwidth(opts), speaker = opts.speaker ?? 'agent', own = speaker === 'agent';
+  // Chakra reads a whole reply in one voice; only a story's characters change voice with the language
+  const one = mainLanguage(t, lang), parts = own ? speechPieces(t).map((text) => ({ text, lang: one })) : speechParts(t, lang, lowBw);
   // All parts requested at once (two or three at most); the first plays as soon as it is ready.
   const pending = parts.map((p) => fetchClip(p.text, p.lang, speaker, opts));
   const first = await pending[0];
   if (me !== chain) return { ok: false, reason: 'stopped' };
-  if (!first.src) return { ...(await speak(t, lang, opts)), fallback: first.fail };
+  if (!first.src) {
+    if (own && !standInVoice(await loadVoices(), one)) { opts.onEnd?.(); return { ok: false, fallback: first.fail, silent: true }; }
+    return { ...(await speak(t, own ? one : lang, opts)), fallback: first.fail };
+  }
   // Speak the clips in order; a later part that cannot be made is read by the device voice rather than skipped.
   (async () => {
     for (let i = 0; i < parts.length; i++) {
@@ -514,6 +521,7 @@ export async function speakNatural(text, lang, opts = {}) {
         const res = await play(c.src, me, opts.rate);
         if (!res.ok) break;
       }
+      else if (own) break; // the rest is on the screen; another voice would not finish the sentence
       else { await new Promise((resolve) => speak(parts[i].text, parts[i].lang, { ...opts, onEnd: resolve })); }
     }
     if (me === chain) opts.onEnd?.();
