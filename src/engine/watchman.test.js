@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { step, overdue, answerCase, newestOpen, caseText, officeText, caseWord, troublesOf, sowTrouble, appWatch, DEADLINE_H, REOPEN_DAYS } from './watchman.js';
-import { handle, watchField, caseTold, caseUntold, caseAnswer, lateCases } from '../../scripts/bot/telegram_bot.mjs';
+import { handle, watchField, caseTold, caseUntold, caseAnswer, lateCases, phoneOnlyOf } from '../../scripts/bot/telegram_bot.mjs';
 import { farmerTasks, authorize, gateFor } from './chakra.js';
 import { DAY, parseISO } from './dates.js';
 
@@ -83,6 +83,17 @@ test('the bot: a message that did not go out leaves no case, and a farmer with n
   caseTold(p, 'F2', d, { now: noon, about, office: 'O', phoneOnly: true });
   assert.match(p.outbox[0].text, /টেলিগ্রাম নেই/);
   assert.equal(overdue(p.cases.F2, noon + 90 * H).length, 0);
+});
+
+test('the bot: "stop" or "no" in the bot ends the watch, even for a farmer once noted as phone only', () => {
+  const f = [{ farmerId: 'F1', phoneOnly: '2026-12-25' }];
+  assert.equal(phoneOnlyOf(f, { subs: {} }).length, 1);
+  for (const o of [{ on: false }, { officeOk: false }]) {
+    const s = start(o), [c] = watchField(s, 'F1', [cold], { now: noon });
+    assert.equal(phoneOnlyOf(f, s).length, 0);
+    caseTold(s, 'F1', c, { now: noon, about, office: 'O', phoneOnly: true });
+    assert.equal(s.outbox, undefined);
+  }
 });
 
 const farmer = { id: 'F1', union: 'Chauhat', village: 'Chauhat', villageBn: 'চৌহাট', name: both('করিম') };

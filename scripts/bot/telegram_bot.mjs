@@ -173,9 +173,11 @@ export function watchField(state, id, troubles, { now, checked }) {
   state.cases = { ...state.cases, [id]: book };
   return fresh;
 }
+/** Farmers watched for the office alone. Once someone has used the bot, their own "বন্ধ" or "না" there counts, never the older note. */
+export const phoneOnlyOf = (farmers, state) => farmers.filter((f) => f.phoneOnly && !state.subs[f.farmerId]);
 /** The farmer has the message (or has no Telegram: phoneOnly), so the office is told too, when the farmer agreed to that. */
 export function caseTold(state, id, c, { now, about, office, phoneOnly = false }) {
-  const share = Boolean(office && (phoneOnly || state.subs[id]?.officeOk));
+  const sub = state.subs[id], share = Boolean(office && (sub ? sub.on && sub.officeOk : phoneOnly));
   state.cases[id][c.id] = { ...state.cases[id][c.id], shared: share, ...(phoneOnly ? { late: true } : {}) }; // phoneOnly: nobody's answer is waited for
   if (share) toOffice(state, officeText({ ...about(id), c, why: phoneOnly ? 'nophone' : 'fresh' }), { urgent: c.severity === 'high', now });
 }
@@ -619,7 +621,7 @@ async function main() {
     for (;;) {
       await new Promise((r) => setTimeout(r, 30e3));
       for (const l of lateCases(state, { now: Date.now(), about, office: officeId() })) { save(); log('case late, office told', l.farmerId); try { await send(l.chatId, l.text, MENU); } catch (e) { log('reply failed', e.message); } }
-      for (const f of roster().filter((x) => x.phoneOnly && !state.subs[x.farmerId]?.on)) { // no Telegram: their field is watched for the office
+      for (const f of phoneOnlyOf(roster(), state)) { // no Telegram: their field is watched for the office
         if (Date.now() - (state.watched?.[f.farmerId] ?? 0) < CHECK_EVERY || isQuiet(dhakaHour(Date.now()))) continue;
         state.watched = { ...state.watched, [f.farmerId]: Date.now() }; save();
         try { const g = await gather(f, f.told ?? null, S); await seen(f, g, hazardsFor(g), { satellite: true, phoneOnly: true }); } catch (e) { log('watch failed', f.farmerId, e.message); }
