@@ -12,7 +12,7 @@
 // point nowhere). A failed answer is asked for once more with the problems listed; what is still wrong is repaired,
 // and the result carries `check` { ok, attempts, problems, ceiling, limits }.
 import Anthropic from '@anthropic-ai/sdk';
-import { poolCall, geminiKeys, restFor, markRest, available, soonest, spentForToday } from './_keypool.js';
+import { poolCall, firstModel, maySearch, searchRefused, geminiKeys, restFor, markRest, available, soonest, spentForToday } from './_keypool.js';
 import { ollamaConfig, ollamaChat } from './_ollama.js';
 import { openHost, thinkLess, copyChars, hostRest, firstAnswer } from './_openHost.js';
 import { AGROS_SYSTEM } from '../src/engine/agrosModel.js';
@@ -205,23 +205,7 @@ async function metaAnswer({ role, contents, dialect = null }) {
 }
 
 /** The first good answer of ask(model): the next model starts when one fails, or beside it after hedgeMs. */
-export async function firstModel(models, ask, hedgeMs = Infinity) {
-  const running = new Set(); let next = 0, last = null;
-  const start = () => { const e = {}; e.p = Promise.resolve(ask(models[next++])).catch(() => null).then((r) => ({ e, r })); running.add(e); };
-  if (models.length) start();
-  while (running.size) {
-    let timer = null;
-    const slow = next < models.length && Number.isFinite(hedgeMs) ? [new Promise((res) => { timer = setTimeout(res, hedgeMs, null); })] : [];
-    const got = await Promise.race([...[...running].map((e) => e.p), ...slow]);
-    clearTimeout(timer);
-    if (!got) { start(); continue; }
-    running.delete(got.e);
-    if (got.r?.ok) return got.r;
-    last = got.r ?? last;
-    if (next < models.length) start();
-  }
-  return last;
-}
+export { firstModel };
 
 // Gemini's models in turn, each with its keys in turn. Streamed (Server-Sent Events): the stream starts answering
 // where a plain request can sit silent for a long time.
@@ -371,7 +355,7 @@ export function salvage(text) {
 
 // One try with one key. Resolves { status, value?, body? } for the key pool: 200 carries the answer (or a refusal,
 // which no other key would change); anything else moves on to the next key.
-async function geminiOnce({ key, signal, role, contents, model: name, thinking = 'low', dialect = null, search: maySearch = true }) {
+async function geminiOnce({ key, signal, role, contents, model: name, thinking = 'low', dialect = null, search: wanted = true }) {
   const ask = (search) => fetch(`${GEMINI_API}/${name}:streamGenerateContent?alt=sse`, {
     method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
     body: JSON.stringify({
@@ -382,12 +366,16 @@ async function geminiOnce({ key, signal, role, contents, model: name, thinking =
     }),
     signal,
   });
-  let r = await ask(maySearch);
+  const searching = wanted && maySearch(key);
+  let r = await ask(searching);
   if (r.status === 429) { // the day's quota is gone: the same request without search would be refused too
     const body = typeof r.clone === 'function' ? await r.clone().text().catch(() => '') : '';
     if (/PerDayPerProjectPerModel/.test(body) && spentForToday(429, body)) return { status: 429, body };
   }
-  if (maySearch && (r.status === 429 || r.status === 400)) r = await ask(false); // keys without a search quota or search+schema support
+  if (searching && (r.status === 429 || r.status === 400)) { // keys without a search quota or search+schema support
+    r = await ask(false);
+    if (r.ok) searchRefused(key); // it was the search, not the key: the next questions go without that lost request
+  }
   if (!r.ok) return { status: r.status, body: typeof r.text === 'function' ? await r.text().catch(() => '') : '' };
   let text = '', grounding = null, model = name, blocked = null;
   for (const line of (await r.text()).split('\n')) {

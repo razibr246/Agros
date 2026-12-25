@@ -164,7 +164,7 @@ async function proposeImprovementWithGemini({ audit, apiDir }) {
       const js = await resp.json();
       const text = (js?.candidates?.[0]?.content?.parts ?? []).filter((p) => p.text && !p.thought).map((p) => p.text).join('');
       return { status: 200, value: JSON.parse(text) };
-    }, { keys: geminiKeys(), timeoutMs: 25_000, hedgeMs: 3_000 });
+    }, { timeoutMs: 25_000, hedgeMs: 3_000 });
     if (r.ok) return r.value;
     lastErr = `Gemini ${model} failed (${r.status}: ${r.error ?? 'error'})`;
   }

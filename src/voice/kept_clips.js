@@ -1,2 +1,2 @@
 // Written by scripts/build/voice_clips.mjs: the lines whose voice ships with the app (public/voice/<name>.mp3). Do not edit.
-export const KEPT_CLIPS = new Set(["11xubo5-222","12r3khi-66","18f486p-193","1al52h8-94","1dxeega-59","1mxwat8-91","1ypmgol-156","417yac-61","6n2w4n-64","8pdnu2-64","aunb02-126","itfx2z-30","mz3anh-62","puw1kh-92","spndeu-76","t5onbl-177","txxki9-39","vn9yi7-68","zj3wz-43"]);
+export const KEPT_CLIPS = new Set(["11xubo5-222","12r3khi-66","13mvpi7-52","18f486p-193","1al52h8-94","1dxeega-59","1mxwat8-91","1ypmgol-156","417yac-61","649gr8-58","6n2w4n-64","8pdnu2-64","aunb02-126","f23bvl-94","gocpf6-61","itfx2z-30","mz3anh-62","puw1kh-92","spndeu-76","t5onbl-177","txxki9-39","vn9yi7-68","wc1km2-42","zj3wz-43"]);

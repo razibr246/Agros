@@ -48,7 +48,7 @@ async function lookWith(models, { image, crop, known }) {
       const js = await res.json().catch(() => ({}));
       if (!res.ok) return { status: res.status, body: JSON.stringify(js) };
       try { return { status: 200, value: JSON.parse((js.candidates?.[0]?.content?.parts ?? []).filter((p) => p.text && !p.thought).map((p) => p.text).join('')) }; } catch { return { status: 502, body: 'no answer' }; }
-    }, { timeoutMs: 40_000, hedgeMs: 20_000 });
+    }, { timeoutMs: 40_000, hedgeMs: 9_000 });
     if (!r.ok) continue;
     return voteOf(r.value, { crop, known });
   }

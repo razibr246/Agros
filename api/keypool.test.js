@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { poolCall, geminiKeys, restFor, resetPool, available, soonest, markRest } from './_keypool.js';
+import { poolCall, geminiKeys, restFor, resetPool, available, soonest, markRest, fromTurn, maySearch, searchRefused } from './_keypool.js';
 
 const keys = ['key-aaaaaaaaaaaaaaaaaaaa1', 'key-bbbbbbbbbbbbbbbbbbbb2', 'key-cccccccccccccccccccc3'];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -109,4 +109,46 @@ test('a model that hangs does not hold the answer: the next one starts beside it
   assert.deepEqual(asked, ['a'], 'a quick model is asked alone');
   assert.equal((await firstModel(['a', 'b'], async (m) => (m === 'a' ? { ok: false, status: 429 } : { ok: true, value: m }))).value, 'b', 'a refusal moves on at once');
   assert.equal((await firstModel(['a', 'b'], async () => ({ ok: false, status: 429 }))).status, 429);
+});
+
+test('every call starts at another key, so all keys share the work; a caller with its own order keeps it', async () => {
+  const old = process.env.GEMINI_API_KEYS, one = process.env.GEMINI_API_KEY;
+  process.env.GEMINI_API_KEYS = keys.join(','); delete process.env.GEMINI_API_KEY;
+  try {
+    resetPool();
+    const asked = [];
+    const go = async (o) => (await poolCall('t1', async (k, i) => { asked.push(i); return { status: 200, value: i }; }, o)).index;
+    assert.deepEqual([await go(), await go(), await go(), await go()], [0, 1, 2, 0]);
+    assert.deepEqual([await go({ keys }), await go({ keys })], [0, 0]);
+    markRest(keys[1], 't1', 60_000); // the key whose turn it is rests: the next free one answers
+    assert.equal(await go(), 2);
+  } finally { resetPool(); if (old === undefined) delete process.env.GEMINI_API_KEYS; else process.env.GEMINI_API_KEYS = old; if (one !== undefined) process.env.GEMINI_API_KEY = one; }
+  assert.deepEqual(fromTurn([], 0, 5), []);
+  assert.deepEqual(fromTurn([{ index: 0 }], 3, 2), [{ index: 0 }]);
+});
+
+test('a model under high demand is left after three keys, rests a moment, and the other models are not touched', async () => {
+  const many = Array.from({ length: 9 }, (_, i) => `key-dddddddddddddddddddd${i}`), old = process.env.GEMINI_API_KEYS, one = process.env.GEMINI_API_KEY;
+  process.env.GEMINI_API_KEYS = many.join(','); delete process.env.GEMINI_API_KEY;
+  try {
+    resetPool();
+    let n = 0;
+    const hot = async () => { n++; return { status: 503, body: 'high demand' }; };
+    assert.equal((await poolCall('hot', hot)).status, 503);
+    assert.equal(n, 3);
+    assert.equal((await poolCall('hot', hot)).error, 'model busy');
+    assert.equal(n, 3); // not asked again while it rests
+    assert.equal((await poolCall('cool', async () => ({ status: 200, value: 1 }))).ok, true);
+  } finally { resetPool(); if (old === undefined) delete process.env.GEMINI_API_KEYS; else process.env.GEMINI_API_KEYS = old; if (one !== undefined) process.env.GEMINI_API_KEY = one; }
+});
+
+test('a key without a search quota is asked without search next time, and two of them speak for all', () => {
+  resetPool();
+  assert.ok(maySearch(keys[0]));
+  searchRefused(keys[0]);
+  assert.deepEqual([maySearch(keys[0]), maySearch(keys[1])], [false, true]);
+  searchRefused(keys[1]);
+  assert.equal(maySearch(keys[2]), false);
+  assert.equal(maySearch(keys[2], Date.now() + 2 * 3_600_000), true);
+  resetPool();
 });

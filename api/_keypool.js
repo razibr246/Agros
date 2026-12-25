@@ -6,6 +6,11 @@
 //     attempt(key, index, signal) must resolve { status, value?, body? }: status 200 is success; 429 / 5xx / timeouts
 //     move on to the next key. A key that is out of quota for `scope` (a model) is skipped until its quota is back.
 //
+// Every call starts at another key (`turn`), so all keys share the work of every agent: Chakra, the crop doctor, the second look, the ear,
+// the brief and the bots. Always starting at the first one spent the first keys by noon, and a fresh server that met three spent keys in a
+// row gave the model up while the keys behind them were untouched (25 Dec 2026, 17 keys becoming 54). A caller that passes its own `keys`
+// (the voice, which stays on one key through a reply) keeps its own order.
+//
 // Speed: when the first key has not answered within `hedgeMs`, the next key starts too and the first good answer wins;
 // the slower request is aborted. Only two run at once, so a busy moment never fans out over every key.
 // Note on terms: rotating keys is for reliability. Google's Gemini API terms limit use of the free tier; a paid key
@@ -16,6 +21,9 @@ const cool = new Map(); // `${key}|${scope}` -> time the key may be tried again
 const fails = new Map(); // `${key}|${scope}` -> consecutive failures (the circuit breaker)
 const MINUTE = 60_000, HOUR = 3_600_000;
 const SPENT_LIMIT = 3;
+const BUSY_LIMIT = 3, BUSY_REST = 45_000; // three keys told "high demand" or left waiting: it is the model, not the keys
+const TOO_BUSY = [503, 504, 529];
+let turn = Math.floor(Math.random() * 100_000); // each server starts somewhere else
 export const spentForToday = (status, body = '') => status === 429 && restFor(429, body) >= 6 * HOUR;
 
 export function geminiKeys(env = process.env) {
@@ -45,7 +53,12 @@ export function available(keys, scope, now = Date.now()) {
 export function soonest(keys, scopes, now = Date.now()) {
   return Math.min(Infinity, ...keys.flatMap((k) => scopes.map((s) => Math.max(0, (cool.get(`${k}|${s}`) ?? 0) - now))));
 }
-export function resetPool() { cool.clear(); fails.clear(); }
+export function resetPool(at = 0) { cool.clear(); fails.clear(); refusals.clear(); turn = at; }
+/** The free keys, beginning with the one whose turn it is; `index` stays the key's place in the settings. */
+export function fromTurn(queue, size, at) {
+  const first = queue.findIndex((x) => x.index >= at % (size || 1));
+  return first > 0 ? [...queue.slice(first), ...queue.slice(0, first)] : queue;
+}
 
 function failed(key, scope) {
   const k = `${key}|${scope}`;
@@ -54,10 +67,39 @@ function failed(key, scope) {
   if (n >= 3) { markRest(key, scope, 5 * MINUTE); fails.set(k, 0); } // three failures in a row: rest it a while
 }
 
-export async function poolCall(scope, attempt, { keys = geminiKeys(), hedgeMs = 0, timeoutMs = 25_000, deadlineMs = Infinity, spentLimit = SPENT_LIMIT } = {}) {
+// Google Search comes only with a paid plan: a free key answers 429, and the question had to be sent a second time without it. A key that
+// was refused goes without for six hours, and after two such keys every key does for an hour, then it is tried again.
+let refusals = new Set();
+export const maySearch = (key, now = Date.now()) => !resting(key, 'search', now) && !resting('*', 'search', now);
+export function searchRefused(key) {
+  markRest(key, 'search', 6 * HOUR); refusals.add(key);
+  if (refusals.size >= 2) { markRest('*', 'search', HOUR); refusals = new Set(); }
+}
+
+/** One model after another; when one has not answered within hedgeMs the next is asked beside it, and the first good answer wins. */
+export async function firstModel(models, ask, hedgeMs = Infinity) {
+  const running = new Set(); let next = 0, last = null;
+  const start = () => { const e = {}; e.p = Promise.resolve(ask(models[next++])).catch(() => null).then((r) => ({ e, r })); running.add(e); };
+  if (models.length) start();
+  while (running.size) {
+    let timer = null;
+    const slow = next < models.length && Number.isFinite(hedgeMs) ? [new Promise((res) => { timer = setTimeout(res, hedgeMs, null); })] : [];
+    const got = await Promise.race([...[...running].map((e) => e.p), ...slow]);
+    clearTimeout(timer);
+    if (!got) { start(); continue; }
+    running.delete(got.e);
+    if (got.r?.ok || got.r?.stop) return got.r; // stop: another model would refuse it too
+    last = got.r ?? last;
+    if (next < models.length) start();
+  }
+  return last;
+}
+
+export async function poolCall(scope, attempt, { keys: own = null, hedgeMs = 0, timeoutMs = 25_000, deadlineMs = Infinity, spentLimit = SPENT_LIMIT, busyLimit = BUSY_LIMIT } = {}) {
   const until = Date.now() + deadlineMs; // for all keys together: a model that hangs must not use up the caller's time
-  const queue = available(keys, scope);
+  const keys = own ?? geminiKeys(), queue = own ? available(own, scope) : fromTurn(available(keys, scope), keys.length, turn++);
   if (!keys.length) return { ok: false, status: 503, error: 'no key' };
+  if (!own && resting('*', scope, Date.now())) return { ok: false, status: 503, error: 'model busy' };
   if (!queue.length) return { ok: false, status: 429, error: 'every key is resting' };
   let last = { ok: false, status: 502, error: 'unreachable' };
   const running = new Set();
@@ -77,20 +119,23 @@ export async function poolCall(scope, attempt, { keys = geminiKeys(), hedgeMs = 
     const rest = r.restMs ?? restFor(r.status, r.body ?? r.error); // a provider may say how long to rest
     if (rest) markRest(key, scope, rest); else failed(key, scope);
     if (r.status === 429 && rest >= 6 * HOUR) spent++;
+    if (TOO_BUSY.includes(r.status)) busy++;
     last = { ok: false, status: r.status, error: r.error ?? `status ${r.status}` };
     // A request the provider rejects as malformed fails the same on every key: stop rather than spend them all.
     if (r.status === 400) return { stop: true };
     return null;
   };
-  let next = 0, spent = 0; // spent: keys of this call whose daily quota is gone
+  let next = 0, spent = 0, busy = 0; // spent: keys of this call whose daily quota is gone; busy: keys the model did not answer in time
   while (next < queue.length || running.size) {
     // Three keys in a row out for the day: let the caller try its next model now. The other keys are not marked, so the
     // next request goes on from them (23 Dec 2026: 17 spent keys, tried one by one, held the first answer for 9-12 s).
     // The voice passes its own limit: its next model is much slower than one more refusal (0.3 s).
-    if (spent >= spentLimit && !running.size) return last;
+    // The same for a model under high demand (25 Dec 2026: one recording went from key to key for 100 s). It then rests a moment for all.
+    const over = spent >= spentLimit || busy >= busyLimit;
+    if (over && !running.size) { if (busy >= busyLimit && !own) markRest('*', scope, BUSY_REST); return last; }
     if (!running.size) { if (Date.now() >= until) return last; start(queue[next++]); }
     const race = [...running].map((e) => e.p.then((x) => ({ e, x })));
-    const hedge = hedgeMs && next < queue.length && running.size < 2 ? new Promise((res) => setTimeout(() => res({ hedge: true }), hedgeMs)) : null;
+    const hedge = hedgeMs && !over && next < queue.length && running.size < 2 ? new Promise((res) => setTimeout(() => res({ hedge: true }), hedgeMs)) : null;
     const won = await Promise.race(hedge ? [...race, hedge] : race);
     if (won.hedge) { start(queue[next++]); continue; } // slow: start the next key alongside
     const out = settle(won.e, won.x);

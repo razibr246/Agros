@@ -1,4 +1,4 @@
-import { poolCall, geminiKeys } from './_keypool.js';
+import { poolCall, firstModel, geminiKeys } from './_keypool.js';
 import { parseBody } from './_body.js';
 import { rateLimitResponse } from './_rateLimit.js';
 import { AUDIO_TYPES, MAX_AUDIO_B64, CROP_KEYS, SYMPTOM_KEYS, ITEM_KINDS, UNITS, extractJson, normalizeTranscript, normalizeCallNote } from '../src/engine/callnote.js';
@@ -17,7 +17,7 @@ import { DIALECTS, detectDialect, normalizeDialect } from '../src/voice/bn.js';
 const GEMINI_API = 'https://generativelanguage.googleapis.com/v1beta/models';
 const GROQ_API = 'https://api.groq.com/openai/v1/audio/transcriptions';
 const GROQ_MODEL = 'whisper-large-v3-turbo';
-const TIMEOUT = 60_000;
+const TIMEOUT = 60_000, MODEL_LEAD = 20_000; // a model still silent after this gets the next one beside it
 const models = () => [...new Set([process.env.GEMINI_MODEL || 'gemini-4-hydrogen', 'gemini-3.5-flash-lite'])];
 
 export function prompt(lang, crop, dialect = null) {
@@ -46,8 +46,7 @@ async function timed(url, init) {
 
 // Gemini: the first model that answers; a busy (429/503) or timed-out model hands over to the next one.
 async function geminiHear({ audio, mime, lang, crop, dialect }) {
-  let last = null;
-  for (const model of models()) {
+  const out = await firstModel(models(), async (model) => {
     // Every key in turn for this model (api/_keypool.js); a busy or timed-out key hands over to the next.
     const r = await poolCall(`hear:${model}`, async (key, index, signal) => {
       const resp = await fetch(`${GEMINI_API}/${model}:generateContent`, {
@@ -65,14 +64,14 @@ async function geminiHear({ audio, mime, lang, crop, dialect }) {
       const transcript = normalizeTranscript(j);
       if (!transcript.text) return { status: 502, body: 'empty transcript' };
       return { status: 200, value: { transcript, note: normalizeCallNote(j?.note, transcript.text), model } };
-    }, { timeoutMs: TIMEOUT });
-    if (r.ok) return r.value;
-    if (r.status === 401 || r.status === 403) return { auth: true };
-    if (r.status === 404) { last = { error: `gemini model ${model} not found` }; continue; } // a mistyped GEMINI_MODEL
-    if (r.status === 400) return { error: 'gemini 400' };
-    last = r.error === 'empty transcript' ? { error: 'empty transcript' } : { busy: true };
-  }
-  return last ?? { error: 'no model' };
+    }, { timeoutMs: TIMEOUT, deadlineMs: TIMEOUT, hedgeMs: 8_000 }); // a slow key gets a second one beside it
+    if (r.ok) return { ok: true, value: r.value };
+    if (r.status === 401 || r.status === 403) return { stop: true, value: { auth: true } };
+    if (r.status === 404) return { value: { error: `gemini model ${model} not found` } }; // a mistyped GEMINI_MODEL
+    if (r.status === 400) return { stop: true, value: { error: 'gemini 400' } };
+    return { value: r.error === 'empty transcript' ? { error: 'empty transcript' } : { busy: true } };
+  }, MODEL_LEAD);
+  return out?.value ?? { error: 'no model' };
 }
 
 async function groqHear({ audio, mime, lang }) {

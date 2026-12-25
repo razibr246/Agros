@@ -13,7 +13,7 @@ import { isolateDoctorNote, enforceDoctorSafety } from '../src/engine/cropDoctor
 // The result is a first look, not a diagnosis: the prompt keeps it to likely causes with the evidence seen, what to do
 // now without chemicals, and when to involve the agriculture officer; chemical advice only as DAE/BARI recommend it.
 import Anthropic from '@anthropic-ai/sdk';
-import { poolCall, geminiKeys } from './_keypool.js';
+import { poolCall, firstModel, maySearch, searchRefused, geminiKeys } from './_keypool.js';
 
 export const MODEL = 'claude-opus-5-5';
 export const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-4-hydrogen';
@@ -89,18 +89,20 @@ Finish by calling the report_crop_check tool exactly once with your answer.`;
 
 // Gemini: one request with Google Search grounding; the answer is the report as JSON in the report tool's schema.
 // A key whose plan has no search quota (free keys) is refused with 429: the request then runs once more without search.
+const MODEL_LEAD = 25_000;
 async function geminiReport(args) {
-  let last = { status: 502, error: 'AI service unreachable' };
   // Each model tries the keys in turn (api/_keypool.js); 3.5 Flash-Lite, which also reads photos, answers if the first is out.
   // Each model gets a share of the time, so one that hangs leaves room for the next (seen 23 Dec 2026: no answer in 50 s).
-  for (const [i, model] of [...new Set([GEMINI_MODEL, 'gemini-4-neon', 'gemini-3.5-flash-lite'])].entries()) {
-    const share = i ? 32_000 : 75_000; // 139 s in all, under the Telegram bot's 150 s
-    const r = await poolCall(`doctor:${model}`, (key, index, signal) => doctorOnce({ ...args, key, signal, model }), { timeoutMs: share, deadlineMs: share, hedgeMs: 25_000 });
-    if (r.ok) return r.value;
-    last = r.status === 429 ? { status: 429, error: 'busy, try again in a minute' } : r.status === 400 ? { status: 400, error: 'request rejected' } : { status: 502, error: `AI service error ${r.status}` };
-    if (r.status === 400) break;
-  }
-  return last;
+  // A model that is still silent after MODEL_LEAD gets the next one beside it, and the first good report wins (25 Dec 2026: 89 s one by one).
+  const models = [...new Set([GEMINI_MODEL, 'gemini-4-neon', 'gemini-3.5-flash-lite'])];
+  const r = await firstModel(models, async (model) => {
+    const share = model === models[0] ? 75_000 : 32_000; // 139 s at most, under the Telegram bot's 150 s
+    const x = await poolCall(`doctor:${model}`, (key, index, signal) => doctorOnce({ ...args, key, signal, model }), { timeoutMs: share, deadlineMs: share, hedgeMs: 12_000 });
+    return x.status === 400 ? { ...x, stop: true } : x;
+  }, MODEL_LEAD);
+  if (!r) return { status: 502, error: 'AI service unreachable' };
+  if (r.ok) return r.value;
+  return r.status === 429 ? { status: 429, error: 'busy, try again in a minute' } : r.status === 400 ? { status: 400, error: 'request rejected' } : { status: 502, error: `AI service error ${r.status}` };
 }
 
 async function doctorOnce({ image, crop, lang, context, known, key, signal, model: name }) {
@@ -114,8 +116,9 @@ async function doctorOnce({ image, crop, lang, context, known, key, signal, mode
     }),
     signal,
   });
-  let r = await ask(true);
-  if (r.status === 429 || r.status === 400) r = await ask(false);
+  const searching = maySearch(key);
+  let r = await ask(searching);
+  if (searching && (r.status === 429 || r.status === 400)) { r = await ask(false); if (r.ok) searchRefused(key); }
   const js = await r.json().catch(() => ({}));
   if (!r.ok) return { status: r.status, body: JSON.stringify(js) };
   const cand = js.candidates?.[0];
