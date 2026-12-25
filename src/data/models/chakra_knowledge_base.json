@@ -1,7 +1,7 @@
 {
   "about": "Chakra Agent Trained Offline Large Agronomic Knowledge & RAG Model (Agros)",
   "version": "2.0.0-rag-trained",
-  "generatedAt": "2026-12-24T21:48:03.685Z",
+  "generatedAt": "2026-12-25T02:02:22.262Z",
   "parcels": {
     "DHM-CH-0142": {
       "id": "DHM-CH-0142",
@@ -2505,12 +2505,12 @@
         }
       },
       "satellite": {
-        "latestDate": "2026-12-16",
-        "ndvi": 0.6,
-        "ndmi": 0.201,
-        "ndwi": -0.554,
-        "status": "developing",
-        "prevNdvi": 0.595,
+        "latestDate": "2026-12-24",
+        "ndvi": 0.392,
+        "ndmi": 0.145,
+        "ndwi": -0.35,
+        "status": "sparse_or_stressed",
+        "prevNdvi": 0.6,
         "pixelCount": 71
       },
       "fertilizer": {
@@ -4966,12 +4966,12 @@
         }
       },
       "satellite": {
-        "latestDate": "2026-12-19",
-        "ndvi": 0.484,
-        "ndmi": 0.048,
-        "ndwi": -0.44,
+        "latestDate": "2026-12-24",
+        "ndvi": 0.472,
+        "ndmi": 0.114,
+        "ndwi": -0.412,
         "status": "developing",
-        "prevNdvi": 0.406,
+        "prevNdvi": 0.484,
         "pixelCount": 35
       },
       "fertilizer": {
@@ -5333,12 +5333,12 @@
         }
       },
       "satellite": {
-        "latestDate": "2026-12-19",
-        "ndvi": 0.716,
-        "ndmi": 0.289,
-        "ndwi": -0.625,
+        "latestDate": "2026-12-24",
+        "ndvi": 0.734,
+        "ndmi": 0.372,
+        "ndwi": -0.62,
         "status": "vigorous",
-        "prevNdvi": 0.602,
+        "prevNdvi": 0.716,
         "pixelCount": 16
       },
       "fertilizer": {
@@ -8767,8 +8767,8 @@
         "type": "parcel",
         "cat": "parcel",
         "title": "Parcel GDG-CA-0062 (চরের জমি / The char field)",
-        "bn": "জমির দাগ নম্বর GDG-CA-0062 (\"চরের জমি\"), মালিক রহিম উদ্দিন, গ্রাম চর নওশেরা, ইউনিয়ন চর আষাড়িয়াদহ, উপজেলা গোদাগাড়ী। মোট জমি ১২৮ শতক (৩.৮৮ বিঘা)। সেচ ব্যবস্থা: পুকুর বা সেচ নেই। অবস্থান ২৪.৪১৮৭৬, ৮৮.৩৩৩২১। মাটি: পিএইচ ৬.৯, জৈব পদার্থ ৩.৩৫%, ক্যাটায়ন বিনিময় ক্ষমতা (সিইসি) ২৫.৫ মিলিতুল্য/কেজি, মাটির ধরন পলি-এঁটেল দোআঁশ। সেন্টিনেল-২ উপগ্রহ সূচক এনডিভিআই ০.৬ (বাড়ন্ত ফসল)। ১০ বছরে মাটিতে কার্বন সঞ্চয় প্রায় ৬ টন/হেক্টর, ডিজেল সাশ্রয় ৫২.৮ লিটার।",
-        "en": "Parcel ID GDG-CA-0062 (\"The char field\"), owner Rahim Uddin, village Char Nawshera, union Char Ashariadaha, upazila Godagari. Area 128 decimals (3.88 bighas). Irrigation: Pond / no irrigation. Coordinates 24.41876, 88.33321. Soil: pH 6.9, organic matter 3.35%, CEC 25.5 cmol(+)/kg, texture silty clay loam. Sentinel-2 NDVI 0.6 (developing). Estimated 10-year carbon sequestration 6 t C/ha, diesel saved 52.8 litres.",
+        "bn": "জমির দাগ নম্বর GDG-CA-0062 (\"চরের জমি\"), মালিক রহিম উদ্দিন, গ্রাম চর নওশেরা, ইউনিয়ন চর আষাড়িয়াদহ, উপজেলা গোদাগাড়ী। মোট জমি ১২৮ শতক (৩.৮৮ বিঘা)। সেচ ব্যবস্থা: পুকুর বা সেচ নেই। অবস্থান ২৪.৪১৮৭৬, ৮৮.৩৩৩২১। মাটি: পিএইচ ৬.৯, জৈব পদার্থ ৩.৩৫%, ক্যাটায়ন বিনিময় ক্ষমতা (সিইসি) ২৫.৫ মিলিতুল্য/কেজি, মাটির ধরন পলি-এঁটেল দোআঁশ। সেন্টিনেল-২ উপগ্রহ সূচক এনডিভিআই ০.৩৯২ (হালকা বা চাপে থাকা ফসল)। ১০ বছরে মাটিতে কার্বন সঞ্চয় প্রায় ৬ টন/হেক্টর, ডিজেল সাশ্রয় ৫২.৮ লিটার।",
+        "en": "Parcel ID GDG-CA-0062 (\"The char field\"), owner Rahim Uddin, village Char Nawshera, union Char Ashariadaha, upazila Godagari. Area 128 decimals (3.88 bighas). Irrigation: Pond / no irrigation. Coordinates 24.41876, 88.33321. Soil: pH 6.9, organic matter 3.35%, CEC 25.5 cmol(+)/kg, texture silty clay loam. Sentinel-2 NDVI 0.392 (sparse or stressed). Estimated 10-year carbon sequestration 6 t C/ha, diesel saved 52.8 litres.",
         "tags": [
           "parcel",
           "GDG-CA-0062",
@@ -9023,8 +9023,8 @@
         "type": "parcel",
         "cat": "parcel",
         "title": "Parcel GAN-KO-0401 (মূল জমি / The mainland field)",
-        "bn": "জমির দাগ নম্বর GAN-KO-0401 (\"মূল জমি\"), মালিক মো. মফিজুল ইসলাম, গ্রাম চর বিনবিনা, ইউনিয়ন কোলকোন্দ, উপজেলা গঙ্গাচড়া। মোট জমি ৬০ শতক (১.৮২ বিঘা)। সেচ ব্যবস্থা: অগভীর নলকূপ। অবস্থান ২৫.৮৯১৬৩, ৮৯.২১২০৮। মাটি: পিএইচ ৬, জৈব পদার্থ ৫.৩৭%, ক্যাটায়ন বিনিময় ক্ষমতা (সিইসি) ২৬ মিলিতুল্য/কেজি, মাটির ধরন এঁটেল দোআঁশ। সেন্টিনেল-২ উপগ্রহ সূচক এনডিভিআই ০.৪৮৪ (বাড়ন্ত ফসল)। ১০ বছরে মাটিতে কার্বন সঞ্চয় প্রায় ৮.১ টন/হেক্টর, ডিজেল সাশ্রয় ২৪.৭ লিটার।",
-        "en": "Parcel ID GAN-KO-0401 (\"The mainland field\"), owner Md. Mofizul Islam, village Char Binbina, union Kolkanda, upazila Gangachara. Area 60 decimals (1.82 bighas). Irrigation: Shallow tube well. Coordinates 25.89163, 89.21208. Soil: pH 6, organic matter 5.37%, CEC 26 cmol(+)/kg, texture clay loam. Sentinel-2 NDVI 0.484 (developing). Estimated 10-year carbon sequestration 8.1 t C/ha, diesel saved 24.7 litres.",
+        "bn": "জমির দাগ নম্বর GAN-KO-0401 (\"মূল জমি\"), মালিক মো. মফিজুল ইসলাম, গ্রাম চর বিনবিনা, ইউনিয়ন কোলকোন্দ, উপজেলা গঙ্গাচড়া। মোট জমি ৬০ শতক (১.৮২ বিঘা)। সেচ ব্যবস্থা: অগভীর নলকূপ। অবস্থান ২৫.৮৯১৬৩, ৮৯.২১২০৮। মাটি: পিএইচ ৬, জৈব পদার্থ ৫.৩৭%, ক্যাটায়ন বিনিময় ক্ষমতা (সিইসি) ২৬ মিলিতুল্য/কেজি, মাটির ধরন এঁটেল দোআঁশ। সেন্টিনেল-২ উপগ্রহ সূচক এনডিভিআই ০.৪৭২ (বাড়ন্ত ফসল)। ১০ বছরে মাটিতে কার্বন সঞ্চয় প্রায় ৮.১ টন/হেক্টর, ডিজেল সাশ্রয় ২৪.৭ লিটার।",
+        "en": "Parcel ID GAN-KO-0401 (\"The mainland field\"), owner Md. Mofizul Islam, village Char Binbina, union Kolkanda, upazila Gangachara. Area 60 decimals (1.82 bighas). Irrigation: Shallow tube well. Coordinates 25.89163, 89.21208. Soil: pH 6, organic matter 5.37%, CEC 26 cmol(+)/kg, texture clay loam. Sentinel-2 NDVI 0.472 (developing). Estimated 10-year carbon sequestration 8.1 t C/ha, diesel saved 24.7 litres.",
         "tags": [
           "parcel",
           "GAN-KO-0401",
@@ -9055,8 +9055,8 @@
         "type": "parcel",
         "cat": "parcel",
         "title": "Parcel GAN-KO-0402 (তিস্তার চরের জমি / The Teesta char field)",
-        "bn": "জমির দাগ নম্বর GAN-KO-0402 (\"তিস্তার চরের জমি\"), মালিক মো. মফিজুল ইসলাম, গ্রাম চর বিনবিনা, ইউনিয়ন কোলকোন্দ, উপজেলা গঙ্গাচড়া। মোট জমি ৩০ শতক (০.৯১ বিঘা)। সেচ ব্যবস্থা: পুকুর বা সেচ নেই। অবস্থান ২৫.৮৯১৭৯, ৮৯.২১১২৮। মাটি: পিএইচ ৬, জৈব পদার্থ ৫.৩৭%, ক্যাটায়ন বিনিময় ক্ষমতা (সিইসি) ২৬ মিলিতুল্য/কেজি, মাটির ধরন এঁটেল দোআঁশ। সেন্টিনেল-২ উপগ্রহ সূচক এনডিভিআই ০.৭১৬ (সতেজ ফসল)। ১০ বছরে মাটিতে কার্বন সঞ্চয় প্রায় ৮.১ টন/হেক্টর, ডিজেল সাশ্রয় ১২.৪ লিটার।",
-        "en": "Parcel ID GAN-KO-0402 (\"The Teesta char field\"), owner Md. Mofizul Islam, village Char Binbina, union Kolkanda, upazila Gangachara. Area 30 decimals (0.91 bighas). Irrigation: Pond / no irrigation. Coordinates 25.89179, 89.21128. Soil: pH 6, organic matter 5.37%, CEC 26 cmol(+)/kg, texture clay loam. Sentinel-2 NDVI 0.716 (vigorous). Estimated 10-year carbon sequestration 8.1 t C/ha, diesel saved 12.4 litres.",
+        "bn": "জমির দাগ নম্বর GAN-KO-0402 (\"তিস্তার চরের জমি\"), মালিক মো. মফিজুল ইসলাম, গ্রাম চর বিনবিনা, ইউনিয়ন কোলকোন্দ, উপজেলা গঙ্গাচড়া। মোট জমি ৩০ শতক (০.৯১ বিঘা)। সেচ ব্যবস্থা: পুকুর বা সেচ নেই। অবস্থান ২৫.৮৯১৭৯, ৮৯.২১১২৮। মাটি: পিএইচ ৬, জৈব পদার্থ ৫.৩৭%, ক্যাটায়ন বিনিময় ক্ষমতা (সিইসি) ২৬ মিলিতুল্য/কেজি, মাটির ধরন এঁটেল দোআঁশ। সেন্টিনেল-২ উপগ্রহ সূচক এনডিভিআই ০.৭৩৪ (সতেজ ফসল)। ১০ বছরে মাটিতে কার্বন সঞ্চয় প্রায় ৮.১ টন/হেক্টর, ডিজেল সাশ্রয় ১২.৪ লিটার।",
+        "en": "Parcel ID GAN-KO-0402 (\"The Teesta char field\"), owner Md. Mofizul Islam, village Char Binbina, union Kolkanda, upazila Gangachara. Area 30 decimals (0.91 bighas). Irrigation: Pond / no irrigation. Coordinates 25.89179, 89.21128. Soil: pH 6, organic matter 5.37%, CEC 26 cmol(+)/kg, texture clay loam. Sentinel-2 NDVI 0.734 (vigorous). Estimated 10-year carbon sequestration 8.1 t C/ha, diesel saved 12.4 litres.",
         "tags": [
           "parcel",
           "GAN-KO-0402",
@@ -20202,7 +20202,7 @@
       "chunk_5": 148,
       "chunk_6": 154,
       "chunk_7": 148,
-      "chunk_8": 158,
+      "chunk_8": 164,
       "chunk_9": 161,
       "chunk_10": 164,
       "chunk_11": 164,
@@ -20801,6 +20801,7 @@
       "383": 5.48,
       "384": 5.48,
       "386": 5.48,
+      "392": 5.48,
       "397": 5.48,
       "401": 4.97,
       "402": 4.64,
@@ -20834,12 +20835,11 @@
       "463": 5.48,
       "470": 4.97,
       "471": 5.48,
-      "472": 5.48,
+      "472": 4.97,
       "473": 5.48,
       "474": 5.48,
       "476": 5.48,
       "480": 5.48,
-      "484": 5.48,
       "488": 5.48,
       "491": 5.48,
       "494": 5.48,
@@ -20897,7 +20897,7 @@
       "712": 4.97,
       "713": 5.48,
       "714": 5.48,
-      "716": 4.97,
+      "716": 5.48,
       "719": 5.48,
       "723": 5.48,
       "725": 5.48,
@@ -20905,6 +20905,7 @@
       "729": 5.48,
       "730": 4.97,
       "732": 5.48,
+      "734": 5.48,
       "737": 5.48,
       "743": 5.48,
       "744": 5.48,
@@ -21122,7 +21123,7 @@
       "উপগ্রহ": 2.65,
       "সূচক": 2.87,
       "এনডিভিআই": 2.92,
-      "৭১৬": 4.97,
+      "৭১৬": 5.48,
       "সতেজ": 4.02,
       "ফসল": 1.85,
       "১০": 1.51,
@@ -21220,15 +21221,15 @@
       "১১৮১৪": 5.48,
       "৮৪": 4.02,
       "৪৩২": 5.48,
-      "হালকা": 4.18,
-      "চাপে": 4.38,
-      "থাকা": 4.18,
+      "হালকা": 4.02,
+      "চাপে": 4.18,
+      "থাকা": 4.02,
       "sakrail": 5.48,
       "deep": 4.18,
       "01437": 5.48,
-      "sparse": 4.38,
-      "or": 3.09,
-      "stressed": 4.38,
+      "sparse": 4.18,
+      "or": 3.03,
+      "stressed": 4.18,
       "gdg": 4.38,
       "dp": 4.97,
       "0311": 5.48,
@@ -21271,10 +21272,10 @@
       "৪৫১৯৬": 5.48,
       "৪৩৬৪৭": 5.48,
       "৫৮৬": 5.48,
-      "বাড়ন্ত": 3.64,
+      "বাড়ন্ত": 3.75,
       "৩০": 2.09,
       "sonadaing": 5.48,
-      "developing": 3.64,
+      "developing": 3.75,
       "ca": 5.48,
       "0062": 5.48,
       "চরের": 4.97,
@@ -21289,6 +21290,7 @@
       "৩৩৩২১": 5.48,
       "৩৫": 2.16,
       "পলি": 4.64,
+      "৩৯২": 5.48,
       "৫২": 4.02,
       "nawshera": 5.48,
       "ashariadaha": 5.48,
@@ -21427,7 +21429,7 @@
       "৮৯১৬৩": 5.48,
       "২১২০৮": 5.48,
       "২৬": 3.45,
-      "৪৮৪": 5.48,
+      "৪৭২": 4.97,
       "mofizul": 4.97,
       "islam": 4.97,
       "binbina": 4.97,
@@ -21438,6 +21440,7 @@
       "teesta": 5.48,
       "৮৯১৭৯": 5.48,
       "২১১২৮": 5.48,
+      "৭৩৪": 5.48,
       "gow": 4.97,
       "ru": 4.97,
       "0501": 5.48,
@@ -23238,7 +23241,6 @@
       "ফুলকপি": 4.97,
       "৫৪৮": 5.48,
       "২০২১": 4.38,
-      "৪৭২": 5.48,
       "১৭৫": 5.48,
       "eggplant": 4.97,
       "বেগুন": 4.64,
@@ -28996,6 +28998,12 @@
           "tf": 1
         }
       ],
+      "392": [
+        {
+          "id": "chunk_8",
+          "tf": 1
+        }
+      ],
       "397": [
         {
           "id": "chunk_88",
@@ -29232,6 +29240,10 @@
       ],
       "472": [
         {
+          "id": "chunk_16",
+          "tf": 1
+        },
+        {
           "id": "chunk_159",
           "tf": 1
         }
@@ -29257,12 +29269,6 @@
       "480": [
         {
           "id": "chunk_84",
-          "tf": 1
-        }
-      ],
-      "484": [
-        {
-          "id": "chunk_16",
           "tf": 1
         }
       ],
@@ -29636,10 +29642,6 @@
         {
           "id": "chunk_1",
           "tf": 1
-        },
-        {
-          "id": "chunk_17",
-          "tf": 1
         }
       ],
       "719": [
@@ -29685,6 +29687,12 @@
       "732": [
         {
           "id": "chunk_78",
+          "tf": 1
+        }
+      ],
+      "734": [
+        {
+          "id": "chunk_17",
           "tf": 1
         }
       ],
@@ -37650,10 +37658,6 @@
         {
           "id": "chunk_1",
           "tf": 1
-        },
-        {
-          "id": "chunk_17",
-          "tf": 1
         }
       ],
       "সতেজ": [
@@ -44288,6 +44292,10 @@
           "tf": 1
         },
         {
+          "id": "chunk_8",
+          "tf": 1
+        },
+        {
           "id": "chunk_15",
           "tf": 1
         },
@@ -44310,6 +44318,10 @@
           "tf": 1
         },
         {
+          "id": "chunk_8",
+          "tf": 1
+        },
+        {
           "id": "chunk_15",
           "tf": 1
         },
@@ -44325,6 +44337,10 @@
       "থাকা": [
         {
           "id": "chunk_4",
+          "tf": 1
+        },
+        {
+          "id": "chunk_8",
           "tf": 1
         },
         {
@@ -44384,6 +44400,10 @@
           "tf": 1
         },
         {
+          "id": "chunk_8",
+          "tf": 1
+        },
+        {
           "id": "chunk_15",
           "tf": 1
         },
@@ -44399,6 +44419,10 @@
       "or": [
         {
           "id": "chunk_4",
+          "tf": 1
+        },
+        {
+          "id": "chunk_8",
           "tf": 1
         },
         {
@@ -44465,6 +44489,10 @@
       "stressed": [
         {
           "id": "chunk_4",
+          "tf": 1
+        },
+        {
+          "id": "chunk_8",
           "tf": 1
         },
         {
@@ -45150,10 +45178,6 @@
           "tf": 1
         },
         {
-          "id": "chunk_8",
-          "tf": 1
-        },
-        {
           "id": "chunk_9",
           "tf": 1
         },
@@ -45369,10 +45393,6 @@
       "developing": [
         {
           "id": "chunk_7",
-          "tf": 1
-        },
-        {
-          "id": "chunk_8",
           "tf": 1
         },
         {
@@ -45753,6 +45773,12 @@
         },
         {
           "id": "chunk_12",
+          "tf": 1
+        }
+      ],
+      "৩৯২": [
+        {
+          "id": "chunk_8",
           "tf": 1
         }
       ],
@@ -48776,9 +48802,13 @@
           "tf": 1
         }
       ],
-      "৪৮৪": [
+      "৪৭২": [
         {
           "id": "chunk_16",
+          "tf": 1
+        },
+        {
+          "id": "chunk_159",
           "tf": 1
         }
       ],
@@ -48861,6 +48891,12 @@
         }
       ],
       "২১১২৮": [
+        {
+          "id": "chunk_17",
+          "tf": 1
+        }
+      ],
+      "৭৩৪": [
         {
           "id": "chunk_17",
           "tf": 1
@@ -100554,12 +100590,6 @@
           "tf": 1
         }
       ],
-      "৪৭২": [
-        {
-          "id": "chunk_159",
-          "tf": 1
-        }
-      ],
       "১৭৫": [
         {
           "id": "chunk_159",
@@ -126711,6 +126741,6 @@
     "crops": 6,
     "supportPrograms": 13,
     "ragChunks": 360,
-    "vocabularySize": 4181
+    "vocabularySize": 4183
   }
 }
