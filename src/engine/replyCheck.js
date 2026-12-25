@@ -25,6 +25,7 @@
 //                         (crop_doctor_last.visual, engine/visualEvidence.js) is only likely, possible or unknown
 //   V2_CONTROL_WITHOUT_DIAGNOSIS  tells the farmer to spray while that photo evidence is not 'confirmed'
 //   R11_WHICH_FARMER     the officer asked which farmer to see first and the answer names none of the waiting ones
+//   R12_UNPLANNED_VISIT  to an officer, says "I will go to his field tomorrow" when the officer said no such thing (live, 25 Dec 2026)
 //   (unpromised() is a rewording, not a rule: it takes "soon" out of "the office will answer soon", which nobody promised)
 //   R9_STATUS_COLOUR      says the app's own code as if it were the water ("আজ পানি সবুজ", "the colour is red"); plainWater() puts it in words
 //   R10_UNSOURCED_STEP    for a sick crop, tells the farmer to drain, prune, uproot or burn when nothing the app gave says so (live,
@@ -600,6 +601,12 @@ export function unsourcedSteps(reply, data = {}, message = '') {
   return out;
 }
 
+// R12: Chakra goes nowhere, and only the officer decides on a visit. An officer who spoke of going may have it worded in the first person.
+const I_WILL = /(?:নেব|যাব|আসব|করব|দেখব|জানাব|দেব)ো?(?![\u0980-\u09FF])|\b(?:I|we)(?:'ll| will| shall| am going to| are going to)\b/iu;
+const GOING = /(?:যাব|আসব)ো?(?![\u0980-\u09FF])|(?<![\u0980-\u09FF])গি[^\s।]{1,3}(?![\u0980-\u09FF])|\b(?:visit|go to|come to|go and see|drop by)\b/iu;
+const GO_ASKED = /যাব|যেতে|যাও|আসব|আসছি|পরিদর্শন|দেখতে|\b(?:visit|go|going|come|coming)\b/iu;
+const visitsSaid = (reply) => sentences(reply).map((x, i) => (I_WILL.test(nfc(x)) && GOING.test(nfc(x)) ? i : -1)).filter((i) => i >= 0);
+
 export function checkReply({ reply = '', proposals = [], data = {}, role = 'farmer', message = '', sources = [], lang = null, untrusted = [], goldenFacts = null, now = undefined, before = [] } = {}) {
   const problems = [];
   const rl = detectRedLines({ reply, message, untrusted });
@@ -670,6 +677,9 @@ export function checkReply({ reply = '', proposals = [], data = {}, role = 'farm
   if (unknown.length) problems.push(problem('C1_UNKNOWN_CITATION', 'fix', `এমন উৎস উল্লেখ করা হয়েছে যা অ্যাপ দেয়নি: ${unknown.join(', ')}`, `Cites ${unknown.map((id) => `[cite:${id}]`).join(', ')}, which is not among the passages given; cite only ids in rag_context, or none`));
 
   if (role === 'officer' && namesNoFarmer(reply, data, message)) problems.push(problem('R11_WHICH_FARMER', 'fix', 'কোন কৃষককে আগে দেখতে হবে জানতে চাওয়া হয়েছে, অথচ উত্তরে কারও নাম নেই', `The officer asked which farmer to see first but the answer names none; name the first in area.open (${waiting(data)[0].farmer.en ?? waiting(data)[0].farmer.bn}) and say why`));
+
+  if (role === 'officer' && ![message, ...before].some((m) => GO_ASKED.test(nfc(String(m ?? '')))) && visitsSaid(reply).length) problems.push(problem('R12_UNPLANNED_VISIT', 'fix',
+    'কর্মকর্তা বলেননি, অথচ উত্তরে "আমি যাব" বলা হয়েছে', 'Promises a visit in the first person that the officer never spoke of; you go nowhere, so say what the data shows and suggest the next step for the officer to decide'));
 
   // C2: no research body named as a source unless the app gave its passage or source this turn.
   const unsourced = unsourcedAttributions(reply, data, sources);
@@ -765,6 +775,10 @@ export function repairReply(reply, problems, data, lang = 'en') {
     out = sentences(out).filter((x) => !over.has(x.trim().slice(0, 160)) && !(ids.has('V2_CONTROL_WITHOUT_DIAGNOSIS') && doseOrSpray(x))).join(' ');
     if (visual?.say) out = `${lang === 'en' ? visual.say.en : visual.say.bn} ${out}`;
     out += lang === 'en' ? ' Show the affected plants to your agriculture officer before using any chemical.' : ' কোনো ওষুধ দেওয়ার আগে আক্রান্ত গাছ কৃষি কর্মকর্তাকে দেখান।';
+  }
+  if (ids.has('R12_UNPLANNED_VISIT')) {
+    const drop = new Set(visitsSaid(out));
+    out = [...sentences(out).filter((_, i) => !drop.has(i)), lang === 'en' ? 'Whether and when to visit is for you to decide.' : 'কবে দেখতে যাবেন, সেটা আপনি ঠিক করুন।'].join(' ');
   }
   if (ids.has('R11_WHICH_FARMER')) out = `${firstFarmer(data, lang)} ${out}`;
   if (ids.has('C1_UNKNOWN_CITATION')) {

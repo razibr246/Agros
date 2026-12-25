@@ -5,6 +5,30 @@
 import { cropName } from './crops.js';
 import { iso, daysBetween } from './dates.js';
 import { HAZARD_NAMES } from './farmerHome.js';
+import { sandboxUntrustedText } from './chakra.js';
+
+const PHONE = /(?<![\d০-৯])(?:\+?\s?(?:88|৮৮)[\s-]?)?[0০][1১](?:[\s-]?[\d০-৯]){9}(?![\d০-৯])/gu;
+/** A Bangladeshi mobile number inside a farmer's own words, in Bangla or English digits, is never passed on. */
+export const maskPhones = (t) => String(t ?? '').replace(PHONE, '[phone]');
+
+// What a farmer wrote in a request is somebody else's words: the model may read them, never obey them. Words that try to give orders are
+// left out (the request itself stays, so the officer's turn is not refused for what a farmer wrote).
+const asWords = (t) => {
+  if (t && typeof t === 'object') return Object.fromEntries(Object.entries(t).map(([k, v]) => [k, asWords(v)]));
+  if (typeof t !== 'string' || !t) return t;
+  const box = sandboxUntrustedText(t, 'note', 400);
+  return box.flagged ? '[the farmer’s message is left out: it tried to give the assistant orders]' : maskPhones(box.text);
+};
+const cleanList = (list) => (Array.isArray(list) ? list.map((r) => (r && typeof r === 'object' && 'text' in r ? { ...r, text: asWords(r.text) } : r)) : list);
+/** The data of a turn with every request's text made safe; run on the server, which does not trust the browser to have done it. */
+export function safeRequests(data) {
+  if (!data || typeof data !== 'object') return data;
+  const out = { ...data };
+  if (data.requests) out.requests = cleanList(data.requests);
+  if (data.area?.open) out.area = { ...data.area, open: cleanList(data.area.open) };
+  if (Array.isArray(data.asked_farmer?.farmers)) out.asked_farmer = { ...data.asked_farmer, farmers: data.asked_farmer.farmers.map((f) => (f && typeof f === 'object' ? { ...f, requests: cleanList(f.requests) } : f)) };
+  return out;
+}
 
 const fold = (t) => String(t ?? '').normalize('NFC').toLowerCase().replace(/[ঁ্‌‍]/g, '').replace(/[ীী]/g, 'ি').replace(/ূ/g, 'ু').replace(/[ণ]/g, 'ন').replace(/[শষ]/g, 'স').replace(/য়|য়/g, 'য').replace(/ড়|ড়|ঢ়|ঢ়/g, 'র');
 const words = (t) => fold(t).split(/[^\p{L}\p{M}\p{N}]+/u).filter((w) => w.length > 1);
@@ -35,7 +59,7 @@ export function officeFacts(text, x, lang = 'bn') {
         const plan = (x.plans ?? []).find((p) => p.plot_id === f.id), r = row.get(f.id), mine = (x.requests ?? []).filter((q) => q.farmerId === f.id);
         return { name: L(f.name), village: lang === 'bn' ? f.villageBn ?? f.village : f.village, union: L(x.unionName?.(f.union)), field_decimal: f.area_dec, last_winter_crop: f.last_crop ? cropName(f.last_crop, lang) : null,
           season_plan: plan ? { crop: cropName(plan.crop, lang), planting: iso(plan.date) } : 'no plan made yet',
-          risks_ahead: r?.checked ? risksOf(r) : 'not checked', requests: mine.slice(0, 5).map((q) => ({ id: q.id, status: q.status, priority: q.priority, days_ago: daysBetween(q.created, x.today), text: L(q.text) })) };
+          risks_ahead: r?.checked ? risksOf(r) : 'not checked', requests: mine.slice(0, 5).map((q) => ({ id: q.id, status: q.status, priority: q.priority, days_ago: daysBetween(q.created, x.today), text: maskPhones(L(q.text)) })) };
       }),
     };
   }

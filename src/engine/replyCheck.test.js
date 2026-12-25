@@ -355,3 +355,17 @@ test('no promise of when the office answers', () => {
   assert.equal(unpromised('The officer will reply soon.'), 'The officer will reply.');
   for (const same of ['শিগগিরই বৃষ্টি হতে পারে।', 'Rain is likely soon.', 'দ্রুত কৃষি অফিসে যোগাযোগ করুন।', '3.5 মিমি বৃষ্টি হবে।']) assert.equal(unpromised(same), same);
 });
+
+test('R12: Chakra never promises a visit the officer did not speak of', () => {
+  const said = 'রাজিব মিয়ার সরিষায় জাব পোকা আছে। আগামীকাল সকালে তাঁর জমিতে গিয়ে পরিস্থিতি দেখে পরবর্তী পদক্ষেপ নেব।';
+  const has = (reply, message, role = 'officer', before = []) => checkReply({ reply, message, role, before, data: {} }).problems.filter((p) => p.id === 'R12_UNPLANNED_VISIT');
+  const hit = has(said, 'রাজিব মিয়ার খবর কী?');
+  assert.equal(hit.length, 1);
+  const fixed = repairReply(said, hit, {}, 'bn');
+  assert.match(fixed, /জাব পোকা/); assert.doesNotMatch(fixed, /পদক্ষেপ নেব/);
+  assert.equal(has('Aphids are on his mustard. I will visit his field in the morning.', 'How is Razib?').length, 1);
+  assert.equal(has(said, 'রাজিবকে লিখুন, আমি কাল সকালে যাব').length, 0);
+  assert.equal(has('আগামীকাল তাঁর জমি দেখতে যাবেন।', 'রাজিব মিয়ার খবর কী?').length, 0);
+  assert.equal(has('He will visit the office. I will prepare a reply.', 'How is Razib?').length, 0);
+  assert.equal(has(said, 'খবর কী?', 'farmer').length, 0);
+});
