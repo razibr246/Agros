@@ -2,6 +2,8 @@
 // Zero LLM math: all unit conversions, nutrient-to-fertilizer ratios, DAP 18% N credit against Urea,
 // and split nitrogen schedules are purely arithmetic [RULE + RECORD].
 
+import FERT_PRICES from '../data/market/fert_prices.json' with { type: 'json' };
+
 export const DECIMALS_PER_BIGHA = 33;
 export const DECIMALS_PER_ACRE = 100;
 export const DECIMALS_PER_HECTARE = 247.105381; // 10,000 m² / 40.468564224 m² per decimal
@@ -13,8 +15,9 @@ export const LAND_UNITS = {
   hectare: { id: 'hectare', decimals: DECIMALS_PER_HECTARE, bn: 'হেক্টর', en: 'Hectare' },
 };
 
-// Official MoA Bangladesh farmer prices (Tk/kg, April 2023 schedule, active 2026)
-export const BARC_FERT_PRICE = { urea: 27, tsp: 27, dap: 21, mop: 20, gypsum: 12, znso4: 180, boric: 240 };
+// What a farmer pays, Tk/kg: the four the government fixes are read from the official pages every day
+// (data/market/fert_prices.json, npm run fetch:fert-prices); the other three are estimates.
+export const BARC_FERT_PRICE = { ...FERT_PRICES.prices, gypsum: 12, znso4: 180, boric: 240 };
 
 // Elemental nutrient fractions per BARC FRG-2024
 export const FERTILIZER_GRADES = {

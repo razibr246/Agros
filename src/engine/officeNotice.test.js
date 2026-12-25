@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { eventText, problemText, runFaults, watchStep, STALE_AFTER } from './officeNotice.js';
+import { eventText, problemText, runFaults, watchStep, STALE_AFTER, digest } from './officeNotice.js';
 import { N8N_EVENTS } from './n8nBridge.js';
 
 test('every app event becomes a message, but only after a person approved it', () => {
@@ -42,4 +42,19 @@ test('the n8n workflows hold no key, token or phone number', () => {
     JSON.parse(s);
     assert.doesNotMatch(s, /\d{8,}:[\w-]{30,}|(?:\+?88)?01[3-9]\d{8}|"value":\s*"[0-9a-f]{40,}"/, f);
   }
+});
+
+test('a pile of app events is one list in Bangla; a farmer’s words and photos stay on their own', () => {
+  const ev = (event, summary) => ({ text: eventText({ event, approvedByHuman: true, upazila: 'dhaka-dhamrai', payload: { summary } }), urgent: true });
+  const help = ev('farmer_request', 'ধরন: help, ফসল: aman');
+  assert.match(help.text, /ধরন: সাহায্য/);
+  assert.doesNotMatch(help.text, /help|aman/);
+  const notes = [help, ev('farmer_request', 'ধরন: help, ফসল: aman'), ev('account_review', 'অ্যাকাউন্টের সিদ্ধান্ত: “approve”'), ev('account_review', 'অ্যাকাউন্টের সিদ্ধান্ত: “land_ok”')];
+  const own = { text: problemText({ name: 'ক', text: 'পাতা হলুদ' }), urgent: true }, photo = { text: '📌 ছবি', photo: 'P' };
+  const d = digest([...notes, own, photo]);
+  assert.deepEqual(d.notes, notes);
+  assert.match(d.text, /৪টি নোটিশ/);
+  assert.match(d.text, /সাহায্য.*\(২টি\)/);
+  assert.match(d.text, /অনুমোদন”/);
+  assert.equal(digest(notes.slice(0, 3)), null);
 });

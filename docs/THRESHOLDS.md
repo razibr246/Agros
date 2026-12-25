@@ -377,3 +377,7 @@ Rules of this app, not agronomy: every one is an assumption, to be set with the 
 | A satellite picture opens a case only when it is at most | 12 days old |
 | An empty field is asked about | 7 to 45 days after Boro's usual planting day (15 January, `crops.js`), only with no crop told |
 | In the app, an unconfirmed plan goes to the officer | 7 days after its planting day |
+
+## GPS during a solar storm
+
+A warning from Kp 7 up (NOAA G3: "intermittent satellite navigation ... problems may occur"). It stays 12 hours after a Kp 7 reading, 24 after Kp 8 and 72 after Kp 9: our own choice, following NOAA's "for hours" and "for days". Kp is a figure for the whole Earth, not measured in Bangladesh; trees, walls and the phone itself also spoil GPS, which the ± metres on the page show.

@@ -176,3 +176,20 @@ CREATE TABLE IF NOT EXISTS agros_trip_fixes (
   PRIMARY KEY (request_id, side, at)
 );
 CREATE INDEX IF NOT EXISTS agros_trip_fixes_at ON agros_trip_fixes (at);
+
+-- Chakra's memory of a signed-in person's own chats (api/_memory.js, rules in src/engine/chatCloud.js). `head` (title, summary) and
+-- `body` (the messages) are locked with AES-256-GCM before they come here. A body is emptied four months after the chat was last
+-- used; its short summary stays until the person deletes the chat. Nobody but the account can read a row, the office included.
+CREATE TABLE IF NOT EXISTS agros_chakra_chats (
+  account_id text NOT NULL REFERENCES agros_accounts(id) ON DELETE CASCADE,
+  role       text NOT NULL CHECK (role IN ('farmer','officer')),
+  person     text NOT NULL CHECK (person ~ '^[A-Za-z0-9_-]{1,40}$'),
+  chat_id    text NOT NULL CHECK (chat_id ~ '^[A-Za-z0-9_-]{3,60}$'),
+  head       text NOT NULL,
+  body       text,
+  n          integer NOT NULL DEFAULT 0 CHECK (n BETWEEN 0 AND 2000),
+  rev        integer NOT NULL DEFAULT 1,
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (account_id, role, person, chat_id)
+);
+CREATE INDEX IF NOT EXISTS agros_chakra_chats_old ON agros_chakra_chats (updated_at) WHERE body IS NOT NULL;

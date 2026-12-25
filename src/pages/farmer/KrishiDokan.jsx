@@ -2,16 +2,23 @@
 // crop protection, tools, irrigation, feed, machine hire and daily groceries. Orders reach the seller's desk (/seller)
 // at once; the farmer follows them here with a delivery code, keeps a monthly list, and sees every deal that is moving
 // (shop, truck, machine, crop sale) in one place. Rules: engine/krishiDokan.js. State: shop/dokanStore.js.
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ShoppingCart, Search, Store, Package, Repeat, Activity, Truck, Tractor, Wheat, Minus, Plus, BadgeCheck, ShieldAlert, Star, X } from 'lucide-react';
+import { ShoppingCart, Search, Store, Package, Repeat, Activity, Truck, Tractor, Wheat, Minus, Plus, BadgeCheck, ShieldAlert, Star, X, Sprout, FlaskConical, Bug, Leaf, Wrench, Droplets, Fish, ShoppingBasket, House, LayoutGrid, FileText } from 'lucide-react';
 import { useStore } from '../../store';
-import { PageHeader, Card, Tags, Note, Button, Input, EmptyState } from '../../components/ui';
+import { PageHeader, Card, Tags, Note, Button, Input, Select, EmptyState } from '../../components/ui';
 import CropPicture from '../../components/CropPicture';
 import { useSupply } from '../../supply/SupplyProvider';
 import { dokan, useDokan, farmerActivity } from '../../shop/dokanStore';
 import { CATEGORIES, categoryOf, search, addToCart, setQty, quote, licenceState, buyerCancel, rateOrder, dueItems, seasonNeeds, sellerScore, OPEN, isoToday } from '../../engine/krishiDokan';
-import { num } from '../../engine/dates';
+import { fertById, fertOf, maxPrice, memoGaps, cleanMobile, cashMemo, kgPerUnit } from '../../engine/fertiliser';
+import { farmPrices } from '../../engine/hatBazar';
+import { bnDigits, num } from '../../engine/dates';
+import { STORAGE_PREFIX } from '../../config/brand';
+import FertSack from '../../components/shop/FertSack';
+import FertiliserAisle from '../../components/shop/FertiliserAisle';
+import CashMemo from '../../components/shop/CashMemo';
+import { UNIT, sayError } from '../../components/shop/words';
 
 const STATUS = {
   placed: { bn: 'অর্ডার দেওয়া', en: 'Placed', cls: 'bg-amber-100 text-amber-900' },
@@ -28,7 +35,10 @@ const OTHER = {
   at_pickup: ['চালক পৌঁছেছেন', 'Driver at pickup'], loaded: ['মাল তোলা হয়েছে', 'Loaded'], on_road: ['পথে আছে', 'On the road'], disputed: ['আপত্তি', 'Disputed'],
   asked: ['জিজ্ঞেস করা', 'Asked'], agreed: ['রাজি', 'Agreed'], done: ['কাজ শেষ', 'Done'], posted: ['পোস্ট দেওয়া', 'Posted'], sold: ['বিক্রি হয়েছে', 'Sold'], prebooked: ['আগাম বুক', 'Pre-booked'],
 };
-const UNIT = { kg: ['কেজি', 'kg'], g: ['গ্রাম', 'g'], litre: ['লিটার', 'litre'], ml: ['মিলি', 'ml'], packet: ['প্যাকেট', 'packet'], piece: ['টি', 'piece'], bag: ['বস্তা', 'bag'], hour: ['ঘণ্টা', 'hour'], day: ['দিন', 'day'], bigha: ['বিঘা', 'bigha'], dozen: ['ডজন', 'dozen'] };
+const CAT_ICON = { seed: Sprout, fertiliser: FlaskConical, protect: Bug, organic: Leaf, tools: Wrench, irrigation: Droplets, feed: Fish, machine: Tractor, grocery: ShoppingBasket, home: House };
+const keep = (key, store) => ({ read: (d) => { try { return JSON.parse(store().getItem(`${STORAGE_PREFIX}:${key}`)) ?? d; } catch { return d; } }, write: (v) => { try { store().setItem(`${STORAGE_PREFIX}:${key}`, JSON.stringify(v)); } catch { /* full or private */ } } });
+// The cart lives as long as the tab; the address and mobile for the cash memo stay on this device.
+const cartOf = (id) => keep(`dokan:cart:${id}`, () => sessionStorage), memoOf = (id) => keep(`dokan:memo:${id}`, () => localStorage);
 const KIND_ICON = { shop: Store, truck: Truck, machine: Tractor, sell: Wheat, prebook: BadgeCheck };
 
 export { STATUS as ORDER_STATUS };
@@ -39,36 +49,62 @@ export default function KrishiDokan() {
   const sup = useSupply();
   const [params, setParams] = useSearchParams();
   const tab = params.get('tab') || 'shop';
-  const go = (t) => setParams(t === 'shop' ? {} : { tab: t }, { replace: true });
-  const [cat, setCat] = useState(null);
+  const go = (t) => { setParams(t === 'shop' ? {} : { tab: t }, { replace: true }); window.scrollTo({ top: 0 }); };
+  const cat = CATEGORIES.some((c) => c.id === params.get('cat')) ? params.get('cat') : null;
+  const setCat = (c) => setParams(c ? { cat: c } : {}, { replace: true });
+  const [sort, setSort] = useState('best');
+  const [more, setMore] = useState(24);
   const [q, setQ] = useState('');
-  const [cart, setCart] = useState([]);
+  const [cart, setCart] = useState(() => cartOf(farmer.id).read([]));
+  const [memoTo, setMemoTo] = useState(() => memoOf(farmer.id).read({ address: '', mobile: '' }));
+  const [openMemo, setOpenMemo] = useState(null);
+  const [said, setSaid] = useState('');
   const [method, setMethod] = useState('delivery');
   const [pay, setPay] = useState('cod');
   const [err, setErr] = useState('');
   const [placed, setPlaced] = useState([]);
   const [when, setWhen] = useState({}); // job day for each machine in the cart
-  const n = (v) => num(v, 0, s.lang);
-  const unit = (u) => T(UNIT[u]?.[0] ?? u, UNIT[u]?.[1] ?? u);
+  const n = (v) => num(v, s.lang);
+  useEffect(() => { setCart(cartOf(farmer.id).read([])); setMemoTo(memoOf(farmer.id).read({ address: '', mobile: '' })); }, [farmer.id]);
+  useEffect(() => { setMore(24); }, [cat, q, sort]);
+  const putCart = (c) => { setCart(c); cartOf(farmer.id).write(c); };
+  const unit = (u, bagKg) => (u === 'bag' && bagKg ? T(`${n(bagKg)} কেজির বস্তা`, `${bagKg} kg bag`) : T(UNIT[u]?.[0] ?? u, UNIT[u]?.[1] ?? u));
   const sellerOf = (id) => db.sellers.find((x) => x.id === id);
   const upz = upazila?.id;
 
   const shown = useMemo(() => search(db.listings, { q, category: cat, upazila: upz }, db.sellers), [db.listings, db.sellers, q, cat, upz]);
+  const sorted = useMemo(() => {
+    if (sort === 'best') return shown;
+    const each = (l) => l.price / (kgPerUnit(l) ?? 1), stars = (l) => sellerScore(db.orders, l.sellerId).stars ?? 0;
+    return [...shown].sort((a, b) => (sort === 'low' ? each(a) - each(b) : sort === 'high' ? each(b) - each(a) : stars(b) - stars(a)));
+  }, [shown, sort, db.orders]);
+  const fertHere = useMemo(() => search(db.listings, { category: 'fertiliser', upazila: upz }, db.sellers), [db.listings, db.sellers, upz]);
   const q2 = quote(cart, { listings: db.listings, sellers: db.sellers, upazila: upz, method });
   const myOrders = db.orders.filter((o) => o.buyer.id === farmer.id);
   const monthly = db.monthly[farmer.id] || [];
   const due = dueItems(monthly, isoToday());
   const needs = seasonNeeds({ crop: chosen?.crop?.id, stage: 'before' });
   const activity = farmerActivity(farmer.id, { bookings: sup.bookings });
-  const count = cart.reduce((a, c) => a + c.qty, 0);
+  const count = cart.length;   // kinds of things, not kilos
 
-  const add = (l, k = 1) => { try { setCart(addToCart(cart, l, k)); setErr(''); } catch (e) { setErr(e.message); } };
-  const change = (l, k) => { try { setCart(setQty(cart, l, k)); setErr(''); } catch (e) { setErr(e.message); } };
+  const wrong = (e) => { setSaid(''); setErr(sayError(e.message, s.lang)); };
+  const add = (l, k = 1) => { try { putCart(addToCart(cart, l, k)); setErr(''); } catch (e) { wrong(e); } };
+  const change = (l, k) => { try { putCart(setQty(cart, l, k)); setErr(''); } catch (e) { wrong(e); } };
+  // the calculator's whole list at once: what is already in the cart is topped up, never doubled
+  const addMany = (list) => {
+    try {
+      let c = cart;
+      for (const { listing, qty } of list) c = c.some((x) => x.listingId === listing.id) ? setQty(c, listing, Math.max(qty, c.find((x) => x.listingId === listing.id).qty)) : addToCart(c, listing, qty);
+      putCart(c); setErr(''); setSaid(T(`${n(list.length)} রকম সার ঝুড়িতে আছে।`, `${list.length} fertiliser${list.length > 1 ? 's are' : ' is'} in the cart.`));
+    } catch (e) { wrong(e); }
+  };
+  const needsMemo = q2.groups.some((g) => g.items.some((it) => it.fert)), gaps = needsMemo ? memoGaps(memoTo) : [];
   const checkout = () => {
     try {
-      const orders = dokan.placeOrders(cart, { buyer: { id: farmer.id, name: L(farmer.name) }, upazila: upz, method, pay, when, today: isoToday() });
-      setPlaced(orders.map((o) => o.id)); setCart([]); setErr(''); go('orders');
-    } catch (e) { setErr(e.message); }
+      const orders = dokan.placeOrders(cart, { buyer: { id: farmer.id, name: L(farmer.name), ...(needsMemo ? memoTo : {}) }, upazila: upz, method, pay, when, today: isoToday() });
+      if (needsMemo) memoOf(farmer.id).write(memoTo);
+      setPlaced(orders.map((o) => o.id)); putCart([]); setErr(''); setSaid(''); go('orders');
+    } catch (e) { wrong(e); }
   };
   const remember = (l) => { if (!monthly.some((m) => m.listingId === l.id)) dokan.setMonthly(farmer.id, [...monthly, { id: l.id, listingId: l.id, qty: 1, everyDays: 30, last: null }]); };
 
@@ -81,7 +117,7 @@ export default function KrishiDokan() {
   return (
     <div>
       <PageHeader eyebrow={T('কৃষি দোকান', 'Krishi Dokan')} title={T('চাষ আর ঘরের সব কেনাকাটা, এক জায়গায়', 'Everything for the farm and the home, in one place')}
-        subtitle={T(`বীজ, সার, বালাইনাশক, যন্ত্র, মেশিন ভাড়া আর নিত্যপণ্য — ${L(upazila?.name ?? { bn: '', en: '' })} এলাকার বিক্রেতাদের কাছ থেকে, সরাসরি।`, `Seed, fertiliser, crop protection, tools, machine hire and daily groceries — straight from sellers around ${L(upazila?.name ?? { bn: '', en: '' })}.`)}
+        subtitle={T(`বীজ, সার, বালাইনাশক, যন্ত্র, মেশিন ভাড়া আর নিত্যপণ্য, ${L(upazila?.name ?? { bn: '', en: '' })} এলাকার বিক্রেতাদের কাছ থেকে সরাসরি।`, `Seed, fertiliser, crop protection, tools, machine hire and daily groceries, straight from sellers around ${L(upazila?.name ?? { bn: '', en: '' })}.`)}
         tags={['OWN', 'DEMO']} />
 
       <div role="tablist" className="mb-4 flex flex-wrap gap-2">
@@ -92,7 +128,8 @@ export default function KrishiDokan() {
           </button>
         ))}
       </div>
-      {err && <Note tone="warn" className="mb-3">{err}</Note>}
+      {err && <div role="alert"><Note tone="warn" className="mb-3">{err}</Note></div>}
+      {said && !err && tab === 'shop' && <div role="status"><Note tone="ok" className="mb-3">{said} <button type="button" onClick={() => go('cart')} className="font-bold underline cursor-pointer">{T('ঝুড়ি দেখুন', 'See the cart')}</button></Note></div>}
 
       {tab === 'shop' && (
         <div className="space-y-4">
@@ -101,20 +138,37 @@ export default function KrishiDokan() {
               <Search size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
               <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={T('খুঁজুন: ধান বীজ, ইউরিয়া, চাল, স্প্রেয়ার…', 'Search: rice seed, urea, rice, sprayer…')} className="pl-10" aria-label={T('পণ্য খুঁজুন', 'Search products')} />
             </label>
-            <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
-              <Chip on={!cat} onClick={() => setCat(null)}>{T('সব', 'All')}</Chip>
-              {CATEGORIES.map((c) => <Chip key={c.id} on={cat === c.id} hint={needs.categories.includes(c.id)} onClick={() => setCat(c.id)}>{T(c.bn, c.en)}</Chip>)}
+            <div className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-11">
+              <Tile icon={LayoutGrid} on={!cat} onClick={() => setCat(null)}>{T('সব', 'All')}</Tile>
+              {CATEGORIES.map((c) => <Tile key={c.id} icon={CAT_ICON[c.id] ?? Package} on={cat === c.id} hint={needs.categories.includes(c.id)} onClick={() => setCat(c.id)}>{c.id === 'feed' ? T('পশু ও মাছের খাদ্য', 'Animal feed') : c.id === 'organic' ? T('জৈব সার', 'Organic') : T(c.bn, c.en)}</Tile>)}
             </div>
             <p className="mt-2 text-[12.5px] text-muted">{T('সবুজ ফোঁটা: এই মৌসুমের কাজের জন্য সাধারণত লাগে (কোন পণ্য বা কতটা, তা আপনার ও অফিসের সিদ্ধান্ত)।', 'Green dot: usually needed for this season’s work (which product and how much is for you and the office to decide).')}</p>
           </Card>
 
+          {!cat && !q && (
+            <button type="button" onClick={() => setCat('fertiliser')} className="flex w-full items-center gap-4 rounded-3xl bg-primary-800 p-4 text-left text-white hover:bg-primary-900 cursor-pointer sm:p-5">
+              <span className="flex -space-x-4">{['urea', 'tsp', 'mop'].map((id) => <FertSack key={id} fert={fertById(id)} size={48} />)}</span>
+              <span className="min-w-0"><span className="block text-[18px] font-bold leading-snug">{T('সরকারি দামে সার কিনুন', 'Buy fertiliser at the government price')}</span><span className="block text-[14px] leading-6 text-white/85">{T(`ইউরিয়া কেজি ৳${n(fertById('urea').price)}। জমির মাপ দিলে কতটা লাগবে তাও জানাবে।`, `Urea Tk ${fertById('urea').price} a kg. Give your land size and see how much it takes.`)}</span></span>
+            </button>
+          )}
+          {cat === 'fertiliser' && !q && <FertiliserAisle key={farmer.id} listings={fertHere} areaDec={farmer.area_dec} crop={chosen?.crop?.id} onAddMany={addMany} />}
+          {cat === 'grocery' && !q && <MarketToday upazilaId={upz} />}
           {cat === 'machine' && (
             <Note>{T('যন্ত্র ভাড়া এখানে তখনই আসে যখন কোনো আসল মালিক নিজে নাম ও দাম দেন। ততক্ষণ ', 'Machine hire shows here only when a real owner lists it with their own rate. Meanwhile ')}<Link to="/farmer/machines" className="font-bold underline">{T('যন্ত্র ভাড়ার হিসাব ও বুকিং', 'machine hire costs and bookings')}</Link>{T(' আর ', ' and ')}<Link to="/farmer/truck" className="font-bold underline">{T('ট্রাক ডাকুন', 'book a truck')}</Link>.</Note>
           )}
 
+          {shown.length > 1 && (
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-[14px] text-muted">{T(`${n(shown.length)}টি পণ্য`, `${n(shown.length)} products`)}</p>
+              <Select aria-label={T('সাজান', 'Sort')} value={sort} onChange={(e) => setSort(e.target.value)} className="!w-auto">
+                <option value="best">{T('সাধারণ সাজ', 'Usual order')}</option><option value="low">{T('কম দাম আগে', 'Lowest price first')}</option><option value="high">{T('বেশি দাম আগে', 'Highest price first')}</option><option value="stars">{T('ভালো রেটিং আগে', 'Best rated first')}</option>
+              </Select>
+            </div>
+          )}
           {shown.length === 0 ? <EmptyState icon={Search} title={T('কিছু পাওয়া গেল না', 'Nothing found')} text={T('অন্য শব্দে খুঁজুন বা অন্য ভাগ বাছুন।', 'Try other words or another category.')} /> : (
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {shown.slice(0, 60).map((l) => {
+              {sorted.slice(0, more).map((l) => {
+                const f = fertOf(l), Icon = CAT_ICON[l.category] ?? Package;
                 const sel = sellerOf(l.sellerId);
                 const lic = licenceState(sel, l.category);
                 const inCart = cart.find((c) => c.listingId === l.id)?.qty || 0;
@@ -124,17 +178,18 @@ export default function KrishiDokan() {
                   <li key={l.id}>
                     <Card className="flex h-full flex-col gap-2 p-3.5">
                       <div className="flex gap-3">
-                        <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-primary-50">
-                          {l.crop ? <CropPicture crop={l.crop} className="h-full w-full object-cover" sizes="64px" alt="" /> : <div className="grid h-full w-full place-items-center text-primary-700"><Package size={24} /></div>}
+                        <div className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-primary-50">
+                          {f ? <FertSack fert={f} size={50} /> : l.crop ? <CropPicture crop={l.crop} className="h-full w-full object-cover" sizes="64px" alt="" /> : <div className="grid h-full w-full place-items-center text-primary-700"><Icon size={26} /></div>}
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="text-[15.5px] font-bold leading-tight">{L(l.name)}</p>
                           <p className="text-[12.5px] text-muted">{T(categoryOf(l.category)?.bn, categoryOf(l.category)?.en)}{(l.variety || l.grade || l.ingredient) && ` · ${l.variety || l.grade || l.ingredient}`}</p>
-                          <p className="mt-0.5 text-[17px] font-extrabold text-primary-800">৳{n(l.price)} <span className="text-[12.5px] font-semibold text-muted">/ {unit(l.unit)}</span></p>
+                          <p className="mt-0.5 text-[17px] font-extrabold text-primary-800">৳{n(l.price)} <span className="text-[12.5px] font-semibold text-muted">/ {unit(l.unit, l.bagKg)}</span></p>
+                          {f?.price && <p className="text-[12.5px] font-semibold text-emerald-800">{l.price === maxPrice(l) ? T('সরকারি দাম', 'Government price') : T(`সরকারি দামের চেয়ে ৳${n(maxPrice(l) - l.price)} কম`, `Tk ${n(maxPrice(l) - l.price)} under the government price`)}</p>}
                         </div>
                       </div>
                       <p className="text-[12.5px] text-muted">
-                        {L(sel?.name ?? { bn: '', en: '' })}{score.stars != null && <span className="ml-1 inline-flex items-center gap-0.5 text-amber-700"><Star size={11} fill="currentColor" />{num(score.stars, 1, s.lang)}</span>}
+                        {L(sel?.name ?? { bn: '', en: '' })}{score.stars != null && <span className="ml-1 inline-flex items-center gap-0.5 text-amber-700"><Star size={11} fill="currentColor" />{num(score.stars, s.lang, { dp: 1 })}</span>}
                         {!service && ` · ${T(`মজুত ${n(l.stock)}`, `${n(l.stock)} in stock`)}`}
                       </p>
                       {lic === 'checked' && <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-emerald-800"><BadgeCheck size={13} />{T('লাইসেন্স অফিস দেখেছে', 'Licence seen by the office')}</span>}
@@ -153,8 +208,15 @@ export default function KrishiDokan() {
               })}
             </ul>
           )}
-          <Note tone="gold">{T('নমুনা দোকানের নাম আর দাম বানানো (DEMO), কোনো আসল দোকান বা সরকারি দাম নয়। আসল বিক্রেতা নিজের দাম নিজে দেন (OWN)। অর্ডার এখন একই ব্রাউজারের ট্যাবগুলোর মধ্যে যায়; ফোন থেকে ফোনে যেতে সার্ভার রুট লাগবে, যা এখনো বানানো হয়নি।', 'Sample shops’ names and prices are invented (DEMO), not any real shop or government price. Real sellers type their own prices (OWN). Orders travel between tabs of this browser for now; phone to phone needs a server route, which is not built yet.')}</Note>
+          {sorted.length > more && <div className="text-center"><Button variant="secondary" onClick={() => setMore(more + 24)}>{T(`আরও ${n(Math.min(24, sorted.length - more))}টি দেখুন`, `Show ${Math.min(24, sorted.length - more)} more`)}</Button></div>}
+          <Note tone="gold">{T('নমুনা দোকানের নাম আর দাম বানানো (DEMO), কোনো আসল দোকান নয়; শুধু ইউরিয়া, টিএসপি, ডিএপি ও এমওপির দাম সরকারি। আসল বিক্রেতা নিজের দাম নিজে দেন (OWN)। অর্ডার এখন একই ব্রাউজারের ট্যাবগুলোর মধ্যে যায়; ফোন থেকে ফোনে যেতে সার্ভার রুট লাগবে, যা এখনো বানানো হয়নি।', 'Sample shops’ names and prices are invented (DEMO), not any real shop; only the urea, TSP, DAP and MoP prices are the government’s. Real sellers type their own prices (OWN). Orders travel between tabs of this browser for now; phone to phone needs a server route, which is not built yet.')}</Note>
         </div>
+      )}
+
+      {tab === 'shop' && count > 0 && (
+        <button type="button" onClick={() => go('cart')} className="sticky bottom-24 z-30 mx-auto mt-4 flex min-h-12 w-full max-w-md items-center justify-between gap-3 rounded-full bg-primary-800 px-5 text-[15px] font-bold text-white shadow-lg hover:bg-primary-900 cursor-pointer lg:bottom-28">
+          <span className="inline-flex items-center gap-2"><ShoppingCart size={18} />{T(`ঝুড়িতে ${n(cart.length)} রকম`, `${n(cart.length)} in the cart`)}</span><span>৳{n(q2.total)}</span>
+        </button>
       )}
 
       {tab === 'cart' && (
@@ -170,7 +232,7 @@ export default function KrishiDokan() {
                       const l = db.listings.find((x) => x.id === it.listingId);
                       return (
                         <li key={it.listingId} className="flex items-center gap-3 py-2">
-                          <span className="min-w-0 flex-1 text-[14px]"><b>{L(it.name)}</b><span className="block text-[12.5px] text-muted">৳{n(it.price)} / {unit(it.unit)}</span>
+                          <span className="min-w-0 flex-1 text-[14px]"><b>{L(it.name)}</b><span className="block text-[12.5px] text-muted">৳{n(it.price)} / {unit(it.unit, it.bagKg)}</span>
                             {categoryOf(l?.category)?.service && <label className="mt-1 block text-[12px] font-semibold">{T('কাজের দিন', 'Job day')}<input type="date" min={isoToday()} value={when[it.listingId] || ''} onChange={(e) => setWhen({ ...when, [it.listingId]: e.target.value })} className="ml-2 h-9 rounded-lg border border-border px-2" /></label>}</span>
                           <Stepper value={it.qty} onMinus={() => change(l, it.qty - 1)} onPlus={() => add(l)} n={n} />
                           <span className="w-20 text-right text-[14px] font-bold">৳{n(it.total)}</span>
@@ -188,11 +250,21 @@ export default function KrishiDokan() {
               <p className="mt-3 text-[15px] font-bold">{T('কীভাবে দেবেন', 'How you pay')}</p>
               <Choice value={pay} onChange={setPay} options={[['cod', T('পেলে টাকা', 'Cash on delivery')], ['escrow', T('আগে, এসক্রোতে', 'Ahead, in escrow')]]} />
               <p className="mt-1 text-[12px] text-muted">{pay === 'escrow' ? T('টাকা ধরে রাখা হয়, আপনি কোড বললে তবেই বিক্রেতা পান; বাতিল হলে ফেরত। (ডেমো এসক্রো, আসল টাকা নয়)', 'Held until you read out the code; refunded if cancelled. (Demo escrow, no real money)') : T('পণ্য হাতে পেয়ে কোড বলুন, তারপর টাকা দিন।', 'Read out the code when you have the goods, then pay.')}</p>
+              {needsMemo && (
+                <div className="mt-3 border-t border-border pt-3">
+                  <p className="text-[15px] font-bold">{T('সারের ক্যাশ মেমোর জন্য', 'For the fertiliser cash memo')}</p>
+                  <label className="mt-1.5 block text-[13px] font-semibold">{T('ঠিকানা (গ্রাম, ইউনিয়ন)', 'Address (village, union)')}<Input value={memoTo.address} maxLength={120} autoComplete="street-address" onChange={(e) => setMemoTo({ ...memoTo, address: e.target.value })} /></label>
+                  <label className="mt-1.5 block text-[13px] font-semibold">{T('মোবাইল', 'Mobile')}<Input value={memoTo.mobile} type="tel" inputMode="tel" maxLength={20} autoComplete="tel" placeholder="01XXXXXXXXX" onChange={(e) => setMemoTo({ ...memoTo, mobile: e.target.value })} /></label>
+                  {memoTo.mobile && !cleanMobile(memoTo.mobile) && <p className="mt-1 text-[13px] font-semibold text-red-700">{T('১১ অঙ্কের মোবাইল নম্বর দিন, ০১ দিয়ে শুরু।', 'Give an 11-digit mobile number starting with 01.')}</p>}
+                  <p className="mt-1 text-[12.5px] leading-5 text-muted">{T('সার বিক্রির মেমোতে এগুলো লেখার নিয়ম। এই ফোনেই থাকে, আর যে দোকান থেকে কিনছেন শুধু তার মেমোতে যায়।', 'The rules ask for these on a fertiliser memo. They stay on this device and go only on the memo of the shop you buy from.')}</p>
+                </div>
+              )}
               <dl className="mt-3 space-y-1 border-t border-border pt-3 text-[14px]">
                 {q2.groups.map((g) => <div key={g.sellerId} className="flex justify-between"><dt className="truncate pr-2 text-muted">{L(sellerOf(g.sellerId)?.name ?? { bn: '', en: '' })}</dt><dd>৳{n(g.total)}</dd></div>)}
                 <div className="flex justify-between pt-1 text-[16px] font-extrabold"><dt>{T('মোট', 'Total')}</dt><dd>৳{n(q2.total)}</dd></div>
               </dl>
-              <Button onClick={checkout} className="mt-3 w-full">{T(`অর্ডার দিন (${n(q2.groups.length)} দোকান)`, `Place order (${n(q2.groups.length)} shop${q2.groups.length > 1 ? 's' : ''})`)}</Button>
+              <Button onClick={checkout} disabled={gaps.length > 0} className="mt-3 w-full">{T(`অর্ডার দিন (${n(q2.groups.length)} দোকান)`, `Place order (${n(q2.groups.length)} shop${q2.groups.length > 1 ? 's' : ''})`)}</Button>
+              {gaps.length > 0 && <p className="mt-1.5 text-center text-[13px] text-muted">{T('ঠিকানা ও মোবাইল দিলে অর্ডার দেওয়া যাবে।', 'Give the address and mobile to place the order.')}</p>}
             </Card>
           </div>
         )
@@ -217,10 +289,12 @@ export default function KrishiDokan() {
                   {OPEN.has(o.status) && <p className="mt-2 rounded-xl bg-primary-50 px-3 py-2 text-[14px]">{T('হাতে পেলে এই কোড বলুন: ', 'Read out this code when you get it: ')}<b className="font-mono text-[18px] tracking-widest">{dokan.codeFor(o.id, farmer.id) ?? '——'}</b> <span className="text-[12px] text-muted">{T('(আগে কাউকে বলবেন না)', '(tell no one before then)')}</span></p>}
                   {o.status === 'refused' && <p className="mt-2 text-[13px] text-rose-800">{T('কারণ: ', 'Reason: ')}{o.log[o.log.length - 1].note}</p>}
                   <div className="mt-2 flex flex-wrap gap-2">
-                    {['placed', 'accepted'].includes(o.status) && <Button variant="secondary" onClick={() => { try { dokan.act(o.id, (x, ls) => buyerCancel(x, { buyerId: farmer.id, at: new Date().toISOString() }, ls)); } catch (e) { setErr(e.message); } }}>{T('বাতিল করুন', 'Cancel')}</Button>}
+                    {o.items.some((it) => it.fert) && <Button variant="secondary" aria-expanded={openMemo === o.id} onClick={() => setOpenMemo(openMemo === o.id ? null : o.id)}><FileText size={15} />{T('ক্যাশ মেমো', 'Cash memo')}</Button>}
+                    {['placed', 'accepted'].includes(o.status) && <Button variant="secondary" onClick={() => { try { dokan.act(o.id, (x, ls) => buyerCancel(x, { buyerId: farmer.id, at: new Date().toISOString() }, ls)); } catch (e) { wrong(e); } }}>{T('বাতিল করুন', 'Cancel')}</Button>}
                     {o.status === 'delivered' && !o.rating && [5, 4, 3, 2, 1].map((k) => <button key={k} type="button" onClick={() => dokan.act(o.id, (x) => rateOrder(x, { buyerId: farmer.id, stars: k, at: new Date().toISOString() }))} className="inline-flex min-h-10 items-center gap-1 rounded-full px-3 text-[13px] ring-1 ring-border hover:bg-amber-50"><Star size={13} className="text-amber-600" />{n(k)}</button>)}
                     {o.rating && <span className="inline-flex items-center gap-1 text-[13px] text-amber-800"><Star size={13} fill="currentColor" />{T(`আপনি দিয়েছেন ${n(o.rating.stars)}`, `You gave ${o.rating.stars}`)}</span>}
                   </div>
+                  {openMemo === o.id && <CashMemo memo={cashMemo(o, sellerOf(o.sellerId))} onBlocked={() => setErr(T('ব্রাউজার প্রিন্টের জানালা আটকে দিয়েছে। পপ-আপের অনুমতি দিন।', 'The browser blocked the print window. Allow pop-ups.'))} />}
                 </Card></li>
               );
             })}
@@ -252,8 +326,8 @@ export default function KrishiDokan() {
           {monthly.length > 0 && <Button className="mt-3" onClick={() => {
             let c = cart;
             const errs = [];
-            for (const m of (due.length ? due : monthly)) { const l = db.listings.find((x) => x.id === m.listingId); if (!l) continue; try { c = addToCart(c, l, m.qty); } catch (e) { errs.push(`${L(l.name)}: ${e.message}`); } }
-            setCart(c); dokan.setMonthly(farmer.id, monthly.map((m) => ({ ...m, last: isoToday() })));
+            for (const m of (due.length ? due : monthly)) { const l = db.listings.find((x) => x.id === m.listingId); if (!l) continue; try { c = addToCart(c, l, m.qty); } catch (e) { errs.push(`${L(l.name)}: ${sayError(e.message, s.lang)}`); } }
+            putCart(c); dokan.setMonthly(farmer.id, monthly.map((m) => ({ ...m, last: isoToday() })));
             setErr(errs.join('; ')); go('cart');
           }}><ShoppingCart size={16} />{due.length ? T(`সময় হওয়া ${n(due.length)}টি ঝুড়িতে দিন`, `Put the ${due.length} due item${due.length > 1 ? 's' : ''} in the cart`) : T('সব ঝুড়িতে দিন', 'Put all in the cart')}</Button>}
         </Card>
@@ -280,12 +354,27 @@ export default function KrishiDokan() {
   );
 }
 
-function Chip({ on, hint, onClick, children }) {
+function Tile({ icon: Icon, on, hint, onClick, children }) {
   return (
     <button type="button" onClick={onClick} aria-pressed={on}
-      className={`relative inline-flex min-h-10 shrink-0 items-center rounded-full px-3.5 text-[13.5px] font-semibold transition ${on ? 'bg-primary-700 text-white' : 'bg-white text-ink ring-1 ring-border hover:bg-primary-50'}`}>
-      {children}{hint && <span aria-hidden="true" className="ml-1.5 h-2 w-2 rounded-full bg-emerald-500" />}
+      className={`relative flex min-h-[78px] flex-col items-center justify-center gap-1 rounded-2xl px-1 py-2 text-center text-[13px] font-semibold leading-tight transition cursor-pointer ${on ? 'bg-primary-700 text-white' : 'bg-canvas text-ink hover:bg-primary-50'}`}>
+      <Icon size={22} className={on ? '' : 'text-primary-700'} />{children}{hint && <span aria-hidden="true" className="absolute right-2 top-2 h-2 w-2 rounded-full bg-emerald-500" />}
     </button>
+  );
+}
+// Today's retail prices from the district's own DAM office, beside the shops' groceries, so a farmer can compare.
+function MarketToday({ upazilaId }) {
+  const { T, L, s } = useStore();
+  const p = useMemo(() => farmPrices(upazilaId), [upazilaId]);
+  if (!p) return null;
+  const n = (v) => num(v, s.lang), items = p.groups.filter((g) => ['rice', 'pulses', 'veg', 'spices'].includes(g.id)).flatMap((g) => g.items.slice(0, 3));
+  const day = p.date?.split('-').reverse().join('-');
+  return (
+    <Card className="p-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-2"><p className="text-[16px] font-bold">{T('জেলার খুচরা বাজারদর, মিলিয়ে নিন', 'The district’s retail prices, to compare')}</p><Tags list={['RECORD']} /></div>
+      <p className={`text-[13px] ${p.age.level === 'fresh' ? 'text-muted' : 'font-semibold text-amber-800'}`}>{day ? T(`জেলা কৃষি বিপণন অফিস, ${bnDigits(day)}`, `District agricultural marketing office, ${day}`) : T('জেলা কৃষি বিপণন অফিস; তারিখ লেখা নেই', 'District agricultural marketing office; no date given')} <a href={p.url} target="_blank" rel="noopener noreferrer" className="underline">{T('সূত্র', 'Source')}</a></p>
+      <ul className="mt-2 grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">{items.map((it) => <li key={it.name} className="flex justify-between gap-3 border-b border-border py-1.5 text-[14px]"><span className="min-w-0">{it.name}</span><b className="shrink-0">৳{n(it.low)}{it.high > it.low && `–${n(it.high)}`}</b></li>)}</ul>
+    </Card>
   );
 }
 function Stepper({ value, onMinus, onPlus, n }) {

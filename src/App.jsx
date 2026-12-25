@@ -102,7 +102,6 @@ const NakshiHome = load(() => import('./pages/public/NakshiHome'));
 function HomeByLook() { const [look] = useLook(); return look === 'nakshi' ? page(<NakshiHome />) : <Home />; }
 const FarmerCredit = load(() => import('./pages/farmer/CreditPassport'));
 const KrishiDokan = load(() => import('./pages/farmer/KrishiDokan'));
-const SellerDesk = load(() => import('./pages/seller/SellerDesk'));
 const Triage = load(() => import('./pages/officer/Triage'));
 const Planting = load(() => import('./pages/officer/Planting'));
 const Upazila = load(() => import('./pages/officer/UpazilaSupply'), 'Upazila');
@@ -201,6 +200,7 @@ export default function App() {
           <Route index element={page(<SellerOverview />)} />
           <Route path="orders" element={page(<SellerSection section="orders" />)} />
           <Route path="products" element={page(<SellerSection section="products" />)} />
+          <Route path="fertiliser" element={page(<SellerSection section="fertiliser" />)} />
           <Route path="shop" element={page(<SellerSection section="shop" />)} />
           <Route path="sales" element={page(<SellerSection section="sales" />)} />
           <Route path="samples" element={page(<SellerSamples />)} />

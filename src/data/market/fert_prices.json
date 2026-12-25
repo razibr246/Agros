@@ -1,0 +1,31 @@
+{
+  "note": "What a farmer pays, taka a kg, fixed by the government. Written by scripts/fetch/fert-prices.mjs; do not edit by hand.",
+  "prices": {
+    "urea": 27,
+    "tsp": 27,
+    "dap": 21,
+    "mop": 20
+  },
+  "since": "2023-04-10",
+  "checked": "2026-12-25",
+  "sources": {
+    "moa": {
+      "name": {
+        "bn": "কৃষি মন্ত্রণালয়ের আদেশের খবর",
+        "en": "Ministry of Agriculture price notice"
+      },
+      "url": "https://moa.gov.bd/pages/news/69403168c4774958d7b43a7a",
+      "date": "2023-04-11"
+    },
+    "badc": {
+      "name": {
+        "bn": "বিএডিসি, সারের বিক্রয়মূল্য",
+        "en": "BADC, fertiliser selling price"
+      },
+      "url": "https://badc.gov.bd/pages/static-pages/6922de64933eb65569e1a54d",
+      "date": "2024-08-28"
+    }
+  },
+  "review": [],
+  "history": []
+}

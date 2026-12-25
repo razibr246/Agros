@@ -3,7 +3,7 @@
 // same checks (replyCheck.js). A failed check is asked for once more with the problems named, then repaired; if it
 // still fails, the rule engine (chakraLLM.js via the voice brain) answers instead and the reply says so.
 // Pure: the model is passed in as llm(messages) -> Promise<string>, so this runs in Node tests with a stub.
-import { searchRAG } from './chakraLLM.js';
+import { searchRAG, mayRead } from './chakraLLM.js';
 import { checkReply, retryNote, repairReply, stripCitations } from './replyCheck.js';
 import { bnDigits } from './dates.js';
 
@@ -102,7 +102,7 @@ export function relevantPassages(question, passages, data) {
   });
 }
 export function passagesFor(question, data) {
-  const given = data?.rag_context ?? searchRAG(question, { topK: 3 }).map((h) => ({ id: h.id, title: h.title, bn: h.bn, en: h.en, ...(h.metadata?.cite ? { cite: h.metadata.cite } : {}) }));
+  const given = data?.rag_context ?? searchRAG(question, { topK: 3, allow: mayRead() }).map((h) => ({ id: h.id, title: h.title, bn: h.bn, en: h.en, ...(h.metadata?.cite ? { cite: h.metadata.cite } : {}) }));
   return relevantPassages(question, given, data).slice(0, 4);
 }
 

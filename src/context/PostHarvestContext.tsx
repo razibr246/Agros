@@ -2,7 +2,6 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import {
   BUYER_ACCOUNTS,
   SEED_BALANCES,
-  SEED_COMMUNITY_POSTS,
   SEED_FARMER_PROFILES,
   SEED_LOTS,
   SEED_ORDERS,
@@ -20,6 +19,7 @@ import type {
   UpazilaBalance,
 } from '../types/postHarvest';
 import { sha256Hex } from '../engine/packets';
+import { mergePosts, packPosts, samplePosts, setPoolKg, toggleLike, trimMedia } from '../engine/chatal';
 import { enqueueAction, flushQueue } from '../engine/offlineQueue';
 
 const STORAGE_KEY = 'agros_post_harvest_v2';
@@ -52,7 +52,7 @@ const DEFAULT_STATE: PostHarvestState = {
   balances: SEED_BALANCES,
   transfers: SEED_TRANSFERS,
   orders: SEED_ORDERS,
-  posts: SEED_COMMUNITY_POSTS,
+  posts: samplePosts(),
   buyers: BUYER_ACCOUNTS,
   activeBuyerId: BUYER_ACCOUNTS[0].id,
   farmerProfiles: SEED_FARMER_PROFILES,
@@ -70,7 +70,7 @@ function loadState(): PostHarvestState {
       balances: Array.isArray(parsed.balances) ? parsed.balances : DEFAULT_STATE.balances,
       transfers: Array.isArray(parsed.transfers) ? parsed.transfers : DEFAULT_STATE.transfers,
       orders: Array.isArray(parsed.orders) ? parsed.orders : DEFAULT_STATE.orders,
-      posts: Array.isArray(parsed.posts) ? parsed.posts : DEFAULT_STATE.posts,
+      posts: mergePosts(parsed.posts),
       buyers: Array.isArray(parsed.buyers) ? parsed.buyers : DEFAULT_STATE.buyers,
       activeBuyerId: parsed.activeBuyerId || DEFAULT_STATE.activeBuyerId,
       farmerProfiles: Array.isArray(parsed.farmerProfiles) ? parsed.farmerProfiles : DEFAULT_STATE.farmerProfiles,
@@ -81,6 +81,9 @@ function loadState(): PostHarvestState {
     return DEFAULT_STATE;
   }
 }
+
+// what is saved: everything as it is, but of the sample posts only what this person did to them
+const pack = (state: PostHarvestState) => JSON.stringify({ ...state, posts: packPosts(state.posts) });
 
 const PostHarvestContext = createContext<any>(null);
 
@@ -151,7 +154,7 @@ export function PostHarvestProvider({ children }: { children: any }) {
 
   useEffect(() => {
     try {
-      const next = JSON.stringify(state);
+      const next = pack(state);
       if (localStorage.getItem(STORAGE_KEY) !== next) {
         localStorage.setItem(STORAGE_KEY, next);
       }
@@ -168,7 +171,7 @@ export function PostHarvestProvider({ children }: { children: any }) {
       try {
         const parsed = JSON.parse(e.newValue);
         if (!parsed || !Array.isArray(parsed.lots)) return;
-        setState((prev) => (JSON.stringify(prev) === e.newValue ? prev : loadState()));
+        setState((prev) => (pack(prev) === e.newValue ? prev : loadState()));
       } catch {
         // ignore malformed external write
       }
@@ -441,91 +444,32 @@ export function PostHarvestProvider({ children }: { children: any }) {
     }));
   };
 
-  const addCommunityPost = (postInput: {
-    authorName: string;
-    authorRole: 'farmer' | 'officer';
-    upazilaId: string;
-    upazilaEn: string;
-    upazilaBn: string;
-    category: CommunityPost['category'];
-    title: string;
-    body: string;
-    voiceDurationSec?: number;
-    poolTargetKg?: number;
-  }) => {
-    const newPost: CommunityPost = {
+  // Krishi Chatal: rules in engine/chatal.js. Everything here stays on this device.
+  const editPost = (id: string, change: (p: any) => any) =>
+    setState((prev) => ({ ...prev, posts: prev.posts.map((p) => (p.id === id ? change(p) : p)) }));
+
+  const addCommunityPost = (post: Partial<CommunityPost> & { body: any; title: any }) => {
+    const newPost = {
+      ...post,
       id: `POST-${Date.now()}`,
-      authorName: { en: postInput.authorName, bn: postInput.authorName },
-      authorRole: postInput.authorRole,
-      upazila: { en: postInput.upazilaEn, bn: postInput.upazilaBn },
-      upazilaId: postInput.upazilaId,
-      category: postInput.category,
-      title: { en: postInput.title, bn: postInput.title },
-      body: { en: postInput.body, bn: postInput.body },
-      voiceDurationSec: postInput.voiceDurationSec,
-      poolTargetKg: postInput.category === 'truck-pool' ? postInput.poolTargetKg || 5000 : undefined,
-      poolCurrentKg: postInput.category === 'truck-pool' ? 250 : undefined,
-      verifiedReply:
-        postInput.category === 'help'
-          ? {
-              en: 'Crop Doctor AI + SAAO Queued: Preliminary triage logged; confirm photo & 7-day PHI before spraying.',
-              bn: 'ফসলের ডাক্তার এআই + SAAO সংযুক্ত: প্রাথমিক পর্যালোচনা নথিভুক্ত হয়েছে; স্প্রের আগে ছবি ও ৭-দিন PHI যাচাই করুন।',
-            }
-          : undefined,
       replies: [],
-      likes: 1,
+      likes: 0,
       createdAt: new Date().toISOString(),
-    };
-    setState((prev) => ({ ...prev, posts: [newPost, ...prev.posts] }));
+    } as CommunityPost;
+    setState((prev) => ({ ...prev, posts: trimMedia([newPost, ...prev.posts]) }));
     return newPost;
   };
 
-  const joinTruckPool = (postId: string, addKg = 200) => {
-    setState((prev) => ({
-      ...prev,
-      posts: prev.posts.map((p) =>
-        p.id === postId && p.poolTargetKg
-          ? { ...p, poolCurrentKg: Math.min(p.poolTargetKg, (p.poolCurrentKg || 0) + addKg) }
-          : p,
-      ),
+  const removeCommunityPost = (id: string) =>
+    setState((prev) => ({ ...prev, posts: prev.posts.filter((p) => p.id !== id || p.sample) }));
+  const setTruckPoolKg = (id: string, kg: number) => editPost(id, (p) => setPoolKg(p, kg));
+  const likePost = (id: string) => editPost(id, toggleLike);
+  const savePost = (id: string) => editPost(id, (p) => ({ ...p, saved: !p.saved }));
+  const addCommunityReply = (id: string, reply: any) =>
+    editPost(id, (p) => ({
+      ...p,
+      replies: [...(p.replies || []), { ...reply, id: `rep-${Date.now()}`, createdAt: new Date().toISOString() }],
     }));
-  };
-
-  const likePost = (postId: string) => {
-    setState((prev) => ({
-      ...prev,
-      posts: prev.posts.map((p) => (p.id === postId ? { ...p, likes: p.likes + 1 } : p)),
-    }));
-  };
-
-  const addCommunityReply = (
-    postId: string,
-    authorName: string,
-    authorRole: 'farmer' | 'officer',
-    text: string,
-  ) => {
-    if (!text.trim()) return;
-    setState((prev) => ({
-      ...prev,
-      posts: prev.posts.map((p) =>
-        p.id === postId
-          ? {
-              ...p,
-              replies: [
-                ...(p.replies || []),
-                {
-                  id: `rep-${Date.now()}`,
-                  authorName,
-                  authorRole,
-                  text: text.trim(),
-                  at: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                },
-              ],
-            }
-          : p,
-      ),
-    }));
-  };
 
   const advanceOrderPipeline = (orderId: string) => {
     setState((prev) => ({
@@ -607,7 +551,9 @@ export function PostHarvestProvider({ children }: { children: any }) {
         advanceTransferStatus,
         addCommunityPost,
         addCommunityReply,
-        joinTruckPool,
+        setTruckPoolKg,
+        removeCommunityPost,
+        savePost,
         likePost,
         resetPostHarvestDemo,
       }}

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, Link, Outlet, useLocation } from 'react-router-dom';
 import {
-  LayoutDashboard, ClipboardList, Package, Store, BarChart3, Eye, LogOut, Globe, X,
+  LayoutDashboard, ClipboardList, FlaskConical, Package, Store, BarChart3, Eye, LogOut, Globe, X,
 } from 'lucide-react';
 import { useStore } from '../store';
 import { useAccounts } from '../accounts/AccountsProvider';
@@ -51,6 +51,7 @@ export default function SellerLayout() {
     { to: '/seller', end: true, icon: LayoutDashboard, label: T('সারসংক্ষেপ', 'Overview') },
     { to: '/seller/orders', icon: ClipboardList, label: T('অর্ডার', 'Orders') },
     { to: '/seller/products', icon: Package, label: T('পণ্য', 'Products') },
+    { to: '/seller/fertiliser', icon: FlaskConical, label: T('সার', 'Fertiliser') },
     { to: '/seller/shop', icon: Store, label: T('দোকান ও লাইসেন্স', 'Shop & licences') },
     { to: '/seller/sales', icon: BarChart3, label: T('বিক্রি', 'Sales') },
     { to: '/seller/samples', icon: Eye, label: T('নমুনা', 'Samples') },

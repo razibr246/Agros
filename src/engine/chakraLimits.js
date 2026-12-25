@@ -4,13 +4,15 @@
 // the reply checks (engine/replyCheck.js); the per-hour rate limit in api/agent.js is unchanged.
 export const CHAKRA_LIMITS = Object.freeze({
   messageChars: 12000,       // one message typed or pasted (was 4000; a long notice or soil report fits)
-  contextTokens: 300000,     // the whole request Chakra may send (history + app data + prompt), estimated tokens
-  historyTokens: 240000,     // of that, the earlier turns of this chat; the oldest drop first (was ~60k by characters).
-                             // Gemini reads about 1M tokens; the rest of the budget is the app data (<= 160 KB) and
+  contextTokens: 500000,     // the whole request Chakra may send (history + app data + prompt), estimated tokens
+  historyTokens: 440000,     // of that, the earlier turns of this chat; the oldest drop first (was 240k until 26 Dec 2026).
+                             // Every Gemini model used here reads 1,048,576 tokens (its own model page, 26 Dec 2026); the rest of the budget is the app data (<= 160 KB) and
                              // the system prompt. Estimated with estTokens below, not a model tokenizer.
   historyTurns: 2000,        // earlier turns sent with each message (was 80): in practice the token budget binds first
   historyTurnChars: 8000,    // each earlier turn, clipped (was 4000)
-  historyTotalChars: 1000000, // hard cap in characters (<= ~3 MB of UTF-8 Bangla, under Vercel's 4.5 MB body limit)
+  historyTotalChars: 1200000, // hard cap in characters (<= ~3.6 MB of UTF-8 Bangla, under Vercel's 4.5 MB body limit)
+  slimTokens: 100000,        // a free Gemini key's copy (engine/chakraPack.js longChat): measured on 26 Dec 2026, a free key took 296,000
+                             // characters of Bangla in one request and refused 407,000 ("input tokens per minute"). GEMINI_PAID=1 sends it all
   claudeTokens: 150000,      // the Claude fallback gets a trimmed copy that fits its window (fitTokens)
   smallModelChars: 48000,    // what the small fallback model (Qwen2.5-72B on Hugging Face, ~32k tokens) is sent in
                              // all, system prompt included; older turns drop first (fitMessages)

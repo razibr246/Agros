@@ -28,7 +28,7 @@ for (const tbl of requiredPlatformTables) {
   assert.ok(platformSql.includes(`CREATE TABLE IF NOT EXISTS ${tbl}`), `Missing table ${tbl}`);
 }
 
-const requiredAccountTables = ['agros_accounts', 'agros_rate_limits', 'agros_desk_records', 'agros_bazar_posts', 'agros_bazar_offers', 'agros_requests', 'agros_request_messages', 'agros_otp', 'agros_anchors'];
+const requiredAccountTables = ['agros_accounts', 'agros_rate_limits', 'agros_desk_records', 'agros_bazar_posts', 'agros_bazar_offers', 'agros_requests', 'agros_request_messages', 'agros_trips', 'agros_trip_fixes', 'agros_otp', 'agros_anchors', 'agros_chakra_chats'];
 for (const tbl of requiredAccountTables) {
   assert.ok(accountsSql.includes(`CREATE TABLE IF NOT EXISTS ${tbl}`), `Missing accounts table ${tbl}`);
 }

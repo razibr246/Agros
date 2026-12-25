@@ -7,7 +7,7 @@ This is an honest snapshot of the controls in this repository. It is not a penet
 - Server credentials are read from server-side environment variables; do not use a `VITE_` prefix.
 - Hosted Vercel calls to `/api/doctor`, `/api/agent` and `/api/tts` use a Redis-backed per-client-IP counter. The default limits are 12 crop-photo reviews, 60 agent turns and 120 speech requests per hour. The limiter hashes the Vercel-provided client IP before using it in a Redis key, sends `Retry-After` on a limit response, and fails closed if its store or trusted IP header is unavailable.
 - These AI limits are abuse and cost controls, **not user authentication**. A shared IP can represent several people, and a determined caller can use another IP. Configure Vercel Firewall rules as an additional deployment control for the AI routes; Vercel documents those controls at [WAF rate limiting](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting).
-- The production Vercel configuration adds `nosniff`, frame denial, a referrer policy and a permissions policy. It does not yet define a Content Security Policy; the app's mapping, imagery and model providers need an audited allowlist before one can be safely enforced.
+- The production Vercel configuration (`vercel.json`) adds `nosniff`, frame denial, a referrer policy, a permissions policy, and a baseline Content Security Policy (CSP). Note that `script-src` still allows `'unsafe-inline'` and `connect-src` permits `https: wss:`, so tightening the CSP allowlist remains open before full production rollout.
 - Crop photo review asks for per-image consent before sending the resized photo and displayed field context to a configured cloud AI service. EXIF GPS metadata is removed in the browser; the model request does not include the farmer's name. The offline check runs locally.
 
 ## Accounts (24 Dec 2026)
@@ -22,7 +22,7 @@ This is an honest snapshot of the controls in this repository. It is not a penet
 
 ## Messages and plans boards are disabled in production
 
-The farmer and officer accounts in this prototype are selectable sample accounts, not authenticated identities. For that reason, `/api/messages` and `/api/plans` return 503 in hosted Vercel deployments and production builds even if Upstash Redis is configured. This prevents an accidentally configured public database from exposing or accepting unverified messages, plans or advice. The local Vite stand-ins remain in-memory and are for development only.
+The legacy `/api/messages` and `/api/plans` boards have no server-side identity enforcement (distinct from the newer `scrypt`/cookie account system in `api/_accounts.js` and Auth0 platform routes in `api/_platform.js`). For that reason, `/api/messages` and `/api/plans` return 503 in hosted Vercel deployments and production builds even if Upstash Redis is configured. This prevents an accidentally configured public database from exposing or accepting unverified messages, plans or advice. The local Vite stand-ins remain in-memory and are for development only.
 
 Do not remove this production guard until the app has real sign-in, server-side session verification, role and resource authorization (including per-farmer message reads and officer scope), audit logging, and tests for cross-account access. The current UI's Chakra Agent permissions are client-side product rules and do not replace server authorization.
 

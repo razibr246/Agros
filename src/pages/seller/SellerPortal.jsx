@@ -3,7 +3,7 @@ import { Link, Navigate, useOutletContext, useParams } from 'react-router-dom';
 import {
   Store, ClipboardList, Package, BarChart3, ChevronRight, MapPin,
   ShieldCheck, BadgeCheck, ArrowUpRight, Star, TrendingUp, Truck, Award, BookOpen, Plus, Check,
-  Copy, AlertTriangle,
+  Copy, AlertTriangle, FlaskConical,
 } from 'lucide-react';
 import { useStore } from '../../store';
 import { useDokan } from '../../shop/dokanStore';
@@ -147,17 +147,17 @@ export function SellerOverview() {
           </span>
           {openOrders.length > 0 && (
             <Link to="/seller/orders" className="font-bold text-amber-900 underline-offset-2 hover:underline">
-              {T(`${num(openOrders.length, 0, s.lang)}টি অর্ডার অপেক্ষমান`, `${num(openOrders.length, 0, s.lang)} order(s) waiting`)}
+              {T(`${num(openOrders.length, s.lang)}টি অর্ডার অপেক্ষমান`, `${num(openOrders.length, s.lang)} order(s) waiting`)}
             </Link>
           )}
           {lowStock > 0 && (
             <Link to="/seller/products" className="font-semibold text-rose-800 underline-offset-2 hover:underline">
-              {T(`${num(lowStock, 0, s.lang)}টি পণ্যের মজুত কম`, `${num(lowStock, 0, s.lang)} low-stock item(s)`)}
+              {T(`${num(lowStock, s.lang)}টি পণ্যের মজুত কম`, `${num(lowStock, s.lang)} low-stock item(s)`)}
             </Link>
           )}
           {hiddenCount > 0 && (
             <span className="text-muted">
-              {T(`${num(hiddenCount, 0, s.lang)}টি লুকানো পণ্য`, `${num(hiddenCount, 0, s.lang)} hidden`)}
+              {T(`${num(hiddenCount, s.lang)}টি লুকানো পণ্য`, `${num(hiddenCount, s.lang)} hidden`)}
             </span>
           )}
           {catEntries.length > 0 && (
@@ -166,7 +166,7 @@ export function SellerOverview() {
                 const c = categoryOf(catId);
                 return (
                   <span key={catId} className="rounded-full bg-canvas px-2.5 py-0.5 text-[11.5px] font-semibold text-ink/80 ring-1 ring-border">
-                    {c ? T(c.bn, c.en) : catId}: {num(count, 0, s.lang)}
+                    {c ? T(c.bn, c.en) : catId}: {num(count, s.lang)}
                   </span>
                 );
               })}
@@ -195,7 +195,7 @@ export function SellerOverview() {
             {score.stars != null && (
               <span className="inline-flex items-center gap-1 text-amber-200 font-semibold">
                 <Star size={14} className="fill-amber-300 text-amber-300" />
-                {num(score.stars, 1, s.lang)} ({num(score.ratings, 0, s.lang)})
+                {num(score.stars, s.lang, { dp: 1 })} ({num(score.ratings, s.lang)})
               </span>
             )}
           </p>
@@ -218,12 +218,13 @@ export function SellerOverview() {
       </div>
 
       {/* Quick Action Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {[
-          { to: '/seller/orders', icon: ClipboardList, title: T('অর্ডার', 'Orders'), desc: T(`${num(openOrders.length, 0, s.lang)}টি চলমান অর্ডার ব্যবস্থাপনা।`, `Manage ${num(openOrders.length, 0, s.lang)} open orders.`), tone: 'bg-teal-50 text-teal-700 ring-teal-200/70' },
-          { to: '/seller/products', icon: Package, title: T('পণ্য তালিকা', 'Products'), desc: T(`${num(listings.length, 0, s.lang)}টি পণ্য · নিজের দামে যোগ বা সম্পাদনা।`, `${num(listings.length, 0, s.lang)} items · add or edit at your own price.`), tone: 'bg-emerald-50 text-emerald-700 ring-emerald-200/70' },
+          { to: '/seller/orders', icon: ClipboardList, title: T('অর্ডার', 'Orders'), desc: T(`${num(openOrders.length, s.lang)}টি চলমান অর্ডার ব্যবস্থাপনা।`, `Manage ${num(openOrders.length, s.lang)} open orders.`), tone: 'bg-teal-50 text-teal-700 ring-teal-200/70' },
+          { to: '/seller/products', icon: Package, title: T('পণ্য তালিকা', 'Products'), desc: T(`${num(listings.length, s.lang)}টি পণ্য · নিজের দামে যোগ বা সম্পাদনা।`, `${num(listings.length, s.lang)} items · add or edit at your own price.`), tone: 'bg-emerald-50 text-emerald-700 ring-emerald-200/70' },
+          { to: '/seller/fertiliser', icon: FlaskConical, title: T('সার বিক্রি', 'Fertiliser'), desc: T('সরকারি দাম বসানো আছে; মূল্যতালিকা, মেমো ও বিক্রির খাতা।', 'Government prices filled in; price board, memos and sales register.'), tone: 'bg-lime-50 text-lime-800 ring-lime-200/70' },
           { to: '/seller/shop', icon: Store, title: T('দোকান ও লাইসেন্স', 'Shop & licences'), desc: T('ডেলিভারি খরচ ও সরকারি লাইসেন্স নম্বর।', 'Delivery fees & licence numbers.'), tone: 'bg-sky-50 text-sky-700 ring-sky-200/70' },
-          { to: '/seller/sales', icon: BarChart3, title: T('বিক্রির হিসাব', 'Sales'), desc: T(`মোট বিক্রি ৳${num(score.sales, 0, s.lang)}।`, `Total delivered sales ৳${num(score.sales, 0, s.lang)}.`), tone: 'bg-amber-50 text-amber-800 ring-amber-200/70' },
+          { to: '/seller/sales', icon: BarChart3, title: T('বিক্রির হিসাব', 'Sales'), desc: T(`মোট বিক্রি ৳${num(score.sales, s.lang)}।`, `Total delivered sales ৳${num(score.sales, s.lang)}.`), tone: 'bg-amber-50 text-amber-800 ring-amber-200/70' },
         ].map((item, i) => (
           <Link
             key={item.to}
@@ -270,10 +271,10 @@ export function SellerOverview() {
                         {T(...(ORDER_SAY[o.status] || [o.status, o.status]))}
                       </Badge>
                     </div>
-                    <span className="text-[15px] font-extrabold text-primary-900">৳{num(o.total, 0, s.lang)}</span>
+                    <span className="text-[15px] font-extrabold text-primary-900">৳{num(o.total, s.lang)}</span>
                   </div>
                   <p className="mt-1.5 text-[13.5px] font-medium text-ink">
-                    {o.buyer?.name} · {o.items.map((it) => `${L(it.name)} × ${num(it.qty, 0, s.lang)}`).join(', ')}
+                    {o.buyer?.name} · {o.items.map((it) => `${L(it.name)} × ${num(it.qty, s.lang)}`).join(', ')}
                   </p>
                   <div className="mt-1.5 flex items-center justify-between gap-2 text-[12px] text-muted">
                     <span className="flex items-center gap-1.5">
@@ -328,11 +329,11 @@ export function SellerOverview() {
           <div className="grid grid-cols-2 gap-3 pt-1">
             <div className="rounded-xl bg-teal-50/70 p-3 text-[13px] ring-1 ring-teal-200/70">
               <p className="text-muted text-[12px]">{T('ডেলিভারি খরচ', 'Delivery fee')}</p>
-              <p className="font-extrabold text-teal-950 text-[16px]">৳{num(shop.deliveryFee ?? 0, 0, s.lang)}</p>
+              <p className="font-extrabold text-teal-950 text-[16px]">৳{num(shop.deliveryFee ?? 0, s.lang)}</p>
             </div>
             <div className="rounded-xl bg-emerald-50/70 p-3 text-[13px] ring-1 ring-emerald-200/70">
               <p className="text-muted text-[12px]">{T('ফ্রি ডেলিভারি', 'Free delivery over')}</p>
-              <p className="font-extrabold text-emerald-950 text-[16px]">{shop.freeOver != null ? `৳${num(shop.freeOver, 0, s.lang)}` : '—'}</p>
+              <p className="font-extrabold text-emerald-950 text-[16px]">{shop.freeOver != null ? `৳${num(shop.freeOver, s.lang)}` : '—'}</p>
             </div>
           </div>
         </Card>
@@ -350,7 +351,7 @@ export function SellerOverview() {
               <p className="text-[13px] text-muted">{T('লাইসেন্স যাচাই, অর্ডার ও রেটিংয়ের ভিত্তিতে হিসাব', 'Calculated from verified licences, orders and ratings')}</p>
             </div>
             <span className="rounded-2xl bg-emerald-50 px-3.5 py-2 text-center ring-1 ring-emerald-200">
-              <span className="block font-display text-[26px] font-extrabold leading-none text-emerald-800">{num(trustScore, 0, s.lang)}</span>
+              <span className="block font-display text-[26px] font-extrabold leading-none text-emerald-800">{num(trustScore, s.lang)}</span>
               <span className="block text-[10.5px] font-bold uppercase tracking-wider text-emerald-700">/ 100</span>
             </span>
           </div>
@@ -359,15 +360,15 @@ export function SellerOverview() {
           </div>
           <div className="grid grid-cols-3 gap-2.5 text-center text-[12.5px]">
             <div className="rounded-xl bg-canvas p-2.5">
-              <p className="font-bold text-ink">{num(checkedLicCount, 0, s.lang)}/{num(licenceEntries.length, 0, s.lang)}</p>
+              <p className="font-bold text-ink">{num(checkedLicCount, s.lang)}/{num(licenceEntries.length, s.lang)}</p>
               <p className="text-muted">{T('লাইসেন্স যাচাই', 'Licences')}</p>
             </div>
             <div className="rounded-xl bg-canvas p-2.5">
-              <p className="font-bold text-ink">{num(score.delivered, 0, s.lang)}</p>
+              <p className="font-bold text-ink">{num(score.delivered, s.lang)}</p>
               <p className="text-muted">{T('সম্পন্ন অর্ডার', 'Delivered')}</p>
             </div>
             <div className="rounded-xl bg-canvas p-2.5">
-              <p className="font-bold text-ink">{score.stars != null ? num(score.stars, 1, s.lang) : '—'}</p>
+              <p className="font-bold text-ink">{score.stars != null ? num(score.stars, s.lang, { dp: 1 }) : '—'}</p>
               <p className="text-muted">{T('রেটিং', 'Rating')}</p>
             </div>
           </div>
@@ -383,7 +384,7 @@ export function SellerOverview() {
               <p className="text-[13px] text-muted">{T('কৃষকের বাকি ও পরিশোধের হিসাব রাখুন (এই ব্রাউজারে সংরক্ষিত)', 'Track customer credit & payments (saved in this browser)')}</p>
             </div>
             <span className="rounded-full bg-amber-100 px-3 py-1 text-[12px] font-bold text-amber-950">
-              {T(`বাকি: ৳${num(openUdhaarTotal, 0, s.lang)}`, `Due: ৳${num(openUdhaarTotal, 0, s.lang)}`)}
+              {T(`বাকি: ৳${num(openUdhaarTotal, s.lang)}`, `Due: ৳${num(openUdhaarTotal, s.lang)}`)}
             </span>
           </div>
           <form onSubmit={addUdhaar} className="flex flex-wrap gap-2">
@@ -411,7 +412,7 @@ export function SellerOverview() {
               <li key={entry.id} className="flex items-center justify-between gap-2 rounded-xl border border-border bg-canvas/50 px-3 py-2 text-[13px]">
                 <span className={`min-w-0 truncate font-semibold ${entry.paid ? 'line-through text-muted' : 'text-ink'}`}>{entry.name}</span>
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="font-bold text-primary-900">৳{num(entry.amount, 0, s.lang)}</span>
+                  <span className="font-bold text-primary-900">৳{num(entry.amount, s.lang)}</span>
                   <button
                     type="button"
                     onClick={() => saveUdhaar(udhaar.map((x) => (x.id === entry.id ? { ...x, paid: !x.paid } : x)))}
@@ -447,7 +448,7 @@ export function SellerOverview() {
           <div className="flex flex-wrap gap-2">
             {lowStockItems.map((item) => (
               <span key={item.id} className="rounded-full bg-white px-3 py-1 text-[12.5px] font-semibold text-rose-950 ring-1 ring-rose-200">
-                {L(item.name)} · {T(`বাকি ${num(item.stock, 0, s.lang)}`, `left ${num(item.stock, 0, s.lang)}`)}
+                {L(item.name)} · {T(`বাকি ${num(item.stock, s.lang)}`, `left ${num(item.stock, s.lang)}`)}
               </span>
             ))}
           </div>
@@ -476,10 +477,10 @@ export function SellerOverview() {
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[14.5px] font-bold text-ink">{L(l.name)}</p>
-                  <p className="truncate text-[12px] text-muted">{cat ? T(cat.bn, cat.en) : l.category}{!cat?.service && ` · ${T('মজুত', 'stock')} ${num(l.stock, 0, s.lang)}`}</p>
+                  <p className="truncate text-[12px] text-muted">{cat ? T(cat.bn, cat.en) : l.category}{!cat?.service && ` · ${T('মজুত', 'stock')} ${num(l.stock, s.lang)}`}</p>
                 </div>
                 <span className="shrink-0 text-right">
-                  <span className="block text-[15px] font-extrabold text-primary-900">৳{num(l.price, 0, s.lang)}</span>
+                  <span className="block text-[15px] font-extrabold text-primary-900">৳{num(l.price, s.lang)}</span>
                   <span className="block text-[11px] text-muted">/{l.unit}</span>
                 </span>
               </Link>

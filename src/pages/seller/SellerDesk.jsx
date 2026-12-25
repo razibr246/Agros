@@ -4,7 +4,7 @@
 // the licence number; the office marks it seen. Rules: engine/krishiDokan.js. State: shop/dokanStore.js (this browser).
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Store, Package, ClipboardList, BarChart3, LogOut, Plus, BadgeCheck, ShieldAlert, Eye, EyeOff } from 'lucide-react';
+import { Store, Package, ClipboardList, BarChart3, LogOut, Plus, BadgeCheck, ShieldAlert, Eye, EyeOff, FlaskConical, FileText } from 'lucide-react';
 import { useStore } from '../../store';
 import { PageHeader, Card, Tags, Note, Button, Input, Select, EmptyState } from '../../components/ui';
 import { dokan, useDokan } from '../../shop/dokanStore';
@@ -12,13 +12,17 @@ import { CATEGORIES, LICENCES, UNITS, MACHINE_TYPES, machineOf, categoryOf, lice
 import { UPAZILAS } from '../../data/upazilas';
 import { num } from '../../engine/dates';
 import { upazilaName } from '../../engine/upazilaIds';
+import { cashMemo } from '../../engine/fertiliser';
+import FertiliserDesk, { FERT_PROBLEM } from '../../components/shop/FertiliserDesk';
+import CashMemo from '../../components/shop/CashMemo';
+import { UNIT, sayError } from '../../components/shop/words';
 import { useAccounts } from '../../accounts/AccountsProvider';
 import PasswordSignIn from '../../components/accounts/PasswordSignIn';
 import ConnectPanel from '../../components/accounts/ConnectPanel';
 import PesticideComplianceCard from '../../components/shared/PesticideComplianceCard';
 import OrderTrackerCard from '../../components/shared/OrderTrackerCard';
 
-const PROBLEM = {
+const PROBLEM = { ...FERT_PROBLEM,
   NO_NAME: ['নাম দিন', 'Give a name'], BAD_UNIT: ['একক ঠিক করুন (যন্ত্র ভাড়া: ঘণ্টা, দিন বা বিঘা)', 'Pick a unit (machine hire: hour, day or bigha)'],
   BAD_PRICE: ['দাম পুরো টাকায়, শূন্যের বেশি', 'Price in whole taka, above 0'], BAD_STOCK: ['মজুত পূর্ণ সংখ্যা', 'Stock must be a whole number'],
   NO_VARIETY: ['বীজের জাত লিখুন', 'Write the seed variety'], NO_GRADE: ['সারের গ্রেড লিখুন (যেমন N 46%)', 'Write the fertiliser grade (e.g. N 46%)'],
@@ -39,9 +43,9 @@ export default function SellerDesk({ embedded = false, initialTab } = {}) {
   const [params, setParams] = useSearchParams();
   const tab = initialTab || params.get('tab') || 'orders';
   const go = (t) => setParams({ tab: t }, { replace: true });
-  const n = (v) => num(v, 0, s.lang);
+  const n = (v) => num(v, s.lang);
   const [err, setErr] = useState('');
-  const run = (f) => { try { f(); setErr(''); } catch (e) { setErr(e.message); } };
+  const run = (f) => { try { f(); setErr(''); } catch (e) { setErr(sayError(e.message, s.lang)); } };
 
   if (!me) return <SellerGate T={T} L={L} db={db} />;
   const placeOf = UPAZILAS[me.upazila]?.name ?? { bn: upazilaName(me.upazila, 'bn'), en: upazilaName(me.upazila, 'en') };
@@ -49,7 +53,7 @@ export default function SellerDesk({ embedded = false, initialTab } = {}) {
   const open = orders.filter((o) => OPEN.has(o.status));
   const listings = db.listings.filter((l) => l.sellerId === me.id);
   const score = sellerScore(db.orders, me.id);
-  const TABS = [['orders', ClipboardList, `${T('অর্ডার', 'Orders')}${open.length ? ` (${n(open.length)})` : ''}`], ['products', Package, T('পণ্য', 'Products')], ['shop', Store, T('দোকান ও লাইসেন্স', 'Shop & licences')], ['sales', BarChart3, T('বিক্রি', 'Sales')]];
+  const TABS = [['orders', ClipboardList, `${T('অর্ডার', 'Orders')}${open.length ? ` (${n(open.length)})` : ''}`], ['products', Package, T('পণ্য', 'Products')], ['fertiliser', FlaskConical, T('সার', 'Fertiliser')], ['shop', Store, T('দোকান ও লাইসেন্স', 'Shop & licences')], ['sales', BarChart3, T('বিক্রি', 'Sales')]];
 
   return (
     <div className={embedded ? 'space-y-4' : 'page-shell pb-16 pt-[calc(var(--ag-bar-h,0px)+108px)]'}>
@@ -81,10 +85,11 @@ export default function SellerDesk({ embedded = false, initialTab } = {}) {
       ))}
 
       {tab === 'products' && <Products me={me} listings={listings} T={T} L={L} n={n} />}
+      {tab === 'fertiliser' && <FertiliserDesk key={me.id} me={me} listings={listings} orders={db.orders} />}
       {tab === 'shop' && <ShopProfile me={me} T={T} L={L} />}
       {tab === 'sales' && (
         <div className="grid gap-3 sm:grid-cols-4">
-          {[[T('অর্ডার', 'Orders'), n(score.orders)], [T('পৌঁছেছে', 'Delivered'), n(score.delivered)], [T('বিক্রি (পৌঁছানো)', 'Sales (delivered)'), `৳${n(score.sales)}`], [T('তারা', 'Stars'), score.stars != null ? `${num(score.stars, 1, s.lang)} (${n(score.ratings)})` : '—']].map(([k, v]) => (
+          {[[T('অর্ডার', 'Orders'), n(score.orders)], [T('পৌঁছেছে', 'Delivered'), n(score.delivered)], [T('বিক্রি (পৌঁছানো)', 'Sales (delivered)'), `৳${n(score.sales)}`], [T('তারা', 'Stars'), score.stars != null ? `${num(score.stars, s.lang, { dp: 1 })} (${n(score.ratings)})` : '—']].map(([k, v]) => (
             <Card key={k} className="p-4"><p className="text-[13px] text-muted">{k}</p><p className="text-[24px] font-extrabold">{v}</p></Card>
           ))}
           <p className="text-[12.5px] text-muted sm:col-span-4">{T('শুধু এই দোকানের নিজের অর্ডার থেকে হিসাব।', 'Counted only from this shop’s own orders.')} <Tags list={['RULE']} /></p>
@@ -97,6 +102,7 @@ export default function SellerDesk({ embedded = false, initialTab } = {}) {
 function SellerOrder({ o, me, T, L, n, run }) {
   const [code, setCode] = useState('');
   const [why, setWhy] = useState('');
+  const [memo, setMemo] = useState(false);
   const now = () => new Date().toISOString();
   return (
     <li><Card className="p-4">
@@ -121,7 +127,9 @@ function SellerOrder({ o, me, T, L, n, run }) {
             <Button type="submit" variant="secondary">{T('পারব না', 'Refuse')}</Button>
           </form>
         )}
+        {o.items.some((it) => it.fert) && <Button variant="secondary" aria-expanded={memo} onClick={() => setMemo(!memo)}><FileText size={15} />{T('ক্যাশ মেমো', 'Cash memo')}</Button>}
       </div>
+      {memo && <CashMemo memo={cashMemo(o, me)} />}
     </Card></li>
   );
 }
@@ -143,13 +151,14 @@ function Products({ me, listings, T, L, n }) {
     <div className="grid gap-4 lg:grid-cols-[380px_1fr]">
       <Card className="h-fit p-4">
         <form onSubmit={save} className="space-y-2.5">
+          <Link to="/seller/fertiliser" className="flex items-center gap-2 rounded-xl bg-primary-50 px-3 py-2.5 text-[14px] font-bold text-primary-900 hover:bg-primary-100"><FlaskConical size={17} />{T('সার বেচতে সারের পাতায় যান', 'To sell fertiliser, open the fertiliser page')}</Link>
           <p className="text-[15px] font-bold">{f.id ? T('পণ্য বদলান', 'Edit product') : T('নতুন পণ্য', 'New product')}</p>
-          <label className="block text-[13px] font-semibold">{T('ভাগ', 'Category')}<Select value={f.category} onChange={(e) => setF({ ...f, category: e.target.value, unit: categoryOf(e.target.value)?.service ? 'bigha' : f.unit })}>{CATEGORIES.map((c) => <option key={c.id} value={c.id}>{T(c.bn, c.en)}{c.licence && licenceState(me, c.id) === 'none' ? ' 🔒' : ''}</option>)}</Select></label>
+          <label className="block text-[13px] font-semibold">{T('ভাগ', 'Category')}<Select value={f.category} onChange={(e) => setF({ ...f, category: e.target.value, unit: categoryOf(e.target.value)?.service ? 'bigha' : f.unit })}>{CATEGORIES.filter((c) => c.id !== 'fertiliser').map((c) => <option key={c.id} value={c.id}>{T(c.bn, c.en)}{c.licence && licenceState(me, c.id) === 'none' ? ' 🔒' : ''}</option>)}</Select></label>
           <label className="block text-[13px] font-semibold">{T('নাম', 'Name')}<Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
           {cat?.label === 'machine' && <label className="block text-[13px] font-semibold">{T('যন্ত্রের ধরন', 'Kind of machine')}<Select value={f.machine || ''} onChange={(e) => setF({ ...f, machine: e.target.value, name: f.name || L(machineOf(e.target.value) ?? { bn: '', en: '' }) })}><option value="">—</option>{MACHINE_TYPES.map((m) => <option key={m.id} value={m.id}>{L(m)}</option>)}</Select></label>}
           {cat?.label && cat.label !== 'machine' && <label className="block text-[13px] font-semibold">{cat.label === 'variety' ? T('জাত (প্যাকেটের লেবেল থেকে)', 'Variety (from the packet)') : cat.label === 'grade' ? T('গ্রেড (যেমন N 46%)', 'Grade (e.g. N 46%)') : T('সক্রিয় উপাদান (লেবেল থেকে)', 'Active ingredient (from the label)')}<Input value={f[cat.label]} onChange={(e) => setF({ ...f, [cat.label]: e.target.value })} /></label>}
           <div className="grid grid-cols-3 gap-2">
-            <label className="text-[13px] font-semibold">{T('একক', 'Unit')}<Select value={f.unit} onChange={(e) => setF({ ...f, unit: e.target.value })}>{UNITS.map((u) => <option key={u}>{u}</option>)}</Select></label>
+            <label className="text-[13px] font-semibold">{T('একক', 'Unit')}<Select value={f.unit} onChange={(e) => setF({ ...f, unit: e.target.value })}>{UNITS.map((u) => <option key={u} value={u}>{T(...UNIT[u])}</option>)}</Select></label>
             <label className="text-[13px] font-semibold">{T('দাম ৳', 'Price ৳')}<Input inputMode="numeric" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} /></label>
             {!cat?.service && <label className="text-[13px] font-semibold">{T('মজুত', 'Stock')}<Input inputMode="numeric" value={f.stock} onChange={(e) => setF({ ...f, stock: e.target.value })} /></label>}
           </div>
@@ -162,8 +171,8 @@ function Products({ me, listings, T, L, n }) {
         <ul className="grid gap-2 sm:grid-cols-2">
           {listings.map((l) => (
             <li key={l.id}><Card className={`flex items-center gap-3 p-3 ${l.hidden ? 'opacity-60' : ''}`}>
-              <span className="min-w-0 flex-1 text-[14px]"><b>{L(l.name)}</b><span className="block text-[12.5px] text-muted">{T(categoryOf(l.category)?.bn, categoryOf(l.category)?.en)} · ৳{n(l.price)}/{l.unit}{!categoryOf(l.category)?.service && ` · ${T('মজুত', 'stock')} ${n(l.stock)}`}</span></span>
-              <Button variant="ghost" onClick={() => setF({ ...blank, ...l, name: L(l.name), price: String(l.price), stock: String(l.stock) })}>{T('বদলান', 'Edit')}</Button>
+              <span className="min-w-0 flex-1 text-[14px]"><b>{L(l.name)}</b><span className="block text-[12.5px] text-muted">{T(categoryOf(l.category)?.bn, categoryOf(l.category)?.en)} · ৳{n(l.price)}/{T(...(UNIT[l.unit] ?? [l.unit, l.unit]))}{!categoryOf(l.category)?.service && ` · ${T('মজুত', 'stock')} ${n(l.stock)}`}</span></span>
+              {l.category === 'fertiliser' ? <Link to="/seller/fertiliser" className="px-3 text-[14px] font-bold text-primary-800 underline">{T('সারের পাতায়', 'Fertiliser page')}</Link> : <Button variant="ghost" onClick={() => setF({ ...blank, ...l, name: L(l.name), price: String(l.price), stock: String(l.stock) })}>{T('বদলান', 'Edit')}</Button>}
               <button type="button" onClick={() => dokan.hideListing(l.id, !l.hidden)} aria-label={l.hidden ? T('দেখান', 'Show') : T('লুকান', 'Hide')} className="grid h-10 w-10 place-items-center rounded-full ring-1 ring-border">{l.hidden ? <EyeOff size={15} /> : <Eye size={15} />}</button>
             </Card></li>
           ))}

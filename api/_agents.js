@@ -3,6 +3,7 @@
 // financial circuit-breaker, buyer hub ranking, and Bangladesh geo engines.
 
 import { parseBody } from './_body.js';
+import { rateLimitResponse } from './_rateLimit.js';
 import { setSecurityHeaders, sendErr } from './_platform.js';
 import {
   adkQ10Tool,
@@ -20,6 +21,8 @@ export default async function handler(req, res) {
     res.setHeader('Allow', 'GET, POST, HEAD');
     return sendErr(res, 405, 'Method not allowed.');
   }
+  const blocked = await rateLimitResponse(req, res, { scope: 'agents', limit: 60, windowSeconds: 3600 });
+  if (blocked) return blocked;
 
   let raw = {};
   if (req.method === 'POST') {

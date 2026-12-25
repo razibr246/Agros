@@ -7,6 +7,7 @@
 //   - A seller sets every price (OWN). Agros never sets or suggests a price; sample shops' prices are DEMO.
 //   - Seed, fertiliser and crop-protection sales need a dealer licence in Bangladesh. A seller may list in those
 //     categories only after typing the licence number; it counts as "checked" only when an office has seen the paper.
+//   - Fertiliser with a government price never sells above it, and its order carries what a cash memo needs (fertiliser.js).
 //   - Labels a farmer must see: seed variety, fertiliser grade, the pesticide's active ingredient.
 //   - One cart, split into one order per seller. Stock is held when the order is placed and given back if it is
 //     cancelled or refused. Delivery needs the seller to serve the farmer's upazila; pickup is always possible.
@@ -14,6 +15,7 @@
 //     cancel until it is packed; the seller may refuse with a reason. Paid-ahead orders are held in escrow (demo)
 //     and released on delivery, refunded on cancel or refusal. Only a delivered order's buyer may rate it.
 import { sha256Hex } from './ledgers.js';
+import { fertOf, fertProblems, maxPrice, memoGaps, cleanMobile, overPriced } from './fertiliser.js';
 
 // The delivery code is random, made once when the order is placed and handed only to the buyer; the order keeps just
 // a hash salted with its id, so the code cannot be worked out from the order (it once could: it was derived from the id).
@@ -40,7 +42,7 @@ export const categoryOf = (id) => CATEGORIES.find((c) => c.id === id) || null;
 // Licences a seller can give, by the category they unlock (the paper itself is seen by the office, never by Agros).
 export const LICENCES = {
   seed: { bn: 'বীজ ডিলার নিবন্ধন', en: 'Seed dealer registration' },
-  fertiliser: { bn: 'সার ডিলার/খুচরা বিক্রেতার লাইসেন্স', en: 'Fertiliser dealer or retailer licence' },
+  fertiliser: { bn: 'সার ডিলার নিবন্ধন বা খুচরা বিক্রেতার পরিচয়পত্র নম্বর', en: 'Fertiliser dealer registration or retailer ID card number' },
   pesticide: { bn: 'বালাইনাশক খুচরা লাইসেন্স', en: 'Pesticide retail licence' },
 };
 
@@ -74,7 +76,7 @@ export function licenceState(seller, categoryId) {
 }
 
 // Every problem with a listing, as codes the page words. Empty = it can go on sale.
-export function listingProblems(listing, seller) {
+export function listingProblems(listing, seller, today = isoToday()) {
   const p = [];
   const cat = categoryOf(listing?.category);
   if (!cat) return ['NO_CATEGORY'];
@@ -86,6 +88,7 @@ export function listingProblems(listing, seller) {
   if (cat.label === 'machine' && listing.machine && !machineOf(listing.machine)) p.push('NO_MACHINE');
   if (licenceState(seller, cat.id) === 'none') p.push('NO_LICENCE');
   if (cat.service && !['hour', 'day', 'bigha'].includes(listing.unit)) p.push('BAD_UNIT');
+  p.push(...fertProblems(listing, today));
   return [...new Set(p)];
 }
 
@@ -93,10 +96,10 @@ export function search(listings, { q = '', category = null, upazila = null } = {
   const words = String(q).toLowerCase().split(/\s+/).filter(Boolean);
   const seller = (id) => sellers.find((s) => s.id === id);
   return listings.filter((l) => {
-    if (l.hidden) return false;
+    if (l.hidden || overPriced(l) || (l.expiry && l.expiry < isoToday())) return false;
     if (category && l.category !== category) return false;
     if (upazila && seller(l.sellerId) && !serves(seller(l.sellerId), upazila)) return false;
-    const hay = `${l.name?.bn ?? l.name} ${l.name?.en ?? ''} ${l.variety ?? ''} ${l.grade ?? ''} ${l.ingredient ?? ''} ${l.crop ?? ''}`.toLowerCase();
+    const hay = `${l.name?.bn ?? l.name} ${l.name?.en ?? ''} ${l.variety ?? ''} ${l.grade ?? ''} ${l.brand ?? ''} ${l.ingredient ?? ''} ${l.crop ?? ''}`.toLowerCase();
     return words.every((w) => hay.includes(w));
   });
 }
@@ -128,7 +131,7 @@ export function quote(cart, { listings, sellers, upazila, method = 'delivery' })
     const l = listings.find((x) => x.id === c.listingId);
     if (!l) continue;
     const g = groups.get(l.sellerId) || { sellerId: l.sellerId, items: [], subtotal: 0 };
-    g.items.push({ listingId: l.id, name: l.name, unit: l.unit, price: l.price, qty: c.qty, total: l.price * c.qty, ...(l.machine ? { machine: l.machine } : {}) });
+    g.items.push({ listingId: l.id, name: l.name, unit: l.unit, price: l.price, qty: c.qty, total: l.price * c.qty, ...(l.machine ? { machine: l.machine } : {}), ...(fertOf(l) ? { fert: fertOf(l).id, grade: l.grade, ...(l.unit === 'bag' ? { bagKg: l.bagKg } : {}) } : {}) });
     g.subtotal += l.price * c.qty;
     groups.set(l.sellerId, g);
   }
@@ -164,6 +167,8 @@ export function placeOrders(cart, { listings, sellers, buyer, upazila, method, p
   for (const c of cart) {
     const l = next.find((x) => x.id === c.listingId);
     if (!l) throw new Error('an item is no longer on sale');
+    if (overPriced(l)) throw new Error(`${l.name?.en ?? l.name} costs more than the government price of ${maxPrice(l)} taka`);
+    if (l.category === 'fertiliser' && memoGaps(buyer).length) throw new Error('the cash memo needs your address and mobile number');
     if (categoryOf(l.category)?.service) {
       const d = when[l.id];
       if (!isDay(d)) throw new Error(`pick the day for ${l.name?.en ?? l.name}`);
@@ -177,7 +182,7 @@ export function placeOrders(cart, { listings, sellers, buyer, upazila, method, p
   const made = q.groups.map((g, k) => {
     const id = `KD-${sha256Hex(`${idSeed ?? at}|${buyer.id}|${g.sellerId}|${k}`).slice(0, 8).toUpperCase()}`;
     return {
-      id, sellerId: g.sellerId, buyer: { id: buyer.id, name: buyer.name, upazila },
+      id, sellerId: g.sellerId, buyer: { id: buyer.id, name: buyer.name, upazila, ...(g.items.some((it) => it.fert) ? { address: buyer.address.trim(), mobile: cleanMobile(buyer.mobile) } : {}) },
       items: g.items.map((it) => (when[it.listingId] ? { ...it, date: when[it.listingId] } : it)),
       subtotal: g.subtotal, fee: g.fee, total: g.total, method: g.method, pay,
       escrow: pay === 'escrow' ? { held: g.total, state: 'held' } : null,

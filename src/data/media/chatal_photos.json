@@ -1,0 +1,178 @@
+{
+ "source": "Wikimedia Commons",
+ "fetched": "2026-12-25",
+ "note": "Illustrations for sample posts. The people in them did not write the posts. Made smaller (the threshing photo also cropped); nothing else was changed.",
+ "photos": {
+  "cover": {
+   "bn": "মাথাল মাথায় হাসিমুখে একজন কৃষক",
+   "en": "A smiling farmer in a bamboo hat",
+   "w": 960,
+   "h": 718,
+   "author": "Ashikul Islam Anik",
+   "licence": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Smiling_farmer_in_Bangladesh.jpg"
+  },
+  "tomato": {
+   "bn": "গাছে কাঁচা টমেটো",
+   "en": "Green tomatoes on the plant",
+   "w": 960,
+   "h": 720,
+   "author": "Wikipediansouravhalder",
+   "licence": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:%E0%A6%9F%E0%A6%AE%E0%A7%87%E0%A6%9F%E0%A7%8B.jpg"
+  },
+  "trolley": {
+   "bn": "বস্তাবোঝাই পাওয়ার টিলার ট্রলি",
+   "en": "A power tiller trolley loaded with sacks",
+   "w": 960,
+   "h": 720,
+   "author": "Scott E. Justice",
+   "licence": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:2011_Dec_Bangladesh_014.JPG"
+  },
+  "potato": {
+   "bn": "তোলা আলু",
+   "en": "Harvested potatoes",
+   "w": 960,
+   "h": 720,
+   "author": "Salim_Khandoker",
+   "licence": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Potato_of_Bangladesh.jpg"
+  },
+  "mustard": {
+   "bn": "হলুদ ফুলে ভরা সরিষার মাঠ",
+   "en": "A wide mustard field in flower",
+   "w": 960,
+   "h": 720,
+   "author": "Kafasae",
+   "licence": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:A_wide_mustard_field.jpg"
+  },
+  "cauliflower": {
+   "bn": "ঝুড়িভরা ফুলকপি",
+   "en": "A basket of cauliflowers",
+   "w": 960,
+   "h": 576,
+   "author": "Masum-al-hasan",
+   "licence": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:%E0%A6%AB%E0%A7%81%E0%A6%B2%E0%A6%95%E0%A6%AA%E0%A6%BF.jpg"
+  },
+  "rickshaw": {
+   "bn": "ভ্যানে শীতের সবজি",
+   "en": "Winter vegetables on a cycle van",
+   "w": 960,
+   "h": 720,
+   "author": "Kritzolina",
+   "licence": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Vegetables_on_a_transport_rickshaw_in_Rajshahi_02.jpg"
+  },
+  "market": {
+   "bn": "বাজারে শীতের সবজি",
+   "en": "Winter vegetables at a bazar",
+   "w": 960,
+   "h": 720,
+   "author": "Ibrahim Husain Meraj",
+   "licence": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Winter_vegetable_at_Rajganj_bazar,_Cumilla_08.jpg"
+  },
+  "pump": {
+   "bn": "শ্যালো মেশিনে সেচ",
+   "en": "Irrigation with a diesel pump",
+   "w": 960,
+   "h": 640,
+   "author": "Asifahmadudoy",
+   "licence": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Unstoppable_farmer.jpg"
+  },
+  "tiller": {
+   "bn": "পাওয়ার টিলারে জমি চাষ",
+   "en": "Ploughing with a power tiller",
+   "w": 960,
+   "h": 720,
+   "author": "Shmunmun",
+   "licence": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Agriculture_in_Bangladesh_3.JPG"
+  },
+  "ladder": {
+   "bn": "গরু দিয়ে জমিতে মই দেওয়া",
+   "en": "Levelling a field with an ox-drawn ladder",
+   "w": 960,
+   "h": 540,
+   "author": "কায়সার আহমাদ",
+   "licence": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:%E0%A6%AE%E0%A6%87_%E0%A6%A6%E0%A7%87%E0%A6%93%E0%A6%AF%E0%A6%BC%E0%A6%BE_%E0%A7%A8.jpg"
+  },
+  "weeding": {
+   "bn": "সারি করা খেতে নিড়ানি",
+   "en": "Hoeing between the rows",
+   "w": 960,
+   "h": 640,
+   "author": "Md Ridwan Hassan",
+   "licence": "CC BY 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Agricultural_workers_in_a_crop_field_at_Bangladesh_Agricultural_University,_Mymensingh.jpg"
+  },
+  "thresher": {
+   "bn": "মেশিনে ধান মাড়াই",
+   "en": "Threshing paddy on a drum thresher",
+   "w": 960,
+   "h": 384,
+   "author": "Adibulislam05",
+   "licence": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Farmer_harvesting_paddy.jpg"
+  },
+  "drying": {
+   "bn": "চাতালে ধান শুকানো",
+   "en": "Drying paddy on a chatal",
+   "w": 960,
+   "h": 640,
+   "author": "MOHAMMAD SHAJAHAN Bangladesh",
+   "licence": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Drying_rice_in_the_backyard_is_our_agricultural_tradition.jpg"
+  },
+  "carry": {
+   "bn": "মাঠ থেকে ধানের আঁটি তোলা",
+   "en": "Bringing sheaves in from the field",
+   "w": 960,
+   "h": 720,
+   "author": "A S M Jobaer",
+   "licence": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Our_farmer_our_pride_02.jpg"
+  },
+  "carts": {
+   "bn": "মহিষের গাড়িতে ফসল ঘরে তোলা",
+   "en": "Bringing the crop home on buffalo carts",
+   "w": 960,
+   "h": 640,
+   "author": "Ananto Biswas Utshow",
+   "licence": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Ananto_Biswas_Utshow_Farmers_are_taking_their_crops_home_in_buffalo_carts.jpg"
+  },
+  "goats": {
+   "bn": "চরে ছাগল চরানো",
+   "en": "Goats grazing on a char",
+   "w": 960,
+   "h": 640,
+   "author": "Frameofashik",
+   "licence": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Goat_farming_in_char_area.jpg"
+  },
+  "morning": {
+   "bn": "শীতের সকালে কুয়াশায় ঢাকা মাঠ",
+   "en": "Fields in the mist on a winter morning",
+   "w": 960,
+   "h": 538,
+   "author": "Ashikul Islam Anik",
+   "licence": "CC BY 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:A_Peaceful_Winter_Morning_in_Rural_Bangladesh_%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE%E0%A6%A6%E0%A7%87%E0%A6%B6%E0%A7%87%E0%A6%B0_%E0%A6%97%E0%A7%8D%E0%A6%B0%E0%A6%BE%E0%A6%AE%E0%A7%80%E0%A6%A3_%E0%A6%85%E0%A6%9E%E0%A7%8D%E0%A6%9A%E0%A6%B2%E0%A7%87%E0%A6%B0_%E0%A6%B6%E0%A6%BE%E0%A6%A8%E0%A7%8D%E0%A6%A4_%E0%A6%8F%E0%A6%95_%E0%A6%B6%E0%A7%80%E0%A6%A4%E0%A7%87%E0%A6%B0_%E0%A6%B8%E0%A6%95%E0%A6%BE%E0%A6%B2.jpg"
+  },
+  "bean": {
+   "bn": "শিমের ফুল ও ফল",
+   "en": "Country bean flowers and pods",
+   "w": 640,
+   "h": 960,
+   "author": "Md. Mahian",
+   "licence": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Hyacinth_bean_(Lablab_purpureus)_flower_and_pods_in_Bangladesh.jpg"
+  }
+ }
+}

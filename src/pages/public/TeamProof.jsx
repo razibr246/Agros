@@ -92,7 +92,7 @@ function MemberCard({ p, i, L, T }) {
         decoding="async"
         className="tp-photo aspect-[4/5] h-full w-full object-cover object-[50%_20%]"
       />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-primary-950 via-primary-950/60 via-35% to-transparent" />
+      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgba(5,25,14,0.9)_0%,rgba(5,25,14,0.52)_24%,rgba(5,25,14,0)_46%)]" />
       <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
         <h3 className="font-display text-[19px] font-bold leading-tight text-white drop-shadow-xs">
           {p.name ? L(p.name) : <span className="text-white/85">{T('নাম যুক্ত হবে', 'Name to be added')}</span>}
@@ -195,7 +195,10 @@ export default function TeamProof() {
         @media (prefers-reduced-motion: reduce){.tp-reveal{opacity:1;filter:none;transform:none;transition:none}.tp-slot,.tp-hero-glow{animation:none}.tp-photo{transition:none}}
       `}</style>
 
-      <header className="relative overflow-hidden bg-gradient-to-br from-primary-950 via-primary-800 to-primary-700 px-5 pb-16 pt-32 text-white sm:pt-36">
+      <header
+        className="relative overflow-hidden bg-gradient-to-br from-primary-950 via-primary-800 to-primary-700 px-5 pb-16 pt-32 text-white sm:pt-36"
+        style={{ background: 'linear-gradient(135deg, #072611 0%, #134d1e 58%, #166534 100%)', color: '#FFFFFF' }}
+      >
         <div className="tp-hero-glow pointer-events-none absolute -right-24 -top-24 size-[420px] rounded-full bg-paddy-300/25 blur-3xl" />
         <div className="relative mx-auto max-w-5xl">
           <Reveal as="p" className="text-[12px] font-bold uppercase tracking-[0.2em] text-paddy-300">{T('দল ও মাঠের প্রমাণ', 'Team & field proof')}</Reveal>

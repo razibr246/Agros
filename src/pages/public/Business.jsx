@@ -41,7 +41,7 @@ export default function Business() {
   const crops = Object.entries(fair.photos?.crops ?? {}).map(([id, x]) => ({ id, ...x, pct: Math.round((100 * x.right) / x.n) })).sort((a, b) => b.pct - a.pct);
 
   return (
-    <main className="page-shell mx-auto max-w-5xl space-y-10 pb-12 pt-28">
+    <div className="page-shell mx-auto max-w-5xl space-y-10 overflow-x-hidden px-4 pb-12 pt-28 sm:px-6">
       <PageHeader eyebrow={T('ব্যবসা ও প্রভাব', 'Business and impact')}
         title={T('কৃষকের জন্য ফ্রি। খরচ কত, কে দেবে, কীভাবে বাড়বে।', 'Free for farmers. What it costs, who pays, how it grows.')}
         subtitle={T('মাপা সংখ্যা আর এখনো পরীক্ষা বাকি এমন ধারণা এখানে আলাদা করা আছে। Agros-এর এখনো কোনো টাকা দেওয়া গ্রাহক নেই।', 'Measured numbers and untested ideas are kept apart here. Agros has no paying customer yet.')} />
@@ -168,6 +168,6 @@ export default function Business() {
         <Link to="/whitepaper" className="inline-flex min-h-[44px] items-center gap-1.5 hover:underline">{T('কারিগরি বিবরণ', 'How it is built')}<ArrowRight size={16} aria-hidden /></Link>
         <Link to="/officer/triage" className="inline-flex min-h-[44px] items-center gap-1.5 hover:underline">{T('অফিসারের পাতা', 'The officer’s page')}<ArrowRight size={16} aria-hidden /></Link>
       </nav>
-    </main>
+    </div>
   );
 }

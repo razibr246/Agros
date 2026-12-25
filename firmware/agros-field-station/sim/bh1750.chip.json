@@ -1,0 +1,2 @@
+{"name":"BH1750","author":"Agros","pins":["VCC","SDA","SCL","GND"],"controls":[
+{"id":"lux","label":"Light lux","type":"range","min":0,"max":120000,"step":500}]}

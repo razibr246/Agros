@@ -9,6 +9,7 @@ import { CLASSES } from './doctorModel.js';
 import { NEW_CROP_LIST, isNewCrop } from './newCropNames.js';
 import { solutionFor } from './cropSolution.js';
 import { cropSeen } from './secondLook.js';
+import { TNAU_STEPS } from '../data/knowledge/tnau_steps.js';
 import { signsOf } from '../data/knowledge/disease_signs.js';
 import { hasDose } from './botAnswer.js';
 import { detectRedLines, doseOrSpray } from './replyCheck.js';
@@ -95,6 +96,8 @@ const mayName = (crop) => Boolean(CROP_PROBLEMS[crop]) || crop === 'maize';
 const MAYBE_FROM = 0.3; // below this a guess is not worth a farmer's worry
 const plain = (t) => { const s = String(t ?? '').replace(/\s+/g, ' ').trim(); return s && !hasDose(s) && !doseOrSpray(s) && !/স্প্রে|নাশক|ওষুধ|ঔষধ|বিষ/.test(s) && !detectRedLines({ reply: s, checkPpePhi: false }).blocked ? s.slice(0, 300) : ''; };
 const CALL = 'নিশ্চিত হতে আক্রান্ত গাছ নিয়ে উপজেলা কৃষি অফিসে যান, বা কৃষি কল সেন্টারে ফোন করুন: ১৬১২৩। তার আগে কোনো ওষুধ দেবেন না।';
+// cutting, uprooting, burying, burning or draining is said only from a checked page, never from an AI's idea alone
+const DRASTIC = /তুলে|তুলুন|কেটে|কাটুন|ছেঁটে|ছাঁটাই|উপড়|পুড়|পুঁতে|ধ্বংস|নিষ্কাশ|পানি বের|সরিয়ে/;
 const names2 = (list) => { const w = list.filter(Boolean); return w.length > 1 ? `${w.slice(0, -1).join(', ')} ও ${w.at(-1)}` : w[0] ?? ''; };
 /** What each agent saw, in the app's own names. A problem is named here only when the answer above already names it
  *  (`shown`: its keys), so an agent's stray guess never becomes one more disease to worry about. */
@@ -122,6 +125,7 @@ const STEPS_BN = { tomato: {
 /** A problem outside our lists that the crop doctor names itself: only its Bangla name is used, as a suspect. */
 const offList = (f) => (f.key === 'other' && f.likelihood >= 0.5 && plain(f.name_bn) ? { name: plain(f.name_bn).slice(0, 60), look: '', kind: null, url: null, steps: null } : null);
 const causeOf = (c) => (c.kind ? `${c.kind}${c.agent ? ` (${c.agent})` : ''}` : c.agent ? `একটি জীবাণু (${c.agent})` : 'আমাদের যাচাই করা উৎসে নেই, অফিসারকে জিজ্ঞেস করুন');
+const TNAU_FROM = 'তামিলনাড়ু কৃষি বিশ্ববিদ্যালয়, ভারত (TNAU)';
 /** Name, signs, cause and what to do, each from a kept source: the cause's kind (TNAU page), the weather it likes and
  *  the control page (DAE BAMIS). DAE's control text is mostly sprays with doses, so it is linked, not repeated. */
 export function problemCard(crop, key) {
@@ -134,8 +138,10 @@ export function problemCard(crop, key) {
   const kind = named ? { bn: named } : p.kind === 'pest' || card?.kind === 'pest' ? KIND_NAMES.pest : card?.kindName ?? KIND_NAMES[sol?.kind];
   // the government guide's or BARI's spray-free steps first (engine/cropSolution.js), then the TNAU page's
   const now = sol?.now.length ? sol.now : null, steps = sol && (now ?? sol.next).length ? `${now ? '' : 'পরের ফসলের জন্য: '}${(now ?? sol.next).slice(0, 3).map((s) => s.bn).join(' ')}`.replace(/।$/, '') : null;
+  const tnau = TNAU_STEPS[MODEL_FOR[crop] ?? crop]?.[id];
   return { name: p.bn, look: p.look?.bn || signs?.bn || '', kind: kind?.bn ?? null, agent: card?.agent ?? null, weather: dae?.weather ?? null, url: dae?.url ?? null,
-    steps: steps ?? STEPS_BN[crop]?.[key] ?? null, from: steps ? `${sol.source.name.bn}, “${sol.source.page}”` : null, video: sol?.video?.url ?? null };
+    steps: steps ?? STEPS_BN[crop]?.[key] ?? (tnau?.now.map((s) => s.bn).join(' ').replace(/।$/, '') || null), from: steps ? `${sol.source.name.bn}, “${sol.source.page}”` : !STEPS_BN[crop]?.[key] && tnau?.now.length ? TNAU_FROM : null, video: sol?.video?.url ?? null,
+    list: now?.slice(0, 4).map((s) => s.bn) ?? null, next: now ? sol.next.slice(0, 3).map((s) => s.bn) : [] };
 }
 
 /** { text, name }: the message, and the possible problem's name for the office (null when unsure).
@@ -168,7 +174,7 @@ export function photoAnswer(report, crop, own = null, review = null, { cropSure 
   if (noDoctor) {
     report = { abstained: true, findings: [...new Set([clearSick, mine])].filter(Boolean).map((key) => ({ key, likelihood: MAYBE_FROM })) };
   }
-  const steps = (report?.actions_now ?? []).map(plain).filter(Boolean).slice(0, 3).map((s) => `• ${s}`).join('\n');
+  const steps = (report?.actions_now ?? []).map(plain).filter((x) => x && !DRASTIC.test(x)).slice(0, 3).map((s) => `• ${s}`).join('\n');
   if (!report || report.is_crop_photo === false || report.image_quality === 'unusable') {
     return { name: null, text: `📷 ছবিটি থেকে কিছু বোঝা গেল না।\n\n${plain(report?.retake_tip) || 'দিনের আলোয়, আক্রান্ত পাতার কাছ থেকে, স্থির হাতে আবার ছবি তুলুন।'}` };
   }
@@ -183,7 +189,9 @@ export function photoAnswer(report, crop, own = null, review = null, { cropSure 
   const top = votes > 1 && first.key !== 'healthy' && problemsOf(crop).some((p) => p.key === first.key) && !leans && !doubt && !isNewCrop(crop) && (mayName(crop) || (vote && own?.key && !own.otherPlant)) ? first : null;
   const c = top ? problemCard(crop, top.key) : null;
   const seen = c ? plain(top.evidence) : '';
-  const todo = steps && !c?.steps && `✅ এখন যা করবেন:\n${steps}`; // the checked steps are enough when there are any
+  const todo = steps && !c?.steps && `✅ এখন যা করতে পারেন (ফসল ডাক্তার AI-এর ধারণা, সরকারি সূত্রে নেই):\n${steps}`; // the checked steps are enough when there are any
+  // a checked page with one step only: the crop doctor's own gentle care goes after it, named as an AI's idea
+  const care = (c?.list?.length ?? 9) < 2 ? (report.actions_now ?? []).map(plain).filter((x) => x && !DRASTIC.test(x)).slice(0, 2) : [];
   const twin = c && (report.findings ?? []).filter((f) => f.key !== top.key).map((f) => problemCard(crop, f.key)).find(Boolean); // the only wrong name in the test was a lookalike
   if (!c) {
     const seenBy = (report.findings ?? []).filter((f) => (f.likelihood ?? 0) >= MAYBE_FROM);
@@ -209,7 +217,8 @@ export function photoAnswer(report, crop, own = null, review = null, { cropSure 
     cropNote,
     twin && `⚠️ দেখতে কাছাকাছি আরেকটি রোগ: “${twin.name}”${twin.look ? ` (${twin.look})` : ''}। এটাও মিলিয়ে নিন।`,
     `🦠 কারণ: ${causeOf(c)}।${c.weather ? `\nযে আবহাওয়ায় বাড়ে (কৃষি সম্প্রসারণ অধিদপ্তর): ${c.weather}` : ''}`,
-    c.steps && `🌱 সমাধান, ওষুধ ছাড়া: ${c.steps}${c.from || c.page ? `\nসূত্র: ${c.from ?? c.page}` : ''}${c.video ? `\n🎬 ভিডিও: ${c.video}` : ''}`,
+    c.steps && `🌱 সমাধান, ওষুধ ছাড়া:${c.list ? `\n${c.list.map((x) => `• ${x}`).join('\n')}` : ` ${c.steps}`}${c.next?.length ? `\n\n🔁 পরের ফসলে যেন না হয়:\n${c.next.map((x) => `• ${x}`).join('\n')}` : ''}${c.from || c.page ? `\nসূত্র: ${c.from ?? c.page}` : ''}${c.video ? `\n🎬 ভিডিও: ${c.video}` : ''}`,
+    care.length > 0 && `✅ সঙ্গে এগুলোও করতে পারেন (ফসল ডাক্তার AI-এর ধারণা, সরকারি সূত্রে নেই):\n${care.map((x) => `• ${x}`).join('\n')}`,
     todo,
     c.url && `💊 দমনের সরকারি পরামর্শ, ওষুধ ও মাত্রাসহ: ${c.url}\nঅফিসার রোগ নিশ্চিত করলে তবেই ওষুধ দেবেন।`,
     CALL, BY([top.key, ...(twin ? [(report.findings ?? []).find((f) => f.key !== top.key && problemCard(crop, f.key)).key] : [])]),

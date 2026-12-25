@@ -38,13 +38,17 @@ static void hmacHex(const String &body, char out[65]) {
   uint8_t key[32];
   for (int i = 0; i < 32; i++) key[i] = (hexval(DEVICE_KEY_HEX[2 * i]) << 4) | hexval(DEVICE_KEY_HEX[2 * i + 1]);
   uint8_t mac[32];
-  mbedtls_md_context_t ctx;
-  mbedtls_md_init(&ctx);
-  mbedtls_md_setup(&ctx, mbedtls_md_info_from_type(MBEDTLS_MD_SHA256), 1);
-  mbedtls_md_hmac_starts(&ctx, key, sizeof key);
-  mbedtls_md_hmac_update(&ctx, (const uint8_t *)body.c_str(), body.length());
-  mbedtls_md_hmac_finish(&ctx, mac);
-  mbedtls_md_free(&ctx);
+  // HMAC-SHA256 written over the plain hash: newer ESP32 cores no longer carry mbedtls_md_hmac_*
+  uint8_t pad[64], inner[32];
+  const mbedtls_md_info_t *sha = mbedtls_md_info_from_type(MBEDTLS_MD_SHA256);
+  for (int round = 0; round < 2; round++) {
+    for (int i = 0; i < 64; i++) pad[i] = (i < 32 ? key[i] : 0) ^ (round ? 0x5c : 0x36);
+    mbedtls_md_context_t ctx;
+    mbedtls_md_init(&ctx); mbedtls_md_setup(&ctx, sha, 0); mbedtls_md_starts(&ctx); mbedtls_md_update(&ctx, pad, 64);
+    if (round) mbedtls_md_update(&ctx, inner, 32); else mbedtls_md_update(&ctx, (const uint8_t *)body.c_str(), body.length());
+    mbedtls_md_finish(&ctx, round ? mac : inner); mbedtls_md_free(&ctx);
+  }
+  memset(pad, 0, sizeof pad);
   memset(key, 0, sizeof key);
   for (int i = 0; i < 32; i++) sprintf(out + 2 * i, "%02x", mac[i]);
   out[64] = 0;

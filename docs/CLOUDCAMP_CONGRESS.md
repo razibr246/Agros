@@ -22,21 +22,11 @@ As listed on the CloudCamp team page on 3 December 2026.
 | Md. Rakibul Islam | AI/ML engineer, project lead, research | in person |
 | Lamia Akter Sharifa | Product/UX designer, presenter | in person |
 
-**Team now (15 December 2026, `src/data/team.js` and the in-app team page `/team`): six members.** Razib Miah (team
-leader, developer, AI/ML engineer), Md. Rakibul Islam (researcher & IoT, project lead), Lamia Akter Sharifa (product/UX
-designer), Anika Anzum Autoshie (presenter, video editor; joined after the list above), Mir Toufiq Ahmed (agriculture
-student, domain expert, field research) and Md Muddaser Fayaz Minhaj, "MuFa" (researcher & developer, NRB, London).
-
-The team page showed the pre-judgment eligibility as +7 points: team size (5 members, +5), one NRB member (+1) and one
-female member (+1), all self-flagged. Check it on the team page again before the deadline.
+**Team now (15 December 2026, `src/data/team.js`, `/team`, and locked `cloudcampbd.com/teams`): six members** (+7 self-flagged eligibility bonus: 6 members capped at +5, 1 NRB +1, 2 female +1). Razib Miah (team leader, developer, AI/ML engineer), Md. Rakibul Islam (researcher & IoT, project lead), Lamia Akter Sharifa (product/UX designer), Anika Anzum Autoshie (presenter, video editor), Mir Toufiq Ahmed (agriculture student, domain expert, field research) and Md Muddaser Fayaz Minhaj, "MuFa" (researcher & developer, NRB, London).
 
 ## What the event page says (read 23 December 2026, signed in)
 
-Congress Day is 26 December 2026, Daffodil International University, Ashulia Campus, Dhaka. The two phases ask for: a
-preliminary submission (idea, problem, solution, target users, short pitch; closed 30 November) and the final program:
-"Polished product, full pitch, live demo, and complete submission for judging." The training section is still empty (0
-resources, 0 FAQs). The rubric is the one in the criteria map below, with at least five judges and a weighted score out
-of 100.
+Congress Day is 26 December 2026 (8:00 AM–7:00 PM BST), Daffodil International University, Ashulia Campus, Dhaka. Physical Judging (`12:15–1:15 PM`) allows **5 minutes total per judge rotation, with a strictly enforced 3-minute (180-second) demo/presentation limit**. Two judging frameworks are documented on `cloudcampbd.com`: (1) public `Judging Rules v1.1` (`/100`, criteria map below), and (2) `AIBC framework v4.0` (`/300`, `FINAL_SCORE = 1.5*A + B + 0.5*H`: AI Qualitative `A /100`, AI FDE `B /100`, Human Panel `H /100`). Team Doom's locked portal snapshot (`2026-12-25`) shows **425/425 Pre-judgment (100%)** and **213/215 Submission Score (Master +17 bonus)** among 50 AgriSphere AI finalists (450 total).
 
 ## How Agros answers Climate Smart Farming
 
@@ -71,8 +61,7 @@ Every number in the app carries a label saying what produced it (satellite, stat
 - *Has a farmer used it?* Not in a field trial. Testing sessions are recorded only in `docs/USER_TESTING.md`.
 - *Who checked the crop rules?* The Dhamrai Upazila Agriculture Officer, by phone on 12 November, rule by rule
   (team-reported; `docs/REVIEW_LOG.md`).
-- *Does the AI work on the live site?* Only once the Vercel project has a Gemini key and an Upstash rate-limit store;
-  `npm run check:deploy` shows the current state. Until then, demo the AI from the local build.
+- *Does the AI work on the live site?* Check `docs/evidence/deploy.json` (`2026-12-24`): `/api/agent` and `/api/tts` return HTTP 200, `/api/doctor` answers (400 on imageless test probe), `/api/plans` & `/api/messages` return 503 by design (`api/_runtime.js`), and `/api/transcribe` returned 502 on the silent-WAV probe (fixed to 422 in code). Always run `npm run check:deploy` before staging.
 - *Is the soil measured?* No. It is a SoilGrids estimate unless the farmer enters a soil test on My field.
 
 ## Criteria map
@@ -121,4 +110,4 @@ Exact mapping for the CloudCamp Congress submission form (each item below names 
 | **Workflow Automation** (`n8n` +2 bonus, `Zapier`, `LangGraph`) | **n8n (self-hosted workflow automation)**, **Zapier**, **LangGraph** | `api/_n8n.js`, `api/n8n.test.js`, `workflows/n8n/agros_alert_pipeline.json` (human-approved flood/pest/exchange webhook pipeline); `api/_zapier.js`, `api/zapier.test.js`; `api/_answerGraph.js` (`@langchain/langgraph` answer → `replyCheck` → retry graph) |
 | **Local / On-device LLMs** (`Ollama` +2 bonus, open-weight models) | **Ollama**, five open models scored on the same 24-question Chakra eval (right answers): `qwen2.5:3b` 95.8%, `gemma2:2b` 41.7%, `phi4-mini` 20.8%, `llama3.2:3b` 16.7%, `deepseek-r1:1.5b` 0% (Kimi has no local Ollama build, so it is not listed) + **WebLLM in the browser (`Qwen3-1.7B`, `Gemma 4 E2B`)** + **ONNX Runtime Web** | `api/_ollama.js`, `api/ollama.test.js`, `scripts/check/agent_eval.mjs`, results in `src/data/models/colab/agent_eval_results.json`; wired into `api/agent.js` & `api/_health.js`; in-browser WebGPU `src/engine/chakraNeural.js`; in-browser tomato vision `src/ai/tomatoDoctor.js` |
 | **Agentic Frameworks Used** | **LangGraph**, **Deep Agents (`deepagents`) on Gemini via `@langchain/google`**, **Role-based Multi-Agent Crew (`CrewAI`-style)**, **MCP** | `api/_answerGraph.js`, `api/_briefAgent.js`, `src/engine/crew.js` (`/farmer/agents`), `api/mcp.js` & `scripts/mcp/agros-stdio.mjs` |
-| **AI Development Lifecycle (AI-DLC)** | **`AGENTS.md` spec**, **`CLAUDE.md` / `GEMINI.md` / `.github/copilot-instructions.md`**, **`.aider.conf.yml` / `.gemini/settings.json`**, **Automated CI Bot (`Agros Bot`)** | `AGENTS.md`, `services/voice-agent/AGENTS.md`, `.github/workflows/agros-bot.yml`, `scripts/bot/agros_bot.mjs` (`100/100` API audit + rollback gate) |
+| **AI Development Lifecycle (AI-DLC)** | **`AGENTS.md` spec**, **`CLAUDE.md` / `GEMINI.md` / `.github/copilot-instructions.md`**, **`.aider.conf.yml` / `.gemini/settings.json`**, **Automated CI Bot (`Agros Bot`)** | `AGENTS.md`, `.github/workflows/agros-bot.yml`, `scripts/bot/agros_bot.mjs` (static API hygiene audit + rollback gate) |

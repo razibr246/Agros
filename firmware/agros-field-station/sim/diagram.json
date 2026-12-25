@@ -1,0 +1,467 @@
+{
+ "version": 1,
+ "author": "Agros",
+ "editor": "wokwi",
+ "parts": [
+  {
+   "type": "board-esp32-devkit-c-v4",
+   "id": "esp",
+   "top": 0,
+   "left": 0,
+   "rotate": 0,
+   "attrs": {}
+  },
+  {
+   "type": "chip-soil-probe",
+   "id": "soil",
+   "top": -150,
+   "left": -330,
+   "rotate": 0,
+   "attrs": {}
+  },
+  {
+   "type": "chip-sht31",
+   "id": "air",
+   "top": -190,
+   "left": 330,
+   "rotate": 0,
+   "attrs": {}
+  },
+  {
+   "type": "chip-bh1750",
+   "id": "light",
+   "top": -90,
+   "left": 330,
+   "rotate": 0,
+   "attrs": {}
+  },
+  {
+   "type": "chip-wind-cups",
+   "id": "cups",
+   "top": 260,
+   "left": -330,
+   "rotate": 0,
+   "attrs": {}
+  },
+  {
+   "type": "wokwi-ds1307",
+   "id": "rtc",
+   "top": 20,
+   "left": 330,
+   "rotate": 0,
+   "attrs": {}
+  },
+  {
+   "type": "board-ds18b20",
+   "id": "t30",
+   "top": 150,
+   "left": 330,
+   "rotate": 0,
+   "attrs": {
+    "temperature": "22.5"
+   }
+  },
+  {
+   "type": "wokwi-resistor",
+   "id": "r1",
+   "top": 175,
+   "left": 250,
+   "rotate": 0,
+   "attrs": {
+    "value": "4700"
+   }
+  },
+  {
+   "type": "wokwi-hc-sr04",
+   "id": "water",
+   "top": 280,
+   "left": 330,
+   "rotate": 0,
+   "attrs": {
+    "distance": "26"
+   }
+  },
+  {
+   "type": "wokwi-pushbutton",
+   "id": "rain",
+   "top": 340,
+   "left": -330,
+   "rotate": 0,
+   "attrs": {
+    "color": "blue",
+    "label": "Rain bucket tip",
+    "key": "r"
+   }
+  },
+  {
+   "type": "wokwi-slide-switch",
+   "id": "gw",
+   "top": 330,
+   "left": 200,
+   "rotate": 0,
+   "attrs": {}
+  },
+  {
+   "type": "wokwi-potentiometer",
+   "id": "soil2",
+   "top": -40,
+   "left": -330,
+   "rotate": 0,
+   "attrs": {
+    "label": "Soil 30 cm",
+    "value": "491"
+   }
+  },
+  {
+   "type": "wokwi-potentiometer",
+   "id": "vane",
+   "top": 60,
+   "left": -330,
+   "rotate": 0,
+   "attrs": {
+    "label": "Wind vane",
+    "value": "512"
+   }
+  },
+  {
+   "type": "wokwi-potentiometer",
+   "id": "leaf",
+   "top": 60,
+   "left": -210,
+   "rotate": 0,
+   "attrs": {
+    "label": "Leaf wetness",
+    "value": "818"
+   }
+  },
+  {
+   "type": "wokwi-potentiometer",
+   "id": "bat",
+   "top": -40,
+   "left": -210,
+   "rotate": 0,
+   "attrs": {
+    "label": "Battery half",
+    "value": "614"
+   }
+  },
+  {
+   "type": "wokwi-led",
+   "id": "pwr",
+   "top": 330,
+   "left": -120,
+   "rotate": 0,
+   "attrs": {
+    "color": "green",
+    "label": "Sensor power"
+   }
+  },
+  {
+   "type": "wokwi-resistor",
+   "id": "r2",
+   "top": 300,
+   "left": -120,
+   "rotate": 0,
+   "attrs": {
+    "value": "330"
+   }
+  }
+ ],
+ "connections": [
+  [
+   "esp:TX",
+   "$serialMonitor:RX",
+   "",
+   []
+  ],
+  [
+   "esp:RX",
+   "$serialMonitor:TX",
+   "",
+   []
+  ],
+  [
+   "soil:VCC",
+   "esp:3V3",
+   "red",
+   []
+  ],
+  [
+   "air:VCC",
+   "esp:3V3",
+   "red",
+   []
+  ],
+  [
+   "light:VCC",
+   "esp:3V3",
+   "red",
+   []
+  ],
+  [
+   "soil:GND",
+   "esp:GND.1",
+   "black",
+   []
+  ],
+  [
+   "air:GND",
+   "esp:GND.1",
+   "black",
+   []
+  ],
+  [
+   "light:GND",
+   "esp:GND.1",
+   "black",
+   []
+  ],
+  [
+   "cups:GND",
+   "esp:GND.1",
+   "black",
+   []
+  ],
+  [
+   "rtc:GND",
+   "esp:GND.1",
+   "black",
+   []
+  ],
+  [
+   "t30:GND",
+   "esp:GND.1",
+   "black",
+   []
+  ],
+  [
+   "water:GND",
+   "esp:GND.1",
+   "black",
+   []
+  ],
+  [
+   "rain:1.l",
+   "esp:GND.1",
+   "black",
+   []
+  ],
+  [
+   "gw:1",
+   "esp:GND.1",
+   "black",
+   []
+  ],
+  [
+   "soil2:GND",
+   "esp:GND.1",
+   "black",
+   []
+  ],
+  [
+   "vane:GND",
+   "esp:GND.1",
+   "black",
+   []
+  ],
+  [
+   "leaf:GND",
+   "esp:GND.1",
+   "black",
+   []
+  ],
+  [
+   "bat:GND",
+   "esp:GND.1",
+   "black",
+   []
+  ],
+  [
+   "pwr:C",
+   "esp:GND.1",
+   "black",
+   []
+  ],
+  [
+   "soil2:VCC",
+   "esp:3V3",
+   "red",
+   []
+  ],
+  [
+   "vane:VCC",
+   "esp:3V3",
+   "red",
+   []
+  ],
+  [
+   "leaf:VCC",
+   "esp:3V3",
+   "red",
+   []
+  ],
+  [
+   "bat:VCC",
+   "esp:3V3",
+   "red",
+   []
+  ],
+  [
+   "soil:RXD",
+   "esp:17",
+   "orange",
+   []
+  ],
+  [
+   "soil:TXD",
+   "esp:16",
+   "green",
+   []
+  ],
+  [
+   "soil:DE",
+   "esp:25",
+   "violet",
+   []
+  ],
+  [
+   "air:SDA",
+   "esp:21",
+   "blue",
+   []
+  ],
+  [
+   "air:SCL",
+   "esp:22",
+   "gold",
+   []
+  ],
+  [
+   "light:SDA",
+   "esp:21",
+   "blue",
+   []
+  ],
+  [
+   "light:SCL",
+   "esp:22",
+   "gold",
+   []
+  ],
+  [
+   "rtc:SDA",
+   "esp:21",
+   "blue",
+   []
+  ],
+  [
+   "rtc:SCL",
+   "esp:22",
+   "gold",
+   []
+  ],
+  [
+   "rtc:5V",
+   "esp:5V",
+   "red",
+   []
+  ],
+  [
+   "water:VCC",
+   "esp:5V",
+   "red",
+   []
+  ],
+  [
+   "water:TRIG",
+   "esp:13",
+   "cyan",
+   []
+  ],
+  [
+   "water:ECHO",
+   "esp:14",
+   "magenta",
+   []
+  ],
+  [
+   "t30:VCC",
+   "esp:3V3",
+   "red",
+   []
+  ],
+  [
+   "t30:DQ",
+   "esp:4",
+   "limegreen",
+   []
+  ],
+  [
+   "r1:1",
+   "esp:4",
+   "limegreen",
+   []
+  ],
+  [
+   "r1:2",
+   "esp:3V3",
+   "red",
+   []
+  ],
+  [
+   "cups:OUT",
+   "esp:26",
+   "brown",
+   []
+  ],
+  [
+   "rain:2.l",
+   "esp:27",
+   "blue",
+   []
+  ],
+  [
+   "gw:2",
+   "esp:5",
+   "gray",
+   []
+  ],
+  [
+   "soil2:SIG",
+   "esp:33",
+   "orange",
+   []
+  ],
+  [
+   "vane:SIG",
+   "esp:VP",
+   "white",
+   []
+  ],
+  [
+   "leaf:SIG",
+   "esp:VN",
+   "green",
+   []
+  ],
+  [
+   "bat:SIG",
+   "esp:35",
+   "purple",
+   []
+  ],
+  [
+   "esp:32",
+   "r2:1",
+   "green",
+   []
+  ],
+  [
+   "r2:2",
+   "pwr:A",
+   "green",
+   []
+  ]
+ ],
+ "dependencies": {}
+}

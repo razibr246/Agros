@@ -14,8 +14,8 @@ const CAST = {
 };
 export const hasAvatar = (id) => !!CAST[id];
 
-export default function FarmerAvatar({ id, size = 48, className = '', flag, fallback = null, rounded = 'rounded-xl' }) {
-  const c = CAST[id];
+export default function FarmerAvatar({ id, size = 48, className = '', flag, fallback = null, rounded = 'rounded-xl', look }) {
+  const c = look ?? CAST[id];   // `look`: a drawn face for someone outside the cast (Krishi Chatal's sample people)
   if (!c) return fallback;
   const dark = (hex, k = 0.82) => `#${hex.slice(1).match(/../g).map((h) => Math.round(parseInt(h, 16) * k).toString(16).padStart(2, '0')).join('')}`;
   const face = c.hat === 'hijab' ? { rx: 9.6, ry: 11, cy: 30 } : { rx: 11, ry: 12.5, cy: 29 };

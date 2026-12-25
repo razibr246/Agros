@@ -11,6 +11,9 @@
 //   irrigation the field's water source must be one of these (engine/crops.js IRRIGATION)
 //   needs    other programmes that usually come first (by id)
 // Ideas adapted from AgriAgent AI (a Flask advisory app for Indian farmers); the Bangladesh content is our own.
+import FERT_PRICES from '../market/fert_prices.json' with { type: 'json' };
+
+const FP = FERT_PRICES.prices, bn = (v) => String(v).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[d]);
 export const CHECKED = '2026-11-04';
 
 export const BD_SUPPORT = [
@@ -54,7 +57,7 @@ export const BD_SUPPORT = [
     id: 'fert_price', kind: 'input', status: 'running',
     name: { bn: 'সারের সরকারি দাম (ভর্তুকি)', en: 'The government fertiliser price (subsidy)' },
     by: { bn: 'কৃষি মন্ত্রণালয়', en: 'Ministry of Agriculture' },
-    benefit: { bn: 'সরকার সারে ভর্তুকি দেয়, তাই কৃষকের দাম বাঁধা: ইউরিয়া ২৭, টিএসপি ২৭, ডিএপি ২১, এমওপি ২০ টাকা কেজি (এপ্রিল ২০২৩-এর ঘোষণা)। ডিলার বেশি চাইলে উপজেলা কৃষি অফিসে জানান।', en: 'The government subsidises fertiliser, so the farmer price is fixed: urea 27, TSP 27, DAP 21, MoP 20 taka a kg (April 2023 notice). If a dealer asks more, tell the upazila agriculture office.' },
+    benefit: { bn: `সরকার সারে ভর্তুকি দেয়, তাই কৃষকের দাম বাঁধা: ইউরিয়া ${bn(FP.urea)}, টিএসপি ${bn(FP.tsp)}, ডিএপি ${bn(FP.dap)}, এমওপি ${bn(FP.mop)} টাকা কেজি (সরকারি পাতা দেখা হয়েছে ${bn(FERT_PRICES.checked.split('-').reverse().join('-'))})। ডিলার বেশি চাইলে উপজেলা কৃষি অফিসে জানান।`, en: `The government subsidises fertiliser, so the farmer price is fixed: urea ${FP.urea}, TSP ${FP.tsp}, DAP ${FP.dap}, MoP ${FP.mop} taka a kg (official pages read on ${FERT_PRICES.checked}). If a dealer asks more, tell the upazila agriculture office.` },
     who: { bn: 'সব কৃষক', en: 'Every farmer' },
     rule: {},
     docs: [],

@@ -17,10 +17,10 @@ import { timingSafeEqual } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { farmReport, hazardsFor, readMessage, phoneKey, isQuiet } from '../../src/engine/farmReport.js';
-import { eventText, problemText, runFaults, watchStep } from '../../src/engine/officeNotice.js';
+import { eventText, problemText, runFaults, watchStep, digest } from '../../src/engine/officeNotice.js';
 import { isQuestion, isTrouble, agentRequest, answerText, DAILY_QUESTIONS } from '../../src/engine/botAnswer.js';
 import { troublesOf, step, overdue, newestOpen, answerCase, caseText, officeText, caseWord, SEEN_KINDS } from '../../src/engine/watchman.js';
-import { correctiveSearch } from '../../src/engine/chakraLLM.js';
+import { correctiveSearch, mayRead } from '../../src/engine/chakraLLM.js';
 import { yesNo, problemsOf, photoCrop, photoAnswer, doctorRequest, speakable, cropName, CROP_KEYS_ROWS, MORE_CROP_ROWS, OTHER_CROPS, DAILY_PHOTOS, PHOTO_WAIT, MAX_VOICE_S, YES, NO } from '../../src/engine/botMedia.js';
 import askAgent from '../../api/agent.js';
 import askDoctor from '../../api/doctor.js';
@@ -45,10 +45,10 @@ const PORT = 5690;
 
 export const dhakaHour = (now) => new Date(now + 6 * HOUR).getUTCHours();
 /** The next 08:00 in Dhaka that is at least 12 hours away, so a first report in the evening is not followed at once. */
-export function nextDaily(now) {
+export function nextDaily(now, gap = 12 * HOUR) {
   const midnight = Math.floor((now + 6 * HOUR) / (24 * HOUR)) * 24 * HOUR - 6 * HOUR;
   let t = midnight + REPORT_HOUR * HOUR;
-  while (t < now + 12 * HOUR) t += 24 * HOUR;
+  while (t <= now + gap - 1) t += 24 * HOUR;
   return t;
 }
 
@@ -194,6 +194,27 @@ export function lateCases(state, { now, about, office }) {
   }));
 }
 
+const UNSENT_FOR = 12 * HOUR; // an answer older than this no longer helps
+/** Keeps a message the internet did not carry; the loop sends it when the line is back. */
+export function keepUnsent(state, message, now) {
+  state.unsent = [...(state.unsent ?? []), { ...message, at: now }].slice(-100);
+}
+/** The kept messages still worth sending, oldest first. The old ones are dropped. */
+export function unsentNow(state, now) {
+  state.unsent = (state.unsent ?? []).filter((m) => now - m.at < UNSENT_FOR);
+  return [...state.unsent];
+}
+/** Runs `fn` again after a network fault, a busy server or a rate limit; any other error is thrown at once. */
+export async function again(fn, { waits = [2e3, 6e3, 15e3], sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
+  for (let i = 0; ; i++) {
+    try { return await fn(); } catch (e) {
+      const passing = !e.status || e.status === 429 || e.status >= 500;
+      if (!passing || i >= waits.length) throw e;
+      await sleep(Math.min(60e3, Math.max(waits[i], (e.retryAfter ?? 0) * 1000)));
+    }
+  }
+}
+
 /** What one incoming message does. Changes `state`, returns the replies to send; `report: true` asks for a report. */
 export function handle(msg, { state, farmers, now, today, about = (id) => ({ name: farmers.find((x) => x.farmerId === id)?.name ?? '', field: 'নিজের জমি', place: '' }) }) {
   const chatId = msg?.chat?.id;
@@ -271,7 +292,7 @@ export function handle(msg, { state, farmers, now, today, about = (id) => ({ nam
     case 'stop': sub.on = false; if (state.cases) delete state.cases[id]; sub.photo = null; state.looks = (state.looks ?? []).filter((l) => l.farmerId !== id); return say(TXT.off, { keyboard: [[{ text: 'চালু' }]], resize_keyboard: true });
     case 'start':
       if (sub.on) return say(TXT.help, MENU);
-      sub.on = true; sub.next = nextDaily(now);
+      sub.on = true; sub.next = nextDaily(now, 1); // switched on again at night: the very next morning, as the message says
       return say(TXT.back, MENU);
     case 'report':
       if (now - (sub.asked ?? 0) < 60e3) return []; // one report a minute is plenty; each reads the satellite
@@ -326,7 +347,7 @@ async function gather(f, told, S, { satellite = true } = {}) {
     } catch { return saved; }
   };
   const [wx, forecast, river, series] = await Promise.all([
-    fetchLiveWeather(p.lat, p.lon), fetchForecast(p.lat, p.lon).catch(() => null),
+    fetchLiveWeather(p.lat, p.lon), again(() => fetchForecast(p.lat, p.lon), { waits: [2e3, 6e3] }).catch(() => null),
     riverCell?.applies ? fetchRiverForecast(...riverCell.cell) : null, satellite ? sat() : saved,
   ]);
   return { farmer: { name: { bn: f.name } }, parcel, today, wx, forecast, river, riverCell, series, soil: S.soil[p.id] ?? null, told };
@@ -336,7 +357,9 @@ async function gather(f, told, S, { satellite = true } = {}) {
 async function main() {
   const dir = join(ROOT, '.agros-bot'), stateFile = join(dir, 'state.json'), rosterFile = join(dir, 'farmers.json');
   mkdirSync(dir, { recursive: true, mode: 0o700 });
-  const roster = () => (existsSync(rosterFile) ? JSON.parse(readFileSync(rosterFile, 'utf8')) : []);
+  // AGROS_BOT_ONLY (.env.local): while it is set the bot works for that one number, whoever else is in farmers.json
+  const only = phoneKey(process.env.AGROS_BOT_ONLY ?? '');
+  const roster = () => (existsSync(rosterFile) ? JSON.parse(readFileSync(rosterFile, 'utf8')) : []).filter((f) => !process.env.AGROS_BOT_ONLY || (only && phoneKey(f.phone) === only));
   const S = statics();
 
   const one = process.argv.indexOf('--print');
@@ -355,16 +378,37 @@ async function main() {
   const save = () => { if (dry) return; writeFileSync(`${stateFile}.tmp`, JSON.stringify(state, null, 1), { mode: 0o600 }); renameSync(`${stateFile}.tmp`, stateFile); };
   const log = (...a) => console.log(new Date().toISOString(), ...a); // farmer ids only: never a number, a text or the token
 
-  const call = async (method, body, timeout = 20e3) => {
+  const callOnce = async (method, body, timeout = 20e3) => {
     let r;
     try {
       r = await fetch(`https://api.telegram.org/bot${token}/${method}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(timeout) });
     } catch { throw new Error(`${method}: network`); } // the original error may carry the URL, and the URL the token
     const j = await r.json().catch(() => ({}));
-    if (!j.ok) throw Object.assign(new Error(`${method}: ${r.status} ${j.description ?? ''}`), { status: r.status });
+    if (!j.ok) throw Object.assign(new Error(`${method}: ${r.status} ${j.description ?? ''}`), { status: r.status, retryAfter: j.parameters?.retry_after });
     return j.result;
   };
-  const send = (chatId, text, reply_markup) => dry ? (console.log(text), Promise.resolve()) : call('sendMessage', { chat_id: chatId, text, ...(reply_markup ? { reply_markup } : {}) });
+  const call = (method, body, timeout) => again(() => callOnce(method, body, timeout));
+  // A message the internet does not carry even after the retries is kept in state.json and sent when the line is back:
+  // an answer a farmer waits for is never lost. A refusal by Telegram (the farmer blocked the bot) is still thrown.
+  const send = async (chatId, text, reply_markup) => {
+    if (dry) { console.log(text); return; }
+    const body = { chat_id: chatId, text, ...(reply_markup ? { reply_markup } : {}) };
+    try { await call('sendMessage', body); } catch (e) {
+      if (e.status && e.status !== 429 && e.status < 500) throw e;
+      keepUnsent(state, { body }, Date.now()); save(); log('message kept until the line is back');
+    }
+  };
+  let sending = false;
+  const sendKept = async () => {
+    if (sending) return;
+    sending = true;
+    try {
+      for (const m of unsentNow(state, Date.now())) {
+        try { await callOnce('sendMessage', m.body); log('kept message sent'); } catch (e) { if (!e.status || e.status === 429 || e.status >= 500) break; log('kept message refused', e.status); }
+        state.unsent = state.unsent.filter((x) => x !== m); save();
+      }
+    } finally { sending = false; }
+  };
   const blocked = (e, sub) => { if (e.status === 403) sub.on = false; }; // the farmer blocked the bot
 
   const busy = new Set(); // a job being sent, so n8n and the fallback timer never send the same one twice
@@ -397,10 +441,11 @@ async function main() {
     if (!isQuiet(dhakaHour(Date.now()))) await seen(f, g, hazardsFor(g), { satellite: true }).catch((e) => { blocked(e, sub); log('watch failed', id, e.message); }); // the report itself has gone
   };
   // A question: today's report and the best passages go to the agent; what comes back is checked again before it is sent.
-  const run = (handler, body, ms = 90e3) => new Promise((done, fail) => {
+  // `who` (a chat or a farmer): the endpoints' hourly limits are counted for each person, not for the whole bot together.
+  const run = (handler, body, ms = 90e3, who = 'bot') => new Promise((done, fail) => {
     const res = { code: 200, setHeader() {}, status(c) { this.code = c; return this; }, json(b) { if (this.code !== 200) log('ai', this.code, b?.error); done(this.code === 200 ? b : null); return this; }, end() { done(null); } };
     setTimeout(() => done(null), ms).unref();
-    handler({ method: 'POST', headers: {}, query: {}, body }, res).catch(fail);
+    handler({ method: 'POST', headers: { 'x-real-ip': `agros-bot-${who}` }, query: {}, body }, res).catch(fail);
   });
   const fetchFile = async (fileId, max = 5e6) => {
     const f = await call('getFile', { file_id: fileId });
@@ -423,7 +468,7 @@ async function main() {
   });
   const say = async (chatId, text) => {
     try {
-      const v = await run(speak, { text: speakable(text), lang: 'bn' }, 60e3);
+      const v = await run(speak, { text: speakable(text), lang: 'bn' }, 60e3, chatId);
       const ogg = v && await toOgg(Buffer.from(v.audio, 'base64'));
       if (!ogg) return;
       if (dry) { log('voice reply', ogg.length, 'bytes'); return; }
@@ -449,9 +494,15 @@ async function main() {
       const image = photo.toString('base64'), quiet = (what) => (e) => { log(what, 'failed', e.message); return null; };
       [own, out, review] = await Promise.all([
         import('./own_model.mjs').then((m) => m.ownModel(photo, crop)).catch(quiet('own model')),
-        run(askDoctor, doctorRequest({ image, crop }), 150e3).catch(quiet('crop doctor')),
+        run(askDoctor, doctorRequest({ image, crop }), 150e3, id).catch(quiet('crop doctor')),
         thirdLook(image, crop).catch(quiet('reviewer')),
       ]);
+      // the free AI is often busy for a few seconds only: the third agent gets one more try, and the farmer waits 45 s at most for it
+      if (!review && out?.report) {
+        await new Promise((r) => setTimeout(r, 4e3));
+        review = await Promise.race([thirdLook(image, crop).catch(quiet('reviewer')), new Promise((r) => { setTimeout(r, 45e3, null).unref(); })]);
+        log('photo', id, review ? 'reviewer answered on the second try' : 'reviewer did not answer');
+      }
     } catch (e) { log('photo failed', id, e.message); }
     const first = !out?.report && own?.sure && !own.otherPlant; // only our own model has seen it so far
     if (partial && !out?.report) { // the farmer already has the first answer: nothing new to say yet
@@ -484,15 +535,21 @@ async function main() {
     if (office && office !== id && out?.report?.is_crop_photo !== false) toOffice(state, `📷 ${f.name} একটি ফসলের ছবি পাঠিয়েছেন (${crop}).\nAgros-এর ধারণা (AI): ${a.name ?? (a.healthy && !a.maybe?.length ? 'লক্ষণ নেই' : a.maybe?.length ? `নিশ্চিত নয়, সন্দেহ: ${a.maybe.join(', ')}` : 'নিশ্চিত নয়')}। যাচাই করে কৃষককে জানান।`, { urgent: true, photo: fileId });
     save();
   };
+  // While a photo is being looked at it also waits in state.json, so a restart in the middle looks again instead of losing it.
+  const lookAt = async (l) => {
+    const mark = { farmerId: l.farmerId, photo: l.photo, crop: l.crop, cropSure: Boolean(l.cropSure), partial: Boolean(l.partial), tries: l.tries ?? 0, next: Date.now() + 8 * 60e3 };
+    state.looks = [...(state.looks ?? []), mark]; save();
+    try { await seePhoto(l.farmerId, l.photo, l.crop, null, l.tries ?? 0, l.cropSure, l.partial); } finally { state.looks = (state.looks ?? []).filter((x) => x !== mark); save(); }
+  };
   const answer = async (id, text, aloud = false) => {
     const f = roster().find((x) => x.farmerId === id), sub = state.subs[id];
     if (!f || !sub) return;
     let said = null;
     try {
       const facts = farmReport({ ...(await gather(f, sub.told, S)), farmer: { name: { bn: 'কৃষক' } } }).text;
-      const passages = correctiveSearch(text, { topK: 3 }).results.map((h) => ({ id: h.id, type: h.type, title: h.title, bn: h.bn, en: h.en, ...(h.metadata?.cite ? { cite: h.metadata.cite } : {}) }));
+      const passages = correctiveSearch(text, { topK: 3, allow: mayRead() }).results.map((h) => ({ id: h.id, type: h.type, title: h.title, bn: h.bn, en: h.en, ...(h.metadata?.cite ? { cite: h.metadata.cite } : {}) }));
       const body = agentRequest({ text, report: facts, passages, history: sub.talk ?? [] });
-      const out = await run(askAgent, body);
+      const out = await run(askAgent, body, 90e3, id);
       said = out && answerText(out, body);
       if (said) sub.talk = [...(sub.talk ?? []), { who: 'user', text: body.message }, { who: 'bot', text: String(out.reply).slice(0, 600) }].slice(-6);
     } catch (e) { log('question failed', id, e.message); }
@@ -511,6 +568,8 @@ async function main() {
   const officeMail = async (sub) => {
     let n = 0;
     const night = isQuiet(dhakaHour(Date.now()));
+    const many = digest((state.outbox ?? []).filter((x) => x.urgent || !night)); // a pile of app events goes as one list
+    if (many) { await send(sub.chatId, many.text); n++; state.outbox = state.outbox.filter((x) => !many.notes.includes(x)); save(); }
     for (const note of [...(state.outbox ?? [])]) {
       if (night && !note.urgent) continue;
       if (note.photo) await call('sendPhoto', { chat_id: sub.chatId, photo: note.photo, caption: note.text }).catch((e) => { // a photo sent as a file can only be passed on as a file
@@ -547,9 +606,9 @@ async function main() {
         if (o.report) await report(o.report);
         else if (o.question) await answer(o.farmerId, o.question, aloud);
         else if (o.otp) { let text; try { text = await otpFor(o.otp); } catch (e) { log('otp failed', e.message); text = TXT.otpFail; } await send(o.chatId, text, o.back); }
-        else if (o.photo) await seePhoto(o.farmerId, o.photo, o.crop, null, 0, o.cropSure);
+        else if (o.photo) await lookAt(o);
         else if (o.voice) {
-          const heard = (await run(hearVoice, { audio: (await fetchFile(o.voice)).toString('base64'), mime: 'audio/ogg', lang: 'bn' }))?.transcript?.text?.trim();
+          const heard = (await run(hearVoice, { audio: (await fetchFile(o.voice)).toString('base64'), mime: 'audio/ogg', lang: 'bn' }, 90e3, o.chatId))?.transcript?.text?.trim();
           if (!heard) { await send(o.chatId, TXT.voiceFail, MENU); continue; }
           await send(o.chatId, `আপনি বলেছেন: “${heard.slice(0, 500)}”`);
           const next = handle({ chat: { id: o.chatId, type: 'private' }, from: o.from, text: heard }, { state, farmers: roster(), now: Date.now(), today: todayDhaka(), about });
@@ -602,7 +661,7 @@ async function main() {
           if (!['site', 'github'].includes(job.key)) return reply(400, { error: 'key' });
           if (job.key === 'github' && !Array.isArray(job.runs)) return reply(200, { ok: true, skipped: 'no list' });
           if (job.key === 'site' && !job.status) { // no answer at all: is it the site, or this computer's internet?
-            try { await call('getMe', {}); } catch { return reply(200, { ok: true, skipped: 'offline' }); }
+            try { await callOnce('getMe', {}); } catch { return reply(200, { ok: true, skipped: 'offline' }); }
           }
           const faults = job.key === 'github' ? runFaults(job.runs, Date.now()) : job.healthy === true ? [] : [job.status ? `উত্তর এসেছে, কিন্তু ঠিক নেই (HTTP ${Number(job.status)})` : 'সাইট থেকে কোনো উত্তর নেই'];
           const { rec, text } = watchStep(state.watch?.[job.key], { key: job.key, ok: !faults.length, detail: faults.join('\n') });
@@ -626,8 +685,9 @@ async function main() {
         state.watched = { ...state.watched, [f.farmerId]: Date.now() }; save();
         try { const g = await gather(f, f.told ?? null, S); await seen(f, g, hazardsFor(g), { satellite: true, phoneOnly: true }); } catch (e) { log('watch failed', f.farmerId, e.message); }
       }
+      await sendKept();
       const looks = takeLooks(state, Date.now());
-      for (const l of looks) try { await seePhoto(l.farmerId, l.photo, l.crop, null, l.tries, l.cropSure, l.partial); } catch (e) { log('photo failed', l.farmerId, e.message); }
+      for (const l of looks) try { await lookAt(l); } catch (e) { log('photo failed', l.farmerId, e.message); }
       // the bot keeps the timetable itself only while n8n is silent
       if (Date.now() - Math.max(lastN8n, started) < N8N_SILENT) continue;
       for (const job of dueJobs(state, Date.now(), officeId())) await deliver(job);
@@ -637,7 +697,7 @@ async function main() {
   log('Agros Bot is running;', Object.values(state.subs).filter((s) => s.on).length, 'subscribed');
   for (;;) {
     try {
-      const ups = await call('getUpdates', { offset: state.offset, timeout: 50, allowed_updates: ['message', 'callback_query'] }, 65e3);
+      const ups = await callOnce('getUpdates', { offset: state.offset, timeout: 50, allowed_updates: ['message', 'callback_query'] }, 65e3);
       for (const u of ups) {
         state.offset = u.update_id + 1;
         if (u.callback_query) { // a tap on "done" or "help" under a warning

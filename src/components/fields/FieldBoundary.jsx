@@ -9,6 +9,7 @@ import { useAccounts } from '../../accounts/AccountsProvider';
 import { useStore } from '../../store';
 import { Card, Button, Note, Segmented } from '../ui';
 import MapFrame from '../map/MapFrame';
+import GpsToday from './GpsToday';
 import { BoundaryLayer, BoundaryBadge, CornersAndSides, cornerIcon, leafletRings } from '../map/FieldShape';
 import {
   boundaryOf, measuredBoundaryOf, measure, checkBoundary, polygonFrom, cleanGeometry, parseCoordList, parseBoundaryFile, averageFix, areaUncertaintyM2,
@@ -311,6 +312,7 @@ function BoundaryEditor({ parcel, onClose }) {
               {accs.length > 0 && <span className="ml-1">· {T(`${num(pts.length, 'bn')}টি বিন্দু`, `${pts.length} points`)}</span>}
             </div>
             {gpsErr && <Note tone="warn" className="mt-2">{tr(gpsErr)}</Note>}
+            <GpsToday />
           </div>
         )}
         {mode === 'survey' && (

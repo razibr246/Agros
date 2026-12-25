@@ -178,14 +178,32 @@ const T = existsSync(rel('docs/evidence/tests.json')) ? readJson('docs/evidence/
 const OF = oneField(), F = fao56(), H = harvest(), M = mobile(), RC = retrievalRuns(), CD = cropDoctor(), DT = detector(), TD = tomatoDoctor(), NN = neuralFresh();
 
 // The leaf detector (notebooks/local/run_detector.py): mAP on PlantDoc's own test split, read from its results file
-// The crop doctor's in-app tomato leaf model: the run the app ships, its field score and its score at the app's cut-off
+// The crop doctor's currently shipped tomato leaf model from doctor_registry.json (with legacy run note if present)
 function tomatoDoctor() {
+  const regPath = 'src/data/models/doctor_registry.json';
+  if (existsSync(rel(regPath))) {
+    const m = readJson(regPath)?.models?.tomato;
+    if (m?.test) {
+      return {
+        file: regPath,
+        shipped: true,
+        model: m.model,
+        imageSize: m.image_size,
+        classes: m.classes?.length ?? 0,
+        cut: m.cut,
+        promoted: m.promoted?.slice(0, 10) ?? m.version?.slice(0, 10),
+        test: { acc: m.test.accuracy, n: m.test.n, answered: m.test.answered, right: m.test.right },
+        field: (m.field ?? []).map((x) => ({ source: x.source, n: x.n, acc: x.accuracy })),
+        auto: (m.auto ?? []).length,
+      };
+    }
+  }
   const p = 'src/data/models/colab/doctor_colab_results.json';
   if (!existsSync(rel(p))) return null;
   const d = readJson(p), name = d.best, r = d.results?.[name];
   if (!r?.field) return null;
   const at = r.field.selective?.find((s) => s.cut === CUT);
-  return { file: p, generated: d.generated?.slice(0, 10), ranOn: d.ran_on, run: name, data: d.data,
+  return { file: p, shipped: false, generated: d.generated?.slice(0, 10), ranOn: d.ran_on, run: name, data: d.data,
     lab: r.lab && { acc: r.lab.accuracy, n: r.lab.n }, field: { acc: r.field.accuracy, ci: r.field.ci95, n: r.field.n },
     atCut: at && { cut: CUT, answered: at.answered, acc: at.accuracy } };
 }
@@ -284,7 +302,12 @@ if (NN) {
 }
 if (TD) {
   const pc = (x) => `${(x * 100).toFixed(1)}%`;
-  lines.push(`| Tomato leaf model ${TD.run} (crop doctor), trained ${TD.generated} on ${TD.data.plantvillage} PlantVillage + ${TD.data.plantdoc_train} PlantDoc photos | PlantDoc field test ${pc(TD.field.acc)} (95% CI ${pc(TD.field.ci[0])}–${pc(TD.field.ci[1])}, ${TD.field.n} photos)${TD.atCut ? `; at the app's cut-off ${TD.atCut.cut} it answers ${TD.atCut.answered} of ${TD.field.n}, ${pc(TD.atCut.acc)} of those right` : ''}; lab test ${pc(TD.lab.acc)} (${TD.lab.n} photos, only shows it learned the lab photos). Tomato leaves only, ten classes; runs on the phone in the crop doctor when tomato is chosen (\`src/ai/tomatoDoctor.js\`) | \`${TD.file}\` (\`notebooks/local/run_doctor.py\`) |`);
+  if (TD.shipped) {
+    const fText = TD.field.length ? TD.field.map((x) => `${x.source}: ${pc(x.acc)} (n=${x.n})`).join('; ') : 'none';
+    lines.push(`| Shipped tomato leaf model ${TD.model} (${TD.imageSize}px, int8, ${TD.classes} classes, cut ${TD.cut}, promoted ${TD.promoted}) | held-back test ${pc(TD.test.acc)} (n=${TD.test.n}; at cut ${TD.cut}: ${TD.test.right}/${TD.test.answered} right); external field checks: ${fText}; auto-confirm classes: ${TD.auto} (advisory/possible only, routed to officer). Earlier legacy MobileNetV3-Large run B is retained in \`src/data/models/colab/doctor_colab_results.json\` for history only | \`${TD.file}\` (\`src/ai/phoneDoctor.js\`) |`);
+  } else {
+    lines.push(`| Tomato leaf model ${TD.run} (crop doctor), trained ${TD.generated} on ${TD.data.plantvillage} PlantVillage + ${TD.data.plantdoc_train} PlantDoc photos | PlantDoc field test ${pc(TD.field.acc)} (95% CI ${pc(TD.field.ci[0])}–${pc(TD.field.ci[1])}, ${TD.field.n} photos)${TD.atCut ? `; at the app's cut-off ${TD.atCut.cut} it answers ${TD.atCut.answered} of ${TD.field.n}, ${pc(TD.atCut.acc)} of those right` : ''}; lab test ${pc(TD.lab.acc)} (${TD.lab.n} photos, only shows it learned the lab photos). Tomato leaves only, ten classes; runs on the phone in the crop doctor when tomato is chosen (\`src/ai/tomatoDoctor.js\`) | \`${TD.file}\` (\`notebooks/local/run_doctor.py\`) |`);
+  }
 }
 if (DT) {
   const r = DT.results, f = (x) => `mAP@50 ${x.map50}, mAP@50:95 ${x.map50_95} (${x.photos} photos)`;

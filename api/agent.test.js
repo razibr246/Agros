@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import handler, { openHost, salvage } from './agent.js';
-import { onDuty } from './_openHost.js';
+import { onDuty, thinkLess } from './_openHost.js';
 
 function response() {
   return {
@@ -441,4 +441,12 @@ test('an answer cut off in the middle keeps only whole sentences, and a fragment
   assert.equal(salvage('{"reply": "আজ সেচ দেবেন না। আগামী ৩ দি'), 'আজ সেচ দেবেন না।');
   assert.equal(salvage('{"reply": "Do not water today. Rain is com'), 'Do not water today.');
   assert.equal(salvage('{"reply": "হ্যাঁ", "propos'), 'হ্যাঁ');
+});
+
+test('Groq is the open host alone, and stands behind Cloudflare for the same model', () => {
+  const g = { GROQ_API_KEY: `gsk_${'a'.repeat(40)}` }, cf = { CLOUDFLARE_ACCOUNT_ID: 'a'.repeat(32), CLOUDFLARE_AI_TOKEN: 't' };
+  assert.deepEqual([openHost(g).id, Object.keys(openHost(g).models), openHost(g).gemma], ['groq', ['qwen', 'gptoss'], null]);
+  assert.equal(openHost({ ...cf, ...g }).id, 'cloudflare'); assert.equal(openHost({ ...cf, ...g }).backup.id, 'groq');
+  assert.equal(openHost(cf).backup, null); assert.equal(openHost({ GROQ_API_KEY: 'wrong' }), null);
+  assert.deepEqual(thinkLess('qwen/qwen3.8-27b'), { reasoning_effort: 'none' });
 });

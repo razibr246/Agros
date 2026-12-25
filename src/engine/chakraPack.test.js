@@ -70,3 +70,14 @@ test('no safety rule leaves the short instructions', () => {
   assert.doesNotMatch(l, /In English|For an officer|Crop photos/);
   assert.match(leanSystem(t, { lang: 'en', data: { area: {}, crop_doctor_last: {} } }), /For an officer[\s\S]*Crop photos/);
 });
+
+test('a chat too long for a free key keeps the question, the newest turns, and what was told at the start', async () => {
+  const { longChat } = await import('./chakraPack.js'), { APP_DATA_MARK, estTokens } = await import('./chakraLimits.js');
+  const u = (t) => ({ role: 'user', parts: [{ text: t }] }), b = (t) => ({ role: 'model', parts: [{ text: t }] });
+  const c = [u('আমার উত্তরের জমির নাম শাপলা ভিটা'), b('ঠিক আছে'), ...Array.from({ length: 600 }, (_, i) => (i % 2 ? b : u)(`${i} ${'গাছ সবুজ আছে '.repeat(60)}`)), u(`উত্তরের জমির নাম কী?${APP_DATA_MARK}{"today":1}\n\nrule`)];
+  const out = longChat(c, 60_000), text = out.at(-1).parts[0].text;
+  assert.ok(out.reduce((n, x) => n + estTokens(x.parts[0].text), 0) <= 60_000);
+  assert.match(text, /শাপলা ভিটা/); assert.ok(text.endsWith('\n\nrule') && text.includes('{"today":1}'));
+  assert.equal(out[0].role, 'user'); assert.equal(out.at(-2), c.at(-2));
+  assert.equal(longChat(c, 10_000_000), c, 'a chat that fits goes as it is');
+});

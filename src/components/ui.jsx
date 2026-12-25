@@ -306,6 +306,7 @@ export function Select({ className = '', children, ...props }) {
   );
 }
 
+// `inline-flex` would beat a caller's `grid` in the stylesheet, so it is left out then (the last choice used to run off a phone's edge).
 // A segmented switch whose white "thumb" glides to the chosen option (and stretches to its width) on a spring.
 export function Segmented({ value, onChange, options, className = '' }) {
   const box = useRef(null);
@@ -323,7 +324,7 @@ export function Segmented({ value, onChange, options, className = '' }) {
     return () => ro.disconnect();
   }, [value, options.length]);
   return (
-    <div ref={box} className={`relative inline-flex rounded-xl bg-black/[.05] p-1 shadow-inner ${className}`} role="tablist">
+    <div ref={box} className={`relative ${/(^|\s)grid(\s|$)/.test(className) ? '' : 'inline-flex'} rounded-xl bg-black/[.05] p-1 shadow-inner ${className}`} role="tablist">
       {thumb && (
         <span aria-hidden="true" className="seg-thumb pointer-events-none absolute left-0 top-0 rounded-lg bg-white shadow-[0_2px_10px_-2px_rgba(13,38,20,0.22),0_1px_0_rgba(255,255,255,0.95)] ring-1 ring-black/5 will-change-[transform,width,height]"
           style={{ transform: `translate3d(${thumb.x}px, ${thumb.y}px, 0)`, width: thumb.w, height: thumb.h, transitionProperty: thumb.glide ? 'transform, width, height' : 'none' }} />

@@ -20,6 +20,8 @@ import smsHandler from './_sms.js';
 import anchorHandler from './_anchor.js';
 import connectHandler from './_connect.js';
 import trackHandler from './_track.js';
+import memoryHandler from './_memory.js';
+import gpsHandler from './_gps.js';
 import { setSecurityHeaders, sendErr } from './_platform.js';
 
 const ROUTES = {
@@ -42,6 +44,8 @@ const ROUTES = {
   anchor: anchorHandler,
   connect: connectHandler,
   track: trackHandler,
+  memory: memoryHandler,
+  gps: gpsHandler,
 };
 
 export default async function handler(req, res) {

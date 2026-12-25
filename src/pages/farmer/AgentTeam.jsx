@@ -9,7 +9,7 @@ import { useStore } from '../../store';
 import { Card, Note, PageHeader, Tags } from '../../components/ui';
 import { runTeam } from '../../engine/agentTeam';
 import { farmerTasks } from '../../engine/chakra';
-import { searchRAG } from '../../engine/chakraLLM';
+import { searchRAG, mayRead } from '../../engine/chakraLLM';
 import { daysBetween, bnDigits } from '../../engine/dates';
 import HARVEST from '../../data/harvest/harvest_records.json';
 import { LOCAL_MODELS, hasWebGPU, loadLocalModel, localLLM, localModelLoaded } from '../../ai/localLLM';
@@ -29,7 +29,7 @@ const QUICK = [
 ];
 
 const knowledge = (q) => {
-  const r = searchRAG(q, { topK: 3 });
+  const r = searchRAG(q, { topK: 3, allow: mayRead() });
   return (r?.results ?? r ?? []).map((x) => x.chunk ?? x).map((c, i) => ({ id: c.id ?? `${i}`, title: c.title, bn: c.bn ?? c.text, en: c.en ?? c.text }));
 };
 

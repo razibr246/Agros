@@ -97,6 +97,9 @@ export function tokenize(text = '', { keepStopwords = false } = {}) {
 }
 
 // In-Browser BM25 Retrieval-Augmented Generation (RAG) search over 155 semantic chunks
+/** A registered field's passage names its owner: a farmer is shown only their own, an officer only their upazila's. */
+export const mayRead = ({ farmerId = null, upazilaId = null } = {}) => (h) => h.type !== 'parcel' || (farmerId ? h.metadata?.owner === farmerId : !!upazilaId && h.metadata?.upazila === upazilaId);
+
 export function searchRAG(query = '', options = {}) {
   const {
     topK = 3,
@@ -107,6 +110,7 @@ export function searchRAG(query = '', options = {}) {
     rewrite = true, // query rewriting (engine/ragRetrieve.js rewriteQuery)
     rerankTop = 0, // candidates the feature reranker re-orders; off: it did not beat BM25 + rewrite (chakraRetrieval.test.js)
     aliasWeight = 0.6,
+    allow = null, // which passages this person may be shown (`mayRead`)
   } = options;
 
   const rag = knowledgeBase.rag;
@@ -148,7 +152,7 @@ export function searchRAG(query = '', options = {}) {
   }
 
   const qNorm = normalizeQuery(query);
-  const results = [];
+  let results = [];
 
   for (const [id, rawScore] of scores.entries()) {
     const chunk = rag.chunks.find((c) => c.id === id);
@@ -204,6 +208,7 @@ export function searchRAG(query = '', options = {}) {
   }
 
   results.sort((a, b) => b.score - a.score);
+  if (allow) results = results.filter(allow);
   if (!rerankTop) return results.slice(0, topK);
   const top = rerank(results.slice(0, rerankTop), cropsIn(tokens));
   return [...top, ...results.slice(rerankTop)].slice(0, topK);
@@ -402,7 +407,7 @@ export function queryChakraLLM(rawText = '', context = {}) {
 
   if (!intent) {
     // Semantic RAG retrieval across all 155 pre-indexed knowledge base chunks
-    const ragHits = searchRAG(text, { topK: 1, threshold: 1.5 });
+    const ragHits = searchRAG(text, { topK: 1, threshold: 1.5, allow: mayRead() });
     if (ragHits.length) {
       const topHit = ragHits[0];
       const navMap = {

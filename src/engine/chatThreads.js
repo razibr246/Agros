@@ -6,8 +6,8 @@
 import { keepable as keepableFlat } from './chatMemory.js';
 
 export const THREADS_VERSION = 1;
-export const THREADS_MAX = 100;        // chats kept per person and role; the least recently used drops first
-export const THREAD_MESSAGES_MAX = 2000; // messages kept in one chat (the AI is sent as many as fit 240K tokens)
+export const THREADS_MAX = 400;        // chats kept per person and role; the least recently used drops first
+export const THREAD_MESSAGES_MAX = 2000; // messages kept in one chat (the AI is sent as many as fit 440K tokens)
 export const TEXT_MAX = 12000;         // characters kept per message (a long pasted notice fits)
 export const IMPORT_MAX_BYTES = 20 * 1024 * 1024;
 export const threadsKey = (prefix, role, personId) => `${prefix}.chakra-threads.${role}.${personId || 'guest'}`;
@@ -45,6 +45,8 @@ export function threadTitle(messages, lang = 'bn') {
   return t.length > 60 ? `${t.slice(0, 57)}…` : t;
 }
 
+const keepSummary = (x) => (x && typeof x.text === 'string' && x.text.trim() ? { summary: { text: x.text.slice(0, 700), by: x.by === 'ai' ? 'ai' : 'rule', n: Number(x.n) || 0, at: Number(x.at) || 0 } } : {});
+
 export const emptyThreads = () => ({ v: THREADS_VERSION, threads: [] });
 
 /** Reads a stored value (any shape) into a valid store; an old flat history (chatMemory.js) becomes one chat. */
@@ -54,7 +56,7 @@ export function normaliseThreads(raw, { legacy = null, now = Date.now() } = {}) 
     for (const t of raw.threads.slice(0, THREADS_MAX)) {
       if (!t || typeof t.id !== 'string') continue;
       const messages = (Array.isArray(t.messages) ? t.messages : []).map(keepMessage).filter(Boolean).slice(-THREAD_MESSAGES_MAX);
-      out.threads.push({ id: t.id.slice(0, 60), title: str(t.title, 120) || threadTitle(messages), renamed: !!t.renamed, created: Number(t.created) || now, updated: Number(t.updated) || now, messages });
+      out.threads.push({ id: t.id.slice(0, 60), title: str(t.title, 120) || threadTitle(messages), renamed: !!t.renamed, created: Number(t.created) || now, updated: Number(t.updated) || now, messages, ...keepSummary(t.summary) });
     }
   }
   if (!out.threads.length && Array.isArray(legacy) && legacy.length) {
@@ -83,7 +85,7 @@ export function upsertThread(store, id, messages, { now = Date.now(), lang = 'bn
   const merged = [...seen.values()].slice(-THREAD_MESSAGES_MAX);
   const changed = !old || merged.length !== old.messages.length || merged.some((m, k) => m !== old.messages[k]);
   if (!changed) return store;
-  const next = { id, title: old?.renamed ? old.title : threadTitle(merged, lang), renamed: !!old?.renamed, created: old?.created ?? now, updated: now, messages: merged };
+  const next = { id, title: old?.renamed ? old.title : threadTitle(merged, lang), renamed: !!old?.renamed, created: old?.created ?? now, updated: now, messages: merged, ...keepSummary(old?.summary) };
   if (i >= 0) threads.splice(i, 1);
   threads.unshift(next);
   return { v: THREADS_VERSION, threads: threads.slice(0, THREADS_MAX) };

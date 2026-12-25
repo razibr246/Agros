@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { farmReport, readMessage, phoneKey, newAlerts, alertText, isQuiet, REPEAT_DAYS } from './farmReport.js';
 import { detectRedLines } from './replyCheck.js';
-import { handle, keepLook, dueJobs, toOffice, nextDaily, dhakaHour, FIRST_AFTER } from '../../scripts/bot/telegram_bot.mjs';
+import { handle, keepLook, keepUnsent, unsentNow, again, dueJobs, toOffice, nextDaily, dhakaHour, FIRST_AFTER } from '../../scripts/bot/telegram_bot.mjs';
 import { ymd, iso, addDays, DAY } from './dates.js';
 
 const today = ymd(2026, 12, 23);
@@ -118,4 +118,28 @@ test('a photo only our own model has seen is kept for the second check, and stay
   assert.ok(keepLook(state, { farmerId: 'F1', photo: 'D', crop: 'potato', partial: true }, 0));
   assert.equal(state.looks[0].partial, true);
   assert.equal(keepLook(state, { ...state.looks[0], tries: 5 }, 0), false);
+});
+
+test('an answer the internet dropped is tried again, then kept until the line is back', async () => {
+  const sleep = async () => {}; let n = 0;
+  assert.equal(await again(async () => { if (++n < 3) throw new Error('network'); return 'sent'; }, { sleep }), 'sent');
+  n = 0;
+  await assert.rejects(again(async () => { n++; throw Object.assign(new Error('blocked'), { status: 403 }); }, { sleep }));
+  assert.equal(n, 1, 'a refusal is not repeated');
+  const waited = []; n = 0;
+  await again(async () => { if (!n++) throw Object.assign(new Error('slow down'), { status: 429, retryAfter: 9 }); }, { sleep: async (ms) => waited.push(ms) });
+  assert.deepEqual(waited, [9000]);
+  const state = {};
+  keepUnsent(state, { body: { text: 'ক' } }, 0); keepUnsent(state, { body: { text: 'খ' } }, 10 * 36e5);
+  assert.deepEqual(unsentNow(state, 1).map((m) => m.body.text), ['ক', 'খ']);
+  assert.deepEqual(unsentNow(state, 13 * 36e5).map((m) => m.body.text), ['খ'], 'an old answer no longer helps');
+});
+
+test('switched on again at night, the report comes the very next morning', () => {
+  const now = Date.UTC(2026, 11, 25, 22, 9), at8 = Date.UTC(2026, 11, 26, 2); // 04:09 in Dhaka
+  assert.equal(nextDaily(now, 1), at8);
+  assert.equal(nextDaily(at8, 1), at8 + 24 * 3600e3);
+  const state = { subs: { RAZIB: { chatId: 5, on: false, sent: {}, lastReport: now - 5 * 3600e3 } } };
+  handle({ chat: { id: 5, type: 'private' }, from: { id: 5 }, text: 'চালু' }, { state, farmers: [{ farmerId: 'RAZIB', name: 'x', phone: '01900000000' }], now, today: '2026-12-26' });
+  assert.equal(state.subs.RAZIB.next, at8);
 });

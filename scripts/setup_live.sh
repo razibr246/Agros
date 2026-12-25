@@ -1,6 +1,6 @@
 #!/bin/bash
 # Puts the live site's settings on Vercel from .env.local, so sign-up codes, SMS and the AI keys work there. You run it yourself:
-#   bash scripts/setup_live.sh          Telegram codes and every Gemini key, then a new deployment
+#   bash scripts/setup_live.sh          Telegram codes and every AI, NASA and email key, then a new deployment
 #   bash scripts/setup_live.sh --sms    also asks for an Android phone's SMSGate user and password (docs/PRODUCTION.md)
 # No value is printed, and none is put on a command line: each goes to the Vercel CLI on standard input.
 set -euo pipefail
@@ -13,7 +13,7 @@ put() { # name; the value comes on standard input
   if grep -qx "$1" <<<"$HAVE"; then vercel env update "$1" production --yes >/dev/null 2>&1; else vercel env add "$1" production >/dev/null 2>&1; fi && echo "  set: $1" || { echo "  FAILED: $1"; FAILED=1; }
 }
 FAILED=0
-for name in TELEGRAM_BOT_USERNAME AGROS_N8N_BOT_SECRET GEMINI_API_KEYS; do
+for name in TELEGRAM_BOT_USERNAME AGROS_N8N_BOT_SECRET GEMINI_API_KEYS NASA_API_KEY ANTHROPIC_API_KEY HF_TOKEN GROQ_API_KEY RESEND_API_KEY OTP_EMAIL_FROM; do
   v="$(valueOf "$name")"
   if [ -n "$v" ]; then printf '%s' "$v" | put "$name"; else echo "  not in .env.local, left alone: $name"; fi
 done

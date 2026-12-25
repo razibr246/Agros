@@ -14,7 +14,7 @@ test('the crop comes from the farmer’s words, and rice from the month', () => 
 
 test('a photo answer is a possibility, with no spray or dose, and sends the farmer to a person', () => {
   const a = photoAnswer(rep(), 'tomato', null, { pick: P.key, clear: true });
-  assert.ok(a.name && a.text.includes(`${P.bn}” হতে পারে`)); assert.match(a.text, /ওষুধ ছাড়া: .*\nসূত্র: কৃষকের জানালা/); assert.match(a.text, /১৬১২৩/);
+  assert.ok(a.name && a.text.includes(`${P.bn}” হতে পারে`)); assert.match(a.text, /ওষুধ ছাড়া:\n• [\s\S]*\nসূত্র: কৃষকের জানালা/); assert.match(a.text, /১৬১২৩/);
   assert.doesNotMatch(a.text, /ম্যানকোজেব|গ্রাম|ছত্রাকনাশক/);
 });
 
@@ -190,4 +190,14 @@ test('the answer says what each agent saw, without naming a disease the answer d
   assert.match(both, /নিজের মডেল: “.*ধসা/); assert.match(both, /ফসল ডাক্তার: “.*ধসা/); assert.match(both, /চক্র এজেন্ট: এখনো দেখতে পারেনি/);
   const stray = photoAnswer(report, 'potato', { key: 'early_blight', sure: false, prob: 0.3 }, null);
   assert.match(stray.text, /নিজের মডেল: নিশ্চিত হতে পারেনি/);
+});
+
+test('a named problem gets its checked steps now and for the next crop; an AI idea is named as one and is never drastic', () => {
+  const report = { is_crop_photo: true, stage1: { passed: true }, findings: [{ key: 'early_blight', likelihood: 0.9, evidence: 'গোল দাগ' }], actions_now: ['আক্রান্ত পাতা কেটে পুড়িয়ে ফেলুন।', 'সকালে গাছের গোড়ায় সেচ দিন।', 'ম্যানকোজেব স্প্রে করুন।'] };
+  const a = photoAnswer(report, 'tomato', { sure: true, key: 'early_blight', prob: 0.97 }, { clear: true, pick: 'early_blight', crop_ok: true });
+  assert.ok(a.name);
+  assert.match(a.text, /সমাধান, ওষুধ ছাড়া:\n• /);
+  assert.match(a.text, /পরের ফসলে যেন না হয়:\n• .+\n• /);
+  assert.match(a.text, /AI-এর ধারণা, সরকারি সূত্রে নেই\):\n• সকালে গাছের গোড়ায় সেচ দিন/);
+  assert.doesNotMatch(a.text, /পুড়িয়ে|ম্যানকোজেব/);
 });

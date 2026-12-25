@@ -18,8 +18,8 @@ const API = [
   { path: '/api/doctor', body: { lang: 'en', crop: 'boro', symptoms: ['blast'], note: 'spots on leaves' } },
   { path: '/api/tts', body: { text: 'Hello', lang: 'en' } },
   { path: '/api/transcribe', body: { audio: SILENT_WAV, mime: 'audio/wav', lang: 'bn', consent: true } },
-  { path: '/api/plans', body: null, expect503: 'guarded until real server-side auth exists (api/runtime.js)' },
-  { path: '/api/messages', body: null, expect503: 'guarded until real server-side auth exists (api/runtime.js)' },
+  { path: '/api/plans', body: null, expect503: 'guarded until real server-side auth exists (api/_runtime.js)' },
+  { path: '/api/messages', body: null, expect503: 'guarded until real server-side auth exists (api/_runtime.js)' },
 ];
 
 const t = (ms) => ({ signal: AbortSignal.timeout(ms), redirect: 'manual' });

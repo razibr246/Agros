@@ -49,6 +49,7 @@ export default function ChakraHistory({ c, onPick, onClose, drawer = false }) {
                           <span className="min-w-0">
                             <span className="block truncate text-[14px] text-white/90">{t.title}</span>
                             <span className="block text-[11.5px] text-white/40">{T(`${num(t.messages.length, 'bn')}টি বার্তা`, `${t.messages.length} messages`)}</span>
+                            {t.summary?.text && <span className="mt-0.5 line-clamp-2 text-[12px] leading-[1.45] text-white/55">{t.summary.text}</span>}
                           </span>
                         </button>
                         <button type="button" onClick={() => { setEditing(t.id); setName(t.title); }} className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-white/50 opacity-100 hover:bg-white/15 hover:text-white sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100" aria-label={T('নাম বদলান', 'Rename')}><Pencil size={14} /></button>
@@ -62,7 +63,7 @@ export default function ChakraHistory({ c, onPick, onClose, drawer = false }) {
           </div>
         ))}
       </div>
-      <p className="border-t border-white/10 px-4 py-2 text-[11.5px] leading-5 text-white/45">{T('সব কথা এই ব্রাউজারেই থাকে। সেটিংস থেকে এক্সেল/ফোল্ডারে রাখুন বা ফিরিয়ে আনুন।', 'Chats stay in this browser. Save to Excel or a folder, or bring them back, in Settings.')}</p>
+      <p className="border-t border-white/10 px-4 py-2 text-[11.5px] leading-5 text-white/45">{c.cloud.signedIn && c.cloud.on ? T('আপনার কথা এই ফোনে আর আপনার অ্যাকাউন্টে থাকে, ৪ মাস।', 'Your chats are on this phone and in your account, for 4 months.') : T('সব কথা এই ব্রাউজারেই থাকে। সেটিংস থেকে এক্সেল/ফোল্ডারে রাখুন বা ফিরিয়ে আনুন।', 'Chats stay in this browser. Save to Excel or a folder, or bring them back, in Settings.')}</p>
     </aside>
   );
 }

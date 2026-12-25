@@ -4,7 +4,9 @@ import { fetchLiveWeather } from '../../engine/water';
 import { withSavedCopy, rebaseWeather } from '../../engine/savedCopy';
 import { triageFarms } from '../../engine/triage';
 import { farmPrices, hatBazarsOf } from '../../engine/hatBazar';
-import { officeFacts } from '../../engine/officeBook';
+import { officeFacts, officeSay, farmersNamed } from '../../engine/officeBook';
+import { symptomOf, upazilaOfUnion } from '../../data/demo';
+import { askedYears } from '../../engine/fieldHistory';
 import { iso, todayDhaka } from '../../engine/dates';
 import { STORAGE_PREFIX } from '../../config/brand';
 
@@ -32,5 +34,13 @@ export async function officeData(text, c, lang) {
   const rows = Object.keys(wxByUnion).length ? triageFarms({ farms: c.upazilaFarmers, plans, wxByUnion, today: c.today, soilEc, landform }) : [];
   const from = wx?.today ?? 0; // `days` starts 92 days back
   const days = (wx?.days ?? []).slice(from, from + 7).map((d) => ({ date: d.d, high_c: d.tmax, low_c: d.tmin, rain_mm: d.rain }));
-  return officeFacts(text, { farmers: c.upazilaFarmers, plans, requests: c.s.requests, unionName: (id) => c.unionsAll[id]?.meta, rows, prices: farmPrices(c.officerUpazila.id), hats: hatBazarsOf(c.officerUpazila.id), days, today: c.today }, lang);
+  const past = await import('./fieldBook').then((m) => m.officeHistory(text, farmersNamed(text, c.upazilaFarmers).farmers, c)).catch((e) => { console.warn('Chakra upazila history', e); return {}; });
+  const named = farmersNamed(text, c.upazilaFarmers), abroad = named.farmers.length ? null : farmersNamed(text, c.farmers);
+  const elsewhere = abroad?.how === 'name' || abroad?.how === 'several' ? [...new Set(abroad.farmers.map((f) => upazilaOfUnion(f.union)?.name?.[lang]))].filter(Boolean) : null;
+  return officeFacts(text, { elsewhere, parcels, problemOf: symptomOf, ...past, farmers: c.upazilaFarmers, plans, requests: c.s.requests, unionName: (id) => c.unionsAll[id]?.meta, rows, prices: farmPrices(c.officerUpazila.id), hats: hatBazarsOf(c.officerUpazila.id), days, today: c.today }, lang);
+}
+
+/** The officer's question answered from the same data without any AI; null when it is about something else. `facts`: officeData() when it is already there. */
+export async function officeAnswer(text, c, lang, facts = null) {
+  return officeSay(text, facts ?? (await officeData(text, c, lang)), { lang, years: askedYears(text, +iso(c.today).slice(0, 4)) });
 }

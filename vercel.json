@@ -23,6 +23,8 @@
     { "source": "/api/sms", "destination": "/api/platform?domain=sms" },
     { "source": "/api/anchor", "destination": "/api/platform?domain=anchor" },
     { "source": "/api/connect", "destination": "/api/platform?domain=connect" },
+    { "source": "/api/memory", "destination": "/api/platform?domain=memory" },
+    { "source": "/api/gps", "destination": "/api/platform?domain=gps" },
     { "source": "/api/track", "destination": "/api/platform?domain=track" }
   ],
   "crons": [

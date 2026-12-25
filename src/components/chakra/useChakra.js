@@ -14,7 +14,10 @@ import { photoSolution } from '../../engine/cropLadder';
 import { solutionForChat } from '../../engine/cropSolution';
 import { saveToRememberedFolder } from './historyFiles';
 import { STORAGE_PREFIX } from '../../config/brand.js';
-import { trimHistory } from '../../engine/chakraLimits';
+import { trimHistory, estTokens } from '../../engine/chakraLimits';
+import { memoryOfChats } from '../../engine/chatCloud';
+import { useAccounts } from '../../accounts/AccountsProvider';
+import { useChatCloud } from './useChatCloud';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useStore, soilData, demo } from '../../store';
 import { runCrew } from '../../engine/crew';
@@ -30,7 +33,7 @@ import { unionsOf } from '../../data/demo';
 import { createSession, greeting, respond } from '../../voice/brain';
 import { farmerSnapshot, officerSnapshot } from '../../voice/snapshot';
 import { createRecognizer, sttSupported, recorderSupported, createAudioRecorder, transcribeVoiceTurn, speakNatural, prefetchNatural, playKept, stopSpeaking, warmAudio } from '../../voice/speech';
-import { searchRAG, correctiveSearch } from '../../engine/chakraLLM';
+import { searchRAG, correctiveSearch, mayRead } from '../../engine/chakraLLM';
 import knowledgeBase from '../../data/models/chakra_knowledge_base.json';
 import { hybridHits } from '../../engine/semanticSearch';
 import { loadEncoder, encodeQuery } from './semanticEncoder';
@@ -162,11 +165,15 @@ export function useChakra(role) {
   useEffect(() => { if (session.current) session.current.lang = s.lang; }, [s.lang]);
   const [messages, setMessages] = useState([]);
   // Saved chats (engine/chatThreads.js), one list per person and role, kept in this browser like ChatGPT's chat list:
-  // the open chat is saved after every message; the whole open chat (up to ~240K tokens, engine/chakraLimits.js) goes
+  // the open chat is saved after every message; the whole open chat (up to ~440K tokens, engine/chakraLimits.js) goes
   // to the AI with each question, and a short summary of all chats (chat_memory) too, unless the person turns memory off.
   const personId = role === 'farmer' ? store.farmer?.id : (store.officerUpazila?.id ?? 'office');
-  const histKey = historyKey(STORAGE_PREFIX, role, personId); // the old single history, read once and moved
-  const thKey = threadsKey(STORAGE_PREFIX, role, personId);
+  // A signed-in person has a list of their own: on a shared phone nobody's chats go into another person's account.
+  const { me, mode: accountMode } = useAccounts();
+  const account = accountMode === 'live' && me?.id ? me.id : null;
+  const listOwner = account ? `${personId || 'guest'}@${account}` : personId;
+  const histKey = historyKey(STORAGE_PREFIX, role, listOwner); // the old single history, read once and moved
+  const thKey = threadsKey(STORAGE_PREFIX, role, listOwner);
   const memKey = `${STORAGE_PREFIX}.chakra-memory-off`;
   const readThreads = useCallback(() => {
     try {
@@ -183,9 +190,22 @@ export function useChakra(role) {
   const [memoryOn, setMemoryOnState] = useState(() => { try { return localStorage.getItem(memKey) !== '1'; } catch { return true; } });
   const setMemoryOn = useCallback((on) => { setMemoryOnState(on); try { on ? localStorage.removeItem(memKey) : localStorage.setItem(memKey, '1'); } catch { /* blocked */ } }, [memKey]);
   const persist = useCallback((next) => {
-    try { localStorage.setItem(thKey, JSON.stringify(next)); localStorage.removeItem(histKey); } catch { /* storage full or blocked: kept for this visit */ }
+    // a full phone keeps the newest chats: the oldest leave this copy until it fits (a signed-in person still has them in the account)
+    for (let list = next.threads; ; list = list.slice(0, Math.floor(list.length * 0.8))) {
+      try { localStorage.setItem(thKey, JSON.stringify({ ...next, threads: list })); localStorage.removeItem(histKey); return; } catch (e) { if (e?.name !== 'QuotaExceededError' || list.length < 2) return; /* blocked: kept for this visit */ }
+    }
   }, [thKey, histKey]);
-  useEffect(() => { setThreads(readThreads()); setThreadId(newThreadId()); }, [readThreads]);
+  const shownKey = useRef(thKey);
+  useEffect(() => {
+    if (shownKey.current !== thKey) { shownKey.current = thKey; const id = newThreadId(); threadIdRef.current = id; setThreadId(id); setMessages([]); } else setThreadId(newThreadId());
+    setThreads(readThreads());
+  }, [readThreads, thKey]);
+  const applyThreads = useCallback((fn) => setThreads((st) => { const next = fn(st); persist(next); return next; }), [persist]);
+  const cloud = useChatCloud({ account, role, person: personId ?? 'office', listKey: thKey, threads, apply: applyThreads, openId: threadId, lang: s.lang });
+  // chats made on this phone before signing in: brought into the account only when the person asks
+  const guestKey = threadsKey(STORAGE_PREFIX, role, personId);
+  const guestChats = useMemo(() => { if (!account) return 0; try { const mine = new Set(threads.threads.map((t) => t.id)); return normaliseThreads(JSON.parse(localStorage.getItem(guestKey) || 'null')).threads.filter((t) => !mine.has(t.id)).length; } catch { return 0; } }, [account, guestKey, threads]);
+  const bringGuestChats = useCallback(() => { try { const g = normaliseThreads(JSON.parse(localStorage.getItem(guestKey) || 'null')); applyThreads((st) => importThreads(st, threadsToJSON(g)).store ?? st); } catch { /* nothing to bring */ } }, [applyThreads, guestKey]);
   const exportFiles = useCallback((store_ = null) => {
     const st = store_ ?? threadsRef.current;
     const base = `chakra-chats-${role}-${personId || 'guest'}`;
@@ -215,27 +235,30 @@ export function useChakra(role) {
     setThreadId(id);
     // a question left without an answer (the page was reloaded or closed too soon) can be asked again with one tap
     const last = t.messages.at(-1);
-    setMessages([...t.messages.map((m) => ({ ...m })), ...(last?.who === 'user' && last.text
+    setMessages([...(!t.messages.length && t.summary ? [mk('bot', ref.current.s.lang === 'en' ? `The words of this chat were kept for four months. In short: ${t.summary.text}` : `এই কথার বার্তাগুলো চার মাস রাখা হয়েছিল। সংক্ষেপে: ${t.summary.text}`, { greeting: true })] : []), ...t.messages.map((m) => ({ ...m })), ...(last?.who === 'user' && last.text
       ? [mk('bot', ref.current.s.lang === 'en' ? 'This question did not get its answer. Tap below to ask it again.' : 'এই প্রশ্নের উত্তর আসেনি। নিচে চেপে আবার জিজ্ঞেস করুন।', { greeting: true, chips: [last.text] })] : [])]);
   }, []);
   // an answer still on its way is not cancelled: it is saved in the chat it belongs to (reply's `home`)
   const newChat = useCallback(() => { const id = newThreadId(); threadIdRef.current = id; setThreadId(id); setMessages([]); }, []);
   const deleteThread = useCallback((id) => {
     setThreads((st) => { const next = dropThread(st, id); persist(next); return next; });
+    cloud.forget(id).then((ok) => { if (!ok) toast('ক্লাউড থেকে মোছা যায়নি। ইন্টারনেট এলে আবার মুছুন।', 'Not deleted from the cloud. Delete it again when you are online.'); });
     if (pending.current?.home === id) pending.current = null;
     if (id === threadIdRef.current) { setThreadId(newThreadId()); setMessages([]); }
-  }, [persist]);
+  }, [persist, cloud.forget, toast]);
   const renameThread = useCallback((id, title) => setThreads((st) => { const next = nameThread(st, id, title); persist(next); return next; }), [persist]);
   const importHistory = useCallback((text) => {
     const r = importThreads(threadsRef.current, text);
     if (r.store) { setThreads(r.store); persist(r.store); }
     return r;
   }, [persist]);
-  const clearHistory = useCallback(() => {
+  const clearHistory = useCallback(async () => {
+    if (!(await cloud.forget())) { toast('ক্লাউডে পৌঁছানো গেল না, তাই কিছু মোছা হয়নি। আবার চেষ্টা করুন।', 'The cloud could not be reached, so nothing was deleted. Try again.'); return false; }
     try { localStorage.removeItem(thKey); localStorage.removeItem(histKey); } catch { /* blocked */ }
     pending.current = null;
     setThreads(emptyThreads()); setThreadId(newThreadId()); setMessages([]);
-  }, [thKey, histKey]);
+    return true;
+  }, [thKey, histKey, cloud.forget, toast]);
   const history = useMemo(() => allMessages(threads), [threads]);
   const historyRef = useRef(history);
   historyRef.current = history;
@@ -525,6 +548,7 @@ export function useChakra(role) {
         return reply(lang === 'bn' ? q.say.bn : q.say.en, { nav, tags: [...new Set(q.top.flatMap((n) => n.tags))] });
       }
     }
+    let office = null; // the officer's data, kept for the answer without AI
     // Gemini (or Claude) when api/agent.js is on; the app's own brain otherwise (and whenever the network, failover, or key fails).
     if (ai !== 'off' && navigator.onLine !== false && !c.s.offlineFailover) {
       setPhase('thinking');
@@ -535,15 +559,18 @@ export function useChakra(role) {
           ? { farmer: sn.farmer, plan: sn.plan, today: sn.today, soil: sn.soil, rotation: sn.rotation, requests: sn.requests, advisories: sn.advisories, compare: sn.compare, crew_findings: crew.top.map((n) => ({ by: n.member, text: n.text })), agent_tasks: tasks.map((t) => ({ id: t.id, kind: t.kind, title: t.title, body: t.body })) }
           : { area: sn.area, upazila: sn.upazila, crew_findings: crew.top.map((n) => ({ by: n.member, text: n.text })), agent_tasks: tasks.map((t) => ({ id: t.id, kind: t.kind, request: t.request, title: t.title, body: t.body })) };
         Object.assign(data, fieldsForChat(found, fields, lang));
+        if (fields.length) { const past = await import('./fieldBook').then((m) => m.memoryOf(text, found, fields, c, lang)).catch((e) => { console.warn('Chakra history', e); return null; }); if (past) data.field_history = past; }
         // the officer's own pages: the farmer named, farms at risk, the forecast, the district's prices and the markets
-        if (role === 'officer') Object.assign(data, await import('./officeSource').then((m) => m.officeData(text, c, lang)).catch((e) => { console.warn('Chakra office', e); return {}; }));
+        if (role === 'officer') { office = await import('./officeSource').then((m) => m.officeData(text, c, lang)).catch((e) => { console.warn('Chakra office', e); return null; }); Object.assign(data, office ?? {}); }
         if (lastDoctorRef.current) data.crop_doctor_last = lastDoctorRef.current;
         const cure = solutionForChat(text, sn.farmer?.last_crop ?? null); // a problem named in the question: its checked steps
         if (cure) data.crop_solution = cure;
-        const memory = flags.current.memoryOn ? chatMemory(historyRef.current, { recent: 20 }) : null;
+        const memory = flags.current.memoryOn ? chatMemory(historyRef.current, { recent: 20 }) ?? (threadsRef.current.threads.length ? {} : null) : null; // the words of an old chat may be gone and its summary kept
         if (memory) {
           const past = relatedPast(historyRef.current, text, { skip: new Set(messages.map((m) => m.id)) });
           if (past.length) memory.related = { note: 'What this person asked before about the same thing, and what was answered then. Numbers in an old answer may be out of date: use the app data for today.', turns: past };
+          const chats = memoryOfChats(threadsRef.current, threadIdRef.current, { lang });
+          if (chats) memory.earlier_chats = chats;
           data.chat_memory = memory;
         }
         // Gemini can be slow to start; after 20 s (14 s for the state of a field, which the app can tell by itself) the app's own engine answers instead of keeping the farmer waiting.
@@ -554,11 +581,12 @@ export function useChakra(role) {
         // [cite:<id>]; api/agent.js checks every citation against this list (replyCheck C1).
         // With "Better search" on, the passages are BM25 and the e5 meaning search fused (src/engine/semanticSearch.js);
         // otherwise, or if the model is not ready, BM25 alone.
+        const allow = mayRead(role === 'farmer' ? { farmerId: c.farmer.id } : { upazilaId: c.officerUpazila.id });
         const enc = flags.current.smart === 'on' ? await within(encodeQuery(text), 4000, null) : null;
         // corrective retrieval: the grade goes with the passages (data.rag_grade); nothing is dropped on it
-        const crag = correctiveSearch(text, { topK: 3 });
+        const crag = correctiveSearch(text, { topK: 3, allow });
         if (crag.grade !== 'confident') data.rag_grade = crag.grade;
-        const ragHits = enc ? hybridHits(searchRAG(text, { topK: 20, threshold: 0 }), enc.qVec, enc.emb, knowledgeBase.rag.chunks) : crag.results;
+        const ragHits = enc ? hybridHits(searchRAG(text, { topK: 20, threshold: 0, allow }), enc.qVec, enc.emb, knowledgeBase.rag.chunks.filter(allow)) : crag.results;
         const citedHits = searchRAG(text, { topK: 8, threshold: 2 }).filter((h) => h.type === 'cited' && !ragHits.some((x) => x.id === h.id)).slice(0, 2);
         const hits = [...ragHits, ...citedHits];
         if (hits.length) {
@@ -574,10 +602,12 @@ export function useChakra(role) {
         reqAbortRef.current?.abort();
         const ctl = new AbortController();
         reqAbortRef.current = ctl;
-        const timer = setTimeout(() => ctl.abort(), deep ? 60000 : askState ? 14000 : 20000);
+        const past = trimHistory(messages.filter((m) => (m.who === 'user' || m.who === 'bot') && !m.greeting && m.text));
+        const long = past.length > 60 && estTokens(past.map((m) => m.text).join('')) > 60000; // a very long chat takes the model longer to read
+        const timer = setTimeout(() => ctl.abort(), deep ? 60000 : long ? 45000 : askState ? 14000 : 20000);
         let r;
         try {
-          r = await fetch('/api/agent', { signal: ctl.signal, method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ role, lang, deep, message: text, history: trimHistory(messages.filter((m) => (m.who === 'user' || m.who === 'bot') && !m.greeting && m.text)), data }) });
+          r = await fetch('/api/agent', { signal: ctl.signal, method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ role, lang, deep, message: text, history: past, data }) });
         } finally {
           clearTimeout(timer);
           if (reqAbortRef.current === ctl) reqAbortRef.current = null;
@@ -608,11 +638,19 @@ export function useChakra(role) {
         /* offline or unreachable: the local brain answers below */
       }
     }
-    // no AI could answer: the field's own story, from the same readings
+    // no AI could answer: the field's past or its own story, from the same readings
+    if (fields.length) { const h = await import('./fieldBook').then((m) => m.pastSay(text, found, fields, c)).catch(() => null); if (h) return reply(h[lang], { home, nav: '/farmer/farm', tags: ['SAT', 'MODEL', 'RECORD'] }); }
+    if (fields.length) { const h = await import('./fieldBook').then((m) => m.fertSay(text, found, fields, c, lang)).catch(() => null); if (h) return reply(h, { home, nav: '/farmer/shop?cat=fertiliser', tags: ['RULE', 'MODEL'] }); }
     if (askState) { const f = fieldSay(found); if (f) return reply(f[lang], { home, nav: '/farmer/farm', tags: ['SAT', 'RULE'] }); }
     // answered for a chat that is no longer open: a session of its own, so it cannot take or leave a yes/no in the open one
     const away = home !== threadIdRef.current;
+    const waiting = !away && session.current.state;
     const res = respond(text, snap(), away ? createSession({ role: brainRole, lang }) : session.current);
+    // an officer's question about a farmer, the counts or the years: from the upazila's own data, never the nearest passage. An order stays the brain's
+    if (role === 'officer' && !waiting && !res.effects.length && (away || !session.current.state)) {
+      const h = await import('./officeSource').then((m) => m.officeAnswer(text, c, lang, office)).catch((e) => { console.warn('Chakra office', e); return null; });
+      if (h) return reply(h.text, { home, tags: h.tags });
+    }
     // On-device AI (farmer, a plain question): the brain keeps any turn with an action or a yes/no it is waiting on; the
     // model may only answer. It answers from the same app data and passages, every answer is checked, and when it cannot
     // pass the brain's own answer stands.
@@ -620,7 +658,7 @@ export function useChakra(role) {
       try {
         const sn = snap();
         const data = { farmer: sn.farmer, plan: sn.plan, today: sn.today, soil: sn.soil, rotation: sn.rotation, advisories: sn.advisories, compare: sn.compare };
-        const hits = [...searchRAG(text, { topK: 3 }), ...searchRAG(text, { topK: 8, threshold: 2 }).filter((h) => h.type === 'cited').slice(0, 2)];
+        const hits = [...searchRAG(text, { topK: 3, allow: mayRead({ farmerId: c.farmer.id }) }), ...searchRAG(text, { topK: 8, threshold: 2 }).filter((h) => h.type === 'cited').slice(0, 2)];
         const seen = new Set();
         data.rag_context = hits.filter((h) => !seen.has(h.id) && seen.add(h.id)).map((h) => ({ id: h.id, type: h.type, title: h.title, bn: h.bn, en: h.en, ...(h.metadata?.cite ? { cite: h.metadata.cite } : {}) }));
         setPhase('thinking');
@@ -781,7 +819,7 @@ export function useChakra(role) {
 
   return {
     role, mode, setMode, tasks, verdicts, crew, caseList, deepOn, setDeepOn, smart, smartPct, setSmart, onDevice, onDevicePct, setOnDevice, geminiMic, setGeminiMic, thinkingDeep, approve, act, reject, dismiss, audit, auditOk: verifyAudit(audit),
-    messages, phase, interim, voiceOn, setVoiceOn, voiceNote, ai, send, listen, stopListening, speakMessage, stopAll, quiet, start, history, clearHistory,
+    cloud, guestChats, bringGuestChats, messages, phase, interim, voiceOn, setVoiceOn, voiceNote, ai, send, listen, stopListening, speakMessage, stopAll, quiet, start, history, clearHistory,
     threads: threads.threads, threadId, openThread, newChat, deleteThread, renameThread, importHistory, exportFiles, memoryOn, setMemoryOn, sendPhoto,
   };
 }

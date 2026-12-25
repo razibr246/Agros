@@ -111,3 +111,10 @@ test('a recording that cannot be read is the recording’s fault (422), and the 
   const key = response(); await handler(call({ audio: AUDIO, mime: 'audio/wav' }), key);
   assert.equal(key.statusCode, 503); // a bad key is ours to fix, never blamed on the recording
 }));
+
+test('a silent recording with an empty transcript returns 422 no speech detected', () => withEnv({ ...NO_STORE, GEMINI_API_KEY: 'k-silent', GROQ_API_KEY: undefined, GEMINI_API_KEYS: undefined }, async () => {
+  globalThis.fetch = async () => geminiAnswer({ language: 'bn', text: '', segments: [] });
+  const silent = response(); await handler(call({ audio: AUDIO, mime: 'audio/wav' }), silent);
+  assert.equal(silent.statusCode, 422);
+  assert.equal(silent.body.error, 'no speech detected');
+}));

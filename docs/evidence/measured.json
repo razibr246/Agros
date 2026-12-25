@@ -141,7 +141,7 @@
      "lang": "bn",
      "ok": true,
      "problems": [],
-     "reply": "মসুর ডাল ১ ফেব্রুয়ারি থেকে ১৪ ফেব্রুয়ারি এর মধ্যে তোলার সময় হবে। ১.১ বিঘায় আনুমানিক ৬ থেকে ৬ মণ ফলন হতে পারে। এটা পরিকল্পনার আনুমানিক হিসাব। হিসাবটা নাসা পাওয়ারের ২৫ বছরের আবহাওয়ার তথ্য থেকে করা।"
+     "reply": "মসুর ডাল ১ ফেব্রুয়ারি থেকে ১৪ ফেব্রুয়ারি এর মধ্যে তোলার সময় হবে। ১.১ বিঘায় আনুমানিক প্রায় ৬ মণ ফলন হতে পারে। এটা পরিকল্পনার আনুমানিক হিসাব। হিসাবটা নাসা পাওয়ারের ২৫ বছরের আবহাওয়ার তথ্য থেকে করা।"
     },
     {
      "q": "এই মৌসুমে বিঘায় কত টাকা লাভ হবে?",
@@ -808,33 +808,32 @@
   }
  },
  "tomatoDoctor": {
-  "file": "src/data/models/colab/doctor_colab_results.json",
-  "generated": "2026-12-10",
-  "ranOn": "local arm64 (macOS-27.2.1-arm64-arm-64bit), mps",
-  "run": "MobileNetV3-Large · run B",
-  "data": {
-   "plantvillage": 18160,
-   "plantdoc_train": 662,
-   "plantdoc_test": 69,
-   "split": "PlantVillage 80/10/10 stratified (several photos of one leaf can leak across it); PlantDoc test untouched"
+  "file": "src/data/models/doctor_registry.json",
+  "shipped": true,
+  "model": "ConvNeXt-Tiny",
+  "imageSize": 288,
+  "classes": 11,
+  "cut": 0.64,
+  "promoted": "2026-12-23",
+  "test": {
+   "acc": 0.9279628195197521,
+   "n": 1291,
+   "answered": 1149,
+   "right": 1111
   },
-  "lab": {
-   "acc": 0.9900881057268722,
-   "n": 1816
-  },
-  "field": {
-   "acc": 0.5797101449275363,
-   "ci": [
-    0.46207193076612163,
-    0.6889406774138196
-   ],
-   "n": 69
-  },
-  "atCut": {
-   "cut": 0.7,
-   "answered": 25,
-   "acc": 0.84
-  }
+  "field": [
+   {
+    "source": "tomatica/tomato-leaf-disease, Sanghiang region only (never trained on)",
+    "n": 221,
+    "acc": 0.49321266968325794
+   },
+   {
+    "source": "PlantDoc (Singh et al. 2020), tomato photos",
+    "n": 680,
+    "acc": 0.4235294117647059
+   }
+  ],
+  "auto": 0
  },
  "neuralFresh": {
   "file": "src/data/models/colab/chakra_neural_fresh_results.json",

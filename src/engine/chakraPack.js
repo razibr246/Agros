@@ -4,7 +4,7 @@
 // newest turns, a digest of the older ones, then the sections the question is about, in one language, each cut at its own edges so the JSON
 // stays whole. Sections with no room are named, so the model can say it was not shown them. Pure and tested (chakraPack.test.js); the answer
 // is still checked against the full data (replyCheck.js).
-import { APP_DATA_MARK } from './chakraLimits.js';
+import { APP_DATA_MARK, estTokens } from './chakraLimits.js';
 
 const size = (v) => JSON.stringify(v)?.length ?? 0;
 const isPair = (v) => v && typeof v === 'object' && !Array.isArray(v) && typeof v.bn === 'string' && typeof v.en === 'string';
@@ -71,6 +71,7 @@ const ABOUT = {
   soil: /মাটি|সার|পিএইচ|soil|fertili|\bph\b/i, soil_detail: /মাটি|সার|পিএইচ|জৈব|soil|fertili|\bph\b/i, fertilizer_detail: /সার|ইউরিয়া|টিএসপি|পটাশ|fertili|urea/i,
   crop_problems: /রোগ|পোকা|দাগ|পচা|হলুদ|ব্লাস্ট|শুকি|disease|pest|spot|rot|yellow|blast|insect/i, problem_cases: /রোগ|পোকা|দাগ|সমস্যা|disease|pest|problem/i,
   government_support: /ভর্তুকি|ঋণ|প্রণোদনা|কার্ড|সহায়তা|সরকার|subsid|loan|incentive|card|support|government/i,
+  field_history: /সার|বছর|সাল|আগে|ইতিহাস|গতবার|রেকর্ড|ইউরিয়া|পরের|ভবিষ্যৎ|fertili|urea|year|history|past|record|ago|next|future/i, upazila_book: /কতগুলো|কয়টা|কয়জন|মোট|উপজেলা|বছর|রোগ|সমস্যা|ইতিহাস|how many|total|upazila|year|disease|problem|history/i,
   my_fields: /জমি|মাঠ|দাগ|field|land|plot/i, parcel_detail: /জমি|দাগ|খতিয়ান|field|land|parcel/i, agent_tasks: /কাজ|বাকি|করণীয়|task|pending|to do/i, advisories: /পরামর্শ|বার্তা|advice|message/i,
   chat_memory: /আগে|মনে|বলেছি|গতবার|before|remember|told|last time/i, rag_context: /./,
 };
@@ -170,4 +171,22 @@ export function packMessages(messages, maxChars, { lean = true } = {}) {
   const lead = old ? `${EARLIER}${old}\n\n` : '';
   room -= near.reduce((s, m) => s + len(m), 0) + lead.length;
   return [...sys, ...near, { ...list[at], content: `${lead}${ask}${APP_DATA_MARK}${JSON.stringify(packData(data, ask, room, lang))}${rule}` }, ...after];
+}
+
+const partsText = (c) => (c?.parts ?? []).map((p) => p.text ?? '').join('');
+/**
+ * A very long chat (Gemini's `contents`) for a key that takes `maxTokens` at once: the question with its app data and the newest turns in
+ * full, and before them everything older in short, picked by what the person told and what this question is about. Nothing is dropped unread.
+ */
+export function longChat(contents, maxTokens, { digestChars = 40_000 } = {}) {
+  const tok = (c) => estTokens(partsText(c)), total = contents.reduce((n, c) => n + tok(c), 0);
+  if (total <= maxTokens || contents.length < 3) return contents;
+  const at = contents.findLastIndex((c) => c.role === 'user' && partsText(c).includes(APP_DATA_MARK)), last = at < 0 ? contents.length - 1 : at;
+  const text = partsText(contents[last]), cut = text.indexOf(APP_DATA_MARK), ask = cut < 0 ? text : text.slice(0, cut), after = contents.slice(last + 1);
+  let room = maxTokens - tok(contents[last]) - after.reduce((n, c) => n + tok(c), 0) - Math.ceil(digestChars / 2.5);
+  const near = []; let i = last - 1;
+  for (; i >= 0; i--) { if ((room -= tok(contents[i])) < 0) break; near.unshift(contents[i]); }
+  while (near.length && near[0].role !== 'user') { near.shift(); i++; }
+  const old = digest(contents.slice(0, i + 1).map((c) => ({ role: c.role === 'user' ? 'user' : 'assistant', content: partsText(c) })), ask, digestChars);
+  return [...near, { role: 'user', parts: [{ text: `${old ? `${EARLIER}${old}\n\n` : ''}${text}` }] }, ...after];
 }

@@ -68,8 +68,15 @@ export default function ChakraSettings({ c, textSize, setTextSize, onBack }) {
         {TEXT_SIZES.map(([k, bn, en]) => <button key={k} type="button" aria-pressed={textSize === k} onClick={() => setTextSize(k)} className={btn(textSize === k)}>{T(bn, en)}</button>)}
       </Row>
 
-      <Row title={T('আগের কথা মনে রাখা', 'Remember past chats')} note={T('চালু থাকলে প্রতিটি প্রশ্নের সঙ্গে আপনার আগের প্রশ্নগুলোর ছোট সারাংশ যায়, যাতে চক্র আপনার ফসল ও সমস্যা মনে রাখে। খোলা কথাটি পুরোটাই যায় (প্রায় ৩ লাখ টোকেন পর্যন্ত)।', 'When on, a short summary of your earlier questions goes with each one, so Chakra remembers your crops and problems. The open chat goes in full (up to about 300K tokens).')}>
+      <Row title={T('আগের কথা মনে রাখা', 'Remember past chats')} note={T('চালু থাকলে প্রতিটি প্রশ্নের সঙ্গে আপনার আগের প্রশ্নগুলোর ছোট সারাংশ যায়, যাতে চক্র আপনার ফসল ও সমস্যা মনে রাখে। খোলা কথাটি পুরোটাই যায় (প্রায় ৫ লাখ টোকেন পর্যন্ত)।', 'When on, a short summary of your earlier questions goes with each one, so Chakra remembers your crops and problems. The open chat goes in full (up to about 500K tokens).')}>
         <button type="button" aria-pressed={c.memoryOn} onClick={() => c.setMemoryOn(!c.memoryOn)} className={btn(c.memoryOn)}>{c.memoryOn ? T('চালু', 'On') : T('বন্ধ', 'Off')}</button>
+      </Row>
+
+      <Row title={T('ক্লাউডে মনে রাখা', 'Remember in the cloud')} note={c.cloud.signedIn
+        ? T('আপনার কথা নিজে থেকেই অ্যাকাউন্টে জমা হয়, অন্য ফোনেও পাবেন। বার্তা থাকে ৪ মাস, তারপর শুধু ছোট সারাংশ। সারাংশটি গুগলের এআই লেখে। ফোন, এনআইডি ও পাসওয়ার্ড ঢেকে রাখা হয়। কৃষি অফিসও এগুলো দেখতে পায় না।', 'Your chats are saved to your account by themselves, so another phone has them too. Messages stay 4 months, then only a short summary. Google’s AI writes the summary. Phone, NID and passwords are hidden. Nobody else can read them, the agriculture office included.')
+        : T('সাইন ইন করলে আপনার কথা ৪ মাস অ্যাকাউন্টে থাকবে, অন্য ফোনেও পাবেন। এখন কথা শুধু এই ফোনে থাকে।', 'Sign in and your chats stay in your account for 4 months, on another phone too. For now they are on this phone only.')}>
+        {c.cloud.signedIn && <button type="button" aria-pressed={c.cloud.on} onClick={() => c.cloud.setOn(!c.cloud.on)} className={btn(c.cloud.on)}>{c.cloud.on ? T('চালু', 'On') : T('বন্ধ', 'Off')}</button>}
+        {c.guestChats > 0 && c.cloud.on && <button type="button" onClick={c.bringGuestChats} className={btn(false)}><Upload size={14} />{T(`সাইন ইনের আগের ${num(c.guestChats, 'bn')}টি কথা আনুন`, `Bring ${c.guestChats} chats from before signing in`)}</button>}
       </Row>
 
       <Row title={T('কথা রাখা ও ফিরিয়ে আনা', 'Keep and restore chats')}
@@ -92,8 +99,8 @@ export default function ChakraSettings({ c, textSize, setTextSize, onBack }) {
           <button type="button" onClick={async () => { await forgetFolder(); setFolder(null); setAutoOn(false); }} className={btn(false)}>{T('ফোল্ডার ভুলে যান', 'Forget folder')}</button>
         </Row>
       )}
-      <Row title={T('সব কথা মুছুন', 'Delete all chats')} note={T('এই ব্রাউজার থেকে সব কথা মুছে যাবে। আগে এক্সেলে রেখে নিতে পারেন।', 'Removes every chat from this browser. Save to Excel first if you want a copy.')}>
-        <button type="button" disabled={!chats} onClick={() => { if (window.confirm(s.lang === 'en' ? 'Delete all chats from this browser?' : 'এই ব্রাউজার থেকে সব কথা মুছবেন?')) { c.stopAll(); c.clearHistory(); toast('সব কথা মুছে ফেলা হয়েছে', 'All chats deleted'); } }} className="inline-flex items-center gap-1.5 rounded-full bg-red-500/80 px-3.5 py-2 text-[13.5px] font-semibold text-white disabled:opacity-50"><Trash2 size={14} />{T('সব মুছুন', 'Delete all')}</button>
+      <Row title={T('সব কথা মুছুন', 'Delete all chats')} note={c.cloud.signedIn ? T('এই ফোন আর ক্লাউড, দুই জায়গা থেকেই মুছে যাবে। আগে এক্সেলে রেখে নিতে পারেন।', 'Removes every chat from this phone and from the cloud. Save to Excel first if you want a copy.') : T('এই ব্রাউজার থেকে সব কথা মুছে যাবে। আগে এক্সেলে রেখে নিতে পারেন।', 'Removes every chat from this browser. Save to Excel first if you want a copy.')}>
+        <button type="button" disabled={!chats} onClick={() => { if (window.confirm(s.lang === 'en' ? (c.cloud.signedIn ? 'Delete all chats, the ones in the cloud too?' : 'Delete all chats from this browser?') : c.cloud.signedIn ? 'ক্লাউডেরগুলোসহ সব কথা মুছবেন?' : 'এই ব্রাউজার থেকে সব কথা মুছবেন?')) { c.stopAll(); c.clearHistory().then((ok) => ok && toast('সব কথা মুছে ফেলা হয়েছে', 'All chats deleted')); } }} className="inline-flex items-center gap-1.5 rounded-full bg-red-500/80 px-3.5 py-2 text-[13.5px] font-semibold text-white disabled:opacity-50"><Trash2 size={14} />{T('সব মুছুন', 'Delete all')}</button>
       </Row>
     </div>
   );

@@ -1,6 +1,5 @@
 import type {
   BuyerAccount,
-  CommunityPost,
   CustomerOrder,
   ExchangeTransfer,
   FarmerMarketProfile,
@@ -385,98 +384,6 @@ export const SEED_ORDERS: CustomerOrder[] = [
     destinationQrScanned: false,
     otpCode: '4829',
     createdAt: '2026-12-07T09:30:00Z',
-  },
-];
-
-export const SEED_COMMUNITY_POSTS: CommunityPost[] = [
-  {
-    id: 'POST-POOL-01',
-    authorName: { en: 'Abdul Karim', bn: 'আব্দুল করিম' },
-    authorRole: 'farmer',
-    upazila: { en: 'Godagari', bn: 'গোদাগাড়ী' },
-    upazilaId: 'godagari',
-    category: 'truck-pool',
-    title: {
-      en: '200 kg potato ready Thursday in Godagari — split a 5-ton Dhaka truck?',
-      bn: 'বৃহস্পতিবার গোদাগাড়ীতে ২০০ কেজি আলু প্রস্তুত — ৫ টনের ঢাকা ট্রাক ভাগ করবেন?',
-    },
-    body: {
-      en: 'Our Deopara union pool already has 3,400 kg confirmed. Transport drops from Tk 9/kg to Tk 4.2/kg if we hit 5,000 kg before 5 PM.',
-      bn: 'আমাদের দেওপাড়া ইউনিয়ন পুলে ইতোমধ্যে ৩,৪০০ কেজি নিশ্চিত হয়েছে। বিকেল ৫টার আগে ৫,০০০ কেজি পূর্ণ হলে পরিবহন খরচ কেজিতে ৯ টাকা থেকে কমে ৪.২ টাকা হবে।',
-    },
-    crop: { en: 'Potato & Tomato', bn: 'আলু ও টমেটো' },
-    poolTargetKg: 5000,
-    poolCurrentKg: 3400,
-    replies: [
-      { id: 'r1', authorName: 'Rahim Uddin', authorRole: 'farmer', text: 'Adding 150 kg from Purbapara!', at: '1h ago' },
-    ],
-    likes: 18,
-    createdAt: '2026-12-07T08:15:00Z',
-  },
-  {
-    id: 'POST-HELP-02',
-    authorName: { en: 'Rahim Uddin', bn: 'রহিম উদ্দিন' },
-    authorRole: 'farmer',
-    upazila: { en: 'Godagari', bn: 'গোদাগাড়ী' },
-    upazilaId: 'godagari',
-    category: 'help',
-    title: {
-      en: 'Lower tomato leaves showing dark rings after morning fog',
-      bn: 'সকালের কুয়াশার পর টমেটোর নিচের পাতায় কালচে গোল দাগ দেখা যাচ্ছে',
-    },
-    body: {
-      en: 'Sent photo to Crop Doctor; should I harvest ripe fruit before spraying?',
-      bn: 'ফসলের ডাক্তারে ছবি পাঠিয়েছি; স্প্রে করার আগে পাকা টমেটো তুলে নেব কি?',
-    },
-    voiceDurationSec: 18,
-    crop: { en: 'Winter Tomato', bn: 'শীতের টমেটো' },
-    verifiedReply: {
-      en: 'Crop Doctor AI + SAAO Verified: Early blight risk after fog. Pick market-ready fruit first, remove infected lower leaves, and follow 7-day PHI before any recommended copper spray.',
-      bn: 'ফসলের ডাক্তার এআই + SAAO যাচাইকৃত: কুয়াশার পর আর্লি ব্লাইটের ঝুঁকি। আগে পাকা টমেটো তুলে নিন, আক্রান্ত নিচের পাতা সরান এবং স্প্রে করলে ৭ দিন PHI মেনে চলুন।',
-    },
-    replies: [],
-    likes: 24,
-    createdAt: '2026-12-07T06:40:00Z',
-  },
-  {
-    id: 'POST-ALERT-03',
-    authorName: { en: 'UAO Mithapukur', bn: 'উপজেলা কৃষি অফিসার, মিঠাপুকুর' },
-    authorRole: 'officer',
-    upazila: { en: 'Mithapukur', bn: 'মিঠাপুকুর' },
-    upazilaId: 'mithapukur',
-    category: 'price-pest',
-    title: {
-      en: 'Mustard aphid watch + Dhaka wholesale tomato glut warning',
-      bn: 'সরিষায় জাবপোকা সতর্কতা ও ঢাকায় টমেটোর অতিরিক্ত সরবরাহ বার্তা',
-    },
-    body: {
-      en: 'Yellow sticky traps advised in Mithapukur north blocks. Godagari tomato growers: use Exchange pooled vans rather than local middlemen this week.',
-      bn: 'মিঠাপুকুরের উত্তর ব্লকে হলুদ আঠালো ফাঁদ ব্যবহার করুন। গোদাগাড়ীর টমেটো চাষিরা এই সপ্তাহে ফড়িয়ার বদলে এক্সচেঞ্জ পুলড ভ্যান ব্যবহার করুন।',
-    },
-    crop: { en: 'Mustard & Tomato', bn: 'সরিষা ও টমেটো' },
-    replies: [],
-    likes: 31,
-    createdAt: '2026-12-06T15:20:00Z',
-  },
-  {
-    id: 'POST-WIN-04',
-    authorName: { en: 'Bimal Mandal', bn: 'বিমল মণ্ডল' },
-    authorRole: 'farmer',
-    upazila: { en: 'Dacope', bn: 'দাকোপ' },
-    upazilaId: 'dacope',
-    category: 'success',
-    title: {
-      en: 'Saved 5 irrigations using 15cm AWD pani-pipe & sold direct via bKash escrow',
-      bn: '১৫ সেমি AWD পানি-পাইপে ৫টি সেচ সাশ্রয় ও bKash এসক্রোতে সরাসরি বিক্রি',
-    },
-    body: {
-      en: 'Got Tk 34/kg farm-gate (86% of Dhaka buyer price) with SHA-256 QR passport verified by our SAAO.',
-      bn: 'আমাদের SAAO-এর যাচাইকৃত SHA-256 QR পাসপোর্টসহ কেজিতে ৩৪ টাকা সরাসরি পেয়েছি।',
-    },
-    crop: { en: 'BRRI Dhan67', bn: 'ব্রি ধান৬৭' },
-    replies: [],
-    likes: 42,
-    createdAt: '2026-12-05T11:00:00Z',
   },
 ];
 

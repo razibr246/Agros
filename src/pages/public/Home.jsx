@@ -90,15 +90,15 @@ export default function Home() {
   return (
     <>
       {/* Hero: full-bleed dawn aerial photography with clean typography (orbital lens moved to #data) */}
-      <section className="relative isolate overflow-hidden" {...swipe(gallery)}>
+      <section className="relative isolate overflow-x-clip overflow-y-hidden" {...swipe(gallery)}>
         <HeroBackdrop gallery={gallery} />
         <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-white/55 via-white/35 to-transparent lg:hidden" aria-hidden="true" />
         <div className="bg-grid-fade-light pointer-events-none absolute inset-0 -z-10" aria-hidden="true" />
 
         {/* Above-the-fold Hero Screen */}
         <div className="page-shell flex min-h-[calc(100svh-var(--app-header,76px))] flex-col justify-center pb-10 pt-[calc(var(--ag-bar-h,0px)+112px)] sm:pt-[calc(var(--ag-bar-h,0px)+126px)] lg:pt-[calc(var(--ag-bar-h,0px)+132px)]">
-          <div className="flex items-center">
-            <div className="hero-rise max-w-[760px]">
+          <div className="flex w-full min-w-0 items-center">
+            <div className="hero-rise w-full min-w-0 max-w-[760px]">
               {/* Top badges */}
               <div className="mb-3 flex flex-wrap items-center gap-2">
                 <p className="glass-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1 font-mono text-[11.5px] font-semibold tracking-wider text-primary-900">

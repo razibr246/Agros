@@ -1,0 +1,5 @@
+{"name":"Soil probe RS485","author":"Agros","pins":["VCC","DE","RXD","TXD","GND"],"controls":[
+{"id":"vwc","label":"Soil moisture %","type":"range","min":0,"max":60,"step":0.5},
+{"id":"temp","label":"Soil temperature C","type":"range","min":5,"max":45,"step":0.5},
+{"id":"ec","label":"EC uS/cm","type":"range","min":0,"max":8000,"step":50},
+{"id":"ph","label":"pH","type":"range","min":3,"max":10,"step":0.1}]}

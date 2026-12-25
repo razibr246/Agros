@@ -1,0 +1,3 @@
+{"name":"SHT31","author":"Agros","pins":["VCC","SDA","SCL","GND"],"controls":[
+{"id":"temp","label":"Air temperature C","type":"range","min":0,"max":50,"step":0.5},
+{"id":"rh","label":"Humidity %","type":"range","min":0,"max":100,"step":1}]}

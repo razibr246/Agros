@@ -49,7 +49,7 @@ test('api/health rejects non-GET/HEAD methods with 405 and sets no-store', async
   await handler({ method: 'GET', headers: {} }, res200);
   assert.equal(res200.statusCode, 200);
   assert.equal(res200.body.service, 'agros-api');
-  assert.equal(res200.body.platformDomains, 19);
+  assert.equal(res200.body.platformDomains, 21);
   assert.equal(res200.body.schemaVersion, '2026-12-enterprise');
   assert.equal(res200.body.security.doubleEntryLedger, true);
   assert.equal(res200.body.security.immutableAuditTriggers, true);

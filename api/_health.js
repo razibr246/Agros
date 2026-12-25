@@ -30,7 +30,7 @@ export function buildHealthReport(env = process.env) {
     service: 'agros-api',
     runtime: hosted ? 'production' : 'local',
     schemaVersion: '2026-12-enterprise',
-    platformDomains: 19,
+    platformDomains: 21,
     aiReady,
     rateLimitReady,
     rateStore: rateStore ?? 'none',
@@ -48,6 +48,8 @@ export function buildHealthReport(env = process.env) {
       platformLive: postgres && upstash && auth0,
     },
     security: {
+      // Static design flags declared by the schema/code; live DB trigger verification runs via scripts/db/verify_schema.mjs.
+      verifiedAtRuntime: false,
       sha256AuditChain: true,
       immutableAuditTriggers: true,
       doubleEntryLedger: true,

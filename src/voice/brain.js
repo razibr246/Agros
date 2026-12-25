@@ -204,7 +204,12 @@ function farmerTurn(text, raw, snap, session, intent) {
     }
     case 'harvest': {
       const y = p.yield;
-      const yl = y ? T(` ${num(f.areaBigha, lang, 1)} বিঘায় আনুমানিক ${num(y.maundLow, lang)} থেকে ${num(y.maundHigh, lang)} মণ ফলন হতে পারে।`, ` On ${num(f.areaBigha, lang, 1)} bigha you can expect roughly ${num(y.maundLow, lang)} to ${num(y.maundHigh, lang)} maund.`) : '';
+      const sameMaund = y && num(y.maundLow, lang) === num(y.maundHigh, lang);
+      const yl = y
+        ? sameMaund
+          ? T(` ${num(f.areaBigha, lang, 1)} বিঘায় আনুমানিক প্রায় ${num(y.maundLow, lang)} মণ ফলন হতে পারে।`, ` On ${num(f.areaBigha, lang, 1)} bigha you can expect roughly ${num(y.maundLow, lang)} maund.`)
+          : T(` ${num(f.areaBigha, lang, 1)} বিঘায় আনুমানিক ${num(y.maundLow, lang)} থেকে ${num(y.maundHigh, lang)} মণ ফলন হতে পারে।`, ` On ${num(f.areaBigha, lang, 1)} bigha you can expect roughly ${num(y.maundLow, lang)} to ${num(y.maundHigh, lang)} maund.`)
+        : '';
       return out(session, T(`${L(p.crop, lang)} ${L(p.harvest.start, lang)} থেকে ${L(p.harvest.end, lang)} এর মধ্যে তোলার সময় হবে।${yl} এটা পরিকল্পনার আনুমানিক হিসাব।`, `${L(p.crop, lang)} should be ready between ${L(p.harvest.start, lang)} and ${L(p.harvest.end, lang)}.${yl} This is a planning estimate.`) + provenance(snap, session, 'harvest'), { chips: T(['দামের ঝুঁকি কেমন?', 'পরের ফসল কী?'], ['Price-drop risk?', 'Next crop?']) });
     }
     case 'price': {

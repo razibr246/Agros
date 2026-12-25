@@ -113,3 +113,19 @@ npm run bot:telegram -- --print RAZIB           # print a report, send nothing
 - WhatsApp is not connected. The official route is Meta's Cloud API (business account, approved templates).
 - The consent, stop word, no-repeat and quiet-hours ideas came from studying EndowWhatsAppChatBot. It has no licence, so
   none of its code or workflows was copied.
+
+## When the internet drops (25 Dec 2026)
+
+Found by sending a real photo on Telegram: all three agents had the right answer, and one network fault at the moment of
+sending lost it. Now every message is tried four times over about 25 seconds, then kept in `state.json` (`unsent`, up to 12 hours) and
+sent when the line is back. A photo being looked at also waits in `looks`, so a restart in the middle looks again.
+Four or more waiting app events reach the office as one list (`digest` in `src/engine/officeNotice.js`); a farmer's own
+words, photos and faults are always sent one by one.
+
+A named problem's answer shows the checked steps for now and for the next crop. An AI's own idea is shown only when the
+checked page has fewer than two steps for now, is labelled as an AI's idea, and never says to cut, uproot, bury, burn or drain.
+
+`AGROS_BOT_ONLY=<number>` in `.env.local` keeps the bot on for that one farmer: everyone else is told they are not on the
+list and gets no report, answer or warning. Remove the line and restart the bot to open it again. Sign-up codes are separate
+and still work. The endpoints' hourly limits are counted for each farmer, not for the whole bot. When the third agent gives no answer to a photo
+and the crop doctor did, it is asked once more after 4 seconds; the farmer waits at most 45 seconds for that.

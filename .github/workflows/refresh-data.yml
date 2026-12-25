@@ -6,7 +6,8 @@ name: Refresh data
 
 on:
   schedule:
-    - cron: '30 21 * * *'   # every day 21:30 UTC = 03:30 in Dhaka
+    - cron: '30 21 * * *'   # every day 21:30 UTC = 03:30 in Dhaka: everything
+    - cron: '30 9 * * *'    # and 09:30 UTC = 15:30 in Dhaka: prices only, after the district offices have posted theirs
   workflow_dispatch:
     inputs:
       full:
@@ -47,7 +48,7 @@ jobs:
           NASA_API_KEY: ${{ secrets.NASA_API_KEY }}
           EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
         continue-on-error: true
-        run: bash scripts/refresh-data.sh ${{ inputs.full && 'full' || '' }}
+        run: bash scripts/refresh-data.sh ${{ github.event.schedule == '30 9 * * *' && 'prices' || inputs.full && 'full' || '' }}
 
       # new data that fails a test gets its committed copy back and the rest is kept (scripts/bot/verify_or_keep.sh);
       # the run fails only if the committed code itself fails

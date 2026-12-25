@@ -149,28 +149,42 @@ export interface CustomerOrder {
 
 export interface CommunityReply {
   id: string;
-  authorName: string;
+  sample?: boolean;
+  authorName: LocalizedText | string;
   authorRole: 'farmer' | 'officer';
-  text: string;
-  at: string;
+  look?: Record<string, unknown>;
+  avatarId?: string;
+  text: LocalizedText | string;
+  createdAt?: string;
 }
 
+// The board's rules are in src/engine/chatal.js; the sample posts in src/data/chatal_posts.js.
 export interface CommunityPost {
   id: string;
+  sample?: boolean;
   authorName: LocalizedText;
   authorRole: 'farmer' | 'officer';
+  look?: Record<string, unknown>;
+  avatarId?: string;
   upazila: LocalizedText;
   upazilaId: string;
-  category: 'help' | 'truck-pool' | 'price-pest' | 'success';
+  category: 'help' | 'truck-pool' | 'work' | 'price-pest' | 'success';
   title: LocalizedText;
   body: LocalizedText;
+  photo?: string | null;
+  photoData?: string;
+  voiceData?: string;
   voiceDurationSec?: number;
-  crop?: LocalizedText;
+  crop?: LocalizedText | null;
+  problem?: { crop: string; id: string } | null;
+  links?: string | null;
   poolTargetKg?: number;
   poolCurrentKg?: number;
-  verifiedReply?: LocalizedText;
+  myKg?: number;
   replies: CommunityReply[];
   likes: number;
+  liked?: boolean;
+  saved?: boolean;
   createdAt: string;
 }
 

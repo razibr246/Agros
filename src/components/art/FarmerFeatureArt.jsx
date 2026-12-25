@@ -262,7 +262,7 @@ export default function FarmerFeatureArt() {
   // Match /farmer/<slug> (skip /farmer root, which already renders Hero + SeasonCycleBotanical)
   const m = pathname.match(/^\/farmer\/([^/]+)/);
   const key = m?.[1];
-  if (!key || !META[key]) return null;
+  if (!key || !META[key] || key === 'community') return null; // Krishi Chatal opens with its own photo cover
 
   const info = META[key];
   const st = STAGE_STYLE[info.stage];

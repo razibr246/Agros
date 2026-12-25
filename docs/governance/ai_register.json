@@ -232,6 +232,24 @@
     "src/data/models/bot_held_eval.json"
    ],
    "limits": "No farmer has used it in the field yet."
+  },
+  {
+   "id": "chakra-memory",
+   "name": "Chakra's memory of earlier chats",
+   "kind": "cloud LLM",
+   "files": [
+    "api/_memory.js",
+    "src/engine/chatCloud.js"
+   ],
+   "does": "Writes a short note of a signed-in person's own chat, so a later answer can remember it for months.",
+   "risk": "medium",
+   "oversight": "A sentence with a number that was never said in the chat is dropped; the person sees the note in the chat list, can switch the memory off and delete it.",
+   "dataLeaves": "The chat, with phone, NID and card numbers hidden, goes to Google's Gemini for the note; the chat and the note are kept encrypted in the account's database for four months.",
+   "evidence": [
+    "src/engine/chatCloud.test.js",
+    "api/memory.test.js"
+   ],
+   "limits": "A note can leave something out or word it poorly; it is never used as a source for advice, a price or a diagnosis."
   }
  ]
 }

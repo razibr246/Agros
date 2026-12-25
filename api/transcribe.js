@@ -62,14 +62,16 @@ async function geminiHear({ audio, mime, lang, crop, dialect }) {
       const text = data?.candidates?.[0]?.content?.parts?.map((p) => p?.text).filter((p) => typeof p === 'string').join('\n');
       const j = extractJson(text);
       const transcript = normalizeTranscript(j);
-      if (!transcript.text) return { status: 502, body: 'empty transcript' };
+      if (!transcript.text) return { status: 200, value: { empty: true, model } };
       return { status: 200, value: { transcript, note: normalizeCallNote(j?.note, transcript.text), model } };
     }, { timeoutMs: TIMEOUT, deadlineMs: TIMEOUT, hedgeMs: 8_000 }); // a slow key gets a second one beside it
+    if (r.ok && r.value?.empty) return { stop: true, value: { error: 'empty transcript' } };
     if (r.ok) return { ok: true, value: r.value };
     if (r.status === 401 || r.status === 403) return { stop: true, value: { auth: true } };
     if (r.status === 404) return { value: { error: `gemini model ${model} not found` } }; // a mistyped GEMINI_MODEL
     if (r.status === 400) return { stop: true, value: { error: 'gemini 400' } };
-    return { value: r.error === 'empty transcript' ? { error: 'empty transcript' } : { busy: true } };
+    if (r.error === 'empty transcript') return { stop: true, value: { error: 'empty transcript' } };
+    return { value: { busy: true } };
   }, MODEL_LEAD);
   return out?.value ?? { error: 'no model' };
 }
@@ -129,6 +131,7 @@ export default async function handler(req, res) {
     }
     if (out?.auth) return res.status(503).json({ error: 'transcription not configured' });
     if (out?.busy) return res.status(503).json({ error: 'transcription busy, try again in a minute' });
+    if (out?.error === 'empty transcript') return res.status(422).json({ error: 'no speech detected' });
     if (out?.error === 'gemini 400') return res.status(422).json({ error: 'audio could not be read' }); // an empty or broken recording, not a fault here
     return res.status(502).json({ error: 'transcription failed' });
   } catch {

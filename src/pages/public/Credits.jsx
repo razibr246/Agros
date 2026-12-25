@@ -6,6 +6,7 @@ import { IMAGES } from '../../assets/images';
 import CROPS from '../../data/media/crop_photos.json' with { type: 'json' };
 import SAMPLES from '../../data/media/crop_samples.json' with { type: 'json' };
 import DOCTOR from '../../data/media/doctor_examples.json' with { type: 'json' };
+import CHATAL from '../../data/media/chatal_photos.json' with { type: 'json' };
 import { CROP_PHOTOS } from '../../data/crop_photos';
 import { CROP_CLASS_NAMES } from '../../engine/cropModels';
 import { useStore } from '../../store';
@@ -59,6 +60,12 @@ export default function Credits() {
       <h2 className="mt-8 text-[16px] font-bold text-ink">{T('ফসলের ছবি', 'Crop photos')}</h2>
       <ul className="divide-y divide-line">
         {Object.entries(CROPS.photos).map(([k, c]) => <Row key={k} img={`${base}crops/${k}-480.webp`} title={c.title.replace(/\.[a-z]+$/i, '')} who={c.author} licence={c.licence} page={c.page} />)}
+      </ul>
+
+      <h2 className="mt-8 text-[16px] font-bold text-ink">{T('কৃষি চাতালের ছবি', 'Krishi Chatal photos')}</h2>
+      <p className="text-[13px] text-muted">{T('নমুনা পোস্টের প্রতীকী ছবি; ছবির মানুষেরা পোস্ট লেখেননি। ছবিগুলো ছোট করা হয়েছে, মাড়াইয়ের ছবিটা কাটাও হয়েছে।', 'Illustrations for sample posts; the people in them did not write the posts. The photos were made smaller, and the threshing photo was also cropped.')}</p>
+      <ul className="divide-y divide-line">
+        {Object.entries(CHATAL.photos).map(([k, c]) => <Row key={k} img={`${base}chatal/${k}.webp`} title={L(c)} who={c.author} licence={c.licence} page={c.page} />)}
       </ul>
 
       <h2 className="mt-8 text-[16px] font-bold text-ink">{T('রোগ মেলানোর উদাহরণ ছবি (ফসলের ডাক্তার)', 'Example photos of diseases (Crop Doctor)')}</h2>

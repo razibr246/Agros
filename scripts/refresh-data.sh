@@ -2,6 +2,7 @@
 # Refresh every dataset whose source keeps publishing, rebuild what depends on it, and retrain the models.
 # Used by the daily GitHub Action (.github/workflows/refresh-data.yml) and by hand:
 #   bash scripts/refresh-data.sh          # daily set (about 15 minutes)
+#   bash scripts/refresh-data.sh prices   # only what people pay: fertiliser, district and Dhaka prices (about 2 minutes)
 #   bash scripts/refresh-data.sh full     # also the long MODIS per-field and South Asia trend pulls (about 1 hour)
 # Fixed releases (SoilGrids, SRTM, CMIP6, historical Landsat, boundaries) are not refetched: their sources do not change.
 # Each step's log is in .cache/refresh/<step>.log and one line per step in .cache/refresh/status.log; a failed step
@@ -19,6 +20,14 @@ step() {
   else echo "FAIL $name $((SECONDS - t0))s (see $LOG/$name.log)" | tee -a "$LOG/status.log"; failed=1; fi
 }
 
+# What people pay. A fertiliser price that needs a person's eye is said out loud, not buried in the log.
+prices() {
+  step fert-prices node scripts/fetch/fert-prices.mjs; grep -h '^::warning::' "$LOG/fert-prices.log" || true
+  step dam-prices node scripts/fetch/dam-district-prices.mjs
+  step prices     "$PY" scripts/build/build_market_prices.py
+}
+if [ "${1:-}" = prices ]; then prices; exit $failed; fi
+
 # NASA POWER climate for every upazila, at the point recorded in its own file.
 for f in src/data/climate/climate_*.json; do
   u=$(basename "$f" .json); u=${u#climate_}
@@ -29,9 +38,8 @@ step wetness   node scripts/fetch/soil-wetness.mjs
 step land      node scripts/fetch/gibs-land.mjs
 step water     node scripts/fetch/gibs-water.mjs
 step glofas    node scripts/fetch/glofas.mjs
-step prices    "$PY" scripts/build/build_market_prices.py
+prices
 step seasons   "$PY" scripts/build/build_price_seasons.py
-step dam-prices node scripts/fetch/dam-district-prices.mjs
 step fields    "$PY" scripts/build/build_field_watch.py
 step around    "$PY" scripts/build/build_field_around.py
 step aman      bash -c 'node scripts/build/build_aman_radar.mjs && node scripts/build/build_aman_hazards.mjs'

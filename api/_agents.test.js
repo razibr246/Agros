@@ -18,6 +18,7 @@ function mockRes() {
 test('/api/agents runs both Google ADK and Mastra post-harvest plans', async () => {
   const req = {
     method: 'POST',
+    headers: {},
     body: {
       upazila: 'Godagari',
       cropId: 'tomato',

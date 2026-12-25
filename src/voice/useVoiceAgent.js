@@ -125,9 +125,12 @@ export function useVoiceAgent(role) {
     if (!session.state) {
       let line = smallTalk(clean);
       if (!line && role === 'farmer') {
-        const found = await import('../components/chakra/fieldBook').then((m) => findField(clean, m.fieldBook(c), { lastId: lastField.current })).catch(() => null);
+        const book = await import('../components/chakra/fieldBook').catch(() => null), fields = book?.fieldBook(c) ?? [];
+        const found = fields.length ? findField(clean, fields, { lastId: lastField.current }) : null;
         if (found?.ask === 'one') lastField.current = found.field.id;
-        if (found?.ask && found.state) line = fieldSay(found);
+        line = (await book?.pastSay(clean, found, fields, c).catch(() => null)) ?? null;
+        if (!line && fields.length) { const [bn, en] = await Promise.all(['bn', 'en'].map((l) => book.fertSay(clean, found, fields, c, l).catch(() => null))); if (bn) line = { bn, en }; } // "what was here two years ago"
+        if (!line && found?.ask && found.state) line = fieldSay(found);
       }
       if (line) {
         const words = line[/[\u0980-\u09FF]{2,}/.test(clean) ? 'bn' : session.lang];
@@ -136,7 +139,12 @@ export function useVoiceAgent(role) {
         return;
       }
     }
+    const waiting = session.state;
     const res = respond(clean, snapNow(), session);
+    if (role === 'officer' && !waiting && !res.effects.length && !session.state) { // as in the Chakra chat: the upazila's own data, not the nearest passage
+      const lang = /[\u0980-\u09FF]{2,}/.test(clean) ? 'bn' : session.lang, h = await import('../components/chakra/officeSource').then((m) => m.officeAnswer(clean, c, lang)).catch(() => null);
+      if (h) { setMessages((m) => [...m, mk('bot', h.text)]); say(h.text); return; }
+    }
     apply(res.effects);
     setMessages((m) => [...m, mk('bot', res.say, { rows: res.rows, chips: res.chips, nav: res.nav, effects: res.effects.filter((e) => e.type !== 'stop' && e.type !== 'setLang').length })]);
     say(res.say);

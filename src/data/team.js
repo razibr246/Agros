@@ -186,10 +186,10 @@ export const CIRCLES = [
   },
   {
     id: 'supply',
-    title: { bn: 'হিমাগার ও ট্রাক মালিক', en: 'Cold storage & truck owners' },
+    title: { bn: 'হিমাগার, অটো ও ট্রাক চালক-মালিক', en: 'Cold storage, auto & truck owners' },
     blurb: {
-      bn: 'ধামরাইয়ে এক হিমাগার মালিকের সঙ্গে ফোনে অ্যাগ্রোস দেখানো হয়েছে; আরও হিমাগার ও ট্রাক/গাড়ির মালিকদের জন্য জায়গা রাখা আছে।',
-      en: 'Agros was shown on a phone with a cold storage owner in Dhamrai; places are kept for more cold storage and truck or car owners.',
+      bn: 'ধামরাইয়ে এক হিমাগার মালিকের পাশাপাশি স্থানীয় অটো ও পরিবহন চালকদের কাছেও ফোনে অ্যাগ্রোস দেখানো হয়েছে। মাঠ থেকে উপজেলা বাজারে ফসল, বীজ ও মালামাল পরিবহনের মাধ্যমে কৃষকের কাজ সহজ হয় এবং চালকদের বাড়তি আয়ের সুযোগ তৈরি হয়। আরও হিমাগার, অটো ও ট্রাক মালিকদের জন্য জায়গা রাখা আছে।',
+      en: 'Alongside a cold storage owner in Dhamrai, we showed Agros on a phone to local auto and transport drivers. Carrying crops, seeds, and farm supplies between fields and upazila markets helps farmers move goods on time and gives drivers extra income. Places are kept for more cold storage, auto, and truck owners.',
     },
     photos: [
       {
@@ -197,6 +197,20 @@ export const CIRCLES = [
         caption: {
           bn: 'ধামরাইয়ের এক হিমাগার মালিকের সঙ্গে দলের লামিয়া আক্তার শরিফা, হাতে অ্যাগ্রোস',
           en: 'A cold storage owner in Dhamrai with Lamia Akter Sharifa of the team, holding Agros',
+        },
+      },
+      {
+        src: 'team/driver-auto-1.webp',
+        caption: {
+          bn: 'উপজেলা বাজারে ফসল ও বীজ পরিবহনের জন্য স্থানীয় অটো চালকের সঙ্গে দলের প্রকল্প প্রধান মো. রাকিবুল ইসলাম (রাকিব) — বাড়তি আয়ের সুযোগ',
+          en: 'Local auto driver with project lead Md. Rakibul Islam (Rakib), holding Agros — extra income carrying crops and seeds to the upazila market',
+        },
+      },
+      {
+        src: 'team/driver-auto-2.webp',
+        caption: {
+          bn: 'আরেকজন অটো ও পরিবহন চালকের সঙ্গে দলের প্রকল্প প্রধান মো. রাকিবুল ইসলাম (রাকিব), হাতে অ্যাগ্রোস — ফসল ও মালামাল আনা-নেওয়ার সেবা',
+          en: 'Another local auto and transport driver with project lead Md. Rakibul Islam (Rakib) showing Agros for crop and seed delivery',
         },
       },
     ],
