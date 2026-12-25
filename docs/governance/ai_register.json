@@ -128,6 +128,7 @@
    "kind": "on-device image models",
    "files": [
     "src/ai/phoneDoctor.js",
+    "src/ai/askDoctor.js",
     "src/ai/tomatoDoctor.js",
     "src/ai/ort.js",
     "public/models/doctor/",

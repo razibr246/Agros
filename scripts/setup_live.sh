@@ -13,7 +13,7 @@ put() { # name; the value comes on standard input
   if grep -qx "$1" <<<"$HAVE"; then vercel env update "$1" production --yes >/dev/null 2>&1; else vercel env add "$1" production >/dev/null 2>&1; fi && echo "  set: $1" || { echo "  FAILED: $1"; FAILED=1; }
 }
 FAILED=0
-for name in TELEGRAM_BOT_USERNAME AGROS_N8N_BOT_SECRET GEMINI_API_KEYS; do
+for name in TELEGRAM_BOT_USERNAME AGROS_N8N_BOT_SECRET GEMINI_API_KEYS GEMINI_TTS_VOICES_BN; do
   v="$(valueOf "$name")"
   if [ -n "$v" ]; then printf '%s' "$v" | put "$name"; else echo "  not in .env.local, left alone: $name"; fi
 done

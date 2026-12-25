@@ -4,7 +4,8 @@
 //   node --env-file=.env.local scripts/bot/telegram_bot.mjs --print RAZIB   print one farmer's report, send nothing
 //
 // TELEGRAM_BOT_TOKEN comes from .env.local. Farmers' phone numbers and chat ids live only in .agros-bot/ (git-ignored):
-//   farmers.json  [{ farmerId, parcelId, phone, name, office? }]   who may subscribe; office: true also gets office notices
+//   farmers.json  [{ farmerId, parcelId, phone, name, office?, phoneOnly? }]   who may subscribe; office: true also gets office notices;
+//                 phoneOnly: 'YYYY-MM-DD', the day a farmer with no Telegram agreed that their field is watched and the office told
 //   state.json    subscriptions, what was sent and when, problems the farmers wrote
 // A farmer subscribes by sharing their own Telegram contact; the number must be in farmers.json. "বন্ধ" stops it.
 // Reports and warnings are fixed words from src/engine/farmReport.js. A question goes to the Chakra agent (api/agent.js,
@@ -15,9 +16,10 @@ import { createServer } from 'node:http';
 import { timingSafeEqual } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { farmReport, hazardsFor, alertText, newAlerts, readMessage, phoneKey, isQuiet } from '../../src/engine/farmReport.js';
+import { farmReport, hazardsFor, readMessage, phoneKey, isQuiet } from '../../src/engine/farmReport.js';
 import { eventText, problemText, runFaults, watchStep } from '../../src/engine/officeNotice.js';
 import { isQuestion, isTrouble, agentRequest, answerText, DAILY_QUESTIONS } from '../../src/engine/botAnswer.js';
+import { troublesOf, step, overdue, newestOpen, answerCase, caseText, officeText, caseWord, SEEN_KINDS } from '../../src/engine/watchman.js';
 import { correctiveSearch } from '../../src/engine/chakraLLM.js';
 import { yesNo, problemsOf, photoCrop, photoAnswer, doctorRequest, speakable, cropName, CROP_KEYS_ROWS, MORE_CROP_ROWS, OTHER_CROPS, DAILY_PHOTOS, PHOTO_WAIT, MAX_VOICE_S, YES, NO } from '../../src/engine/botMedia.js';
 import askAgent from '../../api/agent.js';
@@ -85,14 +87,14 @@ const TXT = {
   otpPhone: 'এই টেলিগ্রামের নম্বর আর অ্যাগ্রোসে লেখা নম্বর এক নয়, তাই কোড দেওয়া গেল না। অ্যাগ্রোসে এই টেলিগ্রামের নম্বরটি লিখুন, বা অফিসে গিয়ে নিশ্চিত করুন।',
   otpOld: 'এই লিংকের সময় শেষ। অ্যাগ্রোসের পাতায় ফিরে আবার “টেলিগ্রামে কোড নিন” চাপুন।',
   otpFail: 'এখন কোড আনা গেল না। একটু পরে অ্যাগ্রোসের পাতা থেকে আবার চেষ্টা করুন।',
-  ask: 'আসসালামু আলাইকুম। আমি অ্যাগ্রোস বট। প্রতিদিন আপনার জমির রিপোর্ট আর ঝুঁকির সতর্কতা পাঠাই।\n\nশুরু করতে নিচের বোতাম চেপে আপনার নম্বর দিন। এর মানে আপনি এই মেসেজ পেতে রাজি। যেকোনো সময় "বন্ধ" লিখলে মেসেজ থেমে যাবে।\n\nপ্রশ্ন লিখে বা কণ্ঠে করতে পারেন, ফসলের ছবিও পাঠাতে পারেন। উত্তর দেয় Agros-এর চক্র এজেন্ট (AI)। প্রশ্ন বা কণ্ঠ তখন বাইরের AI সেবাতেও যায়, আপনার নাম বা নম্বর যায় না।',
+  ask: 'আসসালামু আলাইকুম। আমি অ্যাগ্রোস বট। প্রতিদিন আপনার জমির রিপোর্ট আর ঝুঁকির সতর্কতা পাঠাই।\n\nশুরু করতে নিচের বোতাম চেপে আপনার নম্বর দিন। এর মানে আপনি এই মেসেজ পেতে রাজি। জমিতে সমস্যার চিহ্ন দেখলে আপনাকে জানাব, আর অ্যাগ্রোসের অফিসকেও জানাব, যাতে তারা সাহায্য করতে পারে। যেকোনো সময় "বন্ধ" লিখলে সব থেমে যাবে।\n\nপ্রশ্ন লিখে বা কণ্ঠে করতে পারেন, ফসলের ছবিও পাঠাতে পারেন। উত্তর দেয় Agros-এর চক্র এজেন্ট (AI)। প্রশ্ন বা কণ্ঠ তখন বাইরের AI সেবাতেও যায়, আপনার নাম বা নম্বর যায় না।',
   button: '📱 আমার নম্বর দিন',
   own: 'অন্যের নয়, বোতাম চেপে নিজের নম্বর দিন।',
   unknown: 'এই নম্বরটি অ্যাগ্রোসের কৃষক তালিকায় নেই। যিনি আপনাকে এই বট দিয়েছেন, তাঁকে নম্বরটি যোগ করতে বলুন।',
   on: (n) => `✅ ${n}, আপনি যুক্ত হয়েছেন।\n\nপ্রথম রিপোর্ট আসবে ২ ঘণ্টা পরে, তারপর প্রতিদিন সকাল ৮টায়। নতুন ঝুঁকি দেখা দিলে তার আগেই জানাব।\n\nএখনই দেখতে লিখুন: রিপোর্ট`,
   back: '✅ আবার চালু হলো। প্রতিদিন সকাল ৮টায় রিপোর্ট পাবেন।',
   off: 'রিপোর্ট ও সতর্কতা পাঠানো বন্ধ করা হলো। আপনি নিজে ছবি বা প্রশ্ন পাঠালে তার উত্তর পাবেন। আবার চালু করতে লিখুন: চালু',
-  help: 'যা লিখতে পারেন:\n• যেকোনো প্রশ্ন, লিখে বা কণ্ঠে, যেমন: কাল কি সেচ দেব? (উত্তর দেয় চক্র এজেন্ট)\n• ফসলের ছবি: কী সমস্যা হতে পারে, Agros-এর নিজের মডেল ও ফসল ডাক্তার দেখে বলবে\n• রিপোর্ট: এখনকার জমির অবস্থা\n• ফসল সরিষা ১৫-১১-২০২৬: ফসল ও লাগানোর তারিখ (সরিষা, বোরো, গম, মসুর, টমেটো)\n• বন্ধ / চালু: মেসেজ থামানো বা আবার শুরু\n\nজরুরি পরামর্শে ফোন করুন কৃষি কল সেন্টারে: ১৬১২৩',
+  help: 'যা লিখতে পারেন:\n• যেকোনো প্রশ্ন, লিখে বা কণ্ঠে, যেমন: কাল কি সেচ দেব? (উত্তর দেয় চক্র এজেন্ট)\n• ফসলের ছবি: কী সমস্যা হতে পারে, Agros-এর নিজের মডেল ও ফসল ডাক্তার দেখে বলবে\n• করেছি / সাহায্য চাই: সমস্যার খবরের উত্তর\n• রিপোর্ট: এখনকার জমির অবস্থা\n• ফসল সরিষা ১৫-১১-২০২৬: ফসল ও লাগানোর তারিখ (সরিষা, বোরো, গম, মসুর, টমেটো)\n• বন্ধ / চালু: মেসেজ থামানো বা আবার শুরু\n\nজরুরি পরামর্শে ফোন করুন কৃষি কল সেন্টারে: ১৬১২৩',
   cropOk: '✅ ফসলের তথ্য রাখা হলো। পরের রিপোর্ট থেকে এটা ধরে হিসাব হবে।',
   cropBad: 'বুঝতে পারিনি। এভাবে লিখুন: ফসল সরিষা ১৫-১১-২০২৬\n(সরিষা, বোরো, গম, মসুর বা টমেটো; তারিখ হবে দিন-মাস-বছর)',
   problemSent: 'আপনার কথা অ্যাগ্রোসের দলের কাছে পাঠাচ্ছি। এটি সরকারি কৃষি অফিসে যায় না। কী রোগ জানতে আক্রান্ত অংশের ছবি পাঠান। ওষুধের নাম বা মাত্রা আমি বলি না।\n\nজরুরি হলে অপেক্ষা না করে কৃষি কল সেন্টারে ফোন করুন: ১৬১২৩, বা উপজেলা কৃষি অফিসে যান। আক্রান্ত পাতা বা গাছ সঙ্গে নিন।',
@@ -115,9 +117,19 @@ const TXT = {
   photoEnough: 'আজকের মতো ছবি দেখার সীমা শেষ। জরুরি হলে ফোন করুন: ১৬১২৩।',
   voiceLong: 'এক মিনিটের মধ্যে বলুন, তাহলে বুঝতে পারব।',
   voiceFail: 'কথাটি পরিষ্কার শুনতে পাইনি। আবার বলুন, বা লিখে পাঠান।',
+  shareAsk: 'জমিতে সমস্যা দেখলে আপনাকে যেমন জানাই, অ্যাগ্রোসের অফিসকেও কি নিজে থেকে জানাব? তাহলে আপনি না পারলে তারা ফোন করে সাহায্য করতে পারবে। আপনার নাম, জমির নাম আর সমস্যাটা যাবে।',
+  shareYes: '✅ ঠিক আছে। সমস্যা দেখলে আপনাকে আর অফিসকে, দুই জায়গাতেই জানাব।',
+  shareNo: 'ঠিক আছে, অফিসকে নিজে থেকে কিছু জানাব না। শুধু আপনাকে জানাব।',
+  caseDone: '✅ শুনে ভালো লাগল। লিখে রাখলাম যে কাজটি করেছেন।',
+  caseHelp: 'আপনার কথা অ্যাগ্রোসের অফিসে পাঠালাম, তারা আপনাকে ফোন করতে পারবে। জরুরি হলে অপেক্ষা না করে ফোন করুন: ১৬১২৩।',
+  caseHelpNo: 'জরুরি হলে কৃষি কল সেন্টারে ফোন করুন: ১৬১২৩, বা উপজেলা কৃষি অফিসে যান।',
+  caseOld: 'এই খবরটির কাজ আগেই শেষ হয়েছে।',
+  caseLate: (c) => `“${c.name.bn}” নিয়ে আপনার উত্তর পাইনি, তাই অ্যাগ্রোসের অফিসকে জানালাম। তারা আপনাকে ফোন করতে পারে। কাজটা হয়ে গেলে “করেছি” লিখুন।`,
   wait: 'রিপোর্ট তৈরি হচ্ছে, একটু অপেক্ষা করুন…',
 };
 const SHARE = { keyboard: [[{ text: TXT.button, request_contact: true }]], resize_keyboard: true, one_time_keyboard: true };
+const SHARE_YES = 'হ্যাঁ, অফিসকেও জানাও', SHARE_NO = 'না, শুধু আমাকে';
+const caseKeys = (id) => ({ inline_keyboard: [[{ text: '✅ করেছি', callback_data: `done:${id}` }, { text: '🙋 সাহায্য চাই', callback_data: `help:${id}` }]] });
 const LOOK_TRIES = 5, LOOK_AGAIN = 5 * 60e3; // 5, 10, 15, 20 and 25 minutes apart: about 75 minutes in all
 const MAX_FILE = 20e6; // Telegram gives a bot no larger file
 const MENU = { keyboard: [[{ text: 'রিপোর্ট' }, { text: 'সাহায্য' }], [{ text: 'বন্ধ' }]], resize_keyboard: true };
@@ -144,8 +156,44 @@ export function takeLooks(state, now) {
   return on.filter((l) => l.next <= now);
 }
 
+/** "Done" or "help" for one case, by button or in words. `about(farmerId)` → { name, field, place } for the office. */
+export function caseAnswer({ id, caseId, how }, { state, now, about, office }) {
+  const sub = state.subs[id], c = caseId ? state.cases?.[id]?.[caseId] : newestOpen(state.cases?.[id]);
+  if (!c || c.state !== 'open') return caseId ? TXT.caseOld : null;
+  const known = c.shared; // was the office told about it?
+  state.cases[id] = answerCase(state.cases[id], c.id, how, now);
+  if (how === 'help') state.cases[id][c.id].shared = Boolean(office);
+  if (office && (how === 'help' || (known && sub?.officeOk))) toOffice(state, officeText({ ...about(id), c, why: how }), { urgent: how === 'help', now });
+  return how === 'done' ? TXT.caseDone : office ? TXT.caseHelp : TXT.caseHelpNo; // asking for help is itself the word to pass it on
+}
+
+/** Opens and closes one field's cases; returns the new ones. caseTold() or caseUntold() says what became of each message. */
+export function watchField(state, id, troubles, { now, checked }) {
+  const { book, fresh } = step(state.cases?.[id], troubles, { now, checked });
+  state.cases = { ...state.cases, [id]: book };
+  return fresh;
+}
+/** The farmer has the message (or has no Telegram: phoneOnly), so the office is told too, when the farmer agreed to that. */
+export function caseTold(state, id, c, { now, about, office, phoneOnly = false }) {
+  const share = Boolean(office && (phoneOnly || state.subs[id]?.officeOk));
+  state.cases[id][c.id] = { ...state.cases[id][c.id], shared: share, ...(phoneOnly ? { late: true } : {}) }; // phoneOnly: nobody's answer is waited for
+  if (share) toOffice(state, officeText({ ...about(id), c, why: phoneOnly ? 'nophone' : 'fresh' }), { urgent: c.severity === 'high', now });
+}
+/** The message did not go out: the case is forgotten, so it is tried again and nobody is told the farmer kept silent. */
+export function caseUntold(state, id, c) { delete state.cases[id][c.id]; }
+
+/** Cases not answered in time: the office is told, once each, and the farmer hears that it was. Never at night or after "বন্ধ". */
+export function lateCases(state, { now, about, office }) {
+  if (!office || isQuiet(dhakaHour(now))) return [];
+  return Object.entries(state.subs).filter(([, s]) => s.on && s.officeOk).flatMap(([id, s]) => overdue(state.cases?.[id], now).map((c) => {
+    state.cases[id] = answerCase(state.cases[id], c.id, 'late', now);
+    toOffice(state, officeText({ ...about(id), c, why: 'late' }), { urgent: true, now });
+    return { chatId: s.chatId, farmerId: id, text: TXT.caseLate(c) };
+  }));
+}
+
 /** What one incoming message does. Changes `state`, returns the replies to send; `report: true` asks for a report. */
-export function handle(msg, { state, farmers, now, today }) {
+export function handle(msg, { state, farmers, now, today, about = (id) => ({ name: farmers.find((x) => x.farmerId === id)?.name ?? '', field: 'নিজের জমি', place: '' }) }) {
   const chatId = msg?.chat?.id;
   if (!chatId || msg.chat.type !== 'private') return []; // never in groups: a report is one farmer's own
   const say = (text, reply_markup) => [{ chatId, text, ...(reply_markup ? { reply_markup } : {}) }];
@@ -169,7 +217,7 @@ export function handle(msg, { state, farmers, now, today }) {
     const f = key && farmers.find((x) => phoneKey(x.phone) === key);
     if (!f) return say(TXT.unknown);
     if (sub && id !== f.farmerId) delete state.subs[id];
-    state.subs[f.farmerId] = { ...(state.subs[f.farmerId] ?? { sent: {} }), chatId, on: true, since: now, next: now + FIRST_AFTER };
+    state.subs[f.farmerId] = { ...(state.subs[f.farmerId] ?? { sent: {} }), chatId, on: true, officeOk: true, since: now, next: now + FIRST_AFTER };
     return say(TXT.on(f.name), MENU);
   }
   if (!sub) return say(TXT.ask, SHARE);
@@ -200,6 +248,9 @@ export function handle(msg, { state, farmers, now, today }) {
     return look();
   }
   if (!msg.text) return say(TXT.textOnly);
+  if ([SHARE_YES, SHARE_NO].includes(msg.text.trim())) { sub.officeOk = msg.text.trim() === SHARE_YES; return say(sub.officeOk ? TXT.shareYes : TXT.shareNo, MENU); }
+  const word = !sub.photo && caseWord(msg.text);
+  if (word) { const t = caseAnswer({ id, how: word }, { state, now, about, office: farmers.find((x) => x.office)?.farmerId }); if (t) return say(t, MENU); }
 
   const m = readMessage(msg.text, today);
   if (sub.photo && now - sub.photo.at > PHOTO_WAIT) sub.photo = null;
@@ -215,7 +266,7 @@ export function handle(msg, { state, farmers, now, today }) {
     if (crop || (msg.text.length < 25 && !isQuestion(msg.text))) return look(); // asks again for what is still missing
   }
   switch (m.kind) {
-    case 'stop': sub.on = false; sub.photo = null; state.looks = (state.looks ?? []).filter((l) => l.farmerId !== id); return say(TXT.off, { keyboard: [[{ text: 'চালু' }]], resize_keyboard: true });
+    case 'stop': sub.on = false; if (state.cases) delete state.cases[id]; sub.photo = null; state.looks = (state.looks ?? []).filter((l) => l.farmerId !== id); return say(TXT.off, { keyboard: [[{ text: 'চালু' }]], resize_keyboard: true });
     case 'start':
       if (sub.on) return say(TXT.help, MENU);
       sub.on = true; sub.next = nextDaily(now);
@@ -315,14 +366,33 @@ async function main() {
   const blocked = (e, sub) => { if (e.status === 403) sub.on = false; }; // the farmer blocked the bot
 
   const busy = new Set(); // a job being sent, so n8n and the fallback timer never send the same one twice
+  const about = (id) => {
+    const f = roster().find((x) => x.farmerId === id), p = S.parcels.find((x) => x.id === f?.parcelId);
+    return { name: f?.name ?? id, field: p?.name.bn ?? 'জমি', place: [p?.villageBn, UPAZILAS[p?.upazila]?.name.bn].filter(Boolean).join(', ') };
+  };
+  // What was found becomes a case: the farmer is told, with two buttons, and the office too when the farmer agreed (watchman.js).
+  const seen = async (f, g, hz, { satellite, phoneOnly = false }) => {
+    const id = f.farmerId, sub = state.subs[id], looked = new Set([...(hz.clear ?? []), ...(satellite ? [...SEEN_KINDS.map((k) => `seen-${k}`), 'sow'] : [])]);
+    const fresh = watchField(state, id, troublesOf({ hazards: hz.hazards, series: satellite ? g.series : [], told: g.told, today: g.today }), { now: Date.now(), checked: (x) => looked.has(x) });
+    const told = (c) => { caseTold(state, id, c, { now: Date.now(), about, office: officeId(), phoneOnly }); save(); };
+    if (phoneOnly) { fresh.forEach(told); if (fresh.length) log('watch: office told', id, fresh.map((c) => c.id).join()); save(); return fresh.length; }
+    for (const [n, c] of fresh.entries()) {
+      try { await send(sub.chatId, caseText({ ...about(id), c, share: Boolean(officeId() && sub.officeOk) }), caseKeys(c.id)); } catch (e) { fresh.slice(n).forEach((x) => caseUntold(state, id, x)); save(); throw e; }
+      told(c); log('case sent', id, c.id);
+    }
+    save();
+    if (fresh.length && sub.officeOk === undefined && officeId() && !sub.shareAsked) { sub.shareAsked = true; save(); await send(sub.chatId, TXT.shareAsk, { keyboard: [[{ text: SHARE_YES }], [{ text: SHARE_NO }]], resize_keyboard: true }); }
+    return fresh.length;
+  };
   const report = async (id) => {
     const f = roster().find((x) => x.farmerId === id), sub = state.subs[id];
     if (!f || !sub) return;
-    const r = farmReport(await gather(f, sub.told, S));
+    const g = await gather(f, sub.told, S), r = farmReport(g);
     await send(sub.chatId, r.text, MENU);
     sub.lastReport = Date.now();
     for (const h of r.hazards) sub.sent[h.id] = { at: Date.now(), severity: h.severity }; // the report already said it
     save(); log('report sent', id);
+    if (!isQuiet(dhakaHour(Date.now()))) await seen(f, g, hazardsFor(g), { satellite: true }).catch((e) => { blocked(e, sub); log('watch failed', id, e.message); }); // the report itself has gone
   };
   // A question: today's report and the best passages go to the agent; what comes back is checked again before it is sent.
   const run = (handler, body, ms = 90e3) => new Promise((done, fail) => {
@@ -433,13 +503,7 @@ async function main() {
     const f = roster().find((x) => x.farmerId === id), sub = state.subs[id];
     if (!f || !sub) return 0;
     const g = await gather(f, sub.told, S, { satellite: false });
-    const list = newAlerts(hazardsFor(g).hazards, sub.sent);
-    for (const h of list) {
-      await send(sub.chatId, alertText({ ...g, hazard: h }), MENU);
-      sub.sent[h.id] = { at: Date.now(), severity: h.severity };
-      save(); log('warning sent', id, h.id);
-    }
-    return list.length;
+    return seen(f, g, hazardsFor(g), { satellite: false });
   };
   const officeId = () => roster().find((x) => x.office)?.farmerId ?? null;
   const officeMail = async (sub) => {
@@ -486,7 +550,7 @@ async function main() {
           const heard = (await run(hearVoice, { audio: (await fetchFile(o.voice)).toString('base64'), mime: 'audio/ogg', lang: 'bn' }))?.transcript?.text?.trim();
           if (!heard) { await send(o.chatId, TXT.voiceFail, MENU); continue; }
           await send(o.chatId, `আপনি বলেছেন: “${heard.slice(0, 500)}”`);
-          const next = handle({ chat: { id: o.chatId, type: 'private' }, from: o.from, text: heard }, { state, farmers: roster(), now: Date.now(), today: todayDhaka() });
+          const next = handle({ chat: { id: o.chatId, type: 'private' }, from: o.from, text: heard }, { state, farmers: roster(), now: Date.now(), today: todayDhaka(), about });
           save();
           await reply(next, true);
         } else await send(o.chatId, o.text, o.reply_markup);
@@ -554,6 +618,12 @@ async function main() {
   const loop = async () => {
     for (;;) {
       await new Promise((r) => setTimeout(r, 30e3));
+      for (const l of lateCases(state, { now: Date.now(), about, office: officeId() })) { save(); log('case late, office told', l.farmerId); try { await send(l.chatId, l.text, MENU); } catch (e) { log('reply failed', e.message); } }
+      for (const f of roster().filter((x) => x.phoneOnly && !state.subs[x.farmerId]?.on)) { // no Telegram: their field is watched for the office
+        if (Date.now() - (state.watched?.[f.farmerId] ?? 0) < CHECK_EVERY || isQuiet(dhakaHour(Date.now()))) continue;
+        state.watched = { ...state.watched, [f.farmerId]: Date.now() }; save();
+        try { const g = await gather(f, f.told ?? null, S); await seen(f, g, hazardsFor(g), { satellite: true, phoneOnly: true }); } catch (e) { log('watch failed', f.farmerId, e.message); }
+      }
       const looks = takeLooks(state, Date.now());
       for (const l of looks) try { await seePhoto(l.farmerId, l.photo, l.crop, null, l.tries, l.cropSure, l.partial); } catch (e) { log('photo failed', l.farmerId, e.message); }
       // the bot keeps the timetable itself only while n8n is silent
@@ -565,10 +635,18 @@ async function main() {
   log('Agros Bot is running;', Object.values(state.subs).filter((s) => s.on).length, 'subscribed');
   for (;;) {
     try {
-      const ups = await call('getUpdates', { offset: state.offset, timeout: 50, allowed_updates: ['message'] }, 65e3);
+      const ups = await call('getUpdates', { offset: state.offset, timeout: 50, allowed_updates: ['message', 'callback_query'] }, 65e3);
       for (const u of ups) {
         state.offset = u.update_id + 1;
-        const out = handle(u.message, { state, farmers: roster(), now: Date.now(), today: todayDhaka() });
+        if (u.callback_query) { // a tap on "done" or "help" under a warning
+          const q = u.callback_query, tap = /^(done|help):([\w-]{1,40})$/.exec(q.data ?? ''), id = Object.keys(state.subs).find((k) => state.subs[k].chatId === q.from?.id);
+          const text = tap && id ? caseAnswer({ id, caseId: tap[2], how: tap[1] }, { state, now: Date.now(), about, office: officeId() }) : null;
+          save(); log('tap', id ?? 'unknown', tap?.[1] ?? '-');
+          call('answerCallbackQuery', { callback_query_id: q.id }).catch((e) => log('tap failed', e.message));
+          if (text) reply([{ chatId: q.from.id, text, reply_markup: MENU }]);
+          continue;
+        }
+        const out = handle(u.message, { state, farmers: roster(), now: Date.now(), today: todayDhaka(), about });
         save(); // before replying, so a crash never answers the same message twice
         reply(out); // slow answers (a photo, a voice) do not hold up the next farmer
       }

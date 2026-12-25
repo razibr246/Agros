@@ -273,11 +273,48 @@ export function farmerTasks(ctx) {
       why: both('তিন দিনের বেশি খোলা অনুরোধ', 'A request open for more than three days'),
       effects: [{ type: 'followUp', esc: { id: `FU-${r.id}`, union: f.union, kind: 'followup', request: r.id, text: both(`${f.name.bn}: ${bn(age)} দিন ধরে উত্তরের অপেক্ষা`, `${f.name.en}: waiting ${age} days for a reply`), at: ctx.today } }] });
   }
+  // Shown and not done in time (engine/watchman.js): the office is told, by itself in agent mode, else with the farmer's yes.
+  for (const w of ctx.overdue ?? []) {
+    const clean = both(sanitize(w.text.bn, 400), sanitize(w.text.en, 400));
+    out.push({ id: `watch-${w.id}`, kind: 'watch', risk: w.severity, tags: ['MODEL', 'RULE'], title: w.title,
+      body: both('কাজটা করে ফেললে আজকের পাতায় "করেছি" চাপুন। না পারলে কৃষি কর্মকর্তাকে জানাই, তিনি সাহায্য করবেন।', 'If you have done it, tap "I did this" on the Today page. If you cannot, the agriculture officer is told, to help you.'),
+      why: both('সতর্কতা দেখানোর পর সময় পার হয়েছে, কাজের খবর আসেনি', 'The time after the warning has passed with no word that it was done'),
+      effects: [{ type: 'addRequest', req: { ...reportBase(f, ctx.today), id: w.id, crop: ctx.plan?.crop?.id ?? null, symptom: 'question', text: clean, priority: w.severity === 'high' ? 'High' : 'Medium', via: 'chakra-watch' } }] });
+  }
   if (ctx.unread > 0) {
     out.push({ id: `unread-${ctx.unread}`, kind: 'message', risk: 'low', tags: ['RECORD'], title: both(`কর্মকর্তার ${bn(ctx.unread)}টি নতুন বার্তা`, `${ctx.unread} new message(s) from your officer`),
       body: both('সাহায্য পাতায় পড়ে নিন।', 'Read them on the Help page.'), why: both('উপজেলা কৃষি অফিস থেকে', 'From the upazila agriculture office'), nav: '/farmer/help', effects: [{ type: 'notify' }] });
   }
   return out;
+}
+
+const reportBase = (f, today) => ({ farmerId: f.id, union: f.union, village: f.village, villageBn: f.villageBn, lat: f.lat, lon: f.lon, type: 'help', created: today, status: 'open', mine: true, image: null, ai: null });
+
+// "Tell the officer that …": the farmer gives Chakra a message to carry. -> { body } (empty when nothing was said yet), or null.
+const OFFICER = '(?:কৃষি\\s*)?(?:অফিসার|কর্মকর্তা|অফিস)(?:\\s*(?:সাহেব|স্যার|আপা))?(?:কে|ের কাছে|র কাছে|দের|ে)?';
+const TELL = '(?:জানাও|জানান|জানিয়ে\\s*(?:দাও|দেন|দিন|দিও)|জানায়ে?\\s*(?:দাও|দেন)|জানাতে\\s*চাই|বলো|বলুন|বলেন|বলে\\s*(?:দাও|দেন|দিন|দিও)|পাঠাও|পাঠান|পাঠিয়ে\\s*(?:দাও|দেন|দিন|দিও)|পাঠাতে\\s*চাই|খবর\\s*(?:দাও|দেন|দিন|পাঠাও|পাঠান)|মেসেজ\\s*(?:দাও|দেন|দিন|করো|করুন|পাঠাও|পাঠান))';
+const LEAD = /^(?:চক্র|আচ্ছা|ওকে|তুমি|আপনি|একটু|প্লিজ|দয়া করে|এই|আমার|chakra|please|can you|could you)[\s,]+/i;
+const TELL_BN = new RegExp(`${OFFICER}\\s*(?:একটু\\s*|একটা\\s*|এই\\s*)*(?:(?:খবর|তথ্য|কথা|মেসেজ|বার্তা|ইনফরমেশন)(?:টা|টি)?\\s*)?${TELL}`);
+const TELL_EN = /\b(?:tell|inform|notify|message|let)\s+(?:the |my )?(?:agriculture |upazila )?(?:officer|office)\b(?:\s+know)?|\bsend\s+(?:this|it|a message|a report|the photo)?\s*to\s+(?:the |my )?(?:agriculture |upazila )?(?:officer|office)\b/i;
+export function officerMessage(text) {
+  const t = sanitize(text, 400), m = TELL_BN.exec(t) ?? TELL_EN.exec(t);
+  if (!m) return null;
+  let before = t.slice(0, m.index).trim();
+  for (let i = 0; i < 4 && LEAD.test(`${before} `); i++) before = `${before} `.replace(LEAD, '').trim();
+  const after = t.slice(m.index + m[0].length).replace(/^[\s,:।.!-]*(?:যে\s+|that\s+)?/i, '').trim();
+  const body = [before, after].map((x) => x.replace(/^[\s,:।.!-]+|[\s,:-]+$/g, '')).filter((x) => x.length > 2 && !/^(?:এটা|এটি|এইটা|কথাটা|খবরটা|তথ্যটা|ছবিটা|ছবি|প্লিজ|this|it|please|please\.)$/i.test(x)).join('। ');
+  return { body, thing: /ছবি|photo/i.test(t) ? 'photo' : null };
+}
+
+/** The farmer's own words to the office, when they name no problem from the crop's list (problemTask does those). */
+export function messageTask(text, ctx) {
+  const clean = sanitize(text, 380), f = ctx.farmer;
+  if (clean.length < 3) return null;
+  const urgent = hasAny(clean.toLowerCase(), URGENT_WORDS), field = ctx.field;
+  const say = both(sanitize(field ? `জমি: ${field.bn}। ${clean}` : clean, 400), sanitize(field ? `Field: ${field.en}. ${clean}` : clean, 400));
+  const req = { ...reportBase(f, ctx.today), id: `CK-${f.id}-${ctx.now.toString(36)}`, crop: ctx.cropNow, symptom: 'question', text: say, priority: urgent ? 'High' : 'Medium', via: 'chakra', ...(ctx.parcel ? { parcel: ctx.parcel } : {}) };
+  return { id: req.id, kind: 'message-office', risk: urgent ? 'high' : 'low', tags: ['OWN'], title: both('কর্মকর্তাকে আপনার কথা', 'Your message to the officer'), body: say,
+    why: both('আপনি জানাতে বলেছেন', 'You asked for it to be sent'), effects: [{ type: 'addRequest', req }] };
 }
 
 // The farmer described a problem: match their words to the crop reference list, then send the report to the office.

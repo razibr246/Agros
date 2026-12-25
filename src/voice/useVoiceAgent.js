@@ -4,6 +4,8 @@ import { createSession, greeting, respond } from './brain.js';
 import { farmerSnapshot, officerSnapshot } from './snapshot.js';
 import { createRecognizer, sttSupported, recorderSupported, createAudioRecorder, transcribeVoiceTurn, ttsSupported, speakNatural, stopSpeaking, loadVoices, pickVoice, voiceSupport } from './speech.js';
 import { replyTemplate as template, advisoryText } from '../engine/advice.js';
+import { findField, fieldSay } from '../engine/myFields.js';
+import { smallTalk } from '../engine/smallTalk.js';
 import { useRadar } from '../radar/useRadar';
 import { districtOf } from '../radar/aman';
 
@@ -111,18 +113,34 @@ export function useVoiceAgent(role) {
     return r;
   }, [startListening]);
 
-  const send = useCallback((text, opts = {}) => {
+  const lastField = useRef(null);
+  const send = useCallback(async (text, opts = {}) => {
     const clean = String(text ?? '').trim();
     if (!clean) return;
     const c = ref.current;
     const session = sessionRef.current;
     session.lang = c.s.lang;
     setMessages((m) => [...m, mk('user', clean, { spoken: !!opts.spoken })]);
+    // ordinary talk, and the state of one of the farmer's own fields, as in the Chakra chat (useChakra.js); a yes/no being waited for comes first
+    if (!session.state) {
+      let line = smallTalk(clean);
+      if (!line && role === 'farmer') {
+        const found = await import('../components/chakra/fieldBook').then((m) => findField(clean, m.fieldBook(c), { lastId: lastField.current })).catch(() => null);
+        if (found?.ask === 'one') lastField.current = found.field.id;
+        if (found?.ask && found.state) line = fieldSay(found);
+      }
+      if (line) {
+        const words = line[/[\u0980-\u09FF]{2,}/.test(clean) ? 'bn' : session.lang];
+        setMessages((m) => [...m, mk('bot', words)]);
+        say(words);
+        return;
+      }
+    }
     const res = respond(clean, snapNow(), session);
     apply(res.effects);
     setMessages((m) => [...m, mk('bot', res.say, { rows: res.rows, chips: res.chips, nav: res.nav, effects: res.effects.filter((e) => e.type !== 'stop' && e.type !== 'setLang').length })]);
     say(res.say);
-  }, [apply, say, snapNow]);
+  }, [apply, role, say, snapNow]);
   const sendRef = useRef(send);
   sendRef.current = send;
 

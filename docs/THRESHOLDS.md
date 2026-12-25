@@ -365,3 +365,15 @@ Design choices of Agros, not cited standards; change them here and in `TRACK` to
 | Which crop | this winter's fit and last winter's fit on the same field, multiplied with weights: last winter weighs 0.8 when this winter's green runs within 0.10 NDVI of the same dates a year ago, 0.5 within 0.18, else 0.2; a pattern that has no crop in the ground counts a tenth on a green field | Few clear passes exist early in winter; last winter's whole curve is the stronger evidence |
 | "Likely" / "probably" / not named | 50% and over / 30–50% / under 30% (then the two likeliest are named if together they reach 50%) | An estimate from space, never a field visit |
 | Growing since | the last pass with NDVI under 0.30, up to 150 days back | Almost bare ground; tiny seedlings look the same, so it is never called the sowing date |
+
+## The watchman (`src/engine/watchman.js`)
+
+Rules of this app, not agronomy: every one is an assumption, to be set with the office in a pilot.
+
+| Rule | Value |
+|---|---|
+| Time to answer before the office is told it was not done | 24 h (high), 48 h (medium) |
+| A case answered "done" is not opened again for | 3 days, unless it got worse |
+| A satellite picture opens a case only when it is at most | 12 days old |
+| An empty field is asked about | 7 to 45 days after Boro's usual planting day (15 January, `crops.js`), only with no crop told |
+| In the app, an unconfirmed plan goes to the officer | 7 days after its planting day |

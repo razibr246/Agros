@@ -3,11 +3,15 @@
 // otherwise the app's own voice brain), spoken both ways through the browser.
 import { historyKey, chatMemory, relatedPast } from '../../engine/chatMemory';
 import { threadsKey, normaliseThreads, upsertThread, deleteThread as dropThread, renameThread as nameThread, allMessages, importThreads, threadsToCSV, threadsToJSON, emptyThreads } from '../../engine/chatThreads';
-import { photoCard, CLOUD_NAME_LIKELIHOOD } from '../../engine/chakraPhoto';
-import { visualEvidence } from '../../engine/visualEvidence';
+import { photoReply } from '../../engine/photoReply';
+import { findField, fieldsForChat, fieldSay } from '../../engine/myFields';
+import { smallTalk, LOOKING } from '../../engine/smallTalk';
+import { appWatch } from '../../engine/watchman';
+import { officerRoute, officerRequest } from '../../engine/doctorRouting';
+import { diseaseCard } from '../../engine/diseaseCard';
+import { baseCrop } from '../../engine/cropModels';
 import { photoSolution } from '../../engine/cropLadder';
 import { solutionForChat } from '../../engine/cropSolution';
-import { CROP_PROBLEMS } from '../../data/crop_problems';
 import { saveToRememberedFolder } from './historyFiles';
 import { STORAGE_PREFIX } from '../../config/brand.js';
 import { trimHistory } from '../../engine/chakraLimits';
@@ -17,7 +21,7 @@ import { runCrew } from '../../engine/crew';
 import { cases as problemCases, checkBackTasks } from '../../engine/path';
 import { runGoal, understand } from '../../engine/goal';
 import { knowledgePack } from '../../engine/knowledge';
-import { farmerTasks, officerTasks, problemTask, gateFor, authorize, autoCountToday, sanitize, DAILY_AUTO_LIMIT, verifyAudit } from '../../engine/chakra';
+import { farmerTasks, officerTasks, problemTask, messageTask, officerMessage, gateFor, authorize, autoCountToday, sanitize, DAILY_AUTO_LIMIT, verifyAudit } from '../../engine/chakra';
 import { weatherAlerts } from '../../engine/water';
 import { harvestPriceHistory } from '../../engine/glut';
 import { daysBetween } from '../../engine/dates';
@@ -52,8 +56,6 @@ const adviceFn = (r) => (PRACTICE.has(r.symptom) ? { bn: replyTemplate(r, (b) =>
 /** p's result, or `other` when it takes longer than ms or fails: a slow helper must not hold up an answer. */
 const within = (p, ms, other) => Promise.race([Promise.resolve(p).catch(() => other), new Promise((r) => setTimeout(() => r(other), ms))]);
 
-// Said while an answer is being found. It promises nothing about the answer, and its clip is made once and kept on the device.
-const LOOKING = { bn: 'আচ্ছা, দেখে বলছি।', en: 'Right, let me have a look.' };
 export function useChakra(role) {
   const store = useStore();
   const { s, dispatch, T, toast } = store;
@@ -68,16 +70,19 @@ export function useChakra(role) {
   // The farmer's context, shared by চক্র এজেন্ট's tasks and the crew (engine/crew.js), which also reads the weather numbers.
   const fctx = useMemo(() => {
     if (role !== 'farmer') return null;
-    const { farmer: f, chosen, weather, water, today, daysAfter, confirmedPlan, upazila, unreadAdvisories } = store;
+    const { farmer: f, chosen, weather, water, today, daysAfter, confirmedPlan, upazila, unreadAdvisories, hazards, activeParcel } = store;
     const hw = chosen.hw;
+    const plan = { crop: { id: chosen.crop.id, ...chosen.crop.name }, confirmed: !!confirmedPlan, daysToPlant: -daysAfter };
     return {
       farmer: f, today, officer: upazila.officer, water, alerts: weatherAlerts({ tmax: weather.tmax, rainNext3: weather.rainNext3 }),
       weather: { rain7: weather.rain7, rainNext3: weather.rainNext3, tmax: weather.tmax },
-      plan: { crop: { id: chosen.crop.id, ...chosen.crop.name }, confirmed: !!confirmedPlan, daysToPlant: -daysAfter },
+      plan,
+      // shown and not done in time: passed to the office (engine/watchman.js)
+      overdue: appWatch({ farmerId: f.id, field: activeParcel?.name ?? null, hazards: hazards?.hazards ?? [], hazardLog: s.hazardLog ?? [], actionLog: s.actionLog ?? [], requests: s.requests, plan, today }),
       harvest: hw ? { daysTo: daysBetween(today, hw.start), glut: chosen.glut?.level, hold: harvestPriceHistory(chosen.crop.id, hw)?.hold ?? null, crop: { id: chosen.crop.id, ...chosen.crop.name } } : null,
       requests: s.requests.filter((r) => r.farmerId === f.id), unread: unreadAdvisories,
     };
-  }, [role, store, s.requests]);
+  }, [role, store, s.requests, s.hazardLog, s.actionLog]);
   // চক্র পথ: every problem of this farmer (or of the officer's unions) on its path, replayed from the saved data.
   const caseList = useMemo(() => {
     const mine = role === 'farmer' ? s.requests.filter((r) => r.farmerId === store.farmer.id) : s.requests.filter((r) => officerUnions.includes(r.union));
@@ -390,7 +395,10 @@ export function useChakra(role) {
   const fromProposal = useCallback((p) => {
     const c = ref.current;
     if (p.action === 'navigate') return /^\/(farmer|officer)\//.test(p.target) ? { nav: p.target } : null;
-    if (role === 'farmer' && p.action === 'report_problem') return problemTask(p.text, { farmer: c.farmer, cropNow: c.daysAfter >= 0 ? c.chosen.crop.id : 'aman', today: c.today, now: Date.now(), weather: c.weather, lang: c.s.lang, adviceFn });
+    if (role === 'farmer' && p.action === 'report_problem') {
+      const x = { farmer: c.farmer, cropNow: c.daysAfter >= 0 ? c.chosen.crop.id : 'aman', today: c.today, now: Date.now(), weather: c.weather, lang: c.s.lang, adviceFn };
+      return problemTask(p.text, x) ?? messageTask(p.text, x);
+    }
     if (role === 'farmer' && p.action === 'follow_up') return all.find((t) => t.id === `follow-${p.target}`) ?? null;
     if (role === 'officer' && p.action === 'reply_farmer') {
       const t = all.find((x) => x.id === `reply-${p.target}`);
@@ -413,6 +421,12 @@ export function useChakra(role) {
   }, [T, role, run]);
 
   const lastDoctorRef = useRef(null);
+  const lastFieldRef = useRef(null); // the field being spoken of, so "and that one?" is understood
+  const lastPhotoTask = useRef(null); // the last photo's report, until it is sent
+  // The farmer's fields with their readings (fieldBook.js); null when they cannot be read on this device.
+  const readFields = useCallback(async () => {
+    try { return role === 'farmer' ? (await import('./fieldBook')).fieldBook(ref.current) : []; } catch (e) { console.warn('Chakra fields', e); return []; }
+  }, [role]);
   const answer = useCallback(async (raw, spoken = false, opts = {}) => {
     const text = sanitize(raw);
     if (!text) return;
@@ -435,14 +449,52 @@ export function useChakra(role) {
     if (pending.current?.home === home) {
       const p = pending.current.task;
       if (YES.test(text) && p.kind === 'goal') { pending.current = null; run(p, 'confirm'); return reply(T('পরিকল্পনাটা এই লক্ষ্যের দিকে ঝুঁকিয়ে দিয়েছি। পরিকল্পনা পাতায় নতুন সুপারিশ দেখুন।', 'I have weighted the plan towards this goal. See the new recommendation on the plan page.'), { nav: '/farmer/plan' }); }
-      if (YES.test(text)) { pending.current = null; run(p, 'confirm'); return reply(T(`পাঠিয়ে দিয়েছি। উপজেলা কৃষি অফিসার ${c.upazila.officer.bn} দেখে উত্তর দেবেন।`, `Sent. The upazila agriculture officer, ${c.upazila.officer.en}, will reply.`)); }
+      if (p.kind === 'ask-message') { // "what shall I tell them?": these are the words
+        pending.current = null;
+        if (NO.test(text)) return reply(T('ঠিক আছে, কিছু পাঠাইনি।', 'Okay, nothing was sent.'));
+        const m = p.make(text);
+        if (m) { setMessages((x) => [...x, mk('task', '', { task: { ...m, gate: gateFor(role, flags.current.mode, m) } })]); return reply(offer(m)); }
+      }
+      if (YES.test(text)) { pending.current = null; if (p === lastPhotoTask.current) lastPhotoTask.current = null; run(p, 'confirm'); return reply(T(`পাঠিয়ে দিয়েছি। উপজেলা কৃষি অফিসার ${c.upazila.officer.bn} দেখে উত্তর দেবেন।`, `Sent. The upazila agriculture officer, ${c.upazila.officer.en}, will reply.`)); }
       if (NO.test(text)) { pending.current = null; log(p.id, 'decline', 'confirm', 'not sent'); return reply(p.kind === 'goal' ? T('ঠিক আছে, পরিকল্পনা যেমন ছিল তেমনই থাকল।', 'Okay, the plan stays as it was.') : T('ঠিক আছে, পাঠাইনি।', 'Okay, I did not send it.')); }
+    }
+    // Ordinary talk between people is answered at once, in a voice that ships with the app.
+    if (!session.current.state) {
+      const talk = smallTalk(text);
+      if (talk) return reply(talk[lang], { home, tags: ['RULE'] });
+    }
+    // Which of the farmer's fields is meant, and what is known of every one of them.
+    const talkedOf = lastFieldRef.current?.home === home ? lastFieldRef.current.id : null;
+    const fields = role === 'farmer' ? await readFields() : [];
+    const found = fields.length ? findField(text, fields, { lastId: talkedOf }) : null;
+    if (found?.ask === 'one') lastFieldRef.current = { id: found.field.id, home };
+    const said = found?.ask === 'one' && found.how !== 'only' ? found.field : null;
+    // "Tell the officer that ...": Chakra carries the farmer's own words. A known crop problem in them goes as a full report below.
+    const order = role === 'farmer' && !session.current.state ? officerMessage(text) : null;
+    if (order) {
+      const make = (body) => {
+        const x = { farmer: c.farmer, cropNow: c.daysAfter >= 0 ? c.chosen.crop.id : 'aman', today: c.today, now: Date.now(), weather: c.weather, lang, adviceFn, field: said?.name ?? null, parcel: said?.id ?? null };
+        return messageTask(body, x);
+      };
+      if (!order.body && lastPhotoTask.current?.home === home) { pending.current = null; const t = lastPhotoTask.current; lastPhotoTask.current = null; run(t, 'confirm'); return reply(T('ছবি আর ফলাফল কর্মকর্তার তালিকায় পাঠিয়ে দিয়েছি।', 'I have put the photo and the result on your officer’s list.')); }
+      if (!order.body) { pending.current = { task: { id: 'ask-message', kind: 'ask-message', effects: [], make }, home }; return reply(T('কর্মকর্তাকে কী জানাব, বলুন। আমি আপনার কথাই লিখে পাঠাব।', 'What shall I tell the officer? I will send your own words.')); }
+      const known = problemTask(order.body, { farmer: c.farmer, cropNow: 'aman', today: c.today, now: Date.now(), weather: c.weather, lang, adviceFn });
+      if (!known || ['water', 'waste', 'cold'].includes(known.effects[0].req.symptom)) { // a broken pump is a message, not a crop disease
+        const m = make(order.body);
+        if (m) { setMessages((x) => [...x, mk('task', '', { task: { ...m, gate: gateFor(role, flags.current.mode, m) } })]); return reply(`${T(`কর্মকর্তাকে লিখছি: "${m.body.bn}"`, `To the officer: “${m.body.en}”`)} ${offer(m)}`); }
+      }
     }
     // The farmer describes a field problem: the agent looks first and reports it (on its own in agent mode).
     const isWaterQuestion = /(\?|lagbe|লাগবে|উচিত|should\s+i|when\s|কবে|কী\s+করব|দরকার)/i.test(text) && /(water|irrigat|সেচ|পানি|rain|বৃষ্টি)/i.test(text);
-    if (role === 'farmer' && !session.current.state && !isWaterQuestion) {
+    // "how is that field?" asks for its state; it is not a report, even when an insect is mentioned in the field's name
+    const askState = Boolean(!order && found?.ask && found.state);
+    if (role === 'farmer' && !session.current.state && !isWaterQuestion && !askState) {
       const t = problemTask(text, { farmer: c.farmer, cropNow: c.daysAfter >= 0 ? c.chosen.crop.id : 'aman', today: c.today, now: Date.now(), weather: c.weather, lang, adviceFn });
       if (t) {
+        if (said) { // the officer is told which field
+          const req = t.effects[0].req;
+          Object.assign(req, { parcel: said.id, text: both(sanitize(`জমি: ${said.name.bn}। ${req.text.bn}`, 400), sanitize(`Field: ${said.name.en}. ${req.text.en}`, 400)) });
+        }
         // a symptom that matches nothing on the crop's problem list is reported without naming a problem
         const top = t.look?.findings?.[0];
         const head = top ? T(`মনে হচ্ছে ${top.name_bn}। এখনই করুন: ${t.advice.bn}`, `It looks like ${top.name_en}. Do this now: ${t.advice.en}`)
@@ -465,7 +517,7 @@ export function useChakra(role) {
         return reply(lang === 'bn' ? g.say.bn : g.say.en, { tags: ['MODEL', 'RULE'], nav: g.proposal ? undefined : '/farmer/plan' });
       }
     }
-    if (BRIEF_Q.test(text)) {
+    if (!askState && BRIEF_Q.test(text)) {
       const q = runCrew(role, role === 'farmer' ? fctx : { today: c.today }, { question: text, tasks });
       if (q.top.length) {
         const nav = q.top.find((n) => n.nav)?.nav;
@@ -482,6 +534,7 @@ export function useChakra(role) {
         const data = role === 'farmer'
           ? { farmer: sn.farmer, plan: sn.plan, today: sn.today, soil: sn.soil, rotation: sn.rotation, requests: sn.requests, advisories: sn.advisories, compare: sn.compare, crew_findings: crew.top.map((n) => ({ by: n.member, text: n.text })), agent_tasks: tasks.map((t) => ({ id: t.id, kind: t.kind, title: t.title, body: t.body })) }
           : { area: sn.area, upazila: sn.upazila, crew_findings: crew.top.map((n) => ({ by: n.member, text: n.text })), agent_tasks: tasks.map((t) => ({ id: t.id, kind: t.kind, request: t.request, title: t.title, body: t.body })) };
+        Object.assign(data, fieldsForChat(found, fields, lang));
         if (lastDoctorRef.current) data.crop_doctor_last = lastDoctorRef.current;
         const cure = solutionForChat(text, sn.farmer?.last_crop ?? null); // a problem named in the question: its checked steps
         if (cure) data.crop_solution = cure;
@@ -491,7 +544,7 @@ export function useChakra(role) {
           if (past.length) memory.related = { note: 'What this person asked before about the same thing, and what was answered then. Numbers in an old answer may be out of date: use the app data for today.', turns: past };
           data.chat_memory = memory;
         }
-        // Gemini can be slow to start; after 20 s the app's own engine answers instead of keeping the farmer waiting.
+        // Gemini can be slow to start; after 20 s (14 s for the state of a field, which the app can tell by itself) the app's own engine answers instead of keeping the farmer waiting.
         // More to think with: every season option, soil, price seasons, the crop's problems, programmes, cases.
         const pack = knowledgePack({ options: c.decision?.options, chosen: c.chosen, soil: c.soil, cropNow: c.daysAfter >= 0 ? c.chosen.crop.id : 'aman', cases: caseList, farmer: role === 'farmer' ? c.farmer : null, upazila: role === 'farmer' ? c.upazila : c.officerUpazila });
         Object.assign(data, pack.sections);
@@ -519,7 +572,7 @@ export function useChakra(role) {
         reqAbortRef.current?.abort();
         const ctl = new AbortController();
         reqAbortRef.current = ctl;
-        const timer = setTimeout(() => ctl.abort(), deep ? 60000 : 20000);
+        const timer = setTimeout(() => ctl.abort(), deep ? 60000 : askState ? 14000 : 20000);
         let r;
         try {
           r = await fetch('/api/agent', { signal: ctl.signal, method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ role, lang, deep, message: text, history: trimHistory(messages.filter((m) => (m.who === 'user' || m.who === 'bot') && !m.greeting && m.text)), data }) });
@@ -553,6 +606,8 @@ export function useChakra(role) {
         /* offline or unreachable: the local brain answers below */
       }
     }
+    // no AI could answer: the field's own story, from the same readings
+    if (askState) { const f = fieldSay(found); if (f) return reply(f[lang], { home, nav: '/farmer/farm', tags: ['SAT', 'RULE'] }); }
     // answered for a chat that is no longer open: a session of its own, so it cannot take or leave a yes/no in the open one
     const away = home !== threadIdRef.current;
     const res = respond(text, snap(), away ? createSession({ role: brainRole, lang }) : session.current);
@@ -586,7 +641,7 @@ export function useChakra(role) {
       }
     }
     return reply(res.say || T('এই প্রশ্নের উত্তর আমার কাছে নেই। একটু অন্যভাবে জিজ্ঞেস করুন, বা অফিসারকে জানান।', 'I do not have an answer to this. Try asking it another way, or tell your officer.'), { home, chips: res.chips, nav: res.nav, tags: res.tags ?? ['MODEL', 'RULE'] });
-  }, [T, ai, caseList, crew, dispatch, brainRole, fctx, fromProposal, log, messages, offer, reply, role, run, scope, snap, tasks]);
+  }, [T, ai, caseList, crew, dispatch, brainRole, fctx, fromProposal, log, messages, offer, readFields, reply, role, run, scope, snap, tasks]);
   // A question always gets an answer: if anything in the turn breaks, the app's own brain answers, and if that breaks too
   // the person is told and can ask again with one tap.
   const send = useCallback(async (raw, spoken = false, opts = {}) => {
@@ -603,59 +658,50 @@ export function useChakra(role) {
   const sendRef = useRef(send);
   sendRef.current = send;
 
-  // A crop photo in the chat: the photo shows as the person's message (kept only for this visit, never saved), the
-  // crop doctor (api/doctor.js, with this crop's known problems) answers as a card that names a problem only past the
-  // measured gate (engine/chakraPhoto.js photoCard), then Chakra is asked what to do, with the findings as context.
+  // A crop photo in the chat: Agros's own phone model and the online second look read it together (ai/askDoctor.js, the Crop
+  // Doctor's own two), and Chakra says which crop, which problem, how sure and what to do (engine/photoReply.js). The photo
+  // stays in the chat for this visit only. `crop` null: the farmer left it to Agros to see which crop it is.
   const sendPhoto = useCallback(async ({ dataUrl, crop, note = '' }) => {
     note = sanitize(note);
-    const lang = ref.current.s.lang === 'en' ? 'en' : 'bn';
-    const known = (CROP_PROBLEMS[crop] ?? []).map((p) => ({ key: p.key, en: p.en }));
-    setMessages((m) => [...m, mk('user', note || T('ফসলের ছবি পাঠালাম', 'I sent a photo of my crop'), { photo: { crop, dataUrl } })]);
+    const c = ref.current, home = threadIdRef.current, riceNow = new Date(c.today).getUTCMonth() >= 6 && new Date(c.today).getUTCMonth() <= 10 ? 'aman' : 'boro';
+    const last = c.activeParcel?.last_crop, first = crop ?? (c.daysAfter >= 0 ? c.chosen.crop.id : last ?? riceNow);
+    turn.current++;
+    stopSpeaking();
+    setMessages((m) => [...m, mk('user', note || T('ফসলের ছবি পাঠালাম', 'I sent a photo of my crop'), { photo: { crop: first, dataUrl } })]);
     setPhase('thinking');
-    // the phone's own model (crop check, then the crop's model and its per-disease gate) runs beside the online doctor;
-    // it needs no network, so Chakra still answers from it offline (ai/phoneDoctor.js, engine/visualEvidence.js)
-    const phoneP = import('../../ai/phoneDoctor').then((m) => m.runForCrop(dataUrl, crop)).catch(() => null);
-    let r = null, j = null;
-    try {
-      r = await fetch('/api/doctor', { signal: AbortSignal.timeout(90000), method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image: dataUrl.split(',')[1], crop, lang, known, context: {} }) });
-      j = (r.headers.get('content-type') || '').includes('json') ? await r.json() : null;
-    } catch { r = null; }
-    const local = await phoneP;
-    const cloudOk = Boolean(r?.ok && j?.report);
-    const localSaid = Boolean(local && (local.phone || local.gate?.ok === false || local.quality?.verdict === 'retake'));
-    if (!cloudOk && !localSaid) {
-      setPhase('idle');
-      const why = !r ? T('নেটওয়ার্ক নেই বা উত্তর আসেনি।', 'No network, or no answer in time.')
-        : r.status === 503 ? T('ছবি দেখার এআই এখানে চালু নেই।', 'The photo AI is not set up here.')
-        : r.status === 429 ? T('এই ঘণ্টায় অনেক ছবি পাঠানো হয়েছে।', 'Too many photos this hour.')
-        : T('ছবিটি দেখা যায়নি।', 'The photo could not be checked.');
-      reply(`${why} ${T('ফসলের ডাক্তার পাতায় লক্ষণ বেছে অফলাইনেও দেখা যায়।', 'On the crop doctor page you can also pick the symptoms, offline too.')}`, { nav: '/farmer/doctor', tags: ['RULE'] });
-      // the photo could not be checked, but the typed question still gets an answer
+    if (flags.current.voiceOn && !hushed.current) playKept(LOOKING[c.s.lang], c.s.lang);
+    const online = navigator.onLine !== false && !c.s.doctorPhoneOnly; // "phone only" on the Crop Doctor page holds here too
+    const r = await import('../../ai/askDoctor').then((m) => m.askDoctor(dataUrl, first, { online, mayMove: !crop, riceNow })).catch((e) => { console.warn('photo', e); return null; });
+    if (!r) {
+      reply(T('ছবিটি এখন দেখা গেল না। ইন্টারনেট দেখে আবার দিন, বা ফসলের ডাক্তার পাতায় লক্ষণ বেছে দেখুন।', 'I could not look at the photo just now. Check the internet and send it again, or pick the symptoms on the Crop Doctor page.'), { home, nav: '/farmer/doctor', tags: ['RULE'] });
       if (note) sendRef.current(note, false);
       return;
     }
-    const card = cloudOk ? photoCard(j.report, { crop, lang, known, gate: CLOUD_NAME_LIKELIHOOD }) : null;
-    const visual = visualEvidence({ crop, quality: local?.quality, gate: local?.gate, phone: local?.phone, cloud: card });
-    if (card) setMessages((m) => [...m, mk('bot', card.text, { doctor: card, tags: ['AI'], model: j.model })]);
-    // the combined verdict, whenever the phone model took part: what both saw and how sure the app may be
-    if (local) setMessages((m) => [...m, mk('bot', lang === 'en' ? visual.say.en : visual.say.bn, { tags: ['AI', 'RULE'], model: T('ফোনের মডেল', 'Phone model'), visual })]);
+    const { a, visual, out } = r, { card, say: words } = photoReply(a, { quality: out?.quality ?? null });
     lastDoctorRef.current = {
-      crop, photoInChat: true, unreadable: visual.level === 'unreadable', visual,
-      named: visual.mayName && visual.named ? { key: visual.named.key, en: visual.named.en, likelihood: visual.named.prob } : null,
-      guesses: visual.candidates.map((c) => ({ key: c.key, en: c.en, likelihood: c.prob, source: c.source })),
-      notSure: !visual.mayName,
-      // the same steps the Crop Doctor page shows: is it sick, what sort of problem, and what is safe to do (no spray)
-      ...photoSolution(crop, visual, local?.phone),
-      ...(card ? { urgency: card.urgency, summary: card.summary, callOfficerIf: card.callOfficerIf } : {}),
+      crop: baseCrop(r.crop), photoInChat: true, unreadable: visual.level === 'unreadable', visual, notSure: !visual.mayName,
+      guesses: visual.candidates.map((x) => ({ key: x.key, en: x.en, likelihood: x.prob, source: x.source })),
+      ...photoSolution(r.crop, visual, out?.phone ?? null),
     };
-    setPhase('idle');
-    if (visual.level === 'unreadable' || visual.level === 'not_this_crop') { if (note) sendRef.current(note, false); return; }
-    // the person's own question about the photo, if they typed one, else the standard next question
-    const ask = visual.mayName && visual.named ? T(`ছবিতে "${visual.named.bn}" মনে হচ্ছে।`, `The photo looks like "${visual.named.en}".`)
-      : visual.level === 'healthy' ? T('ছবিতে পাতা সুস্থ মনে হচ্ছে।', 'The leaf in the photo looks healthy.')
-      : T('ছবির রোগ নিশ্চিত নয়।', 'The photo is not conclusive.');
-    sendRef.current(`${ask} ${note || (visual.mayAdviseControl ? T('এখন আমার মাঠে কী করব?', 'What should I do in my field now?') : T('এখন কী খেয়াল রাখব, কাকে দেখাব?', 'What should I watch for, and who should see it?'))}`, false, { doctorContext: lastDoctorRef.current });
-  }, [T, reply]);
+    // an answer below the measured bar goes to the officer: by itself only for a farmer who turned that on, else after a yes
+    const sureCard = out?.phone?.sure && !out.phone.healthy && out.phone.top ? diseaseCard(r.crop, out.phone.top.id) : null;
+    const route = officerRoute(visual, sureCard, { autoConsent: Boolean(c.s.doctorAutoOfficer) });
+    let more = '';
+    if (role === 'farmer' && route.send && (a.state === 'named' || a.state === 'unsure')) {
+      const req = officerRequest({ farmer: c.farmer, crop: r.crop, visual, card: sureCard, route, image: dataUrl, phone: out?.phone ?? null, second: a.second, today: c.today, id: `CD-${c.farmer.id}-${Date.now().toString(36)}` });
+      if (note) req.text = { bn: `${req.text.bn} কৃষক লিখেছেন: ${note}`, en: `${req.text.en} The farmer wrote: ${note}` };
+      const text = { bn: sanitize(req.text.bn, 400), en: sanitize(req.text.en, 400) };
+      const task = { id: req.id, kind: 'photo', risk: 'medium', tags: ['AI'], home, title: both('ফসলের ছবি কর্মকর্তাকে', 'The crop photo to the officer'), body: text, why: route.why, effects: [{ type: 'addRequest', req: { ...req, text, crop: baseCrop(r.crop) } }] };
+      if (route.auto) { if (run(task, 'auto')) more = T('ছবি আর ফলাফল কর্মকর্তার তালিকায় পাঠিয়ে দিয়েছি।', 'I have put the photo and the result on your officer’s list.'); }
+      else {
+        lastPhotoTask.current = task;
+        if (!note && home === threadIdRef.current) { pending.current = { task, home }; more = T('ছবিটা কি কৃষি কর্মকর্তাকে পাঠাব? "হ্যাঁ" বা "না" বলুন।', 'Shall I send the photo to the agriculture officer? Say yes or no.'); }
+      }
+    }
+    const lang = c.s.lang === 'en' ? 'en' : 'bn';
+    reply([words[lang], more].filter(Boolean).join(' '), { home, doctor: { ...card, ask: more || null }, tags: ['AI', 'RULE'], model: r.vote ? T('ফোনের মডেল + অনলাইন এআই', 'Phone model + online AI') : T('ফোনের মডেল', 'Phone model') });
+    if (note) sendRef.current(note, false, { doctorContext: lastDoctorRef.current });
+  }, [T, reply, role, run]);
 
   // The crew's three most important points, with a word on the agent when it is on.
   const briefing = useCallback(() => (crew.top.length ? T(`${crew.say.bn}${flags.current.mode === 'agent' && role === 'farmer' ? ' এজেন্ট চালু আছে, জরুরি কিছু হলে আমি নিজেই অফিসে জানাব।' : ''}`,

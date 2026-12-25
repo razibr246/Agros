@@ -3,6 +3,7 @@
 
 import { segmentsByLanguage, mainLanguage, speechPieces } from '../engine/langseg.js';
 import { sentenceLines } from '../engine/spokenText.js';
+import { KEPT_CLIPS } from './kept_clips.js';
 
 const w = typeof window !== 'undefined' ? window : {};
 export const sttSupported = () => !!(w.SpeechRecognition || w.webkitSpeechRecognition);
@@ -274,8 +275,22 @@ const keepClip = (key, src) => {
 const hashKey = (k) => { let h = 2166136261; for (let i = 0; i < k.length; i++) h = Math.imul(h ^ k.charCodeAt(i), 16777619); return `${(h >>> 0).toString(36)}-${k.length}`; };
 const cacheReq = (key) => new Request(`${w.location?.origin ?? ''}/__voice/${hashKey(key)}`);
 async function storedClip(key) {
-  try { const c = await w.caches?.open(VOICE_CACHE); const r = await c?.match(cacheReq(key)); return r ? await r.text() : null; } catch { return null; }
+  try { const c = await w.caches?.open(VOICE_CACHE); const r = await c?.match(cacheReq(key)); if (r) return await r.text(); } catch { /* blocked: the shipped clips are still there */ }
+  return shippedClip(key);
 }
+// The lines Chakra says word for word every time ship with the app in its own voice (scripts/build/voice_clips.mjs).
+async function shippedClip(key) {
+  if (!KEPT_CLIPS.has(hashKey(key))) return null;
+  try {
+    const r = await fetch(`${import.meta.env?.BASE_URL ?? './'}voice/${hashKey(key)}.mp3`);
+    if (!r.ok) return null;
+    const pcm = (await new OfflineAudioContext(1, 1, RATE).decodeAudioData(await r.arrayBuffer())).getChannelData(0), out = new DataView(new ArrayBuffer(pcm.length * 2));
+    for (let i = 0; i < pcm.length; i++) out.setInt16(i * 2, Math.max(-1, Math.min(1, pcm[i])) * 32767, true);
+    return wavDataUrl([new Uint8Array(out.buffer)]);
+  } catch { return null; }
+}
+/** The clips one line is spoken from: what is said and the file name of each (used by the script that records them). */
+export const clipKeys = (text, lang) => { const t = cleanForSpeech(text); return speechPieces(t).map((x) => ({ text: x, file: hashKey(`${mainLanguage(t, lang)}|agent|std|${x}`) })); };
 async function storeClip(key, src) {
   try { const c = await w.caches?.open(VOICE_CACHE); await c?.put(cacheReq(key), new Response(src)); } catch { /* storage full or blocked: memory only */ }
 }

@@ -16,10 +16,26 @@ Chakra agent, marked as AI. No message contains a dose, a spray or a diagnosis.
 | রিপোর্ট | sends the report now |
 | ফসল সরিষা ১৫-১১-২০২৬ | keeps the crop and planting date, used from the next report |
 | a question, e.g. কাল কি সেচ দেব? | asks the Chakra agent with today's report and the best knowledge passages, checks the answer again (`src/engine/botAnswer.js`) and sends it, or says it is not sure. 15 a day. A question about a sick crop also goes to the office chat |
+| করেছি / সাহায্য চাই (also two buttons under each warning) | closes the case on the farmer's word, or passes it to the office chat at once |
 | a voice message, up to 1 minute | writes back what it heard, treats it as the same words typed, and answers in text and voice |
 | a crop photo | the first time asks before sending it to the AI; then says what it may be, the signs to compare, the cause, steps without chemicals and the DAE page for control. When unsure it lists at most two suspects; a leaf with no signs is not called sick. 6 a day. The photo goes to the office chat. When the AI is busy the bot keeps the photo and tries again by itself, five times in about 75 minutes, then passes it to the office |
 | বন্ধ / চালু | stops / restarts messages |
 | anything else | keeps the note, passes it to the Agros office chat, and gives the call centre number, 16123. It does **not** reach a government office |
+
+## The watchman: found, told, passed on
+
+1. Every 3 hours (forecast, river, field water) and once a day (satellite) the bot looks for a problem: a hazard, a sudden loss of
+   green, water standing on a crop, or a field still empty after Boro's usual planting day. Rules: `src/engine/watchman.js`.
+2. The farmer gets one message with what to do and two buttons. The office chat gets "কৃষক …-এর জমিতে সমস্যা" with the field and the steps.
+3. With no answer in 24 hours (high) or 48 hours (medium) the office chat is told once more to phone the farmer, and the farmer is
+   told that it was. Never at night, never after "বন্ধ", never twice for one case.
+
+The office is told only for a farmer who agreed: joining says so; anyone who joined before 25 Dec 2026 is asked once. Nothing names a
+disease, a spray or a dose. The office chat is the Agros team's, not a government office.
+
+**A farmer with a button phone** has no Telegram, so nothing can be sent to them. When they have agreed (in person or by phone), add
+`"phoneOnly": "2026-12-25"` (the day they agreed) to their line in `farmers.json`: the bot then watches the field and asks the office to
+phone them. SMS needs a gateway (docs/PRODUCTION.md) and goes only from an officer's own session.
 
 ## Parts
 

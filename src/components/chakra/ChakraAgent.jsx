@@ -28,13 +28,14 @@ import ChakraSettings from './ChakraSettings';
 import { STORAGE_PREFIX } from '../../config/brand.js';
 import { CHAKRA_LIMITS } from '../../engine/chakraLimits';
 import { MacTrafficLights, MinimizedWindowPill, publishChakraDockState } from '../MacOSPortalChrome';
+import { recordLine } from '../../engine/photoReply';
 import './chakra.css';
 
-// `mark`: the floating button wears Chakra's wheel; without it people took the dark glass ball for something broken.
-export function ChakraOrb({ phase = 'idle', size = 64, onClick, label, mark = false }) {
+// The floating glass ball with moving green light. The owner wants it exactly so (25 Dec 2026): do not put a logo on it.
+export function ChakraOrb({ phase = 'idle', size = 64, onClick, label }) {
   return (
-    <button type="button" onClick={onClick} aria-label={label} title={mark ? label : undefined} data-mark={mark || undefined} className="chakra-orb shrink-0 outline-none focus-visible:ring-4 focus-visible:ring-primary-300/60 active:scale-95" data-phase={phase} style={{ width: size, height: size }}>
-      {mark ? <span className="chakra-orb-mark"><ChakraLogo size={Math.round(size * 0.86)} spin={phase === 'thinking'} /></span> : <span className="chakra-orb-band" />}<span className="chakra-orb-gloss" />
+    <button type="button" onClick={onClick} aria-label={label} title={label} className="chakra-orb shrink-0 outline-none focus-visible:ring-4 focus-visible:ring-primary-300/60 active:scale-95" data-phase={phase} style={{ width: size, height: size }}>
+      <span className="chakra-orb-band" /><span className="chakra-orb-gloss" />
     </button>
   );
 }
@@ -379,6 +380,33 @@ function DoctorCard({ d, size }) {
   );
 }
 
+// The answer to a photo since 25 Dec 2026 (engine/photoReply.js): crop, problem and how sure, cause, what to do, officer.
+function PhotoAnswerCard({ d, size }) {
+  const { T, L } = useStore();
+  const rec = recordLine(d.record), tone = d.state === 'healthy' ? 'border-emerald-300/40 bg-emerald-300/10' : d.state === 'named' ? 'border-paddy-300/50 bg-paddy-300/10' : 'border-amber-300/40 bg-amber-300/10';
+  const steps = d.state === 'named' || d.state === 'unsure' ? d.steps ?? [] : [];
+  return (
+    <div data-testid="chakra-photo-answer" className={`rounded-2xl border p-3.5 text-[14.5px] leading-6 text-white/85 ${tone}`}>
+      <div className="flex items-center gap-1.5 text-[12.5px] font-bold text-white/70"><Stethoscope size={14} />{d.cropSeen ? T('ফসল', 'Crop') : T('যে ফসল ধরে দেখা', 'Read as')}: {L(d.crop)}</div>
+      <div className={`mt-1 font-bold text-white ${size === 'xl' ? 'text-[22px]' : size === 'l' ? 'text-[19.5px]' : 'text-[17.5px]'}`}>{L(d.heading)}</div>
+      {d.cause && <p className="mt-1">{T('কারণ', 'Cause')}: {L(d.cause)}</p>}
+      {rec && <p className="mt-1 text-[13px] text-white/60">{L(rec)}</p>}
+      {steps.length > 0 && (
+        <div className="mt-2">
+          <div className="font-bold text-white">{T('এখন যা করবেন', 'What to do now')}</div>
+          <ul className="mt-1 list-disc space-y-1 pl-5">{steps.map((x) => <li key={x.en}>{L(x)}</li>)}</ul>
+          {d.next?.length > 0 && <><div className="mt-2 font-bold text-white">{T('পরের মৌসুমে', 'Next season')}</div><ul className="mt-1 list-disc space-y-1 pl-5">{d.next.map((x) => <li key={x.en}>{L(x)}</li>)}</ul></>}
+          {d.from?.length > 0 && <p className="mt-1.5 text-[12.5px] text-white/60">{T('সূত্র', 'Source')}: {d.from.map((x) => L(x)).join(', ')}</p>}
+        </div>
+      )}
+      {d.state === 'unsure' && d.guesses?.length > 0 && <p className="mt-2 text-[13px] text-white/60">{T('মডেলের কাছাকাছি অনুমান', 'The model’s closest guesses')}: {d.guesses.map((g) => `${L(g)} ${num(Math.round(g.p * 100), T('bn', 'en'))}%`).join(', ')}</p>}
+      {d.state === 'retake' && <p className="mt-1">{T('পাতার কাছ থেকে, দিনের আলোয় আরেকটা ছবি দিন।', 'Take another close to the leaf, in daylight.')}</p>}
+      {d.ask && <p className="mt-2 font-semibold text-white">{d.ask}</p>}
+      <p className="mt-2 text-[12px] text-white/50">{T('এআই-এর প্রথম দেখা, নিশ্চিত রোগ নির্ণয় নয়। জরুরি হলে কৃষি কল সেন্টার ১৬১২৩।', 'An AI first look, not a confirmed diagnosis. If urgent, call the farm helpline 16123.')}</p>
+    </div>
+  );
+}
+
 function Panel({ c, onClose, onMinimize }) {
   const { s, dispatch, T, L, today, toast } = useStore();
   const [tab, setTab] = useState('talk');
@@ -546,7 +574,7 @@ function Panel({ c, onClose, onMinimize }) {
                 <div key={m.id} className="chakra-msg-in"><CrewRun run={m.crew} compact /></div>
               ) : (
                 <div key={m.id} className="chakra-msg-in group">
-                  {m.doctor ? <DoctorCard d={m.doctor} size={textSize} /> : <FormattedMessage text={m.text} size={textSize} />}
+                  {m.doctor ? (m.doctor.v === 2 ? <PhotoAnswerCard d={m.doctor} size={textSize} /> : <DoctorCard d={m.doctor} size={textSize} />) : <FormattedMessage text={m.text} size={textSize} />}
                   {m.tags && (
                     <span className="mt-1 inline-flex flex-wrap items-center gap-1.5 [&_*]:!text-[11px]">
                       <Tags list={m.tags} />
@@ -1091,7 +1119,7 @@ function BangladeshChakraAgent({ role }) {
       {createPortal(<>
       {!open && (
         <div className={`fixed right-4 sm:right-6 z-40 ${role === 'farmer' ? 'bottom-[6.6rem] lg:bottom-6' : 'bottom-6'}`}>
-          <ChakraOrb mark phase={c.phase} size={58} onClick={openPanel} label={`${L(AGENT_NAME)}: ${T('কথা বলুন', 'talk')}`} />
+          <ChakraOrb phase={c.phase} size={58} onClick={openPanel} label={`${L(AGENT_NAME)}: ${T('কথা বলুন', 'talk')}`} />
         </div>
       )}
       {open && <Panel c={c} onClose={closePanel} onMinimize={minimizePanel} />}

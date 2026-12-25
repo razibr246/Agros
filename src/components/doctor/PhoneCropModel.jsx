@@ -11,10 +11,10 @@ import { treatmentFor, CROP_MODEL_LIMITS, MODEL_FOR, HARVEST, baseCrop, isHarves
 import { diseaseCard } from '../../engine/diseaseCard';
 import { doctorAnswer } from '../../engine/doctorAnswer';
 import { officerRoute, officerRequest } from '../../engine/doctorRouting';
-import { visualEvidence } from '../../engine/visualEvidence';
+import { lookOnline, evidenceOf } from '../../ai/askDoctor';
 import { compareOptions } from '../../engine/doctorCompare';
 import { ladder, photoSolution } from '../../engine/cropLadder';
-import { optionsWith, asCloud, problemsFor, RECORD } from '../../engine/secondLook';
+import { optionsWith, problemsFor, RECORD } from '../../engine/secondLook';
 import { LadderRecord } from './LadderCard';
 import CompareCard from './CompareCard';
 import AnswerCard, { MatchedProblem, shortAnswer } from './AnswerCard';
@@ -40,16 +40,6 @@ export function PartPicker({ crop, part, onPart }) {
 const hasHarvestModel = (crop) => Boolean(MODELS[HARVEST[crop]?.model]);
 /** The crop id the answer is about: the fruit or tuber model's own id when that part was chosen. */
 export const askedCrop = (crop, part) => (part === 'harvest' && hasHarvestModel(crop) ? HARVEST[crop].model : crop);
-
-const lookOnline = async (img, farmCrop, signal) => {
-  const r = await fetch(`${import.meta.env.BASE_URL || './'}api/secondlook`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, signal,
-    body: JSON.stringify({ image: img.split(',').pop(), crop: baseCrop(farmCrop), known: problemsFor(farmCrop) }),
-  });
-  const j = (r.headers.get('content-type') || '').includes('json') ? await r.json() : null;
-  if (!r.ok || !j || !('pick' in j)) throw new Error(String(r.status));
-  return j;
-};
 
 /** Mounted once per photo and crop (the page gives it a key), so nothing here outlives the photo it is about. */
 export default function AgrosAnswer({ farmCrop, img, sample = null, online, note = '', onAnswer, onCrop }) {
@@ -97,7 +87,7 @@ export default function AgrosAnswer({ farmCrop, img, sample = null, online, note
   const label = a && !(phone.phase === 'error' && !vote) ? shortAnswer(a, T) : '';
   useEffect(() => { onAnswer?.({ img, running: !settled, answer: a, text: label, sure: a?.sure === 'both' || a?.sure === 'likely' }); }, [a, label, settled]);
 
-  const visual = a && visualEvidence({ crop: farmCrop, quality: out?.quality ?? null, gate: vote?.crop_ok ? null : out?.gate ?? null, phone: out?.phone ?? null, cloud: asCloud(a.second) });
+  const visual = a && evidenceOf(farmCrop, a, out, vote);
   const sureCard = out?.phone?.sure && !out.phone.healthy && out.phone.top ? diseaseCard(farmCrop, out.phone.top.id) : null;
   const route = visual && officerRoute(visual, sureCard, { autoConsent: Boolean(s.doctorAutoOfficer) });
   const send = (auto) => {

@@ -1,5 +1,9 @@
 # Voice assistant (Bangla, farmer and officer)
 
+**Lines that ship with the app.** Greetings, thanks and "let me look" (`src/engine/smallTalk.js`) are the same words every time, so their
+voice is recorded once by `node --env-file=.env.local scripts/build/voice_clips.mjs` into `public/voice/` and plays at once, offline too.
+Run it again after changing a line, or on another day for lines the day's voice quota did not reach; it makes only what is missing.
+
 ## Try it
 
 `npm run dev`, open `/farmer/voice` or `/officer/voice`. Tap the mic (Chrome, Edge or Android Chrome; Bangla listening needs an internet connection because the browser sends audio to its own recogniser). You can always type instead.

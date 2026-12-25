@@ -1,12 +1,16 @@
 // Photo button for the Chakra chat: pick or take a crop photo, see it, agree to send it, and the crop doctor's first
-// look (api/doctor.js) comes back as a card in the conversation (useChakra sendPhoto), with the findings as doctorContext.
+// answer (ai/askDoctor.js) comes back as a card in the conversation (useChakra sendPhoto), with the findings as doctorContext.
 // Helpers and wording rules: src/engine/chakraPhoto.js. The photo is shrunk and re-encoded in the browser (drops
 // EXIF/GPS) and never stored; only the doctor's short findings reach Chakra. A photo can also be pasted or dropped
 // into the chat box (ChakraAgent calls api.take); what the person typed goes with it as their question.
 import { useEffect, useRef, useState } from 'react';
 import { ImagePlus, X, Send } from 'lucide-react';
 import { useStore } from '../../store';
-import { PHOTO_CROPS, defaultPhotoCrop, photoProblem } from '../../engine/chakraPhoto';
+import { photoProblem } from '../../engine/chakraPhoto';
+import { PHOTO_MODEL_CROPS } from '../../engine/cropModels';
+import { RABI_CROPS } from '../../engine/crops';
+
+const CROPS = [{ id: 'aman', name: { bn: 'আমন ধান', en: 'Aman rice' } }, ...Object.values(RABI_CROPS), ...PHOTO_MODEL_CROPS]; // the Crop Doctor's own list
 
 const MAX_SIDE = 1568;
 async function shrink(dataUrl) {
@@ -19,11 +23,11 @@ async function shrink(dataUrl) {
 }
 
 export default function ChakraPhoto({ c, api, note = '', onSent }) {
-  const { T, s, plan } = useStore();
+  const { T, s } = useStore();
   const lang = s?.lang === 'en' ? 'en' : 'bn';
   const fileRef = useRef(null);
   const [img, setImg] = useState(null);
-  const [crop, setCrop] = useState(() => defaultPhotoCrop(plan?.crop?.id ?? plan?.crop ?? s?.crop));
+  const [crop, setCrop] = useState('');
   const [err, setErr] = useState(null);
 
   const take = (f) => {
@@ -38,7 +42,7 @@ export default function ChakraPhoto({ c, api, note = '', onSent }) {
 
   // the chat shows the photo at once and the doctor's card when it answers (useChakra sendPhoto); the typed text, if
   // any, is the person's own question about it
-  const send = () => { if (!img || c.phase === 'thinking') return; const dataUrl = img; setImg(null); setErr(null); c.sendPhoto({ dataUrl, crop, note: note.trim() }); onSent?.(); };
+  const send = () => { if (!img || c.phase === 'thinking') return; const dataUrl = img; setImg(null); setErr(null); c.sendPhoto({ dataUrl, crop: crop || null, note: note.trim() }); onSent?.(); };
   useEffect(() => { if (api) api.current = { take, staged: !!img, send }; });
 
   return (
@@ -55,9 +59,10 @@ export default function ChakraPhoto({ c, api, note = '', onSent }) {
               <img src={img} alt={T('বাছা ছবি', 'Chosen photo')} className="h-20 w-20 shrink-0 rounded-xl object-cover" />
               <div className="min-w-0 flex-1 space-y-2">
                 <select value={crop} onChange={(e) => setCrop(e.target.value)} className="w-full rounded-lg bg-white/10 px-2 py-1.5 text-[13px]" aria-label={T('কোন ফসল', 'Which crop')}>
-                  {PHOTO_CROPS.map((c) => <option key={c.key} value={c.key} className="text-black">{lang === 'en' ? c.en : c.bn}</option>)}
+                  <option value="" className="text-black">{T('কোন ফসল, নিজে চিনে নিন', 'See for yourself which crop')}</option>
+                  {CROPS.map((x) => <option key={x.id} value={x.id} className="text-black">{lang === 'en' ? x.name.en : x.name.bn}</option>)}
                 </select>
-                <p className="text-[11.5px] leading-4 text-white/70">{T('ছবিটি Agros ভিশন AI দিয়ে দেখা হবে, রাখা হবে না। এটি প্রথম ধারণা, নিশ্চিত রোগ নির্ণয় নয়।', 'The photo is checked by Agros Vision AI and not kept. It is a first look, not a confirmed diagnosis.')}{note.trim() ? T(' নিচে লেখা প্রশ্নটিও সঙ্গে যাবে।', ' Your typed question goes with it.') : T(' চাইলে নিচে প্রশ্নও লিখুন।', ' You can type a question below too.')}</p>
+                <p className="text-[11.5px] leading-4 text-white/70">{s?.doctorPhoneOnly ? T('Agros-এর নিজের মডেল এই ফোনেই ছবিটি দেখবে।', 'Agros’s own model reads the photo on this phone.') : T('Agros-এর নিজের মডেল ছবিটি দেখবে, আর মিলিয়ে নিতে ছবিটি Google-এর এআই-তেও যাবে। নিশ্চিত রোগ নির্ণয় নয়।', 'Agros’s own model reads the photo, and it also goes to Google’s AI for a second look. It is not a confirmed diagnosis.')}{note.trim() ? T(' নিচে লেখা প্রশ্নটিও সঙ্গে যাবে।', ' Your typed question goes with it.') : T(' চাইলে নিচে প্রশ্নও লিখুন।', ' You can type a question below too.')}</p>
                 <div className="flex gap-2">
                   <button type="button" disabled={c.phase === 'thinking'} onClick={send} className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[13px] font-semibold text-primary-950 disabled:opacity-60">
                     <Send size={14} />{T('পাঠান', 'Send')}
