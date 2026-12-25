@@ -46,15 +46,15 @@ export function SellerOverview() {
           </p>
         </div>
 
-        <div className="grid gap-5 lg:grid-cols-2">
-          <Card className="p-5">
+        <div className="grid min-w-0 gap-5 lg:grid-cols-2">
+          <Card className="min-w-0 overflow-hidden p-5">
             <h2 className="text-[18px] font-bold">{T('নিজের দোকানে ঢুকুন, বা নতুন দোকান খুলুন', 'Open your own shop, or start a new one')}</h2>
             <div className="mt-4">
               <PasswordSignIn fixedRole="seller" home="/seller" />
             </div>
           </Card>
 
-          <Card className="p-5">
+          <Card className="min-w-0 overflow-hidden p-5">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-[18px] font-bold">{T('নমুনা দোকান', 'Sample shops')}</h2>
               <Tags list={['DEMO']} />

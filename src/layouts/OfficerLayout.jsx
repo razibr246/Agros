@@ -149,13 +149,12 @@ function Sidebar({ onNavigate }) {
         </div>
       </div>
       <nav ref={navRef} className="officer-sidebar-nav relative space-y-4 px-3 pb-4" aria-label={T('কর্মকর্তার পাতা', 'Officer pages')}>
-        {thumb && <span aria-hidden="true" className="nav-thumb pointer-events-none absolute inset-x-3 top-0 rounded-xl bg-white shadow-[inset_0_1px_0_#fff,0_6px_18px_-8px_rgba(0,0,0,.5)]" style={{ transform: `translate3d(0, ${thumb.top}px, 0)`, height: thumb.h, transitionDuration: thumb.glide ? undefined : '0s' }} />}
         {groups.map((g) => (
           <div key={g.title} className="space-y-0.5">
             <div className="px-3 pb-1 text-[11.5px] font-semibold uppercase tracking-wide text-primary-300">{g.title}</div>
             {g.items.map((n) => (
               <NavLink key={n.to} to={n.to} end={n.end} onClick={onNavigate}
-                className={({ isActive }) => `group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14.5px] font-semibold transition-all duration-200 active:scale-[0.98] ${isActive ? `text-primary-950 font-bold ${thumb ? '' : 'bg-white shadow-sm'}` : 'text-primary-100 hover:bg-white/[.08] hover:text-white'}`}>
+                className={({ isActive }) => `group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14.5px] font-semibold transition-all duration-200 active:scale-[0.98] ${isActive ? 'bg-white text-primary-950 font-bold shadow-sm' : 'text-primary-100 hover:bg-white/[.08] hover:text-white'}`}>
                 <n.icon size={18} className="transition-transform duration-200 group-hover:scale-110" /><span className="flex-1">{n.label}</span>
                 {n.badge > 0 && <span className={`rounded-full px-2 py-0.5 text-[11.5px] font-bold ${n.hot ? 'pulse-ring bg-red-600 text-white shadow-sm' : 'bg-paddy-700 text-white'}`}>{num(n.badge, s.lang)}</span>}
               </NavLink>

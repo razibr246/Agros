@@ -1,19 +1,19 @@
 {
  "url": "https://agroscongress.vercel.app",
- "run": "2026-12-24T19:14:55.368Z",
+ "run": "2026-12-25T23:44:39.063Z",
  "public": true,
  "pages": [
   {
    "path": "/",
    "errors": [],
    "overflow": false,
-   "textChars": 21779
+   "textChars": 21726
   },
   {
    "path": "/farmer",
    "errors": [],
    "overflow": false,
-   "textChars": 4835
+   "textChars": 4846
   },
   {
    "path": "/farmer/impact",
@@ -31,7 +31,7 @@
    "path": "/officer/triage",
    "errors": [],
    "overflow": false,
-   "textChars": 2877
+   "textChars": 2930
   },
   {
    "path": "/login",
@@ -61,21 +61,21 @@
   },
   {
    "path": "/api/transcribe",
-   "status": 502,
-   "error": "transcription failed",
-   "verdict": "HTTP 502: transcription failed"
+   "status": 422,
+   "error": "audio could not be read",
+   "verdict": "answers (rejected the test input: audio could not be read)"
   },
   {
    "path": "/api/plans",
    "status": 503,
    "error": "persistent plan storage is disabled until authenticated access exists",
-   "verdict": "ok: guarded until real server-side auth exists (api/runtime.js)"
+   "verdict": "ok: guarded until real server-side auth exists (api/_runtime.js)"
   },
   {
    "path": "/api/messages",
    "status": 503,
    "error": "persistent message storage is disabled until authenticated access exists",
-   "verdict": "ok: guarded until real server-side auth exists (api/runtime.js)"
+   "verdict": "ok: guarded until real server-side auth exists (api/_runtime.js)"
   }
  ],
  "publicNote": "open to anyone",
@@ -115,6 +115,19 @@
     "/api/doctor": 400,
     "/api/tts": 200,
     "/api/transcribe": 502,
+    "/api/plans": 503,
+    "/api/messages": 503
+   }
+  },
+  {
+   "run": "2026-12-25T23:44:39.063Z",
+   "url": "https://agroscongress.vercel.app",
+   "public": true,
+   "api": {
+    "/api/agent": 200,
+    "/api/doctor": 400,
+    "/api/tts": 200,
+    "/api/transcribe": 422,
     "/api/plans": 503,
     "/api/messages": 503
    }
