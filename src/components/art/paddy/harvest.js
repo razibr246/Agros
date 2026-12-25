@@ -7,12 +7,12 @@ import { clamp, smooth } from '../../../engine/motion.js';
 
 const GATHER = 22, SPROUT = 6; // seconds a bunch lies before it is stood up in a stook; seconds a new crop takes to rise
 
-// lanes: far to near, [{ who, y, lead: units behind the first, late: seconds into the round at the start }]; m: scene units
-// to a metre; from: where the field starts; at: where the first cutter stands at time 0; reap: the cutters' sheets.
+// lanes: far to near, [{ who, y, m, lead: units behind the first, late: seconds into the round at the start }]; m: scene units
+// to a metre in that lane (nearer people are larger, so their steps are too; the gang's own m stands in where a lane has none); from: where the field starts; at: where the first cutter stands at time 0; reap: the cutters' sheets.
 export function makeGang({ W, m, lanes, from, at, reap }) {
-  const { T, step } = Object.values(reap)[0], d = step * m, back = Math.max(...lanes.map((l) => l.lead));
+  const { T, step } = Object.values(reap)[0], all = lanes.map((l) => ({ ...l, m: l.m ?? m, d: step * (l.m ?? m) })), d = Math.min(...all.map((l) => l.d)), back = Math.max(...lanes.map((l) => l.lead));
   const rounds = (x) => (Math.ceil(x / d) + 1) * T, in0 = at - Math.ceil((at + 100) / d) * d; // whole steps, so the hills stay where they are
-  return { W, m, T, d, from, at, in0, first: rounds(W + 120 - at + back), next: rounds(W + 120 - in0 + back), lanes: lanes.map((l) => ({ ...l, cuts: reap[l.who].cuts, free: reap[l.who].free })) };
+  return { W, m, T, d, from, at, in0, first: rounds(W + 120 - at + back), next: rounds(W + 120 - in0 + back), lanes: all.map((l) => ({ ...l, cuts: reap[l.who].cuts, free: reap[l.who].free })) };
 }
 
 // The sweep going on at t: its number, the seconds since it began, where the field starts and where the first cutter did.
@@ -23,12 +23,12 @@ export function sweep(G, t) {
 }
 
 // A cutter now: x at the start of this round, and u, how far through it they are.
-export function cutterAt(G, w, l) { const p = (w.s + l.late) / G.T, n = Math.floor(p); return { x: w.x0 - l.lead + n * G.d, u: p - n, n }; }
+export function cutterAt(G, w, l) { const p = (w.s + l.late) / G.T, n = Math.floor(p); return { x: w.x0 - l.lead + n * l.d, u: p - n, n }; }
 
 // The hills stand half a step apart; the i-th is at hillX, and cut at this second of the sweep (minus: before it began).
-export const hillX = (G, x0, l, i) => x0 - l.lead + l.cuts[0][1] * G.m + (i * G.d) / 2;
+export const hillX = (G, x0, l, i) => x0 - l.lead + l.cuts[0][1] * l.m + (i * l.d) / 2;
 export function cutTime(G, w, l, x) {
-  const i = Math.ceil((x - hillX(G, w.x0, l, 0)) / (G.d / 2) - 0.5), n = Math.floor(i / 2);
+  const i = Math.ceil((x - hillX(G, w.x0, l, 0)) / (l.d / 2) - 0.5), n = Math.floor(i / 2);
   return (n + l.cuts[i - 2 * n][0]) * G.T - l.late;
 }
 // How far a lane has been cut.
@@ -52,7 +52,7 @@ const gathered = (G, w, x) => clamp((w.s - cutTime(G, w, G.lanes[0], x) - GATHER
 export function bunches(G, w, l) {
   const out = [], { x, n } = cutterAt(G, w, l);
   for (let k = 0; k < 90; k++) {
-    const bx = x - k * G.d, age = w.s - ((n - k + l.free) * G.T - l.late);
+    const bx = x - k * l.d, age = w.s - ((n - k + l.free) * G.T - l.late);
     if (bx < Math.max(w.a - 10, -90)) break;
     if (age < 0) continue;
     const g = gathered(G, w, bx); if (g >= 1) break;

@@ -115,7 +115,7 @@ if NAME == "bank":
     H_ = lambda x, y: 0.75 * ss(-0.6, 1.6, y) - 0.55 + 0.06 * waves(x, y, 3, 4, 7); w.land((300, 246), 1.0, H_, pbr("leafy_grass", 3.0, (0.95, 0.92, 0.52), second=("grass_path_2", 0.8, 9)), (-58, 119))
     P = strew(9000, X0, X1, -0.45, 2.6, H_, 1); scatter(turf("green", 8, 4, 0.20), P, 1.5, seed=1, vary=0.4); scatter(turf("wet", 6, 7, 0.34, "reeds"), strew(2600, X0, X1, -0.6, 0.2, H_, 2, keep=lambda x, y: waves(x, y * 0, 9, 4, 11) > 0.1), 1.8, seed=2, vary=0.4)
     scatter(paddy("ripe", 5, 3), field(X0, X1, 30, 62, 0.75, 0.2, 5, H_), 2.0, seed=5)  # the plots behind the village
-    TONE = [("#33601f", "#8fae3c"), ("#2b5a26", "#6f9a38"), ("#3f6a22", "#a5b445"), ("#2f6330", "#7fa848")]; big = hide([leafy(70 + i, 8, (3.6, 4.4, 3.2, 4.8, 3.9, 2.9)[i], TONE[i % 4], (.26, .22, .32, .20, .28, .36)[i]) for i in range(6)], "village trees"); bush = hide([leafy(90 + i, 2.0, 1.5, TONE[i], .06, 5000) for i in range(3)], "bushes")
+    TONE = [("#3b5c1c", "#95a63a"), ("#36541e", "#7f9136"), ("#47651f", "#a9ab43"), ("#3c5a26", "#8c9c42")]; big = hide([leafy(70 + i, 8, (3.6, 4.4, 3.2, 4.8, 3.9, 2.9)[i], TONE[i % 4], (.26, .22, .32, .20, .28, .36)[i]) for i in range(6)], "village trees"); bush = hide([leafy(90 + i, 2.0, 1.5, TONE[i], .06, 5000) for i in range(3)], "bushes")
     def stand(n, y0, y1, s, seed, keep):
         q = strew(n, X0 - 6, X1 + 6, y0, y1, H_, seed, keep); scatter(big, q, s, seed=seed, vary=0.24, lean=0.03); return q
     clear = lambda x, y: np.abs(x + 1) > 13; clump = lambda x, y: waves(x, y * 0, 21, 4, 34) > -0.35
@@ -139,16 +139,39 @@ elif NAME in ("coco", "coco2", "tal"):
 elif NAME == "nouka":
     e, g = nouka(6.8, 1.35, True, rock=0); e.rotation_euler[2] = -0.24; light(); info = view(-3.7, 3.7, -0.35, 1.9, 90, 7)
 elif NAME == "sail":
-    e, g = nouka(8.6, 1.5, False, rock=0); torn = random.Random(8); odd = {(torn.randrange(9), torn.randrange(6)) for _ in range(7)}; wood = mat("mast", "#5a4028", 0.7); c, f = tube_vf([(0.5, 0, 0.1), (0.5, 0, 6.2)], [0.075, 0.05], 10); mesh("mast", c, f, wood); v, f, col = [], [], []; R = random.Random(3); nx, nz = 40, 44; patch = [[R.uniform(0.80, 1.12) for _ in range(9)] for _ in range(9)]
-    for j in range(nz + 1):  # a square sail, patched and sun-faded, full of wind
-        for i in range(nx + 1):
-            a, t = i / nx, j / nz; wide = lerp(4.3, 3.5, t); x = 0.5 + (a - 0.44) * wide; belly = 0.95 * math.sin(math.pi * a) * math.sin(math.pi * (0.12 + 0.80 * t)); v.append((x + 0.35 * belly, -0.10 - belly, 1.25 + 4.7 * t + 0.10 * math.sin(math.pi * a) + 0.05 * (a - 0.5) * 6 * t)); k = patch[int(t * 8.99)][int(a * 5.99)] * (1 - 0.18 * (abs(t * 9 % 1 - 0.5) > 0.46) - 0.14 * (abs(a * 6 % 1 - 0.5) > 0.47)); col.append([q * k for q in lin("#b98a55" if (min(8, int(t * 9)), min(5, int(a * 6))) in odd else "#8f3f28")])
-            if i and j:
-                k = j * (nx + 1) + i; f.append((k - nx - 2, k - nx - 1, k, k - 1))
-    mesh("sail", v, f, mat("sailcloth", rough=0.85, attr="col", trans=0.25), col)
-    for z in (1.25, 5.98):
-        wide = 4.4 if z < 2 else 3.6; c, f = tube_vf([(0.5 - 0.44 * wide, -0.1, z), (0.5 + 0.57 * wide, -0.1, z + (0 if z < 2 else 0.14))], [0.04, 0.035], 8); mesh("yard", c, f, wood)
-    light(); info = view(-4.6, 4.6, -0.35, 6.6, 42, 4)
+    # Bow to the right, running before the evening wind, which blows to the right as it does over the rice. Its people are drawn by the page.
+    n, T = 16, 5.0; boat, g = nouka(8.6, 1.5, False, rock=0); wood, rope = mat("mast", "#6a4a2c", 0.7), mat("rope", "#b79a63", 0.8); nx, nz, FOOT, TOP = 110, 140, 1.50, 6.15; yaw = Matrix.Rotation(D(38), 3, "Z"); MAST = Vector((0.55, 0, 0)); R = random.Random(3)
+    def rod_(name, P, r0, r1, m):
+        c, f = tube_vf([tuple(p) for p in P], [lerp(r0, r1, i / (len(P) - 1)) for i in range(len(P))], 10); mesh(name, c, f, m, parent=boat).visible_shadow = False  # a mast behind a lit sail draws a dark bow across it
+    rod_("mast", [MAST + Vector((0, 0, 0.0)), MAST + Vector((0.04, 0, 6.75))], 0.085, 0.045, wood); wide = lambda t: lerp(4.3, 3.5, t)
+    def at(a, t, u):  # a across (0 the edge toward the stern), t up the sail, u the loop
+        full = (0.24 + 0.76 * math.sin(math.pi * a)) * math.sin(math.pi * t) ** 0.8; breath = 1 + 0.10 * math.sin(TAU * u) + 0.05 * math.sin(TAU * 2 * u + 1); belly = 1.45 * full * breath + 0.030 * math.sin(TAU * (2.2 * a + 1.3 * t) - TAU * u) * full
+        pleat = 0.022 * math.sin(a * 46) * (1 - t) ** 3 + 0.030 * math.sin(a * 38 + 1) * t ** 5; q = Vector(((a - 0.47) * wide(t), -0.10 - belly - pleat, lerp(FOOT, TOP, t) - 0.10 * math.sin(math.pi * a) * t ** 6 + 0.12 * math.sin(math.pi * a) * (1 - t) ** 6)); w_ = yaw @ Vector((q.x, q.y, 0)); return MAST + Vector((w_.x, w_.y, q.z))
+    PATCH = [(0.20, 0.27, 0.085, 0.060, 0.10, "#85603f"), (0.71, 0.60, 0.075, 0.070, -0.14, "#5c3a2e"), (0.42, 0.80, 0.060, 0.045, 0.06, "#8a6748"), (0.83, 0.18, 0.055, 0.050, 0.05, "#6f4c36")]; tone = [R.uniform(0.92, 1.07) for _ in range(9)]
+    def dye(a, t):  # narrow lengths of cloth sewn side by side, faded by the sun, darker where it was wet, with a few mended places
+        k = tone[min(7, int(a * 8))] * (1 - 0.20 * (abs((a * 8) % 1 - 0.5) > 0.475)) * (1 - 0.13 * (abs((t * 4) % 1 - 0.5) > 0.488)); k *= 0.90 + 0.17 * t + 0.06 * math.sin(9 * a + 3 * math.sin(5 * t)) * math.sin(7 * t + 2); c = lin("#74412f")
+        for x, z, w0, h0, r, col in PATCH:
+            dx, dz = (a - x) * math.cos(r) + (t - z) * math.sin(r), (t - z) * math.cos(r) - (a - x) * math.sin(r)
+            if abs(dx) < w0 and abs(dz) < h0:
+                c = lin(col); k *= 0.72 if abs(dx) > w0 - 0.008 or abs(dz) > h0 - 0.006 else 1.0
+        return [x * k for x in c]
+    f = [(k - nx - 2, k - nx - 1, k, k - 1) for j in range(1, nz + 1) for i in range(1, nx + 1) for k in (j * (nx + 1) + i,)]; grid = [(i / nx, j / nz) for j in range(nz + 1) for i in range(nx + 1)]
+    sail = mesh("sail", [tuple(at(a, t, 0)) for a, t in grid], f, mat("sailcloth", rough=0.9, attr="col", trans=0.30), [dye(a, t) for a, t in grid], parent=boat); TICKS.append(lambda u: (sail.data.vertices.foreach_set("co", [c for a, t in grid for c in at(a, t, u)]), sail.data.update()))
+    for t in (0, 1):
+        A, B_ = at(0, t, 0), at(1, t, 0); d = (B_ - A).normalized(); rod_("yard", [A - d * 0.22, B_ + d * 0.22], 0.048, 0.036, wood)
+    top = MAST + Vector((0.04, 0, 6.6)); slack = lambda A, B_, k: [A.lerp(B_, i / 14) - Vector((0, 0, 4 * k * (i / 14) * (1 - i / 14))) for i in range(15)]
+    for A, B_, k in ((at(1, 1, 0), Vector((4.1, 0, 0.95)), .05), (top, Vector((-3.9, 0, 0.80)), .10), (at(0, 0, 0), Vector((-3.0, -0.35, 0.50)), .16), (at(1, 0, 0), Vector((2.2, -0.5, 0.45)), .05), (at(0, 1, 0), top, 0), (at(1, 1, 0), top, 0)):
+        rod_("line", slack(A, B_, k), 0.013, 0.013, rope)
+    for i, (x, y, z, r) in enumerate(((-0.75, -.18, .42, .2), (-0.20, -.10, .44, -.1), (0.98, -.16, .42, .15), (1.52, -.10, .43, -.2), (-0.48, -.12, .72, .05), (1.25, -.12, .71, .1))):  # sacks of paddy round the mast
+        v, f = [], []  # a full sack: a pillow with two pinched, ruffled ends
+        for j in range(25):
+            u = j / 24 * 2 - 1; q = (1 - abs(u) ** 3.2) ** 0.5
+            for k in range(28):
+                b_ = TAU * k / 28; m = q * (1 + 0.05 * math.sin(3 * b_ + i) + 0.10 * abs(u) ** 5 * math.sin(9 * b_)) + 0.10 * (abs(u) > 0.93); v.append((u * 1.0, m * math.copysign(abs(math.cos(b_)) ** 0.75, math.cos(b_)), m * math.copysign(abs(math.sin(b_)) ** 0.75, math.sin(b_)) * (1 if math.sin(b_) > 0 else 0.8)))
+                if j:
+                    f.append(((j - 1) * 28 + k, (j - 1) * 28 + (k + 1) % 28, j * 28 + (k + 1) % 28, j * 28 + k))
+        o = mesh("sack", v, f, mat("jute" + str(i % 2), ("#7d6540", "#6c5535")[i % 2], 0.95)); o.scale = (0.40, 0.24, 0.17); o.location = (x, y, z); o.rotation_euler = (0.1 * r, r * 0.6, r); o.parent = boat
+    boat.rotation_euler[2] = -0.20; light(1.2); info = view(-4.7, 4.7, -0.35, 7.0, 42, 4)
 elif NAME == "egretfly":
     n, T = 18, 0.62; e, flap = w.bird("egret", 0.95, 2); e.rotation_euler = (0.10, -0.03, 0.22); TICKS.append(lambda u: (flap(u), setattr(e.location, "z", -0.030 * math.sin(TAU * u - 0.4)))); light(2.4); info = view(-0.62, 0.62, -0.42, 0.52, 110, 2)
 elif NAME == "egret":

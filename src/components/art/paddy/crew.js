@@ -10,8 +10,8 @@ export { SHEETS };
 
 // Loads the sheets for a screen that shows `k` device pixels to a scene unit. Resolves to { carrier: {...}, ... }; a
 // sheet that cannot be had leaves out only that person, never the others.
-// On a narrow strip there is no room for the second carrier and the others with a 2 after their name.
-export const loadCrew = (k, { narrow = false } = {}) => load(narrow ? Object.fromEntries(Object.entries(SHEETS).filter(([w]) => !w.endsWith('2'))) : SHEETS, '', k);
+// On a narrow strip there is no room for the second carrier, head load and cutters.
+export const loadCrew = (k, { narrow = false } = {}) => load(narrow ? Object.fromEntries(Object.entries(SHEETS).filter(([w]) => !/^(carrier|headload|cutter|cutwoman)2$/.test(w))) : SHEETS, '', k);
 // The country itself, from the same light: the far bank, palms, boats, egrets, hills of rice, clouds (npm run paddy:land).
 export const loadLand = (k) => load(LAND, 'land-', k);
 

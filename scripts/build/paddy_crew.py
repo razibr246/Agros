@@ -19,7 +19,7 @@ from mathutils import Vector, Quaternion, Matrix
 
 args = sys.argv[sys.argv.index("--") + 1:]
 GLB, OUT, SELF = args[0], args[1], args[2]
-WHO = SELF.rstrip("2")  # carrier2 is another person at the carrier's work
+WHO = SELF.rstrip("23")  # carrier2 is another person at the carrier's work
 opt = lambda name, d: args[args.index(name) + 1] if name in args else d
 ONLY = [int(x) for x in opt("--frames", "").split(",") if x]
 PPM = float(opt("--ppm", "136"))
@@ -37,7 +37,9 @@ CREW = {
     "cutter": dict(T=5.6, n=132, step=0.34, yaw=24, box=(0.66, 1.12, 0.12, 1.40)),  # step: metres gained on the crop each round
     "cutwoman": dict(T=5.6, n=132, step=0.34, yaw=24, box=(0.66, 1.12, 0.12, 1.36)),
     "boatman": dict(T=5.2, n=78, yaw=12, box=(0.85, 1.10, 0.10, 2.35)),
-    "stook": dict(T=1.0, n=3, yaw=0, box=(0.42, 0.42, 0.08, 1.05)),  # sheaves stood up to dry: three of them, not a loop
+    "helmsman": dict(T=5.2, n=52, yaw=14, box=(1.75, 0.75, 0.85, 1.95)),  # at the steering oar of the sailing boat
+    "passenger": dict(T=6.4, n=64, yaw=38, box=(0.55, 0.75, 0.10, 1.45)),  # sitting in a boat, looking about
+    "stook": dict(T=1.0, n=3, yaw=0, box=(0.54, 0.54, 0.08, 1.26)),  # sheaves stood up to dry: three of them, not a loop
     "laid": dict(T=1.0, n=3, yaw=24, box=(0.16, 1.16, 0.16, 0.36)),  # the handful a cutter has just put down, where it was put
     "child": dict(T=4.8, n=96, yaw=20, box=(0.55, 0.75, 0.08, 1.75)),
     "kite": dict(T=4.8, n=96, yaw=0, box=(0.85, 1.55, 1.36, 0.85)),  # its middle at the origin, not standing on the ground
@@ -111,8 +113,8 @@ for o in meshes:  # the exporter splits a mesh at its seams: sew it up, or cloth
     for p in o.data.polygons:
         p.use_smooth = True
 KNEE = RH["calf_r"].z
-if WHO in ("carrier", "cutter", "boatman", "umbrella"):
-    cut_below(lower, KNEE - (0.05 if WHO != "boatman" else 0.16))  # a lungi hitched up for work
+if WHO in ("carrier", "cutter", "boatman", "umbrella", "helmsman"):
+    cut_below(lower, KNEE - (0.05 if WHO not in ("boatman", "helmsman") else 0.16))  # a lungi hitched up for work
 if WHO == "officer" and top:  # a half-sleeved shirt: the cuffs of the long one go
     far = [(RH[f"lowerarm_{s}"].lerp(RH[f"hand_{s}"], 0.45), (RH[f"hand_{s}"] - RH[f"lowerarm_{s}"]).normalized()) for s in "lr"]
     edit(top, lambda bm: bmesh.ops.delete(bm, geom=[v for v in bm.verts if any(0 < (v.co - p).dot(d) < 0.3 and ((v.co - p) - d * (v.co - p).dot(d)).length < 0.075 for p, d in far)], context="VERTS"))
@@ -531,6 +533,34 @@ def pose_pole(t):
     return P, short
 
 
+def pose_helm(t):
+    """At the stern with both hands on the long steering oar (হাল), easing it to and fro, his eyes on the water ahead."""
+    a = TAU * frac(t / C["T"]); s, c = math.sin(a), math.cos(a)
+    P = Pose(); pel = V(-0.01 + 0.030 * s, 0.012 * c, RH["pelvis"].z - 0.045 - 0.008 * c)
+    spine(P, (pel, rot(-6 - 3 * s, 3 + 2 * s, 0)), rot(-14 - 5 * s, 8 + 4 * s, 0), rot(2, 5 + 2 * s, 0), rot(9 + 7 * math.sin(a + 1.1), 2, 0))
+    short = legs_stand(P, {"r": (0.17, -0.12, 0), "l": (-0.22, 0.13, 5)})
+    P.put("clavicle_l"); P.put("clavicle_r")
+    sh = P.p["clavicle_r"] + P.q["clavicle_r"] @ (RH["upperarm_r"] - RH["clavicle_r"])
+    tip = V(-1.62, -0.42 - 0.10 * s, -0.78); hold = sh + V(0.27 + 0.05 * s, 0.06 + 0.03 * s, -0.27 + 0.015 * c); d = (hold - tip).normalized(); low = hold - d * 0.27
+    for side, q, n0 in (("r", low, V(0, 1, 0)), ("l", hold, V(0, -1, 0))):
+        n = n0 - d * n0.dot(d); f = (d.cross(n) if side == "l" else n.cross(d)).normalized(); f = f if f.dot(V(1, 0, 0)) > 0 else -f
+        P.limb(f"upperarm_{side}", f"lowerarm_{side}", f"hand_{side}", grip_wrist(q, f, n), V(-0.5, -0.6 if side == "r" else 0.6, -1)); set_hand(P, side, f, n, 1.05, 1.1)
+    PROPS["rod"] = (tip, hold + d * 0.22)
+    return P, short
+
+
+def pose_sit(t):
+    """Sitting on a thwart with the hands on the knees, the head turning slowly to the bank and back."""
+    a = TAU * frac(t / C["T"]); s = math.sin(a); k = HEAD_TOP / 1.62
+    P = Pose(); pel = V(-0.10, 0, 0.50 * k); look = curve([(0, -4), (0.22, -4), (0.40, -34), (0.62, -30), (0.82, 8)], a / TAU)
+    spine(P, (pel, rot(0, -8, 1.0 * s)), rot(look * 0.12, 9 + 1.2 * math.sin(2 * a), 1.2 * s), rot(look * 0.5, 6, 0), rot(look, 3 + 2 * s, 0))
+    short = legs_stand(P, {"r": (0.33 * k, -0.11, 0), "l": (0.27 * k, 0.11, 0)})
+    for side, sg in (("r", -1), ("l", 1)):
+        P.put(f"clavicle_{side}"); knee = P.p[f"calf_{side}"]; f, n = V(0.80, -sg * 0.28, -0.42), V(-0.35, 0, -0.9)
+        P.limb(f"upperarm_{side}", f"lowerarm_{side}", f"hand_{side}", knee + V(-0.13, -sg * 0.015, 0.095), V(-0.5, sg * 0.8, -0.5)); set_hand(P, side, f, n, 0.35, 0.3)
+    return P, short
+
+
 TUG = [(0, 0.0), (0.10, 0.10), (0.20, 1.0), (0.32, 0.55), (0.42, 0.95), (0.56, 0.12), (0.70, 0.0), (0.78, 0.7), (0.88, 0.2)]  # quick pulls, then letting line run out
 
 
@@ -590,7 +620,7 @@ def pose_umbrella(t):
 
 
 POSE = {"caller": lambda t: pose_screen(t, False), "officer": lambda t: pose_screen(t, True), "umbrella": pose_umbrella, "kolshi": lambda t: pose_walk(t, "pot"), "carrier": lambda t: pose_walk(t, "pole"), "headload": lambda t: pose_walk(t, "head"), "cutter": pose_reap, "cutwoman": pose_reap,
-        "boatman": pose_pole, "child": pose_kite, "stook": lambda t: pose_walk(t, "none"), "laid": lambda t: pose_walk(t, "none"), "kite": lambda t: pose_walk(t, "none")}[WHO]
+        "boatman": pose_pole, "helmsman": pose_helm, "passenger": pose_sit, "child": pose_kite, "stook": lambda t: pose_walk(t, "none"), "laid": lambda t: pose_walk(t, "none"), "kite": lambda t: pose_walk(t, "none")}[WHO]
 
 # ---------------------------------------------------------------- materials
 def lin(h):
@@ -771,14 +801,17 @@ def hanging_sheaf(seed):
 
 
 def stook(seed):
-    """A sheaf stood on its cut ends to dry: tied above the middle, the ears bowing over all round."""
-    p = Paddy(seed); r = p.r; hold = bpy.data.objects.new("stook", None); sc.collection.objects.link(hold)
-    for i in range(460):
-        a = r.uniform(0, TAU); k = math.sqrt(r.random()); c, s = math.cos(a), math.sin(a); z1 = r.uniform(0.70, 0.86)
-        R = lambda z: (0.07 + 0.13 * smooth((0.46 - z) / 0.46) if z < 0.46 else 0.07 + 0.14 * smooth((z - 0.46) / 0.42)) * k
-        p.tube([Vector((c * R(z), s * R(z), z)) for z in (0.0, 0.12, 0.26, 0.38, 0.46, 0.56, 0.68, z1)], 0.0036, 0.0026, r.choice(STRAW))
-        if i % 2 == 0:
-            p.ear(Vector((c * R(z1), s * R(z1), z1)), Vector((c * (0.2 + k), s * (0.2 + k), 0.55)), 1.15)
+    """A sheaf stood on its cut ends to dry: tied above the middle, a loose crown of ears spilling over all round, no two alike."""
+    p = Paddy(seed); r = p.r; hold = bpy.data.objects.new("stook", None); sc.collection.objects.link(hold); tilt = Vector((r.uniform(-.05, .05), r.uniform(-.05, .05), 0)); lobes = [r.uniform(0, TAU) for _ in range(3)]
+    for i in range(480):
+        a = r.uniform(0, TAU); k = math.sqrt(r.random()); c, s = math.cos(a), math.sin(a); full = 1 + 0.22 * math.sin(2 * a + lobes[0]) + 0.14 * math.sin(3 * a + lobes[1]); z1 = r.uniform(0.60, 1.00) - 0.12 * k
+        R = lambda z: (0.07 + 0.13 * smooth((0.46 - z) / 0.46) if z < 0.46 else 0.07 + 0.125 * full * smooth((z - 0.46) / 0.46)) * k
+        P_ = [Vector((c * R(z), s * R(z), z)) + tilt * max(0, z - 0.46) * 3 for z in (0.0, 0.12, 0.26, 0.38, 0.46, 0.56, 0.68, max(0.72, z1))]
+        p.tube(P_, 0.0036, 0.0024, r.choice(STRAW))
+        if i % 5 == 0 or i % 11 == 1:
+            p.ear(P_[-1], Vector((c * (0.25 + k * full), s * (0.25 + k * full), 0.75)), r.uniform(1.2, 1.7))
+        elif i % 5 < 3:  # a dry leaf bent over among them
+            q = P_[-2]; o = Vector((c, s, 0)); L = r.uniform(0.16, 0.34); p.tube([q, q + o * L * 0.35 + Vector((0, 0, L * 0.5)), q + o * L * 0.8 + Vector((0, 0, L * 0.35)), q + o * L * 1.05 + Vector((0, 0, -L * 0.25))], 0.0050, 0.0010, r.choice(STRAW + ["#a2a24a"]))
     p.done("paddy", hold); band("tie", 0.069, 0.46, 0.010, "#8a6a30", hold)
     return hold
 
@@ -929,8 +962,8 @@ if WHO in ("cutter", "cutwoman"):
     OBJ["one"], OBJ["two"], OBJ["sickle"] = fistful(9, 24), fistful(4), sickle()
 if WHO in ("cutter", "caller"):
     OBJ["hat"] = mathal()
-if WHO == "boatman":
-    OBJ["rod"] = rod("logi", "#9a7440", 0.0155)
+if WHO in ("boatman", "helmsman"):
+    OBJ["rod"] = rod("logi", "#9a7440", 0.0155 if WHO == "boatman" else 0.024)
 
 
 def reel():
@@ -1073,7 +1106,7 @@ def props():
         c, d = PROPS["brolly"]; place(OBJ["brolly"], c, Vector((0, 0, 1)).rotation_difference(d))
     if WHO == "kolshi":
         c, q = PROPS["pot"]; place(OBJ["pot"], c, q @ rot(0, 6, -9))
-    if WHO == "boatman":
+    if WHO in ("boatman", "helmsman"):
         set_rod(OBJ["rod"], PROPS["rod"])
     if WHO == "child":
         c, turn_ = PROPS["reel"]; M = bone_at("hand_l"); Q = M.to_quaternion() @ RQ["hand_l"].inverted(); rf, rn = hand_axes("l")

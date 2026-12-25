@@ -8,11 +8,14 @@ import { figure, melt, straw, SHEETS } from './crew.js';
 import { makeGang, sweep, cutterAt, hillX, edge, crop, bunches, stooks, nearestStook } from './harvest.js';
 
 export const H = 340;
-const HZ = 178, BUND = 247, STOOK = 78;
-const BUND_SCALE = 58, CHILD_SCALE = 64, KITE_SCALE = 44, CREW_SCALE = 65, FAR_SCALE = 45, BOAT_SCALE = 32; // scene units to a metre, for the people at each distance
+const HZ = 178, BUND = 247, STOOK = 102;
+// One eye for everyone: scene units to a metre for whatever stands with its feet at y. The far bank (10 to a metre), the
+// boats, the people beyond the path, on it and in front all lie on this one line, so nobody behind is taller than somebody nearer.
+const metre = (y) => 0.61 * (y - 166);
+const PATH = 58, KITE_SCALE = 40, CREW_SCALE = 65; // the path's own picture; the kite; the crew's size that spacings are measured by
 
 // The far bank is one wide picture whose middle (0 m) stands under the sun. BANK: scene units to a metre there.
-const BANK = 10, NOUKA = 21, SAIL = 13, FLYING = 27, WADING = 44, SKY_W = 2700;
+const BANK = 10, NOUKA = 20.5, SAIL = 15, FLYING = 27, SKY_W = 2700;
 
 // land: the rendered country (crew.js loadLand).
 export function makeScene(W, k, land = {}) {
@@ -20,13 +23,13 @@ export function makeScene(W, k, land = {}) {
   const narrow = W < 900;
   // Two gangs at work: one near, one across the bund. rows: which rows of crop (below) each lane takes; edges: the clumps
   // in front, which the nearest cutter fells as well.
-  const reap = { cutter: SHEETS.cutter, cutwoman: SHEETS.cutwoman, cutter2: SHEETS.cutter2 ?? SHEETS.cutter }, gang = (o) => makeGang({ W, reap, ...o });
+  const reap = { cutter: SHEETS.cutter, cutwoman: SHEETS.cutwoman, cutter2: SHEETS.cutter2 ?? SHEETS.cutter, cutter3: SHEETS.cutter3 ?? SHEETS.cutter, cutwoman2: SHEETS.cutwoman2 ?? SHEETS.cutwoman }, gang = (o) => { const lanes = o.lanes.map((l) => ({ ...l, m: metre(l.y) })); return makeGang({ W, reap, m: lanes[0].m, ...o, lanes }); };
   S.near = gang(narrow
-    ? { m: CREW_SCALE, from: W * 0.3, at: W * 0.66, lanes: [{ who: 'cutwoman', y: 284, lead: 96, late: 2.6, rows: [5, 6] }, { who: 'cutter', y: 300, lead: 0, late: 0.2, rows: [7] }] }
-    : { m: CREW_SCALE, from: W * 0.35, at: W * 0.7, lanes: [{ who: 'cutter2', y: 279, lead: 206, late: 3.9, rows: [5] }, { who: 'cutwoman', y: 289, lead: 98, late: 1.7, rows: [6] }, { who: 'cutter', y: 301, lead: 0, late: 0.2, rows: [7] }] });
+    ? { from: W * 0.3, at: W * 0.66, lanes: [{ who: 'cutwoman', y: 284, lead: 96, late: 2.6, rows: [5, 6] }, { who: 'cutter', y: 300, lead: 0, late: 0.2, rows: [7] }] }
+    : { from: W * 0.35, at: W * 0.7, lanes: [{ who: 'cutter2', y: 279, lead: 224, late: 3.9, rows: [5] }, { who: 'cutwoman', y: 289, lead: 108, late: 1.7, rows: [6] }, { who: 'cutter', y: 301, lead: 0, late: 0.2, rows: [7] }] });
   S.far = gang(narrow
-    ? { m: FAR_SCALE, from: W * 0.2, at: W * 0.4, lanes: [{ who: 'cutter', y: 236, lead: 0, late: 1.1, rows: [1, 2, 3, 4] }] }
-    : { m: FAR_SCALE, from: W * 0.29, at: W * 0.485, lanes: [{ who: 'cutwoman', y: 227, lead: 74, late: 0.6, rows: [1, 2] }, { who: 'cutter', y: 238, lead: 0, late: 3.2, rows: [3, 4] }] });
+    ? { from: W * 0.2, at: W * 0.4, lanes: [{ who: 'cutter3', y: 236, lead: 0, late: 1.1, rows: [1, 2, 3, 4] }] }
+    : { from: W * 0.29, at: W * 0.485, lanes: [{ who: 'cutwoman2', y: 227, lead: 74, late: 0.6, rows: [1, 2] }, { who: 'cutter3', y: 238, lead: 0, late: 3.2, rows: [3, 4] }] });
   // Wide enough for any window: past the ends of the picture, all of it is drawn a little larger.
   const bank = land.bank, reach = (px) => px / bank.l.ppm * BANK;
   S.land3 = land; S.bankScale = bank ? BANK * Math.max(1, (S.sunX + 30) / reach(bank.l.ox), (W - S.sunX + 30) / reach(bank.l.w - bank.l.ox)) : BANK;
@@ -54,11 +57,11 @@ export function makeScene(W, k, land = {}) {
   S.shade = N.puff(1, '#10240f');
   // Rows of standing crop, far to near. Each has its own sprites, hazier with distance, and a sunlit twin that fades
   // in where a gust turns the ears to the light.
-  S.rows = [[211, 0.27, 0.42], [217, 0.33, 0.33], [224, 0.4, 0.25], [232, 0.48, 0.18], [240, 0.55, 0.12], [274, 0.7, 0.07], [287, 0.84, 0.03], [299, 0.95, 0]].map(([y, s, haze], j) => {
+  S.rows = [[211, 0.27, 0.42], [217, 0.33, 0.33], [224, 0.4, 0.25], [232, 0.48, 0.18], [240, 0.55, 0.12], [274, 0.8, 0.07], [287, 0.94, 0.03], [299, 1.05, 0]].map(([y, s, haze], j) => {
     const at = k * s * 1.15, kinds = [0, 1, 2, 3, 4, 5].map((i) => N.hillSprite(land, at, i, { haze, dark: j > 4 ? 0.06 : 0 })), lit = kinds.map((_, i) => N.hillSprite(land, at, i, { haze, light: 0.8 }));
     const near = j > 4, G = near ? S.near : S.far, lane = G.lanes.find((l) => l.rows.includes(j)), items = [];
     // The near rows are planted where the sickle will come: one hill to each cut.
-    const dx = near ? G.d / 2 : 24 * s, x0 = near ? hillX(G, G.at, lane, 0) : -40, i0 = near ? Math.floor((-40 - x0) / dx) : 0;
+    const dx = near ? lane.d / 2 : 24 * s, x0 = near ? hillX(G, G.at, lane, 0) : -40, i0 = near ? Math.floor((-40 - x0) / dx) : 0;
     for (let i = 0, x = x0 + i0 * dx; x < W + 40; i++, x += dx) {
       const px = x + (hash(j * 900 + i) - 0.5) * dx * (near ? 0.4 : 0.8);
       items.push({ x: px, y: y + (hash(j * 700 + i) - 0.5) * 4, s: 0.86 + hash(j * 500 + i) * 0.3, v: Math.floor(hash(j * 410 + i) * 6), ragged: hash(j * 60 + i) * 24 - 2 });
@@ -86,8 +89,12 @@ function paintGround(g, S) {
   g.save(); g.beginPath(); g.rect(-20, HZ + 4, W + 40, 34); g.clip(); g.fillStyle = gl; g.fillRect(sunX - 150, HZ - 30, 300, 80); g.restore();
   const f = g.createLinearGradient(0, 203, 0, H); f.addColorStop(0, '#c0a850'); f.addColorStop(0.13, '#8f8f3e'); f.addColorStop(0.32, '#757538'); f.addColorStop(0.62, '#66602f'); f.addColorStop(1, '#0c1c13');
   g.fillStyle = f; g.beginPath(); g.moveTo(-20, H); for (let x = -20; x <= W + 20; x += 6) g.lineTo(x, 206 + noise(x * 0.012) * 4 - noise(x * 0.09) * 1.4); g.lineTo(W + 20, H); g.fill();
+  // Between the hills of rice: shade, weeds and fallen blades, so no bare colour shows where the crop is thin.
+  const weeds = ['#5c6426', '#7f8434', '#a49a48', '#494f20'].map((c) => ({ c, p: new Path2D() }));
+  for (let i = 0; i < W * 5; i++) { const v = hash(i * 3 + 7), y = 210 + v * v * 98, s = metre(y) / 65, x = hash(i * 7 + 1) * (W + 40) - 20, l = (3 + hash(i + 3) * 7) * s, a = (hash(i + 11) - 0.5) * 1.5, q = weeds[i % 4].p; q.moveTo(x, y); q.quadraticCurveTo(x + a * l * 0.3, y - l * 0.7, x + a * l, y - l); }
+  g.save(); g.globalAlpha = 0.62; g.lineWidth = 0.8; for (const { c, p } of weeds) { g.strokeStyle = c; g.stroke(p); } g.restore();
   // The bund: a trodden earth path between the plots, grass at its edges. On a very wide strip it is laid end to end.
-  if (S.land3.bund) { const b = S.land3.bund, half = (b.w / b.ppm) * BUND_SCALE / 2; for (let x = half - 20; x - half < W + 20; x += half * 2 - 2) figure(g, b, 0, x, BUND + 2, BUND_SCALE, { shadow: false }); }
+  if (S.land3.bund) { const b = S.land3.bund, half = (b.w / b.ppm) * PATH / 2; for (let x = half - 20; x - half < W + 20; x += half * 2 - 2) figure(g, b, 0, x, BUND + 2, PATH, { shadow: false }); }
 }
 
 // Cut ground: pale earth and straw litter, and the hills left standing a hand high, in their rows, brighter at the cut.
@@ -171,29 +178,29 @@ function paintFar(g, S, t, { par, grow, gust, crew }) {
   for (const r of S.rows) if (!r.near) drawRow(g, r, t, gust, grow, par * 6);
 
   // Egrets hunting in the wet margin.
-  for (const [u, y, s, d, f] of W < 900 ? [[0.82, 235, 0.62, 3, -1]] : [[0.225, 236, 0.72, 0, 1], [0.262, 231, 0.6, 5.6, -1], [0.81, 237, 0.7, 8.2, -1]]) figure(g, L3.egret, t + d, W * u + par * 7, y, WADING * s / 0.7, { flip: f < 0, lx: W * u < S.sunX ? 1 : -1 });
+  for (const [u, y, s, d, f] of W < 900 ? [[0.82, 235, 0.84, 3, -1]] : [[0.222, 236, 0.86, 0, 1], [0.262, 230, 0.8, 5.6, -1], [0.81, 237, 0.84, 8.2, -1]]) figure(g, L3.egret, t + d, W * u + par * 7, y, metre(y) * s, { flip: f < 0, lx: W * u < S.sunX ? 1 : -1 });
 }
 
 // The far gang, then the people on the bund: a child with a kite high in the wind, and the harvest going home.
 function drawBund(g, S, t, { par, gust, crew }) {
   if (!crew) return;
   drawGang(g, S, S.far, t, par * 6, crew);
-  const { W, sunX } = S, path = () => BUND + 1;
+  const { W, sunX } = S, path = BUND + 1, size = metre(path);
   // The harvest goes home in single file, evenly spread along the bund. They all keep the carrier's pace, each with steps
   // quick enough for it, so nobody catches up with anybody and no foot slides.
   const who = ['carrier', 'headload', 'carrier2', 'headload2'].filter((w) => crew[w]), span = Math.max(W, 900) + 320, n = Math.min(who.length, Math.max(2, Math.round(span / 400))), pace = crew.carrier?.speed; // never the same person twice in one picture
   for (let i = 0; pace && i < n; i++) {
     const c = crew[who[i]];
-    const start = (i + 0.35 + (hash(i + 40) - 0.5) * 0.3) / n * span, walked = (t * pace + hash(i + 9) * c.T * c.speed) * BUND_SCALE;
+    const start = (i + 0.35 + (hash(i + 40) - 0.5) * 0.3) / n * span, walked = (t * pace + hash(i + 9) * c.T * c.speed) * size;
     const x = ((start + walked) % span) - 160;
-    if (x > -150 && x < W + 150) figure(g, c, (t * pace) / c.speed + hash(i + 9) * c.T, x + par * 7, path(x), BUND_SCALE, { lx: x < sunX ? 1 : -1 });
+    if (x > -150 && x < W + 150) figure(g, c, (t * pace) / c.speed + hash(i + 9) * c.T, x + par * 7, path, size, { lx: x < sunX ? 1 : -1 });
   }
   // The child stands at the near edge of the path, so whoever passes goes behind.
   if (W > 620 && crew.child && crew.kite) {
     const cx = W * (W < 900 ? 0.24 : 0.165) + par * 7, kw = gust(cx + 90), a = t * 0.55;
     const kx = cx + (W < 900 ? 84 : 142) + Math.sin(a) * 15 + Math.sin(t * 1.7) * 2.4 + kw * 13, ky = 62 + Math.sin(a * 2) * 8 - kw * 9 + Math.sin(t * 2.3) * 1.3;
     // The kite climbs a moment after each pull on its line.
-    const c = crew.child, pull = c.string[Math.floor(frac((t - 0.3) / c.T) * c.n) % c.n][1] - c.tall, [hx, hy] = figure(g, c, t, cx, path(cx) + 5, CHILD_SCALE, { lx: cx < sunX ? 1 : -1 });
+    const c = crew.child, pull = c.string[Math.floor(frac((t - 0.3) / c.T) * c.n) % c.n][1] - c.tall, [hx, hy] = figure(g, c, t, cx, path + 5, metre(path + 5), { lx: cx < sunX ? 1 : -1 });
     const [tx, ty] = figure(g, crew.kite, t, kx, ky + pull * 14, KITE_SCALE, { shadow: false });
     const thread = g.createLinearGradient(0, 120, 0, 190); thread.addColorStop(0, 'rgba(104,76,46,.85)'); thread.addColorStop(1, 'rgba(255,244,214,.95)'); // dark on the sky, pale on the trees
     g.strokeStyle = thread; g.lineWidth = 0.55; g.beginPath(); g.moveTo(hx, hy); g.quadraticCurveTo(lerp(hx, tx, 0.56), lerp(hy, ty, 0.42), tx, ty); g.stroke();
@@ -210,20 +217,20 @@ function drawHarvest(g, S, t, { par, crew }) { if (crew) drawGang(g, S, S.near, 
 // A gang at work, far to near: the stooks behind them, then in each lane the cutter, the bunches laid down, and the bits of
 // straw that fly when a hill comes away.
 function drawGang(g, S, G, t, dx, crew) {
-  const w = sweep(G, t), lx = (x) => (x < S.sunX ? 1 : -1), gap = STOOK * (G.m / CREW_SCALE), y0 = G.lanes[0].y, deep = 9 * (G.m / CREW_SCALE);
+  const w = sweep(G, t), lx = (x) => (x < S.sunX ? 1 : -1), gap = STOOK * (G.m / CREW_SCALE), y0 = G.lanes[0].y, deep = 10 * (G.m / CREW_SCALE);
   g.save(); g.translate(dx, 0);
   const st = stooks(G, w, gap).map((o) => ({ ...o, y: y0 - deep * 0.7 + ((o.i % 2) + 2) % 2 * deep })).sort((a, b) => a.y - b.y);
-  for (const { x, i, up, y } of st) { g.save(); g.globalAlpha = smooth(up * 1.6); g.translate(x, y); g.scale(1, 0.55 + 0.45 * smooth(up)); figure(g, crew.stook, (((i % 3) + 3) % 3) / 3 + 0.01, 0, 0, G.m * (0.8 + hash(i + 70) * 0.12), { lx: lx(x) }); g.restore(); }
+  for (const { x, i, up, y } of st) { g.save(); g.globalAlpha = smooth(up * 1.6); g.translate(x, y); g.scale(1, 0.55 + 0.45 * smooth(up)); figure(g, crew.stook, (((i % 3) + 3) % 3) / 3 + 0.01, 0, 0, metre(y) * (0.82 + hash(i + 70) * 0.12), { lx: lx(x) }); g.restore(); }
   for (const l of G.lanes) {
-    const at = cutterAt(G, w, l), c = crew[l.who] ?? crew[l.who.replace('2', '')];
+    const at = cutterAt(G, w, l), c = crew[l.who] ?? crew[l.who.replace(/\d$/, '')], m = l.m;
     for (const b of bunches(G, w, l)) {
       const k = smooth(b.g), x = lerp(b.x, nearestStook(b.x, gap), k * 0.8), fall = clamp(b.age / 0.16);
-      g.globalAlpha = 1 - k; figure(g, crew.laid, b.v / 3 + 0.01, x, l.y + 2 - (1 - fall * fall) * 0.115 * G.m - k * 5, G.m * 0.84, { shadow: false });
+      g.globalAlpha = 1 - k; figure(g, crew.laid, b.v / 3 + 0.01, x, l.y + 2 - (1 - fall * fall) * 0.115 * m - k * 5, m * 0.84, { shadow: false });
     }
     g.globalAlpha = 1;
     if (at.x > -120 && at.x < S.W + 90) {
-      figure(g, c, at.u * G.T, at.x, l.y, G.m, { lx: lx(at.x) });
-      l.cuts.forEach(([u, ahead], j) => { const age = (at.u - u) * G.T; if (age > 0 && age < 1) drawChaff(g, at.x + ahead * G.m, l.y - 0.2 * G.m, age, G.m / CREW_SCALE, at.n * 2 + j); });
+      figure(g, c, at.u * G.T, at.x, l.y, m, { lx: lx(at.x) });
+      l.cuts.forEach(([u, ahead], j) => { const age = (at.u - u) * G.T; if (age > 0 && age < 1) drawChaff(g, at.x + ahead * m, l.y - 0.2 * m, age, m / CREW_SCALE, at.n * 2 + j); });
     }
   }
   g.restore();
@@ -267,7 +274,7 @@ function drawAir(g, S, t, crew) {
   const { W, sunX } = S;
   // Two magpie-robins crossing in bounding flight: a burst of beats, then the wings shut for a short dip.
   const bird = crew?.doyelfly;
-  if (bird) for (const [y, m, v, u0] of [[112, 205, 46, 0.28], [90, 150, 39, 0.72]]) {
+  if (bird) for (const [y, m, v, u0] of [[108, 158, 44, 0.28], [88, 118, 37, 0.72]]) {
     const sp = W + 500, x = ((u0 * sp + t * v) % sp) - 120; if (x > W + 40) continue;
     const b = bounding(t + u0 * 5), shut = bird.n - bird.beat, i = b.shut > 0 ? bird.beat + Math.min(shut - 1, Math.floor(b.shut * shut)) : Math.floor(frac(b.ph) * bird.beat);
     g.save(); g.translate(x, y + Math.sin(t * 0.4 + u0 * 9) * 7 + b.y * (m / 160)); g.rotate(b.tilt); figure(g, bird, ((i + 0.5) / bird.n) * bird.T, 0, 0, m, { shadow: false }); g.restore();
@@ -308,10 +315,19 @@ function drawRiver(g, S, t, par, crew) {
   // Ripples, running glitter under the sun.
   for (let i = 0; i < W / 13; i++) { const y = HZ + 7 + (i % 9) * 2.7, x = frac(hash(i) + t * 0.004 * (1 + (i % 3))) * (W + 40) - 20, l = 5 + hash(i + 4) * 13 * ((y - HZ) / 18), a = 0.1 + 0.26 * (0.5 + 0.5 * Math.sin(t * 1.6 + i * 2.1)); g.strokeStyle = i % 3 ? `rgba(255,246,214,${a})` : `rgba(70,96,76,${a * 0.8})`; g.lineWidth = 0.6; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + l / 2, y - 0.7, x + l, y); g.stroke(); }
   for (let i = 0; i < 120; i++) { const v = hash(i + 8), y = HZ + 5 + v * 23, sp = 12 + v * 34, x = sunX + (hash(i + 50) - 0.5) * 2 * sp + Math.sin(t * 1.3 + i) * 2, a = Math.max(0, Math.sin(t * (2.2 + hash(i) * 2.6) + i * 2.4)); if (a < 0.1) continue; g.strokeStyle = `rgba(255,250,222,${a * 0.9})`; g.lineWidth = 0.35 + v * 0.35; g.beginPath(); g.moveTo(x - 1 - v * 2.4, y); g.lineTo(x + 1 + v * 2.4, y); g.stroke(); }
-  const sx = W + 60 - ((t * 2.2 + W * 0.42) % (W + 160)); g.globalAlpha = 0.9; figure(g, S.land3.sail, 0, sx + par * 4, HZ + 9, SAIL, { shadow: false }); g.save(); g.globalAlpha = 0.24; g.translate(sx + par * 4 + Math.sin(t * 1.7) * 0.7, HZ + 10); g.scale(1, -0.4); figure(g, S.land3.sail, 0, 0, 0, SAIL, { shadow: false }); g.restore(); g.globalAlpha = 1;
+  // The sailing boat, before the wind like everything here: a man at the steering oar, a woman going home, sacks of paddy round the mast.
+  const sx = ((W * (W < 900 ? 0.2 : 0.6) + t * 4.4) % (W + 170)) - 85 + par * 4, sy = HZ + 12 + Math.sin(t * 1.1 + 1) * 0.3, roll = Math.sin(t * 0.9) * 0.010 + 0.006;
+  const sailer = (gg) => {
+    gg.save(); gg.rotate(roll); const on = { shadow: false }, m = SAIL * 1.1; // the hull hides their legs
+    if (crew) { figure(gg, crew.helmsman, t, -3.0 * SAIL, -0.34 * SAIL, m, on); figure(gg, crew.passenger, t, -1.75 * SAIL, -0.14 * SAIL, m, on); }
+    melt(gg, S.land3.sail, t, 0, 0, SAIL); gg.restore();
+  };
+  g.save(); g.beginPath(); g.rect(0, sy + 1, W, 18); g.clip(); g.globalAlpha = 0.26; place(g, sx + Math.sin(t * 1.7) * 0.7, sy + 1.6, 1, -0.4, () => sailer(g)); g.restore();
+  g.save(); g.beginPath(); g.rect(0, 0, W, sy + 2.2); g.clip(); place(g, sx, sy, 1, 1, () => sailer(g)); g.restore(); // the oar goes into the water, not over it
+  g.strokeStyle = 'rgba(255,246,214,.55)'; g.lineWidth = 0.55; for (let i = 0; i < 3; i++) { const u = frac(t * 0.2 + i / 3); g.globalAlpha = (1 - u) * 0.7; g.beginPath(); g.moveTo(sx - 40 - u * 44, sy + 2.4 + u * 2); g.quadraticCurveTo(sx - 26 - u * 34, sy + 3.2 + u * 2, sx + 30 - u * 22, sy + 2.8 + u); g.stroke(); } g.globalAlpha = 1;
   // The nouka: hull, man, their broken reflection and a wake.
   const span = W + 260, base = ((W * (W < 900 ? 0.72 : 0.36) + t * 5.4) % span) - 90, bob = Math.sin(t * 1.25) * 0.5, y = HZ + 21;
-  const boat = (gg) => { gg.save(); gg.rotate(Math.sin(t * 1.25 + 0.6) * 0.008); if (crew) figure(gg, crew.boatman, t, -2.35 * NOUKA, -0.16 * NOUKA, NOUKA * 1.06, { shadow: false }); figure(gg, S.land3.nouka, 0, 0, 0, NOUKA, { shadow: false }); gg.restore(); };
+  const boat = (gg) => { gg.save(); gg.rotate(Math.sin(t * 1.25 + 0.6) * 0.008); if (crew) figure(gg, crew.boatman, t, -2.35 * NOUKA, -0.16 * NOUKA, NOUKA * 1.04, { shadow: false }); if (crew) figure(gg, crew.passenger2, t + 1.3, 1.75 * NOUKA, -0.13 * NOUKA, NOUKA * 1.04, { shadow: false }); figure(gg, S.land3.nouka, 0, 0, 0, NOUKA, { shadow: false }); gg.restore(); };
   const surge = Math.sin(TAU * (frac(t / 5.2) - 0.34)) * 2.6, x = base + surge + par * 5;
   g.save(); g.beginPath(); g.rect(0, y + 3, W, 14); g.clip(); g.globalAlpha = 0.3; place(g, x + Math.sin(t * 2) * 0.6, y + 4, 1, -0.42, () => boat(g)); g.restore();
   g.strokeStyle = 'rgba(255,246,214,.6)'; g.lineWidth = 0.7; for (let i = 0; i < 4; i++) { const u = frac(t * 0.22 + i / 4); g.globalAlpha = (1 - u) * 0.8; g.beginPath(); g.moveTo(x - 38 - u * 60, y + 5.4 + u * 4); g.quadraticCurveTo(x - 20 - u * 44, y + 7 + u * 3.6, x + 30 - u * 24, y + 6.4 + u * 1.4); g.stroke(); } g.globalAlpha = 1;

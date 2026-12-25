@@ -33,7 +33,7 @@ const webpSize = (b) => { assert.equal(b.toString('latin1', 12, 16), 'VP8X'); re
 
 test('every sheet of the harvest crew is there, and is the size crew.json says', () => {
   const crew = JSON.parse(readFileSync(new URL('./crew.json', import.meta.url), 'utf8'));
-  assert.deepEqual(Object.keys(crew), ['carrier', 'headload', 'cutter', 'cutwoman', 'carrier2', 'headload2', 'cutter2', 'boatman', 'child', 'kite', 'stook', 'laid', 'doyelfly', 'doyelperch']);
+  assert.deepEqual(Object.keys(crew), ['carrier', 'headload', 'cutter', 'cutwoman', 'carrier2', 'headload2', 'cutter2', 'cutter3', 'cutwoman2', 'boatman', 'helmsman', 'passenger', 'passenger2', 'child', 'kite', 'stook', 'laid', 'doyelfly', 'doyelperch']);
   for (const [who, c] of Object.entries(crew)) for (const size of ['l', 's']) {
     const f = new URL(`../../../../public/art/paddy/${who}-${size}.webp`, import.meta.url);
     assert.ok(existsSync(f), `${who}-${size} is missing`);
@@ -57,19 +57,19 @@ test('the country round them is there too, and wide enough for any window', () =
 
 test('the second carrier and the others keep the pace of the first, so nobody catches up', () => {
   const crew = JSON.parse(readFileSync(new URL('./crew.json', import.meta.url), 'utf8'));
-  for (const [a, b] of [['cutter', 'cutter2'], ['cutter', 'cutwoman']]) { assert.equal(crew[a].T, crew[b].T); assert.equal(crew[a].step, crew[b].step); }
+  for (const [a, b] of ['cutter2', 'cutter3', 'cutwoman', 'cutwoman2'].map((b) => ['cutter', b])) { assert.equal(crew[a].T, crew[b].T); assert.equal(crew[a].step, crew[b].step); }
 });
 
 // ---------- the cutting ----------
 const REAP = JSON.parse(readFileSync(new URL('./crew.json', import.meta.url), 'utf8'));
-const gang = () => makeGang({ W: 1447, m: 65, from: 500, at: 1010, reap: { cutter: REAP.cutter, cutwoman: REAP.cutwoman }, lanes: [{ who: 'cutwoman', y: 280, lead: 190, late: 3.9 }, { who: 'cutter', y: 300, lead: 0, late: 0.2 }] });
+const gang = () => makeGang({ W: 1447, m: 65, from: 500, at: 1010, reap: { cutter: REAP.cutter, cutwoman: REAP.cutwoman }, lanes: [{ who: 'cutwoman', y: 280, m: 58, lead: 190, late: 3.9 }, { who: 'cutter', y: 300, lead: 0, late: 0.2 }] });
 
 test('a hill goes at the moment the sickle is on it, and where the hand is', () => {
   const G = gang();
   for (const l of G.lanes) for (let i = 0; i < 40; i++) {
     const x = hillX(G, G.at, l, i), s = cutTime(G, { n: 0, s: 0, a: 0, x0: G.at }, l, x), w = sweep(G, s + 1e-6), c = cutterAt(G, w, l), [, ahead] = l.cuts[i % 2];
     assert.ok(Math.abs(c.u - l.cuts[i % 2][0]) < 1e-3, `hill ${i} is cut at ${c.u} of the round`);
-    assert.ok(Math.abs(c.x + ahead * G.m - x) < 2, `the hand is ${c.x + ahead * G.m - x} off hill ${i}`);
+    assert.ok(Math.abs(c.x + ahead * l.m - x) < 2, `the hand is ${c.x + ahead * l.m - x} off hill ${i}`);
     assert.ok(crop(G, sweep(G, s - 0.01), l, x).age < 0 && crop(G, sweep(G, s + 0.01), l, x).age > 0);
   }
 });
@@ -77,7 +77,7 @@ test('a hill goes at the moment the sickle is on it, and where the hand is', () 
 test('the cutters gain on the crop, leave stubble, bunches and stooks behind, and start again off screen', () => {
   const G = gang(), l = G.lanes[1];
   let last = -1e9;
-  for (let t = 0; t < G.first; t += 0.5) { const w = sweep(G, t), x = edge(G, w, l); assert.ok(x >= last - 1e-6 && x - last < G.d || last < -1e8); last = x; }
+  for (let t = 0; t < G.first; t += 0.5) { const w = sweep(G, t), x = edge(G, w, l); assert.ok(x >= last - 1e-6 && x - last < l.d || last < -1e8); last = x; }
   const w = sweep(G, 9);
   assert.equal(crop(G, w, l, G.from - 5).up, 1); assert.ok(crop(G, w, l, G.from - 5).age < 0, 'the next field stands');
   assert.ok(crop(G, w, l, G.at).age > 0 && crop(G, w, l, G.at + 200).age < 0);

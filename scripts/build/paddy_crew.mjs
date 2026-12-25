@@ -15,9 +15,9 @@ import sharp from 'sharp';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), at = (...p) => path.join(ROOT, ...p);
 const WORK = at('.cache/paddy'), GLB = path.join(WORK, 'glb'), FRAMES = path.join(WORK, 'frames'), OUT = at('public/art/paddy'), JSON_OUT = at('src/components/art/paddy/crew.json');
-const SIZES = { l: 146, s: 84 }, RENDER = 272, FAR = { boatman: 0.6, kite: 0.72, doyelfly: 3.84, doyelperch: 3.84 }; // pixels to a metre; the boatman and the kite are far off, so smaller; the doyel is small and near
+const SIZES = { l: 146, s: 84 }, RENDER = 272, FAR = { boatman: 0.6, helmsman: 0.36, passenger: 0.36, passenger2: 0.36, cutter3: 0.64, cutwoman2: 0.64, kite: 0.72, doyelfly: 3.84, doyelperch: 3.84 }; // pixels to a metre; the people in the boats, the far cutters and the kite are far off, so smaller; the doyel is small and near
 const BIRD = (w) => w.startsWith('doyel');
-const WHO = ['carrier', 'headload', 'cutter', 'cutwoman', 'carrier2', 'headload2', 'cutter2', 'boatman', 'child', 'kite', 'stook', 'laid', 'doyelfly', 'doyelperch'];
+const WHO = ['carrier', 'headload', 'cutter', 'cutwoman', 'carrier2', 'headload2', 'cutter2', 'cutter3', 'cutwoman2', 'boatman', 'helmsman', 'passenger', 'passenger2', 'child', 'kite', 'stook', 'laid', 'doyelfly', 'doyelperch'];
 const arg = (n) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; };
 const only = arg('--only')?.split(',') ?? WHO, packOnly = process.argv.includes('--pack');
 

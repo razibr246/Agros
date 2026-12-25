@@ -386,9 +386,10 @@ production dependencies, a container that does not start, or invalid `deploy/k8s
   pixel to each screen pixel; a slow device redraws the crop less often, never at a lower resolution (that looked blurred).
   The people are rendered 3D (MakeHuman, CC0): change `scripts/build/paddy_crew.{json,py}` and run `npm run paddy:crew`
   (Blender with MPFB); never hand-edit `public/art/paddy/*.webp` or `art/paddy/crew.json`.
-  A `2` after a name (`carrier2`) is another person at the same work, so nobody is seen twice; narrow strips skip them. The country itself (far bank, palms, boats,
+  A `2` or `3` after a name (`carrier2`) is another person at the same work, so nobody is seen twice; narrow strips skip them. The country itself (far bank, palms, boats,
   egrets, rice, the bund, clouds) is `scripts/build/paddy_land.py` over the home films' models and in the crew's light: `npm run paddy:land`, sizes and places in `land.json`.
   In the bank, 0 m stands under the sun; the river's reflection, wind and ripples are drawn on the canvas.
+  Everyone's size comes from `metre(y)` in `scene.js` (one eye height for the whole picture): never give a person or boat a size of its own. The wind blows to the right, so the sailing boat goes right, and no boat is drawn without its people.
   Who has cut what by when is `art/paddy/harvest.js` (pure, tested): a hill goes at the frame the sickle takes it, so the cutters' `CUTS`, `FREE` and
   `step` in the Blender script reach the page through `crew.json`. The doyel (footer and the home page's typed line) is `scripts/build/doyel.py`.
 - The Join page's paddy photo moves in the wind (`components/art/WindPaddy.jsx`): a WebGL2 shader over the real `goldenPaddy` photo, its field line,

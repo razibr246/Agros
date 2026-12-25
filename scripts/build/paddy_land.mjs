@@ -27,9 +27,10 @@ for (const w of only) {
   const e = { n, T, cols, ...more };
   for (const [size, k] of [['l', 1], ['s', SMALL]]) {
     const s = (PPM[w] * k) / ppm, W = Math.round(iw * s), H = Math.round(ih * s), sx = W / iw, file = at('public/art/paddy', `land-${w}-${size}.webp`);
-    const tiles = await Promise.all(Array.from({ length: n }, (_, i) => sharp(path.join(WORK, w, `${String(i).padStart(3, '0')}.png`)).resize(W, H, { kernel: 'lanczos3', fit: 'fill' }).sharpen({ sigma: 0.6, m1: 0.5, m2: 1.2 }).png().toBuffer()));
+    const crisp = (q) => (w === 'bank' ? q : q.sharpen({ sigma: 0.6, m1: 0.5, m2: 1.2 })); // not the far bank: sharpening drew a pale, broken line round its misty trees and along the horizon
+    const tiles = await Promise.all(Array.from({ length: n }, (_, i) => crisp(sharp(path.join(WORK, w, `${String(i).padStart(3, '0')}.png`)).resize(W, H, { kernel: 'lanczos3', fit: 'fill' })).png().toBuffer()));
     await sharp({ create: { width: cols * W, height: Math.ceil(n / cols) * H, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
-      .composite(tiles.map((input, i) => ({ input, left: (i % cols) * W, top: Math.floor(i / cols) * H }))).webp({ quality: size === 's' ? 72 : 78, alphaQuality: 76, effort: 6, smartSubsample: true }).toFile(file);
+      .composite(tiles.map((input, i) => ({ input, left: (i % cols) * W, top: Math.floor(i / cols) * H }))).webp({ quality: w === 'bank' ? 86 : size === 's' ? 72 : 78, alphaQuality: w === 'bank' ? 100 : 80, effort: 6, smartSubsample: true }).toFile(file);
     e[size] = { w: W, h: H, ppm: +(ppm * sx).toFixed(2), ox: +(ox * sx).toFixed(2), oy: +(oy * (H / ih)).toFixed(2) };
     console.log(path.basename(file), `${cols * W}×${Math.ceil(n / cols) * H}`, `${(statSync(file).size / 1024).toFixed(0)} KB`);
   }
