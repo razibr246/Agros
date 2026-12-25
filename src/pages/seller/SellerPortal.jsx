@@ -30,6 +30,26 @@ export function SellerOverview() {
   const db = useDokan();
   const ctx = useOutletContext() ?? {};
   const shop = ctx.me ? db.sellers.find((x) => x.accountId === ctx.me.id) : ctx.sample;
+  const udhaarKey = shop ? `agros:udhaar:${shop.id}` : null;
+  const defaultUdhaar = () => [
+    { id: 'U-1', name: 'রহিম উদ্দিন (Rahim)', amount: 1450, paid: false, note: 'ইউরিয়া ও বীজ বাকি' },
+    { id: 'U-2', name: 'কামাল হোসেন (Kamal)', amount: 820, paid: true, note: 'মসুর বীজ' },
+  ];
+  const loadUdhaar = (key) => {
+    if (!key) return defaultUdhaar();
+    try {
+      const saved = JSON.parse(localStorage.getItem(key) || 'null');
+      if (Array.isArray(saved)) return saved;
+    } catch { /* ignore */ }
+    return defaultUdhaar();
+  };
+  const [udhaar, setUdhaar] = useState(() => loadUdhaar(udhaarKey));
+  const [uName, setUName] = useState('');
+  const [uAmt, setUAmt] = useState('');
+  const [copiedSlip, setCopiedSlip] = useState(null);
+  useEffect(() => {
+    setUdhaar(loadUdhaar(udhaarKey));
+  }, [udhaarKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!shop) {
     return (
@@ -96,22 +116,9 @@ export function SellerOverview() {
   }));
   const checkedLicCount = licenceEntries.filter((l) => l.state === 'checked').length;
   const trustScore = Math.min(99, 62 + checkedLicCount * 12 + (score.stars ? Math.round(score.stars * 2) : 6));
-  const udhaarKey = `agros:udhaar:${shop.id}`;
-  const [udhaar, setUdhaar] = useState(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(udhaarKey) || 'null');
-      if (Array.isArray(saved)) return saved;
-    } catch { /* ignore */ }
-    return [
-      { id: 'U-1', name: 'রহিম উদ্দিন (Rahim)', amount: 1450, paid: false, note: 'ইউরিয়া ও বীজ বাকি' },
-      { id: 'U-2', name: 'কামাল হোসেন (Kamal)', amount: 820, paid: true, note: 'মসুর বীজ' },
-    ];
-  });
-  const [uName, setUName] = useState('');
-  const [uAmt, setUAmt] = useState('');
   const saveUdhaar = (next) => {
     setUdhaar(next);
-    try { localStorage.setItem(udhaarKey, JSON.stringify(next)); } catch { /* ignore */ }
+    try { if (udhaarKey) localStorage.setItem(udhaarKey, JSON.stringify(next)); } catch { /* ignore */ }
   };
   const addUdhaar = (e) => {
     e.preventDefault();
@@ -125,7 +132,6 @@ export function SellerOverview() {
 
   const lowStockItems = listings.filter((l) => !categoryOf(l.category)?.service && l.stock <= 10);
   const lowStock = lowStockItems.length;
-  const [copiedSlip, setCopiedSlip] = useState(null);
   const copyText = (key, text) => {
     try { navigator.clipboard?.writeText(text); } catch { /* ignore */ }
     setCopiedSlip(key);
