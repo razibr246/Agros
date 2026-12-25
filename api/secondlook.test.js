@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import handler from './platform.js';
-import { secondLook } from './_secondlook.js';
+import { secondLook, findCropOnline, joinFinds, withOpen } from './_secondlook.js';
 import { resetPool } from './_keypool.js';
 
 const res = () => { const out = { code: 200, headers: {}, body: null }; return { out, setHeader(k, v) { out.headers[k] = v; }, status(c) { out.code = c; return this; }, json(b) { out.body = b; return this; } }; };
@@ -25,11 +25,29 @@ test('the route refuses a bad photo, an unknown crop and an empty list before an
 }));
 
 test('the vote keeps only a listed crop and a listed problem, and none of the model’s own words', () => withKey(async () => {
-  const asked = answers({ crop_signs: 'x', crop_seen: 'wheat', signs: 'spray 2 ml per litre', lookalikes: 'x', pick: 'brown_rust', clear: true });
-  assert.deepEqual(await secondLook({ image, crop: 'wheat', known }), { crop_seen: 'wheat', crop_ok: true, pick: 'brown_rust', clear: true });
+  const asked = answers({ crop_signs: 'x', crop_seen: 'wheat', signs: 'spray 2 ml per litre', lookalikes: 'x', pick: 'brown_rust', others: ['brown_rust', 'spray_now'], proof: 'cause_seen', clear: true });
+  assert.deepEqual(await secondLook({ image, crop: 'wheat', known }), { crop_seen: 'wheat', crop_ok: true, pick: 'brown_rust', clear: true, others: [], proof: 'cause_seen' });
+  answers({ crop_seen: 'wheat', pick: 'brown_rust', proof: 'general_symptom', clear: true });
+  assert.equal((await secondLook({ image, crop: 'wheat', known })).clear, false, 'yellow or wilted alone is never clear');
   assert.doesNotMatch(JSON.stringify(asked[0].contents), /phone model/i);
   answers({ crop_seen: 'moonflower', pick: 'spray_now', clear: 'yes' });
-  assert.deepEqual(await secondLook({ image, crop: 'wheat', known }), { crop_seen: null, crop_ok: null, pick: null, clear: false });
+  assert.deepEqual(await secondLook({ image, crop: 'wheat', known }), { crop_seen: null, crop_ok: null, pick: null, clear: false, others: [], proof: null });
+}));
+
+test('the open model helps beside Gemini: its pick joins the list to compare, and two that name the same crop are sure', () => {
+  const v = { pick: 'brown_rust', others: ['tan_spot'], clear: true };
+  assert.deepEqual(withOpen(v, { pick: 'blast' }), { pick: 'brown_rust', others: ['blast', 'tan_spot'], clear: true });
+  for (const o of [null, { pick: 'brown_rust' }, { pick: 'healthy' }, { pick: null }]) assert.equal(withOpen(v, o), v);
+  assert.deepEqual(joinFinds({ crops: ['bean', 'soybean'], sure: false }, { crops: ['bean'], sure: false }), { crops: ['bean', 'soybean'], sure: true });
+  assert.deepEqual(joinFinds({ crops: ['bean'], sure: true }, { crops: ['soybean'], sure: true }), { crops: ['bean', 'soybean'], sure: true });
+  assert.equal(joinFinds(null, { crops: ['bean'], sure: true }).sure, false); assert.equal(joinFinds(null, null), null);
+});
+
+test('asked only which crop it is, it gives listed crops and nothing of its own', () => withKey(async () => {
+  answers({ signs: 'spray 2 ml', crops: ['tomato', 'moonflower', 'potato'], sure: true });
+  assert.deepEqual(await findCropOnline({ image }), { crops: ['tomato', 'potato'], sure: true });
+  assert.deepEqual((await post({ image, find: true })).body, { crops: ['tomato', 'potato'], sure: true });
+  resetPool(); answers({ crops: ['moonflower'], sure: true }); assert.equal(await findCropOnline({ image }), null);
 }));
 
 test('every rice season counts as rice', () => withKey(async () => {
@@ -43,7 +61,7 @@ test('Gemini and Gemma look at the same time; Gemma is used when Gemini fails or
   const main = { crop_seen: 'wheat', pick: 'healthy', clear: true };
   assert.equal((await run(async () => { await new Promise((r) => setTimeout(r, 40)); return said(main); })).pick, 'healthy');
   assert.deepEqual([...new Set(asked)].sort(), ['gemini', 'gemma']);
-  const helper = { crop_seen: 'rice', crop_ok: null, pick: 'brown_rust', clear: false };
+  const helper = { crop_seen: 'rice', crop_ok: null, pick: 'brown_rust', clear: false, others: [], proof: null };
   assert.deepEqual(await run(async () => ({ ok: false, status: 503, json: async () => ({}) })), helper);
   assert.deepEqual(await run(() => new Promise((r) => setTimeout(() => r(said(main)), 400)), { mainMs: 30 }), helper);
 }));

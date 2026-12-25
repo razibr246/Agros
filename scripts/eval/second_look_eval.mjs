@@ -9,6 +9,7 @@ import sharp from 'sharp';
 import { secondLook, CROPS } from '../../api/_secondlook.js';
 import { CROP_CLASS_NAMES } from '../../src/engine/cropModels.js';
 import { isHealthyClass } from '../../src/engine/doctorModel.js';
+import { problemsFor, combine, optionsWith } from '../../src/engine/secondLook.js';
 
 const [mode, ownFile, outFile, per = '4'] = process.argv.slice(2), ROOT = new URL('../../', import.meta.url).pathname;
 const read = (f) => JSON.parse(readFileSync(f, 'utf8')), got = existsSync(outFile) ? read(outFile) : {}, seen = {};
@@ -16,13 +17,13 @@ const few = (k) => (seen[k] = (seen[k] ?? 0) + 1) <= +per;
 const listOf = (crop) => Object.entries(CROP_CLASS_NAMES[crop] ?? {}).filter(([k]) => !isHealthyClass(k)).map(([key, v]) => ({ key, en: v.en }));
 const jobs = mode === 'crops'
   ? read(`${ROOT}scripts/eval/crop_photos.json`).photos.filter((p) => existsSync(`${ROOT}.cache/crop_photos/${p.id}.jpg`) && few(p.crop)).map((p, i) => ({ id: p.id, truth: p.crop, chosen: i % 2 ? CROPS[(CROPS.indexOf(p.crop) + 7) % CROPS.length] : p.crop, file: `${ROOT}.cache/crop_photos/${p.id}.jpg` }))
-  : [read(ownFile)].flat().filter((r) => r.split === 'held' && few(`${r.crop}/${r.want}`)).map((r) => ({ id: r.id, r, chosen: r.crop, file: `${ROOT}.cache/web_photos/photos/${r.id}.jpg`, known: Object.keys(r.views.centre.probs).filter((k) => !isHealthyClass(k)).map((key) => ({ key, en: CROP_CLASS_NAMES[r.crop]?.[key]?.en ?? key })) }));
-const queue = jobs.filter((j) => !got[j.id]); let failed = 0;
-await Promise.all(Array.from({ length: 8 }, async () => {
-  while (queue.length && failed < 10) {
+  : [read(ownFile)].flatMap((x) => x.rows ?? x).filter((r) => r.split === 'held' && few(`${r.crop}/${r.want}`)).map((r) => ({ id: r.id, r, chosen: r.crop, file: `${ROOT}.cache/web_photos/photos/${r.id}.jpg`, known: problemsFor(r.crop) })); // the list the app sends
+const queue = jobs.filter((j) => !got[j.id]), awake = setInterval(() => {}, 1000), end = Date.now() + 240_000; let failed = 0;
+await Promise.all(Array.from({ length: +(process.env.AT_ONCE ?? 6) }, async () => {
+  while (queue.length && Date.now() < end) {
     const j = queue.shift(), image = (await sharp(j.file).rotate().resize(1024, 1024, { fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 85 }).toBuffer()).toString('base64');
     const a = await secondLook({ image, crop: j.chosen, known: j.known ?? listOf(j.chosen), ...(process.env.LOOK_MODELS ? { models: process.env.LOOK_MODELS.split(',') } : {}) });
-    if (a) { got[j.id] = a; writeFileSync(outFile, JSON.stringify(got)); } else failed++;
+    if (a) { got[j.id] = a; writeFileSync(outFile, JSON.stringify(got)); } else { failed++; queue.push(j); await new Promise((r) => { setTimeout(r, 8_000); }); }
   }
 }));
 const n = (xs, f) => `${xs.filter(f).length}/${xs.length}`, done = jobs.filter((j) => got[j.id]).map((j) => ({ ...j, a: got[j.id] }));
@@ -34,4 +35,10 @@ if (mode === 'crops') {
   const said = (j) => j.r.views.centre.said, ok = (j) => j.a.pick === j.r.want, agree = done.filter((j) => j.a.pick === said(j)), clear = done.filter((j) => j.a.clear && !['healthy', 'other', null].includes(j.a.pick));
   console.log(`${done.length} photos: phone ${n(done, (j) => said(j) === j.r.want)}, second look ${n(done, ok)}, when clear ${n(clear, ok)}, both agree ${n(agree, ok)}, agree or clear ${n([...new Set([...agree, ...clear])], ok)}; crop doubted ${n(done, (j) => j.a.crop_ok === false)}`);
 }
-console.log('no answer', failed);
+if (mode === 'problems') { // through the app's own rule: what RECORD in src/engine/secondLook.js states
+  const phoneOf = (j) => { const c = j.r.views.centre, ranked = Object.entries(c.probs).map(([id, prob]) => ({ id, prob })).sort((a, b) => b.prob - a.prob); return { ranked, probs: c.probs, top: ranked[0], sure: Boolean(c.sure), healthy: isHealthyClass(ranked[0]?.id ?? '') }; };
+  const x = done.map((j) => { const phone = phoneOf(j); return { ...j, c: combine(j.chosen, phone, j.a), shown: optionsWith(j.chosen, phone, j.a).map((o) => o.id) }; });
+  for (const level of ['agree', 'second']) { const l = x.filter((j) => j.c?.level === level && j.c.named); console.log(level, n(l, (j) => j.c.named.id === j.r.want)); }
+  console.log('shown', n(x, (j) => j.shown.includes(j.r.want) || (j.c?.named?.id === j.r.want)), 'levels', JSON.stringify(x.reduce((a, j) => ({ ...a, [j.c?.level]: (a[j.c?.level] ?? 0) + 1 }), {})));
+}
+console.log('no answer', failed, 'left', queue.length); clearInterval(awake); process.exit(0);

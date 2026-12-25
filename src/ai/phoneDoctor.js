@@ -53,6 +53,14 @@ export async function runPhoneModel(dataUrl, model, { cropKnown = false } = {}) 
   return { quality, gate, phone: gatedAnswer(read, CLASS_GATES[model]) };
 }
 
+/** The phone's own crop check in full: { ranked: [{ id, prob }], sure } (sure as the check of a chosen crop counts it), or null. */
+export async function cropRead(dataUrl) {
+  if (!MODELS.gate) return null;
+  const { checkCropPhoto } = await import('./tomatoDoctor');
+  const res = await checkCropPhoto(dataUrl, 'gate', { cut: MODELS.gate.cut ?? Infinity, names: GATE_NAMES, version: fileVersion(MODELS, 'gate') });
+  return res?.ranked?.length ? { ranked: res.ranked.map(({ id, prob }) => ({ id, prob })), sure: !gateVerdict(null, res).unsure } : null;
+}
+
 /** Which crop the phone's own crop check sees in a photo (an id of GATE_NAMES), or null when it cannot tell. */
 export async function cropInPhoto(dataUrl) {
   if (!MODELS.gate) return null;

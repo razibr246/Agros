@@ -9,7 +9,7 @@ import { ALWAYS, CALL_CENTRE, stepsFor } from '../../engine/doctorAnswer';
 import { diseaseCard } from '../../engine/diseaseCard';
 
 const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
-const KIND_BN = { fungus: 'ছত্রাকের', bacterium: 'ব্যাকটেরিয়ার', virus: 'ভাইরাসের', phytoplasma: 'ফাইটোপ্লাজমার', alga: 'শৈবালের', pest: 'পোকা বা মাকড়ের' };
+const KIND_BN = { fungus: 'ছত্রাকের', bacterium: 'ব্যাকটেরিয়ার', virus: 'ভাইরাসের', phytoplasma: 'ফাইটোপ্লাজমার', alga: 'শৈবালের', pest: 'পোকা বা মাকড়ের', nematode: 'কৃমির', oomycete: 'ছত্রাকের মতো জীবাণুর', soil: 'পুষ্টি, পানি বা আবহাওয়ার সমস্যার' };
 
 function Part({ title, children }) {
   return (
@@ -51,16 +51,25 @@ const List = ({ items }) => (
 );
 
 /** What to do: this problem's checked steps, then what is always safe, then the next crop. Never empty. */
-export function Solution({ steps, shared = false, video = null }) {
+export function Solution({ steps, shared = false, video = null, ifIt = null }) {
   const { T } = useStore();
   const say = (l) => l.map((x) => ({ en: x.en, text: T(x.bn, x.en) }));
   return (
     <>
+      {ifIt && <p className="mb-2 font-semibold">{T(`যদি এটি ${ifIt.bn} হয়:`, `If it is ${ifIt.en}:`)}</p>}
       <p className="font-semibold">{steps.now.length ? (shared ? T('রোগ নিশ্চিত হওয়ার আগেই যা করা নিরাপদ', 'Safe to do before the problem is certain') : T('এখন যা করবেন (ওষুধ ছাড়া)', 'Do now (no spray)'))
         : T('এই সমস্যার জন্য ওষুধ ছাড়া কোনো ধাপ সরকারি উৎসে পাইনি। এখন এটুকু করুন', 'No checked source gives a spray-free step for this problem. For now')}</p>
       <List items={[...say(steps.now), ...say(ALWAYS)]} />
-      {steps.next.length > 0 && <><p className="mt-3 font-semibold">{T('পরের ফসলের জন্য', 'For the next crop')}</p><List items={say(steps.next)} /></>}
+      {steps.medicine?.length > 0 && (
+        <div className="mt-4 border-t border-border pt-3">
+          <p className="font-semibold">{T('ওষুধ দিয়ে, যদি সত্যিই এই সমস্যা হয়', 'With a medicine, if it really is this problem')}</p>
+          <p className="mt-1">{T('সরকারি নির্দেশিকায় এর জন্য এই ওষুধের নাম আছে: ', 'The government guide names these for it: ')}<b>{steps.medicine.map((m) => T(m.bn, m.en)).join(T(' অথবা ', ' or '))}</b>{T('। এগুলো ওষুধের মূল উপাদানের নাম, বোতলের গায়ে লেখা থাকে।', '. These are the active ingredients, printed on the bottle.')}</p>
+          <List items={say(steps.rules)} />
+        </div>
+      )}
+      {steps.next.length > 0 && <div className="mt-4 border-t border-border pt-3"><p className="font-semibold">{T('পরের ফসলে যা করবেন', 'For the next crop')}</p><List items={say(steps.next)} /></div>}
       {video && <p className="mt-3"><b>{T('ভিডিও: ', 'Video: ')}</b><a className="text-primary-800 underline" href={video.url} target="_blank" rel="noreferrer">{video.title}</a> <span className="text-[13px] text-muted">· {T(video.by.bn, video.by.en)}</span></p>}
+      {steps.lent && <p className="mt-2 text-[13px] text-muted">{T('এই ফসলের জন্য আলাদা ধাপ নির্দেশিকায় কম আছে; কিছু ধাপ অন্য ফসলে একই রোগের জন্য লেখা।', 'The guide says little for this crop; some steps are what it gives for the same problem on other crops.')}</p>}
       {steps.from.length > 0 && <p className="mt-2 text-[13px] text-muted">{T(`ধাপের উৎস: ${steps.from.map((x) => x.bn).join(', ')}। আমাদের সহজ ভাষায় লেখা।`, `Steps from ${steps.from.map((x) => x.en).join(', ')}, in our own words.`)}</p>}
     </>
   );
@@ -72,10 +81,10 @@ export function MatchedProblem({ crop, id }) {
   return <div className="mt-2 space-y-3 text-[15px] leading-6"><div><b>{T('কেন হয়', 'Why it happens')}</b><Cause card={card} /></div><Solution steps={stepsFor(crop, id)} video={card?.guide?.video} /></div>;
 }
 
-export default function AnswerCard({ a, quality = null, harvestMiss = null, withheld = null, online, onRetryOnline, onCrop, onKeepCrop, officer, onChakra, compare = null, dae = null, children }) {
+export default function AnswerCard({ a, found = null, quality = null, harvestMiss = null, withheld = null, online, onRetryOnline, onCrop, onKeepCrop, officer, onChakra, compare = null, dae = null, children }) {
   const { s, T, L } = useStore();
   const n = (x) => (s.lang === 'bn' ? num(x, 'bn') : x);
-  const sick = a.state === 'named' || a.state === 'unsure', rec = a.second?.measured ? a.record : null, seen = T(a.crop.name.bn, cap(a.crop.name.en));
+  const sick = a.state === 'named' || a.state === 'unsure', rec = a.record, seen = T(a.crop.name.bn, cap(a.crop.name.en));
   const sureLine = a.sure === 'both' ? T('ফোনের মডেল আর অনলাইন AI, দুটিই একই কথা বলছে।', 'The phone model and the online AI say the same.')
     : a.sure === 'likely' ? T('ফোনের মডেল বেশ নিশ্চিত।', 'The phone model is fairly sure.')
     : a.by === 'online' ? T('অনলাইন AI এটি দেখছে; ফোনের মডেল নিশ্চিত নয়।', 'The online AI sees this; the phone model is not sure.')
@@ -97,6 +106,7 @@ export default function AnswerCard({ a, quality = null, harvestMiss = null, with
             <>
               <p className="text-[20px] font-bold leading-7">{harvestMiss ? T(`এটি ${harvestMiss.bn}-এর ছবি মনে হচ্ছে না`, `This does not look like a ${harvestMiss.en.toLowerCase()}`) : seen}</p>
               <p className="mt-1">{harvestMiss ? T('পাতা হলে ছবির নিচে "পাতা বা গাছ" বেছে নিন, নইলে কাছ থেকে আবার তুলুন।', 'For a leaf choose “Leaf or plant” under the photo, or take a closer photo.')
+                : found && found !== 'farmer' ? T(`প্রথমে ${a.crop.chosen.bn} মনে হয়েছিল, কিন্তু ভালো করে দেখে মিলছে না। তাই রোগের নাম বলা হলো না।`, `It first looked like ${a.crop.chosen.en}, but a closer look does not agree, so no problem is named.`)
                 : T(`আপনি বেছেছেন ${a.crop.chosen.bn}, কিন্তু ছবিটি মিলছে না। তাই রোগের নাম বলা হলো না।`, `You chose ${a.crop.chosen.en}, but the photo does not match, so no problem is named.`)}</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {a.crop.switchTo && !harvestMiss && <Button onClick={() => onCrop(a.crop.switchTo)}>{T(`${a.crop.name.bn} হিসেবে দেখুন`, `Check it as ${a.crop.name.en}`)}</Button>}
@@ -106,7 +116,8 @@ export default function AnswerCard({ a, quality = null, harvestMiss = null, with
           ) : (
             <>
               <p className="text-[20px] font-bold leading-7">{seen}</p>
-              <p className="text-[14px] text-muted">{a.crop.how === 'seen' ? T('✓ ছবির সঙ্গে মিলেছে', '✓ Matches the photo') : T('আপনার বাছাই; শুধু ছবি দেখে নিশ্চিত হওয়া যায়নি', 'Your choice; the photo alone could not confirm it')}</p>
+              <p className="text-[14px] text-muted">{found && found !== 'farmer' ? (found === 'both' || (found !== 'guess' && a.crop.how === 'seen') ? T('✓ ছবি দেখে চিনেছি। ভুল হলে ছবির উপরে "ফসল বদলান" চাপুন।', '✓ Recognised from the photo. If it is wrong, tap “Change crop” above the photo.') : T('ছবি দেখে মনে হচ্ছে, নিশ্চিত নয়। ভুল হলে ছবির উপরে "ফসল বদলান" চাপুন।', 'It looks like this, not certain. If it is wrong, tap “Change crop” above the photo.'))
+                : a.crop.how === 'seen' ? T('✓ ছবির সঙ্গে মিলেছে', '✓ Matches the photo') : T('আপনার বাছাই; শুধু ছবি দেখে নিশ্চিত হওয়া যায়নি', 'Your choice; the photo alone could not confirm it')}</p>
             </>
           )}
         </Part>
@@ -119,11 +130,12 @@ export default function AnswerCard({ a, quality = null, harvestMiss = null, with
             : a.sick?.verdict === 'sick' ? T('গাছটি অসুস্থ, তবে রোগের নাম নিশ্চিত নয়', 'The plant looks sick, but which problem is not certain') : T('রোগের নাম নিশ্চিত নয়', 'The problem is not certain')}</p>
           {a.state === 'healthy' && <p className="mt-1">{T('আরও কয়েকটি গাছ দেখুন। দাগ বা পোকা পেলে কাছ থেকে আবার ছবি দিন।', 'Look at a few more plants. If you find spots or insects, take another close photo.')}</p>}
           {a.problem && <p className="mt-1">{sureLine}{rec && ` ${T(`পরীক্ষায় এমন উত্তর ${n(rec.n)}টির মধ্যে ${n(rec.right)}টিতে ঠিক ছিল।`, `In our test, answers like this were right ${rec.right} times out of ${rec.n}.`)}`}</p>}
-          {a.problem && a.second?.named && !a.second.measured && <p className="mt-1 text-[14px] text-muted">{T('এই ফসলে কতবার ঠিক হয়, তা এখনো মাপা হয়নি।', 'How often this is right on this crop has not been measured yet.')}</p>}
+          {a.problem && a.second?.named && !rec && <p className="mt-1 text-[14px] text-muted">{T('এই ফসলে কতবার ঠিক হয়, তা এখনো মাপা হয়নি।', 'How often this is right on this crop has not been measured yet.')}</p>}
           {a.note?.maybe && <p className="mt-1">{a.note.rival ? T(`ফোনের মডেল বলছে ${a.note.rival.bn}, অনলাইন AI বলছে ${a.note.maybe.bn}। দুই মত দুই রকম হলে কোনটি ঠিক আগে থেকে বলা যায় না, তাই নিচের ছবির সঙ্গে মিলিয়ে দেখুন আর কর্মকর্তাকে পাঠান।`, `The phone model says ${a.note.rival.en}; the online AI says ${a.note.maybe.en}. When they differ like this, neither can be trusted alone: compare the pictures below and send it to your officer.`)
             : a.note.phone ? T(`ফোনের মডেল অন্য নাম বলছে: ${a.note.maybe.bn}। তাই ওষুধের আগে মিলিয়ে নিন।`, `The phone model says something else: ${a.note.maybe.en}. Compare before any spray.`)
             : T(`অনলাইন AI-এর ধারণা: ${a.note.maybe.bn}${a.note.conflict ? ', কিন্তু ফোনের মডেল তা মনে করে না' : ''}।`, `The online AI’s idea: ${a.note.maybe.en}${a.note.conflict ? ', but the phone model does not agree' : ''}.`)}</p>}
           {withheld && <p className="mt-1">{T(`এই ফসলের ফোনের মডেল অন্য খামারের ছবিতে ${n(withheld.sure)}টি নিশ্চিত উত্তরের মাত্র ${n(withheld.right)}টিতে ঠিক ছিল, তাই তার অনুমান দেখানো হয় না।`, `On other farms’ photos only ${withheld.right} of this crop model’s ${withheld.sure} sure answers were right, so its guesses are not shown.`)}</p>}
+          {sick && a.bars.length > 0 && a.second && a.by !== 'both' && <p className="mt-3 text-[14px] text-muted">{T('ফোনের মডেলের নিজের অনুমান:', 'The phone model’s own guesses:')}</p>}
           {sick && a.bars.length > 0 && (
             <ul className="mt-3 grid gap-1.5" aria-label={T('ফোনের মডেলের কাছাকাছি নাম', 'The phone model’s closest names')}>
               {a.bars.map((x, i) => (
@@ -145,9 +157,9 @@ export default function AnswerCard({ a, quality = null, harvestMiss = null, with
       {sick && (a.card || a.kind) && <Part title={T('কেন হয়', 'Why it happens')}><Cause card={a.card} kind={a.kind} /></Part>}
       {sick && (
         <Part title={T('সমাধান', 'What to do')}>
-          <Solution steps={a.steps} shared={a.shared} video={a.sure === 'both' || a.sure === 'likely' ? a.card?.guide?.video : null} />
+          <Solution steps={a.steps} shared={a.shared} ifIt={a.ifIt} video={a.sure === 'both' || a.sure === 'likely' ? a.card?.guide?.video : null} />
           {dae}
-          <p className="mt-3 flex gap-2 text-[14px] font-semibold text-amber-900"><AlertTriangle size={17} className="mt-0.5 shrink-0" aria-hidden="true" />{T('এটি অনুমান, রোগ নির্ণয় নয়। কোন ওষুধ, কতটুকু, তা কৃষি কর্মকর্তা বলবেন।', 'This is an estimate, not a diagnosis. Your agriculture officer names any spray and dose.')}</p>
+          <p className="mt-3 flex gap-2 text-[14px] font-semibold text-amber-900"><AlertTriangle size={17} className="mt-0.5 shrink-0" aria-hidden="true" />{T('এটি অনুমান, রোগ নির্ণয় নয়। ওষুধ কেনার আগে কৃষি কর্মকর্তাকে দেখান।', 'This is an estimate, not a diagnosis. Show your agriculture officer before buying a medicine.')}</p>
         </Part>
       )}
       {(sick || a.state === 'other_crop') && (

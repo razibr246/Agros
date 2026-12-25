@@ -28,6 +28,7 @@
 //   R12_UNPLANNED_VISIT  to an officer, says "I will go to his field tomorrow" when the officer said no such thing (live, 25 Dec 2026)
 //   (unpromised() is a rewording, not a rule: it takes "soon" out of "the office will answer soon", which nobody promised)
 //   R9_STATUS_COLOUR      says the app's own code as if it were the water ("আজ পানি সবুজ", "the colour is red"); plainWater() puts it in words
+//   R13_UNLISTED_MEDICINE  names a crop medicine that nothing the app gave, and the person, named (data/knowledge/medicines.js lists the names)
 //   R10_UNSOURCED_STEP    for a sick crop, tells the farmer to drain, prune, uproot or burn when nothing the app gave says so (live,
 //                         24 Dec 2026: "drain the field" for rice blast, whose checked step is to keep water standing)
 //   R4_CONFIDENCE_CEILING not a problem with the answer: the evidence itself is sample, saved or missing, so the
@@ -37,6 +38,7 @@
 import { overclaims } from './visualEvidence.js';
 import { looseDates, statedDates } from './replyDates.js';
 import { bnDigits } from './dates.js';
+import { ACTIVES } from '../data/knowledge/medicines.js';
 
 export const RAIN_OFFSET_MM = 5; // the same 5 mm the field water card uses for "rain may make up the shortfall"
 export const MAX_ATTEMPTS = 2; // first answer plus one retry, as in the original validator loop
@@ -601,6 +603,15 @@ export function unsourcedSteps(reply, data = {}, message = '') {
   return out;
 }
 
+// R13: a crop medicine may be named only when the guide's own list (or another section given) names it, or the person did.
+const nameOf = (m) => new RegExp(`${m.on.source}|${m.en.split(' ')[0] === 'a' ? 'copper (?:oxychloride|fungicide)|bordeaux' : m.en}`, 'iu');
+const MEDICINES = Object.entries(ACTIVES).map(([id, m]) => ({ id, re: nameOf(m) }));
+export function unlistedMedicines(reply, data = {}, message = '') {
+  const given = nfc(`${JSON.stringify(data)} ${message}`), out = [];
+  for (const [index, x] of sentences(reply).entries()) for (const m of MEDICINES) if (m.re.test(nfc(x)) && !m.re.test(given)) out.push({ id: m.id, index });
+  return out;
+}
+
 // R12: Chakra goes nowhere, and only the officer decides on a visit. An officer who spoke of going may have it worded in the first person.
 const I_WILL = /(?:নেব|যাব|আসব|করব|দেখব|জানাব|দেব)ো?(?![\u0980-\u09FF])|\b(?:I|we)(?:'ll| will| shall| am going to| are going to)\b/iu;
 const GOING = /(?:যাব|আসব)ো?(?![\u0980-\u09FF])|(?<![\u0980-\u09FF])গি[^\s।]{1,3}(?![\u0980-\u09FF])|\b(?:visit|go to|come to|go and see|drop by)\b/iu;
@@ -659,6 +670,9 @@ export function checkReply({ reply = '', proposals = [], data = {}, role = 'farm
     const acts = [...new Set(loosely.map((x) => x.act))].join(', ');
     problems.push(problem('R10_UNSOURCED_STEP', sources.length ? 'note' : 'fix', 'রোগের জন্য এমন মাঠের কাজ বলা হয়েছে যা অ্যাপের কোনো সূত্রে নেই', `For a sick crop it tells the farmer to ${acts}, which nothing in the app's data says; give only the steps in the data, or say to mark the plants and show the officer`));
   }
+
+  const unlisted = unlistedMedicines(reply, data, message);
+  if (unlisted.length) problems.push(problem('R13_UNLISTED_MEDICINE', sources.length ? 'note' : 'fix', 'এমন ওষুধের নাম বলা হয়েছে যা অ্যাপের কোনো সূত্রে নেই', `Names a crop medicine (${[...new Set(unlisted.map((x) => x.id))].join(', ')}) that nothing in the app's data names; name only those in crop_solution, or say the officer will choose`));
 
   // V1: Crop Doctor decides what the photo shows; Chakra may not turn a weak visual guess into a confident diagnosis.
   const visual = data.crop_doctor_last?.visual ?? null;
@@ -748,6 +762,10 @@ export function repairReply(reply, problems, data, lang = 'en') {
     // the message is not needed again: the check already found this to be about a sick crop
     const drop = new Set(unsourcedSteps(out, data, 'disease').map((x) => x.index));
     out = [...sentences(out).filter((_, i) => !drop.has(i)), lang === 'en' ? 'Mark the affected plants and show a close photo to your agriculture officer before doing more.' : 'আক্রান্ত গাছে চিহ্ন দিন, আর কিছু করার আগে কাছ থেকে তোলা ছবি কৃষি কর্মকর্তাকে দেখান।'].join(' ');
+  }
+  if (ids.has('R13_UNLISTED_MEDICINE')) {
+    const drop = new Set(unlistedMedicines(out, data).map((x) => x.index));
+    out = [...sentences(out).filter((_, i) => !drop.has(i)), lang === 'en' ? 'Your agriculture officer will say which medicine, after seeing the problem.' : 'কোন ওষুধ লাগবে, তা রোগ দেখে কৃষি কর্মকর্তা বলবেন।'].join(' ');
   }
   if (ids.has('G1_UNGROUNDED_NUMBER') || ids.has('G2_UNGROUNDED_DATE')) {
     // The model was asked twice and still states a figure or a day the app does not have: that sentence is not sent.

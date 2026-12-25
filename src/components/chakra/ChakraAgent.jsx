@@ -396,6 +396,7 @@ function PhotoAnswerCard({ d, size, waiting }) {
         <div className="mt-2">
           <div className="font-bold text-white">{T('এখন যা করবেন', 'What to do now')}</div>
           <ul className="mt-1 list-disc space-y-1 pl-5">{steps.map((x) => <li key={x.en}>{L(x)}</li>)}</ul>
+          {d.medicine?.length > 0 && <><div className="mt-2 font-bold text-white">{T('ওষুধ দিয়ে, যদি সত্যিই এই সমস্যা হয়', 'With a medicine, if it really is this problem')}</div><p className="mt-1">{d.medicine.map((x) => L(x)).join(T(' অথবা ', ' or '))}</p><ul className="mt-1 list-disc space-y-1 pl-5">{d.rules.map((x) => <li key={x.en}>{L(x)}</li>)}</ul></>}
           {d.next?.length > 0 && <><div className="mt-2 font-bold text-white">{T('পরের মৌসুমে', 'Next season')}</div><ul className="mt-1 list-disc space-y-1 pl-5">{d.next.map((x) => <li key={x.en}>{L(x)}</li>)}</ul></>}
           {d.from?.length > 0 && <p className="mt-1.5 text-[12.5px] text-white/60">{T('সূত্র', 'Source')}: {d.from.map((x) => L(x)).join(', ')}</p>}
         </div>

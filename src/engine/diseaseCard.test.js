@@ -30,8 +30,9 @@ test('every TNAU entry keeps its URL, and a cause kind is read from the page, ne
 });
 
 test('a class with no page gets no cause and needs the officer; healthy gets no card', () => {
-  const c = diseaseCard('lentil', 'ascochyta_blight');
-  assert.equal(c.kind, null); assert.equal(c.agent, null); assert.equal(c.officerNeeded, true);
+  assert.equal(diseaseCard('guava', 'dot').kind, null);
+  const c = diseaseCard('lentil', 'ascochyta_blight'); // its name says a fungus, but no page of ours does
+  assert.equal(c.kind, 'fungus'); assert.equal(c.agent, null); assert.equal(c.officerNeeded, true);
   assert.equal(diseaseCard('boro', 'healthy'), null);
 });
 

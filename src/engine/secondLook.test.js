@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { combine, optionsWith, asCloud, cropSeen, problemsFor, RECORD } from './secondLook.js';
+import { combine, optionsWith, asCloud, cropSeen, problemsFor, RECORD, shownRecord } from './secondLook.js';
 import { MODEL_FOR } from './cropModels.js';
 import { visualEvidence } from './visualEvidence.js';
 import { officerRoute, officerRequest } from './doctorRouting.js';
@@ -62,4 +62,13 @@ test('every crop of the doctor can be asked about, has a name and has problems t
   for (const c of Object.values(MODEL_FOR)) { assert.ok(CROPS.includes(c), c); assert.ok(cropSeen(c)?.bn, c); assert.ok(problemsFor(c).length, c); }
   assert.equal(CROPS.length, 37);
   assert.deepEqual([cropSeen('other_plant').known, cropSeen('cannot_tell')], [false, null]);
+});
+
+test('a wider crop shows its own record, and agreement there has no number because it was not measured', () => {
+  const p = (id) => ({ ranked: [{ id, prob: 0.5 }], probs: { [id]: 0.5 } }), clear = { crop_ok: true, crop_seen: 'okra', pick: 'aphid', clear: true, others: [] };
+  const second = combine('okra', null, clear);
+  assert.deepEqual([second.level, second.record], ['second', RECORD.guide]);
+  assert.equal(combine('okra', p('aphid'), clear).record, null);
+  assert.equal(shownRecord('okra').guide, true); assert.equal(shownRecord('wheat').guide, false);
+  assert.ok(RECORD.guide.right / RECORD.guide.n < 0.95);
 });

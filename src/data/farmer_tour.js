@@ -204,11 +204,11 @@ export const FARMER_TOUR = [
   // ── crop doctor ──
   { chapter: 'doctor', path: '/farmer/doctor', at: 'doc-photo',
     title: { bn: 'ফসলের ডাক্তার: ছবি দিন', en: 'Crop doctor: add a photo' },
-    say: { bn: 'ফসল বেছে, দিনের আলোয় কাছ থেকে দাগ বা পোকার স্পষ্ট ছবি দিন। Ask Agros AI-তে টিক দিলে আগে এই ফোনে Agros-এর নিজের মডেল দেখে, তারপর দ্বিতীয় মতের জন্য ছবিটি অনলাইন AI-তে যায়। চাইলে শুধু ফোনেই দেখা যায়।', en: 'Pick the crop and add a clear close-up in daylight. Tick Ask Agros AI: Agros’s own model reads it on this phone first, then the photo goes to an online AI for a second opinion. You can keep it on the phone only.' },
+    say: { bn: 'ফসল বাছতে হবে না, ছবি দেখে অ্যাপ নিজেই চিনবে। দিনের আলোয় কাছ থেকে দাগ বা পোকার স্পষ্ট ছবি দিন। Ask Agros AI-তে টিক দিলে আগে এই ফোনে Agros-এর নিজের মডেল দেখে, তারপর দ্বিতীয় মতের জন্য ছবিটি অনলাইন AI-তে যায়। চাইলে শুধু ফোনেই দেখা যায়।', en: 'No need to pick the crop: the app reads it from the photo. Add a clear close-up in daylight. Tick Ask Agros AI: Agros’s own model reads it on this phone first, then the photo goes to an online AI for a second opinion. You can keep it on the phone only.' },
     why: { bn: 'দোকান থেকে আন্দাজে ভুল ওষুধ কিনে টাকা নষ্ট না করে আগে জেনে নিন সমস্যাটা কী।', en: 'Find out what the problem is before spending money on a wrong spray from the shop.' } },
   { chapter: 'doctor', path: '/farmer/doctor', at: 'doc-result',
     title: { bn: 'এক কার্ডে ফসল, রোগ, কারণ, সমাধান', en: 'Crop, problem, cause and what to do in one card' },
-    say: { bn: 'কোন ফসল, কী রোগ বা পোকা আর কতটা নিশ্চিত, কেন হয়, আর ওষুধ ছাড়া এখন কী করবেন। নিশ্চিত না হলে পাশাপাশি ছবি মিলিয়ে দেখুন, আর এক চাপে ছবিটি কৃষি কর্মকর্তার তালিকায় দিন।', en: 'Which crop, which disease or pest and how sure, why it happens, and what to do now without a spray. When it is not sure, compare the photos side by side, and put the photo on your officer’s list with one tap.' },
+    say: { bn: 'কোন ফসল, কী রোগ বা পোকা আর কতটা নিশ্চিত, কেন হয়, আর কী করবেন: ওষুধ ছাড়া, ওষুধ দিয়ে, আর পরের ফসলে। নিশ্চিত না হলে পাশাপাশি ছবি মিলিয়ে দেখুন, আর এক চাপে ছবিটি কৃষি কর্মকর্তার তালিকায় দিন।', en: 'Which crop, which disease or pest and how sure, why it happens, and what to do: without a medicine, with one, and for the next crop. When it is not sure, compare the photos side by side, and put the photo on your officer’s list with one tap.' },
     why: { bn: 'রাতেও প্রথম ধারণা পান, আর চূড়ান্ত কথা বলেন আসল কৃষি কর্মকর্তা।', en: 'A first idea even at night, and the final word from a real agriculture officer.' } },
   { chapter: 'doctor', path: '/farmer/doctor', at: 'doc-context',
     title: { bn: 'পাশে আপনার জমির তথ্য', en: 'Your field’s facts beside it' },

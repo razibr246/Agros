@@ -187,7 +187,8 @@ Every picture is a live page at [agroscongress.vercel.app](https://agroscongress
 | Live AI answers through the number check | 24 of 24 questions, 12 in Bangla and 12 in English (23 Dec 2026) |
 | Right passage found first, 65 farmer questions | 60 of 65; in the top three 63 of 65 |
 | Crop doctor's first guess on web photos it never saw | mustard 33/34, potato 10/11, mango 33/39, maize 23/33, eggplant 8/12, tomato 25/47, wheat 26/53, banana 12/25, **rice 5/11** |
-| Phone model and a second AI name the same problem | right on 31 of 35 photos |
+| Phone model and a second AI name the same problem, 9 crops | right on 28 of 31 photos (26 Dec 2026) |
+| Online AI alone on the other crops, held-back government guide photos | sure answers right on 66 of 85; the real problem in the short list on 137 of 169, 27 crops (26 Dec 2026) |
 | Phone-size pages without an error; pages that open offline | 11 of 11; 3 of 3 (24 Dec 2026) |
 | Cost of one AI answer | Tk 0.33 to 1.57 |
 

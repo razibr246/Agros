@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import handler, { openHost, salvage } from './agent.js';
+import { onDuty } from './_openHost.js';
 
 function response() {
   return {
@@ -382,10 +383,14 @@ test('a clean first answer is sent at once and the helpers are never asked', asy
   assert.equal(res.statusCode, 200); assert.equal(res.body.provider, 'gemini'); assert.deepEqual([...new Set(asked)], ['gemini']);
 });
 
-test('by default every model is asked at the same time, and the main one is sent when it is as good', async () => {
+test('by default Gemini, Gemma and one open model start together; the others stand by, so their free units last the day', async () => {
   const { res, asked } = await helped({ gemini: GOOD, gemma: GOOD, host: GOOD }, { host: true, mode: null });
   assert.equal(res.statusCode, 200); assert.equal(res.body.provider, 'gemini');
-  assert.deepEqual([...new Set(asked)].sort(), ['gemini', 'gemma', 'host']); assert.deepEqual(Object.keys(asked.host).sort(), ['@cf/google/gemma-4-26b-a4b-it', '@cf/openai/gpt-oss-20b', '@cf/qwen/qwen3.8-27b', '@cf/zai-org/glm-4.7-flash']); // Gemma at both hosts
+  assert.deepEqual([...new Set(asked)].sort(), ['gemini', 'gemma', 'host']); assert.equal(Object.keys(asked.host).length, 1); assert.ok(!asked.host['@cf/google/gemma-4-26b-a4b-it']); // Google's Gemma answered
+  const all = await helped({ gemini: 503, gemma: 503, host: GOOD }, { host: true, mode: null }); // a main model fails: everybody helps
+  assert.equal(all.res.statusCode, 200); assert.ok(Object.keys(all.asked.host).length > 1);
+  assert.deepEqual([0, 1, 2, 3, 4].map((n) => onDuty(['qwen', 'glm', 'gptoss'], n)), ['glm', 'gptoss', 'glm', 'qwen', 'glm']);
+  assert.equal(onDuty(['llama'], 3), 'llama'); assert.equal(onDuty([], 1), null);
 });
 
 test('Gemma answers when Gemini is out', async () => {
@@ -405,6 +410,7 @@ test('an open model is told the shape of the answer, and one that names it diffe
   assert.match(asked.system, /exactly these keys: \{"reply"/);
   assert.equal(asked.host['@cf/qwen/qwen3.8-27b'].chat_template_kwargs.enable_thinking, false);
   assert.equal(asked.host['@cf/openai/gpt-oss-20b'].reasoning_effort, 'low');
+  assert.ok(asked.host['@cf/qwen/qwen3.8-27b'].messages.reduce((n, m) => n + m.content.length, 0) <= 12_000);
   assert.equal(res.statusCode, 200); assert.equal(res.body.reply, GOOD);
 });
 
@@ -426,7 +432,6 @@ test('the free host stands in when Google\'s Gemma is busy, and Agros\'s own Lla
     assert.equal(res.statusCode, 200);
     assert.ok(asked.lora, 'the adapter was named'); assert.equal(asked.lora.lora, 'llama-agros-chakra');
     assert.match(asked.lora.messages[0].content, /^You are Chakra Agent inside Agros/);
-    assert.ok(asked.host['@cf/qwen/qwen3.8-27b'].messages.reduce((n, m) => n + m.content.length, 0) <= 12_000);
   } finally { delete process.env.AGROS_CF_LORA; }
 });
 

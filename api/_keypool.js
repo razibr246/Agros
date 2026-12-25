@@ -21,6 +21,7 @@ const cool = new Map(); // `${key}|${scope}` -> time the key may be tried again
 const fails = new Map(); // `${key}|${scope}` -> consecutive failures (the circuit breaker)
 const MINUTE = 60_000, HOUR = 3_600_000;
 const SPENT_LIMIT = 3;
+const REFUSED_LIMIT = 6; // keys of one project share its 15 a minute, so when six in a row say "wait" the others mostly do too (26 Dec 2026: one photo knocked on 50 keys)
 const BUSY_LIMIT = 3, BUSY_REST = 45_000; // three keys told "high demand" or left waiting: it is the model, not the keys
 const TOO_BUSY = [503, 504, 529];
 let turn = Math.floor(Math.random() * 100_000); // each server starts somewhere else
@@ -34,9 +35,12 @@ export function geminiKeys(env = process.env) {
 // How long a refused key rests: Google's 429 says whether the per-minute or the per-day limit was hit, and for the minute how soon to
 // come back ("retryDelay": "5s"). A key rested 65 s for that until 24 Dec 2026, so with two keys 14 quick questions left five unanswered.
 const toldToWait = (b) => { const s = Number(b.match(/"retryDelay":\s*"(\d+(?:\.\d+)?)s"/)?.[1]); return s >= 0 ? Math.min(MINUTE + 5_000, Math.ceil(s * 1000) + 500) : MINUTE + 5_000; };
+// "Resource has been exhausted (e.g. check quota)", with no quota named, is a crowd of a few seconds on Google's side, not a spent key: it rested
+// a key 10 minutes until 26 Dec 2026, so a busy moment put every key to sleep.
+const isCrowd = (status, b = '') => status === 429 && /resource has been exhausted/i.test(b) && !/quotaId|per\s*(day|minute)/i.test(b);
 export function restFor(status, body = '') {
   const b = String(body);
-  if (status === 429) return /per\s*day|daily|PerDay/i.test(b) ? 6 * HOUR : /per\s*minute|PerMinute/i.test(b) ? toldToWait(b) : /limit:\s*0\b/.test(b) ? 24 * HOUR : 10 * MINUTE;
+  if (status === 429) return /per\s*day|daily|PerDay/i.test(b) ? 6 * HOUR : /per\s*minute|PerMinute/i.test(b) ? toldToWait(b) : /limit:\s*0\b/.test(b) ? 24 * HOUR : isCrowd(status, b) ? 15_000 : toldToWait(b);
   if (status === 401 || status === 403) return 24 * HOUR; // a dead or unauthorised key
   if (status === 402) return 24 * HOUR; // no credits
   return 0;
@@ -118,20 +122,20 @@ export async function poolCall(scope, attempt, { keys: own = null, hedgeMs = 0, 
     if (r.status === 200) { fails.set(`${key}|${scope}`, 0); return { ok: true, value: r.value, key, index }; }
     const rest = r.restMs ?? restFor(r.status, r.body ?? r.error); // a provider may say how long to rest
     if (rest) markRest(key, scope, rest); else failed(key, scope);
-    if (r.status === 429 && rest >= 6 * HOUR) spent++;
-    if (TOO_BUSY.includes(r.status)) busy++;
+    if (r.status === 429) { refused++; if (rest >= 6 * HOUR) spent++; }
+    if (TOO_BUSY.includes(r.status) || isCrowd(r.status, String(r.body ?? r.error ?? ''))) busy++;
     last = { ok: false, status: r.status, error: r.error ?? `status ${r.status}` };
     // A request the provider rejects as malformed fails the same on every key: stop rather than spend them all.
     if (r.status === 400) return { stop: true };
     return null;
   };
-  let next = 0, spent = 0, busy = 0; // spent: keys of this call whose daily quota is gone; busy: keys the model did not answer in time
+  let next = 0, spent = 0, busy = 0, refused = 0; // spent: keys of this call whose daily quota is gone; busy: keys the model did not answer in time
   while (next < queue.length || running.size) {
     // Three keys in a row out for the day: let the caller try its next model now. The other keys are not marked, so the
     // next request goes on from them (23 Dec 2026: 17 spent keys, tried one by one, held the first answer for 9-12 s).
     // The voice passes its own limit: its next model is much slower than one more refusal (0.3 s).
     // The same for a model under high demand (25 Dec 2026: one recording went from key to key for 100 s). It then rests a moment for all.
-    const over = spent >= spentLimit || busy >= busyLimit;
+    const over = spent >= spentLimit || busy >= busyLimit || refused >= Math.max(REFUSED_LIMIT, spentLimit);
     if (over && !running.size) { if (busy >= busyLimit && !own) markRest('*', scope, BUSY_REST); return last; }
     if (!running.size) { if (Date.now() >= until) return last; start(queue[next++]); }
     const race = [...running].map((e) => e.p.then((x) => ({ e, x })));

@@ -7,7 +7,9 @@
 // a spray is for the officer to name. A class with no matching page gets no cause (never guessed) and goes to the officer.
 import TNAU from '../data/knowledge/tnau_diseases.json' with { type: 'json' };
 import { controlFor } from './diseaseControl.js';
-import { CROP_CLASS_NAMES, MODEL_FOR } from './cropModels.js';
+import { MODEL_FOR } from './cropModels.js';
+import { problemName } from './problems.js';
+import { isHealthyClass } from './doctorModel.js';
 import { solutionFor } from './cropSolution.js';
 
 // model class -> the TNAU page for that same disease (by its title). Only classes that mean one disease are listed:
@@ -31,8 +33,15 @@ const PESTS = new Set(['aphid', 'fruit_shoot_borer', 'mite', 'stem_fly', 'hispa'
 export const KIND_NAMES = {
   fungus: { bn: 'ছত্রাক', en: 'a fungus' }, oomycete: { bn: 'ছত্রাকের মতো জীবাণু', en: 'a fungus-like organism (water mould)' }, bacterium: { bn: 'ব্যাকটেরিয়া', en: 'a bacterium' }, virus: { bn: 'ভাইরাস', en: 'a virus' },
   phytoplasma: { bn: 'ফাইটোপ্লাজমা', en: 'a phytoplasma' }, alga: { bn: 'শৈবাল', en: 'an alga' },
-  pest: { bn: 'পোকা বা মাকড়', en: 'an insect or mite pest' },
+  pest: { bn: 'পোকা বা মাকড়', en: 'an insect or mite pest' }, nematode: { bn: 'কৃমি', en: 'a nematode (a tiny worm)' },
+  soil: { bn: 'পুষ্টি, পানি বা আবহাওয়ার সমস্যা', en: 'a feeding, water or weather problem, not a germ' },
 };
+
+// The sort of cause a problem's own name states: a rust is a fungus and a mosaic a virus by definition. A name that states none gives none.
+const NAME_SAYS = [['alga', /alga|red_rust/], ['nematode', /nematode|root_knot/], ['virus', /virus|viral|mosaic|crinkle/], ['bacterium', /bacteri|moko/], ['oomycete', /down(e)?y.?mildew|white_rust/],
+  ['pest', /mite|spider|(^|_)bug|beetle|insect|caterpillar|holed|weevil|diabrotica|helopeltis|aphid|scale_insect|pest(?!alo)/],
+  ['fungus', /rust|mildew|smut|ant(h)?racnose|septoria|alternaria|cercospora|phyllosticta|sigatoka|cordana|pestalotiopsis|fusarium|stemphylium|ascochyta|fung|leaf_mold|gr[ae]y_mold|target_spot|tan_spot|purple_blotch/], ['soil', /deficiency|herbicide/]];
+export const kindByName = (id) => NAME_SAYS.find(([, re]) => re.test(String(id).toLowerCase()))?.[0] ?? null;
 
 /** What kind of organism a TNAU page says causes the disease, read from its own words (null when it does not say). */
 export function kindOf(e) {
@@ -62,15 +71,16 @@ export function safeSteps(text) {
  * Returns null for a healthy leaf. Fields left null mean no fetched page says them (the UI says "ask your officer").
  */
 export function diseaseCard(crop, id, { season } = {}) {
-  if (!id || /healthy/.test(id)) return null;
+  if (!id || isHealthyClass(id)) return null;
   const model = MODEL_FOR[crop] ?? crop;
-  const name = CROP_CLASS_NAMES[model]?.[id] ?? { bn: id.replace(/_/g, ' '), en: id.replace(/_/g, ' ') };
+  const name = problemName(model, id) ?? { bn: id.replace(/_/g, ' '), en: id.replace(/_/g, ' ') };
   const dae = controlFor(model, id, { season }) ?? (name.key ? controlFor(model, name.key, { season }) : null);
   const re = TNAU_FOR[model]?.[id];
   const t = re ? TNAU.entries.find((e) => e.crop === model && re.test(e.name)) : null;
   const pest = PESTS.has(id);
   const guide = solutionFor(model, id); // the government guide's steps, in the app's words (engine/cropSolution.js)
-  const kind = (pest ? 'pest' : t ? kindOf(t) : null) ?? guide?.kind ?? null;
+  const sourced = (pest ? 'pest' : t ? kindOf(t) : null) ?? guide?.kind ?? null;
+  const kind = sourced ?? (model === 'papaya' && id === 'ring_spot' ? 'virus' : kindByName(id));
   const { steps, sprayLeftOut } = t ? safeSteps(t.management) : { steps: [], sprayLeftOut: false };
   const sources = [
     dae && { name: 'DAE BAMIS (Bangladesh)', url: dae.url, tag: 'RECORD' },
@@ -87,6 +97,6 @@ export function diseaseCard(crop, id, { season } = {}) {
     guide,
     sources, complete: Boolean(kind && (dae || guide || steps.length)),
     // with no DAE text, the spray (if any) is the officer's to name; with no cause at all, the whole case is
-    officerNeeded: !dae || !kind,
+    officerNeeded: !dae || !sourced, // a cause known only from the problem's name is not a page
   };
 }

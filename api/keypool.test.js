@@ -152,3 +152,13 @@ test('a key without a search quota is asked without search next time, and two of
   assert.equal(maySearch(keys[2], Date.now() + 2 * 3_600_000), true);
   resetPool();
 });
+
+test('a crowd on Google\'s side is not a spent key: a short rest, and the caller goes on after three', async () => {
+  resetPool();
+  const crowd = '{"error":{"code":429,"message":"Resource has been exhausted (e.g. check quota).","status":"RESOURCE_EXHAUSTED"}}';
+  assert.equal(restFor(429, crowd), 15_000);
+  let asked = 0;
+  const r = await poolCall('crowd-test', async () => { asked++; return { status: 429, body: crowd }; }, { keys: Array.from({ length: 20 }, (_, i) => `k${i}`) });
+  assert.equal(r.ok, false); assert.equal(asked, 3);
+  resetPool();
+});

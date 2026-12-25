@@ -88,6 +88,8 @@ The live forecast and the Sentinel-2 pictures on the Today page are fetched in t
 | `sync:voice` | `sync-voice.mjs` | The voice brain, into `services/voice-agent/` |
 | — | `fetch/krishoker_janala.mjs`, `fetch/bari_handbook.mjs` | Check that every step in `src/data/knowledge/disease_remedies.js` is on its page in the government guide (`--check`) or BARI's handbook (needs the read text in `.cache/bari_handbook/`) |
 | `design:voice` | `design-bangla-voice.mjs` | Creates a reusable Gemini voice persona for conversational Bangladeshi female Bangla; saves a preview WAV to `.cache/voice/` and prints the voice ID to configure |
+| — | `build/crop_problems.mjs` | Write `src/data/knowledge/crop_problems.json`: the wider problem list, steps and medicine kinds of 37 crops, from the government picture guide and the sources in `build/crop_problem_extra.mjs` |
+| — | `eval/guide_photos_eval.mjs`, `eval/find_crop_eval.mjs` | How often the online look names the guide's problems, and the crop when the farmer says nothing |
 | `films:home` | `build/home_films.mjs`, `build/film/` | The home page's 3D films (Blender and ffmpeg, hours): `public/film/`, `src/data/media/home_films.json` |
 | `paddy:crew` | `build/paddy_crew.mjs`, `build/paddy_crew.py`, `build/doyel.py`, `build/paddy_crew.json` | The people and the doyel in the home footer landscape (and the typed line's doyel), posed and rendered in Blender: `public/art/paddy/*.webp`, `src/components/art/paddy/crew.json` |
 | `paddy:land` | `build/paddy_land.mjs`, `build/paddy_land.py`, `build/film/world.py` | The country round them: far bank, palms, boats, egrets, rice hills, the bund and clouds: `public/art/paddy/land-*.webp`, `src/components/art/paddy/land.json` |

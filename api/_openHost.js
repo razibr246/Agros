@@ -19,6 +19,11 @@ export function openHost(env = process.env) {
   const token = env.AI_GATEWAY_API_KEY;
   return token ? { id: 'vercel', url: 'https://ai-gateway.vercel.sh/v1/chat/completions', token, models: { qwen: env.QWEN_MODEL || 'alibaba/qwen4-35b-a3b', llama: env.LLAMA_MODEL || 'meta/llama-4-scout' } } : null;
 }
+// Whose turn it is to answer beside the main models. All three on every question spent the day's free units in about 17 questions, and
+// then none of them worked until 6 in the morning (live, 26 Dec 2026). One a question, the cheapest twice as often, makes them last
+// about 60; the others stand by and start after STANDBY_MS, or at once when a main model fails or its answer does not pass the check.
+export const TURNS = ['glm', 'gptoss', 'glm', 'qwen'], STANDBY_MS = 10_000;
+export const onDuty = (names, n = Math.floor(Math.random() * TURNS.length)) => { const t = TURNS.filter((x) => names.includes(x)); return t.length ? t[n % t.length] : names[0] ?? null; };
 // How much an open model thinks first. Qwen, GLM and Gemma can skip it (Qwen came too late to be used); GPT-OSS cannot, so it thinks little.
 export const thinkLess = (model) => (/qwen3\.8|glm-4\.7|gemma-4/.test(model) ? { chat_template_kwargs: { enable_thinking: false } } : /gpt-oss/.test(model) ? { reasoning_effort: 'low' } : {});
 // The dearest model reads half as much: about two thirds of a question's units were Qwen's.

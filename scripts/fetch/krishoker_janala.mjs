@@ -50,7 +50,8 @@ export function parseProblem(html) {
   return out;
 }
 
-if (process.argv[1] === new URL(import.meta.url).pathname) {
+/** Every problem of the guide, from the cache or, for a page not kept yet, from the site. */
+export async function readGuide() {
   const crops = new Map();
   for (let c = 1; c <= 6; c++) {
     const h = await page(`category/${c}`); if (!h) continue;
@@ -66,12 +67,18 @@ if (process.argv[1] === new URL(import.meta.url).pathname) {
         const name = lines((c.match(/<strong>([\s\S]*?)<\/strong>/) ?? [])[1] ?? '').join(' ');
         const body = (c.match(/<div class="card-body">([\s\S]*?)<div class="row mt-3">/) ?? [])[1] ?? '';
         const photos = [...c.matchAll(/<img src="([^"]+\/storage\/problems\/[^"]+)"/g)].map((m) => m[1]);
-        if (name) entries.push({ id: `kj-${ids[i]}-${k + 1}`, cropId: ids[i], cropName: crops.get(ids[i]).name, name, ...parseProblem(body), photos: photos.length, url: `${SITE}/crop/${ids[i]}/list` });
+        if (name) entries.push({ id: `kj-${ids[i]}-${k + 1}`, cropId: ids[i], cropName: crops.get(ids[i]).name, name, ...parseProblem(body), photos: photos.length, photoUrls: [...new Set(photos)], url: `${SITE}/crop/${ids[i]}/list` });
       });
     }
   }));
   entries.sort((a, b) => a.cropId - b.cropId || a.id.localeCompare(b.id, 'en', { numeric: true }));
   if (entries.length < 300) throw new Error(`only ${entries.length} problems read; the site may have changed.`);
+  entries.crops = crops.size;
+  return entries;
+}
+
+if (process.argv[1] === new URL(import.meta.url).pathname) {
+  const entries = await readGuide();
   const nfc = (x) => x.normalize('NFC'), rx = (r) => new RegExp(nfc(r.source), 'u');
   const KIND = { fungus: /ছত্রাক|ছক্রাক/, bacterium: /ব্যাকটেরিয়া/, virus: /ভাইরাস/, pest: /পোকা|মাকড়|মাছি|উইভিল|বিটল|এফিড/ };
   const SPRAY = rx(/স্প্রে|গ্রাম|মি\.? ?লি|নাশক|শোধন/);
@@ -84,7 +91,7 @@ if (process.argv[1] === new URL(import.meta.url).pathname) {
     if (r.kind && !rx(KIND[r.kind]).test([e.name, ...e.signs, ...e.other].join(' '))) bad.push(`${crop}/${id}: the page does not say ${r.kind}`);
     if (SPRAY.test(advice) !== r.spray) bad.push(`${crop}/${id}: spray should be ${!r.spray}`);
   }
-  console.log(`${crops.size} crops and ${entries.length} problems on the site; ${pages} used here with ${steps} steps; ${bad.length} not supported by their page`);
+  console.log(`${entries.crops} crops and ${entries.length} problems on the site; ${pages} used here with ${steps} steps; ${bad.length} not supported by their page`);
   bad.forEach((b) => console.log(' -', b));
   if (bad.length) process.exitCode = 1;
 }

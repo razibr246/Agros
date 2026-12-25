@@ -65,3 +65,10 @@ test('two strong opinions name neither, and the cause never comes from the other
   assert.equal(b.state, 'named'); assert.equal(b.problem.id, 'leaf_scald'); assert.equal(b.kind, null);
   assert.equal(b.shared, false, 'the phone’s bacterial steps are not shown under a fungus');
 });
+
+test('on a crop that is only a guess the phone alone names nothing and advises nothing drastic; the online look may agree', () => {
+  const out = { phone: phone('maize', [['common_rust', 0.97], ['maize_streak_virus', 0.02]], { gated: true, sure: true }), gate: seen };
+  const a = doctorAnswer('maize', out, null, { guessed: true });
+  assert.equal(a.state, 'unsure'); assert.equal(a.problem, null); assert.ok(!a.steps.now.some((s) => ['pull_plants', 'drain_week'].includes(s.id)));
+  assert.equal(doctorAnswer('maize', out, { pick: 'common_rust', clear: true, crop_ok: true, crop_seen: 'maize' }, { guessed: true }).by, 'both');
+});

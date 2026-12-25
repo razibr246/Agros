@@ -37,8 +37,8 @@ export const TOOLS = [
   },
   {
     name: 'get_crop_solution',
-    title: 'What to do about a crop problem, without a spray',
-    description: 'The farming steps for one disease or pest on one crop (what to do now and for the next crop), in Bangla and English, checked against the Bangladesh government guide Krishoker Janala and the BARI handbook, with links. Never names a spray or dose: it says when the guide has one, for the agriculture officer. Without a name, lists the problems it covers for the crop.',
+    title: 'What to do about a crop problem, with and without a medicine',
+    description: 'The farming steps for one disease or pest on one crop (what to do now and for the next crop), in Bangla and English, checked against the Bangladesh government guide Krishoker Janala and the BARI handbook, with links. `medicine` holds the active ingredients the guide names for that problem, with `medicineRules` that must be said with them; never a brand or a dose, and the agriculture officer confirms the problem first. Without a name, lists the problems it covers for the crop.',
     inputSchema: { type: 'object', additionalProperties: false, required: ['crop'], properties: { crop: CROP, name: { type: 'string', minLength: 2, maxLength: 60, description: 'the problem in English or Bangla, e.g. late_blight, ব্লাস্ট' } } },
     run: ({ crop, name }) => {
       const s = name ? solutionFor(crop, String(name).toLowerCase().replace(/[\s-]+/g, '_')) ?? solutionInText(name, crop) : null;

@@ -14,7 +14,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { poolCall, firstModel, maySearch, searchRefused, geminiKeys, restFor, markRest, available, soonest, spentForToday } from './_keypool.js';
 import { ollamaConfig, ollamaChat } from './_ollama.js';
-import { openHost, thinkLess, copyChars, hostRest, firstAnswer } from './_openHost.js';
+import { openHost, thinkLess, copyChars, hostRest, onDuty, STANDBY_MS } from './_openHost.js';
 import { AGROS_SYSTEM } from '../src/engine/agrosModel.js';
 export { openHost };
 import { parseBody } from './_body.js';
@@ -126,7 +126,7 @@ How you work:
 - data.rag_grade, when present, is how well the app's own search found passages for this question: "ambiguous" means two passages fit about equally, so use the one about the person's crop and place; "not_found" means the knowledge base probably has no passage for it, so do not answer from an unrelated passage: say the app's knowledge does not cover it, or use web search on the allowed official sources.
 - When something should be done, call propose_action. You cannot send anything yourself, and you must not claim you did: say you have prepared it and that it goes once allowed or approved. Propose at most two actions per turn.
 - Farmer problems (pests such as পোকা, disease, water, cold): give two or three things to do today without chemicals, and propose report_problem so the upazila officer sees it. Chemicals only as DAE/BARI recommend, by active ingredient group, with "follow the label and ask your officer first"; never a dose of your own, never a banned pesticide. When recommending any chemical spray, always include PPE (mask/gloves) and Pre-Harvest Interval (PHI) waiting days.
-- Crop photos: crop_doctor_last.visual is the app's evidence record for the photo. Its level decides how sure you may sound: "confirmed" lets you name the problem as the likely cause and go on to DAE control advice; "healthy" lets you say the leaf looks healthy; "likely", "possible" or "unknown" mean you say "may be" / "হতে পারে", list the candidates, give no spray or chemical, and suggest showing the field to the officer; "not_this_crop" or "unreadable" mean you name no disease and ask for a clear close-up. Never raise the level yourself. When crop_doctor_last has looks, say first whether the plant looks sick and, if looks.sort is given, that it is probably a fungus, bacteria, virus or pest. When it has solution.now or safe_steps, those are the checked steps without a spray: tell the farmer two or three of them for today, in your own words, and add none that is not there. crop_solution holds the same kind of checked steps for a problem the person named in words: use them first, and say the officer should confirm the problem.
+- Crop photos: crop_doctor_last.visual is the app's evidence record for the photo. Its level decides how sure you may sound: "confirmed" lets you name the problem as the likely cause and go on to DAE control advice; "healthy" lets you say the leaf looks healthy; "likely", "possible" or "unknown" mean you say "may be" / "হতে পারে", list the candidates, give no spray or chemical, and suggest showing the field to the officer; "not_this_crop" or "unreadable" mean you name no disease and ask for a clear close-up. Never raise the level yourself. When crop_doctor_last has looks, say first whether the plant looks sick and, if looks.sort is given, that it is probably a fungus, bacteria, virus or pest. When it has solution.now or safe_steps, those are the checked steps without a spray: tell the farmer two or three of them for today, in your own words, and add none that is not there. crop_solution holds the same kind of checked steps for a problem the person named in words: use them first, and say the officer should confirm the problem. Give both ways when it has them: first the steps without a medicine, then crop_solution.medicine_kinds_in_the_guide by name with the conditions in its spray field, then one step for the next crop from next_season. Never name a medicine that is not in that list.
 - Answer in the language you are told, in two to four short spoken sentences (your answer is read aloud): no lists, no markdown, no unexplained Latin names. Keep one thought per sentence and let punctuation create natural pauses.
 - In Bangla, speak pure, warm standard Bangladeshi Bangla (প্রমিত বাংলাদেশি বাংলা, Dhaka tone) like a trusted Bangladeshi agronomy companion talking face to face — never an official notice, broadcast, or West Bengal/Kolkata speaker. Address the person as আপনি; use familiar Bangladeshi farming words and units (বিঘা, শতক, মণ, কেজি, টাকা, উপজেলা). Mix short and medium sentences with natural punctuation pauses. Natural turns such as আচ্ছা or তাহলে are fine when they fit, never as filler. Use Bengali digits (০–৯). Avoid repeated greetings, stiff textbook phrasing, literal translation, or Kolkata/West Bengal wording: always use পানি (not জল), গোসল (not স্নান), দাওয়াত (not নিমন্ত্রণ), নাস্তা (not জলখাবার), ফোন দেবেন, উনারা.${dialectNote}
 - In English, speak pure, warm modern British English (UK spelling, grammar, and phrasing: fertiliser, programme, litre, metre, kilometre, neighbour, colour, analyse, centre, autumn, plough, maize, aubergine, courgette) — crisp and reassuring for listeners in Bangladesh and the UK, never Americanisms (avoid fertilizer, color, gotten, awesome, realize).
@@ -269,9 +269,18 @@ async function hfAnswer({ role, contents, dialect = null }) {
   return null;
 }
 
-// Gemma runs at two places at the same moment, Google and Cloudflare, and the first good answer is kept: on Google alone it was too
-// late on 3 of 4 live questions (24 Dec 2026).
-const gemmaAnswer = (q) => { const host = openHost(); return firstAnswer([googleGemma(q), ...(host?.gemma ? [openAnswer('gemma', host, q)] : [])]); };
+// Gemma has two homes. Google's comes first (every key has a free allowance of its own); Cloudflare's is asked when Google's fails or is
+// slow, because its free daily units are also what Qwen, GLM and GPT-OSS live on (api/_openHost.js).
+const GEMMA_SECOND_MS = 6_000;
+const good = (v) => Boolean(v && !v.error);
+async function gemmaAnswer(q) {
+  const host = openHost(), google = googleGemma(q).catch(() => null);
+  if (!host?.gemma) return await google ?? { status: 502, error: 'Gemma unavailable' };
+  const early = await Promise.race([google, new Promise((r) => { setTimeout(r, GEMMA_SECOND_MS, null); })]);
+  if (good(early)) return early;
+  const second = openAnswer('gemma', host, q).catch(() => null);
+  return Promise.race([google.then((v) => (good(v) ? v : second)), second.then((v) => (good(v) ? v : google))]).then((v) => v ?? { status: 502, error: 'Gemma unavailable' });
+}
 async function googleGemma({ role, contents, dialect = null }) {
   let last = { status: 502, error: 'Gemma unavailable' };
   for (const model of gemmaModels()) {
@@ -606,19 +615,19 @@ export default async function handler(req, res) {
   const withRetry = (prev, failed) => [...contents,
     { role: 'model', parts: [{ text: JSON.stringify({ reply: prev.reply, proposals: prev.proposals }) }] },
     { role: 'user', parts: [{ text: retryNote(failed.problems) }] }];
-  const open = openHost();
+  const open = openHost(), duty = open ? onDuty(Object.keys(open.models)) : null;
   const members = [
     gemini && { name: 'gemini', run: () => geminiChain({ role, contents, deep, dialect }), again: (prev, failed) => geminiChain({ role, dialect, contents: withRetry(prev, failed) }) },
     hasClaude && { name: 'claude', run: claudeAnswer, again: (prev) => { messages.push({ role: 'assistant', content: prev.content }, { role: 'user', content: retryNote(check(prev).problems) }); return claudeAnswer(); } },
     gemmaModels().length && (gemini || open?.gemma) && { name: 'gemma', helper: true, run: () => gemmaAnswer({ role, contents, dialect }), again: (prev, failed) => gemmaAnswer({ role, dialect, contents: withRetry(prev, failed) }) },
-    ...(open ? Object.keys(open.models).map((name) => ({ name, helper: true, run: () => openAnswer(name, open, { role, contents, dialect, deep }),
+    ...(open ? Object.keys(open.models).map((name) => ({ name, helper: true, wait: name === duty || only.length || deep ? 0 : STANDBY_MS, run: () => openAnswer(name, open, { role, contents, dialect, deep }),
       again: (prev, failed) => openAnswer(name, open, { role, dialect, contents: withRetry(prev, failed) }) })) : []),
     process.env.HF_TOKEN && { name: 'hf', helper: true, run: async () => (await hfAnswer({ role, contents, dialect })) ?? { error: 'no open model answered' }, again: async (prev, failed) => (await hfAnswer({ role, dialect, contents: withRetry(prev, failed) })) ?? { error: 'no open model answered' } },
     metaKeys().length && { name: 'meta', helper: true, run: () => metaAnswer({ role, contents, dialect }), again: (prev, failed) => metaAnswer({ role, dialect, contents: withRetry(prev, failed) }) },
     // a helper until npm run eval:chakra shows it as good as the main models: a helper's answer never ends the wait for theirs
     !agrosLlm() && open?.agros && { name: 'agros', helper: true, run: () => agrosLlama(open, { contents, lang }), again: (prev, failed) => agrosLlama(open, { lang, contents: withRetry(prev, failed) }) },
     agrosLlm() && { name: 'agros', run: () => agrosAnswer({ role, contents, dialect }), again: (prev, failed) => agrosAnswer({ role, dialect, contents: withRetry(prev, failed) }) },
-  ].filter(Boolean).filter((m) => !only.length || only.includes(m.name)).map((m) => ({ ...m, after: helping && m.helper ? HELP_AFTER() : 0 }));
+  ].filter(Boolean).filter((m) => !only.length || only.includes(m.name)).map((m) => ({ ...m, after: helping && m.helper ? HELP_AFTER() : m.wait ?? 0 }));
   // with no Gemini, Claude or Ollama the other models answer through the council, even alone
   const councilOnly = !gemini && !hasClaude && !ollama.enabled;
   if (members.length && (councilOnly || only.length || (members.length >= 2 && (councilMode === 'all' || helping || (councilMode !== 'off' && deep))))) {

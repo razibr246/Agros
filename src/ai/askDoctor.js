@@ -18,6 +18,14 @@ export const lookOnline = async (img, farmCrop, signal) => {
   return j;
 };
 
+/** Which crop the online look sees, when the farmer did not say: { crops, sure }. */
+export const findOnline = async (img, signal) => {
+  const r = await fetch(`${import.meta.env.BASE_URL || './'}api/secondlook`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal, body: JSON.stringify({ image: img.split(',').pop(), find: true }) });
+  const j = (r.headers.get('content-type') || '').includes('json') ? await r.json() : null;
+  if (!r.ok || !Array.isArray(j?.crops)) throw new Error(String(r.status));
+  return j;
+};
+
 /** The evidence record of one joint answer, the same for the page and the chat. */
 export const evidenceOf = (farmCrop, a, out, vote) => visualEvidence({ crop: farmCrop, quality: out?.quality ?? null, gate: vote?.crop_ok ? null : out?.gate ?? null, phone: out?.phone ?? null, cloud: asCloud(a.second) });
 

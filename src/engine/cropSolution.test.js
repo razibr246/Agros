@@ -7,11 +7,14 @@ import { TOOLS } from './agrosTools.js';
 import { officerRequest, toldFarmer } from './doctorRouting.js';
 import { queryChakraLLM } from './chakraLLM.js';
 import { CROP_CLASS_NAMES } from './cropModels.js';
+import { problemsFor } from './problems.js';
+import { detectRedLines } from './replyCheck.js';
+import { ACTIVES, NEVER } from '../data/knowledge/medicines.js';
 
 const SPRAY = /স্প্রে|গ্রাম|মি\.? ?লি|নাশক|spray|fungicide|insecticide|\bml\b|\d\s*g\b/i;
 const SPRAY_DOSE = /গ্রাম|লিটার|ছত্রাকনাশক|কীটনাশক|fungicide|insecticide|\bml\b/i;
 test('no step names a spray, product or dose, and every step used exists in both languages', () => {
-  for (const [id, s] of Object.entries(STEPS)) { assert.ok(s.bn && s.en && s.on, id); assert.doesNotMatch(`${s.bn} ${s.en}`, SPRAY, id); }
+  for (const [id, s] of Object.entries(STEPS)) { assert.ok(s.bn && s.en && s.on, id); assert.doesNotMatch(`${s.bn} ${s.en}`, ['water_jet', 'soap_water'].includes(id) ? SPRAY_DOSE : SPRAY, id); } // these two spray clean water
   for (const [crop, g] of Object.entries(REMEDIES)) for (const [id, r] of Object.entries(g.of)) {
     assert.ok(r.now.length + r.next.length, `${crop}/${id}`);
     for (const k of [...r.now, ...r.next]) assert.ok(STEPS[k], `${crop}/${id}: ${k}`);
@@ -62,6 +65,7 @@ test('the ladder: sick and its sort are said from summed probabilities; a withhe
 
 test('shared steps need at least two candidates that agree', () => {
   assert.deepEqual(sharedSteps('boro', ['blast']), []);
+  for (const [crop, list] of Object.keys(CROP_CLASS_NAMES).map((c) => [c, problemsFor(c)])) assert.ok(!sharedSteps(crop, list.map((p) => p.key)).some((s) => ['pull_plants', 'drain_week'].includes(s.id)), crop);
   assert.ok(sharedSteps('boro', ['sheath_blight', 'narrow_brown_spot']).some((s) => s.id === 'wet_dry'));
 });
 
@@ -100,4 +104,24 @@ test('the officer reads what the farmer was already told, with no spray in it', 
   assert.match(r.text.en, /looked sick, probably a fungus/); assert.match(r.text.en, /Stop irrigating/); assert.match(r.text.bn, /সেচ বন্ধ রাখুন/);
   assert.doesNotMatch(`${r.text.en} ${r.text.bn}`, SPRAY_DOSE);
   assert.equal(toldFarmer({ crop: 'boro', visual: { level: 'unknown', candidates: [] } }), null);
+});
+
+test('two ways to fight a problem: farming steps, and the kinds of medicine the guide names, never a brand, a dose or a dropped one', () => {
+  let named = 0;
+  for (const { crop, id } of solvedProblems()) {
+    const s = solutionFor(crop, id);
+    for (const m of s.medicine) { named++; assert.ok(ACTIVES[m.id] && !NEVER.some((x) => m.en.toLowerCase().includes(x)), `${crop}/${id}/${m.id}`); }
+    assert.equal(s.medicineRules.length > 0, s.medicine.length > 0, `${crop}/${id}: a medicine never stands without its rules`);
+    assert.doesNotMatch(JSON.stringify([s.medicine, s.medicineRules]), /\d+\s*(গ্রাম|মিলি|লিটার|g|ml)|[০-৯]+\s*(গ্রাম|মিলি|লিটার)/, `${crop}/${id}`);
+    const now = s.now.map((x) => x.id);
+    assert.ok(!(now.includes('stop_water') && now.includes('morning_water')) && !(now.includes('keep_water') && now.includes('drain_week')), `${crop}/${id} contradicts itself`);
+  }
+  assert.ok(named > 100);
+  const said = saySolution(solutionFor('rice', 'brown_planthopper'));
+  assert.match(said, /১৬১২৩/); assert.deepEqual(detectRedLines({ reply: said, message: '' }).violations, []);
+});
+
+test('every crop of the picker has ten problems or more, but for the two with no reliable source', () => {
+  const short = [...new Set(solvedProblems().map((x) => x.crop))].filter((c) => !['tomatofruit', 'potatotuber'].includes(c) && problemsFor(c).length < 10);
+  assert.deepEqual(short.sort(), ['hogplum', 'malabar']);
 });

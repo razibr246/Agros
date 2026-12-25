@@ -1,12 +1,12 @@
 // A photo in the Chakra chat, answered by the Crop Doctor's own two opinions (Agros's phone model and the online second look,
 // joined by doctorAnswer.js): the card the chat draws and the words Chakra says, in the order a farmer asks: which crop, which
 // problem, how sure, why, what to do. Pure and tested (photoReply.test.js). It decides nothing: every name, how sure it is and
-// every step come from doctorAnswer(); no spray, dose or product is ever said here.
+// every step come from doctorAnswer(); a medicine is only a kind the government guide names, on the card, never a dose or a brand.
 import { ALWAYS } from './doctorAnswer.js';
 import { num } from './dates.js';
 
 const both = (bn, en) => ({ bn, en });
-const CAUSE_BN = { oomycete: 'ছত্রাকের মতো জীবাণুর', fungus: 'ছত্রাকের', bacterium: 'ব্যাকটেরিয়ার', virus: 'ভাইরাসের', phytoplasma: 'ফাইটোপ্লাজমার', alga: 'শৈবালের', pest: 'পোকা বা মাকড়ের' };
+const CAUSE_BN = { oomycete: 'ছত্রাকের মতো জীবাণুর', fungus: 'ছত্রাকের', bacterium: 'ব্যাকটেরিয়ার', virus: 'ভাইরাসের', phytoplasma: 'ফাইটোপ্লাজমার', alga: 'শৈবালের', pest: 'পোকা বা মাকড়ের', nematode: 'কৃমির', soil: 'পুষ্টি, পানি বা আবহাওয়ার সমস্যার' };
 const stop = (x) => both(/[।.?!]$/.test(x.bn) ? x.bn : `${x.bn}।`, /[.?!]$/.test(x.en) ? x.en : `${x.en}.`);
 
 /** a: doctorAnswer() -> { card, say } */
@@ -14,8 +14,8 @@ export function photoReply(a, { quality = null, guessed = false } = {}) {
   const crop = a.crop.name;
   const officer = both('ওষুধ কেনার আগে কৃষি কর্মকর্তাকে দেখান।', 'Show the agriculture officer before you buy any spray.');
   const steps = (a.steps?.now?.length ? a.steps.now : ALWAYS.slice(0, 1)).map(stop);
-  const card = { v: 2, state: a.state, crop, cropSeen: a.crop.how === 'seen', problem: a.problem ? both(a.problem.bn, a.problem.en) : null, sure: a.sure, by: a.by, record: a.second?.measured ? a.record : null,
-    guesses: (a.bars ?? []).map((x) => ({ bn: x.bn, en: x.en, p: x.prob })), cause: null, steps: [...(a.steps?.now ?? []), ...ALWAYS].map(stop), next: (a.steps?.next ?? []).map(stop), from: a.steps?.from ?? [], shared: !!a.shared, heading: null, guessed: guessed && a.crop.how !== 'seen' && (a.state === 'named' || a.state === 'unsure' || a.state === 'healthy') };
+  const card = { v: 2, state: a.state, crop, cropSeen: a.crop.how === 'seen', problem: a.problem ? both(a.problem.bn, a.problem.en) : null, sure: a.sure, by: a.by, record: a.record ?? null,
+    guesses: (a.bars ?? []).map((x) => ({ bn: x.bn, en: x.en, p: x.prob })), cause: null, steps: [...(a.steps?.now ?? []), ...ALWAYS].map(stop), next: (a.steps?.next ?? []).map(stop), medicine: (a.steps?.medicine ?? []).map((m) => both(m.bn, m.en)), rules: a.steps?.rules ?? [], from: a.steps?.from ?? [], shared: !!a.shared, heading: null, guessed: guessed && a.crop.how !== 'seen' && (a.state === 'named' || a.state === 'unsure' || a.state === 'healthy') };
   const out = (heading, parts) => {
     const list = parts.filter(Boolean);
     return { card: { ...card, heading }, say: both(list.map((x) => x.bn).join(' '), list.map((x) => x.en).join(' ')) };
@@ -36,7 +36,8 @@ export function photoReply(a, { quality = null, guessed = false } = {}) {
     const sure = a.sure === 'both' ? both('ফোনের মডেল আর অনলাইন এআই, দুটোই একই কথা বলছে।', 'The phone model and the online AI both say so.') : a.sure === 'likely' ? both('ফোনের মডেল বেশ নিশ্চিত।', 'The phone model is fairly sure.') : both('তবে এটা নিশ্চিত নয়।', 'But this is not certain.');
     const p = a.problem, maybe = a.sure === 'possible';
     return out(both(`${maybe ? 'হতে পারে' : 'সম্ভবত'} ${p.bn}`, `${maybe ? 'Possibly' : 'Probably'} ${p.en}`), [told, both(maybe ? `সমস্যাটা ${p.bn} হতে পারে।` : `সমস্যাটা সম্ভবত ${p.bn}।`, maybe ? `The problem may be ${p.en}.` : `The problem is probably ${p.en}.`), sure,
-      a.card?.kind && kind ? both(`এটা ${kind.bn}।`, `It is ${kind.en}.`) : null, both('এখন যা করবেন:', 'What to do now:'), ...steps.slice(0, 2), officer]);
+      a.card?.kind && kind ? both(`এটা ${kind.bn}।`, `It is ${kind.en}.`) : null, both('এখন যা করবেন:', 'What to do now:'), ...steps.slice(0, 2),
+      card.medicine.length ? both('ওষুধ দিয়ে দমনের নাম আর পরের ফসলে কী করবেন, নিচের কার্ডে আছে।', 'The card below also has the medicine names and what to do for the next crop.') : null, officer]);
   }
   const two = a.note?.rival ? [a.note.rival, a.note.maybe] : a.note?.maybe ? [a.note.maybe] : (a.bars ?? []).slice(0, 2);
   const guess = two.length ? both(`হতে পারে ${two.map((x) => x.bn).join(' বা ')}।`, `It may be ${two.map((x) => x.en).join(' or ')}.`) : null;

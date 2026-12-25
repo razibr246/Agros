@@ -18,6 +18,7 @@ import { readField } from '../../engine/fieldwatch';
 import { num, bnDigits } from '../../engine/dates';
 import { bnOf } from '../../engine/text';
 import AgrosAnswer, { hasPhoneModel, PartPicker, PestModel, askedCrop } from '../../components/doctor/PhoneCropModel';
+import CropFinder from '../../components/doctor/CropFinder';
 import ColourCheck from '../../components/doctor/ColourCheck';
 import LeafRoll from '../../components/doctor/LeafRoll';
 import { PHOTO_MODEL_CROPS } from '../../engine/cropModels';
@@ -48,6 +49,9 @@ export default function CropDoctor() {
   // In Bhadra–Kartik, before the Rabi is sown, the crop in the field is the Aman, so the doctor starts there.
   const amanNow = daysAfter < 0 && requestSeason(today) === 'aman';
   const [crop, setCrop] = useState(amanNow ? 'aman' : chosen.crop.id);
+  const [auto, setAuto] = useState(true); // the crop is read from the photo unless the farmer chooses one
+  const [found, setFound] = useState(null); // { img, how, choices, moved }: `crop` was found in this very photo
+  const [picking, setPicking] = useState(false); // the crop buttons are open
   const [more, setMore] = useState(false);
   const [img, setImg] = useState(null);
   const [selectedSample, setSelectedSample] = useState(null);
@@ -68,7 +72,8 @@ export default function CropDoctor() {
   const sample = CROP_SAMPLES.find((x) => x.id === selectedSample) ?? null;
   const sampleCropName = (x) => (x.crop === 'rice' ? { bn: 'ধান', en: 'Rice' } : cropById(x.crop).name);
   const thisPart = (part?.img === img ? part.part : sample?.part) ?? 'leaf', farmCrop = askedCrop(crop, thisPart);
-  const asks = Boolean(s.doctorAsk) && hasPhoneModel(crop), online = asks && !s.doctorPhoneOnly;
+  const known = !auto || found?.img === img, seeking = Boolean(img) && !known; // seeking: a photo whose crop nobody has said yet
+  const asks = Boolean(s.doctorAsk) && (seeking || hasPhoneModel(crop)), online = asks && !s.doctorPhoneOnly;
   const answer = asks && said?.img === img ? said : null;
   useEffect(() => { setSaid(null); }, [img, farmCrop, asks]);
 
@@ -96,7 +101,11 @@ export default function CropDoctor() {
     preWilt: preWilt.valid ? { level: preWilt.severity, lriPct: preWilt.lri, vpdKpa: liveVpdKpa } : null, // only what the farmer measured
   };
 
-  const chooseCrop = (id) => { if (id !== crop) { setCrop(id); if (selectedSample) { setSelectedSample(null); setImg(null); } } };
+  const chooseCrop = (id) => { setAuto(false); setPicking(false); setCrop(id); }; // the photo stays: it is read again as this crop
+  const farmId = (id) => (id === 'rice' ? riceNow : id);
+  const cropFound = (id, how, choices = []) => { setFound({ img, how, choices: choices.map(farmId), moved: false }); setCrop(farmId(id)); };
+  // a closer look saw another crop: read once more as that one, by itself, and only once a photo
+  const cropMoved = (id) => { if (!auto || found?.img !== img || found.moved || farmId(id) === crop) return; setFound({ ...found, how: 'guess', moved: true, choices: [...new Set([farmId(id), ...found.choices, crop])].slice(0, 4) }); setCrop(farmId(id)); };
   const reset = () => { workRef.current += 1; setImg(null); setSelectedSample(null); setNote(''); setErr(null); };
   const show = async (src, id) => {
     const image = await shrink(src);
@@ -107,7 +116,7 @@ export default function CropDoctor() {
   };
   const pickSample = async (smp) => {
     const id = ++workRef.current;
-    setErr(null); setImg(null); setSelectedSample(smp.id); setNote(''); setCrop(smp.crop === 'rice' ? riceNow : smp.crop);
+    setErr(null); setImg(null); setSelectedSample(smp.id); setNote(''); if (!auto) setCrop(smp.crop === 'rice' ? riceNow : smp.crop);
     try { await show(`${import.meta.env.BASE_URL || '/'}${smp.file}`, id); }
     catch { if (id === workRef.current) setErr({ bn: 'নমুনা ছবিটি খোলা যায়নি। আবার চেষ্টা করুন।', en: 'Could not open the sample photo. Please try again.' }); }
   };
@@ -122,7 +131,7 @@ export default function CropDoctor() {
   const onFile = (e) => { const f = e.target.files?.[0]; e.target.value = ''; handleFile(f); };
 
   // one control: the green button is the tick. Ticked, this photo and every later one is answered by itself
-  const askAgros = hasPhoneModel(crop) ? (
+  const askAgros = auto || hasPhoneModel(crop) ? (
     <div>
       <label className="flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-3 rounded-xl bg-primary-700 px-4 text-[17px] font-bold text-white hover:bg-primary-800 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary-700">
         <input type="checkbox" checked={Boolean(s.doctorAsk)} onChange={(e) => dispatch({ type: 'set', patch: { doctorAsk: e.target.checked } })} className="h-5 w-5 shrink-0 cursor-pointer accent-white" />
@@ -156,14 +165,23 @@ export default function CropDoctor() {
 
       <div className="grid gap-5 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:items-start">
         <section data-tour="doc-photo" className={BOX}>
-          <h2 className="text-[17px] font-bold text-ink">{T('কোন ফসল?', 'Which crop?')}</h2>
-          <div className="mt-2.5 flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <h2 className="text-[17px] font-bold text-ink">{T('ফসল: ', 'Crop: ')}<span className="text-primary-800">{!auto || (img && known) ? L(cropObj.name) : T('ছবি দেখে নিজেই চিনবে', 'read from the photo')}</span></h2>
+            <button type="button" onClick={() => setPicking(!picking)} aria-expanded={picking} className="min-h-[44px] text-[14px] font-semibold text-primary-800 underline">{picking ? T('বন্ধ করুন', 'Close') : !auto || (img && known) ? T('ফসল বদলান', 'Change crop') : T('নিজে বাছতে চাই', 'Choose it myself')}</button>
+          </div>
+          {auto && img && known && found.how === 'guess' && found.choices.length > 1 && !picking && (
+            <div className="mb-1 flex flex-wrap items-center gap-2 text-[14px] text-ink"><span>{T('নিশ্চিত নই। আসলে কি এটা:', 'Not certain. Is it really:')}</span>
+              {found.choices.filter((id) => id !== crop).map((id) => <button key={id} type="button" onClick={() => { setFound({ ...found, how: 'farmer' }); setCrop(id); }} className="min-h-[44px] rounded-full border border-border bg-white px-4 text-[14px] font-semibold text-ink hover:border-primary-400">{L(cropById(id)?.name ?? { bn: id, en: id })}</button>)}
+            </div>
+          )}
+          {picking && <div className="mt-1.5 flex flex-wrap gap-2">
+            <button type="button" onClick={() => { setAuto(true); setPicking(false); setFound(null); }} aria-pressed={auto} className={`min-h-[44px] rounded-full border px-4 text-[14px] font-semibold ${auto ? 'border-primary-700 bg-primary-700 text-white' : 'border-border bg-white text-ink hover:border-primary-400'}`}>{T('ছবি দেখে চিনুক', 'Read from the photo')}</button>
             {shown.map((c) => (
-              <button key={c.id} type="button" onClick={() => chooseCrop(c.id)} aria-pressed={crop === c.id}
-                className={`min-h-[44px] rounded-full border px-4 text-[14px] font-semibold ${crop === c.id ? 'border-primary-700 bg-primary-700 text-white' : 'border-border bg-white text-ink hover:border-primary-400'}`}>{L(c.name)}</button>
+              <button key={c.id} type="button" onClick={() => chooseCrop(c.id)} aria-pressed={!auto && crop === c.id}
+                className={`min-h-[44px] rounded-full border px-4 text-[14px] font-semibold ${!auto && crop === c.id ? 'border-primary-700 bg-primary-700 text-white' : 'border-border bg-white text-ink hover:border-primary-400'}`}>{L(c.name)}</button>
             ))}
             {crops.length > FIRST && <button type="button" onClick={() => setMore(!more)} aria-expanded={more} className="min-h-[44px] px-3 text-[14px] font-semibold text-primary-800 underline">{more ? T('কম দেখান', 'Show fewer') : T(`আরও ${num(crops.length - shown.length, 'bn')}টি ফসল`, `${crops.length - shown.length} more crops`)}</button>}
-          </div>
+          </div>}
 
           <input ref={camRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={onFile} />
           <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={onFile} />
@@ -175,7 +193,7 @@ export default function CropDoctor() {
                 {answer?.text && <p className={`absolute inset-x-0 bottom-0 px-3 py-2 text-center text-[16px] font-bold leading-6 text-white ${answer.sure ? 'bg-primary-800/95' : 'bg-black/75'}`}>{answer.text}</p>}
               </div>
               {sample && <p className="mt-2 text-[13px] leading-5 text-muted">{T('নমুনা ছবি, আপনার খেতের নয়। উৎসে লেখা: ', 'A sample photo, not your field. Its source says: ')}<b>{L(sample.name)}</b>{sample.place ? ` (${L(sample.place)})` : ''}{T('। Agros AI-কে এটা জানানো হয় না।', '. Agros AI is not told this.')}</p>}
-              <PartPicker crop={crop} part={thisPart} onPart={(p) => setPart({ img, part: p })} />
+              {!seeking && <PartPicker crop={crop} part={thisPart} onPart={(p) => setPart({ img, part: p })} />}
               <div className="mt-3">{askAgros}</div>
               <Button variant="secondary" className="mt-2 min-h-[48px] w-full" onClick={reset}><X size={16} />{T('অন্য ছবি দিন', 'Use another photo')}</Button>
             </div>
@@ -183,7 +201,7 @@ export default function CropDoctor() {
             <>
               <div onDragOver={(e) => { e.preventDefault(); setDragOver(true); }} onDragLeave={() => setDragOver(false)} onDrop={(e) => { e.preventDefault(); setDragOver(false); handleFile(e.dataTransfer.files?.[0]); }}
                 className={`mt-4 rounded-xl border-2 border-dashed px-4 py-8 text-center ${dragOver ? 'border-primary-600 bg-primary-50' : 'border-primary-300 bg-primary-50/40'}`}>
-                <h3 className="text-[19px] font-bold text-ink">{T(`${bnOf(cropObj.name.bn)} পরিষ্কার একটা ছবি দিন`, `Add a clear photo of the ${cropObj.name.en.toLowerCase()}`)}</h3>
+                <h3 className="text-[19px] font-bold text-ink">{auto ? T('ফসলের পরিষ্কার একটা ছবি দিন', 'Add a clear photo of your crop') : T(`${bnOf(cropObj.name.bn)} পরিষ্কার একটা ছবি দিন`, `Add a clear photo of the ${cropObj.name.en.toLowerCase()}`)}</h3>
                 <p className="mx-auto mt-1 max-w-sm text-[15px] leading-6 text-muted">{T('দিনের আলোয়, কাছ থেকে, দাগ বা পোকা যেন স্পষ্ট দেখা যায়।', 'In daylight, up close, with the spots or insects clearly visible.')}</p>
                 <div className="mt-4 flex flex-wrap justify-center gap-2.5">
                   <Button className="min-h-[48px]" onClick={() => camRef.current?.click()}><Camera size={18} />{T('ছবি তুলুন', 'Take a photo')}</Button>
@@ -197,18 +215,19 @@ export default function CropDoctor() {
         </section>
 
         <div data-tour="doc-result" className="grid min-w-0 gap-5 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-          {img && asks ? <AgrosAnswer key={`${farmCrop}:${img.length}:${img.slice(-48)}`} farmCrop={farmCrop} img={img} sample={sample} online={online} note={noteGuard.flagged ? '' : noteGuard.clean} onAnswer={setSaid} onCrop={(id) => { setSelectedSample(null); setCrop(id === 'rice' ? riceNow : id); }} />
+          {img && asks && seeking ? <CropFinder img={img} online={online} onFound={cropFound} onOther={() => { setPicking(true); setMore(true); }} />
+            : img && asks ? <AgrosAnswer found={auto ? found?.how : null} onOther={auto && !found?.moved ? cropMoved : null} key={`${farmCrop}:${img.length}:${img.slice(-48)}`} farmCrop={farmCrop} img={img} sample={sample} online={online} note={noteGuard.flagged ? '' : noteGuard.clean} onAnswer={setSaid} onCrop={(id) => { if (!auto) setSelectedSample(null); setCrop(id === 'rice' ? riceNow : id); }} />
             : (
               <section className={BOX}>
                 <h2 className="text-[17px] font-bold text-ink">{T('এখানে উত্তর আসবে', 'The answer comes here')}</h2>
                 <ol className="mt-2 grid gap-2 text-[15px] leading-6 text-ink">
-                  {[T('কোন ফসল', 'Which crop'), T('কী রোগ বা পোকা, কতটা নিশ্চিত', 'Which disease or pest, and how sure'), T('কেন হয়', 'Why it happens'), T('এখন কী করবেন, ওষুধ ছাড়া', 'What to do now, with no spray')].map((x, i) => (
+                  {[T('কোন ফসল', 'Which crop'), T('কী রোগ বা পোকা, কতটা নিশ্চিত', 'Which disease or pest, and how sure'), T('কেন হয়', 'Why it happens'), T('কী করবেন: ওষুধ ছাড়া, ওষুধ দিয়ে, আর পরের ফসলে', 'What to do: without a medicine, with one, and for the next crop')].map((x, i) => (
                     <li key={x} className="flex gap-3"><span className="w-4 shrink-0 font-bold text-primary-700">{num(i + 1, lang)}</span>{x}</li>))}
                 </ol>
-                {img && hasPhoneModel(crop) && <p className="mt-3 text-[15px] font-semibold text-primary-800">{T('ছবির নিচে Ask Agros AI-তে চাপুন।', 'Tap Ask Agros AI under the photo.')}</p>}
+                {img && (auto || hasPhoneModel(crop)) && <p className="mt-3 text-[15px] font-semibold text-primary-800">{T('ছবির নিচে Ask Agros AI-তে চাপুন।', 'Tap Ask Agros AI under the photo.')}</p>}
               </section>
             )}
-          {img && <ColourCheck key={img.length} img={img} crop={crop} answer={answer?.answer ?? null} label={answer?.text ?? ''} running={asks && (!answer || answer.running)} context={context} note={note} />}
+          {img && !seeking && <ColourCheck key={img.length} img={img} crop={crop} answer={answer?.answer ?? null} label={answer?.text ?? ''} running={asks && (!answer || answer.running)} context={context} note={note} />}
         </div>
 
         <div className="grid min-w-0 gap-5 lg:col-start-1">

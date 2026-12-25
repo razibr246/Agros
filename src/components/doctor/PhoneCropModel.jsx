@@ -14,7 +14,8 @@ import { officerRoute, officerRequest } from '../../engine/doctorRouting';
 import { lookOnline, evidenceOf } from '../../ai/askDoctor';
 import { compareOptions } from '../../engine/doctorCompare';
 import { ladder, photoSolution } from '../../engine/cropLadder';
-import { optionsWith, problemsFor, RECORD } from '../../engine/secondLook';
+import { earlyVote } from '../../engine/firstUseful';
+import { optionsWith, problemsFor, RECORD, shownRecord } from '../../engine/secondLook';
 import { LadderRecord } from './LadderCard';
 import CompareCard from './CompareCard';
 import AnswerCard, { MatchedProblem, shortAnswer } from './AnswerCard';
@@ -42,7 +43,7 @@ const hasHarvestModel = (crop) => Boolean(MODELS[HARVEST[crop]?.model]);
 export const askedCrop = (crop, part) => (part === 'harvest' && hasHarvestModel(crop) ? HARVEST[crop].model : crop);
 
 /** Mounted once per photo and crop (the page gives it a key), so nothing here outlives the photo it is about. */
-export default function AgrosAnswer({ farmCrop, img, sample = null, online, note = '', onAnswer, onCrop }) {
+export default function AgrosAnswer({ farmCrop, img, found = null, sample = null, online, note = '', onAnswer, onCrop, onOther = null }) {
   const { s, T, dispatch, farmer, toast, today } = useStore();
   const model = MODEL_FOR[farmCrop] ?? farmCrop, rec = MODELS[model];
   const [phone, setPhone] = useState({ phase: 'running', out: null }); // running | done | error
@@ -83,7 +84,10 @@ export default function AgrosAnswer({ farmCrop, img, sample = null, online, note
   // the crop check misses many real photos of the right crop (crop_photo_score.mjs): when the online look sees this very crop, the crop's own model reads it after all
   useEffect(() => { if (vote?.crop_ok && out?.gate && !out.gate.ok) read(true); }, [vote, out]); // whichever of the two comes last
 
-  const a = useMemo(() => (settled ? doctorAnswer(farmCrop, out, vote) : null), [settled, farmCrop, out, vote]);
+  // the crop was only guessed: until a look says it is this crop, a problem is suggested, never named on one opinion
+  const a = useMemo(() => (settled ? doctorAnswer(farmCrop, out, found === 'guess' && !vote?.crop_ok ? earlyVote(vote) : vote, { guessed: found === 'guess' }) : null), [settled, farmCrop, out, vote, found]);
+  const other = a?.state === 'other_crop' ? a.crop.switchTo : null;
+  useEffect(() => { if (other) onOther?.(other); }, [other]);
   const label = a && !(phone.phase === 'error' && !vote) ? shortAnswer(a, T) : '';
   useEffect(() => { onAnswer?.({ img, running: !settled, answer: a, text: label, sure: a?.sure === 'both' || a?.sure === 'likely' }); }, [a, label, settled]);
 
@@ -131,14 +135,14 @@ export default function AgrosAnswer({ farmCrop, img, sample = null, online, note
   const all = out?.phone || vote ? (vote ? optionsWith(farmCrop, out?.phone ?? null, vote) : compareOptions(farmCrop, out.phone)) : [];
   const picked = match && match.id !== 'none' ? match : null;
   const daeCure = out?.phone?.sure && a.problem && a.problem.id === out.phone.top?.id ? treatmentFor(farmCrop, out.phone.top) : null; // only a sure answer may show control text that can name a spray
-  const L_ = ladder(farmCrop, out?.phone ?? null);
+  const L_ = ladder(farmCrop, out?.phone ?? null), inList = shownRecord(farmCrop);
   return (
-    <AnswerCard a={a} quality={out?.quality} harvestMiss={out?.gate?.harvest && !vote?.crop_ok ? HARVEST[baseCrop(farmCrop)].part : null} withheld={out?.phone?.withheld && !a.problem ? out.phone.fieldMiss : null}
+    <AnswerCard a={a} found={found} quality={out?.quality} harvestMiss={out?.gate?.harvest && !vote?.crop_ok ? HARVEST[baseCrop(farmCrop)].part : null} withheld={out?.phone?.withheld && !a.problem ? out.phone.fieldMiss : null}
       online={!online || look.phase === 'done' || look.phase === 'idle' ? null : look.phase} onRetryOnline={askOnline} onCrop={onCrop} onKeepCrop={keepCrop} onChakra={askChakra}
       dae={daeCure && <Treatment cure={daeCure} T={T} />}
       compare={all.length > 1 && (
         <CompareCard options={all} img={img} picked={match} onPick={setMatch}
-          note={vote && !isHarvest(farmCrop) ? T(`আলাদা রাখা ${num(RECORD.shown.n, 'bn')}টি ইন্টারনেটের ছবিতে (৯টি ফসল) আসল সমস্যাটি এই তালিকায় ছিল ${num(RECORD.shown.right, 'bn')}টিতে। `, `On ${RECORD.shown.n} web photos kept aside (9 crops), the real problem was in this list for ${RECORD.shown.right}. `) : null}>
+          note={vote && !isHarvest(farmCrop) ? T(`আলাদা রাখা ${num(inList.n, 'bn')}টি ${inList.guide ? 'সরকারি গাইডের' : 'ইন্টারনেটের'} ছবিতে (${num(inList.crops, 'bn')}টি ফসল) আসল সমস্যাটি এই তালিকায় ছিল ${num(inList.right, 'bn')}টিতে। `, `On ${inList.n} ${inList.guide ? 'government guide' : 'web'} photos kept aside (${inList.crops} crops), the real problem was in this list for ${inList.right}. `) : null}>
           {picked && <MatchedProblem crop={farmCrop} id={picked.id} />}
         </CompareCard>
       )}
