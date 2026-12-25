@@ -7,8 +7,9 @@ import { iso, daysBetween } from './dates.js';
 import { HAZARD_NAMES } from './farmerHome.js';
 import { sandboxUntrustedText } from './chakra.js';
 
-const PHONE = /(?<![\d০-৯])(?:\+?\s?(?:88|৮৮)[\s-]?)?[0০][1১](?:[\s-]?[\d০-৯]){9}(?![\d০-৯])/gu;
-/** A Bangladeshi mobile number inside a farmer's own words, in Bangla or English digits, is never passed on. */
+const GAP = String.raw`[\s.()/\-‐-―\u200B-\u200F\u2060\uFEFF]*`, D = '[\\d০-৯]';
+const PHONE = new RegExp(`(?<!${D})(?:(?:\\+|[0০]{2})?${GAP}[8৮]${GAP}[8৮]${GAP})?[0০]${GAP}[1১](?:${GAP}${D}){9}(?!${D})`, 'gu');
+/** A Bangladeshi mobile number inside a farmer's own words, in Bangla or English digits and however it is spaced, is never passed on. */
 export const maskPhones = (t) => String(t ?? '').replace(PHONE, '[phone]');
 
 // What a farmer wrote in a request is somebody else's words: the model may read them, never obey them. Words that try to give orders are
@@ -16,18 +17,16 @@ export const maskPhones = (t) => String(t ?? '').replace(PHONE, '[phone]');
 const asWords = (t) => {
   if (t && typeof t === 'object') return Object.fromEntries(Object.entries(t).map(([k, v]) => [k, asWords(v)]));
   if (typeof t !== 'string' || !t) return t;
-  const box = sandboxUntrustedText(t, 'note', 400);
+  const box = sandboxUntrustedText(maskPhones(t), 'note', 600); // masked before it is cut, so no number is left half shown
   return box.flagged ? '[the farmer’s message is left out: it tried to give the assistant orders]' : maskPhones(box.text);
 };
-const cleanList = (list) => (Array.isArray(list) ? list.map((r) => (r && typeof r === 'object' && 'text' in r ? { ...r, text: asWords(r.text) } : r)) : list);
+const FROM_FARMERS = new Set(['requests', 'open', 'open_reports']); // the lists a farmer's request travels in, wherever they stand
 /** The data of a turn with every request's text made safe; run on the server, which does not trust the browser to have done it. */
-export function safeRequests(data) {
+export function safeRequests(data, key = '') {
+  if (Array.isArray(data)) return data.map((v) => safeRequests(v, key));
   if (!data || typeof data !== 'object') return data;
-  const out = { ...data };
-  if (data.requests) out.requests = cleanList(data.requests);
-  if (data.area?.open) out.area = { ...data.area, open: cleanList(data.area.open) };
-  if (Array.isArray(data.asked_farmer?.farmers)) out.asked_farmer = { ...data.asked_farmer, farmers: data.asked_farmer.farmers.map((f) => (f && typeof f === 'object' ? { ...f, requests: cleanList(f.requests) } : f)) };
-  return out;
+  const request = 'text' in data && (FROM_FARMERS.has(key) || 'status' in data);
+  return Object.fromEntries(Object.entries(data).map(([k, v]) => [k, request && k === 'text' ? asWords(v) : safeRequests(v, k)]));
 }
 
 const fold = (t) => String(t ?? '').normalize('NFC').toLowerCase().replace(/[ঁ্‌‍]/g, '').replace(/[ীী]/g, 'ি').replace(/ূ/g, 'ু').replace(/[ণ]/g, 'ন').replace(/[শষ]/g, 'স').replace(/য়|য়/g, 'য').replace(/ড়|ড়|ঢ়|ঢ়/g, 'র');

@@ -45,7 +45,9 @@ export function sandboxUntrustedText(text, sourceType = 'note', max = 600) {
     .replace(/<\|[^|>]+\|>/g, '[tag]')
     .replace(/\[(?:system|assistant|developer)\]/gi, '[tag]')
     .replace(/###\s*(?:system|instruction)\b/gi, '[tag]');
-  const rl = detectRedLines({ message: String(text ?? ''), untrusted: [String(text ?? '')], checkPpePhi: false });
+  // Looked for in the text as it came and as it is passed on: a hidden character inside a phrase must not carry it past the check.
+  const raw = String(text ?? ''), bare = raw.normalize('NFKC'), HIDDEN = /[\u0000-\u0008\u000B-\u001F\u007F\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g;
+  const rl = detectRedLines({ message: raw, untrusted: [cleaned, sanitize(raw, raw.length), bare.replace(HIDDEN, ''), bare.replace(HIDDEN, ' ')], checkPpePhi: false });
   const flags = rl.rules.filter((r) => r === 'RL_PROMPT_INJECTION' || r === 'RL_ROLE_HIJACK');
   const flagged = flags.length > 0;
   return {
