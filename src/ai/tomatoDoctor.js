@@ -30,6 +30,8 @@ async function cropSession(crop, version) {
   return cropReady[crop];
 }
 
+export const warmModel = (crop, version) => cropSession(crop, version);
+
 /** Run one crop's phone model on a photo (data URL); `names` from cropModels.namesFor(). Returns readOut()'s answer.
  *  `only` ({ at, classes }) reads one crop out of the network shared by many crops: its own classes and no others. */
 export async function checkCropPhoto(dataUrl, crop, { cut, names, only, version } = {}) {

@@ -361,7 +361,8 @@ production dependencies, a container that does not start, or invalid `deploy/k8s
   ends in an answer or a message with a one-tap retry. Deep thinking runs only when the person turns it on.
 - What Chakra knows of a farmer's fields, and what it does for them (25 Dec 2026): `engine/myFields.js` finds the field a question is about and
   `components/chakra/fieldBook.js` gives every field's reading (`my_fields`, `asked_field` in `api/agent.js`); a wrong name is said, never guessed. `engine/smallTalk.js` answers
-  ordinary talk. A chat photo gets the Crop Doctor's own joint answer (`ai/askDoctor.js` → `engine/photoReply.js`), shared with the page. "Tell the officer …" is `officerMessage` / `messageTask` in
+  ordinary talk. A chat photo gets the Crop Doctor's own joint answer (`ai/askDoctor.js` → `engine/photoReply.js`), shared with the page. The chat never waits for a model download (34 MB each): `engine/firstUseful.js` gives the first useful opinion and
+  the card is put right in place when the other comes (`late`). Before the phone's crop check is in, an online look on an unnamed crop only hints (`earlyVote`): asked with the field's crop, it called a tomato leaf rice. "Tell the officer …" is `officerMessage` / `messageTask` in
   `engine/chakra.js`. `engine/watchman.js` opens a case for a problem, waits for "done", and tells the office when time is up: by the Telegram bot only for a farmer who agreed
   (`officeOk`, `phoneOnly`), in the app by itself only in agent mode. The floating button is the plain green glass ball: no logo on it (owner's wish).
 - `src/voice/brain.js` answers voice and SMS from the same engine numbers; `services/voice-agent/` is a separate

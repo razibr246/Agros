@@ -38,6 +38,8 @@ export default function ChakraPhoto({ c, api, note = '', onSent }) {
     r.onload = async () => { try { setImg(await shrink(r.result)); } catch { setErr({ bn: 'ছবিটি খোলা যাচ্ছে না।', en: 'Could not open that photo.' }); } };
     r.readAsDataURL(f);
   };
+  // the phone's models start to download while the person looks at the photo, not after they press send
+  useEffect(() => { if (img) import('../../ai/askDoctor').then((m) => m.warmDoctor(crop || null)).catch(() => {}); }, [img, crop]);
   const pick = (e) => { const f = e.target.files?.[0]; e.target.value = ''; take(f); };
 
   // the chat shows the photo at once and the doctor's card when it answers (useChakra sendPhoto); the typed text, if

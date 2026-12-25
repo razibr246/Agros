@@ -677,29 +677,49 @@ export function useChakra(role) {
       if (note) sendRef.current(note, false);
       return;
     }
-    const { a, visual, out } = r, { card, say: words } = photoReply(a, { quality: out?.quality ?? null });
-    lastDoctorRef.current = {
-      crop: baseCrop(r.crop), photoInChat: true, unreadable: visual.level === 'unreadable', visual, notSure: !visual.mayName,
-      guesses: visual.candidates.map((x) => ({ key: x.key, en: x.en, likelihood: x.prob, source: x.source })),
-      ...photoSolution(r.crop, visual, out?.phone ?? null),
-    };
-    // an answer below the measured bar goes to the officer: by itself only for a farmer who turned that on, else after a yes
-    const sureCard = out?.phone?.sure && !out.phone.healthy && out.phone.top ? diseaseCard(r.crop, out.phone.top.id) : null;
-    const route = officerRoute(visual, sureCard, { autoConsent: Boolean(c.s.doctorAutoOfficer) });
-    let more = '';
-    if (role === 'farmer' && route.send && (a.state === 'named' || a.state === 'unsure')) {
-      const req = officerRequest({ farmer: c.farmer, crop: r.crop, visual, card: sureCard, route, image: dataUrl, phone: out?.phone ?? null, second: a.second, today: c.today, id: `CD-${c.farmer.id}-${Date.now().toString(36)}` });
+    const read = (r) => {
+      const { a, visual, out } = r, { card, say: words } = photoReply(a, { quality: out?.quality ?? null, guessed: r.guessed });
+      const found = {
+        crop: baseCrop(r.crop), photoInChat: true, unreadable: visual.level === 'unreadable', visual, notSure: !visual.mayName,
+        guesses: visual.candidates.map((x) => ({ key: x.key, en: x.en, likelihood: x.prob, source: x.source })),
+        ...photoSolution(r.crop, visual, out?.phone ?? null),
+      };
+      const sureCard = out?.phone?.sure && !out.phone.healthy && out.phone.top ? diseaseCard(r.crop, out.phone.top.id) : null;
+      const route = officerRoute(visual, sureCard, { autoConsent: Boolean(c.s.doctorAutoOfficer) });
+      if (role !== 'farmer' || !route.send || !(a.state === 'named' || a.state === 'unsure')) return { card, words, found, route, task: null };
+      const req = officerRequest({ farmer: c.farmer, crop: r.crop, visual, card: sureCard, route, image: dataUrl, phone: out?.phone ?? null, second: a.second, today: c.today, id: reqId });
       if (note) req.text = { bn: `${req.text.bn} কৃষক লিখেছেন: ${note}`, en: `${req.text.en} The farmer wrote: ${note}` };
       const text = { bn: sanitize(req.text.bn, 400), en: sanitize(req.text.en, 400) };
-      const task = { id: req.id, kind: 'photo', risk: 'medium', tags: ['AI'], home, title: both('ফসলের ছবি কর্মকর্তাকে', 'The crop photo to the officer'), body: text, why: route.why, effects: [{ type: 'addRequest', req: { ...req, text, crop: baseCrop(r.crop) } }] };
+      return { card, words, found, route, task: { id: req.id, kind: 'photo', risk: 'medium', tags: ['AI'], home, title: both('ফসলের ছবি কর্মকর্তাকে', 'The crop photo to the officer'), body: text, why: route.why, effects: [{ type: 'addRequest', req: { ...req, text, crop: baseCrop(r.crop) } }] } };
+    };
+    const reqId = `CD-${c.farmer?.id}-${Date.now().toString(36)}`, { card, words, found, route, task } = read(r);
+    lastDoctorRef.current = found;
+    // an answer below the measured bar goes to the officer: by itself only for a farmer who turned that on, else after a yes
+    let more = '';
+    if (task) {
       if (route.auto) { if (run(task, 'auto')) more = T('ছবি আর ফলাফল কর্মকর্তার তালিকায় পাঠিয়ে দিয়েছি।', 'I have put the photo and the result on your officer’s list.'); }
       else {
         lastPhotoTask.current = task;
         if (!note && home === threadIdRef.current) { pending.current = { task, home }; more = T('ছবিটা কি কৃষি কর্মকর্তাকে পাঠাব? "হ্যাঁ" বা "না" বলুন।', 'Shall I send the photo to the agriculture officer? Say yes or no.'); }
       }
     }
-    const lang = c.s.lang === 'en' ? 'en' : 'bn';
-    reply([words[lang], more].filter(Boolean).join(' '), { home, doctor: { ...card, ask: more || null }, tags: ['AI', 'RULE'], model: r.vote ? T('ফোনের মডেল + অনলাইন এআই', 'Phone model + online AI') : T('ফোনের মডেল', 'Phone model') });
+    const lang = c.s.lang === 'en' ? 'en' : 'bn', id = `photo-${reqId}`;
+    const by = (x) => (x.vote && x.out ? T('ফোনের মডেল + অনলাইন এআই', 'Phone model + online AI') : x.vote ? T('অনলাইন এআই', 'Online AI') : T('ফোনের মডেল', 'Phone model'));
+    reply([words[lang], more].filter(Boolean).join(' '), { id, home, doctor: { ...card, ask: more || null }, waiting: r.late ? (r.out ? 'online' : 'phone') : null, tags: ['AI', 'RULE'], model: by(r) });
+    // the other opinion came later: the same card is put right in place, and a report not sent yet carries the fuller finding
+    r.late?.then((full) => {
+      const next = full && read(full);
+      if (next) {
+        if (lastDoctorRef.current === found) lastDoctorRef.current = next.found;
+        if (task && lastPhotoTask.current === task) {
+          if (next.task) Object.assign(task, next.task);
+          else { lastPhotoTask.current = null; if (pending.current?.task === task) { pending.current = null; more = ''; } } // nothing left to send
+        }
+      }
+      const changed = next && (next.card.heading.en !== card.heading.en || next.card.crop.en !== card.crop.en);
+      setMessages((m) => m.map((x) => (x.id !== id ? x : !next ? { ...x, waiting: null }
+        : { ...x, waiting: null, text: [next.words[lang], more].filter(Boolean).join(' '), doctor: { ...next.card, ask: more || null, updated: changed ? 'changed' : 'same' }, model: by(full) })));
+    }).catch((e) => console.warn('photo late', e));
     if (note) sendRef.current(note, false, { doctorContext: lastDoctorRef.current });
   }, [T, reply, role, run]);
 

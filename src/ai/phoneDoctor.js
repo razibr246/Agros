@@ -53,5 +53,19 @@ export async function runPhoneModel(dataUrl, model, { cropKnown = false } = {}) 
   return { quality, gate, phone: gatedAnswer(read, CLASS_GATES[model]) };
 }
 
+/** Which crop the phone's own crop check sees in a photo (an id of GATE_NAMES), or null when it cannot tell. */
+export async function cropInPhoto(dataUrl) {
+  if (!MODELS.gate) return null;
+  const { checkCropPhoto } = await import('./tomatoDoctor');
+  const res = await checkCropPhoto(dataUrl, 'gate', { cut: MODELS.gate.cut ?? Infinity, names: GATE_NAMES, version: fileVersion(MODELS, 'gate') });
+  const v = gateVerdict(null, res);
+  return v.unsure ? null : v.seen ?? null;
+}
+/** Starts the downloads a photo will need: the crop check and, when the crop is known, its model. Failures are met again, and told, later. */
+export async function warmPhone(model = null) {
+  const { warmModel } = await import('./tomatoDoctor');
+  for (const m of [!isHarvest(model) && MODELS.gate && 'gate', MODELS[model] && (MODELS[model].shared?.file ?? model)]) if (m) warmModel(m, fileVersion(MODELS, m)).catch(() => {});
+}
+
 /** The farm crop's own model (rice for every rice season), or null. */
 export const runForCrop = (dataUrl, farmCrop) => runPhoneModel(dataUrl, MODEL_FOR[farmCrop]);

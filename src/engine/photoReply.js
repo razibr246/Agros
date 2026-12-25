@@ -10,12 +10,12 @@ const CAUSE_BN = { oomycete: 'ছত্রাকের মতো জীবাণ
 const stop = (x) => both(/[।.?!]$/.test(x.bn) ? x.bn : `${x.bn}।`, /[.?!]$/.test(x.en) ? x.en : `${x.en}.`);
 
 /** a: doctorAnswer() -> { card, say } */
-export function photoReply(a, { quality = null } = {}) {
+export function photoReply(a, { quality = null, guessed = false } = {}) {
   const crop = a.crop.name;
   const officer = both('ওষুধ কেনার আগে কৃষি কর্মকর্তাকে দেখান।', 'Show the agriculture officer before you buy any spray.');
   const steps = (a.steps?.now?.length ? a.steps.now : ALWAYS.slice(0, 1)).map(stop);
   const card = { v: 2, state: a.state, crop, cropSeen: a.crop.how === 'seen', problem: a.problem ? both(a.problem.bn, a.problem.en) : null, sure: a.sure, by: a.by, record: a.second?.measured ? a.record : null,
-    guesses: (a.bars ?? []).map((x) => ({ bn: x.bn, en: x.en, p: x.prob })), cause: null, steps: [...(a.steps?.now ?? []), ...ALWAYS].map(stop), next: (a.steps?.next ?? []).map(stop), from: a.steps?.from ?? [], shared: !!a.shared, heading: null };
+    guesses: (a.bars ?? []).map((x) => ({ bn: x.bn, en: x.en, p: x.prob })), cause: null, steps: [...(a.steps?.now ?? []), ...ALWAYS].map(stop), next: (a.steps?.next ?? []).map(stop), from: a.steps?.from ?? [], shared: !!a.shared, heading: null, guessed: guessed && a.crop.how !== 'seen' && (a.state === 'named' || a.state === 'unsure' || a.state === 'healthy') };
   const out = (heading, parts) => {
     const list = parts.filter(Boolean);
     return { card: { ...card, heading }, say: both(list.map((x) => x.bn).join(' '), list.map((x) => x.en).join(' ')) };
@@ -28,7 +28,7 @@ export function photoReply(a, { quality = null } = {}) {
     return out(both(`ছবিটি ${crop.bn} মনে হচ্ছে`, `This looks like ${crop.en}`), [both(`আপনি বলেছেন ${a.crop.chosen.bn}, কিন্তু ছবিটা ${crop.bn} মনে হচ্ছে, তাই রোগের নাম বলছি না।`, `You said ${a.crop.chosen.en}, but the photo looks like ${crop.en}, so I am not naming a problem.`),
       both('ছবির পাশে ঠিক ফসলটা বেছে আবার দিন।', 'Choose the right crop beside the photo and send it again.')]);
   }
-  const plant = both(`ছবিটি ${crop.bn} গাছের।`, `The photo shows ${crop.en}.`), told = a.crop.how === 'seen' ? plant : both(`${crop.bn} ধরে দেখলাম।`, `I read it as ${crop.en}.`);
+  const plant = both(`ছবিটি ${crop.bn} গাছের।`, `The photo shows ${crop.en}.`), told = a.crop.how === 'seen' ? plant : card.guessed ? both(`কোন ফসল নিশ্চিত হইনি, আপনার জমির ${crop.bn} ধরে দেখলাম। অন্য ফসল হলে ছবির পাশে বেছে আবার দিন।`, `I am not certain which crop this is, so I read it as your field’s ${crop.en}. If it is another crop, choose it beside the photo and send it again.`) : both(`${crop.bn} ধরে দেখলাম।`, `I read it as ${crop.en}.`);
   if (a.state === 'healthy') return out(both('সুস্থ মনে হচ্ছে', 'Looks healthy'), [told, both('পাতাটা সুস্থ মনে হচ্ছে। আরও কয়েকটা গাছ দেখুন; দাগ বা পোকা পেলে কাছ থেকে আবার ছবি দিন।', 'The leaf looks healthy. Look at a few more plants, and send another close photo if you find spots or insects.')]);
   const kind = a.card?.kind ? both(`${CAUSE_BN[a.card.kind] ?? a.card.kindName.bn} কারণে হয়`, `caused by ${a.card.kindName.en}`) : a.kind ? both(`সম্ভবত ${a.kind.bn}`, `probably ${a.kind.en}`) : null;
   card.cause = kind;

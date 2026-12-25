@@ -381,7 +381,7 @@ function DoctorCard({ d, size }) {
 }
 
 // The answer to a photo since 25 Dec 2026 (engine/photoReply.js): crop, problem and how sure, cause, what to do, officer.
-function PhotoAnswerCard({ d, size }) {
+function PhotoAnswerCard({ d, size, waiting }) {
   const { T, L } = useStore();
   const rec = recordLine(d.record), tone = d.state === 'healthy' ? 'border-emerald-300/40 bg-emerald-300/10' : d.state === 'named' ? 'border-paddy-300/50 bg-paddy-300/10' : 'border-amber-300/40 bg-amber-300/10';
   const steps = d.state === 'named' || d.state === 'unsure' ? d.steps ?? [] : [];
@@ -389,6 +389,7 @@ function PhotoAnswerCard({ d, size }) {
     <div data-testid="chakra-photo-answer" className={`rounded-2xl border p-3.5 text-[14.5px] leading-6 text-white/85 ${tone}`}>
       <div className="flex items-center gap-1.5 text-[12.5px] font-bold text-white/70"><Stethoscope size={14} />{d.cropSeen ? T('ফসল', 'Crop') : T('যে ফসল ধরে দেখা', 'Read as')}: {L(d.crop)}</div>
       <div className={`mt-1 font-bold text-white ${size === 'xl' ? 'text-[22px]' : size === 'l' ? 'text-[19.5px]' : 'text-[17.5px]'}`}>{L(d.heading)}</div>
+      {d.guessed && <p className="mt-1 text-[13px] text-amber-200">{T('কোন ফসল নিশ্চিত নয়, আপনার জমির ফসল ধরে দেখা। অন্য ফসল হলে ছবির পাশে বেছে আবার দিন।', 'The crop is not certain; this was read as your field’s crop. If it is another, choose it beside the photo and send it again.')}</p>}
       {d.cause && <p className="mt-1">{T('কারণ', 'Cause')}: {L(d.cause)}</p>}
       {rec && <p className="mt-1 text-[13px] text-white/60">{L(rec)}</p>}
       {steps.length > 0 && (
@@ -401,6 +402,8 @@ function PhotoAnswerCard({ d, size }) {
       )}
       {d.state === 'unsure' && d.guesses?.length > 0 && <p className="mt-2 text-[13px] text-white/60">{T('মডেলের কাছাকাছি অনুমান', 'The model’s closest guesses')}: {d.guesses.map((g) => `${L(g)} ${num(Math.round(g.p * 100), T('bn', 'en'))}%`).join(', ')}</p>}
       {d.state === 'retake' && <p className="mt-1">{T('পাতার কাছ থেকে, দিনের আলোয় আরেকটা ছবি দিন।', 'Take another close to the leaf, in daylight.')}</p>}
+      {waiting && <p data-testid="photo-waiting" className="mt-2 text-[13px] text-white/70">{waiting === 'phone' ? T('Agros-এর নিজের মডেল এখনো ফোনে নামছে। সে দেখা শেষ করলে এই উত্তর নিজেই হালনাগাদ হবে।', 'Agros’s own model is still loading on this phone. This answer updates by itself when it has looked.') : T('অনলাইন এআই এখনো দেখছে। সে শেষ করলে এই উত্তর নিজেই হালনাগাদ হবে।', 'The online AI is still looking. This answer updates by itself when it is done.')}</p>}
+      {d.updated && <p className="mt-2 text-[13px] text-white/70">{d.updated === 'changed' ? T('দুটো মডেলই দেখেছে, তাই উত্তরটা বদলেছে।', 'Both models have looked now, and the answer has changed.') : T('দুটো মডেলই দেখেছে, উত্তর একই আছে।', 'Both models have looked now, and the answer is the same.')}</p>}
       {d.ask && <p className="mt-2 font-semibold text-white">{d.ask}</p>}
       <p className="mt-2 text-[12px] text-white/50">{T('এআই-এর প্রথম দেখা, নিশ্চিত রোগ নির্ণয় নয়। জরুরি হলে কৃষি কল সেন্টার ১৬১২৩।', 'An AI first look, not a confirmed diagnosis. If urgent, call the farm helpline 16123.')}</p>
     </div>
@@ -574,7 +577,7 @@ function Panel({ c, onClose, onMinimize }) {
                 <div key={m.id} className="chakra-msg-in"><CrewRun run={m.crew} compact /></div>
               ) : (
                 <div key={m.id} className="chakra-msg-in group">
-                  {m.doctor ? (m.doctor.v === 2 ? <PhotoAnswerCard d={m.doctor} size={textSize} /> : <DoctorCard d={m.doctor} size={textSize} />) : <FormattedMessage text={m.text} size={textSize} />}
+                  {m.doctor ? (m.doctor.v === 2 ? <PhotoAnswerCard d={m.doctor} size={textSize} waiting={m.waiting} /> : <DoctorCard d={m.doctor} size={textSize} />) : <FormattedMessage text={m.text} size={textSize} />}
                   {m.tags && (
                     <span className="mt-1 inline-flex flex-wrap items-center gap-1.5 [&_*]:!text-[11px]">
                       <Tags list={m.tags} />
