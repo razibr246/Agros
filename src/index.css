@@ -682,8 +682,8 @@ main .bg-canvas { background-color: rgba(236, 242, 232, .6); }
   isolation: isolate;
   /* The blur's cost grows with its radius and is paid on every scroll frame under fixed and sticky glass, so it is
      kept moderate; the white tint does most of the frosting. */
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
-  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
 }
 .glass {
   background: linear-gradient(180deg, rgba(255, 255, 255, .66), rgba(255, 255, 255, .42));

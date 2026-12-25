@@ -1393,7 +1393,7 @@ function EndScreen({ who, r, onReplay, onPick, onWhatIf }) {
         </div>
         <div className="flex flex-wrap gap-2">
           <Link to="/farmer/harvest" className="rounded-full bg-emerald-700 px-4 py-2 text-[13px] font-bold text-white hover:bg-emerald-800">{T('আসল ফসল পরিকল্পনা', 'Real Harvest Planner')}</Link>
-          <Link to="/buyer" className="rounded-full border border-emerald-400 bg-white px-4 py-2 text-[13px] font-bold text-emerald-900 hover:bg-emerald-50">{T('ক্রেতা বাজার', 'Direct Buyer Market')}</Link>
+          <Link to="/market" className="rounded-full border border-emerald-400 bg-white px-4 py-2 text-[13px] font-bold text-emerald-900 hover:bg-emerald-50">{T('ক্রেতা বাজার', 'Direct Buyer Market')}</Link>
         </div>
       </div>
       {tries.length > 0 && (

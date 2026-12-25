@@ -111,7 +111,7 @@ export default function NakshiHome() {
             </p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 6 }}>
               <Link to="/farmer/plan" className="nk-btn" style={{ background: 'var(--nk-haldi)', color: 'var(--nk-neel-deep)', outlineColor: 'var(--nk-neel-deep)' }}>{T('আমার জমির পরিকল্পনা', 'Plan my field')}</Link>
-              <Link to="/buyer" className="nk-btn" style={{ background: 'transparent', outlineColor: 'var(--nk-haldi-soft)', border: '1.5px solid rgba(246,217,139,.5)' }}>{T('সরাসরি ক্রেতা বাজার', 'Direct buyer market')}</Link>
+              <Link to="/market" className="nk-btn" style={{ background: 'transparent', outlineColor: 'var(--nk-haldi-soft)', border: '1.5px solid rgba(246,217,139,.5)' }}>{T('সরাসরি ক্রেতা বাজার', 'Direct buyer market')}</Link>
               <Link to="/login" className="nk-btn" style={{ background: 'transparent', outlineColor: 'transparent', textDecoration: 'underline', textUnderlineOffset: 4 }}>{T('সাইন ইন', 'Sign in')}</Link>
             </div>
           </div>

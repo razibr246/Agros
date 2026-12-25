@@ -151,11 +151,31 @@ export function PostHarvestProvider({ children }: { children: any }) {
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const next = JSON.stringify(state);
+      if (localStorage.getItem(STORAGE_KEY) !== next) {
+        localStorage.setItem(STORAGE_KEY, next);
+      }
     } catch {
       // ignore storage quota errors
     }
   }, [state]);
+
+  // Real-time cross-tab sync: when a farmer publishes a lot, a buyer places an order, or an officer
+  // updates an exchange balance in another tab, update /market, /buyer, /farmer and /officer immediately.
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== STORAGE_KEY || !e.newValue) return;
+      try {
+        const parsed = JSON.parse(e.newValue);
+        if (!parsed || !Array.isArray(parsed.lots)) return;
+        setState((prev) => (JSON.stringify(prev) === e.newValue ? prev : loadState()));
+      } catch {
+        // ignore malformed external write
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
 
   const activeBuyer = state.buyers.find((b) => b.id === state.activeBuyerId) || state.buyers[0];
 

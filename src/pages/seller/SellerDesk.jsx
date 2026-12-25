@@ -28,7 +28,7 @@ const PROBLEM = {
 const SAY = { placed: ['নতুন', 'New'], accepted: ['নেওয়া হয়েছে', 'Accepted'], packed: ['প্যাক হয়েছে', 'Packed'], on_way: ['পথে / তৈরি', 'On the way / ready'], delivered: ['পৌঁছেছে', 'Delivered'], cancelled: ['কৃষক বাতিল করেছেন', 'Cancelled by the farmer'], refused: ['আপনি পারেননি', 'Refused'] };
 const STEP_BTN = { placed: ['অর্ডার নিন', 'Accept'], accepted: ['প্যাক হয়েছে / যন্ত্র তৈরি', 'Packed / machine ready'], packed: ['পাঠালাম / রওনা', 'Sent / on the way'] };
 
-export default function SellerDesk() {
+export default function SellerDesk({ embedded = false, initialTab } = {}) {
   const { T, L, s } = useStore();
   const db = useDokan();
   const { me: acct, logout } = useAccounts();
@@ -37,7 +37,7 @@ export default function SellerDesk() {
   useEffect(() => { if (own) dokan.openAccountShop(own); }, [own?.id]);
   const me = db.sellers.find((x) => x.id === db.me);
   const [params, setParams] = useSearchParams();
-  const tab = params.get('tab') || 'orders';
+  const tab = initialTab || params.get('tab') || 'orders';
   const go = (t) => setParams({ tab: t }, { replace: true });
   const n = (v) => num(v, 0, s.lang);
   const [err, setErr] = useState('');
@@ -52,14 +52,16 @@ export default function SellerDesk() {
   const TABS = [['orders', ClipboardList, `${T('অর্ডার', 'Orders')}${open.length ? ` (${n(open.length)})` : ''}`], ['products', Package, T('পণ্য', 'Products')], ['shop', Store, T('দোকান ও লাইসেন্স', 'Shop & licences')], ['sales', BarChart3, T('বিক্রি', 'Sales')]];
 
   return (
-    <div className="page-shell pb-16 pt-[calc(var(--ag-bar-h,0px)+108px)]">
+    <div className={embedded ? 'space-y-4' : 'page-shell pb-16 pt-[calc(var(--ag-bar-h,0px)+108px)]'}>
       <PageHeader eyebrow={T('বিক্রেতার ডেস্ক · কৃষি দোকান', 'Seller desk · Krishi Dokan')} title={L(me.name)}
         subtitle={T(`${L(placeOf)} · কৃষকের অর্ডার এখানে সাথে সাথে আসে`, `${L(placeOf)} · farmers’ orders arrive here the moment they are placed`)}
         tags={[me.sample ? 'DEMO' : 'OWN']}
-        action={<Button variant="secondary" onClick={() => { dokan.signOutSeller(); if (own && me.accountId) logout(); }}><LogOut size={16} />{T('বের হোন', 'Sign out')}</Button>} />
+        action={!embedded && <Button variant="secondary" onClick={() => { dokan.signOutSeller(); if (own && me.accountId) logout(); }}><LogOut size={16} />{T('বের হোন', 'Sign out')}</Button>} />
+      {!embedded && (
       <div role="tablist" className="mb-4 flex flex-wrap gap-2">
         {TABS.map(([id, Icon, label]) => <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => go(id)} className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-[14px] font-semibold ${tab === id ? 'bg-primary-700 text-white' : 'bg-white ring-1 ring-border hover:bg-primary-50'}`}><Icon size={16} />{label}</button>)}
       </div>
+      )}
       {err && <Note tone="warn" className="mb-3">{err}</Note>}
 
       {tab === 'orders' && own && me.accountId === own.id && <div className="mb-4"><ConnectPanel me={own} /></div>}

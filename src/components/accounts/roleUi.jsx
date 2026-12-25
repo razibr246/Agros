@@ -6,7 +6,7 @@ export const APPOINTED = {
   officer: { bn: 'কৃষি কর্মকর্তা', en: 'Agriculture officer' },
   admin: { bn: 'মন্ত্রণালয় / প্রশাসক', en: 'Ministry / admin' },
 };
-export const HOME_OF = { farmer: '/farmer', buyer: '/bazar', seller: '/seller', coop: '/desk/coop', coldstore: '/coldstore', driver: '/driver', bank: '/bank', officer: '/officer/accounts', admin: '/admin' };
+export const HOME_OF = { farmer: '/farmer', buyer: '/buyer', seller: '/seller', coop: '/desk/coop', coldstore: '/coldstore', driver: '/driver', bank: '/bank', officer: '/officer/accounts', admin: '/admin' };
 /** An account the office has not opened yet goes to its own page, which says what is waiting and what to bring. */
 export const landingFor = (a) => (a?.status === 'active' ? HOME_OF[a.role] ?? '/me' : '/me');
 

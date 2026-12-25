@@ -129,7 +129,7 @@ export default function PublicLayout() {
     ['try', T('লাইভ হিসাব', 'Live tools')],
     ...(PUBLIC_SHOW_DATA ? [['data', T('তথ্যের উৎস', 'Data')]] : []),
     ['officer', T('কর্মকর্তা', 'Officers')],
-    ['buyer', T('বাজার', 'Market')],
+    ['market', T('বাজার', 'Market')],
     ['faq', T('জিজ্ঞাসা', 'FAQ')],
     ['whitepaper', T('হোয়াইটপেপার', 'Whitepaper')],
     ['docs', T('ডকস', 'Docs')],
@@ -140,14 +140,14 @@ export default function PublicLayout() {
   const onWhitepaper = loc.pathname === '/whitepaper';
   const onDocs = loc.pathname === '/docs';
   const onTeam = loc.pathname === '/team';
-  const onBuyer = loc.pathname === '/buyer' || loc.pathname === '/seller';
+  const onBuyer = loc.pathname === '/market' || loc.pathname.startsWith('/buyer') || loc.pathname.startsWith('/seller');
   const onDesk = loc.pathname.startsWith('/desk') || loc.pathname === '/me';
-  const active = onGames ? 'games' : onDesk ? 'desk' : onBuyer ? 'buyer' : onWhitepaper ? 'whitepaper' : onDocs ? 'docs' : onTeam ? 'team' : onScience ? 'science' : loc.pathname === '/' && !ctaActive ? spy : null;
+  const active = onGames ? 'games' : onDesk ? 'desk' : onBuyer ? 'market' : onWhitepaper ? 'whitepaper' : onDocs ? 'docs' : onTeam ? 'team' : onScience ? 'science' : loc.pathname === '/' && !ctaActive ? spy : null;
 
   const go = (id) => {
     setOpen(false);
-    if (id === 'whitepaper' || id === 'desk' || id === 'team' || id === 'docs' || id === 'buyer') {
-      navigate(id === 'desk' ? '/desk/coop' : id === 'team' ? '/team' : id === 'docs' ? '/docs' : id === 'buyer' ? '/buyer' : '/whitepaper');
+    if (id === 'whitepaper' || id === 'desk' || id === 'team' || id === 'docs' || id === 'market') {
+      navigate(id === 'desk' ? '/desk/coop' : id === 'team' ? '/team' : id === 'docs' ? '/docs' : id === 'market' ? '/market' : '/whitepaper');
       return;
     }
     setSpy(id);
@@ -390,28 +390,29 @@ export default function PublicLayout() {
             <span className="nav-horizon" aria-hidden="true" />
           </div>
 
-          <div className={`grid transition-[grid-template-rows,opacity] duration-[500ms] ease-[cubic-bezier(.34,1.4,.64,1)] xl:hidden ${open ? 'mt-2 grid-rows-[1fr] opacity-100' : 'pointer-events-none grid-rows-[0fr] opacity-0'}`}>
-            <div className="-mx-3 overflow-hidden px-3 pb-6">
-              <div className="glass ml-auto flex max-w-md flex-col gap-1 rounded-[24px] border border-white/60 !bg-white/92 p-2.5 shadow-xl backdrop-blur-xl">
-                {playLink('flex items-center gap-2 rounded-2xl bg-primary-600/10 px-3.5 py-3 text-[15.5px] font-semibold text-primary-800 transition-all active:scale-[0.98]')}
-                <Link to="/design" onClick={() => setOpen(false)} className="rounded-2xl px-3.5 py-3 text-[15.5px] font-semibold hover:bg-white/80">{T('নকশি মাঠ নকশা', 'Nakshi Field design')}</Link>
-                {nav.map(([id, label], i) => (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => go(id)}
-                    aria-current={active === id ? 'true' : undefined}
-                    style={{ animation: open ? 'page-in 0.35s var(--ease-spring) both' : 'none', animationDelay: `${i * 40}ms` }}
-                    className={`rounded-2xl px-3.5 py-3 text-left text-[15.5px] font-semibold transition-all duration-200 active:scale-[0.98] ${active === id ? 'bg-primary-700 text-white shadow-sm' : 'hover:bg-white/80'}`}
-                  >
-                    {label}
-                  </button>
-                ))}
-                <div className="mt-1 flex gap-2 sm:hidden">
+          <div className={`grid transition-[grid-template-rows,opacity] duration-[320ms] ease-[cubic-bezier(.22,1,.36,1)] xl:hidden ${open ? 'mt-2 grid-rows-[1fr] opacity-100' : 'pointer-events-none grid-rows-[0fr] opacity-0'}`}>
+            <div className="-mx-3 overflow-hidden px-3 pb-4">
+              <div className="glass flat ml-auto flex max-h-[calc(100svh-var(--ag-bar-h,0px)-132px)] max-w-md flex-col overflow-hidden rounded-[24px] border border-white/80 !bg-white/97 shadow-2xl">
+                <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overscroll-contain touch-pan-y p-2.5">
+                  {playLink('flex shrink-0 items-center gap-2 rounded-2xl bg-primary-600/10 px-3.5 py-2.5 text-[15px] font-semibold text-primary-800 transition-colors active:scale-[0.98]')}
+                  <Link to="/design" onClick={() => setOpen(false)} className="shrink-0 rounded-2xl px-3.5 py-2.5 text-[15px] font-semibold hover:bg-primary-50/70">{T('নকশি মাঠ নকশা', 'Nakshi Field design')}</Link>
+                  {nav.map(([id, label]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => go(id)}
+                      aria-current={active === id ? 'true' : undefined}
+                      className={`shrink-0 rounded-2xl px-3.5 py-2.5 text-left text-[15px] font-semibold transition-colors active:scale-[0.98] ${active === id ? 'bg-primary-700 text-white shadow-sm' : 'hover:bg-primary-50/70'}`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <div className="flex shrink-0 gap-2 border-t border-border/70 bg-white/95 p-2.5 sm:hidden">
                   <CongressDemoTrigger />
                   <LookToggle />
                   <LangToggle glass />
-                  <Link to="/login" className="btn-gloss kx-shine inline-flex h-11 flex-1 items-center justify-center rounded-full text-[15px] font-semibold text-white active:scale-95">
+                  <Link to="/login" onClick={() => setOpen(false)} className="btn-gloss kx-shine inline-flex h-11 flex-1 items-center justify-center rounded-full text-[15px] font-semibold text-white active:scale-95">
                     {T('শুরু করুন', 'Get started')}
                   </Link>
                 </div>

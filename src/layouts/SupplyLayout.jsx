@@ -14,7 +14,7 @@ import BrandMark from '../components/brand/BrandMark';
 import FarmerAtmosphere from '../components/brand/FarmerAtmosphere';
 import { ScrollProgress } from '../components/Motion';
 import { useLiquidNav } from '../components/useLiquidNav';
-import { LangToggle, SkipToMain } from '../components/chrome';
+import { LangToggle, SkipToMain, BackButton } from '../components/chrome';
 import { SupplyCraftVignette } from '../components/art/AgrosArt';
 
 export { SUPPLY_ROLES, FEATURES, HAS_PAPERS };
@@ -52,11 +52,11 @@ export default function SupplyLayout({ role }) {
       <header className="farmer-header glass-bar sticky top-0 z-[1000]">
         <div className="page-shell flex h-[64px] items-center justify-between gap-2.5 sm:gap-4">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+            <BackButton />
             <Link
-              to={`/${role}`}
-              aria-label={`${L(r)} · Agros`}
-              title={T('এই অংশের সারসংক্ষেপে ফিরুন', 'Back to this section’s overview')}
-              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              to="/"
+              aria-label={T('অ্যাগ্রোসের মূল সাইটে ফিরুন', 'Back to Agros main site')}
+              title={T('অ্যাগ্রোসের মূল সাইটে ফিরুন', 'Back to Agros main site')}
               className="shrink-0 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-700"
             >
               <span className="hidden sm:block"><BrandMark /></span>

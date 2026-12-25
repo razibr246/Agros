@@ -119,8 +119,40 @@ export default function BookTruck({ customer, start }) {
     if (r.ok) setOffer('');
   };
 
+  const onlineNear = near.filter((d) => d.online);
+  const nearestEtaMin = onlineNear.length
+    ? Math.max(1, Math.round(hoursAt(onlineNear[0].distKm * 1.3) * 60))
+    : near.length
+      ? Math.max(1, Math.round(hoursAt(near[0].distKm * 1.3) * 60))
+      : null;
+  const clockLabel = new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
   return (
     <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200/80 bg-emerald-50/70 px-4 py-2.5 text-[13px] text-emerald-950">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-700 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-200 opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-white" />
+            </span>
+            {T('রিয়েল-টাইম', 'Live')}
+          </span>
+          <span className="font-semibold">
+            {T(
+              `${f.n(onlineNear.length)} জন চালক এখন অনলাইনে (৮০ কিমি)`,
+              `${f.n(onlineNear.length)} drivers online nearby (80 km)`,
+            )}
+          </span>
+          {nearestEtaMin != null && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 font-bold text-primary-900 ring-1 ring-emerald-200">
+              <Clock3 size={13} className="text-emerald-700" />
+              {T(`নিকটতম ~${f.n(nearestEtaMin)} মিনিট`, `Nearest ETA ~${f.n(nearestEtaMin)} min`)}
+            </span>
+          )}
+        </div>
+        <span className="font-mono text-[12px] font-bold text-emerald-900 tabular">{clockLabel}</span>
+      </div>
       <Card className="overflow-hidden">
         <div className="grid lg:grid-cols-5">
           <div className="space-y-3 p-4 sm:p-5 lg:col-span-2">

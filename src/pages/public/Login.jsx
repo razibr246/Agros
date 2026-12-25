@@ -144,7 +144,7 @@ export default function Login() {
           ) : demoRole === 'buyer' ? (
             <div className="mt-5 space-y-3">
               {buyers.map((b) => (
-                <button key={b.id} type="button" onClick={() => { selectBuyer(b.id); navigate('/buyer'); }} className={`cv-auto ${row} border-border bg-white`}>
+                <button key={b.id} type="button" onClick={() => { selectBuyer(b.id); navigate(`/buyer/sample/${b.id}`); }} className={`cv-auto ${row} border-border bg-white`}>
                   <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-emerald-100 text-emerald-800"><ShoppingBag size={21} /></span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-[16px] font-bold text-ink">{L(b.name)}</span>
@@ -159,7 +159,7 @@ export default function Login() {
             <div className="mt-4 space-y-3">
               <p className="text-[13px] font-bold text-muted">{T('নমুনা দোকান, প্রতি উপজেলায় একটি', 'Sample shops, one in each upazila')}</p>
               {SAMPLE_SELLERS.map((x) => (
-                <button key={x.id} type="button" onClick={() => { dokan.openSeller(x.id); navigate('/seller'); }} className={`cv-auto ${row} border-border bg-white`}>
+                <button key={x.id} type="button" onClick={() => { dokan.openSeller(x.id); navigate(`/seller/sample/${x.id}`); }} className={`cv-auto ${row} border-border bg-white`}>
                   <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-emerald-100 text-emerald-800"><Store size={21} /></span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-[16px] font-bold text-ink">{L(x.name)}</span>

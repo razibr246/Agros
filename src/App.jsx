@@ -32,7 +32,17 @@ const Docs = load(() => import('./pages/public/Docs'));
 const Business = load(() => import('./pages/public/Business'));
 const TeamProof = load(() => import('./pages/public/TeamProof'));
 const Credits = load(() => import('./pages/public/Credits'));
-const BuyerMarket = load(() => import('./pages/buyer/BuyerMarket'));
+const Marketplace = load(() => import('./pages/public/Marketplace'));
+const BuyerLayout = load(() => import('./layouts/BuyerLayout'));
+const BuyerOverview = load(() => import('./pages/buyer/BuyerPortal'), 'BuyerOverview');
+const BuyerSamples = load(() => import('./pages/buyer/BuyerPortal'), 'BuyerSamples');
+const BuyerSampleOpen = load(() => import('./pages/buyer/BuyerPortal'), 'BuyerSampleOpen');
+const BuyerSection = load(() => import('./pages/buyer/BuyerPortal'), 'BuyerSection');
+const SellerLayout = load(() => import('./layouts/SellerLayout'));
+const SellerOverview = load(() => import('./pages/seller/SellerPortal'), 'SellerOverview');
+const SellerSamples = load(() => import('./pages/seller/SellerPortal'), 'SellerSamples');
+const SellerSampleOpen = load(() => import('./pages/seller/SellerPortal'), 'SellerSampleOpen');
+const SellerSection = load(() => import('./pages/seller/SellerPortal'), 'SellerSection');
 const FarmGame = load(() => import('./pages/public/FarmGame'));
 const FarmerDashboard = load(() => import('./pages/farmer/Dashboard'));
 const Plan = load(() => import('./pages/farmer/Plan'));
@@ -177,7 +187,25 @@ export default function App() {
   return (
     <>
       <Routes>
-        <Route element={<PublicLayout />}><Route path="/" element={<HomeByLook />} /><Route path="/games" element={page(<Games />)} /><Route path="/play" element={page(<Play />)} /><Route path="/farm" element={page(<FarmGame />)} /><Route path="/kids" element={page(<KidsDream />)} /><Route path="/testkit" element={page(<TestKit />)} /><Route path="/whitepaper" element={page(<Whitepaper />)} /><Route path="/docs" element={page(<Docs />)} /><Route path="/business" element={page(<Business />)} /><Route path="/buyer" element={page(<BuyerMarket />)} /><Route path="/desk" element={<Navigate to="/desk/coop" replace />} /><Route path="/desk/:role" element={page(<Desk />)} /><Route path="/me" element={page(<Me />)} /><Route path="/bazar" element={page(<Bazar />)} /><Route path="/verify" element={page(<Verify />)} /><Route path="/design" element={page(<NakshiDesign />)} /><Route path="/seller" element={page(<SellerDesk />)} /><Route path="/credits" element={page(<Credits />)} /><Route path="/team" element={page(<TeamProof />)} /></Route>
+        <Route element={<PublicLayout />}><Route path="/" element={<HomeByLook />} /><Route path="/games" element={page(<Games />)} /><Route path="/play" element={page(<Play />)} /><Route path="/farm" element={page(<FarmGame />)} /><Route path="/kids" element={page(<KidsDream />)} /><Route path="/testkit" element={page(<TestKit />)} /><Route path="/whitepaper" element={page(<Whitepaper />)} /><Route path="/docs" element={page(<Docs />)} /><Route path="/business" element={page(<Business />)} /><Route path="/market" element={page(<Marketplace />)} /><Route path="/desk" element={<Navigate to="/desk/coop" replace />} /><Route path="/desk/:role" element={page(<Desk />)} /><Route path="/me" element={page(<Me />)} /><Route path="/bazar" element={page(<Bazar />)} /><Route path="/verify" element={page(<Verify />)} /><Route path="/design" element={page(<NakshiDesign />)} /><Route path="/credits" element={page(<Credits />)} /><Route path="/team" element={page(<TeamProof />)} /></Route>
+        <Route path="/buyer" element={page(<BuyerLayout />)}>
+          <Route index element={page(<BuyerOverview />)} />
+          <Route path="lots" element={page(<BuyerSection section="lots" />)} />
+          <Route path="orders" element={page(<BuyerSection section="orders" />)} />
+          <Route path="profile" element={page(<BuyerSection section="profile" />)} />
+          <Route path="truck" element={page(<BuyerSection section="truck" />)} />
+          <Route path="samples" element={page(<BuyerSamples />)} />
+          <Route path="sample/:id" element={page(<BuyerSampleOpen />)} />
+        </Route>
+        <Route path="/seller" element={page(<SellerLayout />)}>
+          <Route index element={page(<SellerOverview />)} />
+          <Route path="orders" element={page(<SellerSection section="orders" />)} />
+          <Route path="products" element={page(<SellerSection section="products" />)} />
+          <Route path="shop" element={page(<SellerSection section="shop" />)} />
+          <Route path="sales" element={page(<SellerSection section="sales" />)} />
+          <Route path="samples" element={page(<SellerSamples />)} />
+          <Route path="sample/:id" element={page(<SellerSampleOpen />)} />
+        </Route>
         {['coldstore', 'driver', 'bank'].map((r) => (
           <Route key={r} path={`/${r}`} element={page(<SupplyLayout role={r} />)}>
             <Route index element={page(<RolePortal role={r} />)} />

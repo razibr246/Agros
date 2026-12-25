@@ -108,7 +108,7 @@ function QrPassportModal({ order, lot, onClose, T }: { order: CustomerOrder; lot
   );
 }
 
-export default function BuyerMarket() {
+export default function BuyerMarket({ embedded = false, initialTab = 'lots' }: { embedded?: boolean; initialTab?: 'lots' | 'profiles' | 'buyerProfile' | 'truck' } = {}) {
   const { s, T, L, toast } = useStore();
   const {
     lots,
@@ -135,7 +135,8 @@ export default function BuyerMarket() {
   } = usePostHarvest();
   const lang = s.lang;
 
-  const [activeTab, setActiveTab] = useState<'lots' | 'profiles' | 'buyerProfile' | 'truck'>('lots');
+  const [activeTab, setActiveTab] = useState<'lots' | 'profiles' | 'buyerProfile' | 'truck'>(initialTab);
+  useEffect(() => { setActiveTab(initialTab); }, [initialTab]);
   const [bdDivision, setBdDivision] = useState('');
   const [bdDistrict, setBdDistrict] = useState('');
   const [bdUpazila, setBdUpazila] = useState('');
@@ -448,8 +449,9 @@ export default function BuyerMarket() {
   const chatFarmerProfile = liveChatLot ? profileByFarmerId.get(liveChatLot.farmerId) : undefined;
 
   return (
-    <div className="page-shell pb-24 pt-[98px] sm:pt-[116px] space-y-8">
+    <div className={embedded ? 'space-y-8' : 'page-shell pb-24 pt-[98px] sm:pt-[116px] space-y-8'}>
       {/* Header + Buyer Switcher */}
+      {!embedded && (
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-6">
         <div className="max-w-2xl">
           <div className="flex flex-wrap items-center gap-2">
@@ -505,8 +507,9 @@ export default function BuyerMarket() {
           </Card>
         </div>
       </div>
+      )}
 
-      <RealAccountCard role="buyer" />
+      {!embedded && <RealAccountCard role="buyer" />}
 
       {/* Mode Tabs + Live Stock Share CTA */}
       {watchBanner && (

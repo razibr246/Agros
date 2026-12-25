@@ -89,7 +89,7 @@ export default function Home() {
   ];
   return (
     <>
-      {/* Hero: 2-column stage with dawn aerial photography + orbital 3D telemetry core */}
+      {/* Hero: full-bleed dawn aerial photography with clean typography (orbital lens moved to #data) */}
       <section className="relative isolate overflow-hidden" {...swipe(gallery)}>
         <HeroBackdrop gallery={gallery} />
         <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-white/55 via-white/35 to-transparent lg:hidden" aria-hidden="true" />
@@ -97,7 +97,7 @@ export default function Home() {
 
         {/* Above-the-fold Hero Screen */}
         <div className="page-shell flex min-h-[calc(100svh-var(--app-header,76px))] flex-col justify-center pb-10 pt-[calc(var(--ag-bar-h,0px)+112px)] sm:pt-[calc(var(--ag-bar-h,0px)+126px)] lg:pt-[calc(var(--ag-bar-h,0px)+132px)]">
-          <div className="grid items-center gap-8 lg:grid-cols-[1.08fr_.92fr]">
+          <div className="flex items-center">
             <div className="hero-rise max-w-[760px]">
               {/* Top badges */}
               <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -133,7 +133,7 @@ export default function Home() {
                   <span>{T('আমার জমির পরিকল্পনা', 'Plan my field')}</span>
                   <ArrowRight size={16} className="-rotate-45 transition-transform duration-300 ease-[var(--ag-ease)] group-hover:rotate-0" />
                 </Button>
-                <Button to="/buyer" variant="ghost" className="glass-pill group !rounded-full px-6 py-3.5 text-[15.5px]">
+                <Button to="/market" variant="ghost" className="glass-pill group !rounded-full px-6 py-3.5 text-[15.5px]">
                   <Wheat size={18} className="text-amber-600" />
                   <span>{T('সরাসরি ক্রেতা বাজার', 'Direct Buyer Market')}</span>
                   <ArrowRight size={15} className="-rotate-45 text-muted transition-transform duration-300 group-hover:rotate-0 group-hover:text-ink" />
@@ -161,12 +161,9 @@ export default function Home() {
                 <Link to="/farmer/field3d" title={T('আপনার জমির ৩ডি মডেল ও গাছের দূরত্ব', '3D twin of your field & plant spacing')} className="glass-pill group rounded-full px-3.5 py-1.5 text-ink hover:text-quantum-600 hover:border-quantum-300 hover:shadow-xs transition-all flex items-center gap-1.5 active:scale-95"><Layers size={13.5} className="qj-ico qj-float text-quantum-500" />{T('৩ডি জমি', '3D Field')}</Link>
                 <Link to="/farmer/voice" title={T('বাংলা ও ইংরেজিতে কথা বলে প্রশ্ন করুন', 'Ask questions by voice in Bangla or English')} className="glass-pill group rounded-full px-3.5 py-1.5 text-ink hover:text-primary-800 hover:border-primary-300 hover:shadow-xs transition-all flex items-center gap-1.5 active:scale-95"><span className="relative inline-flex items-center justify-center"><span className="qj-mic-ring absolute -inset-1 rounded-full bg-primary-400/30" aria-hidden="true" /><Mic size={13.5} className="qj-ico qj-mic relative text-primary-600" /></span>{T('ভয়েস জিজ্ঞাসা', 'Voice Ask')}</Link>
                 <Link to="/officer/radar" title={T('উপজেলা ভিত্তিক আমন রোপণ রাডার', 'Upazila-level Aman planting radar')} className="glass-pill group rounded-full px-3.5 py-1.5 text-ink hover:text-sky-700 hover:border-sky-300 hover:shadow-xs transition-all flex items-center gap-1.5 active:scale-95"><RadarIcon size={13.5} className="qj-ico qj-radar text-azure-500" />{T('রোপণ রাডার', 'Ropon Radar')}</Link>
-                <Link to="/buyer" title={T('সরাসরি ক্রেতা বাজার ও লট', 'Direct buyer market & co-op lots')} className="glass-pill group rounded-full px-3.5 py-1.5 text-ink hover:text-emerald-800 hover:border-emerald-300 hover:shadow-xs transition-all flex items-center gap-1.5 active:scale-95"><Sparkles size={13.5} className="qj-ico qj-sparkle text-emerald-600" />{T('ক্রেতা বাজার', 'Buyer Market')}</Link>
+                <Link to="/market" title={T('সরাসরি ক্রেতা বাজার ও লট', 'Direct buyer market & co-op lots')} className="glass-pill group rounded-full px-3.5 py-1.5 text-ink hover:text-emerald-800 hover:border-emerald-300 hover:shadow-xs transition-all flex items-center gap-1.5 active:scale-95"><Sparkles size={13.5} className="qj-ico qj-sparkle text-emerald-600" />{T('ক্রেতা বাজার', 'Buyer Market')}</Link>
               </div>
             </div>
-
-            {/* Right: the field lens (HeroOrbitalCore), a see-through glass circle over the hero photo (3 Dec 2026). */}
-            <HeroOrbitalCore />
           </div>
         </div>
 
@@ -346,10 +343,15 @@ export default function Home() {
         <DataLayersScene />
         <div className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(100deg,rgba(8,28,19,.82)_0%,rgba(8,28,19,.56)_55%,rgba(8,28,19,.64)_100%)]" />
         <div className="page-shell grid gap-10 lg:grid-cols-[.9fr_1.1fr] lg:items-start">
-          <div data-reveal>
-            <Satellite size={30} className="text-paddy-300" />
-            <h2 className="mt-4 text-[32px] font-bold sm:text-[40px]">{T('যে তথ্য দিয়ে হিসাব হয়', 'The data behind every answer')}</h2>
-            <p className="mt-3 text-[16.5px] leading-8 text-white/80">{T('প্রতিটি ফলাফলের পাশে লেখা থাকে সেটা আসল তথ্য, নিয়মে হিসাব, AI, না নমুনা। উপগ্রহ আপনার জমির মাটি মাপে না — এলাকার মাপ এলাকার মাপ হিসেবেই দেখাই।', 'Every result is marked as real data, rule-based, AI or demo. Satellites do not measure your own plot’s soil, so area-level numbers are shown as exactly that.')}</p>
+          <div data-reveal className="space-y-8">
+            <div>
+              <Satellite size={30} className="text-paddy-300" />
+              <h2 className="mt-4 text-[32px] font-bold sm:text-[40px]">{T('যে তথ্য দিয়ে হিসাব হয়', 'The data behind every answer')}</h2>
+              <p className="mt-3 text-[16.5px] leading-8 text-white/80">{T('প্রতিটি ফলাফলের পাশে লেখা থাকে সেটা আসল তথ্য, নিয়মে হিসাব, AI, না নমুনা। উপগ্রহ আপনার জমির মাটি মাপে না — এলাকার মাপ এলাকার মাপ হিসেবেই দেখাই।', 'Every result is marked as real data, rule-based, AI or demo. Satellites do not measure your own plot’s soil, so area-level numbers are shown as exactly that.')}</p>
+            </div>
+            <div className="hidden sm:flex justify-center pt-2 lg:justify-start">
+              <HeroOrbitalCore />
+            </div>
           </div>
           <div data-reveal style={{ '--d': '120ms' }} className="space-y-5">
           <div className="overflow-x-auto rounded-2xl border border-white/15 bg-white/[.07] shadow-[inset_0_1px_0_rgba(255,255,255,.18)] backdrop-blur-md">
