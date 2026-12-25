@@ -90,7 +90,7 @@ Generated 2026-12-25 by `npm run evidence` (`scripts/build/evidence.mjs`); raw r
 | Mobile run, 390×844, 11 pages, 2026-12-24 | 11/11 with no console error and no sideways scroll | `npm run check:mobile` |
 | Offline run, same date: server stopped, pages reloaded from the service worker | 3/3 pages opened offline | `npm run check:mobile` |
 | All recorded mobile and offline runs (10) | 9 fully clean; 2026-12-03 12:30: /farmer/impact | `docs/evidence/mobile.json` |
-| Automated tests (`npm test`, the file list in package.json), 2026-12-25, commit 9a24671 with uncommitted changes in the folder | 1781/1781 passed, 0 failed. They check the engines' logic, not agronomic validity or user acceptance | `npm run evidence -- --tests` |
+| Automated tests (`npm test`, the file list in package.json), 2026-12-25, commit 51168af with uncommitted changes in the folder | 1809/1809 passed, 0 failed. They check the engines' logic, not agronomic validity or user acceptance | `npm run evidence -- --tests` |
 
 Not measured here: field outcomes (no harvest of a field that followed the app has been recorded), and any user numbers beyond the sessions written in `docs/USER_TESTING.md`.
 <!-- evidence:end -->
