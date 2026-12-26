@@ -1,7 +1,7 @@
 {
   "about": "Chakra Agent Trained Offline Large Agronomic Knowledge & RAG Model (Agros)",
   "version": "2.0.0-rag-trained",
-  "generatedAt": "2026-12-26T01:30:11.120Z",
+  "generatedAt": "2026-12-26T01:37:42.653Z",
   "parcels": {
     "DHM-CH-0142": {
       "id": "DHM-CH-0142",
@@ -7661,8 +7661,8 @@
         "en": "The government fertiliser price (subsidy)"
       },
       "benefit": {
-        "bn": "সরকার সারে ভর্তুকি দেয়, তাই কৃষকের দাম বাঁধা: ইউরিয়া ২৭, টিএসপি ২৭, ডিএপি ২১, এমওপি ২০ টাকা কেজি (সরকারি পাতা দেখা হয়েছে ২৫-১২-২০২৬)। ডিলার বেশি চাইলে উপজেলা কৃষি অফিসে জানান।",
-        "en": "The government subsidises fertiliser, so the farmer price is fixed: urea 27, TSP 27, DAP 21, MoP 20 taka a kg (official pages read on 2026-12-25). If a dealer asks more, tell the upazila agriculture office."
+        "bn": "সরকার সারে ভর্তুকি দেয়, তাই কৃষকের দাম বাঁধা: ইউরিয়া ২৭, টিএসপি ২৭, ডিএপি ২১, এমওপি ২০ টাকা কেজি (সরকারি পাতা দেখা হয়েছে ২৬-১২-২০২৬)। ডিলার বেশি চাইলে উপজেলা কৃষি অফিসে জানান।",
+        "en": "The government subsidises fertiliser, so the farmer price is fixed: urea 27, TSP 27, DAP 21, MoP 20 taka a kg (official pages read on 2026-12-26). If a dealer asks more, tell the upazila agriculture office."
       },
       "who": {
         "bn": "সব কৃষক",
@@ -11412,8 +11412,8 @@
         "type": "support",
         "cat": "support",
         "title": "Govt Support: সারের সরকারি দাম (ভর্তুকি) (The government fertiliser price (subsidy))",
-        "bn": "সরকারি সহায়তা কর্মসূচি: \"সারের সরকারি দাম (ভর্তুকি)\"। সহায়তার ধরন: কৃষি উপকরণ ও প্রণোদনা। সুবিধা: সরকার সারে ভর্তুকি দেয়, তাই কৃষকের দাম বাঁধা: ইউরিয়া ২৭, টিএসপি ২৭, ডিএপি ২১, এমওপি ২০ টাকা কেজি (সরকারি পাতা দেখা হয়েছে ২৫-১২-২০২৬)। ডিলার বেশি চাইলে উপজেলা কৃষি অফিসে জানান। পাওয়ার যোগ্যতা: সব কৃষক। যোগাযোগের স্থান: অনুমোদিত সার ডিলার; অভিযোগ উপজেলা কৃষি অফিসে।",
-        "en": "Government agricultural support programme: \"The government fertiliser price (subsidy)\". Category: Farm inputs & incentive. Benefits: The government subsidises fertiliser, so the farmer price is fixed: urea 27, TSP 27, DAP 21, MoP 20 taka a kg (official pages read on 2026-12-25). If a dealer asks more, tell the upazila agriculture office. Eligibility: Every farmer. Point of contact: Licensed fertiliser dealers; complaints to the upazila agriculture office.",
+        "bn": "সরকারি সহায়তা কর্মসূচি: \"সারের সরকারি দাম (ভর্তুকি)\"। সহায়তার ধরন: কৃষি উপকরণ ও প্রণোদনা। সুবিধা: সরকার সারে ভর্তুকি দেয়, তাই কৃষকের দাম বাঁধা: ইউরিয়া ২৭, টিএসপি ২৭, ডিএপি ২১, এমওপি ২০ টাকা কেজি (সরকারি পাতা দেখা হয়েছে ২৬-১২-২০২৬)। ডিলার বেশি চাইলে উপজেলা কৃষি অফিসে জানান। পাওয়ার যোগ্যতা: সব কৃষক। যোগাযোগের স্থান: অনুমোদিত সার ডিলার; অভিযোগ উপজেলা কৃষি অফিসে।",
+        "en": "Government agricultural support programme: \"The government fertiliser price (subsidy)\". Category: Farm inputs & incentive. Benefits: The government subsidises fertiliser, so the farmer price is fixed: urea 27, TSP 27, DAP 21, MoP 20 taka a kg (official pages read on 2026-12-26). If a dealer asks more, tell the upazila agriculture office. Eligibility: Every farmer. Point of contact: Licensed fertiliser dealers; complaints to the upazila agriculture office.",
         "tags": [
           "support",
           "fert_price",
@@ -20572,8 +20572,8 @@
       "22": 3.21,
       "23": 3.29,
       "24": 3.29,
-      "25": 2.69,
-      "26": 3.75,
+      "25": 2.73,
+      "26": 3.64,
       "27": 4.02,
       "28": 4.64,
       "29": 5.48,
@@ -21428,7 +21428,7 @@
       "৮২": 4.18,
       "৮৯১৬৩": 5.48,
       "২১২০৮": 5.48,
-      "২৬": 3.45,
+      "২৬": 3.36,
       "৪৭২": 4.97,
       "mofizul": 4.97,
       "islam": 4.97,
@@ -26045,6 +26045,10 @@
         },
         {
           "id": "chunk_122",
+          "tf": 1
+        },
+        {
+          "id": "chunk_123",
           "tf": 1
         },
         {
@@ -48791,6 +48795,10 @@
         },
         {
           "id": "chunk_122",
+          "tf": 1
+        },
+        {
+          "id": "chunk_123",
           "tf": 1
         },
         {
