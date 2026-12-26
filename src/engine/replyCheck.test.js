@@ -320,6 +320,18 @@ test('R10: no draining, pruning, uprooting or burning for a sick crop unless the
   assert.equal(has({ reply: 'পাতা পোড়া রোগের ছবি তুলুন।', message: 'পাতা পোড়া রোগ', data: {} }), undefined, 'the name of a disease is not burning');
 });
 
+test('R10: "spray the leaves" with nothing named is not sent for a sick crop', () => {
+  const has = (reply, message, data = {}) => checkReply({ lang: 'bn', reply, message, data }).problems.find((p) => p.id === 'R10_UNSOURCED_STEP');
+  const live = 'প্রথমে আগাছা পরিষ্কার করে দিন। এরপর পাতায় স্প্রে করুন। পরে উপজেলা কৃষি অফিসারকে ফোন করুন।', ask = 'আমার পেঁয়াজে থ্রিপস হয়েছে, কী করব?';
+  assert.equal(has(live, ask)?.level, 'fix');
+  assert.equal(has(live, ask, { crop_solution: { now: ['আন্দাজে ওষুধ কিনবেন না বা ছিটাবেন না।'] } })?.level, 'fix', 'being told not to spray is no leave to spray');
+  assert.doesNotMatch(repairReply(live, [has(live, ask)], {}, 'bn'), /স্প্রে/);
+  assert.equal(has('সাবান-পানি পাতার নিচে স্প্রে করুন।', ask), undefined, 'water and soap are no medicine');
+  assert.equal(has('কৃষি অফিসারকে দেখিয়ে তবেই স্প্রে করুন।', ask), undefined);
+  assert.equal(has('আন্দাজে স্প্রে করবেন না।', ask), undefined);
+  assert.ok(has('Spray the leaves today.', 'my onion has thrips'));
+});
+
 test('a seed-treatment amount is a dose; soil figures in g/kg and a seed rate are not', () => {
   const ids = (reply, lang = 'bn') => checkReply({ reply, data: {}, message: 'কী করব?', lang }).problems.map((p) => p.id);
   assert.ok(ids('২.৫-৩ গ্রাম/কেজি হারে কার্বোক্সিন দিয়ে বীজ শোধন করুন।').includes('R3_OWN_DOSE'));

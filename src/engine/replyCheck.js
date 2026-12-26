@@ -29,7 +29,7 @@
 //   (unpromised() is a rewording, not a rule: it takes "soon" out of "the office will answer soon", which nobody promised)
 //   R9_STATUS_COLOUR      says the app's own code as if it were the water ("আজ পানি সবুজ", "the colour is red"); plainWater() puts it in words
 //   R13_UNLISTED_MEDICINE  names a crop medicine that nothing the app gave, and the person, named (data/knowledge/medicines.js lists the names)
-//   R10_UNSOURCED_STEP    for a sick crop, tells the farmer to drain, prune, uproot or burn when nothing the app gave says so (live,
+//   R10_UNSOURCED_STEP    for a sick crop, tells the farmer to drain, prune, uproot, burn or spray when nothing the app gave says so (live,
 //                         24 Dec 2026: "drain the field" for rice blast, whose checked step is to keep water standing)
 //   R4_CONFIDENCE_CEILING not a problem with the answer: the evidence itself is sample, saved or missing, so the
 //                         answer's confidence is capped and the reason is shown
@@ -582,22 +582,26 @@ export function plainWater(reply, data, message = '') {
 
 // R10: field work that cures one disease and feeds another. It may be said of a sick crop only when the app's own steps, records or
 // passages say it; crop_solution (the checked steps of the problem the person named) decides alone when it is there.
-const SICK_ASK = /রোগ|দাগ|পোকা|ব্লাস্ট|পচা|পচন|ব্লাইট|পোড়া|মড়ক|ছত্রাক|ভাইরাস|ছবি|হলুদ হয়ে|শুকিয়ে|\b(?:blast|blight|disease|spots?|rot|wilt|rust|mildew|virus|pests?|insects?|aphids?|borer|hopper|photo|sick)\b/iu;
+const SICK_ASK = /রোগ|দাগ|পোকা|ব্লাস্ট|পচা|পচন|ব্লাইট|পোড়া|মড়ক|ছত্রাক|ভাইরাস|ছবি|হলুদ হয়ে|শুকিয়ে|থ্রিপস|মাকড|জাব|লেদা|মাজরা|\b(?:thrips|mites?|blast|blight|disease|spots?|rot|wilt|rust|mildew|virus|pests?|insects?|aphids?|borer|hopper|photo|sick)\b/iu;
 const ACTS = {
   drain: /পানি[^।,]{0,24}(?:সরি|সরা|বের করে|নামি|নিষ্কাশন|শুকি)|নিষ্কাশন|\bdrain/iu,
   prune: /ছাঁটা|ছেঁটে|কেটে\s*(?:ফেল|বাদ|দিন|সরি)|\bprun|\bcut (?:off|away|out)\b/iu,
   uproot: /(?:গাছ|চারা|পাতা|অংশ)[^।,]{0,20}(?:তুলে\s*(?:ফেল|নিয়ে|পুঁ|পু)|উপড়ে)|উপড়ে|\b(?:uproot|rogue|pull (?:up|out)|remov(?:e|ing) (?:and \w+ )?(?:the |all |any )?(?:infected|affected|diseased|sick|damaged))\b/iu,
+  spray: /স্প্রে\s*(?:করুন|করবেন|করে\s*দ|দিন|দেবেন)|ছিট(?:ান|াবেন)(?![\u0980-\u09FF])|\bspray (?:the|your|it|them|on|with|every)\b/iu,
   burn: /পুড়ি|পোড়া(?:ন|বেন|তে)|\bburn(?:ing)?\b(?! (?:on|of) )/iu,
 };
 const NOT_TO = /(?:বেন|ানো|া)\s*না(?![\u0980-\u09FF])|করা যাবে না|\b(?:do not|don't|never|avoid|without|rather than)\b/iu;
+// "spray the leaves", with nothing named, was sent for thrips on onion (live, 26 Dec 2026). Water, soap, neem or ash is no medicine, and asking the officer first is right.
+const SPRAY_SAID = /পানি|সাবান|নিম|ছাই|কর্মকর্তা|অফিসার|লেবেল|১৬১২৩|\b(?:water|soap|neem|ash|officer|label|16123)\b/iu;
 const nfc = (x) => String(x ?? '').normalize('NFC');
 /** The steps of this kind that nothing given supports: [{ act, sentence }]. */
 export function unsourcedSteps(reply, data = {}, message = '') {
   if (!SICK_ASK.test(nfc(message))) return [];
   const own = data.crop_solution ? [data.crop_solution, data.rag_context] : [data.crop_doctor_last, data.crop_problems, data.problem_cases, data.rag_context, data.advisories];
-  const given = nfc(JSON.stringify(own)), out = [];
+  const given = nfc(JSON.stringify(own)).replace(/(?:স্প্রে\s*করবেন|ছিটাবেন)\s*না|\b(?:do not|don't|never)[^."]{0,30}spray[^."]*/giu, ''), out = []; // "do not spray" is no leave to spray
   for (const [index, sentence] of sentences(reply).entries()) for (const [act, re] of Object.entries(ACTS)) {
     const parts = nfc(sentence).split(/[,;]|\s(?:আর|এবং|and|but|কিন্তু)\s/u);
+    if (act === 'spray' && (SPRAY_SAID.test(nfc(sentence)) || MEDICINES.some((m) => m.re.test(nfc(sentence))))) continue; // a named medicine is R13's
     if (parts.some((x) => re.test(x) && !NOT_TO.test(x)) && !re.test(given)) out.push({ act, index });
   }
   return out;

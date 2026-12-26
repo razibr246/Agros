@@ -43,6 +43,7 @@ const BUSY_WAIT = 6_000; // every key refused for this minute: wait this long at
 // After them the fast models answer with high thinking, so there is always an answer.
 export const GEMINI_DEEP_MODELS = [...new Set([process.env.GEMINI_DEEP_MODEL || 'gemini-4-neon', 'gemini-4-carbon'])];
 const HEDGE_MS = 2_500;
+const SILENT_REST = 5 * 60_000;
 const MODEL_HEDGE = 5_000; // no answer from a model by then: the next model is asked as well
 // Chakra's always-on helper: Gemma 4, Google's open model, served by Google on the same keys, so nothing is installed on a phone and
 // no new key is needed. It has a quota of its own, so it also answers when every Gemini quota is spent.
@@ -221,14 +222,20 @@ async function geminiChain({ role, contents: all, deep = false, dialect = null, 
   const models = deep ? [...new Set([...GEMINI_DEEP_MODELS, ...GEMINI_MODELS])] : GEMINI_MODELS;
   // One model after another; an ordinary question does not wait out a model that hangs: after MODEL_HEDGE the next one starts beside it and
   // the first good answer wins (24 Dec 2026: Gemini 4 hung for 14 s, and the browser gave up at 20 s with nothing).
+  const open = new Set(); // asked and still silent
   const r = await firstModel(models, async (model) => {
+    open.add(model);
     const big = deep && GEMINI_DEEP_MODELS.includes(model);
     if (deep && Date.now() - start > DEEP_TOTAL - (big ? DEEP_TIMEOUT : GEMINI_TIMEOUT)) return null; // no time left for this one
     const x = await poolCall(model, (key, index, signal) => geminiOnce({ key, signal, role, contents, model, thinking: deep ? 'high' : 'low', dialect }),
       { timeoutMs: big ? DEEP_TIMEOUT : GEMINI_TIMEOUT, hedgeMs: big ? 0 : HEDGE_MS });
+    open.delete(model);
     if (x.ok && !x.value.error) { x.value.deep = big; x.value.key = x.index + 1; x.value.provider = 'gemini'; }
     return x;
   }, deep ? Infinity : MODEL_HEDGE);
+  // the next model answered while this one was still silent: it rests for every key, so the next question does not wait for it too
+  // (Gemini 4 was down at Google for hours on 26 Dec 2026). After SILENT_REST it is tried again.
+  if (r?.ok && !deep) for (const model of open) markRest('*', model, SILENT_REST);
   if (r?.ok) return r.value;
   if (r) last = r.status === 504 ? { status: 504, error: 'AI service too slow' } : r.status === 429 ? { status: 429, error: 'busy, try again in a minute' } : { status: 502, error: 'AI service unreachable' };
   const back = waited || deep ? Infinity : soonest(geminiKeys(), GEMINI_MODELS);

@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import handler, { openHost, salvage } from './agent.js';
 import { onDuty, thinkLess } from './_openHost.js';
+import { resetPool } from './_keypool.js';
 
 function response() {
   return {
@@ -449,4 +450,15 @@ test('Groq is the open host alone, and stands behind Cloudflare for the same mod
   assert.equal(openHost({ ...cf, ...g }).id, 'cloudflare'); assert.equal(openHost({ ...cf, ...g }).backup.id, 'groq');
   assert.equal(openHost(cf).backup, null); assert.equal(openHost({ GROQ_API_KEY: 'wrong' }), null);
   assert.deepEqual(thinkLess('qwen/qwen3.8-27b'), { reasoning_effort: 'none' });
+});
+
+test('a Gemini that stays silent rests, so the next question goes straight to the model that answers', async () => {
+  const saved = { key: process.env.GEMINI_API_KEY, fetch: globalThis.fetch }; process.env.GEMINI_API_KEY = 'test'; resetPool();
+  const asked = [], good = { reply: 'আজ সেচ দেবেন না, আগামী ৩ দিনে ১২ মিমি বৃষ্টি আসছে।', proposals: [] };
+  globalThis.fetch = (url, init) => { asked.push(String(url)); return /gemini-4/.test(url) ? new Promise((_, no) => { init.signal?.addEventListener('abort', () => no(init.signal.reason)); }) : Promise.resolve(sse(good)); };
+  try {
+    const a = response(); await ask(a); assert.equal(a.statusCode, 200); assert.ok(asked.some((u) => /gemini-4/.test(u)));
+    asked.length = 0; const t = Date.now(), b = response(); await ask(b);
+    assert.equal(b.statusCode, 200); assert.ok(!asked.some((u) => /gemini-4/.test(u)), 'not asked again while it rests'); assert.ok(Date.now() - t < 2_500);
+  } finally { if (saved.key === undefined) delete process.env.GEMINI_API_KEY; else process.env.GEMINI_API_KEY = saved.key; globalThis.fetch = saved.fetch; resetPool(); }
 });
