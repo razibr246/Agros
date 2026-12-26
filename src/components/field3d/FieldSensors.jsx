@@ -8,7 +8,7 @@ import { Card, Note, Tags } from '../ui';
 import { QUANTITIES, simulateNode, parseMessage, toValues, checkHistory, nodeSnapshot, spreadPoints, missionPlan } from '../../engine/sensors';
 import { num, bnDigits } from '../../engine/dates';
 
-const SHOW = ['vwc', 'soil_t', 'air_t', 'rh', 'rain', 'water_cm', 'ec', 'bat'];
+const SHOW = ['vwc', 'soil_t', 'air_t', 'rh', 'rain', 'water_cm', 'ec', 'vwc2', 'soil_t2', 'ph', 'lux', 'wind', 'gust', 'wdir', 'leaf', 'bat'];
 const PROBLEM = {
   S1_RANGE: { bn: 'সীমার বাইরে', en: 'out of range' }, S2_STUCK: { bn: 'আটকে আছে', en: 'stuck' }, S3_SPIKE: { bn: 'হঠাৎ লাফ', en: 'sudden jump' },
   S4_STALE: { bn: 'বার্তা আসছে না', en: 'gone quiet' }, S6_REPLAY: { bn: 'পুরোনো বার্তা আবার', en: 'old message resent' }, S7_CLOCK: { bn: 'ভুল সময়', en: 'clock wrong' },

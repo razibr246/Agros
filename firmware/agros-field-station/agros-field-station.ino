@@ -38,11 +38,12 @@
 #define BH1750 0x23
 #define RTC_CHIP 0x68    // DS3231, kept in UTC
 
-RTC_DATA_ATTR uint32_t rainTips = 0;     // survives deep sleep
+RTC_DATA_ATTR volatile uint32_t rainTips = 0;   // survives deep sleep
 RTC_DATA_ATTR int64_t nextDue = 0;       // when the next measurement is due; a bucket tip must not move it
 Preferences prefs;
 volatile uint32_t windPulses = 0; volatile uint32_t lastPulse = 0;
 void IRAM_ATTR onWind() { uint32_t t = millis(); if (t - lastPulse > 8) { windPulses++; lastPulse = t; } }
+void IRAM_ATTR onRain() { static uint32_t last = 0; uint32_t t = millis(); if (t - last > 150) { rainTips = rainTips + 1; last = t; } }   // tips while awake
 
 // ---- signature ---------------------------------------------------------------------------------------------------
 static int hexval(char c) { return c <= '9' ? c - '0' : (c | 0x20) - 'a' + 10; }
@@ -195,29 +196,38 @@ static void sendWaiting() {
 #endif
 }
 
+// Wokwi's ESP32 hangs in deep sleep and restarts from zero (seen 26 Dec 2026 with a five-line sketch), so the simulation
+// waits here and starts the next round itself. Deep sleep has to be checked on a real board.
+static esp_sleep_wakeup_cause_t simCause = ESP_SLEEP_WAKEUP_UNDEFINED;
+static esp_sleep_wakeup_cause_t wakeCause() { return SIMULATION ? simCause : esp_sleep_get_wakeup_cause(); }
 static void sleepUntilDue(bool rainWake = true) {
   int64_t left = nextDue - nowS();
   if (left < 1 || left > INTERVAL_S) left = left < 1 ? 1 : INTERVAL_S;
-  digitalWrite(PIN_POWER, LOW);
+  digitalWrite(PIN_POWER, LOW); detachInterrupt(PIN_RAIN);
+  Serial.printf("SLEEP %ld s\n", (long)left);
+#if SIMULATION
+  uint32_t t0 = millis(); simCause = ESP_SLEEP_WAKEUP_TIMER;
+  while (millis() - t0 < left * 1000) { if (rainWake && digitalRead(PIN_RAIN) == LOW) { simCause = ESP_SLEEP_WAKEUP_EXT0; break; } delay(5); }
+#else
   if (rainWake) { rtc_gpio_pullup_en(GPIO_NUM_27); rtc_gpio_pulldown_dis(GPIO_NUM_27); esp_sleep_enable_ext0_wakeup(GPIO_NUM_27, 0); }
   esp_sleep_enable_timer_wakeup((uint64_t)left * 1000000ULL);
-  Serial.printf("SLEEP %ld s\n", (long)left);
   Serial.flush();
   esp_deep_sleep_start();
+#endif
 }
 
-void setup() {
-  Serial.begin(115200);
-  Serial.printf("WAKE cause %d, tips %u, due in %ld s\n", (int)esp_sleep_get_wakeup_cause(), (unsigned)rainTips, (long)(nextDue - nowS()));
+static void round_() {   // one wake: count a bucket tip, or measure, keep and send
+  Serial.printf("WAKE cause %d, tips %u, due in %ld s\n", (int)wakeCause(), (unsigned)rainTips, (long)(nextDue - nowS()));
   rtc_gpio_deinit(GPIO_NUM_27);
   pinMode(PIN_RAIN, INPUT_PULLUP);
-  if (esp_sleep_get_wakeup_cause() == ESP_SLEEP_WAKEUP_EXT0) {   // one tip of the bucket: count it and sleep the rest
-    rainTips++;
+  if (wakeCause() == ESP_SLEEP_WAKEUP_EXT0) {   // one tip of the bucket: count it and sleep the rest
+    rainTips = rainTips + 1;
     uint32_t t0 = millis(); delay(40);
     while (digitalRead(PIN_RAIN) == LOW && millis() - t0 < 2000) delay(5);
     bool stuck = digitalRead(PIN_RAIN) == LOW;                   // a bucket held on the magnet must not drain the battery
-    if (nextDue > nowS()) sleepUntilDue(!stuck);
+    if (nextDue > nowS()) { sleepUntilDue(!stuck); return; }
   }
+  attachInterrupt(PIN_RAIN, onRain, FALLING);
   pinMode(PIN_POWER, OUTPUT); digitalWrite(PIN_POWER, HIGH);
   pinMode(PIN_WIND, INPUT_PULLUP); pinMode(PIN_TRIG, OUTPUT); pinMode(PIN_ECHO, INPUT);
   pinMode(PIN_RS_DE, OUTPUT); digitalWrite(PIN_RS_DE, LOW);
@@ -230,14 +240,18 @@ void setup() {
   if (!LittleFS.begin(true)) Serial.println("flash not ready");
   prefs.begin("station", false);
 
-  if (esp_sleep_get_wakeup_cause() == ESP_SLEEP_WAKEUP_UNDEFINED && !SIMULATION) {   // just switched on: "T<unix time>" sets the clock
+  if (wakeCause() == ESP_SLEEP_WAKEUP_UNDEFINED && !SIMULATION) {   // just switched on: "T<unix time>" sets the clock
     Serial.println("send T<unix seconds> within 5 s to set the clock"); Serial.setTimeout(5000);
     String s = Serial.readStringUntil('\n'); if (s.startsWith("T")) setClock((time_t)s.substring(1).toInt());
   }
   time_t t = readClock();
   if (t) { struct timeval tv = {t, 0}; settimeofday(&tv, nullptr); }
   nextDue = nowS() + INTERVAL_S;
-  if (!t) { Serial.println("clock not set: nothing is recorded"); sleepUntilDue(); }
+  if (!t) { Serial.println("clock not set: nothing is recorded"); prefs.end(); sleepUntilDue(); return; }
+
+  if (!prefs.isKey("next")) {   // new or erased flash: minutes since 2026 are above any counter used before (8 messages an hour)
+    uint32_t first = (t - 1767225600) / 60; prefs.putUInt("next", first); prefs.putUInt("head", first);
+  }
 
   String soil, air;
   auto add = [](String &s, const char *k, float v, int dp) { if (isnan(v)) return; if (s.length()) s += ","; s += "\""; s += k; s += "\":"; s += dp ? String(v, dp) : String(lroundf(v)); };
@@ -265,4 +279,5 @@ void setup() {
   prefs.end();
   sleepUntilDue();
 }
-void loop() {}
+void setup() { Serial.begin(115200); round_(); }
+void loop() { round_(); }   // reached only in the simulation: on a board deep sleep starts setup() again

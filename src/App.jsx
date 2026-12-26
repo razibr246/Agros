@@ -91,6 +91,7 @@ const Farmers = load(() => import('./pages/officer/Farmers'));
 const FarmDetail = load(() => import('./pages/officer/Farmers'), 'FarmDetail');
 const AreaMap = load(() => import('./pages/officer/AreaMap'));
 const IotSensors = load(() => import('./pages/officer/IotSensors'));
+const FieldDevices = load(() => import('./pages/officer/FieldDevices'));
 const Alerts = load(() => import('./pages/officer/Alerts'));
 const OfficerReceipts = load(() => import('./pages/officer/Receipts'));
 const Verify = load(() => import('./pages/public/Verify'));
@@ -255,6 +256,7 @@ export default function App() {
           <Route path="farmers/:id" element={page(<FarmDetail />)} />
           <Route path="map" element={page(<AreaMap />)} />
           <Route path="iot" element={page(<IotSensors />)} />
+          <Route path="devices" element={page(<FieldDevices />)} />
           <Route path="alerts" element={page(<Alerts />)} />
           <Route path="receipts" element={page(<OfficerReceipts />)} />
           <Route path="triage" element={page(<Triage />)} />

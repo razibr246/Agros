@@ -55,6 +55,7 @@ Start with the project [`README`](../README.md): what Agros is, the challenge li
 
 | Document | What it covers |
 | --- | --- |
+| [`FIELD_DEVICES.md`](FIELD_DEVICES.md) | Our own field devices: how they connect, circuits, 3D designs, what was and was not checked |
 | [`PILOT_LOI_TEMPLATE.md`](PILOT_LOI_TEMPLATE.md) | Pilot letter of intent and field outcome sheet, blank |
 | [`PILOT_LOI_DHAMRAI_DRAFT.md`](PILOT_LOI_DHAMRAI_DRAFT.md) | A draft letter for a one-union pilot in Dhamrai |
 | [`NRB_CONTRIBUTION_FORM.md`](NRB_CONTRIBUTION_FORM.md) | The NRB collaboration form, to be filled by the team member |

@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { PageOutlet, ScrollProgress, useScrollOnNavigate } from '../components/Motion';
 import { BackToTop } from '../components/SectionNav';
 import OfficerTour, { startOfficerTour } from '../components/tour/OfficerTour';
-import { Bell, Compass, Menu, Search, X, LayoutDashboard, LifeBuoy, UsersRound, Map as MapIcon, BellRing, CalendarRange, Building2, Truck, UserRound, Mic, PhoneCall, FileText, FileSignature, Radar as RadarIcon, ListOrdered, Landmark, BarChart3, UserCheck, ShieldCheck, Snowflake, Banknote, Cpu } from 'lucide-react';
+import { Bell, Compass, Menu, Search, X, LayoutDashboard, LifeBuoy, UsersRound, Map as MapIcon, BellRing, CalendarRange, Building2, Truck, UserRound, Mic, PhoneCall, FileText, FileSignature, Radar as RadarIcon, ListOrdered, Landmark, BarChart3, UserCheck, ShieldCheck, Snowflake, Banknote, Cpu, Radio } from 'lucide-react';
 import BrandMark from '../components/brand/BrandMark';
 import OfficerAtmosphere from '../components/brand/OfficerAtmosphere';
 import { LangToggle, PlaceholderBanner, DataStatusChips, ResetDemo, BackButton, SkipToMain } from '../components/chrome';
@@ -76,6 +76,7 @@ function Sidebar({ onNavigate }) {
     { title: T('আমার এলাকা', 'My area'), items: [
       { to: '/officer/farmers', icon: UsersRound, label: T('কৃষক ও জমি', 'Farmers and fields') },
       { to: '/officer/iot', icon: Cpu, label: T('মাঠের IoT সেন্সর', 'Field IoT sensors') },
+      { to: '/officer/devices', icon: Radio, label: T('যন্ত্রের নকশা (৮টি)', 'Field device designs') },
       { to: '/officer/map', icon: MapIcon, label: T('এলাকার মানচিত্র', 'Area map') },
       { to: '/officer/himagar', icon: Snowflake, label: T('হিমাগার', 'Cold stores') },
       { to: '/officer/finance', icon: Banknote, label: T('লেনদেন ও ব্যাংক', 'Money and banks') },

@@ -63,7 +63,9 @@ The first version refused 22% of good readings: it treated unrecorded irrigation
 - **Placement and routes:** `spreadPoints` places nodes or soil samples inside the real boundary, and `missionPlan`
   writes the route as a QGroundControl `.plan` file for a ground robot or drone. The file is a route only; flying needs
   the operator's own permission.
-- **Firmware status:** written, but not yet compiled or run on hardware by this project.
+- **Receipts:** the server signs `ack:<n>` for a message it holds; a station deletes its copy only on that receipt.
+- **Firmware status:** the field station runs in the Wokwi simulator; nothing has run on hardware. See
+  [`FIELD_DEVICES.md`](FIELD_DEVICES.md).
 
 ## 3. Next-year yield with an honest range
 

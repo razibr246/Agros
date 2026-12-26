@@ -6,7 +6,9 @@
 //   { "d": "<device id>", "n": <counter, rises by 1 each message>, "t": <unix seconds>,
 //     "r": { "vwc_raw": <ADC>, "soil_t": °C, "air_t": °C, "rh": %, "tips": <rain-gauge tips since last>,
 //            "dist_cm": <ultrasonic distance to the water or soil>, "ec": dS/m, "bat": V } }
-// Every field of "r" is optional: a node reports what it carries.
+// The field station (firmware/agros-field-station) also sends "vwc" (% from its RS485 probe), "vwc2_raw" and "soil_t2"
+// (30 cm), "ph", "lux", "wind" and "gust" (m/s), "wdir" (degrees the wind comes from) and "leaf" (% wet), split over two
+// messages. Every field of "r" is optional: a node reports what it carries.
 //
 // Honest scope: a reading is a measurement at one point of the field, by a low-cost sensor; it is labelled SENSOR,
 // and DEMO when it comes from the simulator. Calibration matters: capacitive soil-moisture probes need a dry and a wet
@@ -20,6 +22,16 @@ export const QUANTITIES = {
   rain: { unit: 'mm', bn: 'বৃষ্টি', en: 'Rain', min: 0, max: 150, maxStepPerHour: 150, stuckHours: null },
   water_cm: { unit: 'cm', bn: 'জমিতে পানির গভীরতা', en: 'Standing water', min: 0, max: 60, maxStepPerHour: 15, stuckHours: 48 },
   ec: { unit: 'dS/m', bn: 'লবণাক্ততা', en: 'Salinity', min: 0, max: 25, maxStepPerHour: 4, stuckHours: 48 },
+  vwc2: { unit: '%', bn: 'মাটির আর্দ্রতা (৩০ সেমি)', en: 'Soil moisture (30 cm)', min: 0, max: 60, maxStepPerHour: 15, stuckHours: 96 },
+  soil_t2: { unit: '°C', bn: 'মাটির তাপমাত্রা (৩০ সেমি)', en: 'Soil temperature (30 cm)', min: -5, max: 50, maxStepPerHour: 4, stuckHours: 48 },
+  ph: { unit: '', bn: 'মাটির পিএইচ (ধারণা)', en: 'Soil pH (rough)', min: 3, max: 10, maxStepPerHour: 1, stuckHours: null },
+  lux: { unit: 'lux', bn: 'আলো', en: 'Light', min: 0, max: 200000, maxStepPerHour: Infinity, stuckHours: 24 },
+  wind: { unit: 'm/s', bn: 'বাতাস', en: 'Wind', min: 0, max: 60, maxStepPerHour: Infinity, stuckHours: 48 },
+  gust: { unit: 'm/s', bn: 'দমকা বাতাস', en: 'Gust', min: 0, max: 80, maxStepPerHour: Infinity, stuckHours: 48 },
+  wdir: { unit: '°', bn: 'বাতাস আসছে যেদিক থেকে', en: 'Wind from', min: 0, max: 360, maxStepPerHour: Infinity, stuckHours: null },
+  leaf: { unit: '%', bn: 'পাতার ভেজা ভাব', en: 'Leaf wetness', min: 0, max: 100, maxStepPerHour: Infinity, stuckHours: null },
+  lat: { unit: '°', bn: 'অক্ষাংশ', en: 'Latitude', min: -90, max: 90, maxStepPerHour: Infinity, stuckHours: null },
+  lon: { unit: '°', bn: 'দ্রাঘিমাংশ', en: 'Longitude', min: -180, max: 180, maxStepPerHour: Infinity, stuckHours: null },
   bat: { unit: 'V', bn: 'ব্যাটারি', en: 'Battery', min: 2.8, max: 4.4, maxStepPerHour: 0.5, stuckHours: null },
 };
 
@@ -47,10 +59,12 @@ export function parseMessage(body) {
   if (!Number.isInteger(m.t) || m.t < 1_600_000_000) return { ok: false, error: 'bad time' };
   if (!m.r || typeof m.r !== 'object') return { ok: false, error: 'no readings' };
   const r = {};
-  for (const k of ['vwc_raw', 'soil_t', 'air_t', 'rh', 'tips', 'dist_cm', 'ec', 'bat']) {
+  for (const k of ['vwc_raw', 'vwc', 'vwc2_raw', 'soil_t', 'soil_t2', 'ph', 'air_t', 'rh', 'tips', 'dist_cm', 'ec', 'lux', 'wind', 'gust', 'wdir', 'leaf', 'lat', 'lon', 'bat']) {
     if (m.r[k] == null) continue;
     const v = Number(m.r[k]);
     if (!Number.isFinite(v)) return { ok: false, error: `bad ${k}` };
+    if (k === 'lat' && (v < -90 || v > 90)) return { ok: false, error: 'bad lat' };
+    if (k === 'lon' && (v < -180 || v > 180)) return { ok: false, error: 'bad lon' };
     r[k] = v;
   }
   return { ok: true, msg: { d: m.d, n: m.n, t: m.t, r } };
@@ -58,12 +72,14 @@ export function parseMessage(body) {
 
 /**
  * Raw message → measured values in units, using the device's own setup:
- * device = { id, vwcCal?, mmPerTip?, mountCm? (ultrasonic height above the soil surface) }.
+ * device = { id, vwcCal?, vwc2Cal? (the 30 cm probe), mmPerTip?, mountCm? (ultrasonic height above the soil surface) }.
  */
 export function toValues(msg, device = {}) {
   const r = msg.r, v = {};
   if (r.vwc_raw != null) v.vwc = vwcFromRaw(r.vwc_raw, device.vwcCal ?? DEFAULT_VWC_CAL);
-  for (const k of ['soil_t', 'air_t', 'rh', 'ec', 'bat']) if (r[k] != null) v[k] = r[k];
+  if (r.vwc != null) v.vwc = r.vwc; // a probe that reports percent itself
+  if (r.vwc2_raw != null) v.vwc2 = vwcFromRaw(r.vwc2_raw, device.vwc2Cal ?? DEFAULT_VWC_CAL);
+  for (const k of ['soil_t', 'soil_t2', 'ph', 'air_t', 'rh', 'ec', 'lux', 'wind', 'gust', 'wdir', 'leaf', 'lat', 'lon', 'bat']) if (r[k] != null) v[k] = r[k];
   if (r.tips != null) v.rain = r.tips * (device.mmPerTip ?? RAIN_MM_PER_TIP);
   if (r.dist_cm != null && Number.isFinite(device.mountCm)) v.water_cm = Math.max(0, device.mountCm - r.dist_cm);
   return v;

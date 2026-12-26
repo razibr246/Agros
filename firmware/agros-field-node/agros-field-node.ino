@@ -11,6 +11,8 @@
 #include <Preferences.h>
 #include <Wire.h>
 #include <time.h>
+#include <sys/time.h>
+#include "driver/rtc_io.h"
 #include "mbedtls/md.h"
 #include "config.h"
 #if HAS_DS18B20
@@ -75,26 +77,33 @@ static float distanceCm() {   // JSN-SR04T; the median of five pings
 }
 #endif
 
-static void sleepNow() {
+RTC_DATA_ATTR int64_t nextDue = 0;   // when the next message is due, on the clock that runs on in deep sleep
+static int64_t nowS() { struct timeval tv; gettimeofday(&tv, nullptr); return tv.tv_sec; }
+static void sleepNow(bool rainWake = true) {
+  int64_t left = nextDue - nowS();
+  if (left < 1 || left > INTERVAL_S) left = left < 1 ? 1 : INTERVAL_S;
 #if HAS_RAIN_GAUGE
-  esp_sleep_enable_ext0_wakeup((gpio_num_t)PIN_RAIN, 0);   // a bucket tip wakes the node to count it
+  if (rainWake) {                      // a bucket tip wakes the node to count it; the pull-up has to stay on in sleep
+    rtc_gpio_pullup_en((gpio_num_t)PIN_RAIN); rtc_gpio_pulldown_dis((gpio_num_t)PIN_RAIN);
+    esp_sleep_enable_ext0_wakeup((gpio_num_t)PIN_RAIN, 0);
+  }
 #endif
-  esp_sleep_enable_timer_wakeup((uint64_t)INTERVAL_S * 1000000ULL);
+  esp_sleep_enable_timer_wakeup((uint64_t)left * 1000000ULL);
   esp_deep_sleep_start();
 }
 
 void setup() {
 #if HAS_RAIN_GAUGE
+  rtc_gpio_deinit((gpio_num_t)PIN_RAIN);
   pinMode(PIN_RAIN, INPUT_PULLUP);
   if (esp_sleep_get_wakeup_cause() == ESP_SLEEP_WAKEUP_EXT0) {
     rainTips++;
     delay(150);                      // let the reed switch settle, then sleep the rest of the interval
-    while (digitalRead(PIN_RAIN) == LOW) delay(10);
-    esp_sleep_enable_ext0_wakeup((gpio_num_t)PIN_RAIN, 0);
-    esp_sleep_enable_timer_wakeup((uint64_t)INTERVAL_S * 1000000ULL);
-    esp_deep_sleep_start();
+    for (int i = 0; i < 200 && digitalRead(PIN_RAIN) == LOW; i++) delay(10);
+    if (nextDue > nowS()) sleepNow(digitalRead(PIN_RAIN) == HIGH);   // a bucket held on the magnet must not drain the battery
   }
 #endif
+  nextDue = nowS() + INTERVAL_S;   // a tip must not move this: in steady rain the node would never send
   analogReadResolution(12);
   prefs.begin("agros", false);
   uint32_t n = prefs.getUInt("n", 0) + 1;   // message counter, kept across power loss: the server refuses one that does not rise
@@ -133,6 +142,7 @@ void setup() {
   time_t now = 0;
   for (int i = 0; i < 40 && (now = time(nullptr)) < 1600000000; i++) delay(250);
   if (now < 1600000000) sleepNow();
+  nextDue = now + INTERVAL_S;        // the clock may just have been set
 
   String body = String("{\"d\":\"") + DEVICE_ID + "\",\"n\":" + n + ",\"t\":" + (uint32_t)now + ",\"r\":" + r + "}";
   char sig[65];

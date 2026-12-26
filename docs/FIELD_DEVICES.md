@@ -1,0 +1,100 @@
+# Agros field devices
+
+Our own devices for the farmer's land and the officer's desk, so that Agros does not depend on satellites alone.
+**Status, 26 December 2026: designs and simulations. Nothing here has been built or tested on hardware.**
+
+## How the data travels
+
+```
+field station --LoRa 433 MHz--> office gateway --Wi-Fi, HTTPS--> /api/sensors --checks S1..S7--> app
+      ^                               |                               |
+      +------ receipt "A<n>:<ack>" ---+------------ ack --------------+
+```
+
+1. Every 15 minutes the station measures, writes two signed messages (soil, weather) to its own flash and sends them.
+2. The gateway passes each message on unchanged. It holds no station's key, so it cannot alter one.
+3. The server checks the signature and that the counter rose, stores the message, and signs a receipt.
+4. The station deletes a message only on that receipt. Without a network it keeps a week (1344 messages).
+
+Code: [`firmware/agros-field-station`](../firmware/agros-field-station), [`firmware/agros-gateway`](../firmware/agros-gateway),
+[`api/_sensors.js`](../api/_sensors.js), [`src/engine/sensors.js`](../src/engine/sensors.js).
+
+## The devices (3D designs)
+
+The links are private to the project owner until shared.
+
+| Device | For | What it does | 3D design |
+| --- | --- | --- | --- |
+| Field station | farmer, officer | Soil at 10 and 30 cm, standing water, rain, wind, light, leaf wetness | [open](https://claude.ai/artifact/VWjbBB1e4dnyd6vki8KtD6) |
+| Handheld soil tester | officer | Walk-round soil readings with position | [open](https://claude.ai/artifact/BVSngP9kjtHoscVfbzSZcW) |
+| Insect camera trap | officer | Photographs insects on a trap | [open](https://claude.ai/artifact/LyGz3UGWhjFUV772VJpBY9) |
+| Paddy water valve | farmer | Lets water into a paddy field | [open](https://claude.ai/artifact/GRrhHuc6T2N78zdiiXqF4S) |
+| Office gateway | office | Radio to internet, with a screen and status light | [open](https://claude.ai/artifact/MdWpzV3jj7rEY4mbA3hDvW) |
+| Field robot | officer | Carries a soil probe and a camera through a field | [open](https://claude.ai/artifact/7Lz6gmHknRi2p9FE9VCqXU) |
+| Grain store guard | farmer | Watches stored grain | [open](https://claude.ai/artifact/FoTggjqG5K8K7GpAgioCZU) |
+| Village voice box | farmer | Speaks Agros's messages aloud | [open](https://claude.ai/artifact/Qw8o73j5NLu9izBgYrkGf1) |
+
+Only the station and the gateway have firmware. The others are mechanical designs so far.
+
+## Field station circuit (ESP32 DevKitC)
+
+| Part | Pins |
+| --- | --- |
+| RS485 soil probe, 10 cm (moisture, temperature, EC, pH) | RX 16, TX 17, DE 25 |
+| Capacitive probe, 30 cm | 33 |
+| DS18B20, 30 cm (4.7 kΩ pull-up) | 4 |
+| Ultrasonic over the water | TRIG 13, ECHO 14 through 1k/2k (it answers at 5 V) |
+| SHT31 air (0x44), BH1750 light (0x23), DS3231 clock (0x68, UTC) | SDA 21, SCL 22 |
+| Wind cups, vane (AS5600), rain bucket, leaf plate | 26, 36, 27, 39 |
+| Battery through 100k/100k | 35 |
+| Sensor power switch (HIGH = on) | 32 |
+| LoRa RA-02 | SCK 18, MISO 19, MOSI 23, NSS 5, RST to EN |
+
+Gateway: LoRa SCK 18, MISO 19, MOSI 23, NSS 5, RST 14; screen SDA 21, SCL 22; light 4; adapter sense 34.
+
+## What was checked
+
+- The station's sketch runs in the Wokwi simulator (files in `firmware/agros-field-station/sim`): every sensor gave a value,
+  messages queued while the gateway was off and drained to none when it came back, and bucket tips were counted.
+- Two messages copied from that run pass our server's signature check (`api/sensors.test.js`).
+
+## What was not
+
+- The LoRa radio and deep sleep: Wokwi simulates neither. The station's radio build and the gateway sketch have not been
+  compiled yet.
+- Battery life, range, strength in a storm, waterproofing, and every sensor's accuracy.
+
+## Do not power the gateway's backup cell yet
+
+A design review on 26 December 2026 found that the lithium backup could start a fire as drawn. It is not fixed:
+
+- the charger has no part number or cut-off voltage: a LiFePO4 cell must stop near 3.65 V, and the common 4.2 V charger overcharges it;
+- no fuse at the cell, and nothing stops it going in backwards;
+- the battery holder is not fastened and can slide against the metal power socket;
+- the box is ordinary PETG with open slots under the cell.
+
+Simplest way round: leave the cell out and feed the gateway from a certified 5 V mini-UPS. Someone qualified in battery
+electronics should check any circuit with a loose cell before it is powered.
+
+## Limits to say out loud
+
+- No NPK reading. In a CGIAR/CUNORI comparison, low-cost NPK probes hardly followed the laboratory (R² 0.00006 to 0.25,
+  [source](https://cgspace.cgiar.org/server/api/core/bitstreams/fe955214-2ee7-490a-9f63-1d5a7fa09f96/content)). Use a soil test.
+- The probe's EC is bulk EC, not the laboratory's ECe, and its pH is rough.
+- The wind factor (2.7) is a guess until compared with a reference anemometer.
+- We found no BTRC rule that frees 433 MHz LoRa from a licence. Ask BTRC before transmitting outdoors.
+- Seed variety and sowing date cannot be sensed: the farmer enters them in the app.
+
+## Work still open (updated 26 December 2026)
+
+1. **Gateway power:** no firmware change makes the loose cell safe; follow the warning above. A no-cell build default (`HAS_BATTERY 0`) is now added in `firmware/agros-gateway/config.example.h`.
+2. **Handheld soil tester:** reference firmware added in `firmware/agros-handheld/` (not yet compiled or tested on hardware). `parseMessage` and `toValues` in `src/engine/sensors.js` now accept bounded optional `lat`/`lon`, tested in `src/engine/fieldDevices.test.js`.
+3. **Paddy water valve:** reference firmware added in `firmware/agros-valve/` (not yet compiled or tested on hardware); fail-closed rules (`decideValve`) implemented and tested in `src/engine/fieldDevices.js` / `fieldDevices.test.js`.
+4. **Grain store guard:** reference firmware added in `firmware/agros-grain-guard/` (not yet compiled or tested on hardware); `assessGrainStore` reuses the opened `FSA-1074` table (`src/data/harvest/rice_emc.js`), with `ALERT_MAX_RH` defaulting to `0`.
+5. **App:** officer page added at `/officer/devices` (`src/pages/officer/FieldDevices.jsx`), listing all 8 devices with explicit **design / not tested** labels and the gateway battery warning.
+
+Remaining hardware work: compile & bench-test each firmware on real ESP32 hardware, verify BTRC 433 MHz rules, and calibrate sensors beside laboratory/reference instruments.
+
+Rules: follow `AGENTS.md`. Never call a device tested, safe or accurate without a record. No prices or limits from
+memory. No keys in the repository. Check `git status` first and change only the lines you need; do not commit or push.
+Do not touch the Telegram bot's settings: it is limited to one number on purpose. Finish with `npm test` and `npm run build`.

@@ -16,7 +16,7 @@
 #define PROBE_WARM_MS  1500
 // Wind cups: distance from the axle to a cup's centre, pulses a turn, and the cup factor. 2.7 is a textbook-range guess,
 // not a calibration: compare with a reference anemometer and replace it.
-#define CUP_RADIUS_M   0.060
+#define CUP_RADIUS_M   0.062
 #define CUP_PULSES     1
 #define CUP_FACTOR     2.7
 #define VANE_NORTH_DEG 0        // what the vane reads when it points north

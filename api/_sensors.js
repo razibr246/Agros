@@ -13,7 +13,10 @@ import { parseMessage } from '../src/engine/sensors.js';
 // Storage: Upstash Redis (KV_REST_API_URL/_TOKEN), the last 2880 messages per node (30 days at 15 minutes); in local
 // development without it, memory. Reading back (GET) is refused on hosted builds until authenticated officer access
 // exists, as for the plan and message boards (AGENTS.md); the app then shows the DEMO simulator instead.
-//   POST /api/sensors                        → { ok: true, n }
+// Every answer about a message the server holds carries `ack`, the server's own signature over "ack:<n>" (first 8 bytes,
+// hex). A LoRa gateway passes it back, so a station deletes a message only when the server has it, and a gateway cannot
+// make one up. A counter that did not rise is acknowledged only when that same message is stored.
+//   POST /api/sensors                        → { ok: true, n, ack }
 //   GET  /api/sensors?device=AGR-0001&limit=96 → { device, messages: [...] }   (local development only)
 
 const URL_ = () => process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
@@ -40,6 +43,9 @@ export function verifySig(body, sigHex, key) {
   const want = Buffer.from(signBody(body, key), 'hex'), got = Buffer.from(sigHex, 'hex');
   return want.length === got.length && timingSafeEqual(want, got);
 }
+
+/** The server's receipt for message n: what firmware/agros-field-station waits for before it deletes the message. */
+export const ackFor = (n, key) => signBody(`ack:${n}`, key).slice(0, 16);
 
 // ---- storage ---------------------------------------------------------------------------------------------------
 const mem = new Map(); // development only: device → { last, list }
@@ -70,6 +76,11 @@ async function recent(device, limit) {
 
 const header = (req, k) => { const v = req.headers?.[k] ?? req.headers?.[k.toLowerCase()]; return Array.isArray(v) ? v[0] : v; };
 
+// A signed message that can never be read must not hold up the ones behind it: it is acknowledged, and not kept.
+function badAck(body, key) {
+  try { const { n } = JSON.parse(body); return Number.isInteger(n) ? { ack: ackFor(n, key), kept: false } : {}; } catch { return {}; }
+}
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method === 'GET') {
@@ -91,13 +102,16 @@ export default async function handler(req, res) {
   if (!key) return res.status(401).json({ error: 'unknown device' });
   if (!verifySig(req.body, header(req, 'x-agros-sig'), key)) return res.status(401).json({ error: 'signature does not match' });
   const p = parseMessage(req.body);
-  if (!p.ok) return res.status(400).json({ error: p.error });
+  if (!p.ok) return res.status(400).json({ error: p.error, ...badAck(req.body, key) });
   if (p.msg.d !== device) return res.status(400).json({ error: 'device id in the message does not match the header' });
 
   try {
     const kept = await append(device, p.msg.n, { ...p.msg, at: Math.floor(Date.now() / 1000) });
-    if (!kept) return res.status(409).json({ error: 'counter did not rise (an old message sent again?)' });
-    return res.status(200).json({ ok: true, n: p.msg.n });
+    if (!kept) {
+      const held = (await recent(device, 200)).some((m) => m.n === p.msg.n && m.t === p.msg.t);
+      return res.status(409).json({ error: 'counter did not rise (an old message sent again?)', ...(held ? { ack: ackFor(p.msg.n, key) } : {}) });
+    }
+    return res.status(200).json({ ok: true, n: p.msg.n, ack: ackFor(p.msg.n, key) });
   } catch {
     return res.status(503).json({ error: 'sensor store unavailable' });
   }
