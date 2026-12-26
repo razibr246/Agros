@@ -21,5 +21,11 @@ test('a failure is a failure, never "clear", and never shows the key', async () 
     forget(); const r = await run(f);
     assert.equal(r.code, 502); assert.ok(!JSON.stringify(r.body).includes('secret-key')); assert.equal(r.body.level, undefined);
   }
-  forget(); assert.equal((await run(says('[]'), { env: {} })).code, 503);
+});
+
+test('when NASA is down NOAA measures the same Kp, but an old measurement is no answer', async () => {
+  const noaa = (tag, Kp) => async (u) => (u.includes('nasa.gov') ? { ok: false } : { ok: true, text: async () => JSON.stringify([{ time_tag: tag, Kp }]) });
+  forget(); let r = await run(noaa('2026-12-26T09:00:00', 1)); assert.deepEqual([r.body.level, r.body.source], ['clear', 'NOAA']);
+  forget(); r = await run(noaa('2026-12-26T09:00:00', 8), { env: {} }); assert.equal(r.body.level, 'storm');
+  forget(); r = await run(noaa('2026-12-25T09:00:00', 1)); assert.equal(r.code, 502);
 });

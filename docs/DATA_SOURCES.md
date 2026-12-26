@@ -220,4 +220,5 @@ Paddy, grass, palms, bananas, houses, boats, birds, rain, water and clouds are m
 ## Solar storms and GPS (26 Dec 2026)
 
 - NASA DONKI geomagnetic storms, `https://api.nasa.gov/DONKI/GST` (needs `NASA_API_KEY`, at most 60 days a request), read live by `/api/gps` for the last 3 days and kept 30 minutes. Used only for the GPS note while a boundary is walked.
+- When NASA does not answer: NOAA SWPC's planetary K index, `https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json` (no key), only if its newest reading is under 9 hours old.
 - What a storm does to satellite navigation: NOAA Space Weather Scales, https://www.swpc.noaa.gov/noaa-scales-explanation (read 26 Dec 2026).

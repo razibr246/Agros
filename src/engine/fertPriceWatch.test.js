@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { pageDate, readBadcTable, readNotice, isPriceHeadline, mergePrices, priceCheckAge, FERT_IDS } from './fertPriceWatch.js';
+import { pageDate, readBadcTable, readNotice, isPriceHeadline, mergePrices, priceCheckAge, FERT_IDS, moaNewsUrl } from './fertPriceWatch.js';
 
 // Short pieces of the two official pages as they stood on 25 December 2026.
 const BADC = 'কনটেন্টটি শেষ হাল-নাগাদ করা হয়েছে: বুধবার, ২৮ আগস্ট, ২০২৪ এ ১০:০১ PM সারের নাম ডিলার পর্যায়ে বিক্রয়মূল্য (টাকা) কৃষক পর্যায়ে বিক্রয়মূল্য (টাকা) ১. টিএসপি ২৫ ২৭ ২. এমওপি ১৮ ২০ ৩. ডিএপি ১৯ ২১ এই কনটেন্টটি';
@@ -37,4 +37,9 @@ test('the stored prices are whole and name their pages', () => {
   for (const id of FERT_IDS) assert.ok(f.prices[id] >= 5 && f.prices[id] <= 150, id);
   for (const s of Object.values(f.sources)) assert.match(s.url, /^https:\/\/(moa|badc)\.gov\.bd\//);
   assert.match(f.checked, /^\d{4}-\d{2}-\d{2}$/);
+});
+
+test('only a news page of the ministry itself is ever opened for a price', () => {
+  assert.equal(moaNewsUrl('/pages/news/abc'), 'https://moa.gov.bd/pages/news/abc');
+  for (const x of ['//evil.com/pages/news/a', 'https://moa.gov.bd.evil.com/pages/news/a', 'http://moa.gov.bd/pages/news/a', 'https://moa.gov.bd@evil.com/pages/news/a', 'https://moa.gov.bd:8443/pages/news/a', '/pages/news/../../x', 'https://evil.com/?/pages/news/a', 'http://[']) assert.equal(moaNewsUrl(x), null, x);
 });

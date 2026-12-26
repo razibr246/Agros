@@ -15,6 +15,13 @@ export function stormReadings(list) {
     .sort((a, b) => b.t - a.t);
 }
 
+/** NOAA's planetary K index, the same Kp measured every three hours ([{ time_tag (UTC, start), Kp }]); used when NASA's list cannot be read. */
+export function noaaReadings(list) {
+  if (!Array.isArray(list) || !list.length) return null;
+  const r = list.map((k) => ({ t: Date.parse(`${k?.time_tag}Z`), kp: Number(k?.Kp) })).filter((k) => Number.isFinite(k.t) && k.kp >= 0 && k.kp <= 9).sort((a, b) => b.t - a.t);
+  return r.length ? r : null;
+}
+
 /** { level: 'clear' | 'storm', kp, t } from the readings, or null when nothing was read (never "clear" by default). */
 export function gpsToday(readings, now) {
   if (!Array.isArray(readings)) return null;
@@ -27,7 +34,7 @@ export function gpsToday(readings, now) {
 
 export function gpsWords(g) {
   if (!g) return null;
-  if (g.level === 'clear') return { bn: 'জিপিএস নষ্ট করার মতো সূর্যঝড় এখন নাসার খাতায় নেই।', en: 'NASA lists no solar storm strong enough to spoil GPS now.' };
+  if (g.level === 'clear') return { bn: `${g.source === 'NOAA' ? 'NOAA-র মাপে' : 'নাসার তালিকায়'} এখন জিপিএস নষ্ট করার মতো সূর্যঝড় নেই।`, en: `${g.source === 'NOAA' ? 'NOAA measures' : 'NASA lists'} no solar storm strong enough to spoil GPS now.` };
   return {
     bn: 'সূর্যঝড় চলছে বা সবে গেছে, জিপিএস ভুল দেখাতে পারে। জরুরি না হলে আইল মাপা কাল করুন, না হলে ছবিতে এঁকে মিলিয়ে নিন।',
     en: 'There is, or just was, a strong solar storm, so GPS may be wrong. Measure the boundary tomorrow if you can, or check it against the photo.',

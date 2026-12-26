@@ -242,7 +242,7 @@ export function useChakra(role) {
   const newChat = useCallback(() => { const id = newThreadId(); threadIdRef.current = id; setThreadId(id); setMessages([]); }, []);
   const deleteThread = useCallback((id) => {
     setThreads((st) => { const next = dropThread(st, id); persist(next); return next; });
-    cloud.forget(id).then((ok) => { if (!ok) toast('ক্লাউড থেকে মোছা যায়নি। ইন্টারনেট এলে আবার মুছুন।', 'Not deleted from the cloud. Delete it again when you are online.'); });
+    cloud.forget(id).then((ok) => { if (!ok) toast('ক্লাউড থেকে এখনো মোছা যায়নি। ইন্টারনেট এলে নিজে থেকেই মুছবে।', 'Not deleted from the cloud yet. It will be, by itself, when you are online.'); });
     if (pending.current?.home === id) pending.current = null;
     if (id === threadIdRef.current) { setThreadId(newThreadId()); setMessages([]); }
   }, [persist, cloud.forget, toast]);

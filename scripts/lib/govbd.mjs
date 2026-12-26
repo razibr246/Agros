@@ -21,12 +21,13 @@ async function intermediates() {
   return extraCa;
 }
 
-async function getWithIntermediate(url, hops = 4) {
+async function getWithIntermediate(url, hops = 4, allow = null) {
+  if (allow && !allow(url)) return null;
   const ca = [...tls.rootCertificates, ...(await intermediates())];
   return new Promise((resolve, reject) => {
     const req = https.get(url, { ca, headers: { 'User-Agent': UA }, timeout: 40000 }, (res) => {
       if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && hops > 0) {
-        res.resume(); resolve(getWithIntermediate(new URL(res.headers.location, url).href, hops - 1)); return;
+        res.resume(); resolve(getWithIntermediate(new URL(res.headers.location, url).href, hops - 1, allow)); return;
       }
       const chunks = []; res.on('data', (c) => chunks.push(c));
       res.on('end', () => resolve(res.statusCode < 400 ? Buffer.concat(chunks).toString('utf8') : null));
@@ -36,10 +37,12 @@ async function getWithIntermediate(url, hops = 4) {
 }
 
 // The page's HTML, or null when the site does not exist, says it is unavailable, or keeps failing.
-export async function getGovBd(url, tries = 3) {
+// `allow(url)`: refuses a page that a redirect brings from somewhere else
+export async function getGovBd(url, tries = 3, allow = null) {
   for (let i = 0; i < tries; i++) {
     try {
       const r = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(40000) });
+      if (allow && !allow(r.url || url)) return null;
       const t = await r.text();
       if (r.ok && !DOWN.test(t)) return t;
       if (r.status === 404 || /Site is not available/i.test(t)) return null;
@@ -47,7 +50,7 @@ export async function getGovBd(url, tries = 3) {
       const why = `${e.cause?.code} ${e.cause?.message}`;
       if (/ENOTFOUND|EAI_AGAIN/.test(why) && i >= 1) return null; // no such host: the office has no site
       if (/certificate|UNABLE_TO_VERIFY/i.test(why)) {
-        const t = await getWithIntermediate(url).catch(() => null);
+        const t = await getWithIntermediate(url, 4, allow).catch(() => null);
         if (t && !DOWN.test(t)) return t;
         if (t && /Site is not available/i.test(t)) return null;
       }

@@ -234,7 +234,7 @@ production dependencies, a container that does not start, or invalid `deploy/k8s
   hour, so the daily run refetches only 120 days) against that cell's own history since 1997, never against danger
   levels in metres; tidal places are not checked. The spray check (`engine/spray.js`, `components/fields/SprayCheck.jsx`) reads
   the live forecast; its limits are in `docs/THRESHOLDS.md`.
-- GPS and solar storms (26 Dec 2026): `/api/gps` (`api/_gps.js`, rules `engine/gpsWeather.js`, tested) reads NASA DONKI's storm list with the server's `NASA_API_KEY`; `GpsToday.jsx` shows it while a boundary is walked.
+- GPS and solar storms (26 Dec 2026): `/api/gps` (`api/_gps.js`, rules `engine/gpsWeather.js`, tested) reads NASA DONKI's storm list with the server's `NASA_API_KEY`, and NOAA's Kp when NASA is down; `GpsToday.jsx` shows it while a boundary is walked.
   No answer shows nothing, never "GPS is fine". The owner adds service keys with `npm run add:keys` (nothing shown).
 - Fields map (`components/fields/FieldsMap.jsx`, My field and the officer's Farmers page): the NDVI and moisture layers
   colour each field by its own latest Sentinel-2 pass (`seriesNow`), grey when there is none; the strip over the map is

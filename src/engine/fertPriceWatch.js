@@ -57,3 +57,11 @@ export function mergePrices(old, reads) {
 }
 /** How old the last successful check is, in whole days, and whether the page should say so. */
 export const priceCheckAge = (checked, today) => { const d = Math.round((Date.parse(today) - Date.parse(checked)) / 864e5); return { days: Math.max(0, d), stale: d > 7 }; };
+
+/** A link on the ministry's news list, only when it really is a news page of the ministry itself; anything else is null and never read. */
+export function moaNewsUrl(href, base = 'https://moa.gov.bd/pages/news') {
+  try {
+    const u = new URL(href, base);
+    return u.origin === 'https://moa.gov.bd' && !u.username && !u.password && u.pathname.startsWith('/pages/news/') ? u.href : null;
+  } catch { return null; }
+}
