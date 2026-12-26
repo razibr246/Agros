@@ -81,12 +81,13 @@ export function MatchedProblem({ crop, id }) {
   return <div className="mt-2 space-y-3 text-[15px] leading-6"><div><b>{T('কেন হয়', 'Why it happens')}</b><Cause card={card} /></div><Solution steps={stepsFor(crop, id)} video={card?.guide?.video} /></div>;
 }
 
-export default function AnswerCard({ a, found = null, quality = null, harvestMiss = null, withheld = null, online, onRetryOnline, onCrop, onKeepCrop, officer, onChakra, compare = null, dae = null, children }) {
+export default function AnswerCard({ a, phoneLate = false, found = null, quality = null, harvestMiss = null, withheld = null, online, onRetryOnline, onCrop, onKeepCrop, officer, onChakra, compare = null, dae = null, children }) {
   const { s, T, L } = useStore();
   const n = (x) => (s.lang === 'bn' ? num(x, 'bn') : x);
   const sick = a.state === 'named' || a.state === 'unsure', rec = a.record, seen = T(a.crop.name.bn, cap(a.crop.name.en));
   const sureLine = a.sure === 'both' ? T('ফোনের মডেল আর অনলাইন AI, দুটিই একই কথা বলছে।', 'The phone model and the online AI say the same.')
     : a.sure === 'likely' ? T('ফোনের মডেল বেশ নিশ্চিত।', 'The phone model is fairly sure.')
+    : a.by === 'online' && phoneLate ? T('অনলাইন AI এটি দেখছে, নিশ্চিত নয়।', 'The online AI sees this, not certain.')
     : a.by === 'online' ? T('অনলাইন AI এটি দেখছে; ফোনের মডেল নিশ্চিত নয়।', 'The online AI sees this; the phone model is not sure.')
     : T('ফোনের মডেলের ধারণা, নিশ্চিত নয়।', 'The phone model’s idea, not certain.');
   return (
@@ -147,6 +148,7 @@ export default function AnswerCard({ a, found = null, quality = null, harvestMis
               ))}
             </ul>
           )}
+          {phoneLate && <p className="mt-3 flex items-center gap-2 text-[14px] text-muted" role="status"><Loader2 size={15} className="animate-spin" />{T('Agros-এর নিজের মডেল এই ফোনে নামছে; দেখা হলে উত্তরটি মিলিয়ে ঠিক করা হবে।', 'Agros’s own model is still loading on this phone; the answer is checked again when it has looked.')}</p>}
           {online && (
             <div className="mt-3 text-[14px] text-muted">{online === 'asking' ? <span className="flex items-center gap-2"><Loader2 size={15} className="animate-spin" />{T('অনলাইন AI-ও ছবিটি দেখছে…', 'The online AI is looking too…')}</span>
               : online === 'failed' ? <span>{T('অনলাইন AI এখন উত্তর দেয়নি; এটি শুধু ফোনের মডেলের উত্তর। ', 'The online AI did not answer; this is the phone model’s answer alone. ')}<button type="button" onClick={onRetryOnline} className="min-h-[44px] font-semibold text-primary-800 underline">{T('আবার চেষ্টা', 'Try again')}</button></span> : null}</div>

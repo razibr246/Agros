@@ -9,11 +9,13 @@ import { rateLimitResponse } from './_rateLimit.js';
 import { poolCall, geminiKeys, firstModel } from './_keypool.js';
 import { openHost, hostRest, firstAnswer } from './_openHost.js';
 
-const MODELS = [process.env.GEMINI_MODEL || 'gemini-4-hydrogen', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite']; // the next when the first is busy or slow
+// The next when the first is busy or slow. Flash-Lite leads: it is the model RECORD was measured with, and answers in 3 to 7 s. Gemini 4 led until
+// 26 Dec 2026, when it hung (98 s, no answer) and every farmer waited NEXT_MS for nothing.
+export const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-4-hydrogen'];
 // Gemma (Google's open model, same keys, a quota of its own) looks at the same time and is used when Gemini fails or is slow. Measured
 // 24 Dec 2026 on 63 held web photos: right on 28 of the 31 where the phone model said the same, but on about half of the others
 // even when it called the sign clear. So its vote can only agree: it never names a problem alone and never says "another crop".
-const HELPERS = ['gemma-4-26b-a4b-it', 'gemma-4-31b-it'], MAIN_MS = 18_000, ALSO_MS = 2_000, NEXT_MS = 5_000; // how long Gemini is waited for once Gemma has answered, and Gemma once Gemini has
+const HELPERS = ['gemma-4-26b-a4b-it', 'gemma-4-31b-it'], MAIN_MS = 18_000, ALSO_MS = 800, NEXT_MS = 5_000; // how long Gemini is waited for once Gemma has answered, and Gemma once Gemini has
 const asHelper = (v) => v && { ...v, clear: false, crop_ok: v.crop_ok === false ? null : v.crop_ok };
 const MAX_IMAGE_B64 = 3_000_000;
 export const CROPS = ['rice', 'wheat', 'maize', 'tomato', 'potato', 'eggplant', 'chili', 'mango', 'banana', 'mustard', 'lentil', 'jute', 'onion', 'sugarcane', 'tea', 'betel', 'papaya', 'guava', 'lemon', 'cauliflower',

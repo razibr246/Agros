@@ -42,6 +42,8 @@ const hasHarvestModel = (crop) => Boolean(MODELS[HARVEST[crop]?.model]);
 /** The crop id the answer is about: the fruit or tuber model's own id when that part was chosen. */
 export const askedCrop = (crop, part) => (part === 'harvest' && hasHarvestModel(crop) ? HARVEST[crop].model : crop);
 
+const WAIT_PHONE = 3_000; // as in the chat (ai/askDoctor.js)
+
 /** Mounted once per photo and crop (the page gives it a key), so nothing here outlives the photo it is about. */
 export default function AgrosAnswer({ farmCrop, img, found = null, sample = null, online, note = '', onAnswer, onCrop, onOther = null }) {
   const { s, T, dispatch, farmer, toast, today } = useStore();
@@ -50,6 +52,7 @@ export default function AgrosAnswer({ farmCrop, img, found = null, sample = null
   const [look, setLook] = useState({ phase: 'idle', vote: null }); // idle | asking | done | failed
   const [match, setMatch] = useState(null); // the example the farmer said looks like this photo
   const [sent, setSent] = useState(false);
+  const [enough, setEnough] = useState(false); // the online look is in and the phone's model still downloads: its answer is shown now, and put right when the model has looked
   const sentRef = useRef(false), alive = useRef(true), aborts = useRef([]);
   useEffect(() => { alive.current = true; return () => { alive.current = false; aborts.current.forEach((c) => { c.stopped = true; c.abort(); }); }; }, []);
 
@@ -74,18 +77,19 @@ export default function AgrosAnswer({ farmCrop, img, found = null, sample = null
   useEffect(() => { if (!online) stopOnline(); }, [online]);
   // the online look starts at the same moment as the phone's model, only while the farmer allows it; when the phone finds the photo
   // too poor to read, the request on its way is stopped and the farmer is asked for another photo
-  const settled = phone.phase !== 'running', unreadable = phone.out?.quality?.verdict === 'retake';
+  const settled = phone.phase !== 'running', ready = settled || enough || Boolean(phone.out), unreadable = phone.out?.quality?.verdict === 'retake';
   useEffect(() => {
     if (unreadable) { stopOnline(); return; }
     if (online && look.phase === 'idle') askOnline();
   }, [online, unreadable]);
 
   const { out } = phone, { vote } = look;
+  useEffect(() => { if (settled || !vote) { setEnough(false); return undefined; } const t = setTimeout(() => setEnough(true), WAIT_PHONE); return () => clearTimeout(t); }, [settled, vote]);
   // the crop check misses many real photos of the right crop (crop_photo_score.mjs): when the online look sees this very crop, the crop's own model reads it after all
   useEffect(() => { if (vote?.crop_ok && out?.gate && !out.gate.ok) read(true); }, [vote, out]); // whichever of the two comes last
 
   // the crop was only guessed: until a look says it is this crop, a problem is suggested, never named on one opinion
-  const a = useMemo(() => (settled ? doctorAnswer(farmCrop, out, found === 'guess' && !vote?.crop_ok ? earlyVote(vote) : vote, { guessed: found === 'guess' }) : null), [settled, farmCrop, out, vote, found]);
+  const a = useMemo(() => (ready ? doctorAnswer(farmCrop, out, found === 'guess' && !vote?.crop_ok ? earlyVote(vote) : vote, { guessed: found === 'guess' }) : null), [ready, farmCrop, out, vote, found]);
   const other = a?.state === 'other_crop' ? a.crop.switchTo : null;
   useEffect(() => { if (other) onOther?.(other); }, [other]);
   const label = a && !(phone.phase === 'error' && !vote) ? shortAnswer(a, T) : '';
@@ -137,7 +141,7 @@ export default function AgrosAnswer({ farmCrop, img, found = null, sample = null
   const daeCure = out?.phone?.sure && a.problem && a.problem.id === out.phone.top?.id ? treatmentFor(farmCrop, out.phone.top) : null; // only a sure answer may show control text that can name a spray
   const L_ = ladder(farmCrop, out?.phone ?? null), inList = shownRecord(farmCrop);
   return (
-    <AnswerCard a={a} found={found} quality={out?.quality} harvestMiss={out?.gate?.harvest && !vote?.crop_ok ? HARVEST[baseCrop(farmCrop)].part : null} withheld={out?.phone?.withheld && !a.problem ? out.phone.fieldMiss : null}
+    <AnswerCard a={a} phoneLate={!settled && !out} found={found} quality={out?.quality} harvestMiss={out?.gate?.harvest && !vote?.crop_ok ? HARVEST[baseCrop(farmCrop)].part : null} withheld={out?.phone?.withheld && !a.problem ? out.phone.fieldMiss : null}
       online={!online || look.phase === 'done' || look.phase === 'idle' ? null : look.phase} onRetryOnline={askOnline} onCrop={onCrop} onKeepCrop={keepCrop} onChakra={askChakra}
       dae={daeCure && <Treatment cure={daeCure} T={T} />}
       compare={all.length > 1 && (

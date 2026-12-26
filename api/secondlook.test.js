@@ -1,7 +1,8 @@
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import handler from './platform.js';
-import { secondLook, findCropOnline, joinFinds, withOpen } from './_secondlook.js';
+import { secondLook, findCropOnline, joinFinds, withOpen , MODELS } from './_secondlook.js';
 import { resetPool } from './_keypool.js';
 
 const res = () => { const out = { code: 200, headers: {}, body: null }; return { out, setHeader(k, v) { out.headers[k] = v; }, status(c) { out.code = c; return this; }, json(b) { out.body = b; return this; } }; };
@@ -65,3 +66,8 @@ test('Gemini and Gemma look at the same time; Gemma is used when Gemini fails or
   assert.deepEqual(await run(async () => ({ ok: false, status: 503, json: async () => ({}) })), helper);
   assert.deepEqual(await run(() => new Promise((r) => setTimeout(() => r(said(main)), 400)), { mainMs: 30 }), helper);
 }));
+
+test('the model the shown record was measured with is asked first', () => {
+  assert.equal(MODELS[0], 'gemini-3.5-flash-lite'); assert.equal(new Set(MODELS).size, MODELS.length);
+  assert.match(readFileSync(new URL('../src/engine/secondLook.js', import.meta.url), 'utf8'), new RegExp(`with the longer problem list and ${MODELS[0]}`));
+});

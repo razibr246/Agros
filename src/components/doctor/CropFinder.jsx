@@ -6,10 +6,12 @@ import { Loader2 } from 'lucide-react';
 import { useStore } from '../../store';
 import { Button } from '../ui';
 import { findCrop } from '../../engine/cropFinder';
+import { firstUseful } from '../../engine/firstUseful';
 import { cropRead } from '../../ai/phoneDoctor';
 import { findOnline } from '../../ai/askDoctor';
 
-const WAIT_PHONE = 4_000; // once the online look is sure: the first photo also downloads the crop check (34 MB)
+// how long one waits for the other: the first photo also downloads the crop check (34 MB), minutes on a slow village line
+const WAIT_PHONE = 4_000, WAIT_PHONE_UNSURE = 10_000, WAIT_ONLINE = 10_000;
 
 export default function CropFinder({ img, online, onFound, onOther }) {
   const { T } = useStore();
@@ -21,8 +23,8 @@ export default function CropFinder({ img, online, onFound, onOther }) {
     setRes(null);
     const phoneP = cropRead(img).catch(() => null), onlineP = online ? findOnline(img, ctl.signal).catch(() => null) : Promise.resolve(null);
     (async () => {
-      const o = await onlineP, late = o?.sure ? new Promise((r) => { setTimeout(r, WAIT_PHONE, null); }) : null;
-      const r = findCrop(await (late ? Promise.race([phoneP, late]) : phoneP), o);
+      const { a, b } = await firstUseful(phoneP, onlineP, { waitA: (o) => (o.sure ? WAIT_PHONE : WAIT_PHONE_UNSURE), waitB: WAIT_ONLINE });
+      const r = findCrop(a, b);
       if (!alive) return;
       if (r.state === 'found') tell.current(r.crop, r.how, r.choices); else setRes(r);
     })().finally(() => clearTimeout(stop));
