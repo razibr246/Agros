@@ -38,8 +38,6 @@ jobs:
       - name: Validate the Kubernetes files
         run: |
           kubectl kustomize deploy/k8s > k8s.yaml
-          # Use jsDelivr for the schema mirror: raw.githubusercontent.com had a transient
-          # fetch failure in run #150, which made valid manifests fail the deployment gate.
           docker run --rm -i ghcr.io/yannh/kubeconform:v0.7.0 -strict -summary \
-            -schema-location 'https://cdn.jsdelivr.net/gh/yannh/kubernetes-json-schema@master/{{.NormalizedKubernetesVersion}}-standalone-strict' \
+            -schema-location 'deploy/k8s/schemas/{{.NormalizedKubernetesVersion}}-standalone{{.StrictSuffix}}/{{.ResourceKind}}{{.KindSuffix}}.json' \
             - < k8s.yaml
