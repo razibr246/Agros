@@ -1,7 +1,7 @@
 {
   "about": "Chakra Agent Trained Offline Large Agronomic Knowledge & RAG Model (Agros)",
   "version": "2.0.0-rag-trained",
-  "generatedAt": "2026-12-26T01:37:42.653Z",
+  "generatedAt": "2026-12-26T07:39:51.048Z",
   "parcels": {
     "DHM-CH-0142": {
       "id": "DHM-CH-0142",
@@ -21204,7 +21204,7 @@
       "০৯": 4.97,
       "৯৭৯৮৩": 5.48,
       "০৭১৬৬": 5.48,
-      "২৫": 2.07,
+      "২৫": 2.09,
       "৭৪৮": 4.97,
       "১৪": 2.82,
       "teligaon": 5.48,
@@ -25971,10 +25971,6 @@
         },
         {
           "id": "chunk_117",
-          "tf": 1
-        },
-        {
-          "id": "chunk_123",
           "tf": 1
         },
         {
@@ -43943,10 +43939,6 @@
         },
         {
           "id": "chunk_117",
-          "tf": 1
-        },
-        {
-          "id": "chunk_123",
           "tf": 1
         },
         {
