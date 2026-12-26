@@ -18,6 +18,7 @@ export function useChatCloud({ account, role, person, listKey, threads, apply, o
   const now = useRef(null);
   now.current = { threads, openId, lang, live, listKey };
   const dead = useRef(new Set()); // deleted while a save was on its way
+  const saving = useRef(null); // the chat whose words are on their way now
   const busy = useRef(false), again = useRef(false), asked = useRef(new Map()), pulled = useRef(null);
   const q = `role=${role}&person=${encodeURIComponent(person ?? '')}`;
   const post = useCallback(async (body) => {
@@ -26,11 +27,16 @@ export function useChatCloud({ account, role, person, listKey, threads, apply, o
     return r.json();
   }, [role, person]);
 
-  const flushGone = useCallback(async () => {
-    for (const id of Object.keys(read(goneKey))) {
-      await post({ op: 'forget', id });
-      const left = read(goneKey), sent = read(sentKey); delete left[id]; delete sent[id]; write(goneKey, left); write(sentKey, sent);
+  // One id that cannot be deleted never holds up the others. An id whose save is still on its way stays on the list; push() clears it after.
+  const flushGone = useCallback(async (id = null) => {
+    let failed = null;
+    for (const x of new Set([...(id ? [id] : []), ...Object.keys(read(goneKey))])) {
+      try { await post({ op: 'forget', id: x }); } catch (e) { if (![400, 404].includes(e.status)) { failed = e; continue; } } // refused as no chat's id: the server never had it
+      const left = read(goneKey), sent = read(sentKey); delete sent[x]; write(sentKey, sent);
+      if (saving.current === x) left[x] = 1; else delete left[x];
+      write(goneKey, left);
     }
+    if (failed) throw failed;
   }, [post, goneKey, sentKey]);
   // a delete the network lost is asked again on opening and when the network is back, with cloud memory switched off too
   useEffect(() => {
@@ -51,8 +57,12 @@ export function useChatCloud({ account, role, person, listKey, threads, apply, o
         setState('saving');
         const list = unsent(t, sent[t.id]);
         write(usedKey, { yes: 1 }); // before the first word goes, so a delete never takes "not finished" for "not there"
-        for (let i = 0; i < list.length; i += SEND_MAX) await post({ op: 'save', chat: { id: t.id, title: t.title, renamed: t.renamed, created: t.created, updated: t.updated, messages: list.slice(i, i + SEND_MAX) } });
-        if (dead.current.has(t.id)) { await post({ op: 'forget', id: t.id }); continue; }
+        saving.current = t.id;
+        try { for (let i = 0; i < list.length && !dead.current.has(t.id); i += SEND_MAX) await post({ op: 'save', chat: { id: t.id, title: t.title, renamed: t.renamed, created: t.created, updated: t.updated, messages: list.slice(i, i + SEND_MAX) } }); } finally {
+          saving.current = null;
+          if (dead.current.has(t.id)) write(goneKey, { ...read(goneKey), [t.id]: 1 });
+        }
+        if (dead.current.has(t.id)) { await flushGone(t.id); continue; }
         sent[t.id] = markOf(t); write(sentKey, sent);
       }
       setState('saved');
@@ -67,7 +77,7 @@ export function useChatCloud({ account, role, person, listKey, threads, apply, o
       busy.current = false;
       if (again.current) { again.current = false; if (now.current.live) setTimeout(() => push(), 3000); }
     }
-  }, [apply, listKey, post, sentKey, usedKey]);
+  }, [apply, listKey, post, flushGone, sentKey, goneKey, usedKey]);
 
   // on opening: what other phones saved, newest first
   useEffect(() => {
@@ -110,9 +120,10 @@ export function useChatCloud({ account, role, person, listKey, threads, apply, o
     for (const t of id ? [id] : now.current.threads.threads.map((x) => x.id)) dead.current.add(t);
     if (id) write(goneKey, { ...read(goneKey), [id]: 1 });
     try {
-      if (id) await flushGone(); else { await post({ op: 'forget' }); write(sentKey, {}); write(goneKey, {}); write(usedKey, {}); }
+      if (id) await flushGone(id);
+      else { await post({ op: 'forget' }); write(sentKey, {}); write(goneKey, saving.current ? { [saving.current]: 1 } : {}); if (!saving.current) write(usedKey, {}); }
       return true;
-    } catch { return !read(usedKey).yes; } // true only when nothing of this list ever left the phone
+    } catch { return !read(usedKey).yes && !Object.keys(read(sentKey)).length; } // true only when nothing of this list ever left the phone
   }, [account, post, flushGone, sentKey, goneKey, usedKey]);
   const setOn = useCallback((v) => { setOnState(v); try { v ? localStorage.removeItem(offKey) : localStorage.setItem(offKey, '1'); } catch { /* blocked */ } }, [offKey]);
   return { signedIn: Boolean(account), on, setOn, state, forget, keepDays: KEEP_DAYS };
