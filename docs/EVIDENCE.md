@@ -61,7 +61,7 @@ Kinds: **SAT** observed by satellite · **STATION** reported by a weather statio
 ## Measured by script
 
 <!-- evidence:start -->
-Generated 2026-12-25 by `npm run evidence` (`scripts/build/evidence.mjs`); raw results in `docs/evidence/measured.json`. Do not edit this section by hand.
+Generated 2026-12-26 by `npm run evidence` (`scripts/build/evidence.mjs`); raw results in `docs/evidence/measured.json`. Do not edit this section by hand.
 
 | Check | Result | Command |
 | --- | --- | --- |
@@ -87,10 +87,10 @@ Generated 2026-12-25 by `npm run evidence` (`scripts/build/evidence.mjs`); raw r
 | ChakraLLM neural path (Gemma 4 E2B (MLX 4-bit), on the Mac) against the rule engine, 24 fresh questions for two other demo farmers, 2026-12-11 | right (every app fact the question needs stated, no dose given): neural 24/24 (facts 22/22, doses refused 4/4), rule engine 15/24 (facts 13/22). The set was written after tuning on the first set; two bugs it exposed (weather not live stated as fact, another crop's pest page) were fixed before this run. The scorer does not judge citations: some cite an unrelated passage | `src/data/models/colab/chakra_neural_fresh_results.json` (`scripts/check/chakra_neural_eval.mjs --set scripts/build/chakra_fresh_eval.json`) |
 | Shipped tomato leaf model ConvNeXt-Tiny (288px, int8, 11 classes, cut 0.64, promoted 2026-12-23) | held-back test 92.8% (n=1291; at cut 0.64: 1111/1149 right); external field checks: tomatica/tomato-leaf-disease, Sanghiang region only (never trained on): 49.3% (n=221); PlantDoc (Singh et al. 2020), tomato photos: 42.4% (n=680); auto-confirm classes: 0 (advisory/possible only, routed to officer). Earlier legacy MobileNetV3-Large run B is retained in `src/data/models/colab/doctor_colab_results.json` for history only | `src/data/models/doctor_registry.json` (`src/ai/phoneDoctor.js`) |
 | Leaf detector PekingU/rtdetr_v2_r18vd (Apache-2.0), PlantDoc test split, trained 2026-12-10 on 2338 photos (4 with size 0 left out) | all test mAP@50 0.5145, mAP@50:95 0.4132 (236 photos); without test photos that look like a training photo mAP@50 0.5347, mAP@50:95 0.4263 (178 photos); Bangladesh crops only mAP@50 0.425, mAP@50:95 0.3367 (142 photos). Boxes are whole leaves labelled with the disease; no page uses this model yet | `src/data/models/colab/detector_results.json` (`notebooks/local/run_detector.py`) |
-| Mobile run, 390×844, 11 pages, 2026-12-24 | 11/11 with no console error and no sideways scroll | `npm run check:mobile` |
+| Mobile run, 390×844, 11 pages, 2026-12-25 | 11/11 with no console error and no sideways scroll | `npm run check:mobile` |
 | Offline run, same date: server stopped, pages reloaded from the service worker | 3/3 pages opened offline | `npm run check:mobile` |
-| All recorded mobile and offline runs (10) | 9 fully clean; 2026-12-03 12:30: /farmer/impact | `docs/evidence/mobile.json` |
-| Automated tests (`npm test`, the file list in package.json), 2026-12-25, commit 67cb6983 with uncommitted changes in the folder | 1839/1839 passed, 0 failed. They check the engines' logic, not agronomic validity or user acceptance | `npm run evidence -- --tests` |
+| All recorded mobile and offline runs (11) | 10 fully clean; 2026-12-03 12:30: /farmer/impact | `docs/evidence/mobile.json` |
+| Automated tests (`npm test`, the file list in package.json), 2026-12-26, commit 4f17152 with uncommitted changes in the folder | 1886/1886 passed, 0 failed. They check the engines' logic, not agronomic validity or user acceptance | `npm run evidence -- --tests` |
 
 Not measured here: field outcomes (no harvest of a field that followed the app has been recorded), and any user numbers beyond the sessions written in `docs/USER_TESTING.md`.
 <!-- evidence:end -->

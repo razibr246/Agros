@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-25",
+ "generated": "2026-12-26",
  "retrieval": {
   "n": 65,
   "passages": 360,
@@ -309,7 +309,7 @@
   "beatsCropOnly": false
  },
  "mobile": {
-  "run": "2026-12-24T09:53:48.089Z",
+  "run": "2026-12-25T17:37:11.086Z",
   "viewport": "390×844",
   "browser": "Chromium 159.0.8154.6",
   "pages": [
@@ -318,28 +318,28 @@
     "errors": [],
     "overflow": false,
     "scrollWidth": 390,
-    "textChars": 22157
+    "textChars": 21771
    },
    {
     "path": "/login",
     "errors": [],
     "overflow": false,
     "scrollWidth": 390,
-    "textChars": 1812
+    "textChars": 1813
    },
    {
     "path": "/farmer",
     "errors": [],
     "overflow": false,
     "scrollWidth": 390,
-    "textChars": 4824
+    "textChars": 4846
    },
    {
     "path": "/farmer/plan",
     "errors": [],
     "overflow": false,
     "scrollWidth": 390,
-    "textChars": 2084
+    "textChars": 2102
    },
    {
     "path": "/business",
@@ -353,35 +353,35 @@
     "errors": [],
     "overflow": false,
     "scrollWidth": 390,
-    "textChars": 2647
+    "textChars": 2641
    },
    {
     "path": "/farmer/support",
     "errors": [],
     "overflow": false,
     "scrollWidth": 390,
-    "textChars": 2196
+    "textChars": 2199
    },
    {
     "path": "/officer",
     "errors": [],
     "overflow": false,
     "scrollWidth": 390,
-    "textChars": 2792
+    "textChars": 2793
    },
    {
     "path": "/officer/triage",
     "errors": [],
     "overflow": false,
     "scrollWidth": 390,
-    "textChars": 3487
+    "textChars": 4326
    },
    {
     "path": "/officer/alerts",
     "errors": [],
     "overflow": false,
     "scrollWidth": 390,
-    "textChars": 3287
+    "textChars": 2728
    },
    {
     "path": "/officer/requests",
@@ -395,17 +395,17 @@
    {
     "path": "/",
     "ok": true,
-    "textChars": 22182
+    "textChars": 21796
    },
    {
     "path": "/farmer",
     "ok": true,
-    "textChars": 4824
+    "textChars": 4846
    },
    {
     "path": "/officer/triage",
     "ok": true,
-    "textChars": 3542
+    "textChars": 4381
    }
   ],
   "history": [
@@ -485,6 +485,14 @@
    },
    {
     "run": "2026-12-24T09:53:48.089Z",
+    "pagesClean": 11,
+    "pages": 11,
+    "offlineOk": 3,
+    "offline": 3,
+    "failed": []
+   },
+   {
+    "run": "2026-12-25T17:37:11.086Z",
     "pagesClean": 11,
     "pages": 11,
     "offlineOk": 3,
