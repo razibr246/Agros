@@ -38,6 +38,7 @@ jobs:
       - name: Validate the Kubernetes files
         run: |
           kubectl kustomize deploy/k8s > k8s.yaml
-          docker run --rm -i ghcr.io/yannh/kubeconform:v0.7.0 -strict -summary \
-            -schema-location 'deploy/k8s/schemas/{{.NormalizedKubernetesVersion}}-standalone{{.StrictSuffix}}/{{.ResourceKind}}{{.KindSuffix}}.json' \
+          # Use vendored schemas so CI does not depend on external jsDelivr / GitHub raw mirrors.
+          docker run --rm -i -v "$PWD/deploy/k8s/schemas:/schemas:ro" ghcr.io/yannh/kubeconform:v0.7.0 -strict -summary \
+            -schema-location '/schemas/{{.NormalizedKubernetesVersion}}-standalone{{.StrictSuffix}}/{{.ResourceKind}}{{.KindSuffix}}.json' \
             - < k8s.yaml
