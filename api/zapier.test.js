@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import handler, { isValidWebhookUrl } from './_zapier.js';
+import handler, { isValidWebhookUrl, stripBlobs, signPayload } from './_zapier.js';
 
 function response() {
   return {
@@ -13,10 +13,24 @@ function response() {
   };
 }
 
-test('isValidWebhookUrl requires https URLs', () => {
+test('isValidWebhookUrl restricts to https://hooks.zapier.com/hooks/ (blocks SSRF)', () => {
   assert.equal(isValidWebhookUrl('https://hooks.zapier.com/hooks/catch/123/abc/'), true);
   assert.equal(isValidWebhookUrl('http://hooks.zapier.com/hooks/catch/123/abc/'), false);
+  assert.equal(isValidWebhookUrl('https://evil.example/hooks/catch/123/abc/'), false);
+  assert.equal(isValidWebhookUrl('https://169.254.169.254/latest/meta-data/'), false);
+  assert.equal(isValidWebhookUrl('https://user:pass@hooks.zapier.com/hooks/catch/1/2/'), false);
+  assert.equal(isValidWebhookUrl('https://hooks.zapier.com/other/path'), false);
   assert.equal(isValidWebhookUrl('not-a-url'), false);
+});
+
+test('stripBlobs removes nested image blobs and signPayload emits sha256 HMAC', () => {
+  assert.deepEqual(
+    stripBlobs({ crop: 'boro', image: 'top', nested: { note: 'ok', croppedImageB64: 'inner', list: [{ image: 'arr', v: 1 }] } }),
+    { crop: 'boro', nested: { note: 'ok', list: [{ v: 1 }] } },
+  );
+  const sig = signPayload('{"a":1}', 'test-secret');
+  assert.match(sig, /^sha256=[a-f0-9]{64}$/);
+  assert.equal(signPayload('{"a":1}', ''), null);
 });
 
 test('api/zapier returns 503 when ZAPIER_WEBHOOK_URL is not configured', async () => {
@@ -49,13 +63,15 @@ test('api/zapier enforces human approval (403) and Red-Line safety (422)', async
   }
 });
 
-test('api/zapier forwards approved safe payload when configured', async () => {
+test('api/zapier forwards approved safe payload with optional HMAC signature header', async () => {
   const prevUrl = process.env.ZAPIER_WEBHOOK_URL;
+  const prevSecret = process.env.ZAPIER_WEBHOOK_SECRET;
   const prevFetch = globalThis.fetch;
   process.env.ZAPIER_WEBHOOK_URL = 'https://hooks.zapier.com/hooks/catch/1/2/';
+  process.env.ZAPIER_WEBHOOK_SECRET = 'unit-secret';
   let captured = null;
   globalThis.fetch = async (url, init) => {
-    captured = { url, body: JSON.parse(init.body) };
+    captured = { url, headers: init.headers, body: JSON.parse(init.body) };
     return new Response('{"status":"success"}', { status: 200 });
   };
   try {
@@ -67,17 +83,21 @@ test('api/zapier forwards approved safe payload when configured', async () => {
         event: 'crop_doctor_escalation',
         approvedByHuman: true,
         lang: 'bn',
-        payload: { crop: 'boro', urgency: 'high', summary: 'ধানে ব্লাস্টের লক্ষণ দেখা যাচ্ছে', image: 'base64-should-strip' },
+        payload: { crop: 'boro', urgency: 'high', summary: 'ধানে ব্লাস্টের লক্ষণ দেখা যাচ্ছে', image: 'base64-should-strip', meta: { croppedImageB64: 'nested-blob' } },
       },
     }, res);
     assert.equal(res.statusCode, 200);
     assert.equal(res.body.ok, true);
     assert.equal(captured.url, 'https://hooks.zapier.com/hooks/catch/1/2/');
     assert.equal(captured.body.data.image, undefined);
+    assert.equal(captured.body.data.meta.croppedImageB64, undefined);
     assert.equal(captured.body.approvedByHuman, true);
+    assert.match(captured.headers['x-agros-signature'], /^sha256=[a-f0-9]{64}$/);
   } finally {
     if (prevUrl === undefined) delete process.env.ZAPIER_WEBHOOK_URL;
     else process.env.ZAPIER_WEBHOOK_URL = prevUrl;
+    if (prevSecret === undefined) delete process.env.ZAPIER_WEBHOOK_SECRET;
+    else process.env.ZAPIER_WEBHOOK_SECRET = prevSecret;
     globalThis.fetch = prevFetch;
   }
 });

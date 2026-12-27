@@ -1,10 +1,11 @@
+import crypto from 'node:crypto';
 import { parseBody } from './_body.js';
 import { rateLimitResponse } from './_rateLimit.js';
 import { detectRedLines } from '../src/engine/replyCheck.js';
 
 // Zapier Catch Hook bridge for Crop Doctor SAAO escalations and Chakra Agent human-approved advisories.
-// Requires ZAPIER_WEBHOOK_URL in server environment; never runs without explicit human approval (approvedByHuman === true)
-// and Red-Line safety clearance.
+// Requires ZAPIER_WEBHOOK_URL (strictly https://hooks.zapier.com/...) in server environment; never runs without
+// explicit human approval (approvedByHuman === true) and Red-Line safety clearance.
 const ALLOWED_EVENTS = new Set([
   'crop_doctor_escalation',
   'chakra_advisory',
@@ -14,15 +15,33 @@ const ALLOWED_EVENTS = new Set([
   'officer_triage_sms',
   'farmer_harvest_listed',
 ]);
+const ALLOWED_HOSTS = new Set(['hooks.zapier.com']);
+const BLOB_KEYS = new Set(['image', 'croppedImageB64']);
 
 export function isValidWebhookUrl(raw) {
   if (!raw || typeof raw !== 'string') return false;
   try {
     const u = new URL(raw.trim());
-    return u.protocol === 'https:' && Boolean(u.hostname);
+    return u.protocol === 'https:' && ALLOWED_HOSTS.has(u.hostname.toLowerCase()) && !u.username && !u.password && u.pathname.startsWith('/hooks/');
   } catch {
     return false;
   }
+}
+
+export function stripBlobs(value, depth = 0) {
+  if (depth > 6 || value == null || typeof value !== 'object') return value;
+  if (Array.isArray(value)) return value.map((item) => stripBlobs(item, depth + 1));
+  const out = {};
+  for (const [k, v] of Object.entries(value)) {
+    if (BLOB_KEYS.has(k)) continue;
+    out[k] = stripBlobs(v, depth + 1);
+  }
+  return out;
+}
+
+export function signPayload(bodyStr, secret) {
+  if (!secret || typeof secret !== 'string') return null;
+  return `sha256=${crypto.createHmac('sha256', secret).update(bodyStr).digest('hex')}`;
 }
 
 export default async function handler(req, res) {
@@ -51,7 +70,7 @@ export default async function handler(req, res) {
   }
 
   const lang = body.lang === 'en' ? 'en' : 'bn';
-  const payload = body.payload && typeof body.payload === 'object' ? body.payload : {};
+  const payload = body.payload && typeof body.payload === 'object' ? stripBlobs(body.payload) : {};
   const textToCheck = JSON.stringify(payload).slice(0, 8000);
   const red = detectRedLines({ reply: textToCheck, message: textToCheck, untrusted: [textToCheck], checkPpePhi: false });
   if (red.blocked) {
@@ -67,19 +86,18 @@ export default async function handler(req, res) {
     lang,
     approvedByHuman: true,
     at: new Date().toISOString(),
-    data: {
-      ...payload,
-      // Never forward oversized inline base64 blobs to Zapier webhooks
-      croppedImageB64: undefined,
-      image: undefined,
-    },
+    data: payload,
   };
+  const bodyStr = JSON.stringify(cleanPayload);
+  const headers = { 'content-type': 'application/json' };
+  const sig = signPayload(bodyStr, process.env.ZAPIER_WEBHOOK_SECRET);
+  if (sig) headers['x-agros-signature'] = sig;
 
   try {
     const r = await fetch(webhookUrl.trim(), {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(cleanPayload),
+      headers,
+      body: bodyStr,
       signal: AbortSignal.timeout(10_000),
     });
     if (!r.ok) {
