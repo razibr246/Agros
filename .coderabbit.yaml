@@ -1,0 +1,40 @@
+# CodeRabbit configuration for Agros (Bangladesh climate-smart farming platform).
+# Encodes key safety, architecture, and verification rules from AGENTS.md.
+language: en-US
+early_access: false
+reviews:
+  profile: assertive
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  review_status: true
+  collapse_walkthrough: false
+  auto_review:
+    enabled: true
+    drafts: false
+  path_filters:
+    - "!**/*.min.js"
+    - "!**/dist/**"
+    - "!**/dist-single/**"
+    - "!**/public/vendor/**"
+    - "!**/src/data/climate/*.json"
+    - "!**/src/data/models/chakra_knowledge_base.json"
+  path_instructions:
+    - path: "api/**"
+      instructions: |
+        Keep total non-underscore `api/*.js` handlers <= 12 (Vercel Hobby limit).
+        Never remove production fail-closed guards (Auth0 audience check, rate limiting, `api/_runtime.js` 503 guards on demo boards).
+        Always validate external webhook URLs, bound request payloads before safety checks (never truncate text before `detectRedLines`), and never leak secrets or API keys.
+    - path: "src/**"
+      instructions: |
+        Nothing in `src/` may import LangChain packages (`@langchain/*`); those stay strictly in `api/` and `scripts/` to keep the browser bundle and Node 18 floor intact.
+        All user-facing text should remain bilingual via `T(bn, en)` / `L({ bn, en })` (Bangla first) and format numbers with `num()` / `bnDigits()`.
+        Never relax `cropModels.classGate` below 95% field sure-answer precision, never show pesticide doses/brands/`NEVER` chemicals, and keep protein/PDB/drug-design jargon off farmer Crop Doctor cards.
+    - path: "src/data/knowledge/**"
+      instructions: |
+        Preserve exact source quotes and URLs. Do not set `reviewedBy` unless a human has checked the source. Keep `docs/SCIENCE_OVERVIEW.md` counts aligned with `passages.test.js`.
+    - path: "package.json"
+      instructions: |
+        `npm test` uses an explicit list of `*.test.js` files rather than a glob; verify any added, renamed, or deleted test file is updated in `package.json` `"test"`.
+chat:
+  auto_reply: true

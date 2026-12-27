@@ -10,6 +10,7 @@ import { weatherBucketKey } from './water.js';
 export const FORECAST_DAYS = 16;
 const FC_TTL_MS = 10 * 60_000;
 const FC_429_BACKOFF_MS = 60_000;
+const FC_MAX_CACHE = 64;
 const _fcCache = new Map();
 const _fcInflight = new Map();
 let _fcCooldownUntil = 0;
@@ -50,7 +51,9 @@ async function getOnce(url, signal, retry = 1) {
 // Nearby coordinates share a 0.05° (~5.5 km) bucket cache (10-min TTL), in-flight dedupe, and 429 backoff across all 9 callers.
 export async function fetchForecast(lat, lon, { timeout = 15000, tz = 'Asia/Dhaka', forecastDays = FORECAST_DAYS, force = false } = {}) {
   const nLat = Number(lat), nLon = Number(lon);
-  if (!Number.isFinite(nLat) || !Number.isFinite(nLon)) throw new Error('Invalid coordinates');
+  if (!Number.isFinite(nLat) || !Number.isFinite(nLon) || nLat < -90 || nLat > 90 || nLon < -180 || nLon > 180) {
+    throw new Error('Invalid coordinates');
+  }
   const key = `${weatherBucketKey(nLat, nLon)}|${tz}|${forecastDays}`;
   const hit = _fcCache.get(key);
   if (!force && hit && Date.now() - hit.at < FC_TTL_MS) return hit.data;
@@ -106,6 +109,10 @@ export async function fetchForecast(lat, lon, { timeout = 15000, tz = 'Asia/Dhak
       current.vpd = (nowIdx >= 0 ? hours[nowIdx].vpd : null) ?? computeVpdKpa(c.temperature_2m, c.relative_humidity_2m);
       current.hourIdx = Math.max(0, nowIdx);
       const data = { current, hours, days, url };
+      if (_fcCache.size >= FC_MAX_CACHE && !_fcCache.has(key)) {
+        const oldest = _fcCache.keys().next().value;
+        if (oldest !== undefined) _fcCache.delete(oldest);
+      }
       _fcCache.set(key, { at: Date.now(), data });
       return data;
     } finally {

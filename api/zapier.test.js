@@ -124,3 +124,21 @@ test('api/zapier accepts buyer, exchange, triage, and harvest workflow events', 
     globalThis.fetch = prevFetch;
   }
 });
+
+test('api/zapier rejects oversized payload with 413 so safety red-line scan is never truncated', async () => {
+  const prevUrl = process.env.ZAPIER_WEBHOOK_URL;
+  process.env.ZAPIER_WEBHOOK_URL = 'https://hooks.zapier.com/hooks/catch/1/2/';
+  try {
+    const res = response();
+    await handler({
+      method: 'POST',
+      headers: {},
+      body: { event: 'chakra_report', approvedByHuman: true, payload: { summary: 'a'.repeat(16_500) } },
+    }, res);
+    assert.equal(res.statusCode, 413);
+    assert.match(res.body.error, /too large/i);
+  } finally {
+    if (prevUrl === undefined) delete process.env.ZAPIER_WEBHOOK_URL;
+    else process.env.ZAPIER_WEBHOOK_URL = prevUrl;
+  }
+});

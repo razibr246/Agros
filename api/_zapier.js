@@ -71,7 +71,10 @@ export default async function handler(req, res) {
 
   const lang = body.lang === 'en' ? 'en' : 'bn';
   const payload = body.payload && typeof body.payload === 'object' ? stripBlobs(body.payload) : {};
-  const textToCheck = JSON.stringify(payload).slice(0, 8000);
+  const textToCheck = JSON.stringify(payload);
+  if (textToCheck.length > 16_000) {
+    return res.status(413).json({ error: 'zapier payload too large' });
+  }
   const red = detectRedLines({ reply: textToCheck, message: textToCheck, untrusted: [textToCheck], checkPpePhi: false });
   if (red.blocked) {
     return res.status(422).json({ error: 'blocked by safety red-line protocol', rules: red.rules });
