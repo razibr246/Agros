@@ -32,6 +32,7 @@ Start with the project [`README`](../README.md): what Agros is, the challenge li
 | --- | --- |
 | [`DATA_SOURCES.md`](DATA_SOURCES.md) | Every data file: source, dates, whether it is real, rule or sample, and the script that makes it |
 | [`DATA.md`](DATA.md) | A short overview of the data |
+| [`PATHOGEN_STRUCTURES.md`](PATHOGEN_STRUCTURES.md) | Verified RCSB PDB 3D structures for rice blast and bacterial leaf blight pathogens (research reference) |
 | [`THRESHOLDS.md`](THRESHOLDS.md) | Every crop limit and assumption behind the advice, with its source |
 | [`RADAR.md`](RADAR.md) | The Aman rain-onset rule and Ropon Radar |
 | [`REVIEW_LOG.md`](REVIEW_LOG.md) | Who has reviewed the crop rules and soil assumptions |

@@ -33,3 +33,17 @@ test('the knowledge base holds every passage, cited, with the quote word for wor
     assert.equal(c.meta.cite.page, p.page);
   }
 });
+
+test('pathogen_structures.json maps every RCSB PDB entry to a real tnau_diseases.json entry', () => {
+  const struct = JSON.parse(readFileSync(new URL('./pathogen_structures.json', import.meta.url)));
+  const tnau = JSON.parse(readFileSync(new URL('./tnau_diseases.json', import.meta.url)));
+  const validIds = new Set(tnau.entries.map((e) => e.id));
+  assert.ok(struct.entries.length >= 3);
+  for (const e of struct.entries) {
+    assert.match(e.pdbId, /^[0-9][A-Z0-9]{3}$/);
+    assert.ok(validIds.has(e.diseaseKey), `unknown diseaseKey ${e.diseaseKey}`);
+    assert.ok(e.resolutionAngstrom > 0 && e.resolutionAngstrom < 10);
+    assert.equal(e.url, `https://www.rcsb.org/structure/${e.pdbId}`);
+    assert.ok(e.citation?.doi);
+  }
+});

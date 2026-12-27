@@ -1,0 +1,77 @@
+{
+  "source": "RCSB Protein Data Bank (https://www.rcsb.org)",
+  "usagePolicy": "https://www.rcsb.org/pages/usage-policy",
+  "fetched": "2026-12-27",
+  "scope": "Research reference only for rice pathogens already listed in src/data/knowledge/tnau_diseases.json; not displayed on farmer-facing Crop Doctor cards.",
+  "entries": [
+    {
+      "pdbId": "3STD",
+      "diseaseKey": "tnau-rice-1",
+      "crop": "rice",
+      "disease": "Rice blast",
+      "pathogenInApp": "Magnaporthe oryzae (Syn: P. grisea, Magnaporthe grisea)",
+      "organism": "Pyricularia grisea",
+      "ncbiTaxonomyId": 148305,
+      "title": "SCYTALONE DEHYDRATASE AND CYANOCINNOLINE INHIBITOR",
+      "description": "PROTEIN (SCYTALONE DEHYDRATASE)",
+      "method": "X-RAY DIFFRACTION",
+      "resolutionAngstrom": 1.65,
+      "depositedAtomCount": 4557,
+      "released": "1999-10-16",
+      "ligand": "MQ0 (chain A:503, B:505, C:504)",
+      "citation": {
+        "title": "Structure-based design of potent inhibitors of scytalone dehydratase: displacement of a water molecule from the active site.",
+        "journal": "Biochemistry",
+        "year": 1998,
+        "doi": "10.1021/bi981848r"
+      },
+      "url": "https://www.rcsb.org/structure/3STD"
+    },
+    {
+      "pdbId": "1IDP",
+      "diseaseKey": "tnau-rice-1",
+      "crop": "rice",
+      "disease": "Rice blast",
+      "pathogenInApp": "Magnaporthe oryzae (Syn: P. grisea, Magnaporthe grisea)",
+      "organism": "Pyricularia grisea",
+      "ncbiTaxonomyId": 148305,
+      "title": "Crystal structure of scytalone dehydratase F162A mutant in the unligated state",
+      "description": "SCYTALONE DEHYDRATASE",
+      "method": "X-RAY DIFFRACTION",
+      "resolutionAngstrom": 1.45,
+      "depositedAtomCount": 3661,
+      "released": "2003-04-08",
+      "ligand": null,
+      "citation": {
+        "title": "Crystallization of scytalone dehydratase F162A mutant in the unligated state and a preliminary X-ray diffraction study at 37 K",
+        "journal": "Acta Crystallogr D Biol Crystallogr",
+        "year": 2002,
+        "doi": "10.1107/S0907444901017371"
+      },
+      "url": "https://www.rcsb.org/structure/1IDP"
+    },
+    {
+      "pdbId": "3UGM",
+      "diseaseKey": "tnau-rice-3",
+      "crop": "rice",
+      "disease": "Bacterial leaf blight",
+      "pathogenInApp": "Xanthomonas oryzae pv. oryzae",
+      "organism": "Xanthomonas oryzae pv. oryzae PXO99A",
+      "ncbiTaxonomyId": 360094,
+      "title": "Structure of TAL effector PthXo1 bound to its DNA target",
+      "description": "TAL effector AvrBs3/PthA (bound to DNA-1 and DNA-2)",
+      "method": "X-RAY DIFFRACTION",
+      "resolutionAngstrom": 3.0,
+      "depositedAtomCount": 7853,
+      "released": "2012-01-04",
+      "ligand": null,
+      "citation": {
+        "title": "The Crystal Structure of TAL Effector PthXo1 Bound to Its DNA Target.",
+        "journal": "Science",
+        "year": 2012,
+        "doi": "10.1126/science.1216211"
+      },
+      "url": "https://www.rcsb.org/structure/3UGM"
+    }
+  ]
+}
