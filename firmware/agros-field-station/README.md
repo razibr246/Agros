@@ -11,3 +11,4 @@ Circuit, checks and limits: [`docs/FIELD_DEVICES.md`](../../docs/FIELD_DEVICES.m
 5. Calibrate the 30 cm probe in this field's soil (`calibrateVwc`), and run a week beside a reference.
 
 Simulator: load the files in `sim/` with the sketch at wokwi.com.
+Parametric enclosure concept (OpenSCAD, **not compiled or tested**): [`cad/field_station_enclosure.scad`](cad/field_station_enclosure.scad).
