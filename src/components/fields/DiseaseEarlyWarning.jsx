@@ -46,18 +46,31 @@ export default function DiseaseEarlyWarning({ lat, lon, compact = false }) {
 
   const load = async (force = false) => {
     if (!valid) return;
-    const key = `${(+lat).toFixed(2)},${(+lon).toFixed(2)}`;
+    const key = `${(Math.round(+lat * 20) / 20).toFixed(2)},${(Math.round(+lon * 20) / 20).toFixed(2)}`;
     const hit = _cache.get(key);
     if (!force && hit && Date.now() - hit.at < TTL_MS) {
       setHourly(hit.data);
       setErr(false);
       return;
     }
+    if (!force && Date.now() < (_cache.get('_429') ?? 0)) {
+      if (hit?.data) setHourly(hit.data);
+      else setErr(true);
+      return;
+    }
     setLoading(true);
     setErr(false);
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 8000);
     try {
-      const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent((+lat).toFixed(3))}&longitude=${encodeURIComponent((+lon).toFixed(3))}&hourly=temperature_2m,relative_humidity_2m&timezone=Asia%2FDhaka&forecast_days=4`;
-      const r = await fetch(url);
+      const qLat = (Math.round(+lat * 20) / 20).toFixed(2);
+      const qLon = (Math.round(+lon * 20) / 20).toFixed(2);
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(qLat)}&longitude=${encodeURIComponent(qLon)}&hourly=temperature_2m,relative_humidity_2m&timezone=Asia%2FDhaka&forecast_days=4`;
+      const r = await fetch(url, { signal: ctl.signal });
+      if (r.status === 429) {
+        _cache.set('_429', Date.now() + 60_000);
+        throw new Error('HTTP 429');
+      }
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const json = await r.json();
       if (!json?.hourly?.time?.length) throw new Error('empty');
@@ -66,6 +79,7 @@ export default function DiseaseEarlyWarning({ lat, lon, compact = false }) {
     } catch {
       setErr(true);
     } finally {
+      clearTimeout(timer);
       setLoading(false);
     }
   };

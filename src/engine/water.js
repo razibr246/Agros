@@ -55,22 +55,57 @@ export const DEMO_SCENARIOS = {
 // Live weather at the field from Open-Meteo (non-NASA): daily rain, temperature and FAO-56 Penman–Monteith ET₀ for the
 // last 92 days (the most it gives) and the next 16 (also the most), for the field water balance (fieldwater.js), the
 // irrigation planner (irrigationPlan.js) and the heat watch (heatWatch.js). Null on any failure.
+// Nearby coordinates share a 0.05° (~5.5 km) cache bucket with 15-min TTL, in-flight deduplication, and 429 backoff
+// so switching officer views/parcels never triggers Open-Meteo rate-limit bursts.
 export const PAST_DAYS = 92;
-export async function fetchLiveWeather(lat, lon) {
-  try {
-    const u = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=precipitation_sum,et0_fao_evapotranspiration,temperature_2m_max,temperature_2m_min&past_days=${PAST_DAYS}&forecast_days=16&timezone=Asia%2FDhaka`;
+const WX_TTL_MS = 15 * 60_000;
+const WX_429_BACKOFF_MS = 60_000;
+const _wxCache = new Map();
+const _wxInflight = new Map();
+let _wxCooldownUntil = 0;
+
+export const weatherBucketKey = (lat, lon) => `${(Math.round(Number(lat) * 20) / 20).toFixed(2)},${(Math.round(Number(lon) * 20) / 20).toFixed(2)}`;
+export function resetWeatherCache() { _wxCache.clear(); _wxInflight.clear(); _wxCooldownUntil = 0; }
+
+export async function fetchLiveWeather(lat, lon, { now = Date.now(), force = false } = {}) {
+  const nLat = Number(lat), nLon = Number(lon);
+  if (!Number.isFinite(nLat) || !Number.isFinite(nLon)) return null;
+  const key = weatherBucketKey(nLat, nLon);
+  const hit = _wxCache.get(key);
+  if (!force && hit && now - hit.at < WX_TTL_MS) return hit.data;
+  if (!force && now < _wxCooldownUntil) return hit?.data ?? null;
+  if (_wxInflight.has(key)) return _wxInflight.get(key);
+
+  const task = (async () => {
     const ctl = new AbortController();
     const to = setTimeout(() => ctl.abort(), 8000);
-    const r = await fetch(u, { signal: ctl.signal });
-    clearTimeout(to);
-    if (!r.ok) return null;
-    const j = await r.json();
-    const D = j.daily, p = D.precipitation_sum, t = D.temperature_2m_max, k = PAST_DAYS; // index k = today
-    const days = D.time.map((d, i) => ({ d, rain: p[i], et0: D.et0_fao_evapotranspiration[i], tmax: t[i], tmin: D.temperature_2m_min[i] }));
-    const rain7 = p.slice(k - 7, k).reduce((a, b) => a + (b || 0), 0);
-    const rainNext3 = p.slice(k + 1, k + 4).reduce((a, b) => a + (b || 0), 0);
-    return { rain7, rainNext3, tmax: t[k], date: D.time[k], days, today: k, lat: j.latitude, lon: j.longitude, fetched: Date.now(), url: u };
-  } catch {
-    return null;
-  }
+    try {
+      const qLat = (Math.round(nLat * 20) / 20).toFixed(2);
+      const qLon = (Math.round(nLon * 20) / 20).toFixed(2);
+      const u = `https://api.open-meteo.com/v1/forecast?latitude=${qLat}&longitude=${qLon}&daily=precipitation_sum,et0_fao_evapotranspiration,temperature_2m_max,temperature_2m_min&past_days=${PAST_DAYS}&forecast_days=16&timezone=Asia%2FDhaka`;
+      const r = await fetch(u, { signal: ctl.signal });
+      if (r.status === 429) {
+        const retry = Number(r.headers?.get?.('retry-after'));
+        _wxCooldownUntil = Date.now() + (Number.isFinite(retry) && retry > 0 ? Math.min(300_000, retry * 1000) : WX_429_BACKOFF_MS);
+        return hit?.data ?? null;
+      }
+      if (!r.ok) return hit?.data ?? null;
+      const j = await r.json();
+      const D = j.daily, p = D.precipitation_sum, t = D.temperature_2m_max, k = PAST_DAYS; // index k = today
+      const days = D.time.map((d, i) => ({ d, rain: p[i], et0: D.et0_fao_evapotranspiration[i], tmax: t[i], tmin: D.temperature_2m_min[i] }));
+      const rain7 = p.slice(k - 7, k).reduce((a, b) => a + (b || 0), 0);
+      const rainNext3 = p.slice(k + 1, k + 4).reduce((a, b) => a + (b || 0), 0);
+      const data = { rain7, rainNext3, tmax: t[k], date: D.time[k], days, today: k, lat: j.latitude, lon: j.longitude, fetched: Date.now(), url: u };
+      _wxCache.set(key, { at: Date.now(), data });
+      return data;
+    } catch {
+      return hit?.data ?? null;
+    } finally {
+      clearTimeout(to);
+      _wxInflight.delete(key);
+    }
+  })();
+
+  _wxInflight.set(key, task);
+  return task;
 }
