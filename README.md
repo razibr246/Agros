@@ -3,7 +3,7 @@
 <a href="https://agroscongress.vercel.app/#/"><img src="public/icon.svg" width="96" alt="Agros logo: a red sun over a green field and golden paddy" /></a>
 
 # Agros
- 
+
 **From what to plant to who will buy it: eight connected panels for farming in Bangladesh. In Bangla.**
 
 Farmer · Buyer · Seller · Cold store · Truck driver · Bank · Agriculture officer · Admin
