@@ -7,6 +7,7 @@ import {
   Cpu, Radio, ExternalLink, ShieldAlert, ArrowLeft, Wrench, Gauge, Droplets, Thermometer,
 } from 'lucide-react';
 import { useStore } from '../../store';
+import { num } from '../../engine/dates';
 import { PageHeader, Card, Badge, Note } from '../../components/ui';
 import {
   FIELD_DEVICES,
@@ -34,7 +35,8 @@ const LIGHT_STYLE = {
 };
 
 export default function FieldDevices() {
-  const { T, L, num } = useStore();
+  const { s, T, L } = useStore();
+  const fmt = (n) => num(n, s.lang);
   const [filter, setFilter] = useState('all');
 
   // Interactive Grain Store Guard simulator (pure FSA-1074 table + guardLight)
@@ -191,14 +193,14 @@ export default function FieldDevices() {
             <label className="block">
               <span className="flex justify-between font-medium text-ink">
                 <span>{T('ধানের তাপমাত্রা', 'Grain temperature')}</span>
-                <span className="font-mono">{num(grainTemp)} °C</span>
+                <span className="font-mono">{fmt(grainTemp)} °C</span>
               </span>
               <input type="range" min={10} max={45} value={grainTemp} onChange={(e) => setGrainTemp(Number(e.target.value))} className="mt-1 w-full accent-primary-700" />
             </label>
             <label className="block">
               <span className="flex justify-between font-medium text-ink">
                 <span>{T('আপেক্ষিক আর্দ্রতা (RH)', 'Relative humidity (RH)')}</span>
-                <span className="font-mono">{num(grainRh)}%</span>
+                <span className="font-mono">{fmt(grainRh)}%</span>
               </span>
               <input type="range" min={30} max={96} value={grainRh} onChange={(e) => setGrainRh(Number(e.target.value))} className="mt-1 w-full accent-primary-700" />
             </label>
@@ -212,7 +214,7 @@ export default function FieldDevices() {
             <p className="font-bold">{L(GUARD_LIGHT_LABEL[gLight])}</p>
             <p className="mt-1 font-mono text-[12px] opacity-85">
               {gCheck.emc != null
-                ? `${T('আনুমানিক আর্দ্রতা (EMC):', 'Estimated EMC:')} ${num(gCheck.emc)}% · ${T('সীমা:', 'Limit:')} ≤ ${num(gCheck.limit)}%`
+                ? `${T('আনুমানিক আর্দ্রতা (EMC):', 'Estimated EMC:')} ${fmt(gCheck.emc)}% · ${T('সীমা:', 'Limit:')} ≤ ${fmt(gCheck.limit)}%`
                 : `${T('কারণ:', 'Reason:')} ${gCheck.reason}`}
             </p>
           </div>
@@ -233,7 +235,7 @@ export default function FieldDevices() {
             <label className="block">
               <span className="flex justify-between font-medium text-ink">
                 <span>{T('জমে থাকা পানি (লক্ষ্য ৫ সেমি)', 'Standing water (target 5 cm)')}</span>
-                <span className="font-mono">{num(waterCm)} cm</span>
+                <span className="font-mono">{fmt(waterCm)} cm</span>
               </span>
               <input type="range" min={0} max={8} step={0.5} value={waterCm} onChange={(e) => setWaterCm(Number(e.target.value))} className="mt-1 w-full accent-primary-700" />
             </label>
