@@ -44,6 +44,32 @@ test('the n8n workflows hold no key, token or phone number', () => {
   }
 });
 
+test('the n8n workflows use unique webhook paths, valid connections, and native nodes instead of Code nodes', () => {
+  const dir = new URL('../../workflows/n8n/', import.meta.url);
+  const webhookPaths = new Map();
+  for (const f of readdirSync(dir).filter((x) => x.endsWith('.json')).sort()) {
+    const wf = JSON.parse(readFileSync(new URL(f, dir), 'utf8'));
+    const nodeNames = new Set(wf.nodes.map((n) => n.name));
+    for (const n of wf.nodes) {
+      assert.notEqual(n.type, 'n8n-nodes-base.code', `${f}: prefer expressions/native nodes over Code node "${n.name}"`);
+      if (n.type === 'n8n-nodes-base.webhook') {
+        const p = n.parameters?.path;
+        assert.ok(p, `${f}: webhook "${n.name}" missing path`);
+        assert.ok(!webhookPaths.has(p), `duplicate webhook path "${p}" in ${f} and ${webhookPaths.get(p)}`);
+        webhookPaths.set(p, f);
+      }
+    }
+    for (const [from, edges] of Object.entries(wf.connections || {})) {
+      assert.ok(nodeNames.has(from), `${f}: connection from unknown node "${from}"`);
+      for (const group of edges.main || []) {
+        for (const edge of group || []) {
+          assert.ok(nodeNames.has(edge.node), `${f}: connection to unknown node "${edge.node}"`);
+        }
+      }
+    }
+  }
+});
+
 test('a pile of app events is one list in Bangla; a farmer’s words and photos stay on their own', () => {
   const ev = (event, summary) => ({ text: eventText({ event, approvedByHuman: true, upazila: 'dhaka-dhamrai', payload: { summary } }), urgent: true });
   const help = ev('farmer_request', 'ধরন: help, ফসল: aman');

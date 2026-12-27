@@ -1,81 +1,175 @@
 {
   "name": "Agros Alert & Advisory Automation Pipeline",
+  "active": false,
   "nodes": [
     {
+      "id": "agros-alert-notes",
+      "name": "Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-40, -240],
       "parameters": {
-        "httpMethod": "POST",
-        "path": "agros",
-        "responseMode": "onReceived",
-        "options": {}
-      },
+        "width": 660,
+        "height": 170,
+        "content": "## Alert routing pipeline (native expressions, zero Code nodes)\nReceives human-approved alert events on unique path `/webhook/agros-alerts` (separate from `agros_events.json` on `/webhook/agros`). Strictly checks both `x-agros-n8n-secret` and `approvedByHuman === true`; unapproved requests get HTTP 403."
+      }
+    },
+    {
       "id": "agros-webhook-trigger",
       "name": "Agros Approved Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
-      "position": [240, 300]
+      "webhookId": "agros-alerts",
+      "position": [0, 0],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "agros-alerts",
+        "responseMode": "responseNode",
+        "options": {}
+      }
     },
     {
-      "parameters": {
-        "conditions": {
-          "boolean": [
-            {
-              "value1": "={{ $json.body.approvedByHuman }}",
-              "value2": true
-            }
-          ]
-        }
-      },
       "id": "agros-human-approval-guard",
       "name": "Verify Human Approval",
       "type": "n8n-nodes-base.if",
-      "typeVersion": 2,
-      "position": [480, 300]
+      "typeVersion": 2.2,
+      "position": [240, 0],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "secret-check",
+              "leftValue": "={{ $json.headers['x-agros-n8n-secret'] === '__N8N_WEBHOOK_SECRET__' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "human-approval-check",
+              "leftValue": "={{ $json.body.approvedByHuman === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
     },
     {
+      "id": "agros-event-router",
+      "name": "Route by Agros Event",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [520, -80],
       "parameters": {
         "rules": {
           "values": [
             {
               "outputKey": "flood_alert_dispatch",
+              "renameOutput": true,
               "conditions": {
-                "string": [
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
                   {
-                    "value1": "={{ $json.body.event }}",
-                    "value2": "flood_alert_dispatch"
+                    "id": "evt-flood",
+                    "leftValue": "={{ $json.body.event }}",
+                    "rightValue": "flood_alert_dispatch",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
                   }
                 ]
               }
             },
             {
               "outputKey": "pest_cluster_escalation",
+              "renameOutput": true,
               "conditions": {
-                "string": [
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
                   {
-                    "value1": "={{ $json.body.event }}",
-                    "value2": "pest_cluster_escalation"
+                    "id": "evt-pest",
+                    "leftValue": "={{ $json.body.event }}",
+                    "rightValue": "pest_cluster_escalation",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
                   }
                 ]
               }
             },
             {
               "outputKey": "exchange_transfer_match",
+              "renameOutput": true,
               "conditions": {
-                "string": [
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
                   {
-                    "value1": "={{ $json.body.event }}",
-                    "value2": "exchange_transfer_match"
+                    "id": "evt-exchange",
+                    "leftValue": "={{ $json.body.event }}",
+                    "rightValue": "exchange_transfer_match",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
                   }
                 ]
               }
             }
           ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
         }
-      },
-      "id": "agros-event-router",
-      "name": "Route by Agros Event",
-      "type": "n8n-nodes-base.switch",
-      "typeVersion": 3,
-      "position": [740, 280]
+      }
+    },
+    {
+      "id": "agros-alert-refused",
+      "name": "Refused",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [520, 120],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, error: 'unauthorized or missing human approval' }) }}",
+        "options": {
+          "responseCode": 403
+        }
+      }
     }
   ],
   "connections": {
@@ -83,9 +177,11 @@
       "main": [[{ "node": "Verify Human Approval", "type": "main", "index": 0 }]]
     },
     "Verify Human Approval": {
-      "main": [[{ "node": "Route by Agros Event", "type": "main", "index": 0 }]]
+      "main": [
+        [{ "node": "Route by Agros Event", "type": "main", "index": 0 }],
+        [{ "node": "Refused", "type": "main", "index": 0 }]
+      ]
     }
   },
-  "active": false,
   "settings": { "executionOrder": "v1" }
 }
