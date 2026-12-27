@@ -1,7 +1,7 @@
 # Agros field devices
 
 Our own devices for the farmer's land and the officer's desk, so that Agros does not depend on satellites alone.
-**Status, 26 December 2026: designs and simulations. Nothing here has been built or tested on hardware.**
+**Status, 27 December 2026: designs, compiled reference firmware and simulations. Nothing here has been built or tested on hardware.**
 
 ## How the data travels
 
@@ -34,7 +34,7 @@ The links are private to the project owner until shared.
 | Grain store guard | farmer | Watches stored grain | [open](https://claude.ai/artifact/FoTggjqG5K8K7GpAgioCZU) |
 | Village voice box | farmer | Speaks Agros's messages aloud | [open](https://claude.ai/artifact/Qw8o73j5NLu9izBgYrkGf1) |
 
-Only the station and the gateway have firmware. The others are mechanical designs so far.
+The station, gateway, handheld, valve and grain guard have firmware. The trap, robot and voice box are mechanical designs so far.
 
 ## Field station circuit (ESP32 DevKitC)
 
@@ -60,21 +60,29 @@ Gateway: LoRa SCK 18, MISO 19, MOSI 23, NSS 5, RST 14; screen SDA 21, SCL 22; li
 
 ## What was not
 
-- The LoRa radio and deep sleep: Wokwi simulates neither. The station's radio build and the gateway sketch have not been
-  compiled yet.
+- The LoRa radio and deep sleep: Wokwi simulates neither. All six
+  sketches compile there (26 and 27 December 2026), but no radio link has been tried.
 - Battery life, range, strength in a storm, waterproofing, and every sensor's accuracy.
 
-## Do not power the gateway's backup cell yet
+## Hazards, and what was changed in the models (27 December 2026)
 
-A design review on 26 December 2026 found that the lithium backup could start a fire as drawn. It is not fixed:
+A design review on 26 December found faults that could hurt someone. The models were redrawn to reduce them and reviewed again.
+Nothing has been built, a review can miss things, and the firmware does not make a dangerous build safe: someone qualified
+must check a design before anyone makes or uses it.
 
-- the charger has no part number or cut-off voltage: a LiFePO4 cell must stop near 3.65 V, and the common 4.2 V charger overcharges it;
-- no fuse at the cell, and nothing stops it going in backwards;
-- the battery holder is not fastened and can slide against the metal power socket;
-- the box is ordinary PETG with open slots under the cell.
-
-Simplest way round: leave the cell out and feed the gateway from a certified 5 V mini-UPS. Someone qualified in battery
-electronics should check any circuit with a loose cell before it is powered.
+- **Gateway:** the loose lithium cell is gone from the model; a certified 5 V mini-UPS feeds it. Do not add a cell. The main
+  board's circuit is still not designed.
+- **Field station:** a factory-made protected pack with a fuse replaces the loose cells, and the mast stands deeper. Its hold
+  in soft, wet soil is a calculation, not a test.
+- **Village voice box:** the second review found new faults: raising a heavy pole by hand, an open pit, loudness in front of
+  the horn, rain at the speaker, and weak rails under the solar panel. These are being reduced. It has no firmware.
+- **Field robot:** a spring sleeve now meets a foot before the probe does, and the frame, handle and battery are fixed
+  down. It has no firmware, and stopping when the signal is lost is only a written rule.
+- **Paddy water valve:** the firmware was tried in the simulator: it shut on a low battery, on a blocked opening and on a full
+  field, and stopped on a cut switch wire. The motor's current limit must be measured on a real gate; until it is set, the
+  motor never turns. Nothing sends the valve its signed lines yet.
+- **Grain store guard:** the light is never green when a sensor is silent, a reading is damaged or grain is hot (simulator, 27
+  December). Pushing the spear in can tip a person into the grain: never stand on or lean over loose grain.
 
 ## Limits to say out loud
 
@@ -85,12 +93,12 @@ electronics should check any circuit with a loose cell before it is powered.
 - We found no BTRC rule that frees 433 MHz LoRa from a licence. Ask BTRC before transmitting outdoors.
 - Seed variety and sowing date cannot be sensed: the farmer enters them in the app.
 
-## Work still open (updated 26 December 2026)
+## Work still open (updated 27 December 2026)
 
-1. **Gateway power:** no firmware change makes the loose cell safe; follow the warning above. A no-cell build default (`HAS_BATTERY 0`) is now added in `firmware/agros-gateway/config.example.h`.
-2. **Handheld soil tester:** reference firmware added in `firmware/agros-handheld/` (not yet compiled or tested on hardware). `parseMessage` and `toValues` in `src/engine/sensors.js` now accept bounded optional `lat`/`lon`, tested in `src/engine/fieldDevices.test.js`.
-3. **Paddy water valve:** reference firmware added in `firmware/agros-valve/` (not yet compiled or tested on hardware); fail-closed rules (`decideValve`) implemented and tested in `src/engine/fieldDevices.js` / `fieldDevices.test.js`.
-4. **Grain store guard:** reference firmware added in `firmware/agros-grain-guard/` (not yet compiled or tested on hardware); `assessGrainStore` reuses the opened `FSA-1074` table (`src/data/harvest/rice_emc.js`), with `ALERT_MAX_RH` defaulting to `0`.
+1. **Gateway power:** no firmware change makes a loose cell safe; use the mini-UPS. A no-cell build default (`HAS_BATTERY 0`) is now added in `firmware/agros-gateway/config.example.h`.
+2. **Handheld soil tester:** reference firmware added in `firmware/agros-handheld/` (compiles in Wokwi, not tested on hardware). `parseMessage` and `toValues` in `src/engine/sensors.js` now accept bounded optional `lat`/`lon`, tested in `src/engine/fieldDevices.test.js`.
+3. **Paddy water valve:** reference firmware added in `firmware/agros-valve/` (compiles in Wokwi, not tested on hardware); fail-closed rules (`decideValve`) implemented and tested in `src/engine/fieldDevices.js` / `fieldDevices.test.js`.
+4. **Grain store guard:** reference firmware added in `firmware/agros-grain-guard/` (compiles in Wokwi, not tested on hardware); `assessGrainStore` reuses the opened `FSA-1074` table (`src/data/harvest/rice_emc.js`); the light rules (`guardLight`) are the same in the app and the firmware, and were run in the simulator for seven cases.
 5. **App:** officer page added at `/officer/devices` (`src/pages/officer/FieldDevices.jsx`), listing all 8 devices with explicit **design / not tested** labels and the gateway battery warning.
 
 Remaining hardware work: compile & bench-test each firmware on real ESP32 hardware, verify BTRC 433 MHz rules, and calibrate sensors beside laboratory/reference instruments.

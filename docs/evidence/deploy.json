@@ -1,19 +1,19 @@
 {
  "url": "https://agroscongress.vercel.app",
- "run": "2026-12-25T23:44:39.063Z",
+ "run": "2026-12-26T14:55:50.537Z",
  "public": true,
  "pages": [
   {
    "path": "/",
    "errors": [],
    "overflow": false,
-   "textChars": 21726
+   "textChars": 21346
   },
   {
    "path": "/farmer",
    "errors": [],
    "overflow": false,
-   "textChars": 4846
+   "textChars": 4848
   },
   {
    "path": "/farmer/impact",
@@ -121,6 +121,19 @@
   },
   {
    "run": "2026-12-25T23:44:39.063Z",
+   "url": "https://agroscongress.vercel.app",
+   "public": true,
+   "api": {
+    "/api/agent": 200,
+    "/api/doctor": 400,
+    "/api/tts": 200,
+    "/api/transcribe": 422,
+    "/api/plans": 503,
+    "/api/messages": 503
+   }
+  },
+  {
+   "run": "2026-12-26T14:55:50.537Z",
    "url": "https://agroscongress.vercel.app",
    "public": true,
    "api": {

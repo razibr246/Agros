@@ -5,7 +5,7 @@
 //
 // Radio frame up:   <the message's JSON text><32 bytes HMAC-SHA256>
 // Radio frame down: "A<n>:<16 hex characters>", the `ack` of the server's answer
-// Not yet compiled or tested on hardware (26 Dec 2026).
+// Compiles in Wokwi (26 Dec 2026); not tested on hardware.
 #include <Arduino.h>
 #include <WiFi.h>
 #include <WiFiClientSecure.h>

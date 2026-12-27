@@ -2,7 +2,7 @@
 // Same RS485 10 cm soil probe as firmware/agros-field-station, optional e-paper display, GPS UART,
 // Measure and Send buttons, Wi-Fi HTTPS POST to /api/sensors with HMAC-SHA256 X-Agros-Device / X-Agros-Sig.
 //
-// Status, 26 December 2026: written as a reference design, NOT yet compiled or tested on hardware.
+// Status, 26 December 2026: reference design, compiles in Wokwi, NOT tested on hardware.
 // Circuit & limits: docs/FIELD_DEVICES.md (no NPK reading; bulk EC only, rough pH; use a soil test).
 #include <Arduino.h>
 #include <WiFi.h>
@@ -37,7 +37,7 @@ struct Reading {
   float vwc = 0, soil_t = 0, ec = 0, ph = 0;
   double lat = 0, lon = 0;
   bool hasGps = false;
-  uint32_t ts = 0;
+  uint32_t ts = 0, atMs = 0;
 };
 Reading last;
 
@@ -48,7 +48,7 @@ static uint32_t nextCounter() {
 }
 
 static String hmacHex(const String &body) {
-  uint8_t key[64];
+  uint8_t key[64] = {0};
   size_t klen = strlen(DEVICE_KEY_HEX) / 2;
   if (klen > 64) klen = 64;
   for (size_t i = 0; i < klen; i++) {
@@ -56,13 +56,16 @@ static String hmacHex(const String &body) {
     key[i] = (uint8_t)strtoul(tmp, nullptr, 16);
   }
   uint8_t out[32];
-  mbedtls_md_context_t ctx;
-  mbedtls_md_init(&ctx);
-  mbedtls_md_setup(&ctx, mbedtls_md_info_from_type(MBEDTLS_MD_SHA256), 1);
-  mbedtls_md_hmac_starts(&ctx, key, klen);
-  mbedtls_md_hmac_update(&ctx, (const uint8_t *)body.c_str(), body.length());
-  mbedtls_md_hmac_finish(&ctx, out);
-  mbedtls_md_free(&ctx);
+  // HMAC-SHA256 written over the plain hash: newer ESP32 cores no longer carry mbedtls_md_hmac_*
+  uint8_t pad[64], inner[32];
+  for (int round = 0; round < 2; round++) {
+    for (int i = 0; i < 64; i++) pad[i] = key[i] ^ (round ? 0x5c : 0x36);
+    mbedtls_md_context_t ctx;
+    mbedtls_md_init(&ctx); mbedtls_md_setup(&ctx, mbedtls_md_info_from_type(MBEDTLS_MD_SHA256), 0);
+    mbedtls_md_starts(&ctx); mbedtls_md_update(&ctx, pad, 64);
+    if (round) mbedtls_md_update(&ctx, inner, 32); else mbedtls_md_update(&ctx, (const uint8_t *)body.c_str(), body.length());
+    mbedtls_md_finish(&ctx, round ? out : inner); mbedtls_md_free(&ctx);
+  }
   char hex[65];
   for (int i = 0; i < 32; i++) sprintf(hex + 2 * i, "%02x", out[i]);
   return String(hex);
@@ -99,7 +102,13 @@ static bool readRs485Probe(Reading &out) {
   out.soil_t = (int16_t)((resp[5] << 8) | resp[6]) / 10.0f;
   out.ec = ((resp[7] << 8) | resp[8]) / 1000.0f; // bulk uS/cm -> dS/m (NOT laboratory ECe)
   out.ph = ((resp[9] << 8) | resp[10]) / 10.0f;  // rough estimate only
+  // Time and place belong to the measurement, not to the moment it is sent from the office.
   out.ts = (uint32_t)time(nullptr);
+  out.atMs = millis();
+  out.hasGps = false;
+#if HAS_GPS
+  if (gps.location.isValid() && gps.location.age() < 10000) { out.lat = gps.location.lat(); out.lon = gps.location.lng(); out.hasGps = true; }
+#endif
   out.valid = true;
   return true;
 }
@@ -113,7 +122,9 @@ static void showReading(const char *status) {
 static bool sendReading() {
   if (!last.valid) { showReading("no reading"); return false; }
   if (WiFi.status() != WL_CONNECTED) { WiFi.begin(WIFI_SSID, WIFI_PASS); showReading("no wifi"); return false; }
-  uint32_t ts = time(nullptr) > 1600000000 ? (uint32_t)time(nullptr) : last.ts;
+  uint32_t ts = last.ts;
+  // Measured before the clock was set: work back from now.
+  if (ts < 1600000000 && time(nullptr) > 1600000000) ts = (uint32_t)time(nullptr) - (millis() - last.atMs) / 1000UL;
   if (ts < 1600000000) { showReading("no clock"); return false; }
 
   uint32_t n = nextCounter();
@@ -159,7 +170,6 @@ void setup() {
 void loop() {
 #if HAS_GPS
   while (Serial1.available()) gps.encode(Serial1.read());
-  if (gps.location.isValid()) { last.lat = gps.location.lat(); last.lon = gps.location.lng(); last.hasGps = true; }
 #endif
   if (digitalRead(PIN_BTN_MEASURE) == LOW) {
     delay(40);

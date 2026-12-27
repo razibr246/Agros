@@ -1,13 +1,23 @@
 // Officer catalogue of Agros's 8 field-device designs (/officer/devices).
 // Honest scope: every item is clearly marked as a DESIGN / SIMULATION — NOT a tested or shipped hardware product.
 
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Cpu, Radio, ExternalLink, ShieldAlert, ArrowLeft, Wrench, Gauge,
+  Cpu, Radio, ExternalLink, ShieldAlert, ArrowLeft, Wrench, Gauge, Droplets, Thermometer,
 } from 'lucide-react';
 import { useStore } from '../../store';
 import { PageHeader, Card, Badge, Note } from '../../components/ui';
-import { FIELD_DEVICES } from '../../engine/fieldDevices';
+import {
+  FIELD_DEVICES,
+  decideValve,
+  gateDrive,
+  guardLight,
+  assessGrainStore,
+  VALVE_REASON_LABEL,
+  GATE_REASON_LABEL,
+  GUARD_LIGHT_LABEL,
+} from '../../engine/fieldDevices';
 
 const STATUS_TONE = {
   sim: 'gold',
@@ -15,31 +25,110 @@ const STATUS_TONE = {
   design: 'muted',
 };
 
+const LIGHT_STYLE = {
+  dry: 'border-emerald-200 bg-emerald-50 text-emerald-950',
+  damp: 'border-amber-200 bg-amber-50 text-amber-950',
+  wet: 'border-red-200 bg-red-50 text-red-950',
+  hot: 'border-red-300 bg-red-100 text-red-950',
+  fault: 'border-orange-300 bg-orange-50 text-orange-950',
+};
+
 export default function FieldDevices() {
-  const { T, L } = useStore();
+  const { T, L, num } = useStore();
+  const [filter, setFilter] = useState('all');
+
+  // Interactive Grain Store Guard simulator (pure FSA-1074 table + guardLight)
+  const [grainTemp, setGrainTemp] = useState(26);
+  const [grainRh, setGrainRh] = useState(55);
+  const [probeFault, setProbeFault] = useState(false);
+  const probes = [
+    { tempC: grainTemp, rh: grainRh, ageS: 120 },
+    probeFault ? { tempC: grainTemp, rh: 0, ageS: 9999 } : { tempC: grainTemp, rh: grainRh, ageS: 120 },
+    { tempC: grainTemp, rh: grainRh, ageS: 120 },
+  ];
+  const gLight = guardLight(probes);
+  const gCheck = assessGrainStore({ tempC: grainTemp, rh: grainRh, horizon: 'longTerm' });
+
+  // Interactive Paddy Water Valve fail-closed simulator (pure decideValve + gateDrive)
+  const [waterCm, setWaterCm] = useState(2);
+  const [batteryLow, setBatteryLow] = useState(false);
+  const [openBlocked, setOpenBlocked] = useState(false);
+  const [linkQuiet, setLinkQuiet] = useState(false);
+  const [limitSet, setLimitSet] = useState(false);
+  const [manual, setManual] = useState('auto');
+
+  const now = 1_000_000;
+  const valve = decideValve({
+    order: { verified: true, issuedAt: now - 60_000, expiresAt: now + 30 * 60_000 },
+    now,
+    waterCm,
+    targetCm: 5,
+    lastLinkAt: linkQuiet ? now - 240_000 : now - 10_000,
+    manualOverride: manual === 'auto' ? null : manual,
+    batteryLow,
+    openBlocked,
+  });
+  const motor = gateDrive({
+    wantOpen: valve.open,
+    limitMa: limitSet ? 800 : 0,
+    currentMa: 220,
+    movingMs: 1000,
+    fault: openBlocked ? 'GATE_JAMMED' : null,
+  });
+
+  const shown = FIELD_DEVICES.filter((d) => {
+    if (filter === 'firmware') return d.status === 'sim' || d.status === 'firmware';
+    if (filter === 'design') return d.status === 'design';
+    return true;
+  });
+
+  const filters = [
+    { id: 'all', label: T('সব (৮)', 'All (8)') },
+    { id: 'firmware', label: T('ফার্মওয়্যার ও সিম (৫)', 'Firmware & sim (5)') },
+    { id: 'design', label: T('শুধু ৩ডি ডিজাইন (৩)', '3D design only (3)') },
+  ];
+
   return (
     <div className="space-y-6 pb-10">
       <PageHeader
         eyebrow={T('মাঠের যন্ত্র · ডিজাইন ক্যাটালগ', 'Field devices · Design catalogue')}
         title={T('৮টি মাঠের যন্ত্রের নকশা (পণ্য নয়)', 'Eight field-device designs (not products)')}
         subtitle={T(
-          'স্যাটেলাইটের পাশাপাশি নিজের জমির তথ্য নেওয়ার জন্য আমাদের নকশা ও রেফারেন্স ফার্মওয়্যার। ২৬ ডিসেম্বর ২০২৬ পর্যন্ত কোনো যন্ত্রই হার্ডওয়্যারে তৈরি বা পরীক্ষা করা হয়নি।',
-          'Designs and reference firmware so Agros does not rely on satellites alone. As of 26 December 2026, nothing here has been built or tested on hardware.'
+          'স্যাটেলাইটের পাশাপাশি নিজের জমির তথ্য নেওয়ার জন্য আমাদের নকশা ও রেফারেন্স ফার্মওয়্যার। ২৭ ডিসেম্বর ২০২৬ পর্যন্ত ৬টি স্কেচ Wokwi-তে কম্পাইল হলেও কোনো যন্ত্রই হার্ডওয়্যারে তৈরি বা পরীক্ষা করা হয়নি।',
+          'Designs and reference firmware so Agros does not rely on satellites alone. As of 27 December 2026, all 6 sketches compile in Wokwi, but nothing here has been built or tested on hardware.'
         )}
       />
 
       <Note tone="gold">
         <div>
-          <strong>{T('জরুরি নিরাপত্তা সতর্কতা (অফিস গেটওয়ে):', 'Power-safety warning (office gateway):')}</strong>{' '}
+          <strong>{T('জরুরি নিরাপত্তা সতর্কতা (অফিস গেটওয়ে ও ফিল্ড স্টেশন):', 'Power-safety warning (gateway & field station):')}</strong>{' '}
           {T(
-            '২৬ ডিসেম্বর ২০২৬-এর ডিজাইন রিভিউয়ে খোলা লিথিয়াম ব্যাকআপ সেলে অগ্নিঝুঁকি ধরা পড়েছে। তাই ডিফল্ট বিল্ডে HAS_BATTERY 0 রাখা হয়েছে — কোনো খোলা সেল যুক্ত করবেন না; সার্টিফায়েড ৫V মিনি-UPS ব্যবহার করুন।',
-            'A 26 December 2026 design review flagged fire risk in the loose lithium backup cell as drawn. The firmware defaults to HAS_BATTERY 0 — do not power a loose cell; use a certified 5 V mini-UPS instead.'
+            '২৬–২৭ ডিসেম্বরের ডিজাইন রিভিউয়ে খোলা লিথিয়াম সেলে অগ্নিঝুঁকি ধরা পড়ায় মডেল থেকে তা সরানো হয়েছে। ডিফল্ট বিল্ডে HAS_BATTERY 0 — কোনো খোলা সেল যুক্ত করবেন না; গেটওয়েতে সার্টিফায়েড ৫V মিনি-UPS এবং স্টেশনে কারখানার সুরক্ষিত প্যাক ব্যবহার করুন।',
+            'A 26–27 Dec design review flagged fire risk in loose lithium cells, so they were removed from the models. Firmware defaults to HAS_BATTERY 0 — use a certified 5 V mini-UPS for the gateway and a factory-protected pack for the field station.'
           )}
         </div>
       </Note>
 
+      <div className="flex flex-wrap gap-2" role="group" aria-label={T('ডিভাইস ফিল্টার', 'Filter devices')}>
+        {filters.map((f) => (
+          <button
+            key={f.id}
+            type="button"
+            onClick={() => setFilter(f.id)}
+            aria-pressed={filter === f.id}
+            className={`min-h-[40px] rounded-full border px-4 text-[13px] font-semibold transition ${
+              filter === f.id
+                ? 'border-primary-800 bg-primary-800 text-white shadow-sm'
+                : 'border-border bg-white text-ink hover:border-primary-600'
+            }`}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
+
       <div className="grid gap-4 md:grid-cols-2">
-        {FIELD_DEVICES.map((d) => (
+        {shown.map((d) => (
           <Card key={d.id} className="flex h-full min-w-0 flex-col justify-between gap-4 p-5">
             <div className="space-y-3">
               <div className="flex flex-wrap items-start justify-between gap-2">
@@ -83,6 +172,118 @@ export default function FieldDevices() {
             </div>
           </Card>
         ))}
+      </div>
+
+      {/* Interactive safety-rule simulators powered strictly by tested pure engine functions */}
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Card className="min-w-0 space-y-4 p-5">
+          <div>
+            <h2 className="flex items-center gap-2 text-[16px] font-bold text-ink">
+              <Thermometer size={17} className="text-primary-700" aria-hidden />
+              {T('শস্য গুদাম গার্ড সিমুলেটর (FSA-1074)', 'Grain store guard simulator (FSA-1074)')}
+            </h2>
+            <p className="mt-1 text-[12.5px] text-muted">
+              {T('`guardLight()` ও মার্কিন ধানের EMC টেবিল (আনুমানিক, BD জাতে যাচাই হয়নি)।', 'Runs `guardLight()` against US rough-rice EMC table (estimate only for BD varieties).')}
+            </p>
+          </div>
+
+          <div className="space-y-3 text-[13px]">
+            <label className="block">
+              <span className="flex justify-between font-medium text-ink">
+                <span>{T('ধানের তাপমাত্রা', 'Grain temperature')}</span>
+                <span className="font-mono">{num(grainTemp)} °C</span>
+              </span>
+              <input type="range" min={10} max={45} value={grainTemp} onChange={(e) => setGrainTemp(Number(e.target.value))} className="mt-1 w-full accent-primary-700" />
+            </label>
+            <label className="block">
+              <span className="flex justify-between font-medium text-ink">
+                <span>{T('আপেক্ষিক আর্দ্রতা (RH)', 'Relative humidity (RH)')}</span>
+                <span className="font-mono">{num(grainRh)}%</span>
+              </span>
+              <input type="range" min={30} max={96} value={grainRh} onChange={(e) => setGrainRh(Number(e.target.value))} className="mt-1 w-full accent-primary-700" />
+            </label>
+            <label className="flex min-h-[36px] cursor-pointer items-center gap-2 text-ink">
+              <input type="checkbox" checked={probeFault} onChange={(e) => setProbeFault(e.target.checked)} className="h-4 w-4 accent-primary-700" />
+              {T('একটি প্রোব নীরব/পুরোনো রিডিং হলে', 'Simulate one silent/stale probe')}
+            </label>
+          </div>
+
+          <div className={`rounded-xl border px-3.5 py-3 text-[13px] ${LIGHT_STYLE[gLight]}`}>
+            <p className="font-bold">{L(GUARD_LIGHT_LABEL[gLight])}</p>
+            <p className="mt-1 font-mono text-[12px] opacity-85">
+              {gCheck.emc != null
+                ? `${T('আনুমানিক আর্দ্রতা (EMC):', 'Estimated EMC:')} ${num(gCheck.emc)}% · ${T('সীমা:', 'Limit:')} ≤ ${num(gCheck.limit)}%`
+                : `${T('কারণ:', 'Reason:')} ${gCheck.reason}`}
+            </p>
+          </div>
+        </Card>
+
+        <Card className="min-w-0 space-y-4 p-5">
+          <div>
+            <h2 className="flex items-center gap-2 text-[16px] font-bold text-ink">
+              <Droplets size={17} className="text-primary-700" aria-hidden />
+              {T('পানির ভালভ নিরাপত্তা সিমুলেটর', 'Paddy water valve safety simulator')}
+            </h2>
+            <p className="mt-1 text-[12.5px] text-muted">
+              {T('যেকোনো ঝুঁকি থাকলে নিজেই বন্ধ থাকে (`decideValve` ও `gateDrive`)।', 'Fail-closed rules from `decideValve()` and `gateDrive()`.')}
+            </p>
+          </div>
+
+          <div className="space-y-3 text-[13px]">
+            <label className="block">
+              <span className="flex justify-between font-medium text-ink">
+                <span>{T('জমে থাকা পানি (লক্ষ্য ৫ সেমি)', 'Standing water (target 5 cm)')}</span>
+                <span className="font-mono">{num(waterCm)} cm</span>
+              </span>
+              <input type="range" min={0} max={8} step={0.5} value={waterCm} onChange={(e) => setWaterCm(Number(e.target.value))} className="mt-1 w-full accent-primary-700" />
+            </label>
+
+            <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[12.5px]">
+              <label className="flex min-h-[32px] cursor-pointer items-center gap-2">
+                <input type="checkbox" checked={batteryLow} onChange={(e) => setBatteryLow(e.target.checked)} className="h-4 w-4 accent-primary-700" />
+                {T('ব্যাটারি কম', 'Battery low')}
+              </label>
+              <label className="flex min-h-[32px] cursor-pointer items-center gap-2">
+                <input type="checkbox" checked={openBlocked} onChange={(e) => setOpenBlocked(e.target.checked)} className="h-4 w-4 accent-primary-700" />
+                {T('গেট আটকে গেছে', 'Gate blocked')}
+              </label>
+              <label className="flex min-h-[32px] cursor-pointer items-center gap-2">
+                <input type="checkbox" checked={linkQuiet} onChange={(e) => setLinkQuiet(e.target.checked)} className="h-4 w-4 accent-primary-700" />
+                {T('লিংক বিচ্ছিন্ন', 'Link quiet >3m')}
+              </label>
+              <label className="flex min-h-[32px] cursor-pointer items-center gap-2">
+                <input type="checkbox" checked={limitSet} onChange={(e) => setLimitSet(e.target.checked)} className="h-4 w-4 accent-primary-700" />
+                {T('জোরের সীমা সেট', 'Force limit set')}
+              </label>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[12.5px]">
+              <span className="font-medium text-muted">{T('হ্যান্ডেল:', 'Handle:')}</span>
+              {['auto', 'open', 'closed'].map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => setManual(m)}
+                  aria-pressed={manual === m}
+                  className={`rounded-full border px-2.5 py-1 font-semibold ${
+                    manual === m ? 'border-primary-800 bg-primary-800 text-white' : 'border-border bg-white text-ink'
+                  }`}
+                >
+                  {m === 'auto' ? T('স্বয়ংক্রিয়', 'Auto') : m === 'open' ? T('খোলা', 'Open') : T('বন্ধ', 'Closed')}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className={`rounded-xl border px-3.5 py-3 text-[13px] ${valve.open ? 'border-emerald-200 bg-emerald-50 text-emerald-950' : 'border-border bg-canvas text-ink'}`}>
+            <p className="font-bold">
+              {valve.open ? T('ভালভ: খোলা', 'Valve: OPEN') : T('ভালভ: বন্ধ', 'Valve: CLOSED')} · {L(VALVE_REASON_LABEL[valve.reason])}
+            </p>
+            <p className="mt-1 font-mono text-[12px] text-muted">
+              {T('মোটর:', 'Motor:')} {motor.motor.toUpperCase()} · {L(GATE_REASON_LABEL[motor.reason])}
+            </p>
+          </div>
+        </Card>
       </div>
 
       <Card className="space-y-2 p-5">
