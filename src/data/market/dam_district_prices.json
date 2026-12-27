@@ -669,7 +669,8 @@
      "changePct": null,
      "said": "আয়োডিনযুক্ত লবণ (প্যাকেটজাত) (প্রতি কেজি) ৩০-৪০"
     }
-   ]
+   ],
+   "stale": true
   },
   "rajshahi": {
    "office": "dam.rajshahi.gov.bd",
@@ -1415,7 +1416,8 @@
      "changePct": 0,
      "said": "আয়োডিনযুক্ত লবন (প্যাকেটজাত) (প্রতি কেজি): ৩৬-৪২ ≃ ০.০০ %"
     }
-   ]
+   ],
+   "stale": true
   },
   "khulna": {
    "office": "dam.khulna.gov.bd",
@@ -2061,7 +2063,8 @@
      "changePct": 0,
      "said": "ফল - কলা ( সাগর )( প্রতি ৪ টি ) : ৪০ - ৫০ ≃ ০ . ০০"
     }
-   ]
+   ],
+   "stale": true
   },
   "rangpur": {
    "office": "dam.rangpur.gov.bd",
@@ -2312,7 +2315,8 @@
      "changePct": 0,
      "said": "ডিম - ফার্ম সাদা/লাল (প্রতি হালি) : 43.০০ - 45.00 ≃ ০.০০ %"
     }
-   ]
+   ],
+   "stale": true
   },
   "sylhet": {
    "office": "dam.sylhet.gov.bd",
