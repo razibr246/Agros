@@ -47,6 +47,7 @@ Start with the project [`README`](../README.md): what Agros is, the challenge li
 | [`SECURITY.md`](SECURITY.md) | Security and deployment status |
 | [`CHANGELOG.md`](CHANGELOG.md) | Dated changes |
 | [`REDESIGN_PLAN.md`](REDESIGN_PLAN.md) | The redesign of the public, farmer and officer pages |
+| [`DESIGN.md`](../DESIGN.md) | Extracted design system tokens (palette, typography, motion, brand mark) for Stitch and UI contributors |
 | [`FARMER_UPDATE.md`](FARMER_UPDATE.md) | The Farmer's Update page: plan and unbuilt ideas |
 | [`MOBILE_APP_DESIGN.md`](MOBILE_APP_DESIGN.md) | Mobile app design specification |
 | [`MOZARK_QA_PLAN.md`](MOZARK_QA_PLAN.md) | QA plan |
