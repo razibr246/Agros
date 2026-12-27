@@ -55,8 +55,8 @@
   "climateFile": "src/data/climate/climate_dacope.json",
   "lat": 22.5726,
   "lon": 89.5115,
-  "rainThrough": "2026-12-22",
-  "generated": "2026-12-26"
+  "rainThrough": "2026-12-23",
+  "generated": "2026-12-27"
  },
  "years": [
   {

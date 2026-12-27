@@ -3,7 +3,7 @@
   "status": "REAL",
   "dataset": "Daily district retail prices posted by each DAM district office (dam.<district>.gov.bd)",
   "note": "District prices, not a single hat’s; items and numbers as the office wrote them.",
-  "retrieved": "2026-12-26"
+  "retrieved": "2026-12-27"
  },
  "districts": {
   "dhaka": {
