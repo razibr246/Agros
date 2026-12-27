@@ -30,6 +30,7 @@ Start with the project [`README`](../README.md): what Agros is, the challenge li
 
 | Document | What it covers |
 | --- | --- |
+| [`SCIENCE_OVERVIEW.md`](SCIENCE_OVERVIEW.md) | Drift-tested index of Agros's scientific evidence by domain (literature, structural biology, chemistry, genomics, and honest gaps) |
 | [`DATA_SOURCES.md`](DATA_SOURCES.md) | Every data file: source, dates, whether it is real, rule or sample, and the script that makes it |
 | [`DATA.md`](DATA.md) | A short overview of the data |
 | [`PATHOGEN_STRUCTURES.md`](PATHOGEN_STRUCTURES.md) | Verified RCSB PDB 3D structures for rice blast and bacterial leaf blight pathogens (research reference) |

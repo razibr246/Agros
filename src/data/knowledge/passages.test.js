@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PASSAGES, CHECKED, citeLabel } from './passages.js';
+import { ACTIVES, BRANDS, NEVER } from './medicines.js';
 
 const kb = JSON.parse(readFileSync(new URL('../models/chakra_knowledge_base.json', import.meta.url)));
 
@@ -46,4 +47,19 @@ test('pathogen_structures.json maps every RCSB PDB entry to a real tnau_diseases
     assert.equal(e.url, `https://www.rcsb.org/structure/${e.pdbId}`);
     assert.ok(e.citation?.doi);
   }
+});
+
+test('docs/SCIENCE_OVERVIEW.md counts match live repository data', () => {
+  const md = readFileSync(new URL('../../../docs/SCIENCE_OVERVIEW.md', import.meta.url), 'utf8');
+  const struct = JSON.parse(readFileSync(new URL('./pathogen_structures.json', import.meta.url)));
+  const tnau = JSON.parse(readFileSync(new URL('./tnau_diseases.json', import.meta.url)));
+  const fungicides = Object.values(ACTIVES).filter((a) => a.kind === 'fungicide').length;
+  const insecticides = Object.values(ACTIVES).filter((a) => a.kind === 'insecticide').length;
+  const reviewed = PASSAGES.filter((p) => p.reviewedBy != null).length;
+
+  assert.ok(md.includes(`**${PASSAGES.length}** verbatim passages (\`${reviewed}\` human-reviewed)`), 'passages count drift');
+  assert.ok(md.includes(`**${struct.entries.length}** RCSB PDB X-ray structures (\`${tnau.entries.length}\` TNAU disease entries)`), 'PDB/TNAU count drift');
+  assert.ok(md.includes(`**${Object.keys(ACTIVES).length}** allowed active ingredients (\`${fungicides}\` fungicides, \`${insecticides}\` insecticides)`), 'actives count drift');
+  assert.ok(md.includes(`**${BRANDS.length}** brand regexes`), 'brands count drift');
+  assert.ok(md.includes(`**${NEVER.length}** \`NEVER\` excluded chemicals`), 'NEVER count drift');
 });
