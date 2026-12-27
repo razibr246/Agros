@@ -5,7 +5,18 @@ const HOURLY = 'temperature_2m,precipitation_probability,relative_humidity_2m,va
 const DAILY = 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max';
 const CURRENT = 'temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,wind_direction_10m,is_day';
 
+import { weatherBucketKey } from './water.js';
+
 export const FORECAST_DAYS = 16;
+const FC_TTL_MS = 10 * 60_000;
+const FC_429_BACKOFF_MS = 60_000;
+const _fcCache = new Map();
+const _fcInflight = new Map();
+let _fcCooldownUntil = 0;
+
+export function resetForecastCache() { _fcCache.clear(); _fcInflight.clear(); _fcCooldownUntil = 0; }
+
+const round05 = (v) => (Math.round(Number(v) * 20) / 20).toFixed(2);
 
 export const forecastUrl = (lat, lon, tz = 'Asia/Dhaka', days = FORECAST_DAYS) =>
   `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=${CURRENT}&hourly=${HOURLY}&daily=${DAILY}&forecast_days=${days}&timezone=${encodeURIComponent(tz)}`;
@@ -36,49 +47,74 @@ async function getOnce(url, signal, retry = 1) {
 }
 
 // Returns { current, hours[], days[], url } or throws. `tz` sets whose wall clock the times are in (Dhaka by default).
-export async function fetchForecast(lat, lon, { timeout = 15000, tz, forecastDays = FORECAST_DAYS } = {}) {
-  const url = forecastUrl(lat, lon, tz, forecastDays);
-  const ctl = new AbortController();
-  const to = setTimeout(() => ctl.abort(), timeout);
-  try {
-    const r = await getOnce(url, ctl.signal);
-    if (!r.ok) throw new Error(`Open-Meteo ${r.status}`);
-    const j = await r.json();
-    const h = j.hourly, d = j.daily, c = j.current;
-    const hours = h.time.map((t, i) => {
-      const temp = h.temperature_2m[i], rh = h.relative_humidity_2m[i];
-      const vpdRaw = h.vapour_pressure_deficit?.[i];
-      const vpd = vpdRaw != null && Number.isFinite(vpdRaw) ? vpdRaw : computeVpdKpa(temp, rh);
-      return {
-        time: t, date: t.slice(0, 10), hour: +t.slice(11, 13),
-        temp, pop: h.precipitation_probability?.[i] ?? 0, rh, vpd,
-        wind: h.wind_speed_10m[i], dir: h.wind_direction_10m[i], code: h.weather_code[i], day: h.is_day[i] === 1,
-      };
-    });
-    const days = d.time.map((t, i) => {
-      const own = hours.filter((x) => x.date === t);
-      const vpds = own.map((x) => x.vpd).filter((x) => x != null && Number.isFinite(x));
-      return {
-        date: t, code: d.weather_code[i], max: d.temperature_2m_max[i], min: d.temperature_2m_min[i],
-        pop: d.precipitation_probability_max?.[i] ?? 0, wind: d.wind_speed_10m_max[i], rain: d.precipitation_sum?.[i] ?? null,
-        rh: own.length ? own.reduce((a, x) => a + x.rh, 0) / own.length : null,
-        vpdMax: vpds.length ? Math.max(...vpds) : null,
-        vpdMean: vpds.length ? vpds.reduce((a, x) => a + x, 0) / vpds.length : null,
-      };
-    });
-    const current = {
-      time: c.time, temp: c.temperature_2m, rh: c.relative_humidity_2m, rain: c.precipitation,
-      code: c.weather_code, wind: c.wind_speed_10m, dir: c.wind_direction_10m, day: c.is_day === 1,
-    };
-    // Chance of rain "now" is the forecast for the current hour.
-    const nowIdx = hours.findIndex((x) => x.time === `${c.time.slice(0, 13)}:00`);
-    current.pop = nowIdx >= 0 ? hours[nowIdx].pop : days[0]?.pop ?? 0;
-    current.vpd = (nowIdx >= 0 ? hours[nowIdx].vpd : null) ?? computeVpdKpa(c.temperature_2m, c.relative_humidity_2m);
-    current.hourIdx = Math.max(0, nowIdx);
-    return { current, hours, days, url };
-  } finally {
-    clearTimeout(to);
+// Nearby coordinates share a 0.05° (~5.5 km) bucket cache (10-min TTL), in-flight dedupe, and 429 backoff across all 9 callers.
+export async function fetchForecast(lat, lon, { timeout = 15000, tz = 'Asia/Dhaka', forecastDays = FORECAST_DAYS, force = false } = {}) {
+  const nLat = Number(lat), nLon = Number(lon);
+  if (!Number.isFinite(nLat) || !Number.isFinite(nLon)) throw new Error('Invalid coordinates');
+  const key = `${weatherBucketKey(nLat, nLon)}|${tz}|${forecastDays}`;
+  const hit = _fcCache.get(key);
+  if (!force && hit && Date.now() - hit.at < FC_TTL_MS) return hit.data;
+  if (!force && Date.now() < _fcCooldownUntil) {
+    if (hit?.data) return hit.data;
+    throw new Error('Open-Meteo 429 cooldown');
   }
+  if (_fcInflight.has(key)) return _fcInflight.get(key);
+
+  const url = forecastUrl(round05(nLat), round05(nLon), tz, forecastDays);
+  const task = (async () => {
+    const ctl = new AbortController();
+    const to = setTimeout(() => ctl.abort(), timeout);
+    try {
+      const r = await getOnce(url, ctl.signal);
+      if (r.status === 429) {
+        const retry = Number(r.headers?.get?.('retry-after'));
+        _fcCooldownUntil = Date.now() + (Number.isFinite(retry) && retry > 0 ? Math.min(300_000, retry * 1000) : FC_429_BACKOFF_MS);
+        if (hit?.data) return hit.data;
+        throw new Error('Open-Meteo 429');
+      }
+      if (!r.ok) throw new Error(`Open-Meteo ${r.status}`);
+      const j = await r.json();
+      const h = j.hourly, d = j.daily, c = j.current;
+      const hours = h.time.map((t, i) => {
+        const temp = h.temperature_2m[i], rh = h.relative_humidity_2m[i];
+        const vpdRaw = h.vapour_pressure_deficit?.[i];
+        const vpd = vpdRaw != null && Number.isFinite(vpdRaw) ? vpdRaw : computeVpdKpa(temp, rh);
+        return {
+          time: t, date: t.slice(0, 10), hour: +t.slice(11, 13),
+          temp, pop: h.precipitation_probability?.[i] ?? 0, rh, vpd,
+          wind: h.wind_speed_10m[i], dir: h.wind_direction_10m[i], code: h.weather_code[i], day: h.is_day[i] === 1,
+        };
+      });
+      const days = d.time.map((t, i) => {
+        const own = hours.filter((x) => x.date === t);
+        const vpds = own.map((x) => x.vpd).filter((x) => x != null && Number.isFinite(x));
+        return {
+          date: t, code: d.weather_code[i], max: d.temperature_2m_max[i], min: d.temperature_2m_min[i],
+          pop: d.precipitation_probability_max?.[i] ?? 0, wind: d.wind_speed_10m_max[i], rain: d.precipitation_sum?.[i] ?? null,
+          rh: own.length ? own.reduce((a, x) => a + x.rh, 0) / own.length : null,
+          vpdMax: vpds.length ? Math.max(...vpds) : null,
+          vpdMean: vpds.length ? vpds.reduce((a, x) => a + x, 0) / vpds.length : null,
+        };
+      });
+      const current = {
+        time: c.time, temp: c.temperature_2m, rh: c.relative_humidity_2m, rain: c.precipitation,
+        code: c.weather_code, wind: c.wind_speed_10m, dir: c.wind_direction_10m, day: c.is_day === 1,
+      };
+      // Chance of rain "now" is the forecast for the current hour.
+      const nowIdx = hours.findIndex((x) => x.time === `${c.time.slice(0, 13)}:00`);
+      current.pop = nowIdx >= 0 ? hours[nowIdx].pop : days[0]?.pop ?? 0;
+      current.vpd = (nowIdx >= 0 ? hours[nowIdx].vpd : null) ?? computeVpdKpa(c.temperature_2m, c.relative_humidity_2m);
+      current.hourIdx = Math.max(0, nowIdx);
+      const data = { current, hours, days, url };
+      _fcCache.set(key, { at: Date.now(), data });
+      return data;
+    } finally {
+      clearTimeout(to);
+      _fcInflight.delete(key);
+    }
+  })();
+  _fcInflight.set(key, task);
+  return task;
 }
 
 // WMO weather codes -> what the icon draws and the words shown.
