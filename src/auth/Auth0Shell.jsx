@@ -38,7 +38,7 @@ export default function Auth0Shell({ domain, clientId, audience, children }) {
         scope: 'openid profile email',
       }}
       useRefreshTokens={true}
-      cacheLocation="localstorage"
+      cacheLocation="memory"
     >
       <Auth0Bridge isConfigured={true}>
         {children}

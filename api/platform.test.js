@@ -11,6 +11,7 @@ import {
   recordLedgerEntry,
   safeEqualHex,
   sqlClient,
+  verifyPlatformToken,
 } from './_platform.js';
 
 function mockRes() {
@@ -103,6 +104,18 @@ describe('api/platform router', () => {
       payload: { totalTk: 1200 },
     });
     assert.ok(outboxCalls[0].q.includes('agros_outbox_events'));
+  });
+
+  it('verifyPlatformToken fails closed when AUTH0_AUDIENCE is empty', async () => {
+    const req = { headers: { authorization: 'Bearer aaa.bbb.ccc' } };
+    let verified = false;
+    const sub = await verifyPlatformToken(
+      req,
+      { AUTH0_DOMAIN: 'tenant.us.auth0.com', AUTH0_AUDIENCE: '' },
+      { keySet: async () => { verified = true; } },
+    );
+    assert.equal(sub, null);
+    assert.equal(verified, false);
   });
 });
 

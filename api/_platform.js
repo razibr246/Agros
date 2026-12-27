@@ -81,7 +81,9 @@ export async function verifyPlatformToken(req, env = process.env, { keySet } = {
   const m = /^Bearer ([\w-]+\.[\w-]+\.[\w-]+)$/.exec(h);
   if (!m) return null;
   const domain = String(env.AUTH0_DOMAIN || '').replace(/^https?:\/\//, '').replace(/\/$/, '').trim();
+  const audience = String(env.AUTH0_AUDIENCE || '').trim();
   if ((!domain || !isValidBareHostname(domain)) && !keySet) return null;
+  if (!audience) return null; // fail closed: never skip JWT aud claim verification
   let resolvedKeySet = keySet;
   if (!resolvedKeySet) {
     resolvedKeySet = jwksByDomain.get(domain);
@@ -93,7 +95,7 @@ export async function verifyPlatformToken(req, env = process.env, { keySet } = {
   try {
     const { payload } = await jwtVerify(m[1], resolvedKeySet, {
       issuer: `https://${domain}/`,
-      audience: env.AUTH0_AUDIENCE,
+      audience,
       algorithms: ['RS256'],
     });
     return typeof payload.sub === 'string' && payload.sub ? payload.sub : null;
