@@ -82,9 +82,9 @@ BuildFest). The top band of each criterion is what we aim at:
 | --- | --- | --- | --- |
 | Innovation | 20 | Rotation replayed through 25 seasons of NASA weather; radar rain-onset vs transplanting; visit plan as a QUBO; every AI answer checked against the app's own data (`replyCheck.js`); IRRI/FAO-style Sowing & Yield DST + bidirectional Farmer ↔ Officer Hat-Bazar daily price & complaint sync | Ideas are combined in a new way, not new science |
 | Technical Execution | 20 | Node tests with 0 failures (`npm test`; the count is in `EVIDENCE.md`), measured results in `EVIDENCE.md`, offline-first PWA and Android APK (`com.agros.app` v2.0.0), Bangla voice and SMS | Live AI needs keys on Vercel (`npm run check:deploy`) |
-| Business Model (+ Global Readiness) | 20 | [BUSINESS_MODEL.md](BUSINESS_MODEL.md): one AI answer measured at Tk 0.33–1.57, about Tk 11–35 a farmer a season with SMS; `/business` lets a judge change the inputs; growth in four gates; what travels abroad and what does not | No paying customer; a pilot letter for Dhamrai is drafted, not signed (`docs/PILOT_LOI_DHAMRAI_DRAFT.md`) |
+| Business Model (+ Global Readiness) | 20 | [BUSINESS_MODEL.md](BUSINESS_MODEL.md): one AI answer measured at Tk 0.33–1.57, about Tk 11–35 a farmer a season with SMS; `/business` lets a judge change the inputs; growth in four gates; what travels abroad and what does not | No paying customer; a pilot letter for Dhamrai is drafted, not signed (`docs/pilot/PILOT_LOI_DHAMRAI_DRAFT.md`) |
 | Real-World Impact (+ Ethical AI Compliance) | 20 | Climate-smart table above; officer review (`REVIEW_LOG.md`); [ETHICAL_AI.md](ETHICAL_AI.md): human approval, consent, no AI doses, "not sure" gate, privacy suppression; bias measured by language, crop and place; KPIs and stop limits fixed before the pilot (`/business`) | No season-long field trial yet. Field proof on `/team`: Dhamrai office received stamp (13 Dec), four agronomy faculty reviewing on a phone, farmers using the app in the field (photos), a cold-store owner |
-| Scalability (+ NRB Collaboration) | 10 | New upazila = a data run; language is a layer; engine runs in the browser | NRB member Md Muddaser Fayaz Minhaj (London): research, development and scalable architecture, as the team page records it (`/team`, `src/data/team.js`). Still to add: one concrete deliverable or outside link in their own words (`docs/NRB_CONTRIBUTION_FORM.md`) |
+| Scalability (+ NRB Collaboration) | 10 | New upazila = a data run; language is a layer; engine runs in the browser | NRB member Md Muddaser Fayaz Minhaj (London): research, development and scalable architecture, as the team page records it (`/team`, `src/data/team.js`). Still to add: one concrete deliverable or outside link in their own words (`docs/pilot/NRB_CONTRIBUTION_FORM.md`) |
 | Presentation | 10 | [DEMO_SCRIPT.md](DEMO_SCRIPT.md), one farmer and one field, live on a phone, once online and once offline | Rehearse to time |
 
 What the 2026 BuildFest track champions had in common, from their one-line descriptions on the same page (the page
@@ -96,7 +96,7 @@ and show the officer approving the SMS.
 
 ## Before judging
 
-1. Have the NRB member write their part in the Scalability row (`docs/NRB_CONTRIBUTION_FORM.md`).
+1. Have the NRB member write their part in the Scalability row (`docs/pilot/NRB_CONTRIBUTION_FORM.md`).
 2. Set `GEMINI_API_KEYS` and an Upstash store on the Vercel project `agroscongress`, redeploy, run `npm run check:deploy`.
 3. Run `npm test`, `npm run build`, `npm run evidence -- --tests` and `npm run check:mobile` on the submitted commit.
 4. Rehearse `DEMO_SCRIPT.md` on the phone you will present with, once online and once offline.

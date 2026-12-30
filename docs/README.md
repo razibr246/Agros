@@ -59,20 +59,31 @@ Start with the project [`README`](../README.md): what Agros is, the challenge li
 | Document | What it covers |
 | --- | --- |
 | [`FIELD_DEVICES.md`](FIELD_DEVICES.md) | Our own field devices: how they connect, circuits, 3D designs, what was and was not checked |
-| [`PILOT_LOI_TEMPLATE.md`](PILOT_LOI_TEMPLATE.md) | Pilot letter of intent and field outcome sheet, blank |
-| [`PILOT_LOI_DHAMRAI_DRAFT.md`](PILOT_LOI_DHAMRAI_DRAFT.md) | A draft letter for a one-union pilot in Dhamrai |
-| [`ZOHO_PROJECTS_PLAN.md`](ZOHO_PROJECTS_PLAN.md) | Zoho Projects milestone blueprint and MCP setup checklist (template only; no live portal yet) |
-| [`NRB_CONTRIBUTION_FORM.md`](NRB_CONTRIBUTION_FORM.md) | The NRB collaboration form, to be filled by the team member |
+| [`pilot/PILOT_LOI_TEMPLATE.md`](pilot/PILOT_LOI_TEMPLATE.md) | Pilot letter of intent and field outcome sheet, blank |
+| [`pilot/PILOT_LOI_DHAMRAI_DRAFT.md`](pilot/PILOT_LOI_DHAMRAI_DRAFT.md) | A draft letter for a one-union pilot in Dhamrai |
+| [`pilot/ZOHO_PROJECTS_PLAN.md`](pilot/ZOHO_PROJECTS_PLAN.md) | Zoho Projects milestone blueprint and MCP setup checklist (template only; no live portal yet) |
+| [`pilot/NRB_CONTRIBUTION_FORM.md`](pilot/NRB_CONTRIBUTION_FORM.md) | The NRB collaboration form, to be filled by the team member |
 
 ## Earlier events
 
 | Document | What it covers |
 | --- | --- |
 | [`SUBMISSION.md`](SUBMISSION.md) | NASA Space Apps 2026 submission kit |
-| [`NASA_4MIN_JUDGING_VIDEO.md`](NASA_4MIN_JUDGING_VIDEO.md) | Judging videos |
-| [`STORY_VOICE.md`](STORY_VOICE.md) | Narration and video kit for the field story |
-| [`AI_FEST_DIU.md`](AI_FEST_DIU.md) | DIU AI Fest, 12 December 2026 |
-| [`PARITY.md`](PARITY.md) | Feature parity for the foreign section, since removed from the app |
+| [`events/NASA_4MIN_JUDGING_VIDEO.md`](events/NASA_4MIN_JUDGING_VIDEO.md) | Judging videos |
+| [`events/STORY_VOICE.md`](events/STORY_VOICE.md) | Narration and video kit for the field story |
+| [`events/AI_FEST_DIU.md`](events/AI_FEST_DIU.md) | DIU AI Fest, 12 December 2026 |
+| [`events/PARITY.md`](events/PARITY.md) | Feature parity for the foreign section, since removed from the app |
+
+## Folders
+
+| Folder | What is in it |
+| --- | --- |
+| [`pilot/`](pilot/) | Letters, forms and plans for field pilots and partners |
+| [`events/`](events/) | Papers from earlier events |
+| [`evidence/`](evidence/) | Raw measured numbers (JSON), written by `npm run evidence` |
+| [`governance/`](governance/) | The register of every AI model and endpoint |
+| [`design/`](design/), [`prompts/`](prompts/), [`n8n/`](n8n/) | Figma notes, picture prompts, the master n8n workflow |
+| [`screenshots/app/`](screenshots/app/) | One picture of every panel, taken from the live site by `npm run photos:readme`; `screenshots/earlier/` keeps older ones |
 
 For code: [`AGENTS.md`](../AGENTS.md) (the guide for every developer and coding agent), [`scripts/README.md`](../scripts/README.md)
 (every data and photo script), [`notebooks/README.md`](../notebooks/README.md) (model training) and

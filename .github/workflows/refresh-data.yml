@@ -5,9 +5,11 @@
 name: Refresh data
 
 on:
-  schedule:
-    - cron: '30 21 * * *'   # every day 21:30 UTC = 03:30 in Dhaka: everything
-    - cron: '30 9 * * *'    # and 09:30 UTC = 15:30 in Dhaka: prices only, after the district offices have posted theirs
+  # PAUSED on 30 Dec 2026 at the owner's wish: the project is finished, so nothing commits by itself any more.
+  # To start it again, take the # off the lines below. It can still be run by hand from the Actions tab.
+  # schedule:
+  #   - cron: '30 21 * * *'   # every day 21:30 UTC = 03:30 in Dhaka: everything
+  #   - cron: '30 9 * * *'    # and 09:30 UTC = 15:30 in Dhaka: prices only, after the district offices have posted theirs
   workflow_dispatch:
     inputs:
       full:

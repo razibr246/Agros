@@ -7,7 +7,7 @@
 
 > **Record of the November videos.** These scripts were written for the 13–14 November deadlines, when the app still
 > had the Field Future page (`/farmer/future`, its 40-future check) and the other-country pages; both were removed on
-> 27 November 2026. For Congress Day use [DEMO_SCRIPT.md](DEMO_SCRIPT.md), which follows the current pages; the
+> 27 November 2026. For Congress Day use [DEMO_SCRIPT.md](../DEMO_SCRIPT.md), which follows the current pages; the
 > ten-year rotation comparison is now on `/farmer/signals`.
 
 Both videos tell one story: Rahim, a sample farmer in Godagari on the Barind, grows Boro on a field that is drying

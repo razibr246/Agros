@@ -462,6 +462,10 @@ production dependencies, a container that does not start, or invalid `deploy/k8s
   `addDays`, `daysBetween`, `iso`), and `todayDhaka()` for today: local-time `Date` getters give the wrong day.
 - Style: ES modules and JSX as the surrounding code; PascalCase component files, lowercase engine and script files;
   match indentation and quotes. Keep calculations in `src/engine/`, not in pages.
+- Automation is PAUSED (30 Dec 2026, the owner's wish: the project is finished). The `schedule:` lines of `agros-bot.yml`, `refresh-data.yml` and `doctor-queue.yml` are commented out, and the launchd jobs
+  on the owner's Mac (learning loop, Telegram bot, Kaggle queue, n8n) are off. Do not start them, commit or push unless the owner asks. `bash scripts/automation.sh status | pause | resume` is for the Mac;
+  data can still be refreshed by hand (`bash scripts/refresh-data.sh`). Wherever this guide says a job "runs", read "ran until then".
+- Papers for pilots are in `docs/pilot/`, papers of earlier events in `docs/events/`. The README's pictures come from the live site: `npm run photos:readme -- <names>`.
 - Commits: short sentence-style subjects naming the user-visible change; call out generated data or config changes.
 - Secrets live in `.env.local` (see `.env.example`), never in the repo.
 - Several agents edit this repo at the same time. Before editing a file, check `git status` / `git diff` for another

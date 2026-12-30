@@ -1,9 +1,11 @@
 name: Agros Bot (24/7 Backend Improver)
 
 on:
-  schedule:
-    # Runs 24/7 every 30 minutes (UTC)
-    - cron: '*/30 * * * *'
+  # PAUSED on 30 Dec 2026 at the owner's wish: the project is finished, so nothing commits by itself any more.
+  # To start it again, take the # off the lines below. It can still be run by hand from the Actions tab.
+  # schedule:
+  #   # Runs 24/7 every 30 minutes (UTC)
+  #   - cron: '*/30 * * * *'
   workflow_dispatch:
 
 permissions:

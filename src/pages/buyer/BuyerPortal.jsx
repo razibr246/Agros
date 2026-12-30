@@ -535,6 +535,6 @@ export function BuyerSection({ section }) {
     return <BookTruck customer={who} start={{ upazila: 'godagari' }} />;
   }
 
-  const initialTab = section === 'profile' ? 'buyerProfile' : section === 'lots' ? 'lots' : section === 'orders' ? 'lots' : 'lots';
+  const initialTab = section === 'profile' ? 'buyerProfile' : section === 'orders' ? 'orders' : 'lots';
   return <BuyerMarket embedded initialTab={initialTab} buyersCount={buyers.length} />;
 }

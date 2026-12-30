@@ -108,7 +108,7 @@ function QrPassportModal({ order, lot, onClose, T }: { order: CustomerOrder; lot
   );
 }
 
-export default function BuyerMarket({ embedded = false, initialTab = 'lots' }: { embedded?: boolean; initialTab?: 'lots' | 'profiles' | 'buyerProfile' | 'truck' } = {}) {
+export default function BuyerMarket({ embedded = false, initialTab = 'lots' }: { embedded?: boolean; initialTab?: 'lots' | 'orders' | 'profiles' | 'buyerProfile' | 'truck' } = {}) {
   const { s, T, L, toast } = useStore();
   const {
     lots,
@@ -135,7 +135,7 @@ export default function BuyerMarket({ embedded = false, initialTab = 'lots' }: {
   } = usePostHarvest();
   const lang = s.lang;
 
-  const [activeTab, setActiveTab] = useState<'lots' | 'profiles' | 'buyerProfile' | 'truck'>(initialTab);
+  const [activeTab, setActiveTab] = useState<'lots' | 'orders' | 'profiles' | 'buyerProfile' | 'truck'>(initialTab);
   useEffect(() => { setActiveTab(initialTab); }, [initialTab]);
   const [bdDivision, setBdDivision] = useState('');
   const [bdDistrict, setBdDistrict] = useState('');
@@ -519,7 +519,7 @@ export default function BuyerMarket({ embedded = false, initialTab = 'lots' }: {
         </div>
       )}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex rounded-2xl border border-border bg-white p-1 shadow-2xs">
+        <div className="inline-flex flex-wrap rounded-2xl border border-border bg-white p-1 shadow-2xs">
           <button
             type="button"
             onClick={() => setActiveTab('lots')}
@@ -531,6 +531,19 @@ export default function BuyerMarket({ embedded = false, initialTab = 'lots' }: {
             {T('লাইভ ফসলের লট', 'Live Crop Lots')}
             <span className={`rounded-full px-2 py-0.5 text-[11px] ${activeTab === 'lots' ? 'bg-white/20 text-white' : 'bg-canvas text-ink'}`}>
               {num(filteredLots.length, lang)}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('orders')}
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-[13.5px] font-bold transition cursor-pointer ${
+              activeTab === 'orders' ? 'bg-primary-700 text-white shadow-xs' : 'text-muted hover:text-ink'
+            }`}
+          >
+            <Lock size={15} />
+            {T('আমার অর্ডার', 'My orders')}
+            <span className={`rounded-full px-2 py-0.5 text-[11px] ${activeTab === 'orders' ? 'bg-white/20 text-white' : 'bg-canvas text-ink'}`}>
+              {num(orders.length, lang)}
             </span>
           </button>
           <button

@@ -6,8 +6,10 @@
 # without them it stops at the first step and says so.
 name: doctor-queue
 on:
-  schedule:
-    - cron: '17 */2 * * *'
+  # PAUSED on 30 Dec 2026 at the owner's wish: the project is finished, so nothing commits by itself any more.
+  # To start it again, take the # off the lines below. It can still be run by hand from the Actions tab.
+  # schedule:
+  #   - cron: '17 */2 * * *'
   workflow_dispatch:
 permissions:
   contents: read

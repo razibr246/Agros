@@ -209,7 +209,7 @@ Full list with dates and where each is used: [DATA_SOURCES.md](DATA_SOURCES.md).
 ## Demo and judging video
 
 The 240-second local judging video and the 30-second global video follow one story: one farmer, one field, one
-decision ([the video script](NASA_4MIN_JUDGING_VIDEO.md)). The [three-minute demo walkthrough](DEMO_SCRIPT.md) is
+decision ([the video script](events/NASA_4MIN_JUDGING_VIDEO.md)). The [three-minute demo walkthrough](DEMO_SCRIPT.md) is
 for a live demo. Both videos need burned-in English subtitles and no faces or voices of anyone under 18. The live plans/messages endpoints were unavailable (HTTP
 503) during the 6 November 2026 check; do not present online officer messaging as a working live feature.
 

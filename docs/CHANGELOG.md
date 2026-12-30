@@ -2,6 +2,10 @@
 
 ## December 2026
 
+- **Final touch (30 Dec 2026):** the README shows every panel, every page, the calculations and the folder structure, with
+  pictures taken from the live site (`npm run photos:readme`). Pilot papers moved to `docs/pilot/`, papers of earlier events
+  to `docs/events/`. The buyer's "Orders" page opens the orders instead of the crop lots. The water valve's mount and travel
+  limits changed (compiled, not tested on hardware). Every automatic job is paused.
 - **Live animated public home scenes (19 Dec 2026):**
   - `LiveStrip.jsx`: expanded `112px` animated Bangladesh landscapes for **Godagari** (smiling farmer with paddy stalk, rotating sun halos, heat haze & dust), **Gowainghat** (expressive rowing *majhi* with blinking eyes & smile gripping the oar, peeking passenger inside bamboo *chhoi*, monsoon rain, ripples & mist), and **Dacope** (cruising coastal boat with fisher, swaying Sundarbans mangroves, glistening salt heaps & tidal glints), plus pulsing Live badge dots.
   - `DecisionSandbox.jsx`: expanded from 2 to **all 7 divisions** (`godagari`, `dhamrai`, `gowainghat`, `dacope`, `bakerganj`, `gangachara`, `sitakunda`) with lazy climate loading, animated `Before/Now` 25-season reliability bars, and smooth transitions.

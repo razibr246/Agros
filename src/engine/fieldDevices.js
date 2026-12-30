@@ -66,7 +66,7 @@ export const GATE_LEAVE_MS = 4000; // RULE: by now the gate must have left the s
  * The end switches are normally closed, so a cut wire reads as "pressed" and shows up as a fault.
  * `limitMa` has no default on purpose: it must be measured on the built gate.
  */
-export function gateDrive({ wantOpen = false, atClosed = false, atOpen = false, currentMa = 0, limitMa = 0, movingMs = 0, maxTravelMs = 45000, tries = 0, fault = null } = {}) {
+export function gateDrive({ wantOpen = false, atClosed = false, atOpen = false, currentMa = 0, limitMa = 0, movingMs = 0, maxTravelMs = 75000, tries = 0, fault = null } = {}) {
   const stop = (reason) => ({ motor: 'stop', reason });
   if (fault) return stop(fault);
   if (!(limitMa > 0)) return stop('GATE_NO_LIMIT_SET');

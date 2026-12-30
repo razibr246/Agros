@@ -35,8 +35,9 @@ under `npm run dev` at `/scripts/check/<file>`.
 wetness, MODIS and MERRA-2 via GIBS, GRACE/SMAP, DAM prices, the Sentinel field watch, Aman radar, rain onset),
 retrains the stress model and the Chakra knowledge base, and syncs the voice copies. `full` adds the long MODIS
 per-field and South Asia trend pulls. Fixed releases (SoilGrids, SRTM, CMIP6, historical Landsat, boundaries) are left
-alone. The GitHub Action `.github/workflows/refresh-data.yml` runs it every day at 03:30 Dhaka time, then the tests and
-the build, and opens a pull request with the new data; it can also be started by hand from the Actions tab. Keys come from `.env.local` locally (loaded by the script) and from the repository secrets `NASA_API_KEY` and `EARTHDATA_TOKEN` in the Action; with `EARTHDATA_TOKEN` set, the Giovanni rain check runs too. To find a new NASA dataset, `npm run find:nasa -- <words>` searches data.nasa.gov.
+alone. The GitHub Action `.github/workflows/refresh-data.yml` ran it every day at 03:30 Dhaka time until 30 December 2026, when every
+schedule was paused (`bash scripts/automation.sh status` for the Mac's jobs); started by hand, it runs the script, the tests and
+the build, and opens a pull request with the new data. Start it from the Actions tab. Keys come from `.env.local` locally (loaded by the script) and from the repository secrets `NASA_API_KEY` and `EARTHDATA_TOKEN` in the Action; with `EARTHDATA_TOKEN` set, the Giovanni rain check runs too. To find a new NASA dataset, `npm run find:nasa -- <words>` searches data.nasa.gov.
 The live forecast and the Sentinel-2 pictures on the Today page are fetched in the browser, so they are always current.
 
 | Folder | What is in it |
@@ -85,6 +86,7 @@ The live forecast and the Sentinel-2 pictures on the Today page are fetched in t
 | `photos:crops` | `photos/crop_photos.mjs` | One credited Wikimedia Commons photo per crop, `public/crops/*.webp`, `src/data/media/crop_photos.json` |
 | `photos:chatal` | `photos/chatal_photos.mjs` | 19 credited Commons photos of farming in Bangladesh for Krishi Chatal, `public/chatal/*.webp`, `src/data/media/chatal_photos.json` |
 | `photos:paddy` | `photos/golden_paddy.mjs` | the home gallery's golden paddy photo (no people) from Wikimedia Commons, 900–3200 px WebP |
+| `photos:readme` | `photos/readme_screens.mjs` | One picture of every panel of the live site for the README, `docs/screenshots/app/*.jpg` (about 4 minutes for all; give names for only some) |
 | `photos:cards` | `photos/game_cards.py` | The two real game-card pictures on the play hub: a CC BY-SA farmer photo from Wikimedia Commons and NASA Terra MODIS true colour of Bangladesh (GIBS), `src/assets/images/{season-showdown,seven-fields}-*.webp` |
 | — | `photos/enhance_public_gallery.py` | Rebuilds all 10 public-home carousel photos with 4× Real-ESRGAN and high-quality WebP variants |
 | `sync:voice` | `sync-voice.mjs` | The voice brain, into `services/voice-agent/` |

@@ -142,6 +142,7 @@ static bool verifyHmac(const String &msg, const char *sigHex) {
   return diff == 0;
 }
 
+static_assert(MOUNT_CM - TARGET_WATER_CM > SENSOR_BLIND_CM, "the target water level is too near the sensor to be measured");
 static float readWaterCm() {
   digitalWrite(PIN_TRIG, LOW); delayMicroseconds(2);
   digitalWrite(PIN_TRIG, HIGH); delayMicroseconds(10);
@@ -149,7 +150,7 @@ static float readWaterCm() {
   unsigned long us = pulseIn(PIN_ECHO, HIGH, 30000UL);
   if (us == 0) return -1.0f;
   float distCm = us / 58.0f;
-  if (distCm < 2.0f || distCm > MOUNT_CM + 5.0f) return -1.0f; // too near to measure, or beyond the soil
+  if (distCm < SENSOR_BLIND_CM || distCm > MOUNT_CM + 5.0f) return -1.0f; // too near to measure, or beyond the soil
   return max(0.0f, (float)MOUNT_CM - distCm);
 }
 

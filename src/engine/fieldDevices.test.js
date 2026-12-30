@@ -49,7 +49,7 @@ test('gateDrive stops at the ends, on a push, on a cut switch wire, on a long tr
   assert.equal(gateDrive({ ...g, currentMa: 900, tries: 2 }).reason, 'GATE_JAMMED');
   assert.equal(gateDrive({ ...g, atClosed: true, atOpen: true }).reason, 'GATE_SWITCH_FAULT');
   assert.equal(gateDrive({ ...g, wantOpen: true, atClosed: true, movingMs: GATE_LEAVE_MS + 1 }).reason, 'GATE_SWITCH_FAULT');
-  assert.equal(gateDrive({ ...g, movingMs: 45001 }).reason, 'GATE_TOO_SLOW');
+  assert.equal(gateDrive({ ...g, movingMs: 75001 }).reason, 'GATE_TOO_SLOW');
   assert.equal(gateDrive({ ...g, fault: 'GATE_JAMMED' }).motor, 'stop');
   assert.equal(gateDrive({ wantOpen: true }).reason, 'GATE_NO_LIMIT_SET');
 });
