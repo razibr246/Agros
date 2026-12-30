@@ -55,8 +55,8 @@
   "climateFile": "src/data/climate/climate_bakerganj.json",
   "lat": 22.55,
   "lon": 90.3333,
-  "rainThrough": "2026-12-25",
-  "generated": "2026-12-29"
+  "rainThrough": "2026-12-26",
+  "generated": "2026-12-30"
  },
  "years": [
   {
