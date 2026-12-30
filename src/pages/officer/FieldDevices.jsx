@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Cpu, Radio, ExternalLink, ShieldAlert, ArrowLeft, Wrench, Gauge, Droplets, Thermometer,
+  Cpu, Radio, ExternalLink, ShieldAlert, ArrowLeft, Wrench, Gauge, Droplets, Thermometer, Activity, AlertTriangle,
 } from 'lucide-react';
 import { useStore } from '../../store';
 import { num } from '../../engine/dates';
@@ -19,6 +19,12 @@ import {
   GATE_REASON_LABEL,
   GUARD_LIGHT_LABEL,
 } from '../../engine/fieldDevices';
+import {
+  computeFieldTwin,
+  clusterOutbreakAlerts,
+  TWIN_SOURCE,
+  TWIN_STATUS_LABEL,
+} from '../../engine/fieldTwin';
 
 const STATUS_TONE = {
   sim: 'gold',
@@ -77,6 +83,28 @@ export default function FieldDevices() {
     movingMs: 1000,
     fault: openBlocked ? 'GATE_JAMMED' : null,
   });
+
+  // Interactive Hyper-Local Field Digital Twin (satellite/model baseline vs simulated point sensor)
+  const satBase = { airT: 26, rh: 72, vwc: 30, waterCm: 2 };
+  const [twinAir, setTwinAir] = useState(26.5);
+  const [twinRh, setTwinRh] = useState(89);
+  const [twinVwc, setTwinVwc] = useState(22);
+  const [twinStale, setTwinStale] = useState(false);
+  const twin = computeFieldTwin({
+    satellite: satBase,
+    sensor: twinStale ? { airT: twinAir, rh: twinRh, vwc: twinVwc, waterCm, ageS: 7200 } : { airT: twinAir, rh: twinRh, vwc: twinVwc, waterCm, leafPct: twinRh >= 88 ? 78 : 25, ageS: 120 },
+    source: 'simulated',
+  });
+
+  // Union-level outbreak cluster watch (explicitly SAMPLE / DEMO reports; officer approval always required)
+  const [sampleReports, setSampleReports] = useState(2);
+  const refNow = 1_800_000_000_000;
+  const demoReports = [
+    { upazilaId: 'dhaka-dhamrai', crop: 'boro', hazard: 'rice-blast', severity: 'medium', source: 'sample', at: refNow - 2 * 3600_000 },
+    { upazilaId: 'dhaka-dhamrai', crop: 'boro', hazard: 'rice-blast', severity: 'medium', source: 'sample', at: refNow - 6 * 3600_000 },
+    { upazilaId: 'dhaka-dhamrai', crop: 'boro', hazard: 'rice-blast', severity: 'high', source: 'sample', at: refNow - 1 * 3600_000 },
+  ].slice(0, sampleReports);
+  const clusters = clusterOutbreakAlerts(demoReports, { minClusterCount: 2, maxAgeHours: 72, now: refNow });
 
   const shown = FIELD_DEVICES.filter((d) => {
     if (filter === 'firmware') return d.status === 'sim' || d.status === 'firmware';
@@ -285,6 +313,123 @@ export default function FieldDevices() {
               {T('মোটর:', 'Motor:')} {motor.motor.toUpperCase()} · {L(GATE_REASON_LABEL[motor.reason])}
             </p>
           </div>
+        </Card>
+      </div>
+
+      {/* Hyper-Local Field Digital Twin & Union Outbreak Cluster Watch */}
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Card className="min-w-0 space-y-4 p-5">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h2 className="flex items-center gap-2 text-[16px] font-bold text-ink">
+                <Activity size={17} className="text-primary-700" aria-hidden />
+                {T('হাইপার-লোকাল ফিল্ড ডিজিটাল টুইন', 'Hyper-local field digital twin')}
+              </h2>
+              <p className="mt-1 text-[12.5px] text-muted">
+                {T('স্যাটেলাইট/মডেল ভিত্তির সাথে মাঠের পয়েন্ট সেন্সরের পার্থক্য (`computeFieldTwin`).', 'Satellite/model grid baseline vs. point-level field sensor (`computeFieldTwin`).')}
+              </p>
+            </div>
+            <Badge tone={twin.source === 'sensor' ? 'primary' : 'gold'}>{L(TWIN_SOURCE[twin.source])}</Badge>
+          </div>
+
+          <div className="space-y-3 text-[13px]">
+            <label className="block">
+              <span className="flex justify-between font-medium text-ink">
+                <span>{T('সেন্সর তাপমাত্রা (স্যাটেলাইট: ২৬ °C)', 'Sensor air temp (satellite: 26 °C)')}</span>
+                <span className="font-mono">{fmt(twinAir)} °C</span>
+              </span>
+              <input type="range" min={14} max={42} step={0.5} value={twinAir} onChange={(e) => setTwinAir(Number(e.target.value))} className="mt-1 w-full accent-primary-700" />
+            </label>
+            <label className="block">
+              <span className="flex justify-between font-medium text-ink">
+                <span>{T('সেন্সর আর্দ্রতা (স্যাটেলাইট: ৭২%)', 'Sensor humidity (satellite: 72%)')}</span>
+                <span className="font-mono">{fmt(twinRh)}%</span>
+              </span>
+              <input type="range" min={40} max={98} value={twinRh} onChange={(e) => setTwinRh(Number(e.target.value))} className="mt-1 w-full accent-primary-700" />
+            </label>
+            <label className="block">
+              <span className="flex justify-between font-medium text-ink">
+                <span>{T('মাটির আর্দ্রতা (স্যাটেলাইট: ৩০%)', 'Soil moisture (satellite: 30%)')}</span>
+                <span className="font-mono">{fmt(twinVwc)}%</span>
+              </span>
+              <input type="range" min={8} max={50} value={twinVwc} onChange={(e) => setTwinVwc(Number(e.target.value))} className="mt-1 w-full accent-primary-700" />
+            </label>
+            <label className="flex min-h-[36px] cursor-pointer items-center gap-2 text-ink">
+              <input type="checkbox" checked={twinStale} onChange={(e) => setTwinStale(e.target.checked)} className="h-4 w-4 accent-primary-700" />
+              {T('সেন্সর ২ ঘণ্টা পুরোনো হলে (স্যাটেলাইট ফলব্যাক)', 'Simulate stale sensor >1h (satellite fallback)')}
+            </label>
+          </div>
+
+          <div className={`rounded-xl border px-3.5 py-3 text-[13px] ${
+            twin.status === 'alert' ? 'border-red-200 bg-red-50 text-red-950'
+              : twin.status === 'watch' ? 'border-amber-200 bg-amber-50 text-amber-950'
+                : 'border-emerald-200 bg-emerald-50 text-emerald-950'
+          }`}>
+            <p className="font-bold">{L(TWIN_STATUS_LABEL[twin.status])}</p>
+            <p className="mt-1 text-[12.5px] leading-5 opacity-90">{L(twin.message)}</p>
+            {!twin.sensorMissing && (
+              <p className="mt-1.5 font-mono text-[11.5px] opacity-85">
+                ΔT: {twin.deltas.airT > 0 ? `+${fmt(twin.deltas.airT)}` : fmt(twin.deltas.airT)} °C · ΔRH: {twin.deltas.rh > 0 ? `+${fmt(twin.deltas.rh)}` : fmt(twin.deltas.rh)}% · ΔVWC: {twin.deltas.vwc > 0 ? `+${fmt(twin.deltas.vwc)}` : fmt(twin.deltas.vwc)}%
+              </p>
+            )}
+          </div>
+        </Card>
+
+        <Card className="min-w-0 space-y-4 p-5">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h2 className="flex items-center gap-2 text-[16px] font-bold text-ink">
+                <AlertTriangle size={17} className="text-primary-700" aria-hidden />
+                {T('ইউনিয়ন রোগ ও দুর্যোগ ক্লাস্টার ওয়াচ', 'Union outbreak cluster watch')}
+              </h2>
+              <p className="mt-1 text-[12.5px] text-muted">
+                {T('একই উপজেলায় ৭২ ঘণ্টার মধ্যে ২ বা তার বেশি রিপোর্ট জমলে কর্মকর্তার অনুমোদনের জন্য খসড়া সতর্কতা তৈরি হয়।', 'Groups 2+ reports within 72 hours into an officer-approval-gated alert draft.')}
+              </p>
+            </div>
+            <Badge tone="muted">{T('নমুনা ডেমো', 'Sample demo')}</Badge>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 text-[13px]">
+            <span className="font-medium text-muted">{T('সাম্প্রতিক ব্লাস্ট রিপোর্ট:', 'Recent blast reports:')}</span>
+            {[0, 1, 2, 3].map((cnt) => (
+              <button
+                key={cnt}
+                type="button"
+                onClick={() => setSampleReports(cnt)}
+                aria-pressed={sampleReports === cnt}
+                className={`min-h-[36px] min-w-[40px] rounded-full border px-3 font-mono text-[13px] font-semibold transition ${
+                  sampleReports === cnt ? 'border-primary-800 bg-primary-800 text-white' : 'border-border bg-white text-ink hover:border-primary-600'
+                }`}
+              >
+                {fmt(cnt)}
+              </button>
+            ))}
+          </div>
+
+          {clusters.length === 0 ? (
+            <div className="rounded-xl border border-border bg-canvas px-3.5 py-3 text-[13px] text-muted">
+              {T('কোনো ক্লাস্টার সীমা (২টি রিপোর্ট) পার হয়নি — অযথা গণ-সতর্কতা পাঠানো হয় না।', 'No cluster threshold (2 reports) crossed — no alert draft is raised.')}
+            </div>
+          ) : (
+            clusters.map((c) => (
+              <div
+                key={c.key}
+                className={`rounded-xl border px-3.5 py-3 text-[13px] ${
+                  c.level === 'high' ? 'border-red-200 bg-red-50 text-red-950' : 'border-amber-200 bg-amber-50 text-amber-950'
+                }`}
+              >
+                <p className="font-bold">
+                  {c.level === 'high' ? T('উচ্চ ঝুঁকি ক্লাস্টার', 'High cluster alert') : T('নজরদারি ক্লাস্টার', 'Watch cluster')} · {T('বোরো ধান (ব্লাস্ট)', 'Boro rice (blast)')} · {fmt(c.count)} {T('টি রিপোর্ট', 'reports')}
+                </p>
+                <p className="mt-1 text-[12.5px] leading-5 opacity-90">
+                  {T('কর্মকর্তার অনুমোদন ছাড়া কোনো SMS বা বার্তা পাঠানো হবে না।', 'Draft only — requires agriculture officer approval before any SMS or notice is sent.')}
+                </p>
+                <p className="mt-1 font-mono text-[11.5px] opacity-80">
+                  upazila: {c.upazilaId} · needsOfficerApproval: {String(c.needsOfficerApproval)} · sampleOnly: {String(c.sampleOnly)}
+                </p>
+              </div>
+            ))
+          )}
         </Card>
       </div>
 

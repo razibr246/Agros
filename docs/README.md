@@ -72,6 +72,7 @@ Start with the project [`README`](../README.md): what Agros is, the challenge li
 | [`events/NASA_4MIN_JUDGING_VIDEO.md`](events/NASA_4MIN_JUDGING_VIDEO.md) | Judging videos |
 | [`events/STORY_VOICE.md`](events/STORY_VOICE.md) | Narration and video kit for the field story |
 | [`events/AI_FEST_DIU.md`](events/AI_FEST_DIU.md) | DIU AI Fest, 12 December 2026 |
+| [`events/DMIPN_FEST_2027.md`](events/DMIPN_FEST_2027.md) | Dr. M. I. Patwari National FEST 2027 — Project Showcasing demo & judge alignment |
 | [`events/PARITY.md`](events/PARITY.md) | Feature parity for the foreign section, since removed from the app |
 
 ## Folders
